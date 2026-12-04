@@ -1,6 +1,6 @@
 % =====================================================================
 %  Section 5 (s05_dynamics): Dynamics of the observer.
-%  Formalizes [FP] pp. 1--2, 8, 10--12, 17, 21--22, 28.
+%  Formalizes [FP] pp. 1--3, 8, 10--13, 17, 21--22, 28, 30, 32.
 % =====================================================================
 \PartTitle{DYNAMICS OF THE OBSERVER}{LINEAR SYSTEMS, MATRIX EXPONENTIALS AND CONTINUOUS-TIME MOTION}\label{sec:dynamics}
 
@@ -19,25 +19,42 @@ obstacle-type in pseudospectral control for unknown ocean currents, generalizabl
 currents''}, \emph{``path planning for underactuated vehicle or roamer''} \cite[p.~1]{FP},
 \emph{``(Space/Ocean)craft navigation policy [\dots] may bear hints towards dynamics of
 observer over space of observables''} \cite[p.~2]{FP}, with \emph{``Time-interval between
-movements tweakable, e.g.\ 4 seconds to 4 days''} \cite[p.~8]{FP}; a \emph{``portal,
-between simulation in full continuity [\dots] or simulation in partial discretization''} is
-requested \cite[p.~17]{FP}; the Navier--Stokes equations (0.1)--(0.11) and the statements
-(A)--(D) are reproduced in \cite[pp.~21--22]{FP}; and \emph{``(Dynamical Systems) ODE I $\to$
-PDE I $\to$ PDE II (Functional Analytic)''} follow Hutter's universal artificial
-intelligence in the order of script-coverage \cite[p.~28]{FP}.
+movements tweakable, e.g.\ 4 seconds to 4 days''} \cite[p.~8]{FP}. The observer
+remembers: \emph{``$\CrossDL=[\mathrm{CrossCNNRNN}]$''} \cite[p.~12]{FP}, with a
+\emph{``definition state history, either static past observations over time intervals, or
+past sequences of static observation within one time-frame''} \cite[p.~13]{FP}, and
+\emph{``Navigation through observables is an observable learnable by, e.g., RNN constructed
+by Chip placement''} \cite[p.~2]{FP}. A \emph{``portal, between simulation in full
+continuity [\dots] or simulation in partial discretization''} is requested
+\cite[p.~17]{FP}. The currents are flows of an incompressible fluid, \emph{``Equation (0.2)
+just says that the fluid is incompressible''} \cite[p.~21]{FP}, possibly periodic:
+\emph{``Alternatively, to rule out problems at infinity we may look for spatially periodic
+solutions''} \cite[p.~22]{FP}. These passages belong to the official description of the
+Navier--Stokes problem quoted in \cite[pp.~21--22]{FP}, whose conditions (0.1)--(0.11) and
+statements (A)--(D) are the conditions \eqref{eq:millennium:ns1}--\eqref{eq:millennium:ns11}
+of Definition~\ref{def:millennium:ns} and Problems~\ref{prob:millennium:nsA}--%
+\ref{prob:millennium:nsD} of Section~\ref{sec:millennium}. Finally,
+\emph{``(Dynamical Systems) ODE I $\to$ PDE I $\to$ PDE II (Functional Analytic)''} follow
+Hutter's universal artificial intelligence in the order of script-coverage
+\cite[p.~28]{FP}.
 
 The formal objects are the following. Paragraph~\thesection.1: the exponential in a unital
 Banach algebra (matrices of any size and, for $d=\infty$, bounded operators on a Hilbert
 space) and the linear evolution it generates. Paragraph~\thesection.2: exact versions of
 the items One--Four and of the sample computations; each discrepancy with \FP{} is recorded
-in a Remark ``Correction to \FP''. Paragraph~\thesection.3: continuous-time Markov chains on
-data-nodes, in particular on the DL-StarSystem of order $n$
+in a Remark ``Correction to \FP''. Paragraph~\thesection.3: linear recurrent networks, whose
+states, Jacobians and training gradients are the matrix powers and exponentials of
+Paragraphs~\thesection.1 and~\thesection.2, with vanishing, exploding and transiently growing
+gradients, and the state history $h_s$ as a memory window (recurrent cross-observation in
+general is formalized in Section~\ref{sec:obscnn}). Paragraph~\thesection.4: continuous-time
+Markov chains on data-nodes, in particular on the DL-StarSystem of order $n$
 (Definition~\ref{def:star:system}), with a continuum of nodes, growing node sets and
-products over nodes. Paragraph~\thesection.4: controlled motion $\dot x=u(x,t)+Ba(t)$ in a
-current $u$, in particular in periodic Navier--Stokes flows, and in stochastic currents.
-Paragraph~\thesection.5: the Hamilton--Jacobi--Bellman equation, the discrete Bellman scheme
-as the portal to the reinforcement learning of Section~\ref{sec:walker}, and the
-pseudospectral approximation and statistical estimation of an unknown current. The time
+products over nodes. Paragraph~\thesection.5: controlled motion $\dot x=u(x,t)+Ba(t)$ in a
+current $u$, in particular in periodic Navier--Stokes flows, whose formulation is that of
+Definition~\ref{def:millennium:ns} in Section~\ref{sec:millennium}, and in stochastic
+currents. Paragraph~\thesection.6: the Hamilton--Jacobi--Bellman equation, the discrete
+Bellman scheme as the portal to the reinforcement learning of Section~\ref{sec:walker}, and
+the pseudospectral approximation and statistical estimation of an unknown current. The time
 between movements becomes the holding time of a continuous-time chain, or the step $h$ of a
 discretization.
 
@@ -49,7 +66,7 @@ number of states of a node), $n=\abs V$ for the number of data-nodes
 dimension of the node data, whose state space is the Hilbert direct sum
 $\Hc_V=\bigoplus_{v\in V}\Hc_v$ with $\Hc_v=\R^{d_v}$, or $\Hc_v$ a separable Hilbert space
 if $d_v=\infty$. Further, $\abs\cdot$ is the Euclidean norm, $\norm\cdot$ an operator norm,
-$J$ an all-ones matrix from Paragraph~\thesection.3 on (before, $J$ denotes Jordan matrices),
+$J$ an all-ones matrix from Paragraph~\thesection.4 on (before, $J$ denotes Jordan matrices),
 $\mathbf 1$ an all-ones vector, $e_j$ a unit vector, $\mathsf U(V)$
 the uniform law on a finite set $V$, $\mathsf U_n=\mathsf U(\{1,\dots,n\})$,
 $\ln^+x=\max\{\ln x,0\}$, and $\TV(\mu,\nu)=\sup_A\abs{\mu(A)-\nu(A)}$.
@@ -422,7 +439,7 @@ $c_1=-c_2=1/\sqrt5$. (c) In the list of powers, $F^4=\begin{psmallmatrix}5&3\\3&
 $[[F_n\ F_{n-1}]^\top\,[F_{n-1}\ F_{n-2}]^\top]$, is $F^{n-1}$.
 \end{remark}
 
-\Para{\thesection.3. Continuous-time walkers on data-nodes.} The walker of
+\Para{\thesection.4. Continuous-time walkers on data-nodes.} The walker of
 Section~\ref{sec:walker} moves at integer times. A ``time-interval between movements'' that
 may be ``tweaked'' \cite[p.~8]{FP} leads to continuous-time Markov chains, whose transition
 matrices are matrix exponentials.
@@ -622,7 +639,7 @@ $\abs{t^{(n)}_{\mathrm{mix}}(\varepsilon)-t_n}\le\max\{\ln\frac8{1-\varepsilon},
 
 Abrupt convergence of this kind is the cutoff phenomenon \cite{LevinPeres2017}.
 
-\Para{\thesection.4. Motion in a current.} The observer now moves in $\R^m$ (physical space,
+\Para{\thesection.5. Motion in a current.} The observer now moves in $\R^m$ (physical space,
 or an $m$-dimensional space of observables), carried by a current and steered by a bounded
 thrust.
 
@@ -774,7 +791,7 @@ for every $\Z^m$-periodic $\varphi\in C^2$: incompressibility makes the Lebesgue
 the torus a stationary solution of the Fokker--Planck equation of the motion projected to
 $\R^m/\Z^m$.
 
-\Para{\thesection.5. Optimal navigation and the portal to discrete reinforcement learning.}
+\Para{\thesection.6. Optimal navigation and the portal to discrete reinforcement learning.}
 
 \begin{assumption}\label{ass:dynamics:H}
 $\Ac\subset\R^k$ is compact, $f(x,t,a)=u(x,t)+Ba$, $u$ is bounded with

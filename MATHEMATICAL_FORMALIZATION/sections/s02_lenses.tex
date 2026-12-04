@@ -57,8 +57,9 @@ Table~\ref{tab:lenses:links}) whose closed loops have a unique law
 (Theorem~\ref{thm:lenses:closedloop}); \emph{Reality $\leftrightarrows$ DGN} becomes a
 push-forward generative model together with a discrepancy (inspection) and an update map
 (correction) (Theorem~\ref{thm:lenses:dgn}); synchronization becomes an isomorphism of index
-structures, and the sim-to-real gap is controlled through the Kantorovich--Rubinstein bound
-(Theorem~\ref{thm:lenses:simreal}). The data-nodes of Definition~\ref{def:prelim:nodes} index
+structures (Definition~\ref{def:lenses:index}) together with a coupling of the real and the
+simulated process (Proposition~\ref{prop:lenses:coupling}), and the sim-to-real gap is controlled
+through the Kantorovich--Rubinstein bound (Theorem~\ref{thm:lenses:simreal}). The data-nodes of Definition~\ref{def:prelim:nodes} index
 modules and lenses, including random and growing node sets (paragraph~\thesection.10), and every
 observation space may be high- or infinite-dimensional.
 
@@ -79,9 +80,11 @@ measurable $B$ \cite{Kallenberg2002}. Regular conditional distributions exist: f
 $X$ of $\Xc$ and $Y$ of $\Yc$ there is a kernel $\kappa\colon\Xc\to\Pc(\Yc)$ with
 $\Prob(Y\in\cdot\mid X)=\kappa(X,\cdot)$ a.s., unique up to $\Law(X)$-null sets, and
 $\E[\Psi(X,Y)\mid X]=\int\kappa(X,\dd y)\,\Psi(X,y)$ a.s.\ for every measurable $\Psi\ge0$
-\cite{Kallenberg2002}. Information quantities are in nats; we use
-$I(X;Y)=\E\,\KL\big(\Prob(X\in\cdot\mid Y)\,\Vert\,\Law(X)\big)$,
-$I(X;Y\mid Z)=\E\,\KL\big(\Prob(X\in\cdot\mid Y,Z)\,\Vert\,\Prob(X\in\cdot\mid Z)\big)$, the chain
+\cite{Kallenberg2002}. Information quantities are in nats; we use the forms
+$I(X;Y)=\E\,\KL\big(\Prob(X\in\cdot\mid Y)\,\Vert\,\Law(X)\big)$ and
+$I(X;Y\mid Z)=\E\,\KL\big(\Prob(X\in\cdot\mid Y,Z)\,\Vert\,\Prob(X\in\cdot\mid Z)\big)$ of mutual
+and conditional mutual information, which agree with the definitions of Section~\ref{sec:prelim}
+by the chain rule for Kullback--Leibler divergences (Lemma~\ref{lem:prelim:chainrule}(a)), the chain
 rule $I(X;(Y,Z))=I(X;Z)+I(X;Y\mid Z)$ in $[0,\infty]$ (Lemma~\ref{lem:prelim:chainrule}), the fact
 that $I(X;Y\mid Z)=0$ if and only if $X\perp Y\mid Z$, and the data-processing inequality
 (Lemma~\ref{lem:prelim:dpi}).
@@ -655,8 +658,9 @@ $\mathcal S_1$, a random element of a Polish space, an encoder $\hat E=E_{\mathc
 $(s,o)\mapsto E_s(o)$ is jointly measurable. \emph{Stage~2} uses an i.i.d.\ sample
 $\mathcal S_2=((O_i,\Df^{(i)}))_{i=1}^N$ from $\Law(O,\Df)$, independent of $\mathcal S_1$, a
 finite class $\mathcal F$ of measurable maps $\Zc\to\Ac$ with $\abs{\mathcal F}=M$, and selects
-$\hat f\in\argmin_{f\in\mathcal F}\frac1N\sum_{i=1}^N\lambda(\Df^{(i)},f(\hat E(O_i)))$, ties being
-broken in a fixed order of $\mathcal F$. Then for every $\delta\in(0,1)$, with probability at least
+a minimizer $\hat f$ over $\mathcal F$ of the empirical risk
+$\hat{\mathcal R}(f)=\frac1N\sum_{i=1}^N\lambda(\Df^{(i)},f(\hat E(O_i)))$, ties being broken in a
+fixed order of $\mathcal F$. Then for every $\delta\in(0,1)$, with probability at least
 $1-\delta$,
 \begin{multline}\label{eq:lenses:twostage}
 \mathcal R(\hat f\circ\hat E)-\mathcal R^\ast(O)\le
@@ -696,7 +700,8 @@ at most $\sqrt{2(k\ln(1+2B/\eta)+\ln(2/\delta))/N}$, independently of the observ
 Learning directly on $O\in\R^d$ with the analogous class replaces $k$ by $d$ in this bound, which
 then exceeds $1$, and is void for losses with values in $[0,1]$, as soon as
 $d\ln(1+2B/\eta)>N/2$. Stage~1 trades the dimension $d$ for $k$ at the price of the insufficiency
-term, which is at most $\sqrt{\Delta(\hat E)/2}$ by Proposition~\ref{prop:lenses:excess}(c).
+term, which is at most $\sqrt{\Delta(\hat E)/2}$ by Proposition~\ref{prop:lenses:excess}(c) when
+$I(\Df;O)<\infty$.
 This is the formal content of \emph{``If the representation resulting from the initial Vision
 encounter succeeds in representing the property of interest, the encounter encoded by $\Df$ may be
 used for stage 2 deployment''} \cite[p.~4]{FP}. With $n$ data-nodes carrying representations of
@@ -879,10 +884,10 @@ the same argument applies with $Q_a(x_{t-1},\cdot)$ replaced by a kernel on hist
 $(\ell_\lambda)_{\lambda\in\Lambda}$, a Polish space $\mathcal U$ of motions, a transition kernel
 $P(\dd w'\mid w,a)$ for actions $a=(\lambda,m)\in\Lambda\times\mathcal U$, an initial law of $W_1$
 and a policy given by kernels $\pi_t$ from the past actions and observations be fixed. The process
-\[
-a_t=(\lambda_t,m_t)\sim\pi_t(\cdot\mid a_1,O_1,\dots,a_{t-1},O_{t-1}),\qquad
-O_t\sim\ell_{\lambda_t}(W_t,\cdot),\qquad W_{t+1}\sim P(\cdot\mid W_t,a_t),
-\]
+\begin{gather*}
+a_t=(\lambda_t,m_t)\sim\pi_t(\cdot\mid a_1,O_1,\dots,a_{t-1},O_{t-1}),\\
+O_t\sim\ell_{\lambda_t}(W_t,\cdot),\qquad W_{t+1}\sim P(\cdot\mid W_t,a_t)\qquad(t\in\N),
+\end{gather*}
 in which the lens configuration is chosen before the observation it governs, has a unique law by
 the Ionescu-Tulcea theorem (Theorem~\ref{thm:prelim:ionescu}), exactly as in the proof of
 Theorem~\ref{thm:lenses:closedloop}. The world state is seen only through the lens, so this is a
@@ -894,9 +899,10 @@ learns, \dots, until reached terminal criterion''} \cite[p.~5]{FP} is a closed-l
 at a stopping time $\tau$ of its natural filtration; the stopped process $(X_{t\wedge\tau})_t$ is
 well defined. (c) A synchronous update of all modules, $Q(x,\cdot)=\bigotimes_mU_m(x,\cdot)$ with
 kernels $U_m\colon\mathbb X\to\Pc(\Xc_m)$, is covered by the same argument, $Q$ being a kernel by
-Lemma~\ref{lem:lenses:productkernel}. (d) The dots and the
-vertical arrows \emph{``to be integrated''} \cite[p.~3]{FP} describe an increasing sequence of
-architectures (calibrations of calibrations); their union is a countable architecture, to which
+Lemma~\ref{lem:lenses:productkernel}. (d) The dots and the vertical
+arrows, \emph{``to be integrated, indicate extension of representation and correction higher
+degrees of extensivity''} \cite[p.~3]{FP}; we read them as an increasing sequence of
+architectures (calibrations of calibrations). Its union is a countable architecture, to which
 Theorem~\ref{thm:lenses:closedloop} applies directly.
 \end{remark}
 
