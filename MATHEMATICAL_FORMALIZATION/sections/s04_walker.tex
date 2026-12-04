@@ -10,13 +10,15 @@ which we quote. On states, actions and rewards \cite[p.~4]{FP}: \emph{``States m
 oculary picture(s), or oculary location and orientation, and actions may be defined by
 oculary-movement. Rewards are derived from Algorithm (3) installed observer''}; the area of
 deployment \emph{``must be downloaded by e.g.\ agent's random walk, as initialization stage''}
-\cite[p.~4]{FP}. The task is set in \cite[p.~6]{FP}: \emph{``Formulation [WalkerDRL] in full
+\cite[p.~4]{FP}. The device \emph{``subsequently observes, learns, observes, learns, \dots, until
+reached terminal criterion''}, and \emph{``Pattern happens by preconception of environment of
+deployment to be automated by [WalkerDRL]''} \cite[p.~5]{FP}. The task is set in \cite[p.~6]{FP}: \emph{``Formulation [WalkerDRL] in full
 extension. Difficulties lie in environment-specification in terms of the space defined by
 state-action-reward tuples $(s,a,r)$.''} The central display of \cite[p.~7]{FP} is
 \begin{gather*}
 s_0=(\Dd_{m_i})_{i=1}^r,\qquad s_1=(\Dd_{l_i})_{i=1}^r,\qquad s_2=(\Dd_{k_i})_{i=1}^r,\qquad\dots,\\
-\hat r_i=L_{s_i}-L_{s_{i-1}},\qquad \tilde r_i=-\hat r_i,\qquad
-r_i=\{\hat r_i,\tilde r_i\}_{i\ge1}\qquad\text{``Simplest loss-configuration.''}
+\hat r_i=L_{s_i}-L_{s_{i-1}},\quad \tilde r_i=-\hat r_i,\quad
+r_i=\{\hat r_i,\tilde r_i\}_{i\ge1}\quad\text{``Simplest loss-configuration.''}
 \end{gather*}
 It is followed by \emph{``Note that, in this simple setting, actions only allow transition
 between states that are distanced in index by 1. Transition probabilities $p(a|s)$ defined by
@@ -47,8 +49,8 @@ These passages are replaced by: a Markov decision process and a walker model
 (Definitions~\ref{def:walker:mdp}, \ref{def:walker:model}); potential-difference rewards
 (Theorem~\ref{thm:walker:shaping}); nearest-neighbour (birth--death) kernels; $P$-local minima of
 the loss (Proposition~\ref{prop:walker:greedy}); the first-revisit time, shown to be an invalid
-completion criterion and replaced by a missing-mass certificate
-(Theorem~\ref{thm:walker:certificate}); the empirical kernel and the simulation lemma; a POMDP whose
+completion criterion and replaced, as the \emph{``terminal criterion''} of exploration, by a
+missing-mass certificate (Theorem~\ref{thm:walker:certificate}); the empirical kernel and the simulation lemma; a POMDP whose
 observation kernel is a lens, with its belief MDP (the ``state-space mixtures''); and the
 hypersimplex and the occupation polytope (Theorem~\ref{thm:walker:occupation}). \FP{} writes
 $p(a|s)$ for transition probabilities; we write $P(\dd s'\mid s,a)$ for the transition kernel and
@@ -188,7 +190,14 @@ the loss-configuration rewards of Definition~\ref{def:walker:lossconf}.
 \end{definition}
 
 In the location-picture MDP only rewards are derived from vision, as in the second reading of
-\cite[p.~8]{FP}. In the first reading the state is the picture alone. If $\ell(\cdot\mid
+\cite[p.~8]{FP}. Its rest move keeps the location but renews the picture,
+$P(\cdot\mid(w,o),a_\circ)=\delta_w\otimes\ell(\cdot\mid w)$, so it is a rest action in the sense
+of Definition~\ref{def:walker:mdp} only for a deterministic lens; it is always a rest action of
+the \emph{location MDP} $(\mathcal W,\Ac,K)$. Since $o_t$ has conditional law $\ell(\cdot\mid
+w_t)$ given the past and $w_t$, the averaged loss $\bar L(w):=\int L(E(o))\,\ell(\dd o\mid w)$
+satisfies $\E^\pi_\rho[L(E(o_t))]=\E^\pi_\rho[\bar L(w_t)]$ for $t\ge1$ and every policy, so criteria of terminal or
+discounted loss (\S\thesection.3) can be evaluated on locations alone.
+In the first reading the state is the picture alone. If $\ell(\cdot\mid
 w)=\delta_{\lambda(w)}$ for a Borel isomorphism $\lambda$ of $\mathcal W$ onto a Borel subset of
 $\Ob$, then $w_t=\lambda^{-1}(o_t)$, so
 $\Prob(o_{t+1}\in B\mid h_t,a_t)=K(\lambda^{-1}(B)\mid\lambda^{-1}(o_t),a_t)$ and the picture
@@ -254,14 +263,17 @@ policies, and for finite $\Ac$, $Q^*_{\bar r'}(s,a)=Q^*_{\bar r}(s,a)-\Phi(s)$ \
 $\bar r'=F^\gamma_\Phi$, then $V^\pi_{\bar r'}=-\Phi$ for every $\pi\in\Pi$, so every policy is
 optimal; with a finite horizon $T$, instead,
 $\E^\pi_s\sum_{t<T}\gamma^tF^\gamma_\Phi(s_t,a_t,s_{t+1})=\gamma^T\E^\pi_s\Phi(s_T)-\Phi(s)$, which
-depends on $\pi$ only through the law of the terminal state.
+depends on $\pi$ only through the law of the terminal state; likewise, under termination at an
+almost surely finite stopping time $\tau$ (any $\gamma\in(0,1]$), the return
+$\sum_{t<\tau}\gamma^tF^\gamma_\Phi(s_t,a_t,s_{t+1})=\gamma^\tau\Phi(s_\tau)-\Phi(s_0)$ depends only on
+$(\tau,s_\tau)$.
 \item[(d)] \emph{(Discounting the loss reduction of \FP.)} If $\gamma\in(0,1)$, then
 $\tilde r=F^\gamma_{-L}+r_L$ with $r_L(s,a,s'):=-(1-\gamma)L(s')$, and for every $\pi\in\Pi$
 \begin{equation}\label{eq:walker:discountedloss}
 V^\pi_{\tilde r}(s)=L(s)-(1-\gamma)\,\E^\pi_s\sum_{t\ge0}\gamma^tL(s_{t+1})\in[L(s)-\sup L,\,L(s)-\inf L].
 \end{equation}
-The optimal policies for $\tilde r$ are exactly the minimizers of the discounted cumulative loss
-$\E^\pi_s\sum_t\gamma^tL(s_{t+1})$.
+Hence $\pi\in\Pi$ is optimal for $\tilde r$ if and only if, for every $s\in\Sp$, it minimizes
+the discounted cumulative loss $\E^\pi_s\sum_{t\ge0}\gamma^tL(s_{t+1})$ over $\Pi$.
 \end{enumerate}
 \end{theorem}
 
@@ -278,9 +290,11 @@ Adding $\sum_{t<n}\gamma^t\bar r(s_t,a_t,s_{t+1})$, taking $\E^\pi_s$ and lettin
 on $\pi$, so suprema differ by $\Phi$ and maximizers coincide. For finite $\Ac$,
 Theorem~\ref{thm:walker:bellman}(iv) and $r'(s,a)=r(s,a)+\gamma P_a\Phi(s)-\Phi(s)$ give
 $Q^*_{\bar r'}(s,a)=r(s,a)+\gamma P_a\Phi(s)-\Phi(s)+\gamma P_a(V^*_{\bar r}-\Phi)(s)=Q^*_{\bar r}(s,a)-\Phi(s)$.
-(c) Take $\bar r=0$ in (b); the finite-horizon identity is the telescoping sum with $n=T$.
+(c) Take $\bar r=0$ in (b); the finite-horizon and the stopped identities are the telescoping sum
+with $n=T$ and, pathwise on $\{\tau<\infty\}$, with $n=\tau$.
 (d) $L(s)-\gamma L(s')-(1-\gamma)L(s')=\tilde r(s,a,s')$; apply (b) with base reward $r_L$ and
-$\Phi=-L$, and use $(1-\gamma)\sum_t\gamma^t=1$.
+$\Phi=-L$, and use $(1-\gamma)\sum_t\gamma^t=1$. As $L(s)$ does not depend on $\pi$, maximizing
+$V^\pi_{\tilde r}(s)$ is minimizing the discounted cumulative loss.
 \end{proof}
 
 Thus loss differences matched to the discount, $L(s)-\gamma L(s')$, carry no information in the
@@ -384,7 +398,7 @@ planning over the graph distance to a global minimizer, not local acceptance tes
 \node at (9.0,-0.85) {$-K$};
 \draw[arr,thick] (s0) to[bend left=50] node[above]{\small greedy} (s1);
 \draw[arr,thick] (s1) to[out=60,in=120,looseness=6] node[above]{\small rest} (s1);
-\draw[arr,dashed] (s0.north) to[out=75,in=105,looseness=0.55] node[above]{\small optimal for $T\ge M$} (sM.north);
+\draw[arr,dashed] (s0.north) .. controls (0.2,2.9) and (8.8,2.9) .. node[above]{\small optimal for $T\ge M$} (sM.north);
 \end{tikzpicture}
 \caption{The greedy trap of Example~\ref{ex:walker:trap}: the greedy walker settles in the local
 minimum $1$; the optimal $T$-step walker accepts one negative reward and reaches the global
@@ -427,7 +441,8 @@ For a general irreducible chain on $m\ge2$ states, Matthews' bound
 $t_{\mathrm{cov}}\le t_{\mathrm{hit}}\sum_{j=1}^{m-1}\frac1j$ holds \cite{Matthews1988}; see also
 \cite{LevinPeres2017}. We do not reproduce the proof; on the path it gives $M^2H_M$, a logarithmic
 factor above the exact value. We compare circularity and coverage in three exploration schemes of
-\FP: the nearest-neighbour walk \cite[p.~7]{FP}, uniform exploring starts (Algorithm~1 of \FP), and
+\FP: the nearest-neighbour walk \cite[p.~7]{FP}, uniform exploring starts (Algorithm~1 of \FP,
+\cite[p.~6]{FP}), and
 the random walk on the DL-StarSystem $\vec K_n$ of order $n$ (Definition~\ref{def:star:system})
 whose states are the data-nodes.
 
@@ -442,9 +457,9 @@ $\bar p^{\,M-1}$. For the simple random walk, $\E_xR\le3$ while $t_{\mathrm{cov}
 \item[(ii)] \emph{(Uniform exploring starts.)} If $X_1,X_2,\dots$ are independent and uniform on
 $M$ states, $R:=\inf\{t\ge2\colon X_t\in\{X_1,\dots,X_{t-1}\}\}$ and
 $C:=\inf\{t\colon\{X_1,\dots,X_t\}=\Sp\}$, then $\frac12\lfloor\sqrt M\rfloor\le\E R\le2+\sqrt{\pi
-M/2}$ (with $\pi=3.14159\ldots$), $\E C=MH_M\in[M\ln M,M\ln M+M]$, $\Prob(C>M\ln M+cM)\le e^{-c}$
-for $c\ge0$, and the probability of coverage at the first circularity is $M!/M^M\le e\sqrt
-M\,e^{-M}$.
+M/2}$ (with $\pi=3.14159\ldots$), $\E C=MH_M\in[M\ln M,M\ln M+M]$,
+$\Prob(C>\lceil M\ln M+cM\rceil)\le e^{-c}$ for $c\ge0$, and the probability of coverage at the
+first circularity is $M!/M^M\le e\sqrt M\,e^{-M}$.
 \item[(iii)] \emph{(DL-StarSystem of order $n\ge2$.)} If $X_{t+1}$ is uniform on
 $V\setminus\{X_t\}$, then $\Prob_x(R>t)=\prod_{j=1}^{t-1}(1-\frac j{n-1})$, so (ii) applies to $R$
 with $M=n-1$, whereas $t_{\mathrm{cov}}=(n-1)H_{n-1}$.
@@ -464,7 +479,10 @@ $\E R=1+\sum_{t\ge1}\Prob(R>t)\le2+\int_0^\infty e^{-x^2/(2M)}\dd x$. By
 $\prod(1-u_j)\ge1-\sum u_j$ ($u_j\in[0,1]$), $\Prob(R>t)\ge1-\frac{t(t-1)}{2M}>\frac12$ for $1\le
 t\le\lfloor\sqrt M\rfloor$, which gives the lower bound. $C$ is a sum of independent geometric
 variables with success probabilities $(M-k+1)/M$, so $\E C=MH_M$, and $\ln(M+1)\le H_M\le1+\ln M$;
-the union bound gives $\Prob(C>t)\le M(1-\frac1M)^t\le Me^{-t/M}$. Coverage at the first
+for integers $t\ge0$ the union bound over the $M$ states gives $\Prob(C>t)\le
+M(1-\frac1M)^t\le Me^{-t/M}$, which is at most $e^{-c}$ for $t=\lceil M\ln M+cM\rceil$ (the
+ceiling is needed: for $M=2$ and $0<c<1-\ln2$ one has $\lfloor2\ln2+2c\rfloor=1$ and
+$\Prob(C>1)=1$). Coverage at the first
 circularity means that $X_1,\dots,X_M$ are distinct, of probability $M!/M^M$, and $\ln
 M!\le(M+\frac12)\ln M-M+1$.
 (iii) After $t$ steps without circularity $t+1$ nodes are visited and the next node is uniform
@@ -474,11 +492,24 @@ $\E_xC=\sum_{k=1}^{n-1}\frac{n-1}{n-k}=(n-1)H_{n-1}$ for every $x$.
 \end{proof}
 
 \begin{corollary}[A circularity does not indicate completion]\label{cor:walker:circ}
-In the three schemes of Proposition~\ref{prop:walker:circ} the expected time to the first
-circularity is $O(1)$, $\Theta(\sqrt M)$, $\Theta(\sqrt n)$, the expected time to coverage is
-$\Theta(M^2)$, $\Theta(M\ln M)$, $\Theta(n\ln n)$, and the probability of coverage at the first
-circularity is at most $2^{-(M-1)}$, $M!/M^M$, $(n-1)!/(n-1)^{n-1}$: exponentially small.
+For the simple random walk on $\{0,\dots,M\}$, uniform exploring starts on $M$ states, and the
+walk on the DL-StarSystem of order $n$ (Proposition~\ref{prop:walker:circ}) the expected time to
+the first circularity is $O(1)$ (at most $3$), $\Theta(\sqrt M)$, $\Theta(\sqrt n)$, the
+expected time to coverage is $\Theta(M^2)$, $\Theta(M\ln M)$, $\Theta(n\ln n)$, and the
+probability of coverage at the first circularity is at most $2^{-(M-1)}$, $M!/M^M$,
+$(n-1)!/(n-1)^{n-1}$, respectively: exponentially small. For a general birth--death chain with
+$\bar p<1$ the corresponding bounds are $\E_xR\le1+(1-\bar p)^{-1}$ and $\bar p^{\,M-1}$
+(Proposition~\ref{prop:walker:circ}(i)).
 \end{corollary}
+
+\begin{proof}
+Proposition~\ref{prop:walker:circ}(i) with $\bar p=\frac12$ and Proposition~\ref{prop:walker:path}
+give the claims for the simple random walk, and (ii) those for uniform starts. For the
+DL-StarSystem, (iii) and (ii) with $M=n-1$ give
+$\E R=\Theta(\sqrt n)$, $(n-1)H_{n-1}=\Theta(n\ln n)$, and coverage at the first circularity means
+$R>n-1$, of probability $\prod_{j=1}^{n-2}(1-\frac j{n-1})=(n-1)!/(n-1)^{n-1}\le
+e\sqrt{n-1}\,e^{-(n-1)}$.
+\end{proof}
 
 \begin{remark}[Correction to {\cite[p.~7]{FP}}]\label{rem:walker:corrcirc}
 The criterion \emph{``Indication for completion exploration phase may lie in a detected
@@ -524,10 +555,11 @@ $\Prob(G_N-\E G_N\ge\varepsilon)\le\exp(-2\varepsilon^2/\sum_ic_i^2)$ gives the 
 $-G_N$.
 \end{proof}
 
-The missing mass has no bounded differences of order $1/N$ (one sample may carry a large mass). The
-following self-contained argument is a simplified version of the negative-dependence approach of
-\cite{McAllesterOrtiz2003}; sharper constants are in
-\cite{McAllesterSchapire2000,McAllesterOrtiz2003,BerendKontorovich2013}.
+The missing mass has no bounded differences of order $1/N$ (one sample may carry a large mass).
+High-confidence bounds for the Good--Turing estimate of the missing mass go back to
+\cite{McAllesterSchapire2000}. The following self-contained argument is a simplified version of
+the negative-dependence approach of \cite{McAllesterOrtiz2003}; sharper bounds are in
+\cite{McAllesterOrtiz2003,BerendKontorovich2013}.
 
 \begin{lemma}[Upper tail of the missing mass]\label{lem:walker:mmtail}
 For $0\le\lambda\le N/2$, $\ln\E e^{\lambda(U_N-\E U_N)}\le\lambda^2/(eN)$. Consequently
@@ -562,8 +594,8 @@ Let $\delta,\varepsilon\in(0,1)$ and $\beta_N(\delta):=(2+\sqrt2)\sqrt{\ln(2/\de
 (ii) \emph{(Sequential rule.)} Let $N^{(j)}:=2^j$, $\delta_j:=\delta/(j(j+1))$ and
 $j^\star:=\inf\{j\ge1\colon G_{N^{(j)}}+\beta_{N^{(j)}}(\delta_j)\le\varepsilon\}$. Then
 $\Prob(j^\star<\infty,\ U_{N^{(j^\star)}}>\varepsilon)\le\delta$ for every probability $p$ on every
-countable set; no knowledge of the number of states is needed. (iii) If $p$ has finite support,
-then $j^\star<\infty$ almost surely.
+countable set; no knowledge of the number of states is needed. (iii) For every $p$ (finite or
+infinite support), $j^\star<\infty$ almost surely.
 \end{theorem}
 
 \begin{proof}
@@ -574,8 +606,13 @@ events, Lemma~\ref{lem:walker:gtbias} yields
 $U_N\le\E U_N+\varepsilon_1\le\E G_N+\varepsilon_1\le G_N+\varepsilon_1+\varepsilon_2$. (ii) On the
 event in question, $U_{N^{(j)}}>G_{N^{(j)}}+\beta_{N^{(j)}}(\delta_j)$ for $j=j^\star$; by (i) and
 the union bound its probability is at most $\sum_j\delta_j=\delta\sum_j(\frac1j-\frac1{j+1})=\delta$.
-(iii) Almost surely every state of the support is eventually seen twice, so $G_N=0$ for large $N$,
-while $\beta_{N^{(j)}}(\delta_j)\to0$.
+(iii) $\beta_{N^{(j)}}(\delta_j)=(2+\sqrt2)\sqrt{\ln(2j(j+1)/\delta)/2^j}\to0$. By
+Lemma~\ref{lem:walker:gtbias}, $\E G_N\le\E U_N+\frac1N$, and $\E U_N=\sum_sp_s(1-p_s)^N\to0$ by
+dominated convergence. For $\eta>0$, Lemma~\ref{lem:walker:gtconc} gives
+$\sum_j\Prob(G_{2^j}-\E G_{2^j}\ge\eta)\le\sum_je^{-2^j\eta^2/2}<\infty$, so by the Borel--Cantelli
+lemma $\limsup_jG_{2^j}\le\eta$ almost surely; taking $\eta=1/k$, $k\in\N$, gives $G_{2^j}\to0$
+almost surely. Hence $G_{N^{(j)}}+\beta_{N^{(j)}}(\delta_j)\to0$ almost surely, and it eventually
+falls below $\varepsilon$.
 \end{proof}
 
 \begin{algorithm}[htbp]
@@ -586,13 +623,15 @@ $j\leftarrow j+1$; $N^{(j)}\leftarrow2^j$; $\delta_j\leftarrow\delta/(j(j+1))$\;
 $(X_{N^{(j-1)}+1},\dots,X_{N^{(j)}})\leftarrow$ exploring starts, or thinned walk (Lemma~\ref{lem:walker:thin})\;
 $G_{N^{(j)}}\leftarrow F_1/N^{(j)}$ (Good--Turing)\;
 }
-$(\hat P,\hat r)\leftarrow$ empirical kernel of the recorded transitions on $S_{N^{(j)}}$; $\hat\pi\leftarrow f^*$ for $(\hat P,\hat r)$ (Theorem~\ref{thm:walker:bellman}) $\square$
+$\hat P\leftarrow$ empirical kernel on $S_{N^{(j)}}\times\Ac$ (\S\thesection.7); $\hat\pi\leftarrow f^*$ for $\hat P$ (Theorem~\ref{thm:walker:bellman}) $\square$
 \end{algorithm}
 
 Validity in (ii) is free of the number and the dimension of the states; the stopping time is
-not. For $p$ uniform on $M$ states, $\E G_N=(1-\frac1M)^{N-1}$, so the rule cannot stop before
-about $(M-1)\ln(1/\varepsilon)$ samples, exponentially many in $d$ for pixel states $M=q^d$; this is
-the price of completion itself, as $\E U_N=(1-\frac1M)^N$. An unknown number of states (variation
+not. If $p$ is uniform on $M$ states, then $U_N\ge1-N/M$, so $U_N>\varepsilon$ whenever
+$N<(1-\varepsilon)M$, and by (ii) the rule stops before $(1-\varepsilon)M$ samples with probability
+at most $\delta$: exponentially many samples in $d$ for pixel states $M=q^d$. This is the price of
+completion itself: already $\E U_N=(1-\frac1M)^N\le\varepsilon$ forces $N\ge(M-1)\ln(1/\varepsilon)$,
+since $-\ln(1-\frac1M)\le\frac1{M-1}$ ($M\ge2$). An unknown number of states (variation
 over the count) can be bounded from below: Chao \cite{Chao1984} proposed the estimator
 $\abs{S_N}+F_1^2/(2F_2)$ of the number of classes, which the following inequality explains.
 
@@ -899,27 +938,53 @@ of a collection of states, the flow constraint compensating elsewhere. The loss 
 generation''} is $\mathcal L(\mu):=-\langle\mu,r\rangle$, or a convex function of $\mu$.
 
 \begin{corollary}[On the lifted walker, local optima are global]\label{cor:walker:localglobal}
-Let $K\subseteq\R^m$ be convex and $\mathcal J\colon K\to\R$ concave (e.g.\
+(i) Let $K\subseteq\R^m$ be convex and $\mathcal J\colon K\to\R$ concave (e.g.\
 $\mathcal J(\mu)=\langle\mu,r\rangle$ on $\mathcal Q_\rho$, or a linear functional on
-$c\Delta(k,m)$). Every local maximizer $x^\circ$ of $\mathcal J$ is a global maximizer. Hence the
-rule \emph{``Local optimum if any action results in negative reward, after which settle''} is
-optimal for the lifted walker, in contrast with Example~\ref{ex:walker:trap}.
+$c\Delta(k,m)$). Every local maximizer $x^\circ$ of $\mathcal J$ is a global maximizer. In
+particular, if the actions available at $x\in K$ are all displacements $x\mapsto x'\in K$ with
+$\norm{x'-x}\le\lambda_0$, for some $\lambda_0>0$, then a state at which no action increases
+$\mathcal J$ is a global maximizer.
+(ii) \emph{(Single switches.)} Let $\mathfrak M$ be finite, $\gamma\in(0,1)$, $\rho>0$,
+$f\in\Pi_{\mathrm{SD}}$, let $A^f(s,a):=r(s,a)+\gamma(P_aV^f)(s)-V^f(s)$ be the \emph{advantage},
+and let $f_{s,a}\in\Pi_{\mathrm{SD}}$ agree with $f$ except that $f_{s,a}(s)=a$. Then
+\begin{equation}\label{eq:walker:switch}
+V^{f_{s,a}}_\rho-V^f_\rho=\tfrac1{1-\gamma}\,\bar\mu^{f_{s,a}}_\rho(s)\,A^f(s,a),\qquad
+\bar\mu^{f_{s,a}}_\rho(s)\ge(1-\gamma)\rho(s)>0,
+\end{equation}
+where $\bar\mu^g_\rho(s):=\sum_a\mu^g_\rho(s,a)$. Hence, if no single switch increases $V_\rho$,
+then $f$ is optimal.
+Thus the rule \emph{``Local optimum if any action results in negative reward, after which
+settle''} is optimal for the lifted walker, whether it moves continuously in $\mathcal Q_\rho$ (i)
+or along single switches (ii), in contrast with Example~\ref{ex:walker:trap}.
 \end{corollary}
 
 \begin{proof}
-For $x\in K$ and small $t\in(0,1]$,
-$\mathcal J(x^\circ)\ge\mathcal J(x^\circ+t(x-x^\circ))\ge(1-t)\mathcal J(x^\circ)+t\mathcal J(x)$.
+(i) For $x\in K$ and small $t\in(0,1]$,
+$\mathcal J(x^\circ)\ge\mathcal J(x^\circ+t(x-x^\circ))\ge(1-t)\mathcal J(x^\circ)+t\mathcal J(x)$,
+so $\mathcal J(x^\circ)\ge\mathcal J(x)$. Under the stated action sets, a state at which no action
+increases $\mathcal J$ maximizes $\mathcal J$ on the ball of radius $\lambda_0$ around it in $K$.
+(ii) Let $g\in\Pi_{\mathrm{SD}}$ and $A_g(s):=A^f(s,g(s))$. From $V^g=r_g+\gamma P_gV^g$ and
+$r_g+\gamma P_gV^f=V^f+A_g$ we get $V^g-V^f=A_g+\gamma P_g(V^g-V^f)$, i.e.\
+$V^g-V^f=(I-\gamma P_g)^{-1}A_g$. By the proof of Theorem~\ref{thm:walker:occupation}(i),
+$\bar\mu^g_\rho=(1-\gamma)(I-\gamma P_g^\top)^{-1}\rho\ge(1-\gamma)\rho$, hence
+$V^g_\rho-V^f_\rho=\rho^\top(I-\gamma P_g)^{-1}A_g=\frac1{1-\gamma}\sum_{s'}\bar\mu^g_\rho(s')A_g(s')$.
+For $g=f_{s,a}$, $A_g(s')=A^f(s',f(s'))=0$ for $s'\ne s$ because $T^fV^f=V^f$; this is
+\eqref{eq:walker:switch}. If no single switch increases $V_\rho$, then $A^f\le0$, i.e.\
+$TV^f\le V^f$; as $TV^f\ge T^fV^f=V^f$, $V^f$ is the fixed point of $T$, and $V^f=V^*$ by
+Theorem~\ref{thm:walker:bellman}(iii).
 \end{proof}
 
 \begin{remark}[Edge walks: the simplex method is policy improvement]\label{rem:walker:simplex}
 Let $\rho>0$. By Theorem~\ref{thm:walker:occupation}(iii) every basic feasible solution of the
 linear program (ii) is nondegenerate with one basic column per state, so a simplex pivot from
 $\mu^f_\rho$ exchanges $(s,f(s))$ for some $(s,a')$, i.e.\ switches the action at one state. The
-dual solution of the basis of $f$ is $V^f$, and the reduced cost of $(s,a)$ is the advantage
-$r(s,a)+\gamma(P_aV^f)(s)-V^f(s)$. Thus the simplex method on $\mathcal Q_\rho$ is single-switch
-policy improvement, Howard's policy iteration switches all improvable states at once, and for a
-fixed discount factor both, the simplex method with Dantzig's pivoting rule, are strongly
-polynomial \cite{Ye2011}; see also
+dual solution of the basis of $f$ is $V^f$ (solve $y^\top c_{(s,f(s))}=r(s,f(s))$ for all $s$),
+and the reduced cost of $(s,a)$ is the advantage $A^f(s,a)$ of
+Corollary~\ref{cor:walker:localglobal}(ii); by \eqref{eq:walker:switch} the pivot increases the
+objective exactly when $A^f(s,a)>0$. Thus the simplex method on $\mathcal Q_\rho$ is single-switch
+policy improvement, while Howard's policy iteration switches all improvable states at once. For a
+fixed discount factor, both the simplex method with Dantzig's (largest reduced cost) pivoting rule
+and Howard's policy iteration are strongly polynomial \cite{Ye2011}; see also
 \cite{Puterman1994,Altman1999}. This edge walk is the lifted analogue of \FP's walker moving between
 \emph{``states distanced in index by 1''}.
 \end{remark}
@@ -934,9 +999,9 @@ $q^D-1$; every exploration needs at least $q^D-1$ steps to cover $\Sp$ (each ste
 one state), and the simple random walk on an index path of $\Sp$ needs $t_{\mathrm{cov}}\ge(q^D-1)^2$
 (Proposition~\ref{prop:walker:path}). The exponential dependence on $n$ disappears from the
 statistical problem when interlinks are sparse. $P$ is \emph{interlink-factored} with parent sets $\mathrm{pa}(v)\subseteq V$ if
-$P(s'\mid s,a)=\prod_{v\in V}P_v(s'_v\mid s_{\mathrm{pa}(v)},a)$; the DL-StarSystem
-(Section~\ref{sec:star}), where every node is linked to every other, is the extreme case
-$\abs{\mathrm{pa}(v)}=n-1$.
+$P(s'\mid s,a)=\prod_{v\in V}P_v(s'_v\mid s_{\mathrm{pa}(v)},a)$ (typically $v\in\mathrm{pa}(v)$);
+the DL-StarSystem (Section~\ref{sec:star}), where every node is linked to every other, is the
+extreme case $\mathrm{pa}(v)=V$, in which factorization gives no reduction.
 
 \begin{lemma}[Products of laws]\label{lem:walker:product}
 For probability vectors $\mu_v,\nu_v$ on finite sets,
@@ -1002,7 +1067,13 @@ since the second bracket is nonpositive and $T^\pi W-T^\pi W'=\gamma P_\pi(W-W')
 
 The approximation error $\eta$ is where the dimension re-enters; it is controlled by the
 high-dimensional statistics of Section~\ref{sec:highdim} (sparsity, kernels, intrinsic dimension).
-In regime R3, $\E\ln\abs{\Sp}=\ln q\cdot\E\sum_{v\le n}d_v$; in regime R4, with nested node sets
+In regime R3 (a random count $n$, independent of the exploration) all statements above hold
+conditionally on $n$; the certificate of Theorem~\ref{thm:walker:certificate} is unaffected, being
+uniform in the number of states, while the size of the state space is an exponential transform
+of $n$: for $d_v\equiv d$, $\E\abs{\Sp}=\E q^{dn}$, so $\E\abs{\Sp}=\exp(\lambda(q^d-1))$ if $n$ is
+Poisson with mean $\lambda$, whereas $\E\abs{\Sp}=\sum_k(1-q^{-d})=\infty$ if
+$\Prob(n=k)=(1-q^{-d})q^{-dk}$, $k\in\N_0$, although then $\E n=(q^d-1)^{-1}\le1$. The tabular bounds
+must therefore be applied conditionally on $n$, not to $\E n$. In regime R4, with nested node sets
 $V_t\subseteq V_{t+1}$, the spaces $\prod_{v\in V_t}\Xc_v$ form a projective system with limit
 $\prod_{v\in\bigcup_tV_t}\Xc_v$, and Theorem~\ref{thm:walker:certificate}(ii) applies stage by stage
 with a summable allocation of confidence levels. Navigation among lenses attached to a growing node
@@ -1014,14 +1085,18 @@ and Proposition~\ref{prop:walker:avi} hold for every Polish state space, hence f
 and $d_v\le\infty$ (regimes R1--R5, D1--D3), and Propositions~\ref{prop:walker:stopping} and
 \ref{prop:walker:greedy} for every finite state space, whatever its size; the contraction modulus
 $\gamma$ and the error amplification $(1-\gamma)^{-1}$ do not depend on $n$ or $d_v$. (2) For
-$M+1=q^D$ states the first circularity occurs after $O(1)$ (nearest-neighbour) or $\Theta(\sqrt M)$
-(uniform starts) steps, coverage after $\Theta(M^2)$ resp.\ $\Theta(M\ln M)$; on the
-DL-StarSystem of order $n$, after $\Theta(\sqrt n)$ resp.\ $(n-1)H_{n-1}\sim n\ln n$ steps. (3) The
-missing-mass certificate is valid uniformly in the number of states, hence in $n$ and $d_v$, with
-deviation $(2+\sqrt2)\sqrt{\ln(2/\delta)/N}$; for uniform laws its stopping time is at least of
-order $q^D\ln(1/\varepsilon)$. (4) Tabular kernel estimation succeeds with
-$O(\abs{\Ac}q^{2D}(1-\gamma)^{-4}\eta^{-2})$ transitions, interlinks of in-degree at most $k$ with
-$O(n^3\abs{\Ac}\bar q^{\,k+1}(1-\gamma)^{-4}\eta^{-2})$ up to logarithms: polynomial in $n$,
-exponential in $\max_vd_v$. (5) The belief simplex has dimension $q^D-1$, the occupation polytope
-$\abs{\Ac}^{q^D}$ vertices; yet local optimality on the polytope is global for all $n$ and $d_v$,
-and sharper lenses never decrease the attainable value.
+$M+1=q^D$ states the first circularity occurs after $O(1)$ (simple random walk on an index path)
+or $\Theta(\sqrt M)$ (uniform starts) expected steps, coverage after $\Theta(M^2)$ resp.\
+$\Theta(M\ln M)$; on the DL-StarSystem of order $n$, after $\Theta(\sqrt n)$ resp.\
+$(n-1)H_{n-1}\sim n\ln n$ steps. (3) The missing-mass certificate is valid uniformly in the number
+of states, hence in $n$ and $d_v$, with deviation $(2+\sqrt2)\sqrt{\ln(2/\delta)/N}$, and it stops
+almost surely; for uniform laws it stops before $(1-\varepsilon)q^D$ samples with probability at
+most $\delta$, and $\E U_N\le\varepsilon$ already requires $N\ge(q^D-1)\ln(1/\varepsilon)$.
+(4) Tabular kernel estimation succeeds with $O(\abs{\Ac}q^{2D}(1-\gamma)^{-4}\eta^{-2})$
+transitions, interlinks of in-degree at most $k$ with
+$O(n^3\abs{\Ac}\bar q^{\,k+1}(1-\gamma)^{-4}\eta^{-2})$, both up to logarithms: polynomial in $n$,
+exponential in $\max_vd_v$ and $k$. For a random count $n$ these bounds hold conditionally on $n$,
+and $\E\abs{\Sp}=\E q^{dn}$ may be infinite although $\E n<\infty$. (5) The belief simplex has
+dimension $q^D-1$, the occupation polytope $\abs{\Ac}^{q^D}$ vertices; yet local optimality on the
+polytope, and with respect to single switches, is global for all $n$ and $d_v$, and sharper lenses
+never decrease the attainable value.

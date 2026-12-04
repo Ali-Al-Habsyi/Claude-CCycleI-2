@@ -59,8 +59,8 @@ push-forward generative model together with a discrepancy (inspection) and an up
 (correction) (Theorem~\ref{thm:lenses:dgn}); synchronization becomes an isomorphism of index
 structures, and the sim-to-real gap is controlled through the Kantorovich--Rubinstein bound
 (Theorem~\ref{thm:lenses:simreal}). The data-nodes of Definition~\ref{def:prelim:nodes} index
-modules and lenses (paragraph~\thesection.10), and every observation space may be high- or
-infinite-dimensional.
+modules and lenses, including random and growing node sets (paragraph~\thesection.10), and every
+observation space may be high- or infinite-dimensional.
 
 \Para{\thesection.1. Standing conventions.} We use the conventions of Section~\ref{sec:prelim}.
 All spaces are Polish and carry their Borel $\sigma$-algebras $\Bor(\cdot)$. The set $\Pc(\Xc)$ of
@@ -95,7 +95,8 @@ a Polish space $\Yc$, the \emph{target encounter} of \FP. If $\mathbb T$ is a si
 $W$ for the world state, and $\kappa\colon\lensesW\to\Pc(\Yc)$ denotes a regular version of
 $\Prob(\Df\in\cdot\mid W)$, the \emph{phenomena borne by $\Df$}. For a data-node system in the
 sense of Definition~\ref{def:prelim:nodes} the world state decomposes as $W=(W_v)_{v\in V}$ with
-$\lensesW=\prod_{v\in V}\lensesW_v$, which is Polish because $V$ is countable.
+$\lensesW=\prod_{v\in V}\lensesW_v$, which is Polish because $V$ is countable
+(Lemma~\ref{lem:lenses:polish}).
 \end{definition}
 
 The phrase \emph{``Consider $\Df$, residing in an environment and bearing phenomena about which
@@ -301,7 +302,8 @@ chosen by a learner is the subject of Sections~\ref{sec:config} and~\ref{sec:oag
 \end{definition}
 
 \begin{theorem}[Limit lens and convergence along a sharpening chain]\label{thm:lenses:limit}
-Let $(\ell_k,G_k)_{k\in\N}$ be a sharpening chain and $\Ob_\infty=\prod_{k\in\N}\Ob_k$.
+Let a sharpening chain $(\ell_k,G_k)_{k\in\N}$ be given, and put
+$\Ob_\infty=\prod_{k\in\N}\Ob_k$.
 \begin{enumerate}
 \item[(a)] There is a unique lens $\ell_\infty\colon\lensesW\to\Pc(\Ob_\infty)$ such that for every
 $K\in\N$ and $w\in\lensesW$ the image of $\ell_\infty(w,\cdot)$ under
@@ -312,10 +314,12 @@ $\ell_\infty\succeq\ell_k$ for every $k$.
 $\Fc_k=\sigma(O_1,\dots,O_k)$. For every measurable $f\colon\Yc\to\R$ with
 $\E\abs{f(\Df)}<\infty$ one has $\E[f(\Df)\mid O_k]=\E[f(\Df)\mid\Fc_k]$ a.s., and
 $\E[f(\Df)\mid O_k]\to\E[f(\Df)\mid O_\infty]$ almost surely and in $L^1$.
-\item[(c)] If $\Yc=\R^m$ and $\E\abs{\Df}^2<\infty$, the Bayes risks
-$R_k=\E\abs{\Df-\E[\Df\mid O_k]}^2$ under squared loss are nonincreasing in $k$ and converge to
-$R_\infty=\E\abs{\Df-\E[\Df\mid O_\infty]}^2$; and $R_\infty=0$ if and only if $\Df$ is a.s.\ equal
-to a $\sigma(O_\infty)$-measurable random vector.
+\item[(c)] If $\Yc=\R^m$ and $\E\abs{\Df}^2<\infty$, then the Bayes risks under squared loss,
+\[
+R_k=\E\abs{\Df-\E[\Df\mid O_k]}^2\qquad(k\in\N\cup\{\infty\}),
+\]
+are nonincreasing in $k\in\N$ and converge to $R_\infty$; and $R_\infty=0$ if and only if $\Df$ is
+a.s.\ equal to a $\sigma(O_\infty)$-measurable random vector.
 \end{enumerate}
 \end{theorem}
 \begin{proof}
@@ -324,27 +328,30 @@ Integrating out $o_{K+1}$ in $\mu^w_{K+1}$ yields the law in which $O_K$ has law
 $(G_K\circ\ell_{K+1})(w,\cdot)=\ell_K(w,\cdot)$ and $O_{K-1},\dots,O_1$ are generated as before,
 namely $\mu^w_K$; the family $(\mu^w_K)_K$ is consistent. By the Kolmogorov extension theorem for
 Polish spaces \cite{Kallenberg2002} there is a unique $\ell_\infty(w,\cdot)\in\Pc(\Ob_\infty)$ with
-these marginals. For a cylinder $C=C_K\times\prod_{k>K}\Ob_k$ the function
+these marginals. For a cylinder $C=C_K\times\prod_{k>K}\Ob_k$ and with $o_{1:K}=(o_1,\dots,o_K)$
+the function
 \[
 w\mapsto\ell_\infty(w,C)=\int\ell_K(w,\dd o_K)\int G_{K-1}(o_K,\dd o_{K-1})\cdots\int
-G_1(o_2,\dd o_1)\,\ind_{C_K}(o_1,\dots,o_K)
+G_1(o_2,\dd o_1)\,\ind_{C_K}(o_{1:K})
 \]
 is measurable. The sets $C$ for which $w\mapsto\ell_\infty(w,C)$ is measurable form a Dynkin system
 that contains the $\pi$-system of cylinders, hence all of $\Bor(\Ob_\infty)$; thus $\ell_\infty$ is
 a lens. The coordinate projection $o\mapsto o_k$ is a deterministic garbling of $\ell_\infty$
 onto $\ell_k$.
 
-(b) Fix $k\ge2$, a bounded measurable $\psi$ on $\Ob_1\times\dots\times\Ob_{k-1}$, and put
-$(T\psi)(o_k)=\int G_{k-1}(o_k,\dd o_{k-1})\cdots\int G_1(o_2,\dd o_1)\,\psi(o_1,\dots,o_{k-1})$.
+(b) Fix $k\ge2$ and a bounded measurable $\psi$ on $\Ob_1\times\dots\times\Ob_{k-1}$, and put
+\[
+(T\psi)(o_k)=\int G_{k-1}(o_k,\dd o_{k-1})\cdots\int G_1(o_2,\dd o_1)\,\psi(o_{1:k-1}).
+\]
 By (a) and \eqref{eq:lenses:obs}, conditionally on $(\Df,W,O_k)$ the vector $(O_1,\dots,O_{k-1})$ is
 generated from $O_k$ by the kernels $G_{k-1},\dots,G_1$; hence
 $\E[\Phi\,\psi(O_{1:k-1})]=\E[\Phi\,(T\psi)(O_k)]$ for every bounded $\sigma(\Df,W,O_k)$-measurable
 $\Phi$. Let $\chi$ be bounded measurable on $\Ob_k$ and $f$ bounded. Using this identity once with
 $\Phi=f(\Df)\chi(O_k)$ and once with $\Phi=\E[f(\Df)\mid O_k]\,\chi(O_k)$,
-\[
-\E\big[f(\Df)\,\psi(O_{1:k-1})\chi(O_k)\big]=\E\big[\E[f(\Df)\mid O_k]\,(T\psi)(O_k)\chi(O_k)\big]
-=\E\big[\E[f(\Df)\mid O_k]\,\psi(O_{1:k-1})\chi(O_k)\big].
-\]
+\begin{align*}
+\E\big[f(\Df)\,\psi(O_{1:k-1})\chi(O_k)\big]&=\E\big[\E[f(\Df)\mid O_k]\,(T\psi)(O_k)\chi(O_k)\big]\\
+&=\E\big[\E[f(\Df)\mid O_k]\,\psi(O_{1:k-1})\chi(O_k)\big].
+\end{align*}
 The products $\psi\chi$ form a multiplicative class generating $\Fc_k$, so the monotone class
 theorem gives $\E[f(\Df)\mid O_k]=\E[f(\Df)\mid\Fc_k]$ for bounded $f$; integrable $f$ follow by
 applying this to $f^\pm\wedge c$ and letting $c\to\infty$ (monotone convergence for conditional
@@ -364,7 +371,8 @@ Theorem~\ref{thm:lenses:limit} shows that iterative sharpening always stabilizes
 predictions of $\Df$, not that it leads to omniscience: if $\ell_k=\ell$ for all $k$, then
 $R_k=R_1$ for all $k$. Whether the limit lens determines $\Df$ is the question whether $\Df$ is
 $\sigma(O_\infty)$-measurable modulo null sets. For deterministic chains $\ell_k=\delta_{h_k}$ with
-$\sigma(h_k)\uparrow$ one has $\sigma(O_\infty)=\bigvee_k\sigma(h_k(W))$, which is our formal
+$\sigma(h_k)\uparrow$ one has $\sigma(O_\infty)=\bigvee_k\sigma(h_k(W))$ modulo null sets, which is
+our formal
 reading of \emph{``observations at the sharpest level''} \cite[p.~1]{FP}.
 \end{remark}
 
@@ -402,9 +410,12 @@ $\delta'\colon\Zc\to\Pc(\Ac)$, where the action is drawn from $\delta(O,\cdot)$,
 $\delta'(Z,\cdot)$, conditionally independently of $(\Df,W)$ given $O$.
 \end{enumerate}
 If $I(\Df;O)<\infty$, they are also equivalent to (v) $I(\Df;Z)=I(\Df;O)$. If $E$ is sufficient
-and $a^\ast\colon\Pc(\Yc)\to\Ac$ is measurable with
-$\int\mu(\dd y)\lambda(y,a^\ast(\mu))=\min_{a\in\Ac}\int\mu(\dd y)\lambda(y,a)$ for all $\mu$, then
-the Bayes rule $a^\ast(\Pi(O))=a^\ast(\rho(Z))$ factors through $E$.
+and $a^\ast\colon\Pc(\Yc)\to\Ac$ is a measurable map such that
+\[
+\int\mu(\dd y)\,\lambda\big(y,a^\ast(\mu)\big)=\min_{a\in\Ac}\int\mu(\dd y)\,\lambda(y,a)
+\qquad\text{for all }\mu\in\Pc(\Yc),
+\]
+then the Bayes rule $a^\ast(\Pi(O))=a^\ast(\rho(Z))$ factors through $E$.
 \end{proposition}
 \begin{proof}
 Since $\sigma(Z)\subseteq\sigma(O)$, $\Prob(\Df\in B\mid O,Z)=\Prob(\Df\in B\mid O)$, and the
@@ -464,9 +475,9 @@ the observation is sufficient; this inequality is our reading of \emph{``more in
 binary encoding represents an encounter of interest''} \cite[p.~5]{FP}.
 \end{corollary}
 \begin{proof}
-By the chain rule in $[0,\infty]$ and sufficiency,
-$I(\Df;O)=I(\Df;E(O))+I(\Df;O\mid E(O))=I(\Df;E(O))$, and the mutual information with a discrete
-variable is bounded by its entropy, which is at most $\ln q$.
+By the chain rule in $[0,\infty]$ and by sufficiency,
+$I(\Df;O)=I(\Df;E(O))+I(\Df;O\mid E(O))=I(\Df;E(O))$; moreover, the mutual information with a
+discrete variable is bounded by its entropy, which is at most $\ln q$.
 \end{proof}
 
 \begin{example}[Linear discriminant in any dimension]\label{ex:lenses:lda}
@@ -528,10 +539,11 @@ obtain $\Pi(O)=\mathrm N(CT(O),C)$ a.s., and $T$ is sufficient as before.
 \emph{Information and risk.} Since $\Cov(\Df\mid O)=C$ is deterministic, the law of total
 covariance gives $I_k=C+\E[(CT)(CT)^\top]$, so $\E\abs{CT}^2=k-\tr C$, and (c) follows. With
 $\KL(\mathrm N(m,C)\Vert\mathrm N(0,I_k))=\frac12(\tr C+\abs m^2-k-\ln\det C)$,
-\[
-I(\Df;O)=\E\,\KL\big(\Pi(O)\,\Vert\,\mathrm N(0,I_k)\big)=\tfrac12\big(\tr C+k-\tr C-k-\ln\det C\big)
-=\tfrac12\ln\det(I_k+S).
-\]
+\begin{align*}
+I(\Df;O)&=\E\,\KL\big(\Pi(O)\,\Vert\,\mathrm N(0,I_k)\big)
+=\tfrac12\big(\tr C+\E\abs{CT}^2-k-\ln\det C\big)\\
+&=\tfrac12\big(\tr C+k-\tr C-k-\ln\det C\big)=\tfrac12\ln\det(I_k+S).
+\end{align*}
 Finally $I(\Df;T(O))=I(\Df;O)$ by sufficiency and the chain rule, as in
 Corollary~\ref{cor:lenses:binary}.
 \end{proof}
@@ -567,13 +579,18 @@ bottleneck} functional of Tishby, Pereira and Bialek \cite{Tishby1999} is, for $
 
 \begin{proposition}[The bottleneck]\label{prop:lenses:ib}
 (a) $I(\Df;Z)\le\min\{I(\Df;O),I(O;Z)\}$ for every representation $Z$. (b) If $\beta\le1$, then
-$\mathcal L_\beta(Z)\ge(1-\beta)I(O;Z)\ge0=\mathcal L_\beta(\text{constant})$, so nontrivial
-optimal representations can only arise for $\beta>1$. (c) Among representations with
-$\Delta(Z)=0$, the posterior $\Pi(O)$ minimizes the \emph{compression cost} $I(O;Z)$.
+$\mathcal L_\beta(Z)\ge(1-\beta)I(O;Z)\ge0=\mathcal L_\beta(\text{constant})$; hence constant
+representations minimize $\mathcal L_\beta$, and for $\beta<1$ every minimizer satisfies
+$I(O;Z)=0$, i.e.\ is independent of $O$; informative optimal representations therefore require
+$\beta\ge1$. (c) Among representations with $\Delta(Z)=0$, the posterior $\Pi(O)$ minimizes the
+\emph{compression cost} $I(O;Z)$.
 \end{proposition}
 \begin{proof}
 (a) Both inequalities are the data-processing inequality for the Markov chain $\Df - O - Z$.
-(b) follows from (a). (c) is Theorem~\ref{thm:lenses:minimal}(c).
+(b) By (a), $I(\Df;Z)\le I(\Df;O)<\infty$, so $\mathcal L_\beta(Z)\in(-\infty,\infty]$ is well
+defined, and $\mathcal L_\beta(Z)\ge I(O;Z)-\beta I(O;Z)$. If $\beta<1$ and
+$\mathcal L_\beta(Z)=0$, then $(1-\beta)I(O;Z)\le0$. (c) is Theorem~\ref{thm:lenses:minimal}(c),
+because $\Delta(Z)=0$ means sufficiency.
 \end{proof}
 
 \begin{proposition}[Excess risk of an insufficient representation]\label{prop:lenses:excess}
@@ -676,8 +693,9 @@ $\{\tau(a),\tau(\iota a)\}\in\big\{\{\mathsf{int},\mathsf{rep}\},\{\mathsf{int},
 \{\mathsf{ins},\mathsf{cor}\}\big\}$; the pair $\{a,\iota a\}$ is a \emph{double arrow}
 $\leftrightarrows$.
 \end{enumerate}
-The \emph{global state space} is $\mathbb X=\prod_{m\in M}\Xc_m$, Polish because $M$ is countable;
-for $x\in\mathbb X$ and $m\in M$, $x_{-m}$ denotes the family of coordinates other than $m$.
+The \emph{global state space} $\mathbb X=\prod_{m\in M}\Xc_m$ is Polish by
+Lemma~\ref{lem:lenses:polish}, because $M$ is countable. For $x\in\mathbb X$ and $m\in M$, $x_{-m}$
+denotes the family of coordinates other than $m$.
 \end{definition}
 
 Figure~\ref{fig:lenses:blueprint} reproduces the blueprint of \cite[p.~2]{FP}, and
@@ -833,7 +851,8 @@ $\lambda_t$ and the motion $m_t$. (b) \emph{``The device subsequently observes, 
 learns, \dots, until reached terminal criterion''} \cite[p.~5]{FP} is a closed-loop process stopped
 at a stopping time $\tau$ of its natural filtration; the stopped process $(X_{t\wedge\tau})_t$ is
 well defined. (c) A synchronous update of all modules, $Q(x,\cdot)=\bigotimes_mU_m(x,\cdot)$ with
-kernels $U_m\colon\mathbb X\to\Pc(\Xc_m)$, is covered by the same argument. (d) The dots and the
+kernels $U_m\colon\mathbb X\to\Pc(\Xc_m)$, is covered by the same argument, $Q$ being a kernel by
+Lemma~\ref{lem:lenses:productkernel}. (d) The dots and the
 vertical arrows \emph{``to be integrated''} \cite[p.~3]{FP} describe an increasing sequence of
 architectures (calibrations of calibrations); their union is a countable architecture, to which
 Theorem~\ref{thm:lenses:closedloop} applies directly.
@@ -858,10 +877,10 @@ conditional generators, i.e.\ by the same construction with $G$ depending also o
 part of the data.
 \end{definition}
 
-For a bounded continuous positive-definite kernel $k$ on $\Xc$ with $K=\sup_xk(x,x)<\infty$ and
-reproducing kernel Hilbert space $\Hc_k$, the map $x\mapsto k(x,\cdot)\in\Hc_k$ is continuous,
+Let $\Hc_k$ be the reproducing kernel Hilbert space of a bounded continuous positive-definite
+kernel $k$ on $\Xc$, and put $K=\sup_xk(x,x)<\infty$. The map $x\mapsto k(x,\cdot)\in\Hc_k$ is continuous,
 because $\norm{k(x,\cdot)-k(y,\cdot)}^2=k(x,x)-2k(x,y)+k(y,y)$, and bounded by $\sqrt K$; hence the
-mean embedding $m_\mu=\int k(x,\cdot)\,\mu(\dd x)$ is a Bochner integral,
+mean embedding $m_\mu=\int k(x,\cdot)\,\mu(\dd x)$ is a Bochner integral, one has
 $\ip{m_\mu}{m_\nu}_{\Hc_k}=\iint k\,\dd\mu\,\dd\nu$, and the \emph{maximum mean discrepancy}
 \begin{equation}\label{eq:lenses:mmd}
 \mathrm{MMD}_k(\mu,\nu)=\norm{m_\mu-m_\nu}_{\Hc_k}
@@ -893,10 +912,11 @@ Wasserstein distance $W_1$ \cite{Villani2009} and for $D(\mu,P)=\KL(P\Vert\mu)$
 \cite{PolyanskiyWu2025}, and equally with $P$ replaced by $\hat P_N$.
 (b) Let $D=\mathrm{MMD}_k$, let $X_1,\dots,X_N$ be i.i.d.\ with law $P$, and let $\hat\theta_N$ be
 any minimizer of $\theta\mapsto\mathrm{MMD}_k(P_\theta,\hat P_N)$, which exists by (a). Then
-\begin{equation}\label{eq:lenses:mmdrate}
+\begin{gather}
 \mathrm{MMD}_k(P_{\hat\theta_N},P)\le\min_{\theta\in\Theta}\mathrm{MMD}_k(P_\theta,P)
-+2\,\mathrm{MMD}_k(\hat P_N,P),\qquad \E\,\mathrm{MMD}_k(\hat P_N,P)\le\sqrt{K/N}.
-\end{equation}
++2\,\mathrm{MMD}_k(\hat P_N,P),\label{eq:lenses:mmdoracle}\\
+\E\,\mathrm{MMD}_k(\hat P_N,P)\le\sqrt{K/N}.\label{eq:lenses:mmdrate}
+\end{gather}
 These bounds hold for every Polish $\Xc$, in particular for $\Xc=\R^d$ with arbitrary $d$ and for
 separable Hilbert spaces (regimes D1--D3).
 \end{theorem}
@@ -906,31 +926,56 @@ Lemma~\ref{lem:lenses:continuity}, so $\liminf_jD(P_{\theta_j},P)\ge D(P_\theta,
 minimizing sequence, compactness provides a convergent subsequence with limit $\theta^\ast$, and
 lower semicontinuity gives $D(P_{\theta^\ast},P)\le\inf_\theta D(P_\theta,P)$. (b) For every
 $\theta$, by the triangle inequality and the minimality of $\hat\theta_N$,
-\[
-\mathrm{MMD}(P_{\hat\theta_N},P)\le\mathrm{MMD}(P_{\hat\theta_N},\hat P_N)+\mathrm{MMD}(\hat P_N,P)
-\le\mathrm{MMD}(P_\theta,\hat P_N)+\mathrm{MMD}(\hat P_N,P)\le\mathrm{MMD}(P_\theta,P)+2\,\mathrm{MMD}(\hat P_N,P).
-\]
+\begin{align*}
+\mathrm{MMD}(P_{\hat\theta_N},P)&\le\mathrm{MMD}(P_{\hat\theta_N},\hat P_N)+\mathrm{MMD}(\hat P_N,P)\\
+&\le\mathrm{MMD}(P_\theta,\hat P_N)+\mathrm{MMD}(\hat P_N,P)\le\mathrm{MMD}(P_\theta,P)
++2\,\mathrm{MMD}(\hat P_N,P).
+\end{align*}
 Further, $m_{\hat P_N}-m_P=\frac1N\sum_{i=1}^N\xi_i$ with i.i.d.\ centred $\Hc_k$-valued
 $\xi_i=k(X_i,\cdot)-m_P$, so
 $\E\norm{m_{\hat P_N}-m_P}^2=\frac1N\E\norm{\xi_1}^2=\frac1N\big(\E k(X_1,X_1)-\norm{m_P}^2\big)\le\frac KN$,
 and Jensen's inequality yields the second bound.
 \end{proof}
 
-\begin{remark}\label{rem:lenses:dgn}
-Minimizing $\theta\mapsto\KL(\hat P_N\Vert P_\theta)$ over a dominated family is maximum likelihood.
-The empirical Wasserstein distance converges at the rate $N^{-1/d}$ for $d\ge3$
-(Section~\ref{sec:count}), whereas the rate in \eqref{eq:lenses:mmdrate} is free of $d$, which makes
-the maximum mean discrepancy the natural inspection for high-dimensional nodes. The loop (7) of
-Figure~\ref{fig:lenses:blueprint}, $\theta_{t+1}=\mathfrak c(\theta_t,X^{(t)}_{1:N})$ with fresh data
-$X^{(t)}_{1:N}$, is a closed-loop process in the sense of Theorem~\ref{thm:lenses:closedloop}; the
-convergence of stochastic-approximation corrections is treated in \cite{RobbinsMonro1951,KushnerYin2003}.
+\begin{remark}[Likelihood, Wasserstein and dimension]\label{rem:lenses:dgn}
+(a) For a family with densities $p_\theta$ with respect to a $\sigma$-finite measure, maximum
+likelihood minimizes the empirical cross-entropy $-\frac1N\sum_{i=1}^N\ln p_\theta(X_i)$; if $P$ has
+a density $p$ with $\E\abs{\ln p(X_1)}<\infty$, the expectation of this quantity is
+$\KL(P\Vert P_\theta)-\E\ln p(X_1)$, so that maximum likelihood is the empirical form of the
+inspection $\KL(P\Vert P_\theta)$. The empirical law must not be inserted into the first argument:
+$\KL(\hat P_N\Vert P_\theta)=\infty$ whenever $P_\theta$ has no atoms.
+
+(b) The Wasserstein inspection suffers from the dimension. Let $P$ be the uniform law on
+$[0,1]^d$, let $\nu$ be any law carried by at most $N$ points (for instance $\hat P_N$), let
+$\omega_d$ be the volume of the Euclidean unit ball and $r=(2N\omega_d)^{-1/d}$. The union $U$ of
+the balls of radius $r$ about the atoms of $\nu$ has volume at most $N\omega_dr^d=\frac12$, so under
+every coupling $\gamma$ of $P$ and $\nu$ a mass at least $P([0,1]^d\setminus U)\ge\frac12$ travels a
+distance at least $r$, and
+\begin{equation}\label{eq:lenses:w1lower}
+W_1(\nu,P)\ge\tfrac12\,(2N\omega_d)^{-1/d}\qquad\text{for every such }\nu.
+\end{equation}
+Thus no estimate of $P$ by a law with $N$ atoms is better than of order $N^{-1/d}$ in $W_1$ (upper
+bounds of this order for $d\ge3$ are in \cite{FournierGuillin2015}); and since
+$\omega_d^{1/d}\sim\sqrt{2\pi e/d}$, for fixed $N$ the bound \eqref{eq:lenses:w1lower} even grows
+like $\frac12\sqrt{d/(2\pi e)}$ as $d\to\infty$. The rate \eqref{eq:lenses:mmdrate}, by contrast, is
+free of $d$. The price is that $\mathrm{MMD}_k$ is weaker: for the Gaussian kernel of bandwidth
+$s$, $\norm{k(x,\cdot)-k(y,\cdot)}^2=2-2e^{-\abs{x-y}^2/(2s^2)}\le\abs{x-y}^2/s^2$, whence
+$\mathrm{MMD}_k\le W_1/s$ by integrating against a coupling, while $\mathrm{MMD}_k\le\sqrt2$ and
+$W_1(\delta_0,\delta_x)=\abs x$, so that $W_1$ is bounded by no function of $\mathrm{MMD}_k$.
+
+(c) The loop (7) of Figure~\ref{fig:lenses:blueprint}, $\theta_{t+1}=\mathfrak
+c(\theta_t,X^{(t)}_{1:N})$ with fresh data $X^{(t)}_{1:N}$, is a closed-loop process in the sense
+of Theorem~\ref{thm:lenses:closedloop}; the convergence of stochastic-approximation corrections is
+treated in \cite{RobbinsMonro1951,KushnerYin2003}.
 \end{remark}
 
 \Para{\thesection.9. Virtuality/reality synchronization.}
 \begin{definition}[Index structures and synchronizations]\label{def:lenses:index}
 An \emph{index structure} is a set $I$ equipped with one of the following: (a) no structure (a
 bare enumeration); (b) a total order $\le$ (time indices); (c) a metric $\varrho_I$ (location
-indices); or a product of such structures (space--time indices). A \emph{synchronization} of a real
+indices); or (d) a product $I=I_1\times I_2$ of two such structures (space--time indices), whose
+isomorphisms are, by definition, the maps $\varphi_1\times\varphi_2$ with isomorphisms $\varphi_i$
+of the factors. A \emph{synchronization} of a real
 process $(X_i)_{i\in I}$ with a simulated process $(X'_j)_{j\in J}$, both indexed by structures of
 the same kind, is an isomorphism $\varphi\colon I\to J$ of the structure (a bijection, an order
 isomorphism, or an isometry); the synchronized simulated process is $(X'_{\varphi(i)})_{i\in I}$.
@@ -960,16 +1005,21 @@ freedom left is an unknown delay $\tau\in\Z$, a single integer parameter. Parts 
 formalize \emph{``for synchronization over indices other than time does one need a sense of order
 over the indices more than enumeration''} \cite[p.~8]{FP}: with a bare enumeration of $m$ location
 indices every one of the $m!$ bijections is admissible, so the synchronization is not determined by
-the index structure, whereas an order leaves one and the metric of a line leaves two. For product
-structures the automorphism groups multiply.
+the index structure, whereas an order leaves one and the metric of a line leaves two. For a product
+structure the automorphism group is the product of those of the factors; for instance, the time
+index $\Z$ combined with a bare enumeration of $m$ locations leaves an unknown delay together with
+one of $m!$ relabellings.
 
 \begin{theorem}[Sim-to-real gap]\label{thm:lenses:simreal}
 Let $(\Xc,\varrho)$ be a Polish metric space, $\Pc_1(\Xc)$ the set of laws with finite first moment
 and $W_1$ the Kantorovich--Wasserstein distance on $\Pc_1(\Xc)$.
 \begin{enumerate}
-\item[(a)] For $P,P'\in\Pc_1(\Xc)$ and every Lipschitz $f$,
-$\abs{\int f\,\dd P-\int f\,\dd P'}\le\Lip(f)\,W_1(P,P')$; by the Kantorovich--Rubinstein theorem
-\cite{Villani2009}, the supremum of the left-hand side over $\Lip(f)\le1$ equals $W_1(P,P')$.
+\item[(a)] For $P,P'\in\Pc_1(\Xc)$ and every Lipschitz function $f\colon\Xc\to\R$,
+\begin{equation}\label{eq:lenses:kr}
+\Big|\int f\,\dd P-\int f\,\dd P'\Big|\le\Lip(f)\,W_1(P,P'),
+\end{equation}
+and, by the Kantorovich--Rubinstein theorem \cite{Villani2009}, the supremum of the left-hand side
+over all $f$ with $\Lip(f)\le1$ equals $W_1(P,P')$.
 \item[(b)] Let $Q$ (real one-step dynamics) and $Q'$ (simulator) be Markov kernels on $\Xc$ with
 values in $\Pc_1(\Xc)$ such that $W_1(Q(x,\cdot),Q(y,\cdot))\le\kappa\,\varrho(x,y)$ for all
 $x,y$ and $\sup_xW_1(Q(x,\cdot),Q'(x,\cdot))\le\varepsilon$. Then for every $\mu\in\Pc_1(\Xc)$ and
@@ -980,28 +1030,39 @@ W_1(\mu Q^t,\mu Q'^t)\le\varepsilon\sum_{s=0}^{t-1}\kappa^s ,
 so the real and simulated chains started from $\mu$ satisfy $\abs{\E f(X_t)-\E f(X'_t)}\le
 \Lip(f)\,\varepsilon\sum_{s<t}\kappa^s$, which is bounded by $\Lip(f)\,\varepsilon/(1-\kappa)$
 uniformly in $t$ if $\kappa<1$.
-\item[(c)] Let $\Xc=\prod_{v\in V}\Xc_v$ for a finite node set $V$ with $\varrho=\sum_v\varrho_v$, and
-let $Q(x,\cdot)=\bigotimes_vQ_v(x,\cdot)$, $Q'(x,\cdot)=\bigotimes_vQ'_v(x,\cdot)$ with node kernels
-$Q_v,Q'_v\colon\Xc\to\Pc_1(\Xc_v)$ satisfying
-$W_1(Q_v(x,\cdot),Q_v(y,\cdot))\le\sum_{u\in V}c_{vu}\varrho_u(x_u,y_u)$ and
-$\sup_xW_1(Q_v(x,\cdot),Q'_v(x,\cdot))\le\varepsilon_v$. Then (b) holds with
-$\kappa=\max_{u}\sum_{v}c_{vu}$ and $\varepsilon=\sum_v\varepsilon_v$.
+\item[(c)] Let $V$ be a finite node set, let $\Xc$ be the product of the Polish metric spaces
+$(\Xc_v,\varrho_v)$, $v\in V$, with the metric $\varrho(x,y)=\sum_v\varrho_v(x_v,y_v)$, and let $Q(x,\cdot)=\bigotimes_vQ_v(x,\cdot)$ and
+$Q'(x,\cdot)=\bigotimes_vQ'_v(x,\cdot)$ with node kernels $Q_v,Q'_v\colon\Xc\to\Pc_1(\Xc_v)$ and
+constants $c_{vu}\ge0$, $\varepsilon_v\ge0$ such that, for all $v\in V$ and $x,y\in\Xc$,
+\[
+W_1\big(Q_v(x,\cdot),Q_v(y,\cdot)\big)\le\sum_{u\in V}c_{vu}\,\varrho_u(x_u,y_u),\qquad
+W_1\big(Q_v(x,\cdot),Q'_v(x,\cdot)\big)\le\varepsilon_v .
+\]
+Then (b) holds with $\kappa=\max_{u}\sum_{v}c_{vu}$ and $\varepsilon=\sum_v\varepsilon_v$.
 \end{enumerate}
 \end{theorem}
 \begin{proof}
 (a) For every coupling $\gamma$ of $P$ and $P'$,
-$\abs{\int f\,\dd P-\int f\,\dd P'}=\abs{\int(f(x)-f(y))\,\gamma(\dd x,\dd y)}\le\Lip(f)\int\varrho\,\dd\gamma$;
+\[
+\Big|\int f\,\dd P-\int f\,\dd P'\Big|=\Big|\int\big(f(x)-f(y)\big)\,\gamma(\dd x,\dd y)\Big|
+\le\Lip(f)\int\varrho\,\dd\gamma ;
+\]
 take the infimum over $\gamma$.
 
 (b) Fix $x_0$. By the triangle inequality for $W_1$,
-$\int\varrho(x_0,y)\,Q(x,\dd y)=W_1(Q(x,\cdot),\delta_{x_0})\le\kappa\varrho(x,x_0)+W_1(Q(x_0,\cdot),\delta_{x_0})$,
-and similarly for $Q'$ with an additional $\varepsilon$; hence $\mu Q^t,\mu Q'^t\in\Pc_1(\Xc)$ for all
-$t$. Let $f$ be $1$-Lipschitz. By (a), $\abs{Qf(x)-Qf(y)}\le W_1(Q(x,\cdot),Q(y,\cdot))\le\kappa\varrho(x,y)$
-and $\abs{Qf(x)-Q'f(x)}\le\varepsilon$. Writing $e_t=W_1(\mu Q^t,\mu Q'^t)$,
 \[
-\int f\,\dd(\mu Q^{t+1})-\int f\,\dd(\mu Q'^{t+1})
-=\Big[\int Qf\,\dd(\mu Q^t)-\int Qf\,\dd(\mu Q'^t)\Big]+\int(Qf-Q'f)\,\dd(\mu Q'^t)\le\kappa e_t+\varepsilon ,
+\int\varrho(x_0,y)\,Q(x,\dd y)=W_1\big(Q(x,\cdot),\delta_{x_0}\big)
+\le\kappa\varrho(x,x_0)+W_1\big(Q(x_0,\cdot),\delta_{x_0}\big),
 \]
+and similarly for $Q'$ with an additional $\varepsilon$; hence $\mu Q^t,\mu Q'^t\in\Pc_1(\Xc)$ for all
+$t$. Let $f$ be $1$-Lipschitz and write $Qf(x)=\int f(y)\,Q(x,\dd y)$. By (a),
+$\abs{Qf(x)-Qf(y)}\le\kappa\varrho(x,y)$ and $\abs{Qf(x)-Q'f(x)}\le\varepsilon$. Writing
+$e_t=W_1(\mu Q^t,\mu Q'^t)$,
+\begin{align*}
+&\int f\,\dd(\mu Q^{t+1})-\int f\,\dd(\mu Q'^{t+1})\\
+&\qquad=\Big[\int Qf\,\dd(\mu Q^t)-\int Qf\,\dd(\mu Q'^t)\Big]+\int(Qf-Q'f)\,\dd(\mu Q'^t)
+\le\kappa e_t+\varepsilon ,
+\end{align*}
 using (a) for the $\kappa$-Lipschitz function $Qf$. Taking the supremum over $f$ and using the
 Kantorovich--Rubinstein theorem gives $e_{t+1}\le\kappa e_t+\varepsilon$ with $e_0=0$, whence
 \eqref{eq:lenses:simreal}; the bound on $\E f(X_t)-\E f(X'_t)$ follows from (a).
@@ -1009,18 +1070,348 @@ Kantorovich--Rubinstein theorem gives $e_{t+1}\le\kappa e_t+\varepsilon$ with $e
 (c) If $\gamma_v$ are couplings of $\mu_v,\nu_v\in\Pc_1(\Xc_v)$, their product is a coupling of
 $\bigotimes_v\mu_v$ and $\bigotimes_v\nu_v$ with cost $\sum_v\int\varrho_v\,\dd\gamma_v$, so
 $W_1(\bigotimes_v\mu_v,\bigotimes_v\nu_v)\le\sum_vW_1(\mu_v,\nu_v)$. Therefore
-$W_1(Q(x,\cdot),Q(y,\cdot))\le\sum_v\sum_uc_{vu}\varrho_u(x_u,y_u)\le\big(\max_u\sum_vc_{vu}\big)\varrho(x,y)$
-and $W_1(Q(x,\cdot),Q'(x,\cdot))\le\sum_v\varepsilon_v$.
+\[
+W_1\big(Q(x,\cdot),Q(y,\cdot)\big)\le\sum_{v}\sum_{u}c_{vu}\,\varrho_u(x_u,y_u)
+\le\Big(\max_u\sum_vc_{vu}\Big)\varrho(x,y),
+\]
+and likewise $W_1(Q(x,\cdot),Q'(x,\cdot))\le\sum_v\varepsilon_v$.
 \end{proof}
 
 \begin{remark}[Dependence on the node count and on the dimension]\label{rem:lenses:simnodes}
 The simulator error is additive over data-nodes, $\varepsilon=\sum_v\varepsilon_v$, and the
 amplification factor $\kappa$ is the largest column sum of the interlink sensitivity matrix
 $(c_{vu})$. On the complete digraph of order $n$ (Section~\ref{sec:star}) with $c_{vv}=\kappa_0<1$
-and $c_{vu}=c$ for $u\ne v$ one has $\kappa=\kappa_0+(n-1)c$, so a bound uniform in time requires
-$c<(1-\kappa_0)/(n-1)$: the interlinks must weaken as the number of nodes grows. For
+and $c_{vu}=c$ for $u\ne v$ one has $\kappa=\kappa_0+(n-1)c$, so the time-uniform bound of
+Theorem~\ref{thm:lenses:simreal}(b) is available exactly when $c<(1-\kappa_0)/(n-1)$: for this
+guarantee the interlinks must weaken as the number of nodes grows. For
 $\Xc_v=\R^{d_v}$ with the Euclidean metric and Gaussian node kernels that differ only in their
 means, $Q_v(x,\cdot)=\mathrm N(m_v(x),\Sigma_v)$ and $Q'_v(x,\cdot)=\mathrm N(m'_v(x),\Sigma_v)$, the
 translation coupling gives $\varepsilon_v\le\sup_x\abs{m_v(x)-m'_v(x)}$, which involves $d_v$ only
 through this Euclidean norm.
 \end{remark}
+
+
+Theorem~\ref{thm:lenses:simreal} compares laws; synchronization also asks for the two trajectories
+on one probability space, i.e.\ for a coupling of the real and the simulated process.
+
+\begin{proposition}[Coupling of the real and the simulated process]\label{prop:lenses:coupling}
+Under the hypotheses of Theorem~\ref{thm:lenses:simreal}(b), for every $\mu\in\Pc_1(\Xc)$ there is a
+Markov chain $((X_t,X'_t))_{t\in\N_0}$ on $\Xc\times\Xc$ with $X_0=X'_0\sim\mu$, whose components
+are Markov chains with kernels $Q$ and $Q'$ respectively, such that
+\begin{equation}\label{eq:lenses:coupling}
+\E\,\varrho(X_t,X'_t)\le\varepsilon\sum_{s=0}^{t-1}\kappa^s\qquad(t\in\N);
+\end{equation}
+hence $\E\abs{f(X_t)-f(X'_t)}\le\Lip(f)\,\varepsilon\sum_{s<t}\kappa^s$ for every Lipschitz $f$.
+\end{proposition}
+\begin{proof}
+Since $(x,x')\mapsto(Q(x,\cdot),Q'(x',\cdot))$ is measurable and $\varrho$ is a continuous
+nonnegative cost, the measurable selection theorem for optimal transference plans
+\cite{Villani2009} yields a kernel $\Gamma\colon\Xc\times\Xc\to\Pc(\Xc\times\Xc)$ such that
+$\Gamma((x,x'),\cdot)$ is a coupling of $Q(x,\cdot)$ and $Q'(x',\cdot)$ with
+$\int\varrho\,\dd\Gamma((x,x'),\cdot)=W_1(Q(x,\cdot),Q'(x',\cdot))$. Let $((X_t,X'_t))_t$ be the
+Markov chain with kernel $\Gamma$ and initial law $\Law(X,X)$, $X\sim\mu$
+(Theorem~\ref{thm:prelim:ionescu}). As the marginals of $\Gamma((x,x'),\cdot)$ are $Q(x,\cdot)$ and
+$Q'(x',\cdot)$, $\Prob(X_{t+1}\in B\mid X_{0:t},X'_{0:t})=Q(X_t,B)$ a.s., and likewise for $X'$;
+so the components are Markov chains with kernels $Q$ and $Q'$. With
+$c_t=\E\,\varrho(X_t,X'_t)\in[0,\infty]$ we have $c_0=0$ and, by the triangle inequality for $W_1$
+and the hypotheses,
+\[
+c_{t+1}=\E\,W_1\big(Q(X_t,\cdot),Q'(X'_t,\cdot)\big)
+\le\E\,W_1\big(Q(X_t,\cdot),Q(X'_t,\cdot)\big)+\varepsilon\le\kappa c_t+\varepsilon .\qedhere
+\]
+\end{proof}
+
+Once a synchronization (Definition~\ref{def:lenses:index}) has identified the time indices,
+Proposition~\ref{prop:lenses:coupling} is our formal reading of \emph{``virtuality/reality
+synchronization for simulation pre-deploy''} \cite[p.~1]{FP}. Under the hypotheses of
+Theorem~\ref{thm:lenses:simreal}(c) its constants are $\kappa=\max_u\sum_vc_{vu}$ and
+$\varepsilon=\sum_v\varepsilon_v$.
+
+\Para{\thesection.10. Modules and lenses indexed by data-nodes.} The $\ast\ast\ast$-box is a list of
+node domains, \emph{``interlinked by representation of [Reality] by [GlobeMaps, PcChips, MolStruct,
+ConductCrossObservation]''} \cite[p.~3]{FP}; the DL-StarSystem is to \emph{``Start rudimentarily
+with 5 nodes''}, \emph{``One obvious generalization lies in DL-StarSystems of the n'th order''},
+and node data range over \emph{``Datatypes: Numeric Array, Image, Sound''} and \emph{``Microscale
+$\rightarrow$ Exascale''} \cite[p.~16]{FP}. We therefore index modules and lenses by a node set $V$
+as in Definition~\ref{def:prelim:nodes}, finite or countably infinite ($n=\abs V\le\aleph_0$), with
+no restriction on the dimensions of the node spaces. The following fact is standard
+\cite{Kechris1995classical}; its short proof shows why no result of this section depends on $n$.
+
+\begin{lemma}[Countable products of Polish spaces]\label{lem:lenses:polish}
+Let $V=\{v_1,v_2,\dots\}$ be finite or countably infinite, let $(\Xc_v,\varrho_v)$ be complete
+separable metric spaces, and on $\Xc_V=\prod_{v\in V}\Xc_v$ put
+$\varrho_V(x,y)=\sum_k2^{-k}\min\{1,\varrho_{v_k}(x_{v_k},y_{v_k})\}$. Then (a) $\varrho_V$ is a
+complete separable metric inducing the product topology, so that $\Xc_V$ is Polish and convergence
+in $\Xc_V$ is coordinatewise convergence; (b) $\Bor(\Xc_V)=\bigotimes_{v}\Bor(\Xc_v)$, and the
+\emph{cylinders} $\prod_{k\le K}B_k\times\prod_{k>K}\Xc_{v_k}$, $B_k\in\Bor(\Xc_{v_k})$, form a
+$\pi$-system generating it.
+\end{lemma}
+\begin{proof}
+If $V$ is finite, all indices below are at most $n$. Since $t\mapsto\min\{1,t\}$ is nondecreasing
+and subadditive, $\varrho_V$ is a metric. (a) Fix $x$ and $r>0$. If $2^{-K}<r/2$, the product-open
+set $\{y:\varrho_{v_k}(x_{v_k},y_{v_k})<r/2,\ k\le K\}$ lies in the ball $B(x,r)$. If
+$U=\{y:y_{v_k}\in U_k,\ k\le K\}$ is product-open, $x\in U$, and $s\in(0,1]$ is such that the
+$\varrho_{v_k}$-ball of radius $s$ about $x_{v_k}$ lies in $U_k$ for $k\le K$, then
+$B(x,2^{-K}s)\subseteq U$, since $\varrho_V(x,y)<2^{-K}s$ forces
+$\min\{1,\varrho_{v_k}(x_{v_k},y_{v_k})\}<2^{k-K}s\le s$ for $k\le K$. Hence the topologies
+coincide. For countable dense sets $D_v\subseteq\Xc_v$ and points $a_v\in\Xc_v$, the countable set of
+all $y$ with $y_{v_k}\in D_{v_k}$ for $k\le K$ and $y_{v_k}=a_{v_k}$ for $k>K$ ($K\in\N$) meets every
+ball, by the first inclusion. If $(x^j)$ is Cauchy, the bound
+$\min\{1,\varrho_{v_k}(x^i_{v_k},x^j_{v_k})\}\le2^k\varrho_V(x^i,x^j)$ shows that every coordinate is
+Cauchy, hence convergent, and coordinatewise convergence implies $\varrho_V$-convergence by dominated
+convergence for the series. (b) The projections are continuous, so
+$\bigotimes_v\Bor(\Xc_v)\subseteq\Bor(\Xc_V)$. Conversely, the cylinders whose factors belong to
+countable bases of the spaces $\Xc_{v_k}$ form a countable base, so every open set is a countable
+union of cylinders. An intersection of two cylinders is a cylinder.
+\end{proof}
+
+\begin{lemma}[Products of kernels]\label{lem:lenses:productkernel}
+Let $\Xc$ and $\Yc_v$, $v\in V$, be Polish, $V$ finite or countable, and let
+$K_v\colon\Xc\to\Pc(\Yc_v)$ be Markov kernels. For every $x$ there is a unique
+$\bigotimes_vK_v(x,\cdot)\in\Pc(\prod_v\Yc_v)$ giving each cylinder
+$\prod_{k\le K}B_k\times\prod_{k>K}\Yc_{v_k}$ the mass $\prod_{k\le K}K_{v_k}(x,B_k)$, and
+$x\mapsto\bigotimes_vK_v(x,\cdot)$ is a Markov kernel.
+\end{lemma}
+\begin{proof}
+Existence follows from the Ionescu-Tulcea theorem (Theorem~\ref{thm:prelim:ionescu}) with the
+one-step kernels $(y_{v_1},\dots,y_{v_{k-1}})\mapsto K_{v_k}(x,\cdot)$, which ignore the past, and
+uniqueness from Lemma~\ref{lem:lenses:polish}(b), since probability measures that agree on a
+generating $\pi$-system are equal. On cylinders, $x\mapsto\bigotimes_vK_v(x,C)$ is a finite product
+of measurable functions; the sets $C$ for which it is measurable form a Dynkin system, which
+therefore contains all Borel sets.
+\end{proof}
+
+\begin{remark}[Modules indexed by data-nodes]\label{rem:lenses:nodemodules}
+An architecture is \emph{node-indexed} over $V$ if $M=M_0\sqcup(V\times\{\mathsf d,\mathsf r\})$ with
+a countable set $M_0$ of global modules (Reality, Cross-DL, calibrators, walker), module
+$(v,\mathsf d)$ carrying the node data space $\Xc_v$, module $(v,\mathsf r)$ a Polish
+representation space $\Zc_v$, and a double arrow $(v,\mathsf d)\leftrightarrows(v,\mathsf r)$ of
+types $\{\mathsf{int},\mathsf{rep}\}$ carrying a node encoder and a node decoder; interlinks
+(Section~\ref{sec:star}) are further arrows. This is the formal object behind the links (9),
+$(\ast\ast\ast)$ and $(\ast\ast\ast\ast)$ of Table~\ref{tab:lenses:links}. By
+Lemma~\ref{lem:lenses:polish}, Theorem~\ref{thm:lenses:closedloop} holds verbatim for every
+$n\le\aleph_0$. A random or time-varying set of active nodes (R3, R4) is one further module, with the
+compact metrizable state space $\{0,1\}^V$, whose state decides which node modules may fire.
+\end{remark}
+
+\begin{definition}[Product lens over a node set]\label{def:lenses:product}
+Let $V$ be finite or countably infinite and $\ell_v\colon\lensesW\to\Pc(\Ob_v)$, $v\in V$, lenses.
+The \emph{product lens} is $\ell_V=\bigotimes_{v\in V}\ell_v\colon\lensesW\to\Pc(\Ob_V)$,
+$\Ob_V=\prod_{v\in V}\Ob_v$, $\ell_V(w,\cdot)=\bigotimes_{v\in V}\ell_v(w,\cdot)$, a lens by
+Lemma~\ref{lem:lenses:productkernel}; for $U\subseteq V$, $\ell_U=\bigotimes_{v\in U}\ell_v$, and
+$\ell_\emptyset$ is blind. An observation $O_V=(O_v)_{v\in V}$ through $\ell_V$ consists of node
+observations that are conditionally independent given $(\Df,W)$, $O_v$ having conditional law
+$\ell_v(W,\cdot)$. The product lens is \emph{node-local} if $\lensesW=\prod_{v}\lensesW_v$ and
+$\ell_v(w,\cdot)=\ell^\circ_v(w_v,\cdot)$ for lenses $\ell^\circ_v\colon\lensesW_v\to\Pc(\Ob_v)$.
+\end{definition}
+
+\begin{proposition}[Products of sharper lenses are sharper]\label{prop:lenses:product}
+Let $V$ be finite or countably infinite and, for $v\in V$, let $\ell_v\succeq\ell'_v$ be lenses on
+$\lensesW$ with observation spaces $\Ob_v$, $\Ob'_v$ and garblings $G_v\colon\Ob_v\to\Pc(\Ob'_v)$,
+$\ell'_v=G_v\circ\ell_v$. Then:
+\begin{enumerate}
+\item[(a)] $G_V(o,\cdot)=\bigotimes_{v}G_v(o_v,\cdot)$ defines a Markov kernel
+$G_V\colon\Ob_V\to\Pc(\Ob'_V)$ with $\ell'_V=G_V\circ\ell_V$; hence
+$\bigotimes_v\ell_v\succeq\bigotimes_v\ell'_v$;
+\item[(b)] $\ell_V\succeq\ell_U$ for every $U\subseteq V$; in particular $\ell_V$ is an upper bound
+of $\{\ell_v:v\in V\}$;
+\item[(c)] $R_\pi(\ell_V)\le R_\pi(\ell'_V)$ for every decision problem and prior, and
+$I(\Df;O'_V)\le I(\Df;O_V)$ for observations of one reality through $\ell'_V$ and $\ell_V$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+(a) $G_V$ is a kernel by Lemma~\ref{lem:lenses:productkernel}, applied on $\Xc=\Ob_V$ to
+$o\mapsto G_v(o_v,\cdot)$. Fix $w$ and a cylinder $C'=\prod_{k\le K}B'_k\times\prod_{k>K}\Ob'_{v_k}$.
+The image of $\ell_V(w,\cdot)$ under $o\mapsto(o_{v_1},\dots,o_{v_K})$ is
+$\bigotimes_{k\le K}\ell_{v_k}(w,\cdot)$, so by Fubini's theorem
+\begin{align*}
+(G_V\circ\ell_V)(w,C')&=\int\ell_V(w,\dd o)\prod_{k\le K}G_{v_k}(o_{v_k},B'_k)
+=\prod_{k\le K}\int\ell_{v_k}(w,\dd o_k)\,G_{v_k}(o_k,B'_k)\\
+&=\prod_{k\le K}\ell'_{v_k}(w,B'_k)=\ell'_V(w,C').
+\end{align*}
+By Lemma~\ref{lem:lenses:polish}(b) the two probability measures agree on $\Bor(\Ob'_V)$.
+(b) For the continuous projection $p_U\colon\Ob_V\to\Ob_U$, $\ell_V(w,\cdot)\circ p_U^{-1}$ and
+$\ell_U(w,\cdot)$ agree on cylinders, so $\ell_U=\delta_{p_U}\circ\ell_V$. (c) follows from (a),
+Theorem~\ref{thm:lenses:garbling} and Corollary~\ref{cor:lenses:info}.
+\end{proof}
+
+\begin{remark}\label{rem:lenses:productbound}
+(a) The upper bound in (b) need not be least: for $\lensesW=\R$, $\Df=W\sim\mathrm N(0,1)$ and
+$\ell(w,\cdot)=\mathrm N(w,1)$, Theorem~\ref{thm:lenses:gauss} gives $I(\Df;O)=\frac12\ln2$ through
+$\ell$ and $\frac12\ln3$ through $\ell\otimes\ell$, so by Corollary~\ref{cor:lenses:info} the
+product is strictly sharper than the upper bound $\ell$ of $\{\ell,\ell\}$: two conditionally
+independent looks see more than one. (b) The converse of (a) fails: if $\lensesW$ has two points,
+$\ell_1=\ell'_2$ is perfect and $\ell_2=\ell'_1$ blind, then $\ell_1\otimes\ell_2$ and
+$\ell'_1\otimes\ell'_2$ are equivalent (swap the coordinates), whereas $\ell_2\not\succeq\ell'_2$.
+\end{remark}
+
+\begin{corollary}[Growing node sets]\label{cor:lenses:growing}
+Let $V$ be countable, $(\ell_v)_{v\in V}$ lenses, $V_1\subseteq V_2\subseteq\cdots$ finite sets with
+$\bigcup_tV_t=V$ and $n_t=\abs{V_t}$ (regime R4), $O_V$ an observation through $\ell_V$ and
+$O_{V_t}=(O_v)_{v\in V_t}$. Then: (a) $\ell_{V_1}\preceq\ell_{V_2}\preceq\dots\preceq\ell_V$, and
+with the coordinate projections as garblings, $(\ell_{V_t})_t$ is a sharpening chain whose limit
+lens is Blackwell equivalent to $\ell_V$; (b) if $\E\abs{f(\Df)}<\infty$, then
+$\E[f(\Df)\mid O_{V_t}]\to\E[f(\Df)\mid O_V]$ a.s.\ and in $L^1$; (c) for every decision problem over
+$\lensesW$ with finite $\Ac$ and bounded loss, and $\pi=\Law(W)$, $R_\pi(\ell_{V_t})\downarrow
+R_\pi(\ell_V)$.
+\end{corollary}
+\begin{proof}
+(a) The chain property is Proposition~\ref{prop:lenses:product}(b). The continuous map
+$j(o)=(o|_{V_t})_{t\in\N}$ pushes $\ell_V(w,\cdot)$ forward to a law with the marginals described in
+Theorem~\ref{thm:lenses:limit}(a), so the limit lens is $\ell_\infty=\delta_j\circ\ell_V$ by
+uniqueness; with $t(v)=\min\{t:v\in V_t\}$, the continuous map $q((o^t)_t)=(o^{t(v)}_v)_{v\in V}$
+satisfies $q\circ j=\mathrm{id}$, so $\ell_V=\delta_q\circ\ell_\infty$. (b) By
+Lemma~\ref{lem:lenses:polish}(b), $\sigma(O_{V_t})\uparrow\sigma(O_V)$; apply Lévy's upward theorem
+(Theorem~\ref{thm:prelim:levy}). (c) Monotonicity follows from (a) and
+Theorem~\ref{thm:lenses:garbling}. For $U\subseteq V$ and an action $A$ drawn from
+$\delta(O_U,\cdot)$ conditionally independently of $W$ given $O_U$,
+$\E L(W,A)=\E\sum_a\delta(O_U,\{a\})\E[L(W,a)\mid O_U]\ge\E\min_a\E[L(W,a)\mid O_U]$, with equality
+for the rule choosing the first minimizer in an enumeration of $\Ac$; hence
+$R_\pi(\ell_U)=\E\min_a\E[L(W,a)\mid O_U]$, and (b) for the finitely many bounded variables
+$L(W,a)$, with bounded convergence, gives the limit.
+\end{proof}
+
+By Corollary~\ref{cor:lenses:growing}, observing more nodes never hurts, and the predictions of
+$\Df$ stabilize as $n_t\to\infty$; as in Remark~\ref{rem:lenses:sharpening}, the limit determines
+$\Df$ if and only if $\Df$ is a.s.\ equal to a $\sigma(O_V)$-measurable random element. We now let
+the set of observed nodes be random.
+
+\begin{definition}[Lens with a random node set]\label{def:lenses:randomnodes}
+Let $V$ be countable and $(\ell_v)_{v\in V}$ lenses; let $\partial$ be a point outside all $\Ob_v$,
+$\bar\Ob_v=\Ob_v\sqcup\{\partial\}$ with $\partial$ isolated, and $\bar\Ob_V=\prod_v\bar\Ob_v$, a
+Polish space. For $s\subseteq V$ the \emph{erasure} $e_s\colon\bar\Ob_V\to\bar\Ob_V$ is given by
+$e_s(o)_v=o_v$ for $v\in s$ and $e_s(o)_v=\partial$ for $v\notin s$. Identifying subsets of $V$
+with points of the compact metrizable space $\{0,1\}^V$, the \emph{lens with random node set of law}
+$\varsigma\in\Pc(\{0,1\}^V)$ is
+\[
+\ell_\varsigma(w,B)=\int\varsigma(\dd s)\int\ell_V(w,\dd o)\,\ind_B\big(e_s(o)\big),\qquad
+B\in\Bor(\bar\Ob_V),
+\]
+the law of $e_S(O_V)$ for independent $O_V\sim\ell_V(w,\cdot)$ and $S\sim\varsigma$: the observer sees
+$S$ and the $O_v$, $v\in S$. It formalizes a random number $\abs S$ of available data-nodes,
+independent of the world (regime R3).
+\end{definition}
+
+\begin{proposition}[Random node sets]\label{prop:lenses:randomnodes}
+In the setting of Definition~\ref{def:lenses:randomnodes}:
+\begin{enumerate}
+\item[(a)] $\ell_\varsigma$ is a lens, and $\ell_V\succeq\ell_\varsigma$;
+\item[(b)] if $S\subseteq S'$ a.s.\ for random subsets $S,S'$ of $V$, then
+$\ell_{\Law(S')}\succeq\ell_{\Law(S)}$;
+\item[(c)] if $V=\{v_1,v_2,\dots\}$, $V_k=\{v_1,\dots,v_k\}$ ($k\in\N_0$), $V_\infty=V$, and $S=V_N$ for a
+random $N\in\N_0\cup\{\infty\}$ with $p_k=\Prob(N=k)$, then for every decision problem and prior, with
+$0\cdot\infty=0$,
+\begin{equation}\label{eq:lenses:randomrisk}
+R_\pi\big(\ell_{\Law(S)}\big)=\sum_{k\in\N_0\cup\{\infty\}}p_k\,R_\pi(\ell_{V_k}),
+\end{equation}
+where $k\mapsto R_\pi(\ell_{V_k})$ is nonincreasing; hence, if $N'$ stochastically dominates $N$
+($\Prob(N'\ge k)\ge\Prob(N\ge k)$ for all $k$), then $R_\pi(\ell_{\Law(V_{N'})})\le
+R_\pi(\ell_{\Law(V_N)})$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+The map $(s,o)\mapsto e_s(o)$ is measurable, coordinate by coordinate. (a) The kernel
+$G_\varsigma(o,\cdot)=\int\varsigma(\dd s)\,\delta_{e_s(o)}$ satisfies $\ell_\varsigma=G_\varsigma\circ\ell_V$
+by Tonelli's theorem. (b) Let $\varkappa$ be a regular version of $\Prob(S\in\cdot\mid S')$; as
+$\{(s,s'):s\subseteq s'\}$ is closed, $\varkappa(s',\{s:s\subseteq s'\})=1$ for $\Law(S')$-a.e.\
+$s'$. With the measurable map $\sigma(\bar o)=\{v:\bar o_v\ne\partial\}$ put
+$H(\bar o,\cdot)=\int\varkappa(\sigma(\bar o),\dd s)\,\delta_{e_s(\bar o)}$. For $o\in\Ob_V$,
+$\sigma(e_{s'}(o))=s'$ and $e_s(e_{s'}(o))=e_s(o)$ if $s\subseteq s'$; hence, by Fubini's theorem,
+\begin{align*}
+(H\circ\ell_{\Law(S')})(w,B)&=\int\Law(S')(\dd s')\int\varkappa(s',\dd s)\int\ell_V(w,\dd o)\,
+\ind_B\big(e_s(o)\big)\\
+&=\int\Law(S)(\dd s)\int\ell_V(w,\dd o)\,\ind_B\big(e_s(o)\big)=\ell_{\Law(S)}(w,B).
+\end{align*}
+(c) The sets $\bar\Ob^{(k)}=\{\bar o:\bar o_{v_j}\ne\partial\text{ iff }j\le k\}$ are disjoint and Borel,
+and $\iota_k\colon o\mapsto e_{V_k}(o)$ maps $\Ob_{V_k}$ (padded by $\partial$) bimeasurably onto
+$\bar\Ob^{(k)}$. By Proposition~\ref{prop:lenses:product}(b),
+$\ell_{\Law(S)}(w,\cdot)=\sum_kp_k\,\ell_{V_k}(w,\cdot)\circ\iota_k^{-1}$. A rule $\delta$ for
+$\ell_{\Law(S)}$ induces rules $\delta_k=\delta\circ\iota_k$ for $\ell_{V_k}$ with
+$r(w;\ell_{\Law(S)},\delta)=\sum_kp_k\,r(w;\ell_{V_k},\delta_k)$, which gives ``$\ge$'' in
+\eqref{eq:lenses:randomrisk}; conversely, rules $\delta_k$ chosen separately for each $k$ glue to the
+rule $\delta=\delta_k\circ\iota_k^{-1}$ on $\bar\Ob^{(k)}$, which gives ``$\le$''. By
+Proposition~\ref{prop:lenses:product}(b) and Theorem~\ref{thm:lenses:garbling}, $R_k=R_\pi(\ell_{V_k})$
+is nonincreasing on the well-ordered set $\N_0\cup\{\infty\}$, so for $t\ge0$ the set
+$\{k:R_k>t\}$ is an initial segment, i.e.\ the whole set or $\{k:k<m_t\}$ for some $m_t$, and
+stochastic dominance gives $\Prob(R_N>t)\ge\Prob(R_{N'}>t)$. Integrating over $t\in[0,\infty)$
+(layer-cake formula) yields $\E R_N\ge\E R_{N'}$, which by \eqref{eq:lenses:randomrisk} is the
+claim.
+\end{proof}
+
+\begin{example}[Node failures]\label{ex:lenses:failures}
+If node $v$ is available independently with probability $q_v$, i.e.\ $S=\{v:U_v\le q_v\}$ for
+i.i.d.\ uniform $U_v$ independent of the world, and $q_v\le q'_v$ for all $v$, then
+$S\subseteq S'=\{v:U_v\le q'_v\}$, and the lens with availabilities $(q'_v)$ is sharper by
+Proposition~\ref{prop:lenses:randomnodes}(b). Binomial counts $\mathrm{Bin}(n,q)$ and Poisson counts
+$\mathrm{Poi}(\lambda)$ are stochastically increasing in $q$ and $\lambda$, so for prefixes $V_N$
+the Bayes risk \eqref{eq:lenses:randomrisk} is nonincreasing in $q$ and in $\lambda$.
+\end{example}
+
+\begin{remark}[Node data of arbitrarily high or infinite dimension]\label{rem:lenses:nodedim}
+Nothing in Lemmas~\ref{lem:lenses:polish} and~\ref{lem:lenses:productkernel},
+Propositions~\ref{prop:lenses:product} and~\ref{prop:lenses:randomnodes} or
+Corollary~\ref{cor:lenses:growing} involves dimensions: $\Xc_v$ and $\Ob_v$ may be $\R^{d_v}$ with
+arbitrary, even unbounded, $d_v$, or separable Hilbert spaces $\Hc_v$ ($d_v=\infty$), such as the
+field spaces of Example~\ref{ex:lenses:virtual}(c). Node data of finite total energy may also be
+viewed in the Hilbert direct sum $\bigoplus_v\Hc_v=\{x:\sum_v\norm{x_v}^2<\infty\}$, a Borel subset of
+$\prod_v\Hc_v$ whose norm-Borel $\sigma$-algebra is the trace of $\Bor(\prod_v\Hc_v)$: the inclusion
+is continuous, every closed norm ball is a countable intersection of product-closed sets, and in the
+separable space $\bigoplus_v\Hc_v$ every open set is a countable union of closed balls. For
+node-wise linear Gaussian lenses $O_v=(a_j^\top\Df+\sigma_j\varepsilon_j)_{j\in J_v}$ with disjoint
+countable $J_v$, the product lens is the lens of Theorem~\ref{thm:lenses:gauss} with
+$J=\bigsqcup_vJ_v$; thus $S_V=\sum_vS_v$, the node statistics add up to the sufficient
+representation $T=\sum_vT_v\in\R^k$, and, provided $\sum_v\tr S_v<\infty$,
+\begin{equation}\label{eq:lenses:gaussnodes}
+I(\Df;O_V)=\tfrac12\ln\det\Big(I_k+\sum_{v\in V}S_v\Big),\qquad
+\E\abs{\Df-\E[\Df\mid O_V]}^2=\tr\Big(I_k+\sum_{v\in V}S_v\Big)^{-1}.
+\end{equation}
+\end{remark}
+
+\Para{Variation over the count of data-nodes and high dimensionality.} We summarize the dependence
+of the results of this section on $n=\abs V$ and on the dimensions $d_v$ (regimes R1--R5 and D1--D3
+of Definition~\ref{def:prelim:nodes}).
+\begin{enumerate}
+\item[(i)] \emph{Results free of $n$ and $d$.} The following hold for arbitrary Polish spaces,
+with no constant depending on $n$ or $d_v$: Lemma~\ref{lem:lenses:preorder},
+Theorems~\ref{thm:lenses:garbling}, \ref{thm:lenses:limit}, \ref{thm:lenses:minimal},
+\ref{thm:lenses:closedloop} and~\ref{thm:lenses:dgn}(a), Propositions~\ref{prop:lenses:deterministic},
+\ref{prop:lenses:suff}, \ref{prop:lenses:ib}, \ref{prop:lenses:product}
+and~\ref{prop:lenses:randomnodes}, and Corollaries~\ref{cor:lenses:info}
+and~\ref{cor:lenses:growing}. By Lemma~\ref{lem:lenses:polish} they cover every node set with $n\le\aleph_0$ (R1--R4, and R5
+in its countable form) and every $d_v\in\N\cup\{\infty\}$ (D1--D3). Blackwell's converse,
+Theorem~\ref{thm:lenses:blackwell}, needs finite world and observation spaces, i.e.\ finitely many
+nodes with finite alphabets.
+\item[(ii)] \emph{Uncountably many nodes.} If uncountably many $\Xc_v$ have at least two points,
+$\prod_v\Xc_v$ is not metrizable: countably many basic neighbourhoods of a point restrict only
+countably many coordinates, so the point has no countable neighbourhood base. A continuum of nodes
+is therefore not a product in the sense of \thesection.10; it is treated in
+Sections~\ref{sec:count} and~\ref{sec:continuum}.
+\item[(iii)] \emph{Gaussian lenses.} By \eqref{eq:lenses:gaussnodes}, $n$ and the $d_v$ enter only
+through $S_V=\sum_vS_v$, and the sufficient representation has dimension $k$. In the isotropic
+design of Remark~\ref{rem:lenses:dimension} with $d$ observations per node ($k\mid d$),
+$I(\Df;O_V)=\frac k2\ln(1+\frac{nd}{k\sigma^2})$ and the Bayes risk is
+$\frac{k^2\sigma^2}{k\sigma^2+nd}$: only the product $nd$ matters, and for $n=\infty$ the target is
+recovered exactly (Remark~\ref{rem:lenses:dimension}). For a random node count $N<\infty$ with
+$\E N<\infty$, independent of the world, \eqref{eq:lenses:randomrisk} and Jensen's inequality for
+the strictly convex $x\mapsto\frac{k^2\sigma^2}{k\sigma^2+xd}$ give the Bayes risk
+$\E\frac{k^2\sigma^2}{k\sigma^2+Nd}\ge\frac{k^2\sigma^2}{k\sigma^2+d\,\E N}$, with equality if and
+only if $N$ is a.s.\ constant: at equal mean, a fluctuating node count costs accuracy. In
+Example~\ref{ex:lenses:lda} with conditionally independent nodes, $\Sigma=\diag(\Sigma_v)$, the
+squared Mahalanobis distance is additive, $\Delta^2=\sum_v\Delta_v^2$, and the Bayes error
+$\Phi(-\Delta/2)$ decreases as nodes are added.
+\item[(iv)] \emph{Learning and inspection.} In Theorem~\ref{thm:lenses:twostage} the estimation term
+involves the representation only through $\ln M\le k\ln(1+2B/\eta)$, with $k=\sum_vk_v$ for
+node-wise representations, whereas learning on raw observations involves $\sum_vd_v$
+(Remark~\ref{rem:lenses:stagedim}); the excess risks of Proposition~\ref{prop:lenses:excess} depend
+on the information loss $\Delta(Z)$ alone. For the Gaussian kernel on $\R^D$, $D=\sum_vd_v$, one has
+$K=1$ and $\E\,\mathrm{MMD}_k(\hat P_N,P)\le N^{-1/2}$ for all $n$ and $d_v$, whereas by
+\eqref{eq:lenses:w1lower} no law with $N$ atoms approximates the uniform law on $[0,1]^D$ in $W_1$
+better than $\frac12(2N\omega_D)^{-1/D}$.
+\item[(v)] \emph{Synchronization and simulation.} A bare enumeration of $n$ node indices admits $n!$
+synchronizations, an order one and a line metric two (Proposition~\ref{prop:lenses:sync}). In
+Theorem~\ref{thm:lenses:simreal}(c) and Proposition~\ref{prop:lenses:coupling},
+$\varepsilon=\sum_v\varepsilon_v\le n\max_v\varepsilon_v$ and $\kappa=\max_u\sum_vc_{vu}$; on the
+complete digraph with $\varepsilon_v=\varepsilon_0$, $c_{vv}=\kappa_0$ and $c_{vu}=c$ ($u\ne v$),
+the time-uniform sim-to-real gap is $\Lip(f)\,n\varepsilon_0/(1-\kappa_0-(n-1)c)$, provided
+$\kappa_0+(n-1)c<1$. The dimensions $d_v$ enter only through the node metrics $\varrho_v$.
+\end{enumerate}
