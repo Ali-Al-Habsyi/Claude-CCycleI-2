@@ -136,7 +136,8 @@ The user's explicit requirements (all mandatory):
 ## 3. Registry of cross-section labels (owner must define them exactly)
 
 Section labels: `sec:prelim`, `sec:lenses`, `sec:obscnn`, `sec:walker`, `sec:dynamics`,
-`sec:star`, `sec:count`, `sec:highdim`, `sec:continuum`, `sec:config`, `sec:oagsi`, `sec:plan`.
+`sec:star`, `sec:count`, `sec:highdim`, `sec:continuum`, `sec:config`, `sec:oagsi`,
+`sec:millennium`, `sec:plan`.
 
 Owned by s01 (prelim): `def:prelim:kernel` (Markov kernel and composition),
 `lem:prelim:pinsker` (Pinsker), `lem:prelim:chainrule` (chain rules for KL and mutual
@@ -152,12 +153,24 @@ Owned by s04 (walker): `def:walker:mdp`, `thm:walker:shaping` (loss-configuratio
 Owned by s06 (star): `def:star:system` (DL-StarSystem of order n), `prop:star:paths`
 (count of inquiry paths), `thm:star:hodge` (discrete Hodge decomposition).
 Owned by s11 (oagsi): `def:oagsi:env`, `def:oagsi:omni`, `thm:oagsi:budget`, `thm:oagsi:omni`.
+Owned by s12 (millennium): `def:millennium:ns` (the Navier--Stokes and Euler formulation
+(0.1)--(0.11) of Fefferman's official description, quoted in [FP] pp. 21--22), the equation
+labels `eq:millennium:ns1`, ..., `eq:millennium:ns11` (one per condition (0.1)--(0.11), in
+this order), `prob:millennium:nsA`, `prob:millennium:nsB`, `prob:millennium:nsC`,
+`prob:millennium:nsD` (statements (A)--(D)), `lem:millennium:periodic` (a smooth
+$\Z^3$-periodic field with the decay (0.4) vanishes identically), `def:millennium:np`
+(Turing machines, polynomial time, the classes P and NP via checking relations),
+`def:millennium:hodge` ((p,q)-forms, Hodge classes), `thm:millennium:hodgedec` (Hodge
+decomposition for compact K\"ahler manifolds, cited), `def:millennium:bsd` (elliptic curves
+over Q, the L-series), `def:millennium:zeta` (the Riemann zeta function and the Riemann
+hypothesis), `rem:millennium:bsd` (Correction to [FP, pp. 25--26]).
 
 ## 4. Sections: titles, tags, files, content requirements
 
 Section numbers are automatic in this order:
 1 s01_prelim, 2 s02_lenses, 3 s03_obscnn, 4 s04_walker, 5 s05_dynamics, 6 s06_star,
-7 s07_count, 8 s08_highdim, 9 s09_continuum, 10 s10_config, 11 s11_oagsi, 12 s12_plan.
+7 s07_count, 8 s08_highdim, 9 s09_continuum, 10 s10_config, 11 s11_oagsi,
+12 s12_millennium, 13 s13_plan.
 
 ### s01_prelim — `\PartTitle{PRELIMINARIES}{MEASURE, PROBABILITY, INFORMATION AND NOTATION}\label{sec:prelim}` (8–10 pp.)
 * Correspondence: [FP] p.1 "Project Progress-Essay, Research Proposal. (Formalize later)" — this
@@ -585,4 +598,100 @@ Section numbers are automatic in this order:
   [FP]'s query "build the mathematics at a level that transcends those of the solutions to the
   millennium-problems" is not addressed by any claim here; the Millennium problems remain open.
 
-### s12_plan — written later by the coordinator (curriculum mapping).
+### s12_millennium — `\PartTitle{THE MILLENNIUM PRIZE PROBLEMS AS A CURRICULUM}{DEFINITIONS, CORRECTIONS AND THE SURROUNDING ESTABLISHED MATHEMATICS}\label{sec:millennium}` (14–18 pp.)
+Purpose: [FP] pp. 18–26 quote, as its "mathematical curriculum" ("Regard ClayMath reference-list
+of ClayMath Millenium Problem essays as mathematical curriculum", p. 20), the official problem
+descriptions of the Clay Mathematics Institute (cite CMI2006 and the essays Fefferman2006,
+Cook2006, Deligne2006, Wiles2006, Bombieri2006, JaffeWitten2006, Milnor2006; Collatz:
+Lagarias1985). This section makes that quoted mathematics rigorous. For EACH problem give, in
+this order: (i) the precise definitions (as in the official description quoted by [FP]), (ii) the
+established mathematics of its circle that is elementary enough to prove here (WITH full proofs),
+and the deeper established theorems (stated precisely, cited, "We do not reproduce the proof"),
+(iii) a `remark` "Correction to {\cite[p.~k]{FP}}" wherever [FP]'s transcription is wrong or
+incomplete (check every claim against source/FP_text.txt and the official description),
+(iv) the role that this circle of mathematics plays elsewhere in the paper (refer to sections by
+`\ref{sec:...}` and to registry labels only), (v) the status: open (Poincaré: proved by Perelman).
+NEVER claim progress on any open problem; [FP]'s optimistic statements (e.g. p. 18, "Riemann
+Hypothesis. This, in fact, is not at all difficult") get a neutral remark that the problem is open.
+Note the clash of symbols: in Fefferman's description n is the space dimension; in this paper n is
+the node count — write the space dimension as $m$ (with $m=3$) and say so once.
+* Correspondence paragraph quoting [FP] pp. 18–26 (the list of sub-problems p. 18–19, the
+  "Main Referential" lists, the quoted official descriptions) with page numbers.
+* Navier–Stokes (Fefferman2006): Definition `def:millennium:ns` displaying the conditions
+  (0.1)–(0.11) (each display labelled `eq:millennium:ns1` … `eq:millennium:ns11`, and say that
+  (12.k) corresponds to (0.k) of the official description): equations (0.1)–(0.3) on
+  $\R^m\times[0,\infty)$ with viscosity $\nu>0$, decay of data (0.4)–(0.5), smoothness (0.6), bounded
+  energy (0.7), periodic setting (0.8)–(0.11); the Euler equations ($\nu=0$). Problems (A)–(D) as
+  `problem` environments `prob:millennium:nsA`…`nsD` (statement (B) uses (0.1), (0.2), (0.3), (0.10),
+  (0.11) only). Lemma `lem:millennium:periodic` with proof: a smooth $\Z^3$-periodic $u^\circ$ satisfying
+  the decay (0.4) vanishes identically (so a reading of (B) with (0.4) would be trivial — compare the
+  correction in sec:dynamics). Fully proved established facts for SMOOTH periodic solutions with
+  $f=0$: energy identity $\frac{d}{dt}\frac12\|u\|_{L^2}^2=-\nu\|\nabla u\|_{L^2}^2$ (proof by integration by
+  parts on the torus, using div u = 0), hence energy decay; conservation of energy for smooth Euler
+  solutions. Cited (survey Fefferman2006): Leray's global weak solutions, local-in-time smooth
+  solutions, global regularity in two space dimensions. Role: currents in sec:dynamics.
+* P versus NP (Cook2006): Definition `def:millennium:np`: Turing machine
+  $M=(Q,\Sigma,\Gamma,\delta,q_0,q_{\mathrm{acc}},q_{\mathrm{rej}})$ as in Cook's description, configurations,
+  computation on input $w$, acceptance, $t_M(w)$, $T_M(n)$, polynomial time
+  ($\exists k\,\forall n: T_M(n)\le n^k+k$), the class P; checking relations $R\subseteq\Sigma^*\times\Sigma_1^*$,
+  the language $L_R=\{w\#y:R(w,y)\}$ with a separator $\#\notin\Sigma\cup\Sigma_1$, polynomial-time checking
+  relations, the class NP. Proposition P ⊆ NP with full proof. Cited: NP equals nondeterministic
+  polynomial time; Cook–Levin (SAT is NP-complete) (Cook2006, AroraBarak2009 or Sipser1997 —
+  grep refs.bib). Remark "Correction to [FP, pp. 23–24]" ([FP]'s definition of NP names no defined
+  object and omits the separator; check the text). Role: NP-hardness and inapproximability in
+  sec:config, P_R versus NP_R in sec:continuum (BSS); no claim.
+* Hodge (Deligne2006): almost complex structure $J$ ($J^2=-1$), complex manifolds, the decomposition
+  $A^k=\bigoplus_{p+q=k}A^{p,q}$, $d=\partial+\bar\partial$; Lemma with proof:
+  $\partial^2=\bar\partial^2=\partial\bar\partial+\bar\partial\partial=0$; Definition
+  `def:millennium:hodge`: $H^{p,q}$ = closed (p,q)-forms modulo $\partial\bar\partial A^{p-1,q-1}$ (as in
+  Deligne's description; Bott–Chern), Hodge filtration $F^p$, Hodge classes
+  $H^{2p}(X,\Q)\cap H^{p,p}$, algebraic cycles and their classes cl(Z) (cite); Theorem
+  `thm:millennium:hodgedec` (Hodge decomposition and Hodge symmetry for COMPACT KÄHLER manifolds;
+  cite a standard text, e.g. Voisin2002 "Hodge Theory and Complex Algebraic Geometry I", CUP, or
+  GriffithsHarris1978 "Principles of Algebraic Geometry", Wiley — add to bib/s12_millennium.bib
+  only if sure of the data); Lemma with proof: for compact Kähler $X$,
+  $H^{2p}(X,\Q)\cap H^{p,p}=H^{2p}(X,\Q)\cap F^p$; statement of the Hodge conjecture; Remark "Correction
+  to [FP, p. 24]": the natural map $\bigoplus_{p+q=n}H^{p,q}\to H^n(X,\C)$ is not an isomorphism for
+  arbitrary complex analytic $X$ (proof with $X=\C$, $n=1$: $[dz]\ne0$ in $H^{1,0}$ but
+  $H^1_{dR}(\C)=0$); compactness and the Kähler condition are needed. Role: the discrete Hodge
+  decomposition of edge flows (`thm:star:hodge`) is a finite-dimensional theorem of linear algebra
+  and an analogue only.
+* BSD (Wiles2006): Definition `def:millennium:bsd`: elliptic curve $E:y^2=x^3+ax+b$ over $\Q$,
+  discriminant $\Delta=-16(4a^3+27b^2)\neq0$, $N_p$, $a_p$, the incomplete L-series
+  $L(E,s)=\prod_{p\nmid2\Delta}(1-a_pp^{-s}+p^{1-2s})^{-1}$; cited: Mordell–Weil theorem
+  $E(\Q)\cong\Z^r\oplus E(\Q)_{\mathrm{tors}}$ (e.g. Silverman's GTM 106), Faltings' theorem for genus
+  $\ge2$ ([FP]'s unattributed statement), Hasse's bound $|a_p|\le2\sqrt p$; Proposition with full proof:
+  the Euler product converges absolutely for $\operatorname{Re}s>3/2$ (Hasse ⇒ $1-a_pT+pT^2=(1-\alpha_pT)
+  (1-\beta_pT)$ with $|\alpha_p|=|\beta_p|=\sqrt p$); analytic continuation via modularity (cite
+  Wiles1995/TaylorWiles1995/BCDT2001 only if sure; otherwise Wiles2006); statement of BSD; Remark
+  `rem:millennium:bsd` "Correction to [FP, pp. 25–26]" (Weierstrass model $y^2=x^3+ax+b$; the product
+  runs over $p\nmid2\Delta$; convergence for Re s > 3/2; holomorphic continuation).
+* Riemann hypothesis (Bombieri2006): Definition `def:millennium:zeta`: $\zeta(s)=\sum n^{-s}$,
+  Re s > 1; Euler product with full proof; meromorphic continuation with a simple pole at 1,
+  functional equation, trivial zeros (cite); the hypothesis. Remark on [FP] p. 18's sentence
+  "This, in fact, is not at all difficult" (neutral: open). Role: only $s>1$ is used, as the
+  normalizing constant and entropy $\ln\zeta(s)-s\zeta'(s)/\zeta(s)$ of the zeta prior on the node count
+  (sec:count, sec:oagsi); prove that entropy formula here if not proved elsewhere (it is elementary).
+* Yang–Mills (JaffeWitten2006): classical Yang–Mills: connection on a principal bundle (or, in a
+  trivialization, a Lie-algebra-valued 1-form $A$), curvature $F=dA+A\wedge A$, the action
+  $\int\operatorname{tr}F\wedge*F$, gauge invariance (proof of $F\mapsto g^{-1}Fg$ in the matrix case);
+  lattice gauge theory on a finite graph (Wilson action) as the bridge to the gauge theory on the
+  DL-StarSystem (sec:star) — an ANALOGY; mass gap = spectral gap of the Hamiltonian; statement of the
+  problem (Osterwalder–Schrader / Wightman axioms, cited). The [FP] quotation "position and velocity of
+  a particle are noncommuting operators" is Jaffe–Witten's sentence quoted in [FP]; link to the
+  quantum part of sec:oagsi.
+* Poincaré (Milnor2006): statement; Perelman's proof (Perelman2002, Perelman2003) via Hamilton's Ricci
+  flow (Hamilton1982) — cite; Remark: "compact" must mean closed (compact without boundary) and
+  connected (counterexamples: the closed 3-ball, $S^3\sqcup S^3$); classification of closed surfaces as
+  context ([FP] quotes Milnor on surfaces). Role: Perelman's $\mathcal F$-functional and Fisher information
+  in sec:continuum.
+* Collatz (Lagarias1985; listed in [FP], not a Millennium problem): statement; Proposition with
+  full proof (Terras–Everett parity lemma): for the map $T(m)=m/2$ (m even), $(3m+1)/2$ (m odd), the
+  map $m\bmod2^k\mapsto(T^j(m)\bmod2)_{j<k}$ is a bijection $\Z/2^k\Z\to\{0,1\}^k$; cited: undecidability of
+  generalized Collatz problems (Conway1972). Role: a computable deterministic environment whose
+  long-run behaviour is unknown (sec:oagsi diagonalization context).
+* A closing remark "On the sources quoted in [FP]" (neutral bibliographic observations, e.g. which
+  essay a quoted passage comes from), and a short closing paragraph on where the node count n and the
+  dimension enter (space dimension m, input length, complex dimension) — keep it brief and honest.
+
+### s13_plan — written later by the coordinator (curriculum mapping).

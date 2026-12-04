@@ -10,7 +10,7 @@ for b in bib/*.bib; do [ -s "$b" ] && BIBS="$BIBS\\addbibresource{$b}
   echo '\input{preamble}'
   printf '%s' "$BIBS"
   echo '\begin{document}'
-  for s in s00_front s01_prelim s02_lenses s03_obscnn s04_walker s05_dynamics s06_star s07_count s08_highdim s09_continuum s10_config s11_oagsi s12_plan; do
+  for s in s00_front s01_prelim s02_lenses s03_obscnn s04_walker s05_dynamics s06_star s07_count s08_highdim s09_continuum s10_config s11_oagsi s12_millennium s13_plan; do
     [ -f "sections/$s.tex" ] && echo "\\input{sections/$s}"
   done
   echo '\printbibliography'
