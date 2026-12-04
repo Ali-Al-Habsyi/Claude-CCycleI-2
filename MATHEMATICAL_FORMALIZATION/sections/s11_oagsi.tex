@@ -1,0 +1,558 @@
+% =====================================================================
+%  Section 11 (s11_oagsi): Omni-observant artificial general
+%  superintelligence, from Hutter's AIXI to OAGSI.
+% =====================================================================
+\PartTitle{OMNI-OBSERVANT ARTIFICIAL GENERAL SUPERINTELLIGENCE}{FROM HUTTER'S AIXI TO OAGSI}\label{sec:oagsi}
+
+\Para{Correspondence with \FP.} The last problem of \FP{} is stated under the
+heading ``Omni-Observant Artificial General Superintelligence (OAGSI) [Ali Najib]'':
+\emph{``Last problem. Project Objective. Here follows a continuation and query of
+generalizations of the above Outline [Architectural Designs for General
+Intelligence]. [\dots] Mind the existence of theories in Artificial Intelligence.
+Query: Build the mathematics at a level that transcends those of the solutions to
+the millenium-problems''} \cite[p.~26]{FP}. The route towards it is the ``Momentary
+Order of Script-Coverage'', which begins and ends with an agent: \emph{``Artificial
+General Super Intelligence I (Marcus Hutters) $\to$ (Dynamical Systems) ODE I $\to$
+PDE I $\to$ [\dots] $\to$ Millenials $\to$ Omni-Observant Artificial General Super
+Intelligence I (towards project Objective)''} \cite[p.~28]{FP}. The adjective
+\emph{omni-observant} refers to the navigation through observables of \FP:
+\emph{``Navigation through observables may be translated to plain terms as `knowing
+where to look over all things that can be seen', `zooming in', `varying telescope
+orientation', `shifting microscope sample'\,''} and \emph{``Necessity of navigation
+through observables assumes excessive abundance of observables for
+preconceptualization by observation of one vicinity''} \cite[p.~2]{FP}; to the aim
+of \emph{``a grand theorizer, a grand observer''} \cite[p.~1]{FP}; and to the cycle
+\emph{``The device subsequently observes, learns, observes, learns, \dots, until
+reached terminal criterion''} \cite[p.~5]{FP}, in which \emph{``the lens sharpness
+is adjusted by a learner that has learned or is learning the optimal adjustment of
+lenses''} \cite[p.~9]{FP}.
+
+Following the order of \FP, we start from Hutter's universal agent AIXI
+\cite{Hutter2005,Hutter2024} (\thesection.1--\thesection.2), extend its
+agent--environment model by lenses attached to a growing set of data-nodes with
+observation spaces of arbitrary dimension (\thesection.3), and define
+omni-observance, omniscience and OAGSI policies (\thesection.4). The main results
+are an information budget valid for every policy (Theorem~\ref{thm:oagsi:budget}),
+an omni-observance theorem for static worlds (Theorem~\ref{thm:oagsi:omni}),
+quantitative bounds in the count of data-nodes and in the dimension
+(\thesection.8), the existence of OAGSI policies for static worlds
+(\thesection.9), and three limitations: incomputability over all computable
+environments (\thesection.10), failure of omni-observance outside exploration times
+in history-dependent worlds (\thesection.11), and the quantum limits of a single
+lens (\thesection.12). The informal notions are matched with formal objects in
+Table~\ref{tab:oagsi:dictionary}. The query of \cite[p.~26]{FP} is not a
+mathematical statement, and no result of this section is a claim about it or about
+the Millennium Prize Problems (\thesection.13).
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{|p{5.3cm}|p{6.6cm}|p{1.3cm}|}
+\hline
+\textbf{Passage of \FP} & \textbf{Formal object} & \textbf{Where}\\
+\hline
+``Artificial General Super Intelligence I (Marcus Hutters)'' \cite[p.~28]{FP} &
+chronological environments, Bayes mixture $\xi$, universal prior, AIXI &
+\thesection.1\\
+\hline
+``Mind the existence of theories in Artificial Intelligence'' \cite[p.~26]{FP} &
+on-policy merging; known properties of AIXI & \thesection.1--\thesection.2\\
+\hline
+``knowing where to look over all things that can be seen'', ``zooming in'',
+``varying telescope orientation'' \cite[p.~2]{FP} & lens choice
+$\lambda_t\in\Lambda_t$ and motor action $m_t$ in an action $a_t=(\lambda_t,m_t)$
+& \thesection.3\\
+\hline
+``excessive abundance of observables'' \cite[p.~2]{FP} & countable lens set
+$\Lambda=\bigsqcup_{v}\Lambda^{(v)}$, one lens per time step & \thesection.3\\
+\hline
+``observes, learns, observes, learns, \dots, until reached terminal criterion''
+\cite[p.~5]{FP} & interaction process, posterior $w_t$; completion criterion
+$\sup_\lambda\IG_t(\lambda)\le\eta$ & \thesection.3, \thesection.6\\
+\hline
+``a grand theorizer, a grand observer'' \cite[p.~1]{FP} & posterior predictive
+$\xi_t$; omni-observance and asymptotic omniscience & \thesection.4,
+\thesection.7\\
+\hline
+``Information density $\Df$ is without bound'' \cite[p.~17]{FP} & prior entropy
+$H(w)=\infty$; observation spaces of infinite dimension & \thesection.5,
+\thesection.8\\
+\hline
+``Assume first observal with infinite capacity and deduce therefrom''
+\cite[p.~17]{FP} & the predictive laws of all lenses simultaneously & \thesection.7\\
+\hline
+``Representing any target, or feature'' \cite[p.~4]{FP} & encounter $\Df=F(\tilde
+\nu)$, learnable iff lens-identifiable & \thesection.7\\
+\hline
+``Indication for completion exploration phase'' \cite[p.~7]{FP} &
+information-based completion criterion & \thesection.6\\
+\hline
+``Starlink Orders 1, \dots 5 work. Generalization to higher orders would but require
+a heavier computer'' \cite[p.~16]{FP} & growing node sets $V_t$, zeta prior on the
+count, price linear in $\sum_vd_v$ & \thesection.8\\
+\hline
+``position and velocity of a particle are noncommuting operators'' \cite[p.~23]{FP}
+& quantum lenses, Robertson's inequality, informational completeness &
+\thesection.12\\
+\hline
+``Query: Build the mathematics at a level that transcends [\dots]''
+\cite[p.~26]{FP} & precisely posed open problems & \thesection.13\\
+\hline
+\end{tabular}
+\caption{Correspondence between the last problem of \FP{} and the formal objects of
+this section.}\label{tab:oagsi:dictionary}
+\end{table}
+
+\Para{\thesection.1. Hutter's universal agent.} In this subsection and the next, the
+action set $\Ac$, the observation set $\Ob$ and the reward set $\mathcal R\subseteq
+[0,1]$ are finite and nonempty, and $\mathcal E=\Ob\times\mathcal R$ is the set of
+\emph{percepts} \cite{Hutter2005,Hutter2024}. As announced in
+Section~\ref{sec:prelim}, the transition probabilities written ``$p(a|s)$'' in \FP{}
+are written $P(\cdot\mid s,a)$ here, and policies are written $\pi(\dd a\mid\cdot)$.
+
+\begin{definition}[Histories, chronological semimeasures, policies, values]
+\label{def:oagsi:aixi}
+For $t\in\N_0$ let $\mathcal H_t=(\Ac\times\mathcal E)^t$, with elements
+$h_{1:t}=a_1e_1\dots a_te_t$, $e_k=(o_k,r_k)$, and write $h_{<t}=h_{1:t-1}$; the
+empty history is $\epsilon$.
+\begin{itemize}
+\item[(a)] A \emph{chronological semimeasure} is a function $\nu$ assigning to every
+$t\in\N_0$, $a_{1:t}\in\Ac^t$ and $e_{1:t}\in\mathcal E^t$ a number
+$\nu(e_{1:t}\Vert a_{1:t})\in[0,1]$, such that $\nu(\epsilon\Vert\epsilon)\le1$ and
+\begin{equation}\label{eq:oagsi:chrono}
+\sum_{e_t\in\mathcal E}\nu(e_{1:t}\Vert a_{1:t})\le\nu(e_{<t}\Vert a_{<t})
+\qquad(t\ge1,\ a_{1:t}\in\Ac^t,\ e_{<t}\in\mathcal E^{t-1}).
+\end{equation}
+The right-hand side does not depend on $a_t$: percepts do not depend on future
+actions. If $\nu(\epsilon\Vert\epsilon)=1$ and equality holds in
+\eqref{eq:oagsi:chrono}, $\nu$ is a \emph{chronological measure}, or
+\emph{environment}. Conditionals are
+$\nu(e_t\mid h_{<t}a_t)=\nu(e_{1:t}\Vert a_{1:t})/\nu(e_{<t}\Vert a_{<t})$ whenever the
+denominator is positive.
+\item[(b)] A \emph{policy} $\pi$ assigns to every history $h_{<t}$ a probability
+vector $\pi(\cdot\mid h_{<t})$ on $\Ac$. For an environment $\nu$, the
+\emph{interaction law} $\Prob^\pi_\nu$ is the probability measure on
+$(\Ac\times\mathcal E)^\N$ with
+\begin{equation}\label{eq:oagsi:interaction}
+\Prob^\pi_\nu(h_{1:t})=\Big(\prod_{k=1}^t\pi(a_k\mid h_{<k})\Big)\,
+\nu(e_{1:t}\Vert a_{1:t})\qquad(t\in\N);
+\end{equation}
+these finite-dimensional laws are consistent, and $\Prob^\pi_\nu$ exists and is
+unique by Theorem~\ref{thm:prelim:ionescu}.
+\item[(c)] A \emph{discount} is a sequence $\gamma_t\ge0$ with
+$\Gamma_t=\sum_{k\ge t}\gamma_k\in(0,\infty)$ for all $t$. The \emph{value} of $\pi$
+in the environment $\nu$ after $h_{<t}$ is
+$V^\pi_\nu(h_{<t})=\Gamma_t^{-1}\,\E^\pi_\nu[\sum_{k\ge t}\gamma_kr_k\mid h_{<t}]\in
+[0,1]$, where the conditional law of the continuation is given by the factors with
+$k\ge t$ in \eqref{eq:oagsi:interaction}; $V^*_\nu=\sup_\pi V^\pi_\nu$.
+\end{itemize}
+\end{definition}
+
+\begin{definition}[Bayes mixture, universal prior, AIXI]\label{def:oagsi:mixture}
+(a) Let $\Mc$ be a countable set of chronological semimeasures and $w\colon
+\Mc\to(0,1]$ a \emph{prior} with $\sum_{\nu}w_\nu\le1$. The \emph{Bayes mixture} is
+$\xi(e_{1:t}\Vert a_{1:t})=\sum_{\nu\in\Mc}w_\nu\,\nu(e_{1:t}\Vert a_{1:t})$. It is
+a chronological semimeasure, a measure if all $\nu\in\Mc$ are measures and
+$\sum_\nu w_\nu=1$, and it satisfies the \emph{dominance} inequality
+\begin{equation}\label{eq:oagsi:dominance}
+\xi(e_{1:t}\Vert a_{1:t})\ge w_\nu\,\nu(e_{1:t}\Vert a_{1:t})\qquad(\nu\in\Mc).
+\end{equation}
+With the \emph{posterior} $w(\nu\mid h_{<t})=w_\nu\,\nu(e_{<t}\Vert a_{<t})/
+\xi(e_{<t}\Vert a_{<t})$, dividing $\xi(e_{1:t}\Vert a_{1:t})$ by
+$\xi(e_{<t}\Vert a_{<t})$ gives
+\begin{equation}\label{eq:oagsi:predictive}
+\xi(e_t\mid h_{<t}a_t)=\sum_{\nu\in\Mc}w(\nu\mid h_{<t})\,\nu(e_t\mid h_{<t}a_t),
+\end{equation}
+where terms with $\nu(e_{<t}\Vert a_{<t})=0$ are omitted.
+
+(b) Let $U$ be a universal prefix machine and $(\nu_i)_{i\in\N}$ an effective
+enumeration of all lower semicomputable chronological semimeasures, which exists
+\cite{Hutter2005}; let $\Mc_U$ be the set of the $\nu_i$. The \emph{complexity}
+$K(\nu)$ of $\nu\in\Mc_U$ is the length of a shortest program $p$ in the
+(prefix-free) domain of $U$ such that $U(p)$ is an index $i$ with $\nu_i=\nu$
+\cite{LiVitanyi2019}. The \emph{universal prior} is $w^U_\nu=2^{-K(\nu)}$ and the
+\emph{universal mixture} is $\xi_U=\sum_{\nu\in\Mc_U}2^{-K(\nu)}\nu$.
+
+(c) \emph{AIXI} with horizon $m\ge t$ chooses after $h_{<t}$ an action
+\begin{equation}\label{eq:oagsi:aixi}
+a_t\in\argmax_{a_t\in\Ac}\sum_{e_t}\max_{a_{t+1}}\sum_{e_{t+1}}\cdots
+\max_{a_m}\sum_{e_m}\,(r_t+\dots+r_m)\,\xi_U(e_{t:m}\mid h_{<t}a_{t:m}),
+\end{equation}
+with $\xi_U(e_{t:m}\mid h_{<t}a_{t:m})=\xi_U(e_{1:m}\Vert a_{1:m})/\xi_U(e_{<t}\Vert
+a_{<t})$. Hutter's formula \cite{Hutter2005} uses $\xi_U(e_{1:m}\Vert a_{1:m})$; the
+positive factor $\xi_U(e_{<t}\Vert a_{<t})$ does not change the maximizers.
+Discounted versions are treated in \cite{Hutter2005,Hutter2024}.
+\end{definition}
+
+The mixture in (a) is a chronological semimeasure because, by
+\eqref{eq:oagsi:chrono} for each $\nu$, $\sum_{e_t}\xi(e_{1:t}\Vert a_{1:t})\le\sum_\nu
+w_\nu\nu(e_{<t}\Vert a_{<t})=\xi(e_{<t}\Vert a_{<t})$, with equality for measures, and
+$\xi(\epsilon\Vert\epsilon)\le\sum_\nu w_\nu\le1$.
+
+\begin{lemma}[Kraft's inequality for the universal prior]\label{lem:oagsi:kraft}
+$\sum_{\nu\in\Mc_U}2^{-K(\nu)}\le1$, and $\#\{\nu\in\Mc_U:K(\nu)=k\}\le2^k$ for every
+$k\in\N_0$.
+\end{lemma}
+
+\begin{proof}
+Choose for every $\nu$ a shortest program $p_\nu$ as in
+Definition~\ref{def:oagsi:mixture}(b). Since $U(p_\nu)$ is an index of $\nu$, distinct
+$\nu$ have distinct $p_\nu$, and these lie in the prefix-free domain of $U$. The
+cylinders $[p]=\{x\in\{0,1\}^\N:x_{1:\ell(p)}=p\}$ of a prefix-free set of words $p$
+are pairwise disjoint and have probability $2^{-\ell(p)}$ under the fair coin
+measure, so $\sum_\nu2^{-\ell(p_\nu)}\le1$. There are $2^k$ binary words of length
+$k$. (Kraft--McMillan in general: Section~\ref{sec:prelim}, \cite{McMillan1956},
+\cite[Ch.~5]{CoverThomas2006}.)
+\end{proof}
+
+\begin{proposition}[Expectimax is dynamic programming on the history tree]
+\label{prop:oagsi:expectimax}
+Let $\rho$ be an environment, $1\le t\le m$ and $h_{<t}\in\mathcal H_{t-1}$ with
+$\rho(e_{<t}\Vert a_{<t})>0$. Define $W(h_{1:m})=0$ and, for $k=m,m-1,\dots,t$,
+\begin{equation}\label{eq:oagsi:bellman}
+W(h_{<k})=\max_{a\in\Ac}\sum_{e\in\mathcal E}\rho(e\mid h_{<k}a)\,\big(r(e)+
+W(h_{<k}ae)\big),
+\end{equation}
+where $r(e)$ is the reward component of $e$ and histories with
+$\rho(e_{<k}\Vert a_{<k})=0$ get the value $0$. Then (i) the maximand in
+\eqref{eq:oagsi:aixi}, with $\rho$ in place of $\xi_U$, equals
+$\sum_{e_t}\rho(e_t\mid h_{<t}a_t)(r_t+W(h_{<t}a_te_t))$; (ii) for every policy
+$\pi$, $\E^\pi_\rho[\sum_{k=t}^mr_k\mid h_{<t}]\le W(h_{<t})$, with equality for
+every policy that selects, after every history $h_{<k}$ with $t\le k\le m$, only
+actions attaining the maximum in \eqref{eq:oagsi:bellman}.
+\end{proposition}
+
+\begin{proof}
+(i) Along a history of positive probability, $\rho(e_{t:m}\mid h_{<t}a_{t:m})=
+\prod_{k=t}^m\rho(e_k\mid h_{<k}a_k)$ by telescoping; histories of probability zero
+contribute zero. In the innermost operation $\max_{a_m}\sum_{e_m}$ the factor
+$\prod_{k<m}\rho(e_k\mid h_{<k}a_k)$ and the partial sum $r_t+\dots+r_{m-1}$ do not
+depend on $(a_m,e_m)$, and $\sum_{e_m}\rho(e_m\mid h_{<m}a_m)=1$; so it produces
+$\prod_{k<m}\rho(e_k\mid h_{<k}a_k)\,(r_t+\dots+r_{m-1}+W(h_{<m}))$. Repeating this
+for $k=m-1,\dots,t+1$ yields (i). (ii) Let
+$U^\pi(h_{<k})=\E^\pi_\rho[\sum_{j=k}^mr_j\mid h_{<k}]$, so $U^\pi(h_{1:m})=0$ and,
+by \eqref{eq:oagsi:interaction},
+$U^\pi(h_{<k})=\sum_a\pi(a\mid h_{<k})\sum_e\rho(e\mid h_{<k}a)(r(e)+
+U^\pi(h_{<k}ae))$. If $U^\pi\le W$ on $\mathcal H_k$, then $U^\pi(h_{<k})\le
+\sum_a\pi(a\mid h_{<k})\sum_e\rho(e\mid h_{<k}a)(r(e)+W(h_{<k}ae))\le W(h_{<k})$,
+since an average is at most a maximum; backward induction proves the inequality,
+and the same induction gives equality when $\pi(\cdot\mid h_{<k})$ is carried by
+maximizers.
+\end{proof}
+
+Thus, whenever the mixture is a measure (for instance $\sum_\nu w_\nu=1$ and all
+$\nu\in\Mc$ environments), the expectimax rule \eqref{eq:oagsi:aixi} with $\xi$ in
+place of $\xi_U$ is the Bellman recursion of the walker
+(Definition~\ref{def:walker:mdp}) on the tree of histories, with the unknown
+environment replaced by the mixture; for the semimeasure $\xi_U$ the same finite
+sums define AIXI with a defective measure. By
+linearity of $\nu\mapsto\Prob^\pi_\nu$, the value of $\pi$ in a mixture $\xi$ of
+environments with $\sum_\nu w_\nu=1$ is $V^\pi_\xi(\epsilon)=\sum_\nu w_\nu
+V^\pi_\nu(\epsilon)$, so a $\xi$-optimal policy maximizes the prior-weighted value;
+with $w_\nu=2^{-K(\nu)}$ this weighted value is the \emph{universal intelligence} of
+Legg and Hutter \cite{LeggHutter2007}.
+
+\begin{remark}[Known properties of AIXI; cited, not proved]\label{rem:oagsi:known}
+(i) $K$ is not computable, $\xi_U$ is lower semicomputable but not computable, and
+AIXI is not computable \cite{Hutter2005,Hutter2024}; Corollary~\ref{cor:oagsi:diag}
+below gives a self-contained reason. (ii) Bayes-optimal policies for a mixture are
+Pareto optimal in the class, and self-optimizing whenever the class admits a
+self-optimizing policy \cite{Hutter2002}. (iii) In the class of all computable
+environments every policy is Pareto optimal, so Pareto optimality is a weak
+criterion, and the behaviour of AIXI depends strongly on the choice of $U$
+\cite{LeikeHutter2015}. (iv) AIXI need not be asymptotically optimal: it may explore
+too little \cite{Orseau2010,Orseau2013}; no policy is strongly asymptotically
+optimal in the class of all computable deterministic environments, while weakly
+asymptotically optimal (non-computable) policies exist for suitable discounts
+\cite{LattimoreHutter2011}. (v) Thompson sampling is asymptotically optimal in mean
+in every countable class of environments \cite{Leike2016}. (vi) Knowledge-seeking
+agents, whose utility is the information gained about the environment, learn to
+predict the consequences of actions they do not take \cite{Orseau2013KSA}; this is
+the phenomenon that omni-observance (Definition~\ref{def:oagsi:omni}) makes
+quantitative. (vii) Monte-Carlo approximations of AIXI exist \cite{Veness2011}.
+\end{remark}
+
+\Para{\thesection.2. Merging of on-policy predictions.} The following bound is the
+basic learning guarantee of universal artificial intelligence: Solomonoff's bound
+for sequence prediction \cite{Solomonoff1978}, extended to active agents by Hutter
+\cite{Hutter2005}. We give the short proof, since its mechanism (dominance and a
+chain rule) underlies everything that follows.
+
+\begin{theorem}[On-policy merging]\label{thm:oagsi:merging}
+Let $\Mc$, $w$ and $\xi$ be as in Definition~\ref{def:oagsi:mixture}(a), and let
+$\mu\in\Mc$ be an environment. For $h_{<t}a_t$ with $\mu(e_{<t}\Vert a_{<t})>0$ let
+\[D_t(h_{<t}a_t)=\sum_{e\in\mathcal E}\mu(e\mid h_{<t}a_t)\,\ln\frac{\mu(e\mid
+h_{<t}a_t)}{\xi(e\mid h_{<t}a_t)},\]
+where terms with $\mu(e\mid h_{<t}a_t)=0$ vanish. Then $D_t\in[0,\infty)$, and for
+every policy $\pi$
+\begin{equation}\label{eq:oagsi:merging}
+\sum_{t=1}^\infty\E^\pi_\mu\,D_t(h_{<t}a_t)\le\ln\frac1{w_\mu}.
+\end{equation}
+If all $\nu\in\Mc$ are environments and $\sum_\nu w_\nu=1$, then
+$\xi(\cdot\mid h_{<t}a_t)$ is a probability vector and
+$D_t=\KL(\mu(\cdot\mid h_{<t}a_t)\Vert\xi(\cdot\mid h_{<t}a_t))$. For the universal
+mixture and an environment $\mu\in\Mc_U$, the right-hand side equals $K(\mu)\ln2$.
+\end{theorem}
+
+\begin{proof}
+If $\mu(e_{<t}\Vert a_{<t})>0$, then $\xi(e_{<t}\Vert a_{<t})>0$ by
+\eqref{eq:oagsi:dominance}, and $\mu(e\mid h_{<t}a_t)>0$ implies
+$\xi(e\mid h_{<t}a_t)\ge w_\mu\mu(e_{1:t}\Vert a_{1:t})/\xi(e_{<t}\Vert a_{<t})>0$; so
+all terms of $D_t$ are finite. By Jensen's inequality and \eqref{eq:oagsi:chrono},
+$-D_t\le\ln\sum_{e:\mu(e\mid h_{<t}a_t)>0}\xi(e\mid h_{<t}a_t)\le\ln1=0$. Fix
+$T\in\N$ and a history $h_{1:T}$ with $\Prob^\pi_\mu(h_{1:T})>0$. Then
+$\mu(e_{1:T}\Vert a_{1:T})>0$, hence $\mu(e_{1:k}\Vert a_{1:k})>0$ for $k\le T$
+($\mu$ is a measure), all conditionals along $h_{1:T}$ are positive, and the
+products of conditionals telescope:
+\begin{equation}\label{eq:oagsi:telescope}
+\sum_{t=1}^T\ln\frac{\mu(e_t\mid h_{<t}a_t)}{\xi(e_t\mid h_{<t}a_t)}=
+\ln\frac{\mu(e_{1:T}\Vert a_{1:T})}{\xi(e_{1:T}\Vert a_{1:T})}\le\ln\frac1{w_\mu},
+\end{equation}
+the inequality by \eqref{eq:oagsi:dominance}. The policy factors of
+\eqref{eq:oagsi:interaction} cancel in this likelihood ratio; this is why no
+assumption on $\pi$ is needed. Under $\Prob^\pi_\mu$ the conditional law of $e_t$
+given $(h_{<t},a_t)$ is $\mu(\cdot\mid h_{<t}a_t)$, so the conditional expectation of
+the $t$-th summand in \eqref{eq:oagsi:telescope} given $(h_{<t},a_t)$ is
+$D_t(h_{<t}a_t)$ (finite sums over the finite set $\mathcal H_T$). Taking
+expectations gives $\sum_{t\le T}\E^\pi_\mu D_t\le\ln(1/w_\mu)$, and $T\to\infty$
+gives \eqref{eq:oagsi:merging} by monotone convergence. If $\xi$ is a measure, its
+conditionals are probability vectors and $D_t$ is the stated divergence. For $\xi_U$,
+$w_\mu=2^{-K(\mu)}$.
+\end{proof}
+
+\begin{corollary}[Consequences of merging]\label{cor:oagsi:merging}
+In Theorem~\ref{thm:oagsi:merging} let
+$\bar\xi(\cdot\mid h_{<t}a_t)=\xi(\cdot\mid h_{<t}a_t)/\sum_{e}\xi(e\mid h_{<t}a_t)$ be
+the normalized predictive and $\delta_t=\TV(\mu(\cdot\mid h_{<t}a_t),\bar\xi(\cdot\mid
+h_{<t}a_t))$. Then (a) $\sum_{t\ge1}\E^\pi_\mu\delta_t^2\le\frac12\ln(1/w_\mu)$; (b)
+$\delta_t\to0$ $\Prob^\pi_\mu$-a.s., and $\E^\pi_\mu\#\{t:\delta_t>\varepsilon\}\le
+\ln(1/w_\mu)/(2\varepsilon^2)$ for $\varepsilon>0$; (c) (Solomonoff
+\cite{Solomonoff1978}) if $|\Ac|=1$ and $\mathcal E=\{0,1\}$, then
+$\sum_t\E_\mu(\bar\xi(1\mid h_{<t})-\mu(1\mid h_{<t}))^2\le\frac12\ln(1/w_\mu)$, which is
+$\frac{\ln2}2K(\mu)$ for the universal mixture.
+\end{corollary}
+
+\begin{proof}
+With $Q=\sum_e\xi(e\mid h_{<t}a_t)\in(0,1]$ one has $D_t=\KL(\mu(\cdot\mid
+h_{<t}a_t)\Vert\bar\xi(\cdot\mid h_{<t}a_t))-\ln Q\ge\KL(\mu(\cdot\mid h_{<t}a_t)
+\Vert\bar\xi(\cdot\mid h_{<t}a_t))\ge2\delta_t^2$ by Pinsker's inequality
+(Lemma~\ref{lem:prelim:pinsker}); this gives (a). By (a),
+$\sum_t\delta_t^2<\infty$ a.s., so $\delta_t\to0$, and
+$\#\{t:\delta_t>\varepsilon\}\le\varepsilon^{-2}\sum_t\delta_t^2$. For a binary
+alphabet, $\delta_t=|\bar\xi(1\mid h_{<t})-\mu(1\mid h_{<t})|$.
+\end{proof}
+
+\begin{example}[Merging is on-policy only]\label{ex:oagsi:offpolicy}
+Let $\Ac=\{\mathsf a,\mathsf b\}$, $\Ob=\{0,1\}$, $\mathcal R=\{0\}$, and let
+$\Mc=\{\nu_0,\nu_1\}$, $w=(\frac12,\frac12)$, where under $\nu_i$ the observation after
+$\mathsf a$ is a fair coin and the observation after $\mathsf b$ equals $i$,
+independently of the past. For the policy that always plays $\mathsf a$, the
+likelihoods $\nu_0(e_{1:t}\Vert a_{1:t})=\nu_1(e_{1:t}\Vert a_{1:t})=2^{-t}$
+coincide on every history that occurs, so $w(\nu_i\mid h_{<t})=\frac12$ for all $t$,
+and $\xi(o_t=1\mid h_{<t}\mathsf b)=\frac12$ whereas $\nu_1(o_t=1\mid
+h_{<t}\mathsf b)=1$: the predictions for the lens that is not looked through never
+merge, although \eqref{eq:oagsi:merging} holds with $D_t=0$. A Bayes-optimal agent
+need not be omni-observant; this is the gap that the rest of the section addresses.
+\end{example}
+
+\begin{remark}[Merging of the entire future]\label{rem:oagsi:bd}
+If $\xi$ is a measure, then $\Prob^\pi_\mu\le w_\mu^{-1}\Prob^\pi_\xi$, and the theorem
+of Blackwell and Dubins \cite{BlackwellDubins1962} gives
+$\sup_B|\Prob^\pi_\mu(B\mid h_{1:t})-\Prob^\pi_\xi(B\mid h_{1:t})|\to0$
+$\Prob^\pi_\mu$-a.s., the supremum being over all events $B$ of the infinite future.
+This is again a statement along the actions chosen by $\pi$.
+\end{remark}
+
+\Para{\thesection.3. The OAGSI interaction model.} We now enlarge Hutter's model in
+the three directions required by \FP: actions contain the choice of a lens attached
+to a data-node (``knowing where to look''), the set of available nodes grows in time
+(variation over the count), and observations take values in Polish spaces of
+arbitrary, possibly infinite, dimension.
+
+\begin{definition}[OAGSI interaction model]\label{def:oagsi:env}
+An \emph{OAGSI interaction model} consists of the following objects.
+\begin{itemize}
+\item[(a)] \emph{Data-nodes.} A countable universe $V$ of data-nodes and finite node
+sets $V_1\subseteq V_2\subseteq\cdots\subseteq V$, the nodes available at time $t$,
+with counts $n_t=|V_t|$; this is regime (R4) of Definition~\ref{def:prelim:nodes},
+constant $V_t$ gives (R1) and (R2), and an infinite union $\bigcup_tV_t$ gives
+(R5)(a).
+\item[(b)] \emph{Lenses.} Every node $v$ carries a nonempty countable set
+$\Lambda^{(v)}$ of lenses (Definition~\ref{def:lenses:lens}); every lens $\lambda$
+has a Polish observation space $\Ob_\lambda$, for instance $\R^{d_v}$ with arbitrarily
+large $d_v$, or a separable Hilbert space $\Hc_v$ ($d_v=\infty$). The lens set is
+the disjoint union $\Lambda=\bigsqcup_{v\in V}\Lambda^{(v)}$ with the discrete
+topology, $\Lambda_t=\bigsqcup_{v\in V_t}\Lambda^{(v)}$ is the set of lenses available
+at time $t$, and $\tau_\lambda=\min\{t:\lambda\in\Lambda_t\}\in\N\cup\{\infty\}$.
+\item[(c)] \emph{Actions.} A Polish space $\mathcal U$ of motor actions; actions are
+pairs $a=(\lambda,m)\in\Ac=\Lambda\times\mathcal U$, and $\Ac_t=\Lambda_t\times
+\mathcal U$. The lens component is navigation through observables, the motor
+component is motion of the device.
+\item[(d)] \emph{Percepts.} $\mathcal E=\bigsqcup_{\lambda\in\Lambda}\Ob_\lambda\times
+[0,1]$, with elements $e=(o,r)$, an observation $o$ and a reward $r$; histories form
+$\mathcal H_t=(\Ac\times\mathcal E)^t$. Countable disjoint unions and countable
+products of Polish spaces are Polish, so all these spaces are Polish.
+\item[(e)] \emph{Environments.} An environment is a sequence $\nu=(\nu_t)_{t\in\N}$
+of Markov kernels $\nu_t(\dd e\mid h_{<t},a)$ from $\mathcal H_{t-1}\times\Ac$ to
+$\mathcal E$ with $\nu_t(\Ob_\lambda\times[0,1]\mid h_{<t},(\lambda,m))=1$: one
+observes through the lens one has chosen. It is \emph{static} if there are laws
+$\nu_\lambda\in\Pc(\Ob_\lambda)$, $\lambda\in\Lambda$, such that for all $t$,
+$h_{<t}$ and $m$ the measure $\nu_t(\cdot\mid h_{<t},(\lambda,m))$ is the law of
+$(o,\rho(\lambda,o))$ with $o\sim\nu_\lambda$; here $\rho\colon
+\bigsqcup_\lambda\Ob_\lambda\to[0,1]$ is a measurable \emph{reward function}, fixed
+for the whole model.
+\item[(f)] \emph{Policies.} Sequences $\pi=(\pi_t)_{t\in\N}$ of Markov kernels
+$\pi_t(\dd a\mid h_{<t})$ from $\mathcal H_{t-1}$ to $\Ac$ with
+$\pi_t(\Ac_t\mid h_{<t})=1$. The interaction law $\Prob^\pi_\nu$ on
+$\mathcal H_\infty=(\Ac\times\mathcal E)^\N$ is given by
+Theorem~\ref{thm:prelim:ionescu} applied to the kernels
+$\pi_1,\nu_1,\pi_2,\nu_2,\dots$; the coordinates are $a_t=(\lambda_t,m_t)$ and
+$e_t=(o_t,r_t)$, and $\Fc_t=\sigma(a_1,e_1,\dots,a_t,e_t)$, $\Fc_0$ trivial,
+$\Fc_\infty=\sigma(\bigcup_t\Fc_t)$.
+\item[(g)] \emph{Class and prior.} A countable set $\Mc$ of environments and a prior
+$w$ with $w_\nu>0$ and $\sum_\nu w_\nu=1$. The \emph{Bayesian law} $\Prob^\pi$ on
+$\Mc\times\mathcal H_\infty$ is $\Prob^\pi(\{\nu\}\times B)=w_\nu\Prob^\pi_\nu(B)$;
+$\tilde\nu$ denotes its $\Mc$-coordinate, the unknown environment, and
+$\Prob^\pi_\xi=\sum_\nu w_\nu\Prob^\pi_\nu$ is the law of the history under
+$\Prob^\pi$.
+\end{itemize}
+\end{definition}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>={Stealth[length=5pt]},
+  box/.style={draw,rectangle,rounded corners=2pt}]
+\node[box,minimum width=4.3cm,minimum height=2.7cm] (agent) at (0,0) {};
+\node at (0,0.8) {\textbf{Agent}, prior $w$};
+\node at (0,0.15) {posterior $w_t$, mixture $\xi_t$};
+\node at (0,-0.5) {$\IG_t(\lambda)$, $\lambda\in\Lambda_t$};
+\node[box,minimum width=5.8cm,minimum height=2.7cm] (world) at (7.4,0) {};
+\node at (7.4,0.85) {\textbf{World} $\mu\in\Mc$ (unknown)};
+\foreach \i/\x in {1/5.2,2/6.3,3/7.4,4/8.5}{
+  \node[circle,draw,inner sep=1pt,minimum size=0.66cm] (D\i) at (\x,-0.2) {$D_{\i}$};}
+\node[circle,draw,dashed,inner sep=1pt,minimum size=0.66cm] (D5) at (9.6,-0.2)
+  {$D_{5}$};
+\node at (7.4,-0.95) {\small $V_t\subseteq V_{t+1}$; lenses $\Lambda^{(v)}$;
+  $\Ob_\lambda$ Polish};
+\draw[->] (agent.north) to[out=40,in=140]
+  node[above] {$a_t=(\lambda_t,m_t)$, $\lambda_t\in\Lambda_t$} (world.north);
+\draw[->] (world.south) to[out=-140,in=-40]
+  node[below] {$e_t=(o_t,r_t)$, $o_t\in\Ob_{\lambda_t}$} (agent.south);
+\end{tikzpicture}
+\caption{The OAGSI interaction model (Definition~\ref{def:oagsi:env}). At time $t$ the
+agent chooses a lens $\lambda_t$ of an available data-node (``knowing where to
+look'') and a motor action $m_t$; it receives an observation $o_t$ in the Polish space
+$\Ob_{\lambda_t}$, of any dimension, and a reward $r_t$, and updates its posterior.
+The dashed node becomes available at a later time.}\label{fig:oagsi:loop}
+\end{figure}
+
+\begin{remark}[Regimes of the count]\label{rem:oagsi:regimes}
+A random number of nodes, regime (R3), is modelled inside the class $\Mc$: a world
+with $n$ nodes answers every lens of a node $v>n$ with a fixed void observation, and
+the prior contains a law on $n$ (\thesection.8). If the node sets are random and
+adapted, $V_t$ being $\Fc_{t-1}$-measurable (nodes are discovered through percepts),
+one requires $\pi_t(\Lambda_t(h_{<t})\times\mathcal U\mid h_{<t})=1$; the proofs below
+use the availability of a lens only along each path, from some finite time on, and
+remain valid.
+\end{remark}
+
+\begin{lemma}[Bayesian calculus of the interaction]\label{lem:oagsi:bayes}
+In the model of Definition~\ref{def:oagsi:env} fix a policy $\pi$, $t\in\N$ and
+$\nu\in\Mc$.
+\begin{itemize}
+\item[(i)] $\Prob^\pi_\nu\le w_\nu^{-1}\Prob^\pi_\xi$; every $\Prob^\pi_\xi$-null set
+is $\Prob^\pi_\nu$-null.
+\item[(ii)] Let $Z^\nu_t\in[0,w_\nu^{-1}]$ be a version of $\dd\Prob^\pi_\nu|_{\Fc_{t-1}}/
+\dd\Prob^\pi_\xi|_{\Fc_{t-1}}$ and $w_t(\nu)=w_\nu Z^\nu_t$, the \emph{posterior}.
+Then $w_1=w$, $\sum_\nu w_t(\nu)=1$ $\Prob^\pi_\xi$-a.s., and $w_t(\nu)$ is a version of
+$\Prob^\pi(\tilde\nu=\nu\mid\Fc_{t-1})$ and of
+$\Prob^\pi(\tilde\nu=\nu\mid\Fc_{t-1}\vee\sigma(a_t))$.
+\item[(iii)] The \emph{posterior predictive}
+$\xi_t(\dd e\mid a)=\sum_\nu w_t(\nu)\,\nu_t(\dd e\mid h_{<t},a)$, redefined as
+$\nu^\circ_t$ for a fixed $\nu^\circ\in\Mc$ on the null set where
+$\sum_\nu w_t(\nu)\neq1$, is a Markov kernel from $\mathcal H_{t-1}\times\Ac$ to
+$\mathcal E$ (its dependence on $h_{<t}$ is suppressed), and $\xi_t(\cdot\mid a_t)$ is
+a version of the conditional law of $e_t$ given $\Fc_{t-1}\vee\sigma(a_t)$ under
+$\Prob^\pi_\xi$. Thus $\Prob^\pi_\xi$ is the interaction law of $\pi$ with the
+environment $\xi=(\xi_t)_t$.
+\item[(iv)] Under $\Prob^\pi$, $(w_t(\nu))_{t\in\N}$ is a martingale with respect to
+$(\Fc_{t-1})_{t\in\N}$, and a.s., for all $\nu$ simultaneously,
+$w_t(\nu)\to w_\infty(\nu)=\Prob^\pi(\tilde\nu=\nu\mid\Fc_\infty)$, with
+$\sum_\nu w_\infty(\nu)=1$ and $\sum_\nu|w_t(\nu)-w_\infty(\nu)|\to0$.
+\item[(v)] For every $\mu\in\Mc$, $\Prob^\pi_\mu\big(w_t(\mu)=0$ for some
+$t\in\N\cup\{\infty\}\big)=0$: the posterior weight of the true environment never
+vanishes, not even in the limit.
+\end{itemize}
+\end{lemma}
+
+\begin{proof}
+(i) $\Prob^\pi_\xi=\sum_{\nu'}w_{\nu'}\Prob^\pi_{\nu'}\ge w_\nu\Prob^\pi_\nu$. (ii) By
+(i) the density exists with values in $[0,w_\nu^{-1}]$. For $G\in\Fc_{t-1}$,
+$\Prob^\pi(\{\nu\}\times G)=w_\nu\Prob^\pi_\nu(G)=\E^\pi_\xi[w_t(\nu)\ind_G]$, and
+$\Prob^\pi_\xi$ is the history marginal of $\Prob^\pi$; this is the first version
+property. Summing over $\nu$ (Tonelli) gives $\E^\pi_\xi[\sum_\nu
+w_t(\nu)\ind_G]=\Prob^\pi_\xi(G)$ for all $G\in\Fc_{t-1}$, so $\sum_\nu w_t(\nu)=1$
+a.s.; and $Z^\nu_1=1$ as $\Fc_0$ is trivial. Under every $\Prob^\pi_{\nu'}$, hence under
+$\Prob^\pi_\xi$, the conditional law of $a_t$ given $\Fc_{t-1}$ is $\pi_t(\cdot\mid
+h_{<t})$ (Theorem~\ref{thm:prelim:ionescu}). For $G\in\Fc_{t-1}$ and measurable
+$C\subseteq\Ac$, therefore,
+\[\Prob^\pi\big(\{\nu\}\times(G\cap\{a_t\in C\})\big)=w_\nu\E^\pi_\nu[\ind_G
+\pi_t(C\mid h_{<t})]=\E^\pi_\xi[w_t(\nu)\ind_G\pi_t(C\mid h_{<t})]=
+\E^\pi_\xi[w_t(\nu)\ind_G\ind_C(a_t)].\]
+These sets form a $\pi$-system generating $\Fc_{t-1}\vee\sigma(a_t)$, and Dynkin's
+$\pi$--$\lambda$ theorem gives the second version property. (iii) Measurability in
+$(h_{<t},a)$ and the kernel property are clear. Let $G$, $C$ be as above and
+$B\subseteq\mathcal E$ measurable. By the second version property, $w_\nu\E^\pi_\nu
+[f]=\E^\pi[\ind\{\tilde\nu=\nu\}f]=\E^\pi_\xi[w_t(\nu)f]$ for every nonnegative
+$\Fc_{t-1}\vee\sigma(a_t)$-measurable $f$; with $f=\ind_G\ind_C(a_t)\nu_t(B\mid
+h_{<t},a_t)$ and Tonelli,
+\[\Prob^\pi_\xi\big(G\cap\{a_t\in C,e_t\in B\}\big)=\sum_\nu w_\nu\E^\pi_\nu[f]
+=\E^\pi_\xi\big[\ind_G\ind_C(a_t)\,\xi_t(B\mid a_t)\big],\]
+and the $\pi$--$\lambda$ theorem proves the claim; the last assertion follows from the
+uniqueness in Theorem~\ref{thm:prelim:ionescu}. (iv) $w_t(\nu)=\E^\pi[\ind\{\tilde
+\nu=\nu\}\mid\Fc_{t-1}]$ is a martingale, and L\'evy's upward theorem
+(Theorem~\ref{thm:prelim:levy}) gives a.s.\ convergence to $w_\infty(\nu)$, for the
+countably many $\nu$ simultaneously. By Fatou's lemma $\sum_\nu w_\infty(\nu)\le
+\liminf_t\sum_\nu w_t(\nu)=1$, while $\E^\pi\sum_\nu w_\infty(\nu)=\sum_\nu
+\Prob^\pi(\tilde\nu=\nu)=1$; hence $\sum_\nu w_\infty(\nu)=1$ a.s. As both vectors
+sum to one, $\sum_\nu|w_t(\nu)-w_\infty(\nu)|=2\sum_\nu(w_\infty(\nu)-w_t(\nu))^+$,
+and dominated convergence on $\Mc$ (with dominating vector $w_\infty$) gives the
+last claim (Scheff\'e's lemma). (v) For $t\in\N\cup\{\infty\}$ the event
+$\{w_t(\mu)=0\}$ lies in $\Fc_{t-1}$ ($\Fc_\infty$ if $t=\infty$), so
+$w_\mu\Prob^\pi_\mu(w_t(\mu)=0)=\Prob^\pi(\tilde\nu=\mu,w_t(\mu)=0)=
+\E^\pi[w_t(\mu)\ind\{w_t(\mu)=0\}]=0$; take the countable union over $t$.
+\end{proof}
+
+By (i), statements that hold $\Prob^\pi_\xi$-a.s.\ hold $\Prob^\pi_\mu$-a.s.\ for every
+$\mu\in\Mc$; in particular they do not depend on the versions chosen in (ii)--(iii).
+This is the absolute continuity $\Prob^\pi_\mu\le\Prob^\pi_\xi/w_\mu$ through which
+Bayesian statements are transferred to the true environment, as in Doob's
+consistency theorem \cite{Doob1949,GhosalVanDerVaart2017}.
+
+\begin{proposition}[On-policy merging, measurable form]\label{prop:oagsi:merging}
+In the model of Definition~\ref{def:oagsi:env} let $\pi$ be a policy, $T\in\N$, and
+$\mu$ an environment, not necessarily in $\Mc$. Then for every $\nu\in\Mc$
+\begin{multline}\label{eq:oagsi:chainmerge}
+\sum_{t=1}^T\E^\pi_\mu\KL\big(\mu_t(\cdot\mid h_{<t},a_t)\,\Vert\,\xi_t(\cdot\mid
+a_t)\big)=\KL\big(\Prob^\pi_\mu|_{\Fc_T}\,\Vert\,\Prob^\pi_\xi|_{\Fc_T}\big)\\
+\le\ln\frac1{w_\nu}+\KL\big(\Prob^\pi_\mu|_{\Fc_T}\,\Vert\,\Prob^\pi_\nu|_{\Fc_T}\big).
+\end{multline}
+In particular, for $\mu\in\Mc$ the left-hand side is at most $\ln(1/w_\mu)$, for every
+$T$.
+\end{proposition}
+
+\begin{proof}
+By Theorem~\ref{thm:prelim:ionescu} and Lemma~\ref{lem:oagsi:bayes}(iii), the
+restrictions to $\Fc_T$ of $\Prob^\pi_\mu$ and $\Prob^\pi_\xi$ are the products of the
+kernels $\pi_1,\mu_1,\dots,\pi_T,\mu_T$ and $\pi_1,\xi_1,\dots,\pi_T,\xi_T$. The
+chain rule, Lemma~\ref{lem:prelim:chainrule}(b), expresses their divergence as the sum
+of the expected divergences of corresponding kernels; the terms of the policy
+kernels vanish, which is the identity. For the inequality we may assume
+$\Prob^\pi_\mu\ll\Prob^\pi_\nu$ on $\Fc_T$. By Lemma~\ref{lem:oagsi:bayes}(i),
+$\Prob^\pi_\nu\ll\Prob^\pi_\xi$ with density at most $w_\nu^{-1}$, so
+$\dd\Prob^\pi_\mu/\dd\Prob^\pi_\xi\le w_\nu^{-1}\,\dd\Prob^\pi_\mu/\dd\Prob^\pi_\nu$
+$\Prob^\pi_\mu$-a.s.\ on $\Fc_T$; take logarithms and integrate against
+$\Prob^\pi_\mu$ (the negative part of $\ln(\dd\Prob^\pi_\mu/\dd\Prob^\pi_\nu)$
+has $\Prob^\pi_\mu$-integral at most $e^{-1}$, as $x(\ln x)^-\le e^{-1}$). For
+$\mu\in\Mc$ choose $\nu=\mu$.
+\end{proof}

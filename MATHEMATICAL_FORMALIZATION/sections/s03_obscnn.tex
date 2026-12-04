@@ -1,0 +1,919 @@
+% =====================================================================
+%  Section 3 (s03_obscnn): Cross-observation.  The obs-CNN tree, loss
+%  tensors and the feature filtration.
+% =====================================================================
+\PartTitle{CROSS-OBSERVATION}{THE OBS-CNN TREE, LOSS TENSORS AND THE FEATURE FILTRATION}\label{sec:obscnn}
+
+\Para{Correspondence with \FP.} The cross-observing component $\CrossDL$ of \FP{}
+is specified by the following passages. On rewards: \emph{``The problem of
+reward-specification reads as
+$\CrossDL_{\Df}(\Dd_{\mathrm{data}})\xrightarrow{L'}(L_{(i_1,\dots,i_n)})_{\mathrm{Combper}(i_1,\dots,i_n)}$.
+For momentary convenient simplicity, consider the problem
+$\CrossDL_{\Df}\xrightarrow{L}(L_{ij})_{i,j\in\{1,\dots,n\}}$. [\dots] The component
+$\CrossDL_{\Df}$ depends on finding good representations of $\Df$''}
+\cite[p.~5]{FP}. On encoding: \emph{``One elaboration on CNN-encoding of vision
+observations. Consider the testing for a learner by reinforcement. State start $s_0$:
+observation $\Dd$. Proceed, e.g., as follows''} \cite[p.~6]{FP}:
+\begin{align*}
+\Dd&\overset{\text{obs-CNN}}{\longmapsto}(\Dd_1,\Dd_2,\dots,\Dd_k)
+\overset{\text{obs.-CNN}}{\longmapsto}(\Dd_{11},\dots,\Dd_{1k},\dots,\Dd_{k1},\dots,\Dd_{kk})
+\ \dots\\
+&\overset{\text{obs.-CNN}}{\longmapsto}\text{``CombPer''}\big((\Dd_{i_1,\dots,i_n})_{i_1,\dots,i_n\in\{1,\dots n\}}\big)\\
+&\overset{L}{\longmapsto}\text{``CombPer''}\big((L_{i_1,\dots,i_n})_{i_1,\dots,i_n\in\{1,\dots n\}}\big),
+\end{align*}
+and \emph{``Note that $\Dd$ is indexable to an order that is exponential to the
+amount of applications of obs-CNN to observation $\Dd$''} \cite[p.~7]{FP}. On depth:
+\emph{``The extent of preconceptualization in vision is measured by the scope of
+multi-channel CNN-application, therefore continue the procedure of
+data-point-entanglement until pre-defined threshold reached''} \cite[p.~7]{FP}, with
+the hyperparameter \emph{``n (Iteration count application convolutional layers)''}
+\cite[p.~12]{FP}. On layers: \emph{``Feature-identification by CNN-Encoding with
+gradual addition of convolutional layers of dimension $C_i\times C_o\times K\times K$
+[\dots]. Up-/Down-sampling by (un)pooling capturable through specification $K$ and
+$C_o$''} \cite[p.~7]{FP}. On modalities: \emph{``Feature-Collection in sound may be
+processed by CNN by sound-representation in audiogram''} \cite[p.~5]{FP} and
+\emph{``consider the encoding of sound in audiospectograms, and the encoding of
+temperature via InfraRed lenses''} \cite[p.~7]{FP}. The formal counterparts are:
+multichannel convolutions for the layers (Theorem~\ref{thm:obscnn:equiv}), the obs-CNN
+tree for the display (Definition~\ref{def:obscnn:tree}), symmetric-group actions on
+index tuples for ``CombPer''
+(Propositions~\ref{prop:obscnn:combper}--\ref{prop:obscnn:collapse}), loss tensors for
+$L$ and $\CrossDL_{\Df}(\Dd_{\mathrm{data}})$ (Definition~\ref{def:obscnn:losstensor}),
+a stopping rule along the feature filtration for the threshold
+(Theorem~\ref{thm:obscnn:filtration}), and the short-time Fourier lens for the
+audiogram (Proposition~\ref{prop:obscnn:stft}).
+
+\Para{Conventions.} \FP{} uses $n$ both for the number of applications of obs-CNN and
+for the size of the index alphabet. As in Definition~\ref{def:prelim:nodes}, $n$ is
+here the size of an alphabet of data-nodes or features, $m$ the depth of the tree and
+the order of a loss tensor, and $k$ the number of filters (the last line of the
+display is the case $k=m=n$); $[n]:=\{1,\dots,n\}$, $\N_0:=\N\cup\{0\}$, and $|x|$ is
+the pointwise modulus of a signal $x$. $\Df$ is a random element of a Polish space
+$\Yc$, and the observation at a data-node $v$ is a random element $X_v$ of
+$(\R^{G_v})^{C_v}$, of dimension $d_v=C_v|G_v|$.
+
+\Para{\thesection.1. Convolutional layers on grids.} Let
+$G=\Z_{N_1}\times\dots\times\Z_{N_r}$; the cases of \FP{} are $G=\Z_H\times\Z_W$ (the
+discrete torus of pixels) and $r=3$ (``Conv3D'' \cite[p.~3]{FP}).
+
+\begin{definition}[Signals, convolution, Fourier transform]\label{def:obscnn:fourier}
+$\ell^2(G)$ is $\C^G$ with $\ip{x}{y}:=\sum_gx(g)\overline{y(g)}$; a $C$-channel
+signal is $x\in\ell^2(G)^C$, $\norm{x}^2:=\sum_c\norm{x_c}^2$. Translations are
+$(\tau_ax)(g):=x(g-a)$, convolution is $(h*x)(g):=\sum_{a\in G}h(a)x(g-a)$. With
+$\xi\cdot g:=\sum_j\xi_jg_j/N_j\in\R/\Z$ and $e_\xi(g):=e^{2\pi\mathrm{i}\,\xi\cdot
+g}$, the Fourier transform is $\hat x(\xi):=\ip{x}{e_\xi}$, $\xi\in G$.
+\end{definition}
+
+\begin{lemma}[Fourier analysis on $G$]\label{lem:obscnn:fourier}
+\textup{(a)} $\ip{e_\xi}{e_\eta}=|G|\delta_{\xi\eta}$. \textup{(b)}
+$x=|G|^{-1}\sum_\xi\hat x(\xi)e_\xi$ and $\norm{x}^2=|G|^{-1}\sum_\xi|\hat x(\xi)|^2$.
+\textup{(c)} $\widehat{h*x}=\hat h\hat x$ and $\widehat{\tau_ax}(\xi)=
+\overline{e_\xi(a)}\hat x(\xi)$. \textup{(d)} Convolution is commutative and
+associative, and $\tau_a(h*x)=h*\tau_ax$.
+\end{lemma}
+
+\begin{proof}
+(a) $\sum_ge_{\xi-\eta}(g)=\prod_j\sum_{t=0}^{N_j-1}\omega_j^t$ with
+$\omega_j:=e^{2\pi\mathrm{i}(\xi_j-\eta_j)/N_j}$, and a factor is $N_j$ if
+$\omega_j=1$ and $(\omega_j^{N_j}-1)/(\omega_j-1)=0$ otherwise. (b) By (a),
+$(|G|^{-1/2}e_\xi)_\xi$ is an orthonormal basis of $\ell^2(G)$. (c) Substitute
+$g'=g-a$ and use $e_\xi(g)=e_\xi(g-a)e_\xi(a)$; note $\tau_ax=\delta_a*x$. (d) follows
+from (c) and the injectivity of $x\mapsto\hat x$.
+\end{proof}
+
+\begin{definition}[Convolutional layer of dimension $C_i\times C_o\times K\times K$]\label{def:obscnn:layer}
+Let $G=\Z_H\times\Z_W$, $1\le K\le\min\{H,W\}$, $S_K:=\{0,\dots,K-1\}^2$. For
+$w\in\R^{C_o\times C_i\times K\times K}$ (each $w_{o,c}$ extended by $0$ from $S_K$ to
+$G$) and $\beta\in\R^{C_o}$, the \emph{convolutional layer} is
+\begin{equation}\label{eq:obscnn:layer}
+\Phi_{w,\beta}\colon(\R^G)^{C_i}\to(\R^G)^{C_o},\qquad
+(\Phi_{w,\beta}x)_o:=\beta_o\ind+\textstyle\sum_{c=1}^{C_i}w_{o,c}*x_c ,
+\end{equation}
+and an \emph{obs-CNN layer} (``obs.\ CNN$_{\Df}$ (single convolutional layer)''
+\cite[p.~12]{FP}) is $\rho\circ\Phi_{w,\beta}$ with a $1$-Lipschitz $\rho\colon\R\to\R$
+acting coordinatewise (rectifier or modulus). Windows $\{0,\dots,K-1\}^3$ give
+``Conv3D'' layers. The correlation $\sum_sw(s)x(g+s)$ of numerical practice
+\cite[Ch.~9]{Goodfellow2016} is the convolution with $s\mapsto w(-s)$, and the two
+families differ by the fixed translation $\tau_{(K-1,K-1)}$, which affects none of the
+statements below.
+\end{definition}
+
+\begin{proposition}[Parameter count and weight sharing]\label{prop:obscnn:params}
+The map $(w,\beta)\mapsto\Phi_{w,\beta}$ is injective, so the layers
+\eqref{eq:obscnn:layer} form an affine family of dimension exactly $C_oC_iK^2+C_o$,
+independent of $|G|=HW$; all affine maps $(\R^G)^{C_i}\to(\R^G)^{C_o}$ form a family of
+dimension $C_oC_i|G|^2+C_o|G|$.
+\end{proposition}
+
+\begin{proof}
+$\Phi_{w,\beta}(0)$ determines $\beta$. If $\delta_0^{(c)}$ denotes the indicator of
+$0\in G$ placed in channel $c$, then $(\Phi_{w,\beta}\delta_0^{(c)})_o-\beta_o\ind=
+w_{o,c}$, and the $K^2$ points of $S_K$ are distinct in $G$ since $K\le\min\{H,W\}$.
+\end{proof}
+
+\begin{theorem}[Equivariance characterizes convolution]\label{thm:obscnn:equiv}
+Let $\Gamma$ be a finite group, $(L_ax)(g):=x(a^{-1}g)$, acting channelwise. A linear
+map $T\colon(\C^\Gamma)^{C_i}\to(\C^\Gamma)^{C_o}$ satisfies $TL_a=L_aT$ for all
+$a\in\Gamma$ if and only if there are $k_{o,c}\in\C^\Gamma$ with
+\begin{equation}\label{eq:obscnn:groupconv}
+(Tx)_o(g)=\sum_{c=1}^{C_i}\sum_{b\in\Gamma}x_c(b)\,k_{o,c}(b^{-1}g)\qquad
+(x\in(\C^\Gamma)^{C_i},\ g\in\Gamma,\ o\le C_o).
+\end{equation}
+The kernels are unique, $k_{o,c}=(T\delta_e^{(c)})_o$, and real if and only if $T$
+preserves real signals. For abelian $G$, \eqref{eq:obscnn:groupconv} reads
+$(Tx)_o=\sum_ck_{o,c}*x_c$: the linear maps $\ell^2(G)^{C_i}\to\ell^2(G)^{C_o}$
+commuting with all translations are exactly the multichannel convolutions.
+\end{theorem}
+
+\begin{proof}
+If $T$ has the form \eqref{eq:obscnn:groupconv}, the substitution $b=ab'$ gives
+\[
+(TL_ax)_o(g)=\sum_c\sum_bx_c(a^{-1}b)k_{o,c}(b^{-1}g)=\sum_c\sum_{b'}x_c(b')
+k_{o,c}(b'^{-1}a^{-1}g)=(L_aTx)_o(g).
+\]
+Conversely, put $k_{o,c}:=(T\delta_e^{(c)})_o$. Since $x_c=\sum_bx_c(b)L_b\delta_e$,
+linearity and equivariance give $(Tx)_o=\sum_c\sum_bx_c(b)L_bk_{o,c}$, which is
+\eqref{eq:obscnn:groupconv}. Evaluation at $x=\delta_e^{(c)}$ gives uniqueness and
+the reality statement; for abelian groups $b^{-1}g$ becomes $g-b$.
+\end{proof}
+
+\begin{remark}[Lipschitz constants; group convolutions; infinite grids]\label{rem:obscnn:groupconv}
+For abelian $G$ and $\hat k(\xi):=(\hat k_{o,c}(\xi))_{o,c}$, Lemma~\ref{lem:obscnn:fourier}
+gives $\|Tx\|^2=|G|^{-1}\sum_\xi\|\hat k(\xi)(\hat x_c(\xi))_c\|^2$, hence
+$\|T\|_{\mathrm{op}}=\max_\xi\|\hat k(\xi)\|_{\mathrm{op}}$ (equality at
+$x_c=u_ce_{\xi_0}$ for a maximizing $\xi_0$ and a maximizing vector $u$); so
+$\rho\circ\Phi_{w,\beta}$ is $\max_\xi\|\hat w(\xi)\|_{\mathrm{op}}$-Lipschitz, and these
+constants multiply along a stack. Cohen and Welling \cite{CohenWelling2016} built
+group-equivariant networks from the convolutions \eqref{eq:obscnn:groupconv}, and Kondor
+and Trivedi \cite{KondorTrivedi2018} proved that for compact groups acting on
+homogeneous spaces, equivariance of a feed-forward layer is equivalent to a generalized
+convolution structure; we do not reproduce these results. On $\Z^r$ (regime D3,
+$d=\infty$), the proof above, applied to finitely supported signals and extended by
+continuity, shows that a bounded equivariant $T$ is $x\mapsto(\sum_ck_{o,c}*x_c)_o$
+with $k_{o,c}=(T\delta_0^{(c)})_o\in\ell^2(\Z^r)$; kernels in $\ell^1(\Z^r)$ give
+bounded maps, as $\|k*x\|\le\|k\|_1\|x\|$.
+\end{remark}
+
+\begin{proposition}[Receptive fields]\label{prop:obscnn:rf}
+Let $L$ layers act on signals on $\Z$, layer $l$ with kernel size $K_l$ and stride
+$s_l$: its output at $t$ is a function of its input on
+$W_l(t):=\{s_lt,\dots,s_lt+K_l-1\}$ (strided convolutions with coordinatewise
+activations, and average or maximum pooling, are of this form). With $R_1(t):=W_1(t)$
+and $R_l(t):=\bigcup_{u\in W_l(t)}R_{l-1}(u)$, the output at $t$ is a function of the
+input on the receptive field $R_L(t)$. Let $S_l:=s_1\cdots s_l$ \textup{(}$S_0:=1$\textup{)}
+and $r_L:=1+\sum_{l=1}^L(K_l-1)S_{l-1}$. Then $\min R_L(t)=S_Lt$,
+$\max R_L(t)=S_Lt+r_L-1$, and $R_L(t)=\{S_Lt,\dots,S_Lt+r_L-1\}$ if $K_l\ge s_l$ for
+all $l$. Thus $r_L=1+\sum_l(K_l-1)$ for unit strides and $r_L=1+(K-1)\frac{s^L-1}{s-1}$
+for $K_l=K$, $s_l=s\ge2$; on $r$-dimensional grids with cubic windows the receptive
+field is a product of such sets.
+\end{proposition}
+
+\begin{proof}
+Induction on $L$. $R_L(t)=\bigcup_{j=0}^{K_L-1}R_{L-1}(s_Lt+j)$, and by hypothesis
+$R_{L-1}(s_Lt+j)$ has minimum $S_Lt+jS_{L-1}$ and maximum $S_Lt+jS_{L-1}+r_{L-1}-1$;
+$j=0$ and $j=K_L-1$ give the extremes. If $K_l\ge s_l$ for all $l$, then $r_l\ge S_l$
+(as $r_1=K_1\ge S_1$ and $r_l\ge K_lS_{l-1}\ge S_l$), so consecutive intervals of
+length $r_{L-1}$ starting at distance $S_{L-1}\le r_{L-1}$ leave no gaps.
+\end{proof}
+
+\noindent Hence, for $K\ge2$, an output sees a full image axis of side $H$ after
+$\lceil(H-1)/(K-1)\rceil$ layers at unit stride, a depth linear in $H=\sqrt{d/C}$ for a square $C$-channel
+image of dimension $d$, but after $\lceil\log_2H\rceil$ layers when $K=s=2$: the
+``gradual addition of convolutional layers'' \cite[p.~7]{FP} enlarges the scope of a
+feature at a rate fixed by the strides.
+
+\begin{proposition}[Polyphase form of up- and down-sampling]\label{prop:obscnn:polyphase}
+Let $G=\Z_H\times\Z_W$, $G^s:=\Z_{sH}\times\Z_{sW}$ and $(Px)_{(c,b)}(g):=x_c(sg+b)$,
+$b\in\{0,\dots,s-1\}^2$, a unitary map $(\C^{G^s})^C\to(\C^G)^{s^2C}$. A linear map
+$T\colon(\C^G)^{C_i}\to(\C^{G^s})^{C_o}$ with $T\tau_a=\tau_{sa}T$ for all $a$
+\textup{(}up-sampling\textup{)} is $P^{-1}T'$, and a linear map
+$T\colon(\C^{G^s})^{C_i}\to(\C^G)^{C_o}$ with $T\tau_{sa}=\tau_aT$
+\textup{(}down-sampling, e.g.\ a stride-$s$ layer\textup{)} is $T'P$, where $T'$ is a
+convolution on $G$ with $s^2C_o$ outputs, resp.\ $s^2C_i$ inputs; conversely such
+compositions have these properties.
+\end{proposition}
+
+\begin{proof}
+As $(g,b)$ runs through $G\times\{0,\dots,s-1\}^2$, $sg+b$ runs once through $G^s$, and
+$(P\tau_{sa}x)_{(c,b)}(g)=x_c(s(g-a)+b)=(\tau_aPx)_{(c,b)}(g)$. Hence $T':=PT$,
+resp.\ $T':=TP^{-1}$, commutes with translations; apply Theorem~\ref{thm:obscnn:equiv}.
+For a stride-$s$ layer $y(g)=\sum_{u\in S_K}w(u)x(sg+u)$, writing $u=sq+b$ gives
+$y(g)=\sum_b\sum_qw(sq+b)(Px)_b(g+q)$ with $q\in\{0,\dots,\lceil K/s\rceil-1\}^2$.
+\end{proof}
+
+\noindent Thus ``up-/down-sampling by (un)pooling'' is ``capturable through
+specification $K$ and $C_o$'' \cite[p.~7]{FP}: a linear sampling layer compatible with
+translations is an ordinary layer with $s^2$ times as many channels ($s^r$ on
+$r$-dimensional grids), composed with the relabelling $P$; a stride-$s$ kernel of side
+$K$ becomes a kernel of side $\lceil K/s\rceil$, and maximum pooling is
+$\max_b(Px)_b$.
+
+\Para{\thesection.2. The obs-CNN tree.} We formalize the display of \cite[p.~6]{FP}.
+
+\begin{definition}[Filter bank and obs-CNN tree]\label{def:obscnn:tree}
+For a filter bank $h_1,\dots,h_k\in\C^G$ put $U[j]x:=|h_j*x|$; for a path
+$p=(j_1,\dots,j_m)\in[k]^m$ of length $|p|=m$ put $U[p]:=U[j_m]\circ\dots\circ U[j_1]$,
+$U[\emptyset]:=\mathrm{id}$. Let $[k]^{\le m}:=\bigsqcup_{l\le m}[k]^l$ and
+$[k]^{<\infty}:=\bigsqcup_l[k]^l$. The \emph{obs-CNN tree} of an observation $\Dd$ is
+$(\Dd_p)_{p\in[k]^{<\infty}}$, $\Dd_p:=U[p]\Dd$, with depth-$l$ layer
+$W_l\Dd:=(\Dd_p)_{|p|=l}\in\ell^2([k]^l\times G)$. For a readout filter $\varphi$, the
+readouts are $S[p]\Dd:=\varphi*U[p]\Dd$. Multichannel observations are treated
+channelwise.
+\end{definition}
+
+\noindent Thus $W_1\Dd=(\Dd_1,\dots,\Dd_k)$ and $W_2\Dd=(\Dd_{11},\dots,\Dd_{kk})$
+with $\Dd_{j_1j_2}=U[j_2]U[j_1]\Dd$, as in \FP. The $l$-th application is a layer of
+dimension $k^{l-1}\times k^l\times K\times K$ (for filters supported in $S_K$) with a
+block-diagonal weight tensor determined by the $kK^2$ coefficients of the bank,
+followed by the modulus; the tree is a deterministic lens
+(Definition~\ref{def:lenses:lens}) composed with the lens that produced $\Dd$.
+
+\begin{proposition}[Exponential indexability]\label{prop:obscnn:count}
+$|[k]^m|=k^m$ and, for $k\ge2$, $|[k]^{\le m}|=\frac{k^{m+1}-1}{k-1}\le2k^m$. The
+depth-$m$ layer has $k^m|G|$ coordinates, and $k^m|G|s^{-rm}$ if every application is
+followed by subsampling by $s$ on each of the $r$ axes; the latter grows with $m$ if
+and only if $k>s^r$.
+\end{proposition}
+
+\begin{proof}
+Paths of length $m$ are words over $[k]$, and $\sum_{l\le m}k^l\le k^m\frac{k}{k-1}
+\le2k^m$.
+\end{proof}
+
+\begin{theorem}[Energy conservation and non-expansiveness at every depth]\label{thm:obscnn:energy}
+If $A\le\sum_{j=1}^k|\hat h_j(\xi)|^2\le B$ for all $\xi$, then for all $x,y\in\C^G$
+and $m\in\N_0$,
+\begin{equation}\label{eq:obscnn:energy}
+A^m\norm{x}^2\le\sum_{|p|=m}\norm{U[p]x}^2\le B^m\norm{x}^2,\qquad
+\sum_{|p|=m}\norm{U[p]x-U[p]y}^2\le B^m\norm{x-y}^2 .
+\end{equation}
+Under the \emph{tight-frame \textup{(}Littlewood--Paley\textup{)} condition}
+$\sum_j|\hat h_j|^2\equiv1$, every layer $W_m$ is norm-preserving and $1$-Lipschitz,
+and the tree truncated at depth $m$ has energy $(m+1)\norm{x}^2$ and is
+$\sqrt{m+1}$-Lipschitz. Conversely, if $\sum_j\norm{h_j*x}^2=\norm{x}^2$ for all $x$,
+the tight-frame condition holds.
+\end{theorem}
+
+\begin{proof}
+By Lemma~\ref{lem:obscnn:fourier} and $\||u|\|=\|u\|$, for $z\in\C^G$,
+\[
+\sum_j\|U[j]z\|^2=\sum_j\|h_j*z\|^2=|G|^{-1}\sum_\xi|\hat z(\xi)|^2\sum_j|\hat
+h_j(\xi)|^2\in\big[A\|z\|^2,B\|z\|^2\big].
+\]
+Paths of length $m+1$ are the pairs $(q,j)$ with $|q|=m$, and $U[(q,j)]=U[j]U[q]$;
+hence $\sum_{|p|=m+1}\|U[p]x\|^2=\sum_{|q|=m}\sum_j\|U[j]U[q]x\|^2$ lies between $A$
+and $B$ times $\sum_{|q|=m}\|U[q]x\|^2$, and induction gives the first claim. As
+$\big||a|-|b|\big|\le|a-b|$ in $\C$, $\|U[j]z-U[j]z'\|\le\|h_j*(z-z')\|$, and the same
+induction gives the second. For the converse take $x=e_\xi$, for which
+$\sum_j\|h_j*x\|^2=|G|\sum_j|\hat h_j(\xi)|^2$ and $\|x\|^2=|G|$.
+\end{proof}
+
+\noindent For example, the \emph{Haar bank} $h_{\mathrm{lo}}:=\frac12(\delta_0+
+\delta_1)$, $h_{\mathrm{hi}}:=\frac12(\delta_0-\delta_1)$ on $\Z_N$ is tight, as
+$|\hat h_{\mathrm{lo}}|^2+|\hat h_{\mathrm{hi}}|^2=\frac12(1+\cos\frac{2\pi\xi}N)+
+\frac12(1-\cos\frac{2\pi\xi}N)=1$; on $\Z_H\times\Z_W$ the four products $h_a\otimes
+h_b$ form a tight bank supported in $S_2$, i.e.\ a layer of dimension
+$1\times4\times2\times2$ in the sense of \FP{}. The proof uses only Parseval's identity
+and the convolution theorem; for filters in $\ell^1(\Z^r)$ whose Fourier series satisfy
+$A\le\sum_j|\hat h_j|^2\le B$ almost everywhere on the torus, Plancherel's theorem for
+Fourier series \cite{Grafakos2014} gives \eqref{eq:obscnn:energy} on $\ell^2(\Z^r)$,
+i.e.\ for signals of infinite dimension (regime D3), and likewise parts (a), (b) of the
+next theorem.
+
+\begin{theorem}[Readout energy identity; the invariant readout]\label{thm:obscnn:readout}
+Let $\varphi,\psi_1,\dots,\psi_k\in\C^G$ satisfy $|\hat\varphi|^2+\sum_j|\hat\psi_j|^2
+\equiv1$, and put $U[j]x:=|\psi_j*x|$, $S[p]x:=\varphi*U[p]x$ and
+$e_m(x):=\sum_{|p|=m}\|U[p]x\|^2$. Then for all $x,y$ and $m\in\N_0$:
+\begin{align*}
+&\textup{(a)}\quad\|x\|^2=\textstyle\sum_{|p|<m}\|S[p]x\|^2+e_m(x),\ \text{and
+$e_m(x)$ is nonincreasing in $m$};\\
+&\textup{(b)}\quad\textstyle\sum_{|p|<m}\|S[p]x-S[p]y\|^2\le\|x-y\|^2;
+\end{align*}
+\textup{(c)} for the \emph{invariant readout} $\varphi=|G|^{-1}\ind$ \textup{(}then the
+hypothesis means $\hat\psi_j(0)=0$ and $\sum_j|\hat\psi_j(\xi)|^2=1$ for
+$\xi\ne0$\textup{)}, $S[p]x$ is the constant signal equal to the mean of $U[p]x$,
+$S[p]\tau_a=S[p]$, and for $m\ge1$
+\begin{equation}\label{eq:obscnn:decay}
+e_{m+1}(x)\le\big(1-|G|^{-1}\big)e_m(x),\qquad
+e_m(x)\le\big(1-|G|^{-1}\big)^{m-1}\|x\|^2,
+\end{equation}
+so that $\|x\|^2=\sum_{p\in[k]^{<\infty}}\|S[p]x\|^2$ \textup{(}energy
+conservation\textup{)}.
+\end{theorem}
+
+\begin{proof}
+(a) By Lemma~\ref{lem:obscnn:fourier}, $\|z\|^2=\|\varphi*z\|^2+\sum_j\|U[j]z\|^2$;
+apply this to $z=U[q]x$ and sum over $|q|=m$ to get
+$e_m=\sum_{|q|=m}\|S[q]x\|^2+e_{m+1}$, then induct from $e_0=\|x\|^2$. (b) Let
+$\Delta_m:=\sum_{|p|<m}\|S[p]x-S[p]y\|^2+\sum_{|p|=m}\|U[p]x-U[p]y\|^2$. The
+inequality $\|\varphi*(a-b)\|^2+\sum_j\|U[j]a-U[j]b\|^2\le\|a-b\|^2$ for
+$a=U[q]x$, $b=U[q]y$ gives $\Delta_{m+1}\le\Delta_m\le\Delta_0=\|x-y\|^2$. (c) Here
+$\hat\varphi=\ind_{\{0\}}$ and $\varphi*z=(|G|^{-1}\sum_gz(g))\ind$; translations
+commute with convolutions and moduli (Lemma~\ref{lem:obscnn:fourier}(d)). For
+$|q|\ge1$, $z=U[q]x\ge0$, so $(\sum_gz(g))^2\ge\sum_gz(g)^2$, i.e.\
+$\|S[q]x\|^2\ge|G|^{-1}\|U[q]x\|^2$; summing over $|q|=m$ and using (a) gives
+\eqref{eq:obscnn:decay}, and $m\to\infty$ in (a) gives energy conservation.
+\end{proof}
+
+\begin{remark}[Scattering]\label{rem:obscnn:scattering}
+With wavelets and a low-pass readout, Definition~\ref{def:obscnn:tree} is Mallat's
+scattering transform \cite{Mallat2012} on $L^2(\R^d)$, for which Mallat proved energy
+conservation under admissibility conditions, translation invariance at large averaging
+scales and Lipschitz stability to the action of $C^2$-diffeomorphisms; we do not
+reproduce these results. Theorems~\ref{thm:obscnn:energy}
+and~\ref{thm:obscnn:readout} are elementary finite-grid counterparts, and the rate in
+\eqref{eq:obscnn:decay} is a worst-case bound that deteriorates with $|G|$.
+\end{remark}
+
+\Para{\thesection.3. CombPer and loss tensors.} We read ``CombPer'' as the passage
+between permutations and combinations of index tuples.
+
+\begin{definition}[Actions on index tuples]\label{def:obscnn:actions}
+Let $|I|=n$ and $m\ge1$. $S_m$ acts on $I^m$ by $(\sigma\cdot
+i)_a:=i_{\sigma^{-1}(a)}$, and $\Sym(I)$ by $(\pi\cdot i)_a:=\pi(i_a)$; the actions
+commute and induce orthogonal actions on $\R^{I^m}\cong(\R^n)^{\otimes m}$ by $(\sigma
+T)(i):=T(\sigma^{-1}\cdot i)$, $(\pi T)(i):=T(\pi^{-1}\cdot i)$. An $S_m$-orbit is a
+\emph{combination} (multiset of size $m$); an injective tuple is an
+\emph{arrangement}.
+\end{definition}
+
+\begin{lemma}[Invariants of permutation representations]\label{lem:obscnn:invariants}
+If a finite group $\Gamma$ acts on a finite set $J$ and on $\R^J$ by $(\gamma
+T)(j):=T(\gamma^{-1}j)$, the invariant vectors are the functions constant on orbits,
+$\dim(\R^J)^\Gamma=|J/\Gamma|$, and $P_\Gamma:=|\Gamma|^{-1}\sum_\gamma\gamma$ is the
+orthogonal projection onto $(\R^J)^\Gamma$, $(P_\Gamma T)(j)$ being the average of $T$
+over the orbit $\Gamma j$.
+\end{lemma}
+
+\begin{proof}
+The first two claims are clear. $\gamma P_\Gamma=P_\Gamma$, $P_\Gamma T=T$ for invariant
+$T$, and $P_\Gamma^*=P_\Gamma$ because $\gamma^*=\gamma^{-1}$; by the orbit--stabilizer
+theorem, $\gamma^{-1}j$ attains each point of $\Gamma j$ exactly $|\Gamma|/|\Gamma j|$
+times.
+\end{proof}
+
+\begin{proposition}[CombPer counts]\label{prop:obscnn:combper}
+Let $|I|=n$, $m\ge1$. \textup{(a)} The $S_m$-orbits on $I^m$ correspond to the vectors
+$\alpha\in\N_0^I$ with $|\alpha|=m$; there are $\binom{n+m-1}m$, and the orbit with
+multiplicities $\alpha$ has $m!/\alpha!$ elements. \textup{(b)} There are
+$(n)_m:=n(n-1)\cdots(n-m+1)$ arrangements and $\binom nm$ increasing tuples. \textup{(c)} The
+$\Sym(I)$-orbits correspond to partitions of the positions $[m]$ into at most $n$
+blocks; there are $\sum_{j\le\min\{m,n\}}S(m,j)$, the Bell number $B_m$ if $n\ge m$.
+\textup{(d)} The $(S_m\times\Sym(I))$-orbits correspond to partitions of the integer $m$
+into at most $n$ parts; there are $p_{\le n}(m)$, which is $p(m)\le2^{m-1}$ if $n\ge m$.
+\textup{(e)} For fixed $m$, $(n)_m=n^m(1+O(\frac1n))$ and
+$\binom{n+m-1}m,\binom nm=\frac{n^m}{m!}(1+O(\frac1n))$, while the counts in
+\textup{(c)}, \textup{(d)} do not depend on $n\ge m$.
+\end{proposition}
+
+\begin{proof}
+(a) Tuples lie in one orbit iff all multiplicities agree; writing $\alpha$ as $\alpha_1$
+stars, a bar, \dots, $\alpha_n$ stars gives a bijection onto words of length $n+m-1$
+with $m$ stars; the stabilizer has order $\alpha!$. (b) is standard. (c) The partition
+$\kappa(i)$ of $[m]$ into the level sets $\{a:i_a=v\}$ is $\Sym(I)$-invariant, and if
+$\kappa(i)=\kappa(i')$ the map $i_a\mapsto i'_a$ is a well-defined injection that
+extends to $\pi\in\Sym(I)$ with $\pi\cdot i=i'$; every partition with at most $n$
+blocks occurs. (d) $\Sym(I)$ permutes the coordinates of $\alpha$; orbits correspond
+to the nonincreasing rearrangements of the nonzero entries. Each partition of $m$
+rearranges some composition of $m$, and there are $2^{m-1}$ compositions. (e) Each
+count is a product of $m$ factors $n+O(1)$, divided by $m!$ where indicated.
+\end{proof}
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{|c|c|c|c|c|c|c|}
+\hline
+$m$ & $n^m$ & $(n)_m$ & $\binom{n+m-1}{m}$ & $\binom{n}{m}$ &
+$\sum_{j\le\min\{m,n\}}S(m,j)$ & $p_{\le n}(m)$\\
+\hline
+1 & 5 & 5 & 5 & 5 & 1 & 1\\
+2 & 25 & 20 & 15 & 10 & 2 & 2\\
+3 & 125 & 60 & 35 & 10 & 5 & 3\\
+4 & 625 & 120 & 70 & 5 & 15 & 5\\
+5 & 3125 & 120 & 126 & 1 & 52 & 7\\
+\hline
+\end{tabular}
+\caption{The counts of Proposition~\ref{prop:obscnn:combper} for $n=5$, the order of
+the DL-StarSystem started with in \cite[p.~16]{FP}: tuples, arrangements,
+combinations (``CombPer'' orbits, $=\dim\Sym^m$), subsets ($=\dim\mathrm{Alt}^m$),
+relabelling orbits, and orbits of both actions (verified by exhaustive enumeration).}
+\label{tab:obscnn:counts}
+\end{table}
+
+\noindent In the last line of the display of \cite[p.~6]{FP} order and alphabet
+coincide, $m=n$: there are $n^n$ tuples but only $\binom{2n-1}n=\frac12\binom{2n}n\in
+[\frac{4^n}{2(2n+1)},\frac{4^n}2]$ combinations (since $\binom{2n}n$ is the largest of
+$2n+1$ coefficients summing to $4^n$). The ``simplest'' case $(L_{ij})_{i,j\in[n]}$
+of \cite[p.~5]{FP} is $m=2$, with $\binom{n+1}2$ free entries when $L_{ij}=L_{ji}$.
+
+\begin{proposition}[Symmetric and alternating tensors]\label{prop:obscnn:symalt}
+$\Pi_{\mathrm{sym}}:=\frac1{m!}\sum_{\sigma\in S_m}\sigma$ and
+$\Pi_{\mathrm{alt}}:=\frac1{m!}\sum_\sigma\operatorname{sgn}(\sigma)\sigma$ are the
+orthogonal projections onto $\Sym^m:=\{T:\sigma T=T\ \forall\sigma\}$ and
+$\mathrm{Alt}^m:=\{T:\sigma T=\operatorname{sgn}(\sigma)T\ \forall\sigma\}$;
+$\dim\Sym^m=\binom{n+m-1}m$ and $\dim\mathrm{Alt}^m=\binom nm$. For $m\ge2$,
+$\Sym^m\perp\mathrm{Alt}^m$, and $\R^{I\times I}=\Sym^2\oplus\mathrm{Alt}^2$.
+\end{proposition}
+
+\begin{proof}
+For $\Pi_{\mathrm{sym}}$ use Lemma~\ref{lem:obscnn:invariants} and
+Proposition~\ref{prop:obscnn:combper}(a). Reindexing gives $\tau\Pi_{\mathrm{alt}}=
+\operatorname{sgn}(\tau)\Pi_{\mathrm{alt}}$, hence $\Pi_{\mathrm{alt}}^2=
+\Pi_{\mathrm{alt}}$; it is self-adjoint and fixes $\mathrm{Alt}^m$. If $i_a=i_b$,
+$a\ne b$, the transposition $(a\,b)$ fixes $i$, so alternating $T$ vanish on tuples
+with repetitions; the tensors $\sum_\sigma\operatorname{sgn}(\sigma)
+\ind_{\{\sigma\cdot\iota\}}$, $\iota$ increasing, have disjoint supports and form a
+basis. For $S\in\Sym^m$, $T\in\mathrm{Alt}^m$ and a transposition $\tau$,
+$\ip{S}{T}=\ip{\tau S}{\tau T}=-\ip{S}{T}$; for $m=2$, $\binom{n+1}2+\binom n2=n^2$.
+\end{proof}
+
+\begin{proposition}[CombPer in the obs-CNN tree]\label{prop:obscnn:collapse}
+\textup{(a)} Without modulus, $U^{\mathrm{lin}}[j]x:=h_j*x$, one has
+$U^{\mathrm{lin}}[\sigma\cdot p]=U^{\mathrm{lin}}[p]$; the depth-$m$ layer then has at
+most $\binom{m+k-1}{k-1}$ distinct entries and the tree up to depth $m$ at most
+$\binom{m+k}k$, polynomials in $m$ of degrees $k-1$ and $k$. \textup{(b)} If $\hat
+x(\xi_0)\ne0$ and $\hat h_j(\xi_0)=c\,\mathrm p_j$ with $c>0$ and $\mathrm p_j$ the
+$j$-th prime, the bound for the depth-$m$ layer is attained. \textup{(c)} With modulus
+the symmetry fails:
+for the Haar bank on $\Z_4$ and $x=(1,-1,1,-1)$, one has $U[\mathrm{hi}]x=\ind$ and
+$U[\mathrm{lo}]x=0$, so $\Dd_{(\mathrm{hi},\mathrm{lo})}=U[\mathrm{lo}]U[\mathrm{hi}]x=
+\ind\ne0=\Dd_{(\mathrm{lo},\mathrm{hi})}$.
+\end{proposition}
+
+\begin{proof}
+(a) $U^{\mathrm{lin}}[p]x$ has Fourier transform $\hat x\prod_l\hat h_{j_l}=\hat x\,\hat
+h^{\alpha(p)}$, $\alpha(p)$ the multiplicity vector of $p$; count by
+Proposition~\ref{prop:obscnn:combper}(a), and use $\sum_{l\le m}\binom{l+k-1}{k-1}=
+\binom{m+k}k$ (multisets of size $\le m$ from $[k]$ are multisets of size $m$ from
+$[k+1]$). (b) $\hat x(\xi_0)c^m\prod_j\mathrm p_j^{\alpha_j}$ determines $\alpha$ by
+unique prime factorization \cite{HardyWright2008}; $\xi_0=0$,
+$c=(\sum_j\mathrm p_j^2)^{-1/2}$ is compatible with the tight-frame condition. (c)
+$(h_{\mathrm{lo}}*x)(g)=\frac12(x(g)+x(g-1))=0$, $(h_{\mathrm{hi}}*x)(g)=x(g)$ and
+$h_{\mathrm{lo}}*\ind=\ind$.
+\end{proof}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1.42cm,y=1.05cm,
+  nd/.style={draw,rounded corners=2pt,inner sep=2pt,minimum width=0.9cm,minimum height=0.5cm,font=\small},
+  ar/.style={-{Stealth[length=4pt]}}]
+\node[nd] (r) at (4,2.7) {$\Dd$};
+\foreach \i in {1,2,3}{
+  \node[nd] (a\i) at ({1+3*(\i-1)},1.55) {$\Dd_{\i}$};
+  \draw[ar] (r) -- (a\i);
+  \foreach \j in {1,2,3}{
+    \pgfmathtruncatemacro{\lo}{min(\i,\j)}
+    \pgfmathtruncatemacro{\hi}{max(\i,\j)}
+    \node[nd] (b\i\j) at ({3*(\i-1)+(\j-1)},0.4) {$\Dd_{\i\j}$};
+    \draw[ar] (a\i) -- (b\i\j);
+    \node[font=\footnotesize] at ({3*(\i-1)+(\j-1)},-0.25) {$\{\lo,\hi\}$};
+  }
+}
+\node[anchor=east,font=\footnotesize] at (-0.45,2.7) {$W_0\Dd$};
+\node[anchor=east,font=\footnotesize] at (-0.45,1.55) {$W_1\Dd$};
+\node[anchor=east,font=\footnotesize] at (-0.45,0.4) {$W_2\Dd$};
+\node[anchor=east,font=\footnotesize] at (-0.45,-0.25) {orbit};
+\end{tikzpicture}
+\caption{The obs-CNN tree of \FP{} for $k=3$ and depth $2$,
+$\Dd_{j_1j_2}=U[j_2]U[j_1]\Dd$. The bottom row gives the $S_2$-orbit of each path: in
+the linear tree the $9$ paths collapse to $\binom42=6$ combinations; the modulus
+separates them (Proposition~\ref{prop:obscnn:collapse}).}
+\label{fig:obscnn:tree}
+\end{figure}
+
+\noindent This gives a precise meaning to the quotation marks around ``CombPer'': on
+the linear part of the cascade convolutions commute and paths may be replaced by
+combinations, whereas the modulus moves energy between frequencies (in (c) it turns
+the alternating signal into a constant one), so that ordered paths are needed.
+
+\begin{definition}[Loss tensors; the formal $\CrossDL$]\label{def:obscnn:losstensor}
+Let $|I|=n$ (data-nodes as in Definition~\ref{def:prelim:nodes}, filters, or leaves),
+$Z=(Z_j)_{j\in I}$ random features in Polish spaces $\Zc_j$, $\Ac$ a Polish action
+space and $\ell\colon\Yc\times\Ac\to[0,\infty]$ measurable. For $J\subseteq I$ let
+$\Fc_J:=\sigma(Z_j:j\in J)$ and let $R^*(J):=\inf\{\E\,\ell(\Df,a):a\ \Fc_J\text{-measurable}\}$
+be the Bayes risk. \textup{(i)} The \emph{Bayes loss tensor} of order $m$ is
+$L^*(i):=R^*(\supp i)$, $\supp i:=\{i_1,\dots,i_m\}$. \textup{(ii)} A
+\emph{CombPer-symmetric predictor family} consists of measurable
+$f_i\colon\prod_j\Zc_j\to\Ac$, $i\in I^m$, such that $f_i(z)$ depends only on
+$(z_j)_{j\in\supp i}$ and $f_{\sigma\cdot i}=f_i$; its loss tensor is
+$L^f(i):=\E\,\ell(\Df,f_i(Z))$. \textup{(iii)} For data
+$\Dd_{\mathrm{data}}=((Z^{(t)},\Df^{(t)}))_{t\le N}$ the empirical loss tensor is
+\[
+\hat L^f(i):=\frac1N\sum_{t=1}^N\ell\big(\Df^{(t)},f_i(Z^{(t)})\big),\qquad
+\CrossDL_{\Df}(\Dd_{\mathrm{data}}):=\hat L^f,
+\]
+which is the formal reading of \cite[p.~5]{FP}, with $L'\colon\Dd_{\mathrm{data}}
+\mapsto\hat L^f$; ``$\mathrm{Combper}(i_1,\dots,i_n)$'' records that $\hat L^f$ is a
+function of the $\binom{n+m-1}m$ combinations. \textup{(iv)} A scalarization
+$\Lambda\colon[0,\infty]^{I^m}\to[-\infty,\infty]$ is \emph{CombPer-symmetric} if
+$\Lambda\circ\sigma=\Lambda$ ($\sigma\in S_m$) and \emph{node-symmetric} if
+$\Lambda\circ\pi=\Lambda$ ($\pi\in\Sym(I)$).
+\end{definition}
+
+\begin{proposition}[Structure of the Bayes loss tensor]\label{prop:obscnn:bayestensor}
+\textup{(a)} $L^*(i)$ depends only on $\supp i$. \textup{(b)} $J\subseteq J'$ implies
+$R^*(J')\le R^*(J)$; hence $L^*(i)\le L^*(i_a,\dots,i_a)$ for every position $a$.
+\textup{(c)} If $I\subseteq I'$ (more data-nodes), the Bayes loss tensor over $I$ is
+the restriction of the one over $I'$. \textup{(d)} $L^*\le L^f$ for every
+CombPer-symmetric family $f$.
+\end{proposition}
+
+\begin{proof}
+(a), (c) hold by definition; (b) holds as $\Fc_J\subseteq\Fc_{J'}$; for (d), freezing
+the coordinates outside $\supp i$ at a fixed point shows that $f_i(Z)$ is
+$\Fc_{\supp i}$-measurable.
+\end{proof}
+
+\begin{proposition}[Loss-configuration rewards under the logarithmic loss]\label{prop:obscnn:rewards}
+Let $\Yc$ be finite, $\Ac$ the simplex of probability vectors on $\Yc$,
+$\ell(y,q):=-\ln q(y)$ and $p_J(y):=\Prob(\Df=y\mid\Fc_J)$. Then
+$R^*(J)=\E\,H(p_J)=:H(\Df\mid\Fc_J)$, attained at $a=p_J$. Hence for states
+$s_0\subseteq s_1\subseteq\dots\subseteq s_T$ (sets of selected features, as the
+states $s_i=(\Dd_{m_i})_{i=1}^r$ of \cite[p.~7]{FP}) and $L_s:=R^*(s)$, the rewards of
+\FP{} satisfy
+\begin{equation}\label{eq:obscnn:rewards}
+\begin{gathered}
+\hat r_i=L_{s_i}-L_{s_{i-1}}\le0,\qquad
+\tilde r_i=-\hat r_i=H(\Df\mid\Fc_{s_{i-1}})-H(\Df\mid\Fc_{s_i})\ge0,\\
+\textstyle\sum_{i=1}^T\tilde r_i=H(\Df\mid\Fc_{s_0})-H(\Df\mid\Fc_{s_T})\le
+H(\Df)\le\ln|\Yc| .
+\end{gathered}
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+For an $\Fc_J$-measurable random probability vector $q$,
+\[
+\E[-\ln q(\Df)\mid\Fc_J]=-\sum_yp_J(y)\ln q(y)=H(p_J)+\KL(p_J\Vert q)\ge H(p_J)
+\]
+almost surely (Gibbs' inequality), with equality for $q=p_J$. The rest follows from
+Proposition~\ref{prop:obscnn:bayestensor}(b), telescoping and $R^*(\emptyset)=H(\Df)$.
+\end{proof}
+
+\noindent By the chain rule (Lemma~\ref{lem:prelim:chainrule}), $\tilde r_i=I(\Df;
+Z_{s_i}\mid Z_{s_{i-1}})$ is the information gained by the move; for non-nested states
+$\hat r_i$ may have either sign. The dynamics of these rewards are analysed in
+Theorem~\ref{thm:walker:shaping}.
+
+\begin{proposition}[Linear invariant scalarizations]\label{prop:obscnn:scalar}
+For $W\in\R^{I^m}$ let $\Lambda_W:=\ip{W}{\cdot}$. Then $\Lambda_W$ is
+CombPer-symmetric iff $W\in\Sym^m$ (dimension $\binom{n+m-1}m$), node-symmetric iff
+$W$ is $\Sym(I)$-invariant (dimension $B_m$ for $n\ge m$), and both iff $W$ is
+$S_m\times\Sym(I)$-invariant (dimension $p(m)$ for $n\ge m$). For $m=2$, $n\ge2$, the
+doubly symmetric ones are $L\mapsto a\sum_jL(j,j)+b\sum_{j\ne j'}L(j,j')$.
+\end{proposition}
+
+\begin{proof}
+$\ip{W}{\sigma L}=\ip{\sigma^{-1}W}{L}$, so invariance of $\Lambda_W$ is invariance of
+$W$; the dimensions follow from Lemma~\ref{lem:obscnn:invariants} and
+Proposition~\ref{prop:obscnn:combper}; for $m=2$ the orbits are the diagonal and the
+off-diagonal.
+\end{proof}
+
+\noindent Hence the parameters of node-symmetric linear scalarizations do not grow
+with the count $n\ge m$ of data-nodes (weights $a/n$ on the diagonal and $b/(n(n-1))$
+off it serve every $n$; compare Section~\ref{sec:count}); nonlinear examples are
+$\min_iL(i)$, the best combination of $m$ nodes, and power means.
+
+\begin{theorem}[Uniform estimation of the loss tensor]\label{thm:obscnn:uniform}
+Let $f$ be CombPer-symmetric and fixed (or independent of the data), let
+$(Z^{(t)},\Df^{(t)})_{t\le N}$ be independent copies of $(Z,\Df)$ and $0\le\ell\le b$.
+Then $\Prob(\max_i|\hat L^f(i)-L^f(i)|\ge\varepsilon)\le2\binom{n+m-1}m
+e^{-2N\varepsilon^2/b^2}$, and with probability at least $1-\delta$,
+\begin{equation}\label{eq:obscnn:uniform}
+\max_{i\in I^m}\big|\hat L^f(i)-L^f(i)\big|<b\,\Big(\frac{m\ln\frac{e(n+m-1)}{m}+
+\ln\frac2\delta}{2N}\Big)^{1/2}:
+\end{equation}
+the sample size for uniform accuracy is logarithmic in $n$, linear in $m$, and free of
+the dimensions of the $\Zc_j$.
+\end{theorem}
+
+\begin{proof}
+The maximum runs over at most $M:=\binom{n+m-1}m$ orbit representatives; apply
+Hoeffding's inequality (Lemma~\ref{lem:prelim:hoeffding}) to each and the union bound,
+and use $\binom am\le\frac{a^m}{m!}\le(\frac{ea}m)^m$ with $a=n+m-1$.
+\end{proof}
+
+\Para{\thesection.4. The feature filtration and the threshold rule.} We formalize
+``continue \dots\ until pre-defined threshold reached''.
+
+\begin{definition}[Feature filtration]\label{def:obscnn:filtration}
+For random features $Z^{(0)},Z^{(1)},\dots$ in Polish spaces let
+$\Fc_m:=\sigma(Z^{(0)},\dots,Z^{(m)})$ and $\Fc_\infty:=\sigma(\bigcup_m\Fc_m)$. The
+canonical instance is $Z^{(l)}:=(S[p]\Dd)_{|p|=l}$, i.e.\ $\Fc_m=\sigma(S[p]\Dd:|p|\le
+m)$; others are the outputs of an encoder whose layers are added gradually
+\cite[p.~7]{FP}, and node observations revealed one at a time (regimes R4, R5). Let
+$R_m:=\inf\{\E\,\ell(\Df,a):a\ \Fc_m\text{-measurable}\}$, $m\in\N_0\cup\{\infty\}$.
+\end{definition}
+
+\noindent Readouts, not the tree, generate the filtration: $\Dd_\emptyset=\Dd$ gives
+$\sigma(\Dd_p:|p|\le m)=\sigma(\Dd)$ for all $m$. For features computed from $\Dd$,
+$\Fc_\infty\subseteq\sigma(\Dd)$, and by the data-processing inequality
+(Lemma~\ref{lem:prelim:dpi}) continued application never exceeds the information of
+the lens that produced $\Dd$ (Section~\ref{sec:lenses}).
+
+\begin{theorem}[Bayes risk along the feature filtration]\label{thm:obscnn:filtration}
+\textup{(a)} For every loss, $R_0\ge R_1\ge\dots\ge R_\infty$.
+\textup{(b)} For bounded measurable $g$, $\E[g(\Df)\mid\Fc_m]\to\E[g(\Df)\mid
+\Fc_\infty]$ almost surely and in $L^1$, and likewise for real integrable $\Df$.
+\textup{(c)} \textup{(}Hilbert targets, $d=\infty$.\textup{)} Let $\Yc$ be a separable
+real Hilbert space with orthonormal basis $(e_l)$, $\E\norm{\Df}^2<\infty$, $\Ac=\Yc$,
+$\ell(y,a)=\norm{y-a}^2$, and $\E[\Df\mid\Fc_m]:=\sum_l\E[\ip{\Df}{e_l}\mid\Fc_m]e_l$.
+Then $R_m=\E\norm{\Df-\E[\Df\mid\Fc_m]}^2\downarrow R_\infty$ and
+$\E[\Df\mid\Fc_m]\to\E[\Df\mid\Fc_\infty]$ in $L^2(\Omega;\Yc)$.
+\textup{(d)} If $\Ac$ is finite and $\ell$ bounded,
+$R_m=\E\min_a\E[\ell(\Df,a)\mid\Fc_m]\downarrow R_\infty$; for finite $\Yc$ and the
+logarithmic loss, $R_m=H(\Df\mid\Fc_m)\downarrow H(\Df\mid\Fc_\infty)$.
+\textup{(e)} \textup{(}Exact recovery.\textup{)} In \textup{(c)}, and for finite $\Yc$
+with the $0$--$1$ loss, $R_\infty=0$ iff $\Df$ is almost surely equal to an
+$\Fc_\infty$-measurable random element; for real integrable $\Df$,
+$\E[\Df\mid\Fc_m]\to\Df$ almost surely iff the same holds.
+\textup{(f)} \textup{(}Threshold rule.\textup{)} In \textup{(c)}, \textup{(d)},
+$m^*(\tau):=\inf\{m:R_m\le\tau\}$ is finite for $\tau>R_\infty$, infinite for
+$\tau<R_\infty$, and nonincreasing in $\tau$.
+\end{theorem}
+
+\begin{proof}
+(a) An $\Fc_m$-measurable action is $\Fc_{m+1}$-measurable. (b) is Lévy's upward
+theorem (Theorem~\ref{thm:prelim:levy}; \cite{Williams1991}). (c) Put
+$\xi_l:=\ip{\Df}{e_l}$. Since $\sum_l\E\,\E[\xi_l\mid\Fc_m]^2\le\sum_l\E\xi_l^2=
+\E\norm{\Df}^2$, the series defining $\E[\Df\mid\Fc_m]$ converges in $L^2(\Omega;\Yc)$.
+For $\Fc_m$-measurable $a$ with $\E\norm{a}^2<\infty$ and $a_l:=\ip{a}{e_l}$,
+\begin{align*}
+\E\norm{\Df-a}^2&=\sum_l\E(\xi_l-a_l)^2=\sum_l\big[\E(\xi_l-\E[\xi_l\mid\Fc_m])^2+
+\E(\E[\xi_l\mid\Fc_m]-a_l)^2\big]\\
+&\ge\E\norm{\Df-\E[\Df\mid\Fc_m]}^2,
+\end{align*}
+and $\E\norm{\Df-a}^2=\infty$ if $\E\norm{a}^2=\infty$; this gives the formula for
+$R_m$. For each $l$, $(\E[\xi_l\mid\Fc_m])_m$ is a martingale bounded in $L^2$, hence
+converges in $L^2$ \cite{Williams1991}, to $\E[\xi_l\mid\Fc_\infty]$ by (b). The $l$-th
+terms of $\E\norm{\E[\Df\mid\Fc_m]-\E[\Df\mid\Fc_\infty]}^2$ and of $R_m$ are bounded by
+$4\E\xi_l^2$, which is summable; dominated convergence for series gives both
+convergences. (d) For $\Fc_m$-measurable $\alpha$,
+$\E\,\ell(\Df,\alpha)=\sum_a\E[\ind\{\alpha=a\}\E[\ell(\Df,a)\mid\Fc_m]]\ge
+\E\min_a\E[\ell(\Df,a)\mid\Fc_m]$, with equality for the first minimizer; the minima
+converge almost surely by (b), and dominated convergence applies. For the logarithmic
+loss use Proposition~\ref{prop:obscnn:rewards}, (b), and the continuity and
+boundedness of $H$ on the simplex. (e) In (c), $R_\infty=0$ iff
+$\Df=\E[\Df\mid\Fc_\infty]$ almost surely. For the $0$--$1$ loss,
+$R_\infty=\E[1-\max_yp_\infty(y)]$ with $p_\infty(y):=\Prob(\Df=y\mid\Fc_\infty)$; if it
+vanishes, the first maximizer $\hat y$ is $\Fc_\infty$-measurable and
+$\Prob(\Df\ne\hat y)=\E[1-p_\infty(\hat y)]=0$; the converse is clear. The real case
+follows from (b). (f) follows from $R_m\downarrow R_\infty$.
+\end{proof}
+
+\noindent For finite $\Yc$, the ``extent of preconceptualization'' at depth $m$ is
+$I(\Df;\Fc_m)=H(\Df)-H(\Df\mid\Fc_m)$, nondecreasing and at most $H(\Df)$, and
+``threshold reached'' means $H(\Df\mid\Fc_m)\le\tau$: the procedure of \FP{}
+terminates for every threshold above the limit risk $R_\infty$ and never below it, so
+that the ``vision-adequacy'' of \cite[p.~7]{FP} is the condition $\tau>R_\infty$.
+
+\begin{example}[Invariance costs location; energy is recovered geometrically]\label{ex:obscnn:invariance}
+Use the invariant readout, $|G|\ge2$. \textup{(i)} If $A$ is uniform on $G$,
+$\Dd:=\tau_A\delta_0=\delta_A$, $\Df:=A$ and the loss is $0$--$1$, then
+$R_m=R_\infty=1-|G|^{-1}$ for all $m$, although $\Df$ is a function of $\Dd$.
+\textup{(ii)} If $\E\norm{\Dd}^4<\infty$, $\Df:=\norm{\Dd}^2$ and the loss is
+quadratic, then $R_m\le(1-|G|^{-1})^{2(m-1)}\E\norm{\Dd}^4$ for $m\ge1$, $R_\infty=0$,
+and $m^*(\tau)\le1+\lceil\frac{|G|}2\ln\frac{\E\norm{\Dd}^4}\tau\rceil$ for
+$0<\tau<\E\norm{\Dd}^4$.
+\end{example}
+
+\begin{proof}
+(i) By Theorem~\ref{thm:obscnn:readout}(c), $S[p]\Dd=S[p]\delta_0$ is deterministic, so
+all $\Fc_m$ are trivial and $R_m=\min_a\Prob(A\ne a)$. (ii) By
+Theorem~\ref{thm:obscnn:readout}, $\Df-\sum_{|p|<m}\|S[p]\Dd\|^2=e_m(\Dd)\in
+[0,(1-|G|^{-1})^{m-1}\|\Dd\|^2]$ with an $\Fc_m$-measurable sum; square and integrate,
+and use $\ln\frac1{1-u}\ge u$.
+\end{proof}
+
+\noindent Part (i) is the formal reason for movement in \FP: a translation-invariant
+lens cannot locate; locating is the task of navigation (Section~\ref{sec:walker}).
+
+\begin{corollary}[Depth and node count jointly]\label{cor:obscnn:twoparam}
+Let $V=\bigcup_tV_t$ be countable with finite $V_1\subseteq V_2\subseteq\dots$, and
+$\Fc_{m,t}:=\sigma(S[p]X_v:|p|\le m,v\in V_t)$. For nondecreasing $m_j\to\infty$,
+$t_j\to\infty$, $\Fc_{m_j,t_j}$ increases to $\Fc_{\infty,\infty}:=\sigma(S[p]X_v:
+p\in[k]^{<\infty},v\in V)$ independently of the sequences, so
+Theorem~\ref{thm:obscnn:filtration} holds along them with one limit risk; likewise
+for fixed $m$ and $t\to\infty$. The Bayes risk is nonincreasing in the depth and in the
+number of observed data-nodes.
+\end{corollary}
+
+\begin{proof}
+$\sigma(\bigcup_j\Fc_{m_j,t_j})\subseteq\Fc_{\infty,\infty}$, and it contains every
+$\Fc_{m,t}$ since $m_j\ge m$, $t_j\ge t$ for large $j$.
+\end{proof}
+
+\noindent The ``CNN-Encoder construction by greedy feature-identifier selection''
+\cite[p.~7]{FP} produces such a filtration (guarantees for greedy selection are in
+Section~\ref{sec:config}); the gap between $R_m$ and the Bayes risk given $\sigma(\Dd)$
+measures the insufficiency of the depth-$m$ readouts
+(Definition~\ref{def:lenses:sufficient}).
+
+\Para{\thesection.5. Dimension-free generalization of linear readouts.} Let $\Hc,\Hc'$
+be separable real Hilbert spaces and $\Phi\colon\Hc\to\Hc'$ continuous with
+$\norm{\Phi(x)}\le\norm{x}$; by Theorems~\ref{thm:obscnn:energy}
+and~\ref{thm:obscnn:readout} this holds on real signals for $\Phi=W_m$ ($m\ge1$, tight
+bank) and for $\Phi=(S[p])_{|p|<m}$ (real $\varphi$) at every depth, although
+$\dim\Hc'$ grows like $k^m|G|$. Let $\mathcal F_B:=\{f_w=\ip{w}{\Phi(\cdot)}:
+\norm{w}\le B\}$ and $\hat{\mathfrak R}_N(\mathcal F;x_{1:N}):=\E_\epsilon\sup_{f\in
+\mathcal F}N^{-1}\sum_i\epsilon_if(x_i)$, with independent uniform signs $\epsilon_i$
+(the empirical Rademacher complexity \cite{BartlettMendelson2002}).
+
+\begin{theorem}[Dimension- and depth-free Rademacher bound]\label{thm:obscnn:rademacher}
+If $\norm{x_i}\le R$ for all $i$, then $\hat{\mathfrak R}_N(\mathcal F_B;x_{1:N})\le
+\frac BN(\sum_i\norm{\Phi(x_i)}^2)^{1/2}\le\frac{BR}{\sqrt N}$, independently of $|G|$,
+$C$, $k$, $m$ and $\dim\Hc\le\infty$.
+\end{theorem}
+
+\begin{proof}
+$\sup_{\norm{w}\le B}\ip{w}{\sum_i\epsilon_i\Phi(x_i)}=B\norm{\sum_i\epsilon_i
+\Phi(x_i)}$, and by Jensen's inequality and $\E\epsilon_i\epsilon_j=\delta_{ij}$,
+$\E\norm{\sum_i\epsilon_i\Phi(x_i)}\le(\sum_i\norm{\Phi(x_i)}^2)^{1/2}$.
+\end{proof}
+
+\begin{lemma}[Symmetrization and contraction]\label{lem:obscnn:symm}
+\textup{(a)} Let $Z_1,\dots,Z_N$ be independent with law $P$, and let $\mathcal
+H=\{h_w:w\in\mathcal W\}$ consist of $[0,b]$-valued functions, with $\mathcal W$ a
+separable metric space and $w\mapsto h_w(z)$ continuous. Then
+$\E\sup_{h\in\mathcal H}(Ph-P_Nh)\le2\,\E\,\hat{\mathfrak R}_N(\mathcal H;Z_{1:N})$,
+where $P_Nh:=N^{-1}\sum_ih(Z_i)$.
+\textup{(b)} If $\mathcal T\subseteq\R^N$ is bounded and $\phi_i$ is $L$-Lipschitz on a
+set containing the $i$-th coordinates of $\mathcal T$, then
+$\E\sup_{t\in\mathcal T}\sum_i\epsilon_i\phi_i(t_i)\le L\,\E\sup_{t\in\mathcal T}
+\sum_i\epsilon_it_i$.
+\end{lemma}
+
+\begin{proof}
+(a) Suprema may be taken over a countable dense set. With an independent copy
+$(Z'_i)$ and its empirical measure $P'_N$, $\E\sup_h(Ph-P_Nh)\le\E\sup_h(P'_Nh-P_Nh)$
+by Jensen's inequality; inserting signs $\epsilon_i(h(Z'_i)-h(Z_i))$ does not change
+the law, and splitting the supremum gives the claim. (b) This is a form of the
+contraction principle of Ledoux and Talagrand \cite[Ch.~4]{LedouxTalagrand1991}; we
+prove it. Replacing one coordinate at a time, conditionally on the other signs, it
+suffices to show $\E\sup_t[\epsilon\phi(t_1)+\alpha(t)]\le\E\sup_t[\epsilon Lt_1+
+\alpha(t)]$ for one sign $\epsilon$ and bounded $\alpha$. The left side is
+\[
+\tfrac12\sup_{t,t'}\big[\phi(t_1)-\phi(t'_1)+\alpha(t)+\alpha(t')\big]\le
+\tfrac12\sup_{t,t'}\big[L|t_1-t'_1|+\alpha(t)+\alpha(t')\big],
+\]
+and by symmetry in $(t,t')$ the absolute value may be dropped, which yields the right
+side.
+\end{proof}
+
+\begin{theorem}[Risk bound for linear readouts on obs-CNN features]\label{thm:obscnn:risk}
+Let $(X,Y)$ and $(X_1,Y_1),\dots,(X_N,Y_N)$ be independent and identically
+distributed in $\Hc\times\Yc$, with $\norm{X}\le R$ almost surely; let $\ell\colon\Yc\times\R\to
+[0,b]$ be measurable with $\ell(y,\cdot)$ $L$-Lipschitz on $[-BR,BR]$, and put
+$\mathcal R(f):=\E\,\ell(Y,f(X))$ and $\hat{\mathcal R}_N(f):=N^{-1}\sum_i\ell(Y_i,
+f(X_i))$. Then with probability at least $1-\delta$,
+\begin{equation}\label{eq:obscnn:risk}
+\mathcal R(f)\le\hat{\mathcal R}_N(f)+\frac{2LBR}{\sqrt N}+
+b\sqrt{\frac{\ln(1/\delta)}{2N}}\qquad\text{for all }f\in\mathcal F_B .
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Let $\mathsf Z:=\sup_{f\in\mathcal F_B}(\mathcal R(f)-\hat{\mathcal R}_N(f))$.
+Changing one pair $(X_i,Y_i)$ changes $\mathsf Z$ by at most $b/N$, so McDiarmid's
+inequality (Lemma~\ref{lem:prelim:mcdiarmid}) gives $\Prob(\mathsf Z\ge\E\mathsf
+Z+t)\le e^{-2Nt^2/b^2}$. Lemma~\ref{lem:obscnn:symm}(a) with $h_w(x,y):=\ell(y,f_w(x))$,
+part (b) conditionally on the sample with $\phi_i:=\ell(Y_i,\cdot)$ (note
+$|f_w(X_i)|\le BR$), and Theorem~\ref{thm:obscnn:rademacher} give
+$\E\mathsf Z\le2LBR/\sqrt N$.
+\end{proof}
+
+\noindent ``Dimension-free'' refers to the energy normalization: coordinates in
+$[-1,1]$ give $R=\sqrt d$ and the term $2LB\sqrt{d/N}$; the tree adds nothing to it at
+any depth, so the exponential index set of Proposition~\ref{prop:obscnn:count} is
+harmless for norm-bounded readouts. For $n$ nodes with $\norm{X_v}\le R_0$,
+concatenation gives $R=R_0\sqrt n$, whereas the node-symmetric average
+$n^{-1}\sum_v\Phi(X_v)$ keeps the radius $R_0$ and an $n$-free bound.
+
+\Para{\thesection.6. Multimodal lenses.} We formalize audiograms and infrared images as
+lenses (Definition~\ref{def:lenses:lens}) and compare them in the Blackwell order
+(Definition~\ref{def:lenses:blackwell}).
+
+\begin{definition}[Short-time Fourier transform]\label{def:obscnn:stft}
+For a window $\gamma\in\C^{\Z_N}\setminus\{0\}$ and $x\in\C^{\Z_N}$ let
+$V_\gamma x(a,\xi):=\sum_{t\in\Z_N}x(t)\overline{\gamma(t-a)}e^{-2\pi\mathrm{i}\xi t/N}$,
+$(a,\xi)\in\Z_N^2$. The spectrogram (audiogram) $|V_\gamma x|^2$ is an image on the
+torus $\Z_N\times\Z_N$, to which the obs-CNN tree applies.
+\end{definition}
+
+\begin{proposition}[Energy identity of the short-time Fourier lens]\label{prop:obscnn:stft}
+For all $x\in\C^{\Z_N}$,
+\[
+\sum_{a,\xi\in\Z_N}|V_\gamma x(a,\xi)|^2=N\|\gamma\|^2\|x\|^2 ;
+\]
+hence $V_\gamma^*V_\gamma=N\|\gamma\|^2\,\mathrm{id}$ and
+$x=(N\|\gamma\|^2)^{-1}V_\gamma^*V_\gamma x$.
+\end{proposition}
+
+\begin{proof}
+For fixed $a$, $V_\gamma x(a,\cdot)$ is the Fourier transform of
+$x\overline{\tau_a\gamma}$, so by Lemma~\ref{lem:obscnn:fourier}(b)
+$\sum_\xi|V_\gamma x(a,\xi)|^2=N\sum_t|x(t)|^2|\gamma(t-a)|^2$; sum over $a$. A
+self-adjoint operator with vanishing quadratic form on a complex space is zero.
+This is the finite counterpart of the orthogonality relations for the short-time
+Fourier transform on $L^2(\R^d)$ \cite[Ch.~3]{Grochenig2001}.
+\end{proof}
+
+\begin{proposition}[Lens order of time--frequency and thermal lenses]\label{prop:obscnn:blur}
+\textup{(a)} The lens $x\mapsto V_\gamma x$ is equivalent to the identity lens in the
+Blackwell order; the spectrogram lens $x\mapsto|V_\gamma x|^2$ is a garbling of it, and
+the identity lens is not a garbling of the spectrogram lens.
+\textup{(b)} For a real convolution operator $A$ on $\R^G$ and $\sigma>0$ let
+$\lambda_{A,\sigma}(x,\cdot):=\mathcal N(Ax,\sigma^2I)$ (a blurred noisy lens, such as
+an infrared camera). If $A'=BA$ with $B$ a real convolution operator and
+$\sigma'\ge\sigma\|B\|_{\mathrm{op}}$, where $\|B\|_{\mathrm{op}}=\max_\xi|\hat b(\xi)|$
+by Remark~\ref{rem:obscnn:groupconv}, then $\lambda_{A',\sigma'}$ is the garbling of
+$\lambda_{A,\sigma}$ by $\mathsf G(y,\cdot):=\mathcal N(By,\sigma'^2I-\sigma^2BB^\top)$.
+\end{proposition}
+
+\begin{proof}
+(a) $V_\gamma$ has the linear left inverse $(N\|\gamma\|^2)^{-1}V_\gamma^*$, and
+$|V_\gamma x|^2$ is a measurable function of $V_\gamma x$. If a kernel $\mathsf G$
+satisfied $\mathsf G(|V_\gamma x|^2,\cdot)=\delta_x$ for all $x$, then
+$\delta_x=\delta_{-x}$, since $|V_\gamma(-x)|^2=|V_\gamma x|^2$; this fails for $x\ne0$.
+(b) $\sigma'^2I-\sigma^2BB^\top\succeq0$, as the eigenvalues of $BB^\top$ are at most
+$\|B\|^2_{\mathrm{op}}$. If $Y\sim\mathcal N(Ax,\sigma^2I)$ and $Y'\sim\mathsf
+G(Y,\cdot)$, then $Y'=A'x+\sigma B\zeta+\eta$ with independent centred Gaussian
+$\zeta\sim\mathcal N(0,I)$ and $\eta$, so $Y'\sim\mathcal N(A'x,\sigma'^2I)$.
+\end{proof}
+
+\noindent A multimodal observation on a common grid is a channel stack
+$x=(x^{(1)},\dots,x^{(M)})$, $x^{(\mu)}\in(\R^G)^{C_\mu}$, i.e.\ a product lens. Then
+$C_i=\sum_\mu C_\mu$ (``$C_i$ \dots\ depends on vision capturer via depth/color-encoding''
+\cite[p.~7]{FP}), the first layer has $C_oK^2\sum_\mu C_\mu+C_o$ parameters, and
+$\|x\|^2=\sum_\mu\|x^{(\mu)}\|^2$, so Theorems~\ref{thm:obscnn:energy}
+and~\ref{thm:obscnn:risk} hold with $R^2=\sum_\mu R_\mu^2$.
+
+\Para{\thesection.7. Cross-observation as a formal algorithm.} Let $V$ be a set of
+$n$ data-nodes with observations $X_v$, let the bank and readout satisfy
+Theorem~\ref{thm:obscnn:readout}, and let empirical risk minimizers over the compact
+ball $\{\norm{w}\le B\}$ be selected measurably. Algorithm~\ref{alg:obscnn:cross}
+implements the display of \cite[p.~6]{FP} together with its threshold instruction.
+
+\begin{algorithm}[htbp]
+\caption{Cross-observation with a depth-adaptive obs-CNN tree (formal).}\label{alg:obscnn:cross}
+Input: samples $((X^{(t)}_v)_{v\in V},\Df^{(t)})$, $t\le N_1+N_2$; loss $\ell\in[0,b]$;
+radius $B$; threshold $\tau$; maximal depth $M$; order $m$; confidence $\delta$\;
+$\varepsilon\leftarrow b\,\{\ln(2(M+1)(1+\binom{n+m-1}{m})/\delta)/(2N_2)\}^{1/2}$\;
+\For{$j=0,1,\dots,M$}{
+$\hat f_j\leftarrow$ minimizer over $\mathcal F_B$ of the empirical risk on $t\le N_1$
+for the features $(S[p]X_v)_{v\in V,|p|\le j}$\;
+$\hat R_j\leftarrow N_2^{-1}\sum_{t>N_1}\ell(\Df^{(t)},\hat f_j(X^{(t)}))$\;
+\lIf{$\hat R_j\le\tau-\varepsilon$ or $j=M$}{$\hat m\leftarrow j$ and leave the loop}
+}
+\For{every combination $\iota$ of size $m$ from $V$}{
+$\hat f_\iota\leftarrow$ minimizer over $\mathcal F_B$ of the empirical risk on $t\le
+N_1$ for the features $(S[p]X_v)_{v\in\supp\iota,|p|\le\hat m}$\;
+$\hat L(\iota)\leftarrow N_2^{-1}\sum_{t>N_1}\ell(\Df^{(t)},\hat f_\iota(X^{(t)}))$\;
+}
+Output $\CrossDL_{\Df}(\Dd_{\mathrm{data}}):=(\hat L(\iota))_\iota$ and $\hat m$ $\square$
+\end{algorithm}
+
+\begin{proposition}[Guarantee for Algorithm~\ref{alg:obscnn:cross}]\label{prop:obscnn:alg}
+Let the last $N_2$ samples be independent copies of $((X_v)_{v\in V},\Df)$, independent
+of the first $N_1$. Conditionally on the first $N_1$ samples, with probability at
+least $1-\delta$: a stop with $\hat R_{\hat m}\le\tau-\varepsilon$ implies $\mathcal
+R(\hat f_{\hat m})<\tau$; otherwise $\mathcal R(\hat f_j)>\tau-2\varepsilon$ for all
+$j\le M$; and $|\hat L(\iota)-\mathcal R(\hat f_\iota)|<\varepsilon$ for all $\iota$.
+\end{proposition}
+
+\begin{proof}
+Given the first $N_1$ samples, the predictors $\hat f_j$, and those the second loop
+would produce at each depth $j\le M$, are fixed and at most $(M+1)(1+\binom{n+m-1}m)$
+in number; apply Hoeffding's inequality (Lemma~\ref{lem:prelim:hoeffding}) and the
+union bound.
+\end{proof}
+
+\Para{Variation over the count of data-nodes and high dimensionality.} \emph{Node
+count.} CombPer counts are polynomials of degree $m$ in $n$, with $\binom{n+m-1}m\sim
+n^m/m!$ free entries in a symmetric loss tensor
+(Proposition~\ref{prop:obscnn:combper}); node-symmetric linear scalarizations need
+$B_m$, resp.\ $p(m)\le2^{m-1}$, parameters for every $n\ge m$
+(Proposition~\ref{prop:obscnn:scalar}). The Bayes loss tensor is consistent under
+enlargement of the node set, hence defined for countable $V$ (R5). Uniform estimation
+succeeds with $N$ of order $b^2\varepsilon^{-2}(m\ln\frac{e(n+m-1)}m+\ln\frac2\delta)$
+(Theorem~\ref{thm:obscnn:uniform}); for a random count independent of the data (R3) the
+bound holds conditionally, and concavity of $n\mapsto\varepsilon_N(n):=
+b(\frac{m\ln(e(n+m-1)/m)+\ln(2/\delta)}{2N})^{1/2}$ gives $\E\,\varepsilon_N(n)\le
+\varepsilon_N(\E n)$ by Jensen's inequality. For growing (R4) and countable (R5) node
+sets the Bayes risk decreases in depth and node count to a limit independent of the
+order of growth (Corollary~\ref{cor:obscnn:twoparam}); for $n=\infty$ uniform
+estimation needs structure beyond a union bound. Concatenating $n$ node features
+multiplies the complexity term of \eqref{eq:obscnn:risk} by $\sqrt n$; node averages
+remove the dependence on $n$. \emph{Dimension.} A layer has $C_oC_iK^2+C_o$ parameters
+for every $|G|$, against $C_oC_i|G|^2+C_o|G|$ for unstructured maps; the energy
+identities hold for every $|G|$ and on $\ell^2(\Z^r)$, i.e.\ for $d_v=\infty$; the
+Rademacher bound $BR/\sqrt N$ is free of $|G|$, $C$, $k$ and the depth, the dimension
+entering only through the energy radius ($R\le\sqrt{d_v}$ for bounded coordinates), so
+that $d_v\gg N_v$ is harmless for norm-bounded linear readouts. The price of dimension
+is paid in depth: a global receptive field needs $\lceil(H-1)/(K-1)\rceil$ layers at
+unit stride and $\lceil\log_2H\rceil$ with $K=s=2$, and the worst-case decay
+$(1-|G|^{-1})^{m-1}$ gives $m^*(\tau)\le1+\lceil\frac{|G|}2\ln\frac{\E\norm{\Dd}^4}
+\tau\rceil$, linear in $|G|=d_v/C_v$ (Example~\ref{ex:obscnn:invariance}). Hilbert
+targets with $\dim\Yc=\infty$ are admitted in Theorem~\ref{thm:obscnn:filtration}(c);
+further phenomena of high dimension are treated in Section~\ref{sec:highdim}.

@@ -1,0 +1,827 @@
+% =====================================================================
+%  Section 1 (tag: prelim) -- sections/s01_prelim.tex
+%  PRELIMINARIES [MEASURE, PROBABILITY, INFORMATION AND NOTATION]
+% =====================================================================
+\PartTitle{PRELIMINARIES}{MEASURE, PROBABILITY, INFORMATION AND NOTATION}\label{sec:prelim}
+
+\Para{Correspondence with \FP.} The proposal \cite{FP} opens with the heading \emph{``Project
+Progress-Essay, Research Proposal. (Formalize later)''} and defers its definitions to a
+\emph{``file-bibliography''} \cite[p.~1]{FP}; it promises \emph{``mathematical proof distilled to
+first principles''} \cite[p.~6]{FP}, declares \emph{``To bring higher mathematics is our first
+pursuit''} \cite[p.~16]{FP}, and states that \emph{``The job is now to seek the right notions''}
+\cite[pp.~17--18]{FP}. This paper is the formalization deferred in the first passage, and the
+present section supplies its language: Polish spaces, probability measures and Markov kernels (by
+which every arrow of the architecture of \FP{} is modelled), martingales, information measures and
+concentration inequalities. It introduces the data-node systems, which formalize \emph{``The links
+in every intralink-vertex are the datasets''} \cite[p.~16]{FP} and the requirement that
+\emph{``Deployment of algorithms are dependent on synchronization in index''} \cite[p.~8]{FP}. The
+instruction \emph{``Start rudimentarily with 5 nodes''} and the remark that \emph{``Generalization
+to higher orders would but require a heavier computer''} \cite[p.~16]{FP} are replaced by the
+regimes (R1)--(R5) of the count of data-nodes, and \emph{``Neuro-image by IC-scan in
+higher-dimensions''} \cite[p.~1]{FP} and \emph{``Information density $\Df$ is without bound''}
+\cite[p.~17]{FP} by the regimes (D1)--(D3) of the dimension at a node
+(Definition~\ref{def:prelim:nodes}). Table~\ref{tab:prelim:dictionary} assigns to the informal
+notions of \FP{} their formal counterparts and the sections in which they are treated.
+
+\Para{Method and notation.} The formalization obeys the following rules.
+
+\begin{remark}[Method of formalization]\label{rem:prelim:method}
+(i) Every informal notion of \FP{} is assigned a formal object: a Polish space, a probability
+measure, a Markov kernel, a measurable map, a functional or a decision problem. (ii) Every
+assertion of \FP{} with mathematical content is either proved, possibly in a corrected form
+recorded in a remark ``Correction to \FP'', or attributed to the literature with a precise
+reference, or formulated as an open problem, or labelled as an analogy. (iii) No assertion of this
+paper claims a solution of, or progress on, an open problem; the Millennium Prize Problems and the
+Collatz conjecture, listed in \FP{} as \emph{``Sub-problems that serve to solve the final
+problem''} \cite[p.~19]{FP}, remain open.
+\end{remark}
+
+\begin{notation}\label{not:prelim:general}
+$\N=\{1,2,\dots\}$, $\N_0=\N\cup\{0\}$, $[n]=\{1,\dots,n\}$, $[0]=\emptyset$; $\log$ is natural
+and $\log_2$ binary; $a\wedge b=\min\{a,b\}$; $x_{s:t}=(x_s,\dots,x_t)$, $x_{<t}=x_{1:t-1}$.
+Random elements live on a probability space $(\Omega,\Fc,\Prob)$ with expectation $\E$;
+$\delta_x$ is a Dirac measure and $T_\#\mu=\mu\circ T^{-1}$ an image measure;
+$\|f\|_\infty=\sup|f|$, and $\Lip(f)$ is a Lipschitz constant. $a\lesssim b$ means $a\le Cb$ with
+a numerical constant $C$ independent of the count $n$, the dimension $d$ and the sample size $N$.
+We put $0\log0=0\log\frac00=0$ and $a\log\frac a0=+\infty$ for $a>0$. The target encounter
+\emph{``$\Df$, the encounter of interest''} \cite[p.~4]{FP} is a random element of a Polish space
+$\Yc$; a lens is a Markov kernel $\ell\colon\mathcal W\to\Pc(\Ob)$ from world states to
+observations; a Markov decision process is a tuple $(\Sp,\Ac,P,r,\gamma)$. Where \FP{} writes
+\emph{``Transition probabilities $p(a|s)$''} \cite[p.~7]{FP}, we write $P(\dd s'\mid s,a)$ for
+transition kernels and $\pi(\dd a\mid s)$ for policies. The notation of universal artificial
+intelligence ($\Ac$, $\mathcal E$, $h_{<t}$, $\nu$, $\xi$, $w_t(\nu)$, $\IG_t$, $\Lambda_t$) is
+fixed in Section~\ref{sec:oagsi}.
+\end{notation}
+
+\begin{table}[!t]
+\small\setlength{\tabcolsep}{2.5pt}
+\caption{Dictionary between the informal notions of \FP{} and their formal counterparts; ``p.''
+refers to pages of \cite{FP}, ``\S'' to sections of this paper.}\label{tab:prelim:dictionary}
+\begin{center}
+\begin{tabular}{>{\raggedright\arraybackslash}p{4.9cm}>{\raggedright\arraybackslash}p{1.0cm}%
+>{\raggedright\arraybackslash}p{7.35cm}>{\raggedright\arraybackslash}p{0.95cm}}
+\hline
+\textbf{Notion of \FP} & \textbf{p.} & \textbf{Formal object} & \textbf{\S}\\
+\hline
+Reality & 2 & probability space with a world-state process in a Polish space $\mathcal W$ &
+\ref{sec:lenses}\\
+Vision, lens, oculary & 4--5 & Markov kernel $\ell\colon\mathcal W\to\Pc(\Ob)$
+(Def.~\ref{def:lenses:lens}) & \ref{sec:lenses}\\
+Lens sharpening & 8--9 & Blackwell order (Def.~\ref{def:lenses:blackwell}); chains of lenses &
+\ref{sec:lenses}\\
+Navigation through observables & 2 & policy of a controlled Markov model selecting lenses &
+\ref{sec:walker}\\
+Interpretation, representation, navigation, inspection, correction & 3 & typed arrows of the
+architecture (Def.~\ref{def:lenses:architecture}): encoders, decoders, policies, discrepancies,
+updates & \ref{sec:lenses}\\
+$\Df$, ``the encounter of interest'' & 4 & random element of a Polish space $\Yc$ &
+\ref{sec:lenses}\\
+Stage 1 / Stage 2 deployment & 4 & sufficient representation (Def.~\ref{def:lenses:sufficient}),
+then learning & \ref{sec:lenses}\\
+DGN, ``Reality $\leftrightarrows$ DGN'' & 2, 14 & generative model $(G_\theta)_\#\gamma$;
+discrepancy minimization & \ref{sec:lenses}\\
+$\CrossDL$, cross-observation & 2, 4--5 & predictors on cross-node data; loss tensors on $[n]^m$ &
+\ref{sec:obscnn}\\
+Feature-collection and identification & 5 & feature filtration; submodular feature selection &
+\ref{sec:obscnn}, \ref{sec:config}\\
+obs-CNN tree; ``CombPer'' & 5--7 & convolution--modulus tree on $[k]^m$; $S_m$ acting on
+$[n]^m$ & \ref{sec:obscnn}\\
+$\WalkerDRL$ & 4--8 & (partially observable) Markov decision process & \ref{sec:walker}\\
+Loss-configuration $\hat r_i$, $\tilde r_i=-\hat r_i$ & 6--7 & potential-based rewards
+(Thm.~\ref{thm:walker:shaping}) & \ref{sec:walker}\\
+Exploration completion by ``circularity'' & 7 & first-revisit versus cover times; missing mass &
+\ref{sec:walker}\\
+``Hypersymplectic illustration'' & 10 & occupation polytope (Thm.~\ref{thm:walker:occupation}) &
+\ref{sec:walker}\\
+Matrix exponentials & 10--12 & $e^{tA}$, Jordan blocks, Fibonacci matrix, generators $e^{tQ}$ &
+\ref{sec:dynamics}\\
+\hline
+\end{tabular}
+\end{center}
+\end{table}
+
+\begin{table}[!t]
+\small\setlength{\tabcolsep}{2.5pt}
+\caption*{Table~\ref{tab:prelim:dictionary} (continued).}
+\begin{center}
+\begin{tabular}{>{\raggedright\arraybackslash}p{4.9cm}>{\raggedright\arraybackslash}p{1.0cm}%
+>{\raggedright\arraybackslash}p{7.35cm}>{\raggedright\arraybackslash}p{0.95cm}}
+\hline
+\textbf{Notion of \FP} & \textbf{p.} & \textbf{Formal object} & \textbf{\S}\\
+\hline
+Learner-, Walker-calibration DRL, Scoper of Parametrization DRL, Configuror & 2, 6 & nested
+decision problems; Markov decision processes on configurations & \ref{sec:config}\\
+Data-nodes, intralinks, interlinks & 16 & data-node system (Def.~\ref{def:prelim:nodes}) &
+\ref{sec:prelim}\\
+Synchronization in index & 8 & common record index (Prop.~\ref{prop:prelim:sync}) &
+\ref{sec:prelim}\\
+DL-StarSystem, Starlink order $n$ & 16 & data-node system on $\vec K_n$
+(Def.~\ref{def:star:system}, Prop.~\ref{prop:star:paths}) & \ref{sec:star}\\
+Links of links, order of links & 16 & line digraphs; discrete Hodge theory
+(Thm.~\ref{thm:star:hodge}) & \ref{sec:star}\\
+Multiple observers, swarms, higher orders & 13, 16 & exchangeability, graph limits, mean field &
+\ref{sec:count}\\
+``higher-dimensions'', ``Information density $\Df$ is without bound'' & 1, 17 & regimes
+(D1)--(D3); concentration, sparsity, Gaussian measures & \ref{sec:highdim}\\
+$\Df$ as a continuum, ``$\infty$-information density'' & 16--18 & random elements of function
+spaces; metric entropy & \ref{sec:continuum}\\
+Generalized continuity; portal discrete/continuum & 17 & moduli of continuity, Feller and
+statistical continuity; sampling theorems & \ref{sec:continuum}\\
+Statistics of the continuum & 17, 19 & Fisher information, de Bruijn identity, Perelman's
+$\mathcal F$ & \ref{sec:continuum}\\
+Mathematical Machine, continuum computing & 17 & Blum--Shub--Smale machines over $\R$ &
+\ref{sec:continuum}\\
+Preconceptualization & 2, 9 & prior over a model class; Bayes mixture & \ref{sec:oagsi}\\
+Millennium problems as curriculum & 18--26 & precise statements; all remain open & \ref{sec:plan}\\
+OAGSI & 26 & Bayes-mixture agents with lens actions (Defs.~\ref{def:oagsi:env},
+\ref{def:oagsi:omni}) & \ref{sec:oagsi}\\
+Momentary order of script-coverage & 28 & plan of the paper, starting from Hutter's AIXI &
+\ref{sec:plan}\\
+\hline
+\end{tabular}
+\end{center}
+\end{table}
+
+\Para{Polish spaces and probability measures.} A topological space is \emph{Polish} if it is
+separable and completely metrizable; $\Bor(\Xc)$ is the Borel $\sigma$-algebra, and a measurable
+space is \emph{standard Borel} if it is isomorphic to $(\Xc,\Bor(\Xc))$ with $\Xc$ Polish. Countable
+discrete spaces, open and closed subsets of $\R^d$, and separable Banach and Hilbert spaces are
+Polish \cite{Kechris1995classical}. Unless stated otherwise, every space in this paper is Polish
+and carries its Borel $\sigma$-algebra.
+
+\begin{proposition}[Countable products and sums]\label{prop:prelim:products}
+If $\Xc_k$, $k\in J$, are Polish and $J\neq\emptyset$ is countable, then $\prod_k\Xc_k$ and the
+disjoint union $\bigsqcup_k\Xc_k$ are Polish, and $\Bor(\prod_k\Xc_k)=\bigotimes_k\Bor(\Xc_k)$.
+\end{proposition}
+
+\begin{proof}
+Let $J=\{k_1,k_2,\dots\}$ and let $d_k$ be complete metrics compatible with the topologies,
+$\bar d_k=d_k\wedge1$. The metric $d(x,y)=\sum_j2^{-j}\bar d_{k_j}(x_{k_j},y_{k_j})$ metrizes
+coordinatewise convergence, i.e.\ the product topology; $d$-Cauchy sequences converge in every
+coordinate, so $d$ is complete; and the points that lie in fixed countable dense sets on finitely
+many coordinates and agree with a fixed point elsewhere are dense. On $\bigsqcup_k\Xc_k$ the
+metric equal to $\bar d_k$ on $\Xc_k$ and to $1$ between components is complete, separable and
+compatible. Projections are continuous, so $\bigotimes_k\Bor(\Xc_k)\subseteq\Bor(\prod_k\Xc_k)$;
+conversely, finite intersections of sets $\pi_k^{-1}(U)$, $U$ in a countable base of $\Xc_k$, form
+a countable base of the product topology inside $\bigotimes_k\Bor(\Xc_k)$.
+\end{proof}
+
+\begin{theorem}[Spaces of probability measures]\label{thm:prelim:measures}
+Let $\Xc$ be Polish with a compatible metric $d$, $A^\varepsilon=\{x:d(x,A)<\varepsilon\}$, and let
+$\Pc(\Xc)$ carry the weak topology, the coarsest one for which $\mu\mapsto\int f\,\dd\mu$ is
+continuous for all bounded continuous $f$. (a) The Prokhorov metric
+$\rho(\mu,\nu)=\inf\{\varepsilon>0:\mu(A)\le\nu(A^\varepsilon)+\varepsilon\ \forall A\in\Bor(\Xc)\}$
+and the bounded-Lipschitz metric $\beta(\mu,\nu)=\sup\{|\int f\,\dd\mu-\int f\,\dd\nu|:
+\|f\|_\infty+\Lip(f)\le1\}$ metrize the weak topology, and $\rho$ is complete if $d$ is; thus
+$\Pc(\Xc)$ is Polish. (b) $\Bor(\Pc(\Xc))$ is generated by the maps $\mu\mapsto\mu(B)$,
+$B\in\Bor(\Xc)$. (c) (Prokhorov) A set $\Gamma\subseteq\Pc(\Xc)$ is relatively compact if and only
+if it is tight.
+\end{theorem}
+
+See \cite{Billingsley1999} for (a) and (c), \cite[Ch.~11]{Dudley2002real} for $\beta$, and
+\cite[\S17]{Kechris1995classical} for (b); we do not reproduce the proofs.
+
+\Para{Markov kernels, disintegration and interaction processes.} Every arrow of the architecture of
+\FP, and every lens, policy and environment of this paper, is a Markov kernel.
+
+\begin{definition}[Markov kernel; composition]\label{def:prelim:kernel}
+Let $(\Xc,\mathcal A)$, $(\Yc,\mathcal B)$, $(\Zc,\mathcal C)$ be measurable spaces. A \emph{Markov
+kernel} $K\colon\Xc\to\Pc(\Yc)$, also written $K(x,\dd y)$, is a map $K\colon\Xc\times\mathcal
+B\to[0,1]$ such that $K(x,\cdot)$ is a probability measure for every $x$ and $x\mapsto K(x,B)$ is
+measurable for every $B\in\mathcal B$; a measurable map $T$ defines the \emph{deterministic kernel}
+$\delta_T(x,\cdot)=\delta_{T(x)}$. For $\mu\in\Pc(\Xc)$ and measurable $f\ge0$ we write $\mu
+K=\int\mu(\dd x)K(x,\cdot)$, $Kf(x)=\int f(y)\,K(x,\dd y)$, and $\mu\otimes K$ for the probability
+measure on $\mathcal A\otimes\mathcal B$ with $(\mu\otimes K)(A\times B)=\int_AK(x,B)\,\mu(\dd x)$.
+The \emph{composition} of $L\colon\Xc\to\Pc(\Yc)$ and $K\colon\Yc\to\Pc(\Zc)$ is
+\begin{equation}\label{eq:prelim:composition}
+(K\circ L)(x,C)=\int_{\Yc}L(x,\dd y)\,K(y,C),\qquad x\in\Xc,\ C\in\mathcal C,
+\end{equation}
+that is, ``first $L$, then $K$''; we also write $LK:=K\circ L$, as for stochastic matrices.
+\end{definition}
+
+\begin{lemma}[Fubini's theorem for kernels]\label{lem:prelim:fubini}
+Let $K\colon\Xc\to\Pc(\Yc)$ be a Markov kernel, $\mu\in\Pc(\Xc)$ and $f\colon\Xc\times\Yc\to[0,\infty]$
+measurable. Then $x\mapsto\int f(x,y)\,K(x,\dd y)$ is measurable, $C\mapsto\int K(x,C_x)\,\mu(\dd
+x)$ with $C_x=\{y:(x,y)\in C\}$ is the unique measure $\mu\otimes K$ of
+Definition~\ref{def:prelim:kernel}, and $\int f\,\dd(\mu\otimes K)=\int\mu(\dd x)\int
+f(x,y)\,K(x,\dd y)$. Consequently \eqref{eq:prelim:composition} is a Markov kernel, and
+$(LK)f=L(Kf)$, $\mu(LK)=(\mu L)K$ and $(LK)M=L(KM)$ whenever these are defined.
+\end{lemma}
+
+\begin{proof}
+The sets $C$ for which $x\mapsto K(x,C_x)$ is measurable form a Dynkin system containing the
+rectangles, since $K(x,(A\times B)_x)=\ind_A(x)K(x,B)$; by the $\pi$--$\lambda$ theorem they
+exhaust $\mathcal A\otimes\mathcal B$. Linearity and monotone convergence give measurability and
+the integral formula for all $f\ge0$ and countable additivity; uniqueness follows from the
+$\pi$--$\lambda$ theorem. Applied to $L(w,\cdot)\otimes K$, the formula gives
+$((LK)f)(w)=\int L(w,\dd x)\int K(x,\dd y)f(y)=L(Kf)(w)$; hence $\mu(LK)=(\mu L)K$ and
+$((LK)M)(w,C)=L(K(M\ind_C))(w)=(L(KM))(w,C)$.
+\end{proof}
+
+\begin{proposition}[Chapman--Kolmogorov]\label{prop:prelim:ck}
+Let $P_t\colon\Xc_{t-1}\to\Pc(\Xc_t)$, $t\in\N$, be Markov kernels, $P_{t,t}=\delta_{\mathrm{id}}$ and
+$P_{s,t}=P_{s+1}\cdots P_t$ for $s<t$. Then $P_{s,u}=P_{s,t}P_{t,u}$ for $s\le t\le u$. If
+$\Prob(X_t\in B\mid X_{0:t-1})=P_t(X_{t-1},B)$ a.s.\ for all $t$ and $B$, then $\E[g(X_u)\mid
+X_{0:s}]=(P_{s,u}g)(X_s)$ a.s.\ for $s\le u$ and bounded measurable $g$.
+\end{proposition}
+
+\begin{proof}
+The first claim is associativity (Lemma~\ref{lem:prelim:fubini}). The second is trivial for $u=s$,
+and if it holds for $u-1$, the tower property and the hypothesis (extended from indicators to
+bounded $g$) give $\E[g(X_u)\mid X_{0:s}]=\E[(P_ug)(X_{u-1})\mid X_{0:s}]=(P_{s,u-1}P_ug)(X_s)=
+(P_{s,u}g)(X_s)$.
+\end{proof}
+
+\begin{theorem}[Disintegration]\label{thm:prelim:disint}
+Let $\Xc$ be a measurable space and $\Yc$ standard Borel. Every $\mu\in\Pc(\Xc\times\Yc)$ with first
+marginal $\mu_X$ has the form $\mu=\mu_X\otimes\mu_{Y|X}$ for a Markov kernel $\mu_{Y|X}$, unique
+up to $\mu_X$-null sets. Hence random elements $\xi$ of $\Xc$ and $\eta$ of $\Yc$ admit a regular
+conditional distribution $P_{\eta|\xi}$: $\Prob(\eta\in B\mid\xi)=P_{\eta|\xi}(\xi,B)$ a.s.\ for all
+$B\in\Bor(\Yc)$.
+\end{theorem}
+
+See \cite[Ch.~6]{Kallenberg2002}; we do not reproduce the proof. We write
+$P_{\eta|\xi=x}=P_{\eta|\xi}(x,\cdot)$, and $\eta,\zeta$ are \emph{conditionally independent given}
+$\xi$ if $P_{(\eta,\zeta)|\xi=x}=P_{\eta|\xi=x}\otimes P_{\zeta|\xi=x}$ for $\Law(\xi)$-a.e.\ $x$.
+
+\begin{theorem}[Ionescu-Tulcea {\cite{IonescuTulcea1949}}]\label{thm:prelim:ionescu}
+Let $(\Xc_t,\mathcal A_t)_{t\in\N_0}$ be measurable spaces, $\mu_0\in\Pc(\Xc_0)$, and
+$K_t\colon\Xc_0\times\cdots\times\Xc_{t-1}\to\Pc(\Xc_t)$, $t\in\N$, Markov kernels; define
+recursively $\mu_0\otimes K_1\otimes\cdots\otimes K_T=(\mu_0\otimes\cdots\otimes K_{T-1})\otimes
+K_T$. There is a unique probability measure $\Prob$ on $(\prod_{t\ge0}\Xc_t,\bigotimes_t\mathcal
+A_t)$ whose image under the projection onto $\Xc_0\times\cdots\times\Xc_T$ is $\mu_0\otimes
+K_1\otimes\cdots\otimes K_T$ for every $T\in\N_0$; under $\Prob$ the coordinates satisfy
+$\Prob(X_t\in B\mid X_{0:t-1})=K_t(X_{0:t-1},B)$ a.s.
+\end{theorem}
+
+No topological assumption is needed; see \cite[Ch.~6]{Kallenberg2002} and
+\cite[Ch.~3]{LattimoreSzepesvari2020}. We do not reproduce the proof.
+
+\begin{corollary}[Law of the agent--environment interaction]\label{cor:prelim:interaction}
+Let $\Ac$, $\mathcal E$ be measurable spaces of actions and percepts and $\mathcal
+H_t=(\Ac\times\mathcal E)^t$. For a \emph{policy} $\pi=(\pi_t)_{t\in\N}$, i.e.\ kernels $\pi_t(\dd
+a\mid h_{<t})$ from $\mathcal H_{t-1}$ to $\Ac$, and an \emph{environment} $\nu=(\nu_t)_{t\in\N}$,
+i.e.\ kernels $\nu_t(\dd e\mid h_{<t}a)$ from $\mathcal H_{t-1}\times\Ac$ to $\mathcal E$, there is
+a unique probability measure $\Prob^\pi_\nu$ on $(\Ac\times\mathcal E)^\N$ under which, with
+$H_{<t}=(A_s,E_s)_{s<t}$, a.s.\ for all $t\in\N$,
+\begin{equation}\label{eq:prelim:interaction}
+\Prob^\pi_\nu(A_t\in\cdot\mid H_{<t})=\pi_t(\cdot\mid H_{<t}),\qquad
+\Prob^\pi_\nu(E_t\in\cdot\mid H_{<t},A_t)=\nu_t(\cdot\mid H_{<t}A_t).
+\end{equation}
+\end{corollary}
+
+\begin{proof}
+Apply Theorem~\ref{thm:prelim:ionescu} to $\Xc_0$ a point, $\Xc_{2t-1}=\Ac$, $\Xc_{2t}=\mathcal E$,
+$K_{2t-1}=\pi_t$, $K_{2t}=\nu_t$. Conversely, \eqref{eq:prelim:interaction} and
+Lemma~\ref{lem:prelim:fubini} determine, by induction, all finite-dimensional marginals, which
+determine the measure.
+\end{proof}
+
+The corollary covers the walker of \FP, whose \emph{``actions may be defined by
+oculary-movement''} \cite[p.~4]{FP}, and the lens-selecting agents of Section~\ref{sec:oagsi},
+with percepts of any dimension; chronological semimeasures \cite{Hutter2005} are included by
+adjoining an absorbing percept that receives the missing mass.
+
+\begin{corollary}[Kolmogorov's extension theorem, countable index set]\label{cor:prelim:kolmogorov}
+Let $V$ be countable, $\Xc_v$ Polish, and let $P_F\in\Pc(\Xc_F)$, $\Xc_F=\prod_{v\in F}\Xc_v$, for
+finite $F\subseteq V$ be consistent, i.e.\ $P_F$ is the image of $P_G$ under the projection
+$\Xc_G\to\Xc_F$ if $F\subseteq G$. Then a unique $P_V\in\Pc(\Xc_V)$ has these marginals.
+\end{corollary}
+
+\begin{proof}
+Let $V=\{v_1,v_2,\dots\}$ (the finite case is trivial) and $F_k=\{v_1,\dots,v_k\}$. By consistency
+and Theorem~\ref{thm:prelim:disint}, $P_{F_{k+1}}=P_{F_k}\otimes K_k$ for kernels
+$K_k\colon\Xc_{F_k}\to\Pc(\Xc_{v_{k+1}})$, and Theorem~\ref{thm:prelim:ionescu} with
+$\mu_0=P_{F_1}$ gives a measure with marginals $P_{F_k}$, hence $P_F$ for all finite $F$.
+Uniqueness: cylinder sets form a $\pi$-system generating $\bigotimes_v\Bor(\Xc_v)=\Bor(\Xc_V)$
+(Proposition~\ref{prop:prelim:products}).
+\end{proof}
+
+\begin{remark}[The Kleisli category of the Giry monad]\label{rem:prelim:giry}
+By Theorem~\ref{thm:prelim:measures}(b), Markov kernels into a Polish space $\Yc$ are exactly the
+measurable maps into $\Pc(\Yc)$. Giry \cite{Giry1982} showed that $\Pc$ is a monad with unit
+$x\mapsto\delta_x$ and multiplication $\mathbb M\mapsto\int\mu\,\mathbb M(\dd\mu)$; its Kleisli
+category has the Markov kernels as morphisms, the composition \eqref{eq:prelim:composition} and the
+identities $\delta_{\mathrm{id}}$. The architecture of \FP, with its arrows
+\emph{``interpretation''}, \emph{``representation''}, \emph{``navigation''},
+\emph{``inspection''} and \emph{``correction''} \cite[p.~3]{FP}, is a diagram in this category
+(Definition~\ref{def:lenses:architecture}); Markov categories \cite{Fritz2020} axiomatize it and
+treat conditional independence and sufficiency synthetically.
+\end{remark}
+
+\Para{Data-node systems and the regimes of count and dimension.} In Figure~1 of \FP, the
+\emph{``vertices represent intralinks, edges represent interlinks''} \cite[p.~16]{FP}.
+
+\begin{definition}[Data-node system; regimes]\label{def:prelim:nodes}
+(a) A \emph{data-node system} is a tuple
+\[\mathfrak N=\big(V,(\Xc_v)_{v\in V},P_V,(I_v)_{v\in V},E,(K_{uv})_{(u,v)\in E}\big)\]
+consisting of the following objects.
+\begin{itemize}
+\item[(i)] A countable set $V$ of \emph{data-nodes}, with \emph{count} $n=|V|\in\N_0\cup\{\infty\}$.
+\item[(ii)] Polish \emph{data spaces} $\Xc_v$. If $\Xc_v$ is an open or closed subset of
+$\R^{d_v}$, $d_v$ is the \emph{dimension} of node $v$; if $\Xc_v$ is a closed subset of a separable
+infinite-dimensional Hilbert space $\Hc_v$, then $d_v=\infty$.
+\item[(iii)] A \emph{joint law} $P_V$ on $\Xc_V=\prod_{v\in V}\Xc_v$, with marginals $P_F$ on
+$\Xc_F$ ($F\subseteq V$) and \emph{node laws} $P_v=P_{\{v\}}$.
+\item[(iv)] \emph{Synchronized records}: independent random elements $X_{V,1},X_{V,2},\dots$ of
+$\Xc_V$ with law $P_V$, with coordinates $X_{v,i}$, and \emph{index sets} $I_v\subseteq\N$. The
+\emph{intralink} of $v$ is its data set $\Dd_v=(X_{v,i})_{i\in I_v}$, of \emph{sample size}
+$N_v=|I_v|$.
+\item[(v)] \emph{Interlinks} $E\subseteq\{(u,v)\in V^2:u\neq v\}$ carrying Markov kernels
+$K_{uv}\colon\Xc_u\to\Pc(\Xc_v)$. The interlink $(u,v)$ is \emph{exact} if
+$P_{\{u,v\}}=P_u\otimes K_{uv}$, i.e.\ $K_{uv}$ is a version of the conditional law of $X_{v,1}$
+given $X_{u,1}$.
+\end{itemize}
+If $E$ contains all pairs $(u,v)$ with $u\neq v$, the interlink digraph is the complete symmetric
+digraph $\vec K_n$ and $\mathfrak N$ is a DL-StarSystem of order $n$
+(Definition~\ref{def:star:system}).
+
+(b) \emph{Regimes of the count.} (R1) \emph{Fixed count}: $V=[n]$ for one $n\in\N$; constants may
+depend on $n$. (R2) \emph{Arbitrary count}: a family $(\mathfrak N^{(n)})_{n\in\N}$, $V^{(n)}=[n]$;
+assertions hold for every $n$ with constants explicit in $n$ or independent of $n$. (R3)
+\emph{Random count}: a law $\pi$ on $\N_0$ and systems $\mathfrak N^{(m)}$, $V^{(m)}=[m]$; the data
+are the random element $(\mathsf n,X^{(\mathsf n)}_{[\mathsf n]})$ of $\mathbb
+X=\bigsqcup_{m\in\N_0}\Xc^{(m)}_{[m]}$ with law $\sum_m\pi(m)\,\delta_m\otimes P^{(m)}_{[m]}$
+($\Xc_{[0]}$ a point). (R4) \emph{Growing count}: a system on a countable universe $\mathbb V$, a
+filtration $(\Fc_t)_{t\in\N_0}$, and finite random sets $V_0\subseteq V_1\subseteq\cdots
+\subseteq\mathbb V$ with $\{v\in V_t\}\in\Fc_t$; the count $n_t=|V_t|$ is adapted and
+nondecreasing. (R5) \emph{Infinite and continuum count}: (a) $n=\infty$; (b) limits $n\to\infty$
+along a sequence $(\mathfrak N^{(n)})$; or (c) a standard Borel probability space $(\mathsf
+U,\mathfrak U,\varpi)$ of node labels, a Polish space $\Xc$ and a jointly measurable random field
+$X\colon\mathsf U\times\Omega'\to\Xc$ on $(\Omega',\Fc',\Prob')$; the $n$-node system has $V=[n]$
+and data $X_i(u,\omega')=X(u_i,\omega')$ on $(\mathsf U^n\times\Omega',\varpi^{\otimes
+n}\otimes\Prob')$, i.e.\ node labels are sampled from $\varpi$ independently of the field.
+
+(c) \emph{Regimes of dimension}, per node. (D1) \emph{Fixed dimension}: $d_v\in\N$ fixed; constants
+may depend on $d_v$. (D2) \emph{High dimension}: along a sequence of systems $N_v\to\infty$,
+$d_v\to\infty$ and $d_v/N_v\to\gamma_v\in[0,\infty]$ ($\gamma_v=\infty$ is ``$d_v\gg N_v$'');
+non-asymptotic bounds must be explicit in $(d_v,N_v)$. (D3) \emph{Infinite dimension}:
+$d_v=\infty$; assertions must be dimension-free, i.e.\ depend on $P_v$ only through norm bounds,
+traces, effective ranks or metric entropies.
+\end{definition}
+
+Regimes may be combined; a growing number of infinite-dimensional nodes, (R4) with (D3), is the
+setting of the lens sets of Section~\ref{sec:oagsi}.
+
+\begin{proposition}[Well-posedness in all regimes]\label{prop:prelim:wellposed}
+Let $\mathfrak N$ be a data-node system. (a) $\Xc_V$ is Polish, also for $n=\infty$, and $P_V$ is
+the unique law with its finite-dimensional marginals; every consistent family of
+finite-dimensional laws arises in this way. (b) The records exist, with law $P_V^{\otimes\N}$ on the
+Polish space $\Xc_V^\N$, and for each $v$ the $X_{v,i}$, $i\in I_v$, are i.i.d.\ with law $P_v$.
+(c) In regime (R3), $\mathbb X$ is Polish; in regime (R5)(c), the law of $(X_1,\dots,X_n)$ is
+invariant under permutations of $[n]$. (d) If $(u,w),(w,v)\in E$ are exact and $X_{u,1}$, $X_{v,1}$
+are conditionally independent given $X_{w,1}$, then $K_{wv}\circ K_{uw}$ is a version of the
+conditional law of $X_{v,1}$ given $X_{u,1}$; if $(u,v)\in E$ is exact as well, then $K_{wv}\circ
+K_{uw}=K_{uv}$ $P_u$-a.e.
+\end{proposition}
+
+\begin{proof}
+(a) is Proposition~\ref{prop:prelim:products} with Corollary~\ref{cor:prelim:kolmogorov}, and (b)
+is Theorem~\ref{thm:prelim:ionescu} with constant kernels $K_t\equiv P_V$. (c) The first claim is
+Proposition~\ref{prop:prelim:products}; for the second, Fubini's theorem gives
+$\Prob((X_i)_{i\le n}\in B)=\int\Prob'((X(u_i,\cdot))_{i\le n}\in B)\,\varpi^{\otimes n}(\dd u)$,
+and $\varpi^{\otimes n}$ is permutation invariant. (d) Write $X_u=X_{u,1}$ etc.\ and let
+$B\in\Bor(\Xc_v)$. Conditional independence, exactness of $(w,v)$ and of $(u,w)$, and
+Lemma~\ref{lem:prelim:fubini} give, a.s.,
+\begin{align*}
+\Prob(X_v\in B\mid X_u)&=\E[\Prob(X_v\in B\mid X_u,X_w)\mid X_u]\\
+&=\E[K_{wv}(X_w,B)\mid X_u]=(K_{wv}\circ K_{uw})(X_u,B),
+\end{align*}
+and uniqueness in Theorem~\ref{thm:prelim:disint} gives the last assertion.
+\end{proof}
+
+\begin{proposition}[Without synchronization only node laws are identifiable]\label{prop:prelim:sync}
+If $I_u\cap I_v=\emptyset$ for $u\neq v$, the observed data $(X_{v,i})_{v\in V,i\in I_v}$ have the
+law $\bigotimes_vP_v^{\otimes I_v}$; hence data-node systems with equal node laws and index sets
+induce equal laws of the data, whatever their joint laws and interlinks.
+\end{proposition}
+
+\begin{proof}
+Each record is observed by at most one node $v(i)$, through $\pi_{v(i)}$; independent records give
+independent observations with laws $P_{v(i)}$, and finite-dimensional marginals determine the law
+(Corollary~\ref{cor:prelim:kolmogorov}).
+\end{proof}
+
+This is the formal content of \emph{``synchronization in index''} \cite[p.~8]{FP}: from
+unsynchronized data no estimator of an interlink is consistent over all joint laws with given
+node laws. If $\Xc_u=\Xc_v$ and $P_u=P_v$ is not a Dirac measure, for example, the joint laws
+$P_u\otimes P_v$ and $(\mathrm{id},\mathrm{id})_\#P_u$ have equal node laws, but their exact
+interlinks $K_{uv}(x,\cdot)=P_v$ and $K_{uv}(x,\cdot)=\delta_x$ differ on a set of positive
+$P_u$-measure.
+
+\begin{example}[Starlink order $5$]\label{ex:prelim:star5}
+\FP{} proposes to \emph{``Start rudimentarily with 5 nodes''} with the \emph{``Inquiry towards
+$D5$, access to $D1$ and $D2$: try $D1\to D5$, $D2\to D5$, try $D1\to D2\to D5$ and $D2\to D1\to
+D5$''} \cite[p.~16]{FP}. In the DL-StarSystem with $V=[5]$ and $20$ interlinks these are the kernels
+$K_{15}$, $K_{25}$, $K_{25}\circ K_{12}$ and $K_{15}\circ K_{21}$ into $\Xc_5$. By
+Proposition~\ref{prop:prelim:wellposed}(d), $D1\to D2\to D5$ reproduces the exact $K_{15}$ when the
+data of $D1$ and $D5$ are conditionally independent given those of $D2$, and is in general a
+different prediction rule otherwise; the inquiry using both accessible nodes is the conditional law
+of $X_{5,1}$ given $(X_{1,1},X_{2,1})$ (Section~\ref{sec:star}).
+\end{example}
+
+\Para{Martingales and Bayesian consistency.} For a filtration $(\Fc_t)_{t\in\N_0}$ let
+$\Fc_\infty=\sigma(\bigcup_t\Fc_t)$; martingales and supermartingales are defined as usual
+\cite{Williams1991}.
+
+\begin{theorem}[Doob's forward convergence theorem]\label{thm:prelim:doob}
+A supermartingale $(M_t)_{t\in\N_0}$ with $\sup_t\E|M_t|<\infty$ converges a.s.\ to a finite limit
+$M_\infty\in L^1$. In particular, every nonnegative supermartingale converges a.s., and $\E
+M_\infty\le\E M_0$.
+\end{theorem}
+
+\begin{theorem}[L\'evy's upward theorem]\label{thm:prelim:levy}
+If $\zeta\in L^1(\Omega,\Fc,\Prob)$ and $M_t=\E[\zeta\mid\Fc_t]$, then $(M_t)$ is a uniformly
+integrable martingale and $M_t\to\E[\zeta\mid\Fc_\infty]$ a.s.\ and in $L^1$; if $\zeta$ is
+bounded, also in $L^p$ for all $p<\infty$.
+\end{theorem}
+
+See \cite[Ch.~11 and Ch.~14]{Williams1991}; we do not reproduce the proofs. The additions follow
+from Fatou's lemma, as $\E|M_t|=\E M_t\le\E M_0$ for $M\ge0$, and from dominated convergence.
+In particular, if $Q|_{\Fc_t}\ll\Prob|_{\Fc_t}$ for all $t$, the likelihood ratios $\dd
+Q|_{\Fc_t}/\dd\Prob|_{\Fc_t}$, a nonnegative $\Prob$-martingale, converge $\Prob$-a.s.
+
+The next theorem is the countable case of Doob's consistency theorem \cite{Doob1949}, which in
+general gives posterior consistency at prior-almost every point of a Polish parameter space; see
+\cite{GhosalVanDerVaart2017} for this general form and its limitations. Its standard proof is the
+prototype of the arguments of Section~\ref{sec:oagsi}.
+
+\begin{theorem}[Doob's consistency theorem, countable form]\label{thm:prelim:doobconsistency}
+Let $\Theta$ be countable, $(P_\theta)_{\theta\in\Theta}$ pairwise distinct probability measures on
+a measurable space $\Xc$, and $w$ a probability vector with $w_\theta>0$ for all $\theta$. Let
+$\Prob(\vartheta=\theta,(X_i)_{i\in\N}\in B)=w_\theta P_\theta^{\otimes\N}(B)$, and let
+$w_t(\theta)=\Prob(\vartheta=\theta\mid X_{1:t})=\varphi_{t,\theta}(X_{1:t})$ be the posterior, with
+measurable $\varphi_{t,\theta}$. Then for every $\theta$ and $P_\theta^{\otimes\N}$-almost every
+$x\in\Xc^\N$, $\varphi_{t,\theta}(x_{1:t})\to1$ and
+$\sum_{\theta'}|\varphi_{t,\theta'}(x_{1:t})-\ind\{\theta'=\theta\}|\to0$ as $t\to\infty$.
+\end{theorem}
+
+\begin{proof}
+The claim does not depend on the choice of $\varphi_{t,\theta}$, since $P_\theta^{\otimes t}\le
+w_\theta^{-1}\Law(X_{1:t})$. For $\theta\neq\theta'$ choose a set
+$A_{\theta\theta'}=A_{\theta'\theta}$ with $P_\theta(A_{\theta\theta'})\neq
+P_{\theta'}(A_{\theta\theta'})$, and let $G_\theta$ be the set of $x$ with $t^{-1}\sum_{i\le
+t}\ind_A(x_i)\to P_\theta(A)$ for all these countably many $A$. By the strong law of large numbers
+$P_\theta^{\otimes\N}(G_\theta)=1$, and the $G_\theta$ are disjoint; so $T=\theta$ on $G_\theta$
+($T$ constant elsewhere) is measurable with $T(X)=\vartheta$ a.s., and $\ind\{\vartheta=\theta\}$
+is a.s.\ equal to a $\sigma(X_1,X_2,\dots)$-measurable variable. Theorem~\ref{thm:prelim:levy}
+gives $w_t(\theta)\to\ind\{\vartheta=\theta\}$ a.s., for all $\theta$ simultaneously; as
+$\sum_{\theta'}w_t(\theta')=1$ a.s., on $\{\vartheta=\theta\}$ we get
+$\sum_{\theta'}|w_t(\theta')-\ind\{\theta'=\theta\}|=2(1-w_t(\theta))\to0$. If $C$ is the set of
+$x$ along which both convergences hold, then $w_\theta=\Prob(\vartheta=\theta,X\in C)=w_\theta
+P_\theta^{\otimes\N}(C)$, so $P_\theta^{\otimes\N}(C)=1$.
+\end{proof}
+
+The predictions themselves merge under a weaker hypothesis: if $P\ll Q$ are laws of a sequence in
+a product of standard Borel spaces, the total variation distance between the regular conditional
+laws of the whole sequence given its first $t$ terms under $P$ and under $Q$ tends to $0$
+$P$-a.s.\ \cite{BlackwellDubins1962}. For a Bayes mixture $Q=\xi\ge w_\mu\mu$ and the true law
+$P=\mu$ the hypothesis holds automatically; Section~\ref{sec:oagsi} proves quantitative versions.
+
+\Para{Information measures.} They quantify the \emph{``information loss''} of encodings
+\cite[p.~4]{FP}, the sharpness of lenses, and the information gained by an observer.
+
+\begin{definition}[Divergences, mutual information and entropy]\label{def:prelim:info}
+Let $\mu,\nu\in\Pc(\Xc)$, $\lambda$ a $\sigma$-finite measure with $\mu,\nu\ll\lambda$,
+$p=\dd\mu/\dd\lambda$ and $q=\dd\nu/\dd\lambda$. The \emph{total variation distance} is
+$\TV(\mu,\nu)=\sup_A|\mu(A)-\nu(A)|$, the squared \emph{Hellinger distance} is
+$H^2(\mu,\nu)=\frac12\int(\sqrt p-\sqrt q)^2\,\dd\lambda=1-\int\sqrt{pq}\,\dd\lambda$, and the
+\emph{Kullback--Leibler divergence} \cite{KullbackLeibler1951} is
+$\KL(\mu\Vert\nu)=\int\log\frac{\dd\mu}{\dd\nu}\,\dd\mu$ if $\mu\ll\nu$ and $+\infty$ otherwise. For
+random elements $X,Y,Z$ of standard Borel spaces, the \emph{mutual information} is
+$I(X;Y)=\KL(P_{(X,Y)}\Vert P_X\otimes P_Y)$, and
+\[I(X;Y\mid Z)=\int\KL\big(P_{(X,Y)|Z=z}\,\Vert\,P_{X|Z=z}\otimes P_{Y|Z=z}\big)\,P_Z(\dd z)\]
+the \emph{conditional mutual information} (the integrand is measurable by
+Lemma~\ref{lem:prelim:measurable}). The \emph{entropy} of a probability vector $w$ on a countable
+set $\Theta$, and of a random element $\vartheta$ with law $w$, is
+\[H(w)=H(\vartheta)=-\sum_{\theta\in\Theta}w_\theta\log w_\theta\in[0,\infty].\]
+\end{definition}
+
+\begin{lemma}[Elementary properties]\label{lem:prelim:basic}
+In Definition~\ref{def:prelim:info}, with $\TV=\TV(\mu,\nu)$, $H^2=H^2(\mu,\nu)$,
+$\KL=\KL(\mu\Vert\nu)$: (a) $\TV=\frac12\int|p-q|\,\dd\lambda=\mu(p>q)-\nu(p>q)$, and $|\int\varphi
+\,\dd\mu-\int\varphi\,\dd\nu|\le\Delta\,\TV$ if $\varphi$ takes values in an interval of length
+$\Delta$; (b) $\KL\in[0,\infty]$ is well defined, equals $\int\phi(p,q)\,\dd\lambda$ with
+$\phi(a,b)=a\log\frac ab$, and vanishes if and only if $\mu=\nu$; (c) $H^2\le\TV\le
+\sqrt{H^2(2-H^2)}$, $\KL\ge-2\log(1-H^2)\ge2H^2$ and $\TV\le\sqrt{1-e^{-\KL}}$. None of these
+quantities depends on the choice of $\lambda$.
+\end{lemma}
+
+\begin{proof}
+(a) $\mu(A)-\nu(A)=\int_A(p-q)\,\dd\lambda\le\int_{\{p>q\}}(p-q)\,\dd\lambda=\frac12\int|p-q|\,
+\dd\lambda$ as $\int(p-q)\,\dd\lambda=0$, and by symmetry this is the supremum; if $\varphi$ takes
+values in $[c-\frac\Delta2,c+\frac\Delta2]$, then $|\int(\varphi-c)(p-q)\,\dd\lambda|\le
+\frac\Delta2\int|p-q|\,\dd\lambda$. (b) Let $\mu\ll\nu$, $f=\dd\mu/\dd\nu$. As $t(\log t)^-\le
+e^{-1}$, $\int(\log f)^-\,\dd\mu=\int f(\log f)^-\,\dd\nu\le e^{-1}$, so $\KL$ is defined, and
+Jensen's inequality gives $-\KL\le\log\int_{\{f>0\}}f^{-1}f\,\dd\nu=\log\nu(f>0)\le0$, with equality
+only if $\nu(f>0)=1$ and $f$ is $\mu$-a.s.\ constant, i.e.\ $\mu=\nu$. Since $p=0$ $\lambda$-a.e.\ on $\{q=0\}$
+and $f=p/q$ $\mu$-a.e., the density formula follows; if $\mu\not\ll\nu$, then $\lambda(p>0=q)>0$ and
+$\int\phi(p,q)\,\dd\lambda=\infty$, the negative part $\phi(p,q)^-\le q$ being integrable. (c) Let
+$\mathrm{BC}=\int\sqrt{pq}\,\dd\lambda=1-H^2$. By (a), $\TV=\frac12\int|\sqrt p-\sqrt q|(\sqrt
+p+\sqrt q)\,\dd\lambda\ge H^2$, and by Cauchy--Schwarz $\TV^2\le\frac14\cdot2H^2(2+2\,
+\mathrm{BC})=1-\mathrm{BC}^2=H^2(2-H^2)$. If $\mu\ll\nu$, Jensen's inequality gives
+$\KL=-2\int\log\sqrt{q/p}\,\dd\mu\ge-2\log\mathrm{BC}\ge2(1-\mathrm{BC})$, so
+$\mathrm{BC}\ge e^{-\KL/2}$ and $\TV\le\sqrt{1-\mathrm{BC}^2}\le\sqrt{1-e^{-\KL}}$. Independence of
+$\lambda$ follows by passing to densities with respect to $\mu+\nu$.
+\end{proof}
+
+\begin{lemma}[Measurability of conditional divergences]\label{lem:prelim:measurable}
+If $\Yc$ is standard Borel and $K,L\colon\Xc\to\Pc(\Yc)$ are Markov kernels, then the functions
+$x\mapsto\KL(K(x,\cdot)\Vert L(x,\cdot))$, $x\mapsto\TV(K(x,\cdot),L(x,\cdot))$ and
+$x\mapsto H^2(K(x,\cdot),L(x,\cdot))$ are measurable.
+\end{lemma}
+
+\begin{proof}
+Let $M=\frac12(K+L)$ and let $\Pi_m$ be the finite partition generated by the first $m$ sets of a
+countable base of a Polish topology generating $\Bor(\Yc)$. For fixed $x$, the jointly measurable
+functions $k_m(x,y)=\sum_{A\in\Pi_m}\frac{K(x,A)}{M(x,A)}\ind_A(y)$ ($\frac00=0$) are conditional
+expectations of $\dd K(x,\cdot)/\dd M(x,\cdot)\in[0,2]$ under $M(x,\cdot)$ given the
+$\sigma$-algebras $\sigma(\Pi_m)$, which generate $\Bor(\Yc)$; by Theorem~\ref{thm:prelim:levy} they
+converge $M(x,\cdot)$-a.s.\ to this density. So $k=2\wedge\limsup_mk_m$ is a jointly measurable
+density, $l$ is defined likewise, and by Lemmas~\ref{lem:prelim:basic}(b)
+and~\ref{lem:prelim:fubini} the map $x\mapsto\int(\phi(k,l)+2)(x,y)\,M(x,\dd y)-2$, with
+$\phi(k,l)+2\ge k-l+2\ge0$, is measurable; it equals $\KL(K(x,\cdot)\Vert L(x,\cdot))$. The
+integrands $\frac12|k-l|$ and $\frac12(\sqrt k-\sqrt l)^2$ treat $\TV$ and $H^2$.
+\end{proof}
+
+\begin{lemma}[Chain rules]\label{lem:prelim:chainrule}
+Let all spaces be standard Borel.
+\begin{itemize}
+\item[(a)] If $\mu,\nu\in\Pc(\Xc\times\Yc)$ have disintegrations $\mu=\mu_X\otimes\mu_{Y|X}$ and
+$\nu=\nu_X\otimes\nu_{Y|X}$ (any versions), then, in $[0,\infty]$,
+\begin{equation}\label{eq:prelim:chainKL}
+\KL(\mu\Vert\nu)=\KL(\mu_X\Vert\nu_X)+\int\KL\big(\mu_{Y|X}(x,\cdot)\,\Vert\,\nu_{Y|X}(x,\cdot)
+\big)\,\mu_X(\dd x).
+\end{equation}
+\item[(b)] If $\mu=\mu_0\otimes K_1\otimes\cdots\otimes K_T$ and $\nu=\nu_0\otimes
+L_1\otimes\cdots\otimes L_T$ as in Theorem~\ref{thm:prelim:ionescu}, and $X_{0:T}$ has law $\mu$,
+then
+\begin{equation}\label{eq:prelim:chainseq}
+\KL(\mu\Vert\nu)=\KL(\mu_0\Vert\nu_0)+\sum_{t=1}^T\E\,\KL\big(K_t(X_{0:t-1},\cdot)\,\Vert\,
+L_t(X_{0:t-1},\cdot)\big).
+\end{equation}
+\item[(c)] $I(X;(Y,Z))=I(X;Z)+I(X;Y\mid Z)$, and $I(X;Y\mid Z)=0$ if and only if $X$ and $Y$ are
+conditionally independent given $Z$. Consequently $I(X;Y_{1:T})=\sum_{t=1}^TI(X;Y_t\mid Y_{<t})$,
+where $I(X;Y_1\mid Y_{<1})$ means $I(X;Y_1)$.
+\end{itemize}
+\end{lemma}
+
+\begin{proof}
+(a) The integrand is measurable by Lemma~\ref{lem:prelim:measurable}. If $\mu_X\not\ll\nu_X$, both
+sides are infinite. Let $\mu_X\ll\nu_X$; then the right side does not depend on the versions. If it
+is finite, then $\mu_{Y|X}(x,\cdot)\ll\nu_{Y|X}(x,\cdot)$ for $\mu_X$-a.e.\ $x$, and $\nu(N)=0$
+implies $\nu_{Y|X}(x,N_x)=0$ for $\nu_X$-, hence $\mu_X$-a.e.\ $x$, so $\mu(N)=0$; thus both sides
+are infinite if $\mu\not\ll\nu$. Let $\mu\ll\nu$, $f=\dd\mu/\dd\nu$, $g=\dd\mu_X/\dd\nu_X$.
+Computing $\mu(A\times B)$ with both disintegrations shows $\int_Bf(x,y)\,\nu_{Y|X}(x,\dd
+y)=g(x)\mu_{Y|X}(x,B)$ for $\nu_X$-a.e.\ $x$, simultaneously for all $B$ in a countable generating
+$\pi$-system containing $\Yc$, hence as measures. So for $\mu_X$-a.e.\ $x$,
+$h(x,\cdot)=f(x,\cdot)/g(x)$ is a density of $\mu_{Y|X}(x,\cdot)$ with respect to
+$\nu_{Y|X}(x,\cdot)$, and $\log f=\log g+\log h$ $\mu$-a.e. Since $t(\log t)^-\le e^{-1}$,
+Lemma~\ref{lem:prelim:fubini} gives $\int(\log g)^-\,\dd\mu=\int g(\log g)^-\,\dd\nu_X\le e^{-1}$ and
+$\int(\log h)^-\,\dd\mu=\int\mu_X(\dd x)\int h(\log h)^-(x,y)\,\nu_{Y|X}(x,\dd y)\le e^{-1}$; the
+$\mu$-integrals of $\log g$ and $\log h$ thus exist and add up, and Lemma~\ref{lem:prelim:fubini},
+applied to positive and negative parts, gives
+\[\KL(\mu\Vert\nu)=\int\log g\,\dd\mu_X+\int\mu_X(\dd x)\int\log h(x,y)\,\mu_{Y|X}(x,\dd y),\]
+which is \eqref{eq:prelim:chainKL}. (b) Apply (a) along $\Xc_0\times\cdots\times\Xc_{T-1}$, where
+the disintegrations are $K_T$ and $L_T$, and induct on $T$. (c) Regard $P_{(X,Y,Z)}$ and
+$P_X\otimes P_{(Y,Z)}$ as laws on $(\Xc\times\Zc)\times\Yc$, with marginals $P_{(X,Z)}$ and
+$P_X\otimes P_Z$ and disintegrations $(x,z)\mapsto P_{Y|(X,Z)=(x,z)}$ and $(x,z)\mapsto P_{Y|Z=z}$.
+By (a),
+\[I(X;(Y,Z))=I(X;Z)+\int\KL\big(P_{Y|(X,Z)=(x,z)}\,\Vert\,P_{Y|Z=z}\big)\,P_{(X,Z)}(\dd x,\dd z).\]
+For $P_Z$-a.e.\ $z$, $P_{(X,Y)|Z=z}=P_{X|Z=z}\otimes P_{Y|(X,Z)=(\cdot,z)}$, both sides being
+disintegrations of $P_{(Z,X,Y)}$ along $\Zc$ (Theorem~\ref{thm:prelim:disint}); so (a) gives
+$\KL(P_{(X,Y)|Z=z}\Vert P_{X|Z=z}\otimes P_{Y|Z=z})=\int\KL(P_{Y|(X,Z)=(x,z)}\Vert P_{Y|Z=z})\,
+P_{X|Z=z}(\dd x)$, and integrating against $P_Z$ proves the identity. The integrand of
+$I(X;Y\mid Z)$ vanishes if and only if $P_{(X,Y)|Z=z}=P_{X|Z=z}\otimes P_{Y|Z=z}$
+(Lemma~\ref{lem:prelim:basic}(b)), and the last formula follows by induction with
+$(Y,Z)=(Y_T,Y_{<T})$.
+\end{proof}
+
+\begin{lemma}[Data-processing inequalities]\label{lem:prelim:dpi}
+Let $K\colon\Xc\to\Pc(\Yc)$ be a Markov kernel and $\mu,\nu\in\Pc(\Xc)$. (a) If $\Xc,\Yc$ are
+standard Borel, then $\KL(\mu K\Vert\nu K)\le\KL(\mu\Vert\nu)$; in particular $\KL(T_\#\mu\Vert
+T_\#\nu)\le\KL(\mu\Vert\nu)$ for measurable $T$. (b) $\TV(\mu K,\nu K)\le\TV(\mu,\nu)$. (c) If
+$X,Y,Z$ are random elements of standard Borel spaces and $X$, $Z$ are conditionally independent
+given $Y$ (a Markov chain $X\to Y\to Z$), then $I(X;Z)\le I(X;Y)$; in particular $I(X;g(Y))\le
+I(X;Y)$ for measurable $g$.
+\end{lemma}
+
+\begin{proof}
+(a) Lemma~\ref{lem:prelim:chainrule}(a) along $\Xc$ gives $\KL(\mu\otimes K\Vert\nu\otimes K)=
+\KL(\mu\Vert\nu)$, and along $\Yc$ (after exchanging the factors) it gives $\KL(\mu\otimes K\Vert
+\nu\otimes K)\ge\KL(\mu K\Vert\nu K)$; take $K=\delta_T$ for the second claim. (b) $\mu
+K(B)-\nu K(B)=\int K(x,B)\,(\mu-\nu)(\dd x)$ with $0\le K(\cdot,B)\le1$; apply
+Lemma~\ref{lem:prelim:basic}(a). (c) By Lemma~\ref{lem:prelim:chainrule}(c) twice,
+$I(X;Y)=I(X;Y)+I(X;Z\mid Y)=I(X;(Y,Z))=I(X;Z)+I(X;Y\mid Z)\ge I(X;Z)$, as $I(X;Z\mid Y)=0$; and
+$X\to Y\to g(Y)$ is a Markov chain since $P_{(X,g(Y))|Y=y}=P_{X|Y=y}\otimes\delta_{g(y)}$.
+\end{proof}
+
+\begin{lemma}[Pinsker's inequality]\label{lem:prelim:pinsker}
+For probability measures $\mu,\nu$ on a measurable space,
+\begin{equation}\label{eq:prelim:pinsker}
+\TV(\mu,\nu)\le\sqrt{\tfrac12\KL(\mu\Vert\nu)}.
+\end{equation}
+Hence $|\int\varphi\,\dd\mu-\int\varphi\,\dd\nu|\le\Delta\sqrt{\KL(\mu\Vert\nu)/2}$ if $\varphi$
+takes values in an interval of length $\Delta$, and $|\int\varphi\,\dd\mu-\int\varphi\,\dd\nu|\le
+\|\varphi\|_\infty\sqrt{2\KL(\mu\Vert\nu)}$ for bounded measurable $\varphi$.
+\end{lemma}
+
+The inequality goes back to \cite{Pinsker1964}; the optimal constant in \eqref{eq:prelim:pinsker}
+is standard \cite[Ch.~11]{CoverThomas2006}. We include a proof.
+
+\begin{proof}
+Let $\mu\ll\nu$ (otherwise there is nothing to prove), $A=\{p>q\}$ with $p,q$ as in
+Definition~\ref{def:prelim:info}, $a=\mu(A)$ and $b=\nu(A)$, so that
+$a-b=\TV(\mu,\nu)$. Jensen's inequality for $t\mapsto t\log t$ under $\nu(\cdot\mid A)$ and
+$\nu(\cdot\mid A^c)$ gives $\KL(\mu\Vert\nu)\ge k(a,b):=a\log\frac ab+(1-a)\log\frac{1-a}{1-b}$. If
+$b\in\{0,1\}$, then $a=b$ by absolute continuity. Otherwise $g(s)=k(a,s)-2(a-s)^2$ satisfies
+$g(a)=0$ and $g'(s)=(s-a)(\frac1{s(1-s)}-4)$, which has the sign of $s-a$ since $s(1-s)\le\frac14$;
+hence $g(b)\ge0$, i.e.\ $\KL(\mu\Vert\nu)\ge2\,\TV(\mu,\nu)^2$. The consequences follow from
+Lemma~\ref{lem:prelim:basic}(a) and $\Delta\le2\|\varphi\|_\infty$.
+\end{proof}
+
+\begin{corollary}[Dominance and the entropy bound]\label{cor:prelim:entropy}
+Let $\Theta$ be countable, $w$ a probability vector on $\Theta$, $\nu_\theta\in\Pc(\Yc)$ with $\Yc$
+standard Borel, and $\xi=\sum_\theta w_\theta\nu_\theta$ the Bayes mixture. Then
+$\KL(\nu_\theta\Vert\xi)\le\log(1/w_\theta)$ whenever $w_\theta>0$, and if $\vartheta$ has law $w$
+and, given $\vartheta=\theta$, $Y$ has law $\nu_\theta$, then
+\begin{equation}\label{eq:prelim:entropybound}
+I(\vartheta;Y)=\sum_\theta w_\theta\KL(\nu_\theta\Vert\xi)\le H(w).
+\end{equation}
+\end{corollary}
+
+\begin{proof}
+$\xi\ge w_\theta\nu_\theta$ gives $\nu_\theta\ll\xi$ with $\dd\nu_\theta/\dd\xi\le1/w_\theta$,
+whence the first claim. The laws $P_{(\vartheta,Y)}$ and $P_\vartheta\otimes P_Y$ have the marginal
+$w$ and the disintegrations $\theta\mapsto\nu_\theta$ and $\theta\mapsto\xi$, so
+Lemma~\ref{lem:prelim:chainrule}(a) gives the identity in \eqref{eq:prelim:entropybound}, and the
+first claim the bound.
+\end{proof}
+
+Together with Lemma~\ref{lem:prelim:chainrule}(c), Corollary~\ref{cor:prelim:entropy} is the
+mechanism of the information budget of Section~\ref{sec:oagsi}: no sequence of observations
+reveals more information about a parameter with a countable prior than the entropy of the prior.
+The normalization of universal priors rests on the next inequality.
+
+\begin{theorem}[Kraft--McMillan inequality]\label{thm:prelim:kraft}
+Let $\Sigma$ be an alphabet with $D\ge2$ letters and $c$ a map from a countable set $S$ to the
+nonempty finite words over $\Sigma$, with lengths $\ell(s)$. Call $c$ \emph{uniquely decodable} if
+$(s_1,\dots,s_k)\mapsto c(s_1)\cdots c(s_k)$ is injective on $\bigcup_{k\in\N}S^k$, and
+\emph{prefix-free} if no codeword is a proper prefix of another; prefix-free codes are uniquely
+decodable. (a) (McMillan) If $c$ is uniquely decodable, then $\sum_{s\in S}D^{-\ell(s)}\le1$. (b)
+(Kraft) If $\ell\colon S\to\N$ satisfies $\sum_sD^{-\ell(s)}\le1$, there is a prefix-free code with
+lengths $\ell$.
+\end{theorem}
+
+See \cite{McMillan1956} and \cite[Ch.~5]{CoverThomas2006}. We prove (a), which
+Section~\ref{sec:oagsi} uses.
+
+\begin{proof}[Proof of (a)]
+Finite subcodes of uniquely decodable codes are uniquely decodable, so let $S$ be finite and
+$\ell_{\max}=\max_s\ell(s)$. For $k\in\N$, $(\sum_sD^{-\ell(s)})^k=\sum_{m=1}^{k\ell_{\max}}a_m
+D^{-m}$, where $a_m$ is the number of $k$-tuples whose concatenated codeword has length $m$; these
+concatenations are distinct words of length $m$, so $a_m\le D^m$, and
+$\sum_sD^{-\ell(s)}\le(k\ell_{\max})^{1/k}\to1$ as $k\to\infty$.
+\end{proof}
+
+\begin{example}[A prior on the count of data-nodes]\label{ex:prelim:elias}
+The Elias $\gamma$-code \cite{Elias1975universal} writes $n\in\N$ as $\lfloor\log_2n\rfloor$ zeros
+followed by the binary expansion of $n$; it is prefix-free with $\ell(n)=2\lfloor\log_2n\rfloor+1$.
+Exactly $2^k$ integers satisfy $\lfloor\log_2n\rfloor=k$, so $\sum_n2^{-\ell(n)}=\sum_{k\ge0}2^k
+2^{-2k-1}=1$, and $w(n)=2^{-\ell(n)}\ge1/(2n^2)$ is a probability vector on the counts. Under $w$,
+$\lfloor\log_2\mathsf n\rfloor=k$ with probability $2^{-k-1}$, with mean $1$, so
+$H(w)=(\log2)\E[2\lfloor\log_2\mathsf n\rfloor+1]=3\log2$, i.e.\ three bits. Priors over \emph{all}
+counts, as needed in (R2) and (R3), can thus have finite entropy and polynomially decaying
+weights; Section~\ref{sec:count} uses the related zeta priors.
+\end{example}
+
+\begin{example}[Tensorization over nodes; growth with dimension]\label{ex:prelim:gauss}
+(a) For finitely many nodes and product laws $\mu=\bigotimes_v\mu_v$, $\nu=\bigotimes_v\nu_v$ on
+standard Borel spaces, Lemma~\ref{lem:prelim:chainrule}(b) with constant kernels gives
+$\KL(\mu\Vert\nu)=\sum_v\KL(\mu_v\Vert\nu_v)$, and Fubini's theorem gives
+$1-H^2(\mu,\nu)=\prod_v(1-H^2(\mu_v,\nu_v))$; so $n$ nodes with $H^2(\mu_v,\nu_v)=h\in(0,1)$ give
+$\TV(\mu,\nu)\ge1-(1-h)^n\to1$ as $n\to\infty$. (b) For $\mu=N(m_1,\Sigma)$, $\nu=N(m_2,\Sigma)$ on
+$\R^d$ with $\Sigma$ positive definite and $M_\Sigma=(m_1-m_2)^\top\Sigma^{-1}(m_1-m_2)$, completing
+the square gives $\KL(\mu\Vert\nu)=\frac12M_\Sigma$ and $1-H^2(\mu,\nu)=e^{-M_\Sigma/8}$. If
+$\Sigma=\sigma^2I_d$ and every coordinate of $m_1-m_2$ equals $\varepsilon$, then
+$\TV(\mu,\nu)\ge1-e^{-d\varepsilon^2/(8\sigma^2)}$: a perturbation that is small in every
+coordinate becomes perfectly detectable as $d\to\infty$. In regime (D3) the Cameron--Martin space
+governs this phenomenon (Section~\ref{sec:highdim}).
+\end{example}
+
+\begin{remark}[Infinitely many nodes]\label{rem:prelim:kakutani}
+If $n=\infty$, $\mu=\bigotimes_{v\in\N}\mu_v$, $\nu=\bigotimes_{v\in\N}\nu_v$, and $\mu_v,\nu_v$ are
+mutually absolutely continuous, then by Kakutani's theorem \cite{Kakutani1948equivalence} $\mu$ and
+$\nu$ are either equivalent or mutually singular, and singular if and only if
+$\prod_v(1-H^2(\mu_v,\nu_v))=0$, i.e.\ $\sum_vH^2(\mu_v,\nu_v)=\infty$. Infinitely many nodes with
+non-summable discrepancies thus permit perfect discrimination from a single record, the
+count-analogue of the Feldman--H\'ajek dichotomy (Section~\ref{sec:highdim}).
+\end{remark}
+
+\Para{Concentration of measure and the union bound.} Concentration inequalities give
+finite-sample versions of the statements above, with explicit dependence on $n$ and $d$.
+
+\begin{lemma}[Hoeffding {\cite{Hoeffding1963}}]\label{lem:prelim:hoeffding}
+(a) If $a\le X\le b$ a.s., then $\E e^{s(X-\E X)}\le e^{s^2(b-a)^2/8}$ for all $s\in\R$. (b) If
+$X_1,\dots,X_N$ are independent with $a_i\le X_i\le b_i$ a.s.\ and $S=\sum_iX_i$, then for $t\ge0$
+\begin{equation}\label{eq:prelim:hoeffding}
+\Prob(S-\E S\ge t)\le\exp\Big(-\frac{2t^2}{\sum_{i=1}^N(b_i-a_i)^2}\Big),
+\end{equation}
+and likewise for $\Prob(S-\E S\le-t)$. If the $X_i$ are i.i.d.\ with values in $[a,b]$ and
+$\delta\in(0,1)$, then $|N^{-1}S-\E X_1|\le(b-a)\sqrt{\log(2/\delta)/(2N)}$ with probability at
+least $1-\delta$.
+\end{lemma}
+
+\begin{proof}
+Part (a) is Hoeffding's lemma \cite{Hoeffding1963}, proved by a convexity argument that we do not
+reproduce. For (b), Markov's inequality, independence and (a) give $\Prob(S-\E S\ge t)\le
+\exp(-st+s^2\sum_i(b_i-a_i)^2/8)$ for $s>0$, and $s=4t/\sum_i(b_i-a_i)^2$ yields
+\eqref{eq:prelim:hoeffding}; the lower tail follows with $-X_i$, and the last claim from
+$2\exp(-2Nt^2/(b-a)^2)=\delta$.
+\end{proof}
+
+\begin{lemma}[McDiarmid {\cite{McDiarmid1989}}]\label{lem:prelim:mcdiarmid}
+Let $X_1,\dots,X_N$ be independent random elements of measurable spaces $\Xc_i$ and
+$f\colon\prod_i\Xc_i\to\R$ measurable with $|f(x)-f(x')|\le c_i$ whenever $x,x'$ differ only in the
+$i$-th coordinate. Then for $t\ge0$
+\begin{equation}\label{eq:prelim:mcdiarmid}
+\Prob\big(f(X)-\E f(X)\ge t\big)\le\exp\Big(-\frac{2t^2}{\sum_{i=1}^Nc_i^2}\Big),
+\end{equation}
+and likewise for $\Prob(f(X)-\E f(X)\le-t)$.
+\end{lemma}
+
+We do not reproduce the proof; it applies Lemma~\ref{lem:prelim:hoeffding}(a) conditionally to the
+increments of the martingale $\E[f(X)\mid X_{1:k}]$, the $k$-th of which lies in an interval of
+length $c_k$ with $X_{1:k-1}$-measurable endpoints. The \emph{union bound}
+$\Prob(\bigcup_kA_k)\le\sum_k\Prob(A_k)$ for countably many events is countable subadditivity.
+
+\begin{proposition}[Simultaneous control of all data-nodes]\label{prop:prelim:nodeunif}
+Let $\mathfrak N$ be a data-node system and, for $v\in V$, $f_v\colon\Xc_v\to[0,1]$ measurable,
+$1\le N_v<\infty$ and $\bar f_v=N_v^{-1}\sum_{i\in I_v}f_v(X_{v,i})$. Let $\delta\in(0,1)$ and
+$w_v>0$ with $\sum_vw_v\le1$. With probability at least $1-\delta$, simultaneously for all $v\in V$
+(also if $n=\infty$),
+\begin{equation}\label{eq:prelim:nodeunif}
+|\bar f_v-P_vf_v|\le\sqrt{\log(2/(w_v\delta))/(2N_v)};
+\end{equation}
+for $n<\infty$ and $w_v=1/n$ the bound is $\sqrt{\log(2n/\delta)/(2N_v)}$. No independence between
+the data of different nodes is required.
+\end{proposition}
+
+\begin{proof}
+For fixed $v$, the $f_v(X_{v,i})$, $i\in I_v$, are i.i.d.\ in $[0,1]$ with mean $P_vf_v$
+(Proposition~\ref{prop:prelim:wellposed}(b)); by Lemma~\ref{lem:prelim:hoeffding},
+\eqref{eq:prelim:nodeunif} fails with probability at most $w_v\delta$, and the union bound gives at
+most $\delta\sum_vw_v\le\delta$.
+\end{proof}
+
+With the Elias weights of Example~\ref{ex:prelim:elias} on $V=\N$, $\log(2/(w_v\delta))\le2\log
+v+\log(4/\delta)$: countably many nodes are controlled at once, the $v$-th at the price of a sample
+size of order $\log v$.
+
+\begin{proposition}[Dimension-free concentration of node means]\label{prop:prelim:hilbert}
+Let $\Hc$ be a separable Hilbert space of dimension $d\in\N\cup\{\infty\}$, $X_1,\dots,X_N$ i.i.d.\
+$\Hc$-valued with $\|X_1\|\le R$ a.s., $m=\E X_1$ (Bochner integral) and $\bar
+X_N=N^{-1}\sum_iX_i$. Then $\E\|\bar X_N-m\|^2=N^{-1}\E\|X_1-m\|^2\le R^2/N$, and for
+$\delta\in(0,1)$, with probability at least $1-\delta$,
+\begin{equation}\label{eq:prelim:hilbert}
+\|\bar X_N-m\|\le\frac{R}{\sqrt N}\Big(1+\sqrt{2\log(1/\delta)}\Big).
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+For $i\neq j$, $\E\ip{X_i-m}{X_j-m}=\ip{\E(X_i-m)}{\E(X_j-m)}=0$ by independence (expand in an
+orthonormal basis), so $\E\|\bar X_N-m\|^2=N^{-1}\E\|X_1-m\|^2=N^{-1}(\E\|X_1\|^2-\|m\|^2)\le
+R^2/N$. The map $(x_i)_{i\le N}\mapsto\|N^{-1}\sum_ix_i-m\|$ on the ball of radius $R$ has bounded
+differences $c_i=2R/N$, so by Lemma~\ref{lem:prelim:mcdiarmid} it exceeds its mean, which is at most
+$(\E\|\bar X_N-m\|^2)^{1/2}\le R/\sqrt N$, by $t$ with probability at most $\exp(-Nt^2/(2R^2))$;
+take $t=R\sqrt{2\log(1/\delta)/N}$.
+\end{proof}
+
+The dimension enters \eqref{eq:prelim:hilbert} only through $R$: data in $[-1,1]^d$ have $R=\sqrt
+d$, giving $\sqrt{d/N}(1+\sqrt{2\log(1/\delta)})$, whereas Proposition~\ref{prop:prelim:nodeunif},
+applied to the $d$ coordinates (rescaled to $[0,1]$) as if they were nodes, bounds the
+supremum-norm deviation by $\sqrt{2\log(2d/\delta)/N}$. In regimes (D2) and (D3), the norm in which a node is observed thus
+decides whether $d$ enters polynomially, logarithmically, or not at all.
+
+\Para{Variation over the count of data-nodes and high dimensionality.} The existence and
+uniqueness results (Proposition~\ref{prop:prelim:products}, Theorem~\ref{thm:prelim:ionescu},
+Corollaries~\ref{cor:prelim:interaction} and~\ref{cor:prelim:kolmogorov},
+Proposition~\ref{prop:prelim:wellposed}) hold for every count $n\in\N_0\cup\{\infty\}$, for random
+counts (R3), growing node sets (R4) and continua of nodes (R5), and for Polish data of every
+dimension, including $d_v=\infty$; synchronized records are necessary for inference on interlinks
+whatever $n$ and $d$ (Proposition~\ref{prop:prelim:sync}). For product laws, $\KL$ is additive and
+the Hellinger affinity multiplicative over nodes, Kakutani's dichotomy replaces these formulas for
+$n=\infty$, and within a node the Gaussian divergence $\frac12M_\Sigma$ grows linearly in $d$ for
+coordinatewise perturbations (Example~\ref{ex:prelim:gauss}, Remark~\ref{rem:prelim:kakutani}). The
+entropy bound $I(\vartheta;Y)\le H(w)$ (Corollary~\ref{cor:prelim:entropy}) involves neither $n$ nor
+$d$, and the Elias prior on the count has entropy $3\log2$ (Example~\ref{ex:prelim:elias}).
+Uniform estimation over $n$ nodes costs the factor $\sqrt{\log(2n/\delta)}$, and over countably
+many nodes the factor $\sqrt{2\log v+\log(4/\delta)}$ at node $v$
+(Proposition~\ref{prop:prelim:nodeunif}); a Hilbert-space node mean deviates by at most
+$R_vN_v^{-1/2}(1+\sqrt{2\log(1/\delta)})$, independently of $d_v$
+(Proposition~\ref{prop:prelim:hilbert}), and with the union bound all node means of a countable
+system satisfy $\|\bar X_v-m_v\|\le R_vN_v^{-1/2}(1+\sqrt{2\log(1/(w_v\delta))})$ simultaneously
+with probability at least $1-\delta$. The martingale results (Theorems~\ref{thm:prelim:doob},
+\ref{thm:prelim:levy}, \ref{thm:prelim:doobconsistency}) are free of $n$ and $d$ but give no rates;
+rates in $(n,d,N)$ are the subject of Sections~\ref{sec:count} and~\ref{sec:highdim}, and their use
+by an omni-observant agent that of Section~\ref{sec:oagsi}.

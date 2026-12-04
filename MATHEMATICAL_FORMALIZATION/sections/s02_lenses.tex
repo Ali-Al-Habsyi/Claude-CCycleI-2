@@ -1,0 +1,1026 @@
+% =====================================================================
+%  s02_lenses --- Reality, observers and lenses
+% =====================================================================
+\newcommand{\lensesW}{\mathcal{W}}
+\PartTitle{REALITY, OBSERVERS AND LENSES}{THE ARCHITECTURE AS A MATHEMATICAL OBJECT}\label{sec:lenses}
+
+\Para{Correspondence with \FP.} The opening pages of the Proposal formulate the programme of an
+observer that is at the same time a learner: \emph{``Pursue extension by generalization towards
+automation of conceptualization, inspiration at the largest scale, from observations at the
+sharpest level and of the largest scale; a grand theorizer, a grand observer''}
+\cite[p.~1]{FP}. The observer looks at the world through a lens, and \emph{``Navigation through
+observables may be translated to plain terms as `knowing where to look over all things that can
+be seen', `zooming in', `varying telescope orientation', `shifting microscope sample'\,''}, where
+\emph{``navigation through observables assumes inherent limitation in range observer vision''}
+\cite[p.~2]{FP}. The Proposal then draws \emph{``a blueprint of Network Architectural Design''},
+\emph{``A special case of the frame''} and declares \emph{``All are interconnected''}
+\cite[p.~2]{FP}; in Legend One the double arrows read \emph{``$\rightarrow$: interpretation,
+$\leftarrow$: representation''}, \emph{``$\rightarrow$: interpretation, $\leftarrow$:
+navigation''} and \emph{``$\rightarrow$: inspection, $\leftarrow$: correction''}
+\cite[p.~3]{FP}. Under \emph{Pinpointing the problems} it states that \emph{``A first problem is
+to find the representation''}, that \emph{``Afterwards, equipped with representations of $\Df$,
+one may re-deploy the device for learnability of $\Df$''}, that \emph{``Stage 1 deployment occurs
+by observation of the phenomena in a sense that need not yield more clarification than initial
+encounter''} and that \emph{``If the representation resulting from the initial Vision encounter
+succeeds in representing the property of interest, the encounter encoded by $\Df$ may be used for
+stage 2 deployment''}; under \emph{Representing any target} it warns of \emph{``encodings that
+may cause information loss to great extents''} and declares that \emph{``To learn an environment
+is to enable accurate generation of extensions of the environment''} \cite[p.~4]{FP}. It adds
+that \emph{``more information than mere binary encoding represents an encounter of interest''},
+that \emph{``Feature-collection depends on device of observation''}, that \emph{``The sense of
+`lens' is highly general: for a start can lenses be virtual data-collectors over some virtual
+DataSpace''}, and that \emph{``The device subsequently observes, learns, observes, learns,
+\dots, until reached terminal criterion''} \cite[p.~5]{FP}. Concerning simulation it asks for
+\emph{``virtuality/reality synchronization for simulation pre-deploy''} \cite[p.~1]{FP}, notes
+that \emph{``Virtual space can simulate physical space''} \cite[p.~4]{FP}, and in the \emph{First
+Data-space Set-up} that \emph{``Deployment of algorithms are dependent on synchronization in index,
+by synchronization in time-indices and by synchronization in location-indices''}, that
+\emph{``Time-delay poses no obstacle to synchronization over indices that include a
+time-index''} and that \emph{``for synchronization over indices other than time does one need a
+sense of order over the indices more than enumeration''} \cite[p.~8]{FP}. Finally, \emph{``the
+lens sharpness is adjusted by a learner that has learned or is learning the optimal adjustment of
+lenses''}, and the Proposal asks \emph{``How else might an optimal lens be chosen?''}
+\cite[p.~9]{FP}.
+
+In this section these passages are replaced by the following formal objects. Reality becomes a
+probability space carrying a world-state process and a target encounter
+(Definition~\ref{def:lenses:reality}); a lens (oculary, Vision) becomes a Markov kernel from world
+states to observations (Definition~\ref{def:lenses:lens}); \emph{sharpness} becomes the Blackwell
+order of garbling (Definition~\ref{def:lenses:blackwell}), and \emph{lens sharpening} a monotone
+chain in this order with a limit lens (Theorem~\ref{thm:lenses:limit}); \emph{interpretation} and
+\emph{representation} become encoders and decoders, \emph{information loss} becomes the failure of
+sufficiency (Definition~\ref{def:lenses:sufficient}), measured by a conditional mutual
+information, and Stage~1/Stage~2 deployment becomes two-stage estimation
+(Theorem~\ref{thm:lenses:twostage}); the blueprint becomes a typed multigraph of Polish spaces and
+Markov kernels (Definition~\ref{def:lenses:architecture}, Figure~\ref{fig:lenses:blueprint},
+Table~\ref{tab:lenses:links}) whose closed loops have a unique law
+(Theorem~\ref{thm:lenses:closedloop}); \emph{Reality $\leftrightarrows$ DGN} becomes a
+push-forward generative model together with a discrepancy (inspection) and an update map
+(correction) (Theorem~\ref{thm:lenses:dgn}); synchronization becomes an isomorphism of index
+structures, and the sim-to-real gap is controlled through the Kantorovich--Rubinstein bound
+(Theorem~\ref{thm:lenses:simreal}). The data-nodes of Definition~\ref{def:prelim:nodes} index
+modules and lenses (paragraph~\thesection.10), and every observation space may be high- or
+infinite-dimensional.
+
+\Para{\thesection.1. Standing conventions.} We use the conventions of Section~\ref{sec:prelim}.
+All spaces are Polish and carry their Borel $\sigma$-algebras $\Bor(\cdot)$. The set $\Pc(\Xc)$ of
+Borel probability measures on a Polish space $\Xc$ carries the weak topology, under which it is
+again Polish, and the $\sigma$-algebra generated by the evaluations $\mu\mapsto\mu(B)$,
+$B\in\Bor(\Xc)$, which coincides with the Borel $\sigma$-algebra of the weak topology
+\cite{Kallenberg2002}; a Markov kernel $K\colon\Xc\to\Pc(\Yc)$ is therefore the same as a
+measurable map from $\Xc$ into $\Pc(\Yc)$. Kernels are composed as in
+Definition~\ref{def:prelim:kernel}: $(K\circ L)(x,\dd z)=\int L(x,\dd y)\,K(y,\dd z)$ means
+``first $L$, then $K$'', and composition is associative (Chapman--Kolmogorov). A measurable map
+$h$ induces the deterministic kernel $\delta_h(x,\cdot)=\delta_{h(x)}$, and $\mathrm{id}$ denotes
+the identity map and its kernel. For random elements $X,Y,Z$ we write $X\perp Y\mid Z$ for
+conditional independence and $X - Z - Y$ for the corresponding Markov chain; recall that
+$X\perp Y\mid Z$ if and only if $\Prob(X\in B\mid Y,Z)=\Prob(X\in B\mid Z)$ a.s.\ for every
+measurable $B$ \cite{Kallenberg2002}. Regular conditional distributions exist: for random elements
+$X$ of $\Xc$ and $Y$ of $\Yc$ there is a kernel $\kappa\colon\Xc\to\Pc(\Yc)$ with
+$\Prob(Y\in\cdot\mid X)=\kappa(X,\cdot)$ a.s., unique up to $\Law(X)$-null sets, and
+$\E[\Psi(X,Y)\mid X]=\int\kappa(X,\dd y)\,\Psi(X,y)$ a.s.\ for every measurable $\Psi\ge0$
+\cite{Kallenberg2002}. Information quantities are in nats; we use
+$I(X;Y)=\E\,\KL\big(\Prob(X\in\cdot\mid Y)\,\Vert\,\Law(X)\big)$,
+$I(X;Y\mid Z)=\E\,\KL\big(\Prob(X\in\cdot\mid Y,Z)\,\Vert\,\Prob(X\in\cdot\mid Z)\big)$, the chain
+rule $I(X;(Y,Z))=I(X;Z)+I(X;Y\mid Z)$ in $[0,\infty]$ (Lemma~\ref{lem:prelim:chainrule}), the fact
+that $I(X;Y\mid Z)=0$ if and only if $X\perp Y\mid Z$, and the data-processing inequality
+(Lemma~\ref{lem:prelim:dpi}).
+
+\Para{\thesection.2. Reality and lenses.}
+\begin{definition}[Reality]\label{def:lenses:reality}
+A \emph{reality} consists of a probability space $(\Omega,\Fc,\Prob)$, a time-index set
+$\mathbb T\subseteq\R$ (typically $\N_0$ or $[0,\infty)$), a Polish \emph{world-state space}
+$\lensesW$ with a $\lensesW$-valued process $(W_t)_{t\in\mathbb T}$, and a random element $\Df$ of
+a Polish space $\Yc$, the \emph{target encounter} of \FP. If $\mathbb T$ is a singleton we write
+$W$ for the world state, and $\kappa\colon\lensesW\to\Pc(\Yc)$ denotes a regular version of
+$\Prob(\Df\in\cdot\mid W)$, the \emph{phenomena borne by $\Df$}. For a data-node system in the
+sense of Definition~\ref{def:prelim:nodes} the world state decomposes as $W=(W_v)_{v\in V}$ with
+$\lensesW=\prod_{v\in V}\lensesW_v$, which is Polish because $V$ is countable.
+\end{definition}
+
+The phrase \emph{``Consider $\Df$, residing in an environment and bearing phenomena about which
+one might have some preconception''} \cite[p.~4]{FP} is thereby rendered by the joint law of
+$(\Df,W)$; the preconception becomes a prior on this joint law (Section~\ref{sec:oagsi}). Nothing
+below requires $\lensesW$ to be finite-dimensional: it may be a space of fields, such as $C(\R^2)$
+with the topology of uniform convergence on compact sets, or a separable Hilbert space.
+
+\begin{definition}[Lens]\label{def:lenses:lens}
+Let $\Ob$ be a Polish space. A \emph{lens} (or \emph{oculary}) with observation space $\Ob$ is a
+Markov kernel $\ell\colon\lensesW\to\Pc(\Ob)$. It is \emph{deterministic} if $\ell=\delta_h$ for a
+measurable $h\colon\lensesW\to\Ob$. An \emph{observation of the reality through $\ell$} is a
+random element $O$ of $\Ob$ with
+\begin{equation}\label{eq:lenses:obs}
+\Prob(O\in B\mid\Df,W)=\ell(W,B)\quad\text{a.s., for all }B\in\Bor(\Ob),
+\end{equation}
+i.e.\ $O$ has conditional law $\ell(W,\cdot)$ given the world and $\Df - W - O$. A \emph{lens
+family} is a Markov kernel $\Lambda\times\lensesW\to\Pc(\Ob)$, $(\lambda,w)\mapsto\ell_\lambda(w,\cdot)$,
+where the Polish space $\Lambda$ is the space of \emph{lens configurations}.
+\end{definition}
+
+Observations always exist after enlarging the probability space: if $U$ is uniform on $[0,1]$ and
+independent of $(\Df,W)$, there is a measurable $F\colon\lensesW\times[0,1]\to\Ob$ such that $F(w,U)$
+has law $\ell(w,\cdot)$ for every $w$ (randomization lemma \cite{Kallenberg2002}), and $O=F(W,U)$
+satisfies \eqref{eq:lenses:obs}.
+
+\begin{example}[Vision lens; navigation through observables]\label{ex:lenses:vision}
+Let $\lensesW=C(\R^2)$ (intensity fields) with the topology of uniform convergence on compact sets,
+a separable Fr\'echet space and hence Polish. Fix $p$ pixel sensitivities
+$\psi_1,\dots,\psi_p\in L^1(\R^2)$ with compact supports, $\sigma>0$, and the configuration space
+$\Lambda=\R^2\times(0,\infty)\times\R$ of locations $x$, scales $s$ and angles $\theta$. With the
+rotation matrix $R_\theta$ and $\lambda=(x,s,\theta)$ put
+\begin{equation}\label{eq:lenses:vision}
+h_\lambda(w)_i=\int_{\R^2}w(x+sR_\theta y)\,\psi_i(y)\,\dd y\quad(1\le i\le p),\qquad
+\ell_\lambda(w,\cdot)=\mathrm N\big(h_\lambda(w),\sigma^2I_p\big).
+\end{equation}
+If $(\lambda_j,w_j)\to(\lambda,w)$, the points $x_j+s_jR_{\theta_j}y$, $y\in\bigcup_i\supp\psi_i$,
+remain in a compact set on which $w_j\to w$ uniformly and $w$ is uniformly continuous, so
+$h_{\lambda_j}(w_j)\to h_\lambda(w)$; hence $(\lambda,w)\mapsto\ell_\lambda(w,\cdot)$ is weakly
+continuous and defines a lens family with $\Ob=\R^p$. Varying $x$, $s$ and $\theta$ is
+\emph{``shifting microscope sample''}, \emph{``zooming in''} and \emph{``varying telescope
+orientation''} \cite[p.~2]{FP}. The dimension $d=p$ (times the number of colour channels) is
+typically large, as in regime D2 of Definition~\ref{def:prelim:nodes}.
+\end{example}
+
+\begin{example}[Indicator lenses and virtual data-collectors]\label{ex:lenses:virtual}
+(a) For a measurable $g\colon\lensesW\to\R$ (a thermostat reading, a pH level) and $\sigma\ge0$,
+$\ell(w,\cdot)=\mathrm N(g(w),\sigma^2)$, with $\mathrm N(m,0)=\delta_m$, is a lens with $\Ob=\R$.
+(b) Let $\Xc$ be Polish and $\lensesW=\Xc^M$, a database of $M$ records. The lens
+$\ell(w,\cdot)=\frac1M\sum_{m=1}^M\delta_{w_m}$ returns a uniformly chosen record, and
+$\ell(w,\cdot)^{\otimes b}$ a batch of $b$ records drawn with replacement: these are the
+\emph{``virtual data-collectors over some virtual DataSpace''} \cite[p.~5]{FP}. (c) Let
+$\lensesW=L^2(\R^m)$, let $K\subset\R^m$ be compact and $\Ob=L^2(K)$. The lens that returns
+$w|_K+\xi$, where $\xi$ is an independent centred Gaussian random element of $L^2(K)$ with
+trace-class covariance, has an infinite-dimensional observation space (regime D3).
+\end{example}
+
+\Para{\thesection.3. Sharpness: the Blackwell order.}
+\begin{definition}[Blackwell order of lenses]\label{def:lenses:blackwell}
+Let $\ell\colon\lensesW\to\Pc(\Ob)$ and $\ell'\colon\lensesW\to\Pc(\Ob')$ be lenses. We say that
+$\ell$ is \emph{sharper} than $\ell'$, or that $\ell'$ is a \emph{garbling} of $\ell$, and write
+$\ell\succeq\ell'$, if there is a Markov kernel $G\colon\Ob\to\Pc(\Ob')$ with $\ell'=G\circ\ell$,
+that is,
+\begin{equation}\label{eq:lenses:garbling}
+\ell'(w,B)=\int_{\Ob}\ell(w,\dd o)\,G(o,B)\qquad\text{for all }w\in\lensesW,\ B\in\Bor(\Ob').
+\end{equation}
+The lenses are \emph{Blackwell equivalent}, $\ell\sim\ell'$, if $\ell\succeq\ell'$ and
+$\ell'\succeq\ell$.
+\end{definition}
+
+\begin{lemma}\label{lem:lenses:preorder}
+The relation $\succeq$ is a preorder on the lenses over $\lensesW$. The perfect lens
+$\delta_{\mathrm{id}}$ (with $\Ob=\lensesW$) is sharper than every lens, and every lens is sharper
+than every blind lens $w\mapsto\delta_{o_0}$.
+\end{lemma}
+\begin{proof}
+Reflexivity: $\ell=\delta_{\mathrm{id}}\circ\ell$ with the identity kernel of $\Ob$.
+Transitivity: if $\ell'=G\circ\ell$ and $\ell''=G'\circ\ell'$, then
+$\ell''=G'\circ(G\circ\ell)=(G'\circ G)\circ\ell$ by associativity. Finally
+$(\ell\circ\delta_{\mathrm{id}})(w,B)=\ell(w,B)$, so $\ell$ is a garbling of $\delta_{\mathrm{id}}$
+with garbling kernel $\ell$ itself, and $\delta_{o_0}=G_0\circ\ell$ for the constant kernel
+$G_0(o,\cdot)=\delta_{o_0}$.
+\end{proof}
+
+\begin{example}[Incomparable lenses; necessity of navigation]\label{ex:lenses:incomparable}
+On $\lensesW=\R^2$ the coordinate lenses $\delta_{h_1}$ and $\delta_{h_2}$, $h_i(w)=w_i$, are not
+comparable: by Proposition~\ref{prop:lenses:deterministic} below, $\delta_{h_1}\succeq\delta_{h_2}$
+would require $\sigma(h_2)\subseteq\sigma(h_1)$, which fails because the set $\{w_2>0\}$ is not of
+the form $C\times\R$. Hence $\succeq$ is not total, a lens family need not possess a sharpest
+member, and an observer restricted to one configuration at a time must decide where to look. This
+is the formal content of \emph{``Necessity of navigation through observables assumes excessive
+abundance of observables for preconceptualization by observation of one vicinity''}
+\cite[p.~2]{FP}. For a countable family $(\ell_\lambda)_{\lambda\in\Lambda}$ the product lens
+$\bigotimes_{\lambda}\ell_\lambda$ of Definition~\ref{def:lenses:product} is an upper bound of the
+family; that it cannot be used within one time step is what the interaction model of
+Definition~\ref{def:oagsi:env} encodes.
+\end{example}
+
+\begin{example}[Feature-collection in the Blackwell order]\label{ex:lenses:features}
+The statements \emph{``thermolens might be captured by HDR lens''} and \emph{``both the latter
+phenomena may be captured by a Vision-lens''} \cite[p.~5]{FP} are garbling relations
+$\ell_{\mathrm{HDR}}\succeq\ell_{\mathrm{thermo}}$,
+$\ell_{\mathrm{Vision}}\succeq\ell_{\mathrm{thermostat}}$ and
+$\ell_{\mathrm{Vision}}\succeq\ell_{\mathrm{pH}}$. For deterministic lenses they hold exactly when
+the indicator reading is a measurable function of the image
+(Proposition~\ref{prop:lenses:deterministic}); for noisy lenses, when the indicator reading can be
+simulated from the image by a kernel. An audiogram computed from a sound lens by a measurable
+time--frequency map (Section~\ref{sec:obscnn}) is a deterministic garbling of the sound lens.
+\end{example}
+
+\begin{definition}[Decision problems and risks]\label{def:lenses:decision}
+A \emph{decision problem} over $\lensesW$ is a pair $(\Ac,L)$ of a Polish action space $\Ac$ and a
+measurable loss $L\colon\lensesW\times\Ac\to[0,\infty]$. A \emph{decision rule} for a lens $\ell$
+with observation space $\Ob$ is a kernel $\delta\colon\Ob\to\Pc(\Ac)$; deterministic rules are
+$\delta_f$ with $f\colon\Ob\to\Ac$ measurable. The \emph{risk function} of $\delta$ and, for a prior
+$\pi\in\Pc(\lensesW)$, the \emph{Bayes risk} of $\ell$ are
+\begin{equation}\label{eq:lenses:risk}
+r(w;\ell,\delta)=\int_{\Ac}(\delta\circ\ell)(w,\dd a)\,L(w,a),\qquad
+R_\pi(\ell)=\inf_{\delta}\int_{\lensesW}r(w;\ell,\delta)\,\pi(\dd w).
+\end{equation}
+\end{definition}
+
+\begin{remark}[Prediction of the target]\label{rem:lenses:target}
+Let $\lambda\colon\Yc\times\Ac\to[0,\infty]$ be a loss for the target and put
+$L(w,a)=\int\kappa(w,\dd y)\,\lambda(y,a)$. If $O$ is an observation through $\ell$ and $A$ is drawn
+from $\delta(O,\cdot)$ conditionally independently of $(\Df,W)$ given $O$, then
+$\Df\perp(O,A)\mid W$, hence $\E[\lambda(\Df,A)\mid W,O,A]=L(W,A)$ and
+$\E\lambda(\Df,A)=\int r(w;\ell,\delta)\,\pi(\dd w)$ with $\pi=\Law(W)$. Prediction of $\Df$ is
+therefore a decision problem over $\lensesW$.
+\end{remark}
+
+\begin{theorem}[Garbling cannot decrease Bayes risk]\label{thm:lenses:garbling}
+Let $\ell'=G\circ\ell$ and let $(\Ac,L)$ be a decision problem. For every decision rule $\delta'$
+for $\ell'$, the rule $\delta=\delta'\circ G$ for $\ell$ has the same risk function,
+$r(\cdot\,;\ell,\delta)=r(\cdot\,;\ell',\delta')$. Consequently, every risk function achievable
+through $\ell'$ is achievable through $\ell$, and $R_\pi(\ell)\le R_\pi(\ell')$ for every prior
+$\pi$; in particular the Bayes risk of predicting $\Df$ (Remark~\ref{rem:lenses:target}) through
+$\ell$ does not exceed that through $\ell'$.
+\end{theorem}
+\begin{proof}
+By associativity, $\delta\circ\ell=(\delta'\circ G)\circ\ell=\delta'\circ(G\circ\ell)=\delta'\circ\ell'$.
+Hence for every $w$ the measures $(\delta\circ\ell)(w,\cdot)$ and $(\delta'\circ\ell')(w,\cdot)$ on
+$\Ac$ coincide, and integrating the nonnegative measurable function $a\mapsto L(w,a)$ against them
+gives $r(w;\ell,\delta)=r(w;\ell',\delta')$. Integrating against $\pi$ and taking the infimum over
+$\delta'$ yields
+$R_\pi(\ell)\le\inf_{\delta'}\int r(w;\ell,\delta'\circ G)\,\pi(\dd w)=R_\pi(\ell')$.
+\end{proof}
+
+\begin{corollary}[Sharper lenses carry more information]\label{cor:lenses:info}
+If $O$ and $O'$ are observations of the same reality through lenses $\ell\succeq\ell'$, then
+$I(\Df;O')\le I(\Df;O)$ and $I(W;O')\le I(W;O)$.
+\end{corollary}
+\begin{proof}
+Let $\ell'=G\circ\ell$ and, enlarging the probability space if necessary, let $\tilde O'$ be drawn
+from $G(O,\cdot)$ conditionally independently of $(\Df,W)$ given $O$. Then
+$\Prob(\tilde O'\in B\mid\Df,W)=\int\ell(W,\dd o)\,G(o,B)=\ell'(W,B)$, so $(\Df,W,\tilde O')$ and
+$(\Df,W,O')$ have the same law and the same mutual informations. Since $\Df - O - \tilde O'$ and
+$W - O - \tilde O'$ are Markov chains, Lemma~\ref{lem:prelim:dpi} gives both inequalities.
+\end{proof}
+
+The converse of Theorem~\ref{thm:lenses:garbling} is Blackwell's comparison theorem; we state it in
+the finite case, in which it is classical.
+
+\begin{theorem}[Blackwell \cite{Blackwell1951,Blackwell1953}]\label{thm:lenses:blackwell}
+Let $\lensesW$, $\Ob$ and $\Ob'$ be finite and let $\ell$, $\ell'$ be lenses with these
+observation spaces. The following are equivalent:
+\begin{enumerate}
+\item[(i)] $\ell\succeq\ell'$;
+\item[(ii)] for every decision problem $(\Ac,L)$ with finite $\Ac$ and every rule $\delta'$ for
+$\ell'$ there is a rule $\delta$ for $\ell$ with $r(\cdot\,;\ell,\delta)\le r(\cdot\,;\ell',\delta')$
+pointwise;
+\item[(iii)] $R_\pi(\ell)\le R_\pi(\ell')$ for every prior $\pi$ and every decision problem with
+finite $\Ac$.
+\end{enumerate}
+\end{theorem}
+We do not reproduce the proof. The implications (i)$\Rightarrow$(ii)$\Rightarrow$(iii) are
+Theorem~\ref{thm:lenses:garbling}; the converse rests on a separation argument for the convex sets
+of achievable risk vectors. For arbitrary experiments Le~Cam \cite{LeCam1964} introduced the
+deficiency, which measures how far $\ell'$ is from being a garbling of $\ell$ in total variation,
+and related it through his randomization criterion to the uniform excess risk in decision problems
+with bounded loss; see also \cite{Torgersen1991}. Only the elementary direction,
+Theorem~\ref{thm:lenses:garbling}, is used below.
+
+\Para{\thesection.4. Lens sharpening, deterministic lenses and the limit lens.}
+\begin{proposition}[Deterministic lenses]\label{prop:lenses:deterministic}
+For measurable $h\colon\lensesW\to\Ob$ and $h'\colon\lensesW\to\Ob'$ the following are
+equivalent: (i) $\delta_h\succeq\delta_{h'}$; (ii) $\sigma(h')\subseteq\sigma(h)$; (iii)
+$h'=g\circ h$ for a measurable $g\colon\Ob\to\Ob'$.
+\end{proposition}
+\begin{proof}
+(iii)$\Rightarrow$(i): $\delta_{h'}=\delta_g\circ\delta_h$. (i)$\Rightarrow$(ii): if
+$\delta_{h'}=G\circ\delta_h$, then $\ind_B(h'(w))=G(h(w),B)$ for all $w$ and $B$, hence
+$h'^{-1}(B)=h^{-1}\big(\{o:G(o,B)=1\}\big)\in\sigma(h)$. (ii)$\Rightarrow$(iii) is the
+Doob--Dynkin factorization lemma, valid because $\Ob'$ is Polish \cite{Kallenberg2002}.
+\end{proof}
+
+\begin{definition}[Sharpening chain]\label{def:lenses:chain}
+A \emph{sharpening chain} is a sequence of lenses $\ell_k\colon\lensesW\to\Pc(\Ob_k)$, $k\in\N$,
+together with kernels $G_k\colon\Ob_{k+1}\to\Pc(\Ob_k)$ such that $\ell_k=G_k\circ\ell_{k+1}$; thus
+$\ell_1\preceq\ell_2\preceq\cdots$. It formalizes the \emph{``RL-lens-sharpener-route''} and the
+\emph{``(pre-learned) iterative sharpening''} of \cite[pp.~8--9]{FP}; how the sharpening steps are
+chosen by a learner is the subject of Sections~\ref{sec:config} and~\ref{sec:oagsi}.
+\end{definition}
+
+\begin{theorem}[Limit lens and convergence along a sharpening chain]\label{thm:lenses:limit}
+Let $(\ell_k,G_k)_{k\in\N}$ be a sharpening chain and $\Ob_\infty=\prod_{k\in\N}\Ob_k$.
+\begin{enumerate}
+\item[(a)] There is a unique lens $\ell_\infty\colon\lensesW\to\Pc(\Ob_\infty)$ such that for every
+$K\in\N$ and $w\in\lensesW$ the image of $\ell_\infty(w,\cdot)$ under
+$(o_k)_{k}\mapsto(o_1,\dots,o_K)$ is the law of $(O_1,\dots,O_K)$ generated by
+$O_K\sim\ell_K(w,\cdot)$ and $O_k\sim G_k(O_{k+1},\cdot)$ for $k=K-1,\dots,1$. In particular
+$\ell_\infty\succeq\ell_k$ for every $k$.
+\item[(b)] Let $O_\infty=(O_k)_{k\in\N}$ be an observation through $\ell_\infty$ and
+$\Fc_k=\sigma(O_1,\dots,O_k)$. For every measurable $f\colon\Yc\to\R$ with
+$\E\abs{f(\Df)}<\infty$ one has $\E[f(\Df)\mid O_k]=\E[f(\Df)\mid\Fc_k]$ a.s., and
+$\E[f(\Df)\mid O_k]\to\E[f(\Df)\mid O_\infty]$ almost surely and in $L^1$.
+\item[(c)] If $\Yc=\R^m$ and $\E\abs{\Df}^2<\infty$, the Bayes risks
+$R_k=\E\abs{\Df-\E[\Df\mid O_k]}^2$ under squared loss are nonincreasing in $k$ and converge to
+$R_\infty=\E\abs{\Df-\E[\Df\mid O_\infty]}^2$; and $R_\infty=0$ if and only if $\Df$ is a.s.\ equal
+to a $\sigma(O_\infty)$-measurable random vector.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+(a) Fix $w$ and let $\mu^w_K$ be the law on $\Ob_1\times\dots\times\Ob_K$ described in (a).
+Integrating out $o_{K+1}$ in $\mu^w_{K+1}$ yields the law in which $O_K$ has law
+$(G_K\circ\ell_{K+1})(w,\cdot)=\ell_K(w,\cdot)$ and $O_{K-1},\dots,O_1$ are generated as before,
+namely $\mu^w_K$; the family $(\mu^w_K)_K$ is consistent. By the Kolmogorov extension theorem for
+Polish spaces \cite{Kallenberg2002} there is a unique $\ell_\infty(w,\cdot)\in\Pc(\Ob_\infty)$ with
+these marginals. For a cylinder $C=C_K\times\prod_{k>K}\Ob_k$ the function
+\[
+w\mapsto\ell_\infty(w,C)=\int\ell_K(w,\dd o_K)\int G_{K-1}(o_K,\dd o_{K-1})\cdots\int
+G_1(o_2,\dd o_1)\,\ind_{C_K}(o_1,\dots,o_K)
+\]
+is measurable. The sets $C$ for which $w\mapsto\ell_\infty(w,C)$ is measurable form a Dynkin system
+that contains the $\pi$-system of cylinders, hence all of $\Bor(\Ob_\infty)$; thus $\ell_\infty$ is
+a lens. The coordinate projection $o\mapsto o_k$ is a deterministic garbling of $\ell_\infty$
+onto $\ell_k$.
+
+(b) Fix $k\ge2$, a bounded measurable $\psi$ on $\Ob_1\times\dots\times\Ob_{k-1}$, and put
+$(T\psi)(o_k)=\int G_{k-1}(o_k,\dd o_{k-1})\cdots\int G_1(o_2,\dd o_1)\,\psi(o_1,\dots,o_{k-1})$.
+By (a) and \eqref{eq:lenses:obs}, conditionally on $(\Df,W,O_k)$ the vector $(O_1,\dots,O_{k-1})$ is
+generated from $O_k$ by the kernels $G_{k-1},\dots,G_1$; hence
+$\E[\Phi\,\psi(O_{1:k-1})]=\E[\Phi\,(T\psi)(O_k)]$ for every bounded $\sigma(\Df,W,O_k)$-measurable
+$\Phi$. Let $\chi$ be bounded measurable on $\Ob_k$ and $f$ bounded. Using this identity once with
+$\Phi=f(\Df)\chi(O_k)$ and once with $\Phi=\E[f(\Df)\mid O_k]\,\chi(O_k)$,
+\[
+\E\big[f(\Df)\,\psi(O_{1:k-1})\chi(O_k)\big]=\E\big[\E[f(\Df)\mid O_k]\,(T\psi)(O_k)\chi(O_k)\big]
+=\E\big[\E[f(\Df)\mid O_k]\,\psi(O_{1:k-1})\chi(O_k)\big].
+\]
+The products $\psi\chi$ form a multiplicative class generating $\Fc_k$, so the monotone class
+theorem gives $\E[f(\Df)\mid O_k]=\E[f(\Df)\mid\Fc_k]$ for bounded $f$; integrable $f$ follow by
+applying this to $f^\pm\wedge c$ and letting $c\to\infty$ (monotone convergence for conditional
+expectations). Since $\Fc_k\uparrow\sigma(O_\infty)$, Lévy's upward theorem
+(Theorem~\ref{thm:prelim:levy}) gives the almost sure and $L^1$ convergence.
+
+(c) By (b), applied to the coordinates of $\Df$, $\E[\Df\mid O_k]=\E[\Df\mid\Fc_k]$, the
+orthogonal projection of $\Df$ onto $L^2(\Fc_k)$. Hence
+$R_k=\E\abs{\Df}^2-\E\abs{\E[\Df\mid\Fc_k]}^2$, which is nonincreasing because the subspaces
+$L^2(\Fc_k)$ increase. By the $L^2$ martingale convergence theorem \cite{Williams1991},
+$\E[\Df\mid\Fc_k]\to\E[\Df\mid O_\infty]$ in $L^2$, so $R_k\to R_\infty$. Finally $R_\infty=0$ if and
+only if $\Df$ coincides a.s.\ with its projection onto $L^2(\sigma(O_\infty))$.
+\end{proof}
+
+\begin{remark}\label{rem:lenses:sharpening}
+Theorem~\ref{thm:lenses:limit} shows that iterative sharpening always stabilizes the Bayes
+predictions of $\Df$, not that it leads to omniscience: if $\ell_k=\ell$ for all $k$, then
+$R_k=R_1$ for all $k$. Whether the limit lens determines $\Df$ is the question whether $\Df$ is
+$\sigma(O_\infty)$-measurable modulo null sets. For deterministic chains $\ell_k=\delta_{h_k}$ with
+$\sigma(h_k)\uparrow$ one has $\sigma(O_\infty)=\bigvee_k\sigma(h_k(W))$, which is our formal
+reading of \emph{``observations at the sharpest level''} \cite[p.~1]{FP}.
+\end{remark}
+
+\Para{\thesection.5. Interpretation, representation and sufficiency.} Throughout this paragraph
+$O$ is an observation through a lens $\ell$ and $\Pi\colon\Ob\to\Pc(\Yc)$ is a regular version of
+the \emph{posterior} $\Prob(\Df\in\cdot\mid O)$.
+
+\begin{definition}[Interpretation, representation, sufficiency]\label{def:lenses:sufficient}
+Let $\Zc$ be a Polish \emph{representation space}. An \emph{interpretation} (encoder) is a
+measurable map $E\colon\Ob\to\Zc$, with representation $Z=E(O)$, or more generally a kernel
+$E\colon\Ob\to\Pc(\Zc)$, in which case $Z$ is drawn from $E(O,\cdot)$ conditionally independently
+of $(\Df,W)$ given $O$. A \emph{representation} (decoder) is a kernel $R\colon\Zc\to\Pc(\Yc)$,
+representing the target, or $R\colon\Zc\to\Pc(\Ob)$, regenerating the observation. The
+representation $Z$ (and the encoder $E$) is \emph{sufficient} for $\Df$ if
+\begin{equation}\label{eq:lenses:suff}
+\Df\perp O\mid Z,
+\end{equation}
+and \emph{minimal sufficient} if it is sufficient and a.s.\ equal to a measurable function of every
+sufficient representation.
+\end{definition}
+
+In Legend One the arrow $\rightarrow$ (interpretation) carries an encoder from the observed module
+to the interpreting one, and the arrow $\leftarrow$ (representation) carries a decoder by which the
+interpreting module represents, or regenerates, the observed one.
+
+\begin{proposition}[Characterizations of sufficiency]\label{prop:lenses:suff}
+For a measurable encoder $E\colon\Ob\to\Zc$ and $Z=E(O)$ the following are equivalent:
+\begin{enumerate}
+\item[(i)] $E$ is sufficient;
+\item[(ii)] $\Prob(\Df\in B\mid O)=\Prob(\Df\in B\mid Z)$ a.s.\ for every $B\in\Bor(\Yc)$;
+\item[(iii)] there is a kernel $\rho\colon\Zc\to\Pc(\Yc)$ with $\Pi(O)=\rho(Z)$ a.s.;
+\item[(iv)] for every Polish $\Ac$ and measurable $\lambda\colon\Yc\times\Ac\to[0,\infty]$, the
+Bayes risk over kernels $\delta\colon\Ob\to\Pc(\Ac)$ equals the Bayes risk over kernels
+$\delta'\colon\Zc\to\Pc(\Ac)$, where the action is drawn from $\delta(O,\cdot)$, respectively
+$\delta'(Z,\cdot)$, conditionally independently of $(\Df,W)$ given $O$.
+\end{enumerate}
+If $I(\Df;O)<\infty$, they are also equivalent to (v) $I(\Df;Z)=I(\Df;O)$. If $E$ is sufficient
+and $a^\ast\colon\Pc(\Yc)\to\Ac$ is measurable with
+$\int\mu(\dd y)\lambda(y,a^\ast(\mu))=\min_{a\in\Ac}\int\mu(\dd y)\lambda(y,a)$ for all $\mu$, then
+the Bayes rule $a^\ast(\Pi(O))=a^\ast(\rho(Z))$ factors through $E$.
+\end{proposition}
+\begin{proof}
+Since $\sigma(Z)\subseteq\sigma(O)$, $\Prob(\Df\in B\mid O,Z)=\Prob(\Df\in B\mid O)$, and the
+characterization of conditional independence recalled in \thesection.1 gives
+(i)$\Leftrightarrow$(ii). (ii)$\Rightarrow$(iii): let $\rho$ be a regular version of
+$\Prob(\Df\in\cdot\mid Z)$; then $\Pi(O)(B)=\rho(Z,B)$ a.s.\ for each $B$, hence simultaneously for
+all $B$ in a countable $\pi$-system generating $\Bor(\Yc)$, and therefore $\Pi(O)=\rho(Z)$ a.s.
+(iii)$\Rightarrow$(ii):
+$\Prob(\Df\in B\mid Z)=\E[\Pi(O)(B)\mid Z]=\E[\rho(Z,B)\mid Z]=\rho(Z,B)=\Pi(O)(B)$.
+
+(iii)$\Rightarrow$(iv): rules based on $Z$ are rules based on $O$, so it suffices to match a rule
+$\delta$ based on $O$. Let $\vartheta$ be a regular version of $\Prob(O\in\cdot\mid Z)$ and
+$\delta'=\delta\circ\vartheta$. Conditionally on $O$, the action $A\sim\delta(O,\cdot)$ and $\Df$
+are independent with laws $\delta(O,\cdot)$ and $\Pi(O)=\rho(Z)$, so
+$\E\lambda(\Df,A)=\E\,\Psi(O,Z)$ with
+$\Psi(o,z)=\int\delta(o,\dd a)\int\rho(z,\dd y)\lambda(y,a)$. Disintegrating with respect to $Z$,
+\[
+\E\,\Psi(O,Z)=\E\int\vartheta(Z,\dd o)\,\Psi(o,Z)=\E\int\delta'(Z,\dd a)\int\rho(Z,\dd y)\lambda(y,a)
+=\E\lambda(\Df,A'),
+\]
+where $A'\sim\delta'(Z,\cdot)$; the last equality holds because, conditionally on $Z$, $A'$ and
+$\Df$ are independent and $\Prob(\Df\in\cdot\mid Z)=\rho(Z)$ by (iii)$\Rightarrow$(ii).
+(iv)$\Rightarrow$(ii): take $\Ac=[0,1]$ and $\lambda(y,a)=(\ind_B(y)-a)^2$. For a rule based on
+$O$, conditional independence gives
+$\E(\ind_B(\Df)-A)^2=\E(\ind_B(\Df)-\Pi(O)(B))^2+\E(\Pi(O)(B)-A)^2$, so the Bayes risk is
+$\E(\ind_B(\Df)-\Pi(O)(B))^2$; likewise the Bayes risk based on $Z$ is
+$\E(\ind_B(\Df)-\Prob(\Df\in B\mid Z))^2$, which by Pythagoras equals the former plus
+$\E(\Pi(O)(B)-\Prob(\Df\in B\mid Z))^2$. Equality of the Bayes risks forces (ii).
+
+(i)$\Leftrightarrow$(v): by the chain rule,
+$I(\Df;O)=I(\Df;(Z,O))=I(\Df;Z)+I(\Df;O\mid Z)$, and $I(\Df;O\mid Z)=0$ if and only if
+$\Df\perp O\mid Z$. Finally, for every rule,
+$\E\lambda(\Df,A)=\E\int\delta(O,\dd a)\int\Pi(O,\dd y)\lambda(y,a)\ge\E\int\Pi(O,\dd y)\lambda(y,a^\ast(\Pi(O)))$,
+so $a^\ast(\Pi(O))$ is a Bayes rule, and it equals $a^\ast(\rho(Z))$ a.s.\ by (iii).
+\end{proof}
+
+\begin{theorem}[The posterior is the minimal sufficient representation]\label{thm:lenses:minimal}
+Let $\Zc^\ast=\Pc(\Yc)$ and $E^\ast=\Pi$. Then (a) $\Pi(O)$ is sufficient; (b) every sufficient
+representation $Z$, deterministic or randomized, satisfies $\Pi(O)=\rho_Z(Z)$ a.s.\ for a regular
+version $\rho_Z$ of $\Prob(\Df\in\cdot\mid Z)$, so that $\Pi(O)$ is minimal sufficient; and (c)
+$I(O;\Pi(O))\le I(O;Z)$ for every sufficient representation $Z$.
+\end{theorem}
+\begin{proof}
+(a) is (iii)$\Rightarrow$(i) of Proposition~\ref{prop:lenses:suff} with $\rho=\mathrm{id}$, which
+is a kernel from $\Pc(\Yc)$ to $\Yc$ by the choice of $\sigma$-algebra on $\Pc(\Yc)$. (b) By
+construction $\Df\perp Z\mid O$, and by sufficiency $\Df\perp O\mid Z$; hence, for each $B$,
+$\Prob(\Df\in B\mid O)=\Prob(\Df\in B\mid O,Z)=\Prob(\Df\in B\mid Z)$ a.s., and as in the proof of
+Proposition~\ref{prop:lenses:suff} this yields $\Pi(O)=\rho_Z(Z)$ a.s. (c) By (b), $\Pi(O)$ is a.s.\
+a measurable function of $Z$, so $O - Z - \Pi(O)$ is a Markov chain and
+Lemma~\ref{lem:prelim:dpi} gives $I(O;\Pi(O))\le I(O;Z)$.
+\end{proof}
+
+\begin{corollary}[Finite encodings]\label{cor:lenses:binary}
+If $\Zc$ is finite with $q$ elements and $E\colon\Ob\to\Zc$ is sufficient, then
+$I(\Df;O)=I(\Df;E(O))\le H(E(O))\le\ln q$. In particular, if $I(\Df;O)>\ln2$ no binary encoding of
+the observation is sufficient; this inequality is our reading of \emph{``more information than mere
+binary encoding represents an encounter of interest''} \cite[p.~5]{FP}.
+\end{corollary}
+\begin{proof}
+By the chain rule in $[0,\infty]$ and sufficiency,
+$I(\Df;O)=I(\Df;E(O))+I(\Df;O\mid E(O))=I(\Df;E(O))$, and the mutual information with a discrete
+variable is bounded by its entropy, which is at most $\ln q$.
+\end{proof}
+
+\begin{example}[Linear discriminant in any dimension]\label{ex:lenses:lda}
+Let $\Df\in\{0,1\}$ with $\Prob(\Df=1)=\varpi\in(0,1)$, and given $\Df=i$ let $O\sim\mathrm
+N(\mu_i,\Sigma)$ on $\R^d$, $\Sigma$ positive definite. A direct computation of the likelihood
+ratio gives
+\[
+\ln\frac{\Pi(O)(\{1\})}{\Pi(O)(\{0\})}=\ln\frac{\varpi}{1-\varpi}+(\mu_1-\mu_0)^\top\Sigma^{-1}
+\Big(O-\frac{\mu_0+\mu_1}2\Big),
+\]
+so the scalar $E(O)=(\mu_1-\mu_0)^\top\Sigma^{-1}O$ is sufficient for every $d$ by
+Proposition~\ref{prop:lenses:suff}(iii). For $\varpi=\frac12$ the Bayes error equals
+$\Phi(-\Delta/2)$, where $\Delta^2=(\mu_1-\mu_0)^\top\Sigma^{-1}(\mu_1-\mu_0)$ and $\Phi$ is the
+standard normal distribution function, because the discriminant has law
+$\mathrm N(\mp\Delta^2/2,\Delta^2)$ under $\Df=0$, respectively $\Df=1$.
+\end{example}
+
+\begin{theorem}[Gaussian linear lenses of arbitrary dimension]\label{thm:lenses:gauss}
+Let $\Df\sim\mathrm N(0,I_k)$ on $\Yc=\R^k$, let $J$ be a countable index set (finite with
+$\abs J=d$, or infinite: ``$d=\infty$''), and let $a_j\in\R^k$, $\sigma_j>0$ ($j\in J$) satisfy
+\begin{equation}\label{eq:lenses:hs}
+\sum_{j\in J}\sigma_j^{-2}\abs{a_j}^2<\infty,\qquad S=\sum_{j\in J}\sigma_j^{-2}a_ja_j^\top .
+\end{equation}
+Let $O=(O_j)_{j\in J}\in\R^J$, $O_j=a_j^\top\Df+\sigma_j\varepsilon_j$, with
+$(\varepsilon_j)_{j\in J}$ i.i.d.\ $\mathrm N(0,1)$ and independent of $\Df$. Then
+$T(O)=\sum_{j\in J}\sigma_j^{-2}O_ja_j$ converges a.s.\ and in $L^2$, its limit does not depend on
+the enumeration of $J$, and with $C=(I_k+S)^{-1}$:
+\begin{enumerate}
+\item[(a)] $\Pi(O)=\mathrm N\big(CT(O),C\big)$ a.s.; hence $T$ is a sufficient representation in
+$\Zc=\R^k$, whatever the observation dimension $d$;
+\item[(b)] $I(\Df;O)=I(\Df;T(O))=\frac12\ln\det(I_k+S)=\frac12\sum_{i=1}^k\ln(1+s_i)$, where
+$s_1,\dots,s_k$ are the eigenvalues of $S$;
+\item[(c)] the Bayes risk under squared loss is $\E\abs{\Df-\E[\Df\mid O]}^2=\tr C=\sum_{i=1}^k(1+s_i)^{-1}$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Write $T(O)=S\Df+\sum_j\sigma_j^{-1}\varepsilon_ja_j$. The second series has independent centred
+summands with $\sum_j\E\abs{\sigma_j^{-1}\varepsilon_ja_j}^2<\infty$, so it converges a.s.\ and
+in $L^2$ in every enumeration, and its $L^2$-limit, a sum of orthogonal terms, is
+enumeration-independent \cite{Williams1991}.
+
+\emph{Finite $J$.} The posterior density with respect to Lebesgue measure on $\R^k$ is
+proportional to
+$\exp\big(-\frac12\abs y^2-\frac12\sum_j\sigma_j^{-2}(O_j-a_j^\top y)^2\big)
+=\exp\big(-\frac12y^\top(I_k+S)y+y^\top T(O)+c(O)\big)$, which is the density of
+$\mathrm N(CT(O),C)$. Since the posterior depends on $O$ only through $T(O)$,
+Proposition~\ref{prop:lenses:suff}(iii) shows that $T$ is sufficient.
+
+\emph{Infinite $J$.} Enumerate $J=\{j_1,j_2,\dots\}$, let $O^{(n)}=(O_{j_1},\dots,O_{j_n})$ and let
+$S_n$, $T_n$ and $C_n=(I_k+S_n)^{-1}$ be the corresponding partial quantities. Then
+$S_n\to S$, $C_n\to C$, $C_n^{1/2}\to C^{1/2}$ and $T_n\to T(O)$ a.s. For bounded continuous
+$f$, the finite case and bounded convergence give
+$\E[f(\Df)\mid O^{(n)}]=\E_\zeta f(C_nT_n+C_n^{1/2}\zeta)\to\E_\zeta f(CT(O)+C^{1/2}\zeta)$ a.s.,
+with $\zeta\sim\mathrm N(0,I_k)$, while Lévy's upward theorem gives
+$\E[f(\Df)\mid O^{(n)}]\to\E[f(\Df)\mid O]$ a.s. Applying this to the countable family
+$y\mapsto\cos(u^\top y)$, $y\mapsto\sin(u^\top y)$, $u\in\Q^k$, which determines laws on $\R^k$, we
+obtain $\Pi(O)=\mathrm N(CT(O),C)$ a.s., and $T$ is sufficient as before.
+
+\emph{Information and risk.} Since $\Cov(\Df\mid O)=C$ is deterministic, the law of total
+covariance gives $I_k=C+\E[(CT)(CT)^\top]$, so $\E\abs{CT}^2=k-\tr C$, and (c) follows. With
+$\KL(\mathrm N(m,C)\Vert\mathrm N(0,I_k))=\frac12(\tr C+\abs m^2-k-\ln\det C)$,
+\[
+I(\Df;O)=\E\,\KL\big(\Pi(O)\,\Vert\,\mathrm N(0,I_k)\big)=\tfrac12\big(\tr C+k-\tr C-k-\ln\det C\big)
+=\tfrac12\ln\det(I_k+S).
+\]
+Finally $I(\Df;T(O))=I(\Df;O)$ by sufficiency and the chain rule, as in
+Corollary~\ref{cor:lenses:binary}.
+\end{proof}
+
+\begin{remark}[Information versus dimension]\label{rem:lenses:dimension}
+The observation dimension $d=\abs J$ enters Theorem~\ref{thm:lenses:gauss} only through the
+$k\times k$ matrix $S$. If $\sigma_j=\sigma$ and the $d$ vectors $a_j$ run through the standard
+basis of $\R^k$, each $d/k$ times ($k\mid d$), then $S=\frac{d}{k\sigma^2}I_k$, so that
+$I(\Df;O)=\frac k2\ln\big(1+\frac d{k\sigma^2}\big)$ grows only logarithmically in $d$, while the
+Bayes risk $k^2\sigma^2/(k\sigma^2+d)\le k^2\sigma^2/d$ tends to zero. In regime D3, condition
+\eqref{eq:lenses:hs} is a Hilbert--Schmidt condition. If it fails in the strong form
+$\lambda_{\min}\big(\sum_{j\in J_n}\sigma_j^{-2}a_ja_j^\top\big)\to\infty$ along finite sets
+$J_n\uparrow J$, then the Bayes risks given $(O_j)_{j\in J_n}$ are at most
+$k/(1+\lambda_{\min}(\cdot))\to0$, and Theorem~\ref{thm:lenses:limit}(c), applied to the sharpening
+chain of coordinate projections, shows that $\Df$ is a.s.\ equal to a $\sigma(O)$-measurable random
+vector: the lens carries unbounded information about a finite-dimensional target, a formal
+counterpart of \emph{``Information density $\Df$ is without bound''} \cite[p.~17]{FP}.
+\end{remark}
+
+\Para{\thesection.6. Information loss, the bottleneck and Stage 1/Stage 2 deployment.} For a
+(possibly randomized) representation $Z$ of $O$ and $I(\Df;O)<\infty$ we call
+\begin{equation}\label{eq:lenses:loss}
+\Delta(Z)=I(\Df;O)-I(\Df;Z)=I(\Df;O\mid Z)\ \ge0
+\end{equation}
+the \emph{information loss} of $Z$; the identity follows from
+$I(\Df;(O,Z))=I(\Df;O)+I(\Df;Z\mid O)=I(\Df;Z)+I(\Df;O\mid Z)$ and $I(\Df;Z\mid O)=0$. Thus
+$\Delta(Z)=0$ if and only if $Z$ is sufficient, which is the formal reading of
+\emph{``encodings that may cause information loss''} \cite[p.~4]{FP}. The \emph{information
+bottleneck} functional of Tishby, Pereira and Bialek \cite{Tishby1999} is, for $\beta>0$,
+\begin{equation}\label{eq:lenses:ib}
+\mathcal L_\beta(Z)=I(O;Z)-\beta\,I(\Df;Z)=I(O;Z)+\beta\,\Delta(Z)-\beta\,I(\Df;O).
+\end{equation}
+
+\begin{proposition}[The bottleneck]\label{prop:lenses:ib}
+(a) $I(\Df;Z)\le\min\{I(\Df;O),I(O;Z)\}$ for every representation $Z$. (b) If $\beta\le1$, then
+$\mathcal L_\beta(Z)\ge(1-\beta)I(O;Z)\ge0=\mathcal L_\beta(\text{constant})$, so nontrivial
+optimal representations can only arise for $\beta>1$. (c) Among representations with
+$\Delta(Z)=0$, the posterior $\Pi(O)$ minimizes the \emph{compression cost} $I(O;Z)$.
+\end{proposition}
+\begin{proof}
+(a) Both inequalities are the data-processing inequality for the Markov chain $\Df - O - Z$.
+(b) follows from (a). (c) is Theorem~\ref{thm:lenses:minimal}(c).
+\end{proof}
+
+\begin{proposition}[Excess risk of an insufficient representation]\label{prop:lenses:excess}
+Let $E\colon\Ob\to\Zc$ be measurable and $Z=E(O)$.
+\begin{enumerate}
+\item[(a)] (Squared loss.) If $\Yc=\R^m$ and $\E\abs{\Df}^2<\infty$, then
+$\E\abs{\Df-\E[\Df\mid Z]}^2-\E\abs{\Df-\E[\Df\mid O]}^2=\E\abs{\E[\Df\mid O]-\E[\Df\mid Z]}^2$.
+\item[(b)] (Logarithmic loss.) If $\Yc$ is countable and $H(\Df)<\infty$, the Bayes risks of
+predicting $\Df$ by a probability vector $q$ under the loss $-\ln q(\Df)$, based on $O$ and on $Z$,
+are $H(\Df\mid O)$ and $H(\Df\mid Z)$, and their difference is $\Delta(Z)$.
+\item[(c)] (Zero--one loss.) If $\Yc$ is finite, the Bayes classification errors satisfy
+$0\le\mathrm{err}^\ast(Z)-\mathrm{err}^\ast(O)\le\E\,\TV\big(\Pi(O),\Prob(\Df\in\cdot\mid Z)\big)\le\sqrt{\Delta(Z)/2}$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+(a) Since $\E[\Df\mid Z]$ is $\sigma(O)$-measurable and $\Df-\E[\Df\mid O]$ is orthogonal to
+$L^2(\sigma(O))$, this is Pythagoras' theorem. (b) For a rule $q(O)$,
+$\E[-\ln q(O)(\Df)]=\E\sum_y\Pi(O)(y)\big(-\ln q(O)(y)\big)=\E H(\Pi(O))+\E\,\KL(\Pi(O)\Vert q(O))$
+(Gibbs), which is minimal for $q=\Pi$ and then equals $H(\Df\mid O)$; randomized rules do not
+help since the bound holds for every realization of $q$. The same argument applies to $Z$, and
+$H(\Df\mid Z)-H(\Df\mid O)=I(\Df;O)-I(\Df;Z)$ because $I(\Df;\cdot)=H(\Df)-H(\Df\mid\cdot)$ with
+$H(\Df)<\infty$. (c) Write $\Pi_Z=\Prob(\Df\in\cdot\mid Z)=\E[\Pi(O)\mid Z]$. A rule based on $O$
+errs with probability $1-\E\,\Pi(O)(\{a(O)\})$, so $\mathrm{err}^\ast(O)=1-\E\max_y\Pi(O)(\{y\})$,
+and likewise $\mathrm{err}^\ast(Z)=1-\E\max_y\Pi_Z(\{y\})$. Since
+$\max_y\Pi_Z(\{y\})\le\E[\max_y\Pi(O)(\{y\})\mid Z]$, the difference is nonnegative. If $y^\ast$
+maximizes $p$, then $\max p-\max q\le p(y^\ast)-q(y^\ast)\le\TV(p,q)$, which gives the second
+inequality. Pinsker's inequality (Lemma~\ref{lem:prelim:pinsker}), Jensen's inequality and
+$\E\,\KL(\Pi(O)\Vert\Pi_Z)=I(\Df;O\mid Z)=\Delta(Z)$ give the third.
+\end{proof}
+
+\begin{theorem}[Two-stage learning]\label{thm:lenses:twostage}
+Let $\lambda\colon\Yc\times\Ac\to[0,1]$ be measurable and $\mathcal R(g)=\E\lambda(\Df,g(O))$ for
+measurable $g\colon\Ob\to\Ac$. For a measurable encoder $E$ let $\mathcal R^\ast(E)$ and
+$\mathcal R^\ast(O)$ be the Bayes risks over kernels based on $E(O)$ and on $O$. \emph{Stage~1}
+produces from data $\mathcal S_1$ an encoder $\hat E=E_{\mathcal S_1}$, where $(s,o)\mapsto E_s(o)$
+is jointly measurable. \emph{Stage~2} uses an i.i.d.\ sample $\mathcal S_2=((O_i,\Df_i))_{i=1}^N$
+from $\Law(O,\Df)$, independent of $\mathcal S_1$, a finite class $\mathcal F$ of measurable maps
+$\Zc\to\Ac$ with $\abs{\mathcal F}=M$, and selects
+$\hat f\in\argmin_{f\in\mathcal F}\frac1N\sum_{i=1}^N\lambda(\Df_i,f(\hat E(O_i)))$. Then for every
+$\delta\in(0,1)$, with probability at least $1-\delta$,
+\begin{multline}\label{eq:lenses:twostage}
+\mathcal R(\hat f\circ\hat E)-\mathcal R^\ast(O)\le
+\underbrace{\big[\mathcal R^\ast(\hat E)-\mathcal R^\ast(O)\big]}_{\text{insufficiency of Stage 1}}
++\underbrace{\big[\min_{f\in\mathcal F}\mathcal R(f\circ\hat E)-\mathcal R^\ast(\hat E)\big]}_{\text{approximation}}\\
++\underbrace{\sqrt{2\ln(2M/\delta)/N}}_{\text{estimation}} .
+\end{multline}
+The two brackets are nonnegative, and the first vanishes when $\hat E$ is sufficient.
+\end{theorem}
+\begin{proof}
+Condition on $\mathcal S_1=s$, so that $\hat E=E_s$ is fixed and $\mathcal S_2$ keeps its law. For
+each $f\in\mathcal F$ the variables $\lambda(\Df_i,f(E_s(O_i)))$ are i.i.d.\ in $[0,1]$ with mean
+$\mathcal R(f\circ E_s)$; by Hoeffding's inequality (Lemma~\ref{lem:prelim:hoeffding}) and a union
+bound over $\mathcal F$, with conditional probability at least $1-2M\exp(-2N\varepsilon^2)=1-\delta$
+for $\varepsilon=\sqrt{\ln(2M/\delta)/(2N)}$, all empirical risks are within $\varepsilon$ of their
+means. On this event, with $f^\circ$ minimizing $\mathcal R(f\circ E_s)$ over $\mathcal F$,
+$\mathcal R(\hat f\circ E_s)\le\hat{\mathcal R}(\hat f)+\varepsilon\le\hat{\mathcal
+R}(f^\circ)+\varepsilon\le\mathcal R(f^\circ\circ E_s)+2\varepsilon$, and
+$2\varepsilon=\sqrt{2\ln(2M/\delta)/N}$. Averaging over $s$ gives probability at least $1-\delta$, and
+\eqref{eq:lenses:twostage} is the telescoping identity
+$\mathcal R(\hat f\circ\hat E)-\mathcal R^\ast(O)=[\mathcal R^\ast(\hat E)-\mathcal R^\ast(O)]
++[\min_f\mathcal R(f\circ\hat E)-\mathcal R^\ast(\hat E)]+[\mathcal R(\hat f\circ\hat
+E)-\min_f\mathcal R(f\circ\hat E)]$. Rules based on $\hat E(O)$ are rules based on $O$, and
+deterministic rules are kernels, so the brackets are nonnegative; the first vanishes for sufficient
+$\hat E$ by Proposition~\ref{prop:lenses:suff}(iv).
+\end{proof}
+
+\begin{remark}[Dimension of the representation versus dimension of the lens]\label{rem:lenses:stagedim}
+Let $\Zc=\R^k$ and let $\mathcal F$ consist of the linear predictors $z\mapsto\theta^\top z$ with
+$\theta$ in an $\eta$-net of the ball $\{\abs\theta\le B\}$, the loss being rescaled to $[0,1]$
+(for instance for bounded targets and $\abs Z\le R$). Such a net exists with
+$M\le(1+2B/\eta)^k$ \cite{Vershynin2018}, so the estimation term in \eqref{eq:lenses:twostage} is
+at most $\sqrt{2(k\ln(1+2B/\eta)+\ln(2/\delta))/N}$, independently of the observation dimension $d$.
+Learning directly on $O\in\R^d$ with the analogous class replaces $k$ by $d$, which is prohibitive
+when $d\gg N$. Stage~1 trades the dimension $d$ for $k$ at the price of the insufficiency term,
+controlled by the information loss $\Delta(\hat E)$ through Proposition~\ref{prop:lenses:excess}.
+This is the formal content of \emph{``If the representation resulting from the initial Vision
+encounter succeeds in representing the property of interest, the encounter encoded by $\Df$ may be
+used for stage 2 deployment''} \cite[p.~4]{FP}. With $n$ data-nodes carrying representations of
+dimensions $k_v$, the relevant dimension is $\sum_vk_v$.
+\end{remark}
+
+\Para{\thesection.7. The architecture as a typed multigraph of kernels.}
+\begin{definition}[Architecture]\label{def:lenses:architecture}
+Let $\mathsf T=\{\mathsf{int},\mathsf{rep},\mathsf{nav},\mathsf{ins},\mathsf{cor}\}$ be the set of
+\emph{arrow types} (interpretation, representation, navigation, inspection, correction). An
+\emph{architecture} is a tuple $\mathfrak A=(M,A,\tau,(\Xc_m)_{m\in M},(K_a)_{a\in A},\iota)$ where:
+\begin{enumerate}
+\item[(i)] $M$ (modules) and $A$ (arrows) are finite or countable, and every arrow $a$ has a source
+$a^-\in M$ and a target $a^+\in M$, so that $(M,A)$ is a directed multigraph;
+\item[(ii)] $\tau\colon A\to\mathsf T$ assigns a type to each arrow;
+\item[(iii)] each module $m$ carries a Polish state space $\Xc_m$ (data, parameters, policies,
+configurations or representations);
+\item[(iv)] each arrow $a$ carries an \emph{update kernel}
+$K_a\colon\Xc_{a^-}\times\Xc_{a^+}\to\Pc(\Xc_{a^+})$: when $a$ fires, the state of $a^+$ is
+redrawn from $K_a(x_{a^-},x_{a^+};\cdot)$; a deterministic update is induced by a measurable map,
+and a pure message ignores $x_{a^+}$;
+\item[(v)] $\iota$ is a fixed-point-free involution of a subset $A_{\leftrightarrows}\subseteq A$ with
+$(\iota a)^-=a^+$, $(\iota a)^+=a^-$ and
+$\{\tau(a),\tau(\iota a)\}\in\big\{\{\mathsf{int},\mathsf{rep}\},\{\mathsf{int},\mathsf{nav}\},
+\{\mathsf{ins},\mathsf{cor}\}\big\}$; the pair $\{a,\iota a\}$ is a \emph{double arrow}
+$\leftrightarrows$.
+\end{enumerate}
+The \emph{global state space} is $\mathbb X=\prod_{m\in M}\Xc_m$, Polish because $M$ is countable;
+for $x\in\mathbb X$ and $m\in M$, $x_{-m}$ denotes the family of coordinates other than $m$.
+\end{definition}
+
+Figure~\ref{fig:lenses:blueprint} reproduces the blueprint of \cite[p.~2]{FP}, and
+Table~\ref{tab:lenses:links} records the formal object that each link denotes in the sense of
+Definition~\ref{def:lenses:architecture}. The table is our formal reading; the types are those of
+Legend One \cite[p.~3]{FP}, and the remarks \emph{``AlphaChip network-construction defines this
+link''} attached to links (2), (3), (4), (6) and (7) mean that the corresponding kernel is itself the
+output of a construction procedure, which is formalized as a nested decision problem in
+Section~\ref{sec:config}.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw,rectangle,inner sep=2.5pt,font=\small,align=center},
+  lr/.style={inner sep=0.5pt,font=\small},
+  mk/.style={font=\scriptsize,inner sep=0.5pt}]
+\node[box] (R1) at (0,0) {Reality};
+\node[lr,right=0pt of R1] (a1) {$\overset{(1)}{\leftrightarrows}$};
+\node[box,right=0pt of a1] (C1) {cross-DL};
+\node[lr,right=0pt of C1] (a2) {$\overset{(2)}{\leftrightarrows}$};
+\node[box,right=0pt of a2] (L1) {Learner-calibration DRL};
+\node[lr,right=0pt of L1] (a3) {$\overset{(3)}{\leftrightarrows}$};
+\node[box,right=0pt of a3] (S1) {Scoper of\\ Parametrization DRL};
+\node[lr,right=0pt of S1] (a3b) {$\overset{(3)}{\leftrightarrows}\dots$};
+\node[mk,above=0pt of R1] {$\ast\ast$};
+\node[mk,below=0pt of C1] {$\cdots$};
+\node[mk,below=0pt of L1] {$\cdots$};
+\node[mk,below=0pt of S1] {$\cdots$};
+\node[box,anchor=west] (W2) at ($(R1.west)+(0,-1.45)$) {(simulated) World};
+\node[lr,right=0pt of W2] (a4) {$\overset{(4)}{\leftrightarrows}$};
+\node[box,right=0pt of a4] (K2) {Walker DRL ($\dagger$)};
+\node[lr,right=0pt of K2] (a5) {$\overset{(5)}{\leftrightarrows}$};
+\node[box,right=0pt of a5] (V2) {Walker-calibration DRL};
+\node[lr,right=0pt of V2] (a6) {$\overset{(6)}{\leftrightarrows}\dots\,.$};
+\node[mk,above=0pt of K2] {$\ast\ast$};
+\node[font=\small,anchor=west] (sc) at ($(W2.west)+(0,-1.0)$) {A special case of the frame};
+\node[lr] (a7) at ($(sc.south)+(3.6,-0.55)$) {$\overset{(7)}{\leftrightarrows}$};
+\node[box,left=0pt of a7] (R3) {Reality};
+\node[box,right=0pt of a7] (G3) {DGN};
+\node[font=\small,anchor=west] (ai) at ($(sc.west)+(0,-1.4)$) {All are interconnected.};
+\node[lr] (a8) at ($(ai.south)+(3.6,-0.55)$) {$\overset{(8)}{\leftrightarrows}$};
+\node[box,left=0pt of a8] (R4) {Reality};
+\node[box,right=0pt of a8] (C4) {Cross-DL};
+\node[mk,above=0pt of R4] {$\ast\ast\ast$};
+\node[mk,above=0pt of C4] {$\ast\ast\ast\ast$};
+\node[lr] (a9) at ($(a8)+(0,-1.55)$) {$\overset{(9)}{\leftrightarrows}$};
+\node[box,left=4pt of a9,minimum width=5.6cm] (B5)
+  {Globe Maps\\ PcChips\\ MolStruct\\ Conduct Cross-observation};
+\node[box,right=4pt of a9,minimum width=3.9cm] (B6)
+  {Graphcast\\ AlphaChip\\ AlphaProteome\\ CrossDL};
+\node[mk,above=0pt of B5] {$\ast\ast\ast$};
+\node[mk,above=0pt of B6] {$\ast\ast\ast\ast$};
+\end{tikzpicture}
+\caption{The blueprint of the \emph{First Preliminary Network Architectural Design}
+\cite[p.~2]{FP}, reproduced. Each $\leftrightarrows$ carries the number of its entry in Legend One
+\cite[p.~3]{FP}; the marks $\ast\ast$, $\ast\ast\ast$, $\ast\ast\ast\ast$ identify boxes that are
+interlinked (Table~\ref{tab:lenses:links}); dots indicate continuation, and the dagger is
+reproduced from \FP.}
+\label{fig:lenses:blueprint}
+\end{figure}
+
+\begin{table}[htbp]
+\centering\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{|p{3.55cm}|p{5.2cm}|p{5.2cm}|}
+\hline
+Link of \FP & $\rightarrow$ (type: formal kernel) & $\leftarrow$ (type: formal kernel)\\ \hline
+(1), (8) Reality $\leftrightarrows$ cross-DL, Cross-DL &
+$\mathsf{int}$: lens followed by encoder, $W\mapsto O\sim\ell(W,\cdot)\mapsto E_\theta(O)$ &
+$\mathsf{rep}$: decoder $R_\theta\colon\Zc\to\Pc(\Ob)$ or $\Zc\to\Pc(\Yc)$\\ \hline
+(2) cross-DL $\leftrightarrows$ Learner-calibration DRL &
+$\mathsf{int}$: performance statistic of the trained learner (empirical risk) &
+$\mathsf{rep}$: configuration $c\mapsto$ learner trained under $c$ (inner learning map)\\ \hline
+(3) Learner-calibration $\leftrightarrows$ Scoper of Parametrization &
+$\mathsf{int}$: as in (2), one level higher &
+$\mathsf{rep}$: scope (class of parametrizations) $\mapsto$ calibration problem\\ \hline
+(4) (simulated) World $\leftrightarrows$ Walker DRL &
+$\mathsf{int}$: lens family $\ell_\lambda$ on the simulated world states &
+$\mathsf{nav}$: policy $\pi(\dd a\mid h)$ and transition kernel $P(\dd w'\mid w,a)$\\ \hline
+(5) Walker DRL $\leftrightarrows$ Walker-calibration DRL &
+$\mathsf{int}$: performance statistic of the walker &
+$\mathsf{rep}$: walker configuration $\mapsto$ walker\\ \hline
+(6) Walker-calibration DRL $\leftrightarrows\dots$ &
+$\mathsf{ins}$: evaluation of the calibrated walker &
+$\mathsf{cor}$: update map of the calibration\\ \hline
+(7) Reality $\leftrightarrows$ DGN &
+$\mathsf{ins}$: discrepancy $D(P_\theta,\hat P_N)$ from real data &
+$\mathsf{cor}$: update $\theta\mapsto\mathfrak c(\theta,X_{1:N})$ (Definition~\ref{def:lenses:dgn})\\ \hline
+(9) $\ast\ast\ast$-box $\leftrightarrows$ $\ast\ast\ast\ast$-box &
+$\bigotimes_{v\in V}\mathsf{int}_v$: node-wise lenses and encoders &
+$\bigotimes_{v\in V}\mathsf{rep}_v$: node-wise decoders\\ \hline
+$(\ast\ast)$ Reality $\leftrightarrows$ Walker DRL &
+$\mathsf{int}$: lens family on the real world &
+$\mathsf{nav}$: policy acting on the real world\\ \hline
+$(\ast\ast\ast)$ Reality $\leftrightarrows$ $\ast\ast\ast$-box &
+$\mathsf{int}$: projection $w\mapsto(w_v)_{v\in V}$ onto the node domains &
+$\mathsf{rep}$: Reality represented by the node data $\prod_v\lensesW_v$\\ \hline
+$(\ast\ast\ast\ast)$ Cross-DL $\leftrightarrows$ $\ast\ast\ast\ast$-box &
+$\mathsf{int}$: restriction $\theta\mapsto(\theta_v)_{v\in V}$ to node learners &
+$\mathsf{rep}$: Cross-DL represented by the node-specialized learners\\ \hline
+\end{tabular}
+\caption{Formal reading of the links of Figure~\ref{fig:lenses:blueprint}. The node set
+$V=\{$Globe Maps, PcChips, MolStruct, Conduct Cross-observation$\}$ of the $\ast\ast\ast$-box
+has $n=4$ elements in \FP{} and is arbitrary (finite or countable) in the formal object; \FP{}
+writes $p(a\mid s)$ for transition probabilities, for which we write $P(\cdot\mid s,a)$.}
+\label{tab:lenses:links}
+\end{table}
+
+\begin{definition}[Schedules and closed-loop processes]\label{def:lenses:schedule}
+Let $\mathfrak A$ be an architecture; $A$ carries the discrete topology. A \emph{scheduler} is a
+sequence of kernels $\varsigma_t\colon\mathbb X\times(A\times\mathbb X)^{t-1}\to\Pc(A)$, $t\in\N$,
+choosing the next arrow to fire from the history. Given $\nu_0\in\Pc(\mathbb X)$, a
+\emph{closed-loop process} is a sequence $(X_0,\alpha_1,X_1,\alpha_2,X_2,\dots)$ with
+$X_0\sim\nu_0$, $\alpha_t$ drawn from $\varsigma_t(X_0,\alpha_1,\dots,X_{t-1};\cdot)$ given the past,
+and, given the past and $\alpha_t=a$,
+\begin{equation}\label{eq:lenses:fire}
+X_t\sim\delta_{(X_{t-1})_{-a^+}}\otimes K_a\big((X_{t-1})_{a^-},(X_{t-1})_{a^+};\cdot\big):
+\end{equation}
+only the target of the fired arrow changes its state.
+\end{definition}
+
+\begin{theorem}[Existence and uniqueness of the closed-loop law]\label{thm:lenses:closedloop}
+For every architecture, every scheduler and every initial law $\nu_0$ there is a unique probability
+measure on $\mathbb X\times(A\times\mathbb X)^{\N}$ under which the coordinate process is a
+closed-loop process. The same holds when the update kernels depend measurably on the whole past.
+\end{theorem}
+\begin{proof}
+The spaces $\mathbb X$ and $A\times\mathbb X$ are Polish. For fixed $a\in A$ let
+$Q_a(x,\cdot)=\delta_{x_{-a^+}}\otimes K_a(x_{a^-},x_{a^+};\cdot)$. On a measurable rectangle
+$C=\prod_mB_m$ with $B_m=\Xc_m$ for all but finitely many $m$,
+$Q_a(x,C)=\prod_{m\ne a^+}\ind_{B_m}(x_m)\cdot K_a(x_{a^-},x_{a^+};B_{a^+})$ is measurable in $x$;
+such rectangles form a $\pi$-system generating $\Bor(\mathbb X)$, and the sets $C$ for which
+$x\mapsto Q_a(x,C)$ is measurable form a Dynkin system, so $Q_a$ is a Markov kernel. Since $A$ is
+countable,
+\[
+\mathcal Q_t\big(h;\{a\}\times C\big)=\varsigma_t(h;\{a\})\,Q_a(x_{t-1},C),\qquad
+h=(x_0,a_1,x_1,\dots,a_{t-1},x_{t-1}),
+\]
+defines a kernel from the histories of length $t-1$ to $A\times\mathbb X$. The Ionescu-Tulcea
+theorem (Theorem~\ref{thm:prelim:ionescu}) yields a unique law with initial distribution $\nu_0$
+and one-step kernels $\mathcal Q_t$, which is the assertion. For history-dependent update kernels
+the same argument applies with $Q_a(x_{t-1},\cdot)$ replaced by a kernel on histories.
+\end{proof}
+
+\begin{remark}[Closed loops of \FP]\label{rem:lenses:loops}
+(a) The double arrows (4) and $(\ast\ast)$ are the agent--environment loop: with lens family
+$\ell_\lambda$, transition kernel $P(\dd w'\mid w,a)$ and a history-dependent policy, the process
+$W_t\to O_t\sim\ell_{\lambda_t}(W_t,\cdot)\to a_t=(\lambda_t,m_t)\sim\pi_t(\cdot\mid O_{1:t})\to
+W_{t+1}\sim P(\cdot\mid W_t,a_t)$ has a unique law by Theorem~\ref{thm:lenses:closedloop}; it is
+the partially observed control problem of Definition~\ref{def:walker:mdp} and
+Definition~\ref{def:oagsi:env}, in which the action selects both the lens configuration
+$\lambda_t$ and the motion $m_t$. (b) \emph{``The device subsequently observes, learns, observes,
+learns, \dots, until reached terminal criterion''} \cite[p.~5]{FP} is a closed-loop process stopped
+at a stopping time $\tau$ of its natural filtration; the stopped process $(X_{t\wedge\tau})_t$ is
+well defined. (c) A synchronous update of all modules, $Q(x,\cdot)=\bigotimes_mU_m(x,\cdot)$ with
+kernels $U_m\colon\mathbb X\to\Pc(\Xc_m)$, is covered by the same argument. (d) The dots and the
+vertical arrows \emph{``to be integrated''} \cite[p.~3]{FP} describe an increasing sequence of
+architectures (calibrations of calibrations); their union is a countable architecture, to which
+Theorem~\ref{thm:lenses:closedloop} applies directly.
+\end{remark}
+
+\Para{\thesection.8. Reality $\leftrightarrows$ DGN: generation, inspection and correction.} The
+sentence \emph{``To learn an environment is to enable accurate generation of extensions of the
+environment''} \cite[p.~4]{FP} and the special case \emph{Reality $\leftrightarrows$ DGN} of the
+blueprint, with $\rightarrow$ inspection and $\leftarrow$ correction, are formalized as follows.
+
+\begin{definition}[Deep generative network, inspection, correction]\label{def:lenses:dgn}
+Let $\Xc$ be a Polish data space, $\Zc$ a Polish latent space with a reference law
+$\gamma\in\Pc(\Zc)$, $\Theta$ a metric parameter space and $G\colon\Theta\times\Zc\to\Xc$ measurable
+with $\theta\mapsto G(\theta,z)$ continuous for every $z$. The \emph{DGN} is the family of
+push-forward laws $P_\theta=G(\theta,\cdot)_\#\gamma$. An \emph{inspection} is a discrepancy
+$D\colon\Pc(\Xc)\times\Pc(\Xc)\to[0,\infty]$, evaluated at $(P_\theta,P)$ for the law $P$ of the
+real data or at $(P_\theta,\hat P_N)$ for the empirical law $\hat P_N=\frac1N\sum_{i=1}^N\delta_{X_i}$
+of real data $X_1,\dots,X_N$. A \emph{correction} is a measurable update map
+$\mathfrak c\colon\Theta\times\Xc^N\to\Theta$, for instance a projected stochastic gradient step on
+$\theta\mapsto D(P_\theta,\hat P_N)$. \emph{Extensions} of the environment are generated by
+conditional generators, i.e.\ by the same construction with $G$ depending also on the observed
+part of the data.
+\end{definition}
+
+For a bounded continuous positive-definite kernel $k$ on $\Xc$ with $K=\sup_xk(x,x)<\infty$ and
+reproducing kernel Hilbert space $\Hc_k$, the map $x\mapsto k(x,\cdot)\in\Hc_k$ is continuous,
+because $\norm{k(x,\cdot)-k(y,\cdot)}^2=k(x,x)-2k(x,y)+k(y,y)$, and bounded by $\sqrt K$; hence the
+mean embedding $m_\mu=\int k(x,\cdot)\,\mu(\dd x)$ is a Bochner integral,
+$\ip{m_\mu}{m_\nu}_{\Hc_k}=\iint k\,\dd\mu\,\dd\nu$, and the \emph{maximum mean discrepancy}
+\begin{equation}\label{eq:lenses:mmd}
+\mathrm{MMD}_k(\mu,\nu)=\norm{m_\mu-m_\nu}_{\Hc_k}
+=\Big(\iint k\,\dd\mu\,\dd\mu-2\iint k\,\dd\mu\,\dd\nu+\iint k\,\dd\nu\,\dd\nu\Big)^{1/2}
+\end{equation}
+is a pseudometric on $\Pc(\Xc)$; it is a metric when $k$ is characteristic, for instance for the
+Gaussian kernel on $\R^d$ \cite{Gretton2012,Sriperumbudur2010,Muandet2017}.
+
+\begin{lemma}\label{lem:lenses:continuity}
+(a) The map $\theta\mapsto P_\theta$ is continuous from $\Theta$ into $\Pc(\Xc)$ with the weak
+topology. (b) $\mathrm{MMD}_k$ is jointly weakly continuous on $\Pc(\Xc)\times\Pc(\Xc)$.
+\end{lemma}
+\begin{proof}
+(a) If $\theta_j\to\theta$ and $f$ is bounded and continuous, then $f(G(\theta_j,z))\to
+f(G(\theta,z))$ for every $z$, and bounded convergence gives $\int f\,\dd P_{\theta_j}\to\int
+f\,\dd P_\theta$. (b) Let $\mu_j\to\mu$ and $\nu_j\to\nu$ weakly. By Skorokhod's representation
+theorem \cite{Billingsley1999}, applied on three independent probability spaces whose product we
+take, there are random elements with $X_j,X'_j\sim\mu_j$, $Y_j\sim\nu_j$, $X,X'\sim\mu$, $Y\sim\nu$,
+$X_j\to X$, $X'_j\to X'$, $Y_j\to Y$ a.s., such that $X_j,X'_j,Y_j$ are independent for each $j$, and
+$X,X',Y$ are independent. Bounded convergence gives $\iint k\,\dd\mu_j\,\dd\nu_j=\E k(X_j,Y_j)\to\E
+k(X,Y)=\iint k\,\dd\mu\,\dd\nu$, and likewise for the other two terms of \eqref{eq:lenses:mmd}.
+\end{proof}
+
+\begin{theorem}[Existence of an optimal DGN; dimension-free inspection]\label{thm:lenses:dgn}
+(a) Let $\Theta$ be compact and let $\mu\mapsto D(\mu,P)$ be weakly lower semicontinuous. Then
+$\theta\mapsto D(P_\theta,P)$ is lower semicontinuous and attains its infimum on $\Theta$. The
+hypothesis holds for $D=\mathrm{MMD}_k$ (Lemma~\ref{lem:lenses:continuity}), for the
+Wasserstein distance $W_1$ \cite{Villani2009} and for $D(\mu,P)=\KL(P\Vert\mu)$
+\cite{PolyanskiyWu2025}, and equally with $P$ replaced by $\hat P_N$.
+(b) Let $D=\mathrm{MMD}_k$, let $X_1,\dots,X_N$ be i.i.d.\ with law $P$, and let $\hat\theta_N$ be
+any minimizer of $\theta\mapsto\mathrm{MMD}_k(P_\theta,\hat P_N)$, which exists by (a). Then
+\begin{equation}\label{eq:lenses:mmdrate}
+\mathrm{MMD}_k(P_{\hat\theta_N},P)\le\min_{\theta\in\Theta}\mathrm{MMD}_k(P_\theta,P)
++2\,\mathrm{MMD}_k(\hat P_N,P),\qquad \E\,\mathrm{MMD}_k(\hat P_N,P)\le\sqrt{K/N}.
+\end{equation}
+These bounds hold for every Polish $\Xc$, in particular for $\Xc=\R^d$ with arbitrary $d$ and for
+separable Hilbert spaces (regimes D1--D3).
+\end{theorem}
+\begin{proof}
+(a) If $\theta_j\to\theta$, then $P_{\theta_j}\to P_\theta$ weakly by
+Lemma~\ref{lem:lenses:continuity}, so $\liminf_jD(P_{\theta_j},P)\ge D(P_\theta,P)$. Along a
+minimizing sequence, compactness provides a convergent subsequence with limit $\theta^\ast$, and
+lower semicontinuity gives $D(P_{\theta^\ast},P)\le\inf_\theta D(P_\theta,P)$. (b) For every
+$\theta$, by the triangle inequality and the minimality of $\hat\theta_N$,
+\[
+\mathrm{MMD}(P_{\hat\theta_N},P)\le\mathrm{MMD}(P_{\hat\theta_N},\hat P_N)+\mathrm{MMD}(\hat P_N,P)
+\le\mathrm{MMD}(P_\theta,\hat P_N)+\mathrm{MMD}(\hat P_N,P)\le\mathrm{MMD}(P_\theta,P)+2\,\mathrm{MMD}(\hat P_N,P).
+\]
+Further, $m_{\hat P_N}-m_P=\frac1N\sum_{i=1}^N\xi_i$ with i.i.d.\ centred $\Hc_k$-valued
+$\xi_i=k(X_i,\cdot)-m_P$, so
+$\E\norm{m_{\hat P_N}-m_P}^2=\frac1N\E\norm{\xi_1}^2=\frac1N\big(\E k(X_1,X_1)-\norm{m_P}^2\big)\le\frac KN$,
+and Jensen's inequality yields the second bound.
+\end{proof}
+
+\begin{remark}\label{rem:lenses:dgn}
+Minimizing $\theta\mapsto\KL(\hat P_N\Vert P_\theta)$ over a dominated family is maximum likelihood.
+The empirical Wasserstein distance converges at the rate $N^{-1/d}$ for $d\ge3$
+(Section~\ref{sec:count}), whereas the rate in \eqref{eq:lenses:mmdrate} is free of $d$, which makes
+the maximum mean discrepancy the natural inspection for high-dimensional nodes. The loop (7) of
+Figure~\ref{fig:lenses:blueprint}, $\theta_{t+1}=\mathfrak c(\theta_t,X^{(t)}_{1:N})$ with fresh data
+$X^{(t)}_{1:N}$, is a closed-loop process in the sense of Theorem~\ref{thm:lenses:closedloop}; the
+convergence of stochastic-approximation corrections is treated in \cite{RobbinsMonro1951,KushnerYin2003}.
+\end{remark}
+
+\Para{\thesection.9. Virtuality/reality synchronization.}
+\begin{definition}[Index structures and synchronizations]\label{def:lenses:index}
+An \emph{index structure} is a set $I$ equipped with one of the following: (a) no structure (a
+bare enumeration); (b) a total order $\le$ (time indices); (c) a metric $\varrho_I$ (location
+indices); or a product of such structures (space--time indices). A \emph{synchronization} of a real
+process $(X_i)_{i\in I}$ with a simulated process $(X'_j)_{j\in J}$, both indexed by structures of
+the same kind, is an isomorphism $\varphi\colon I\to J$ of the structure (a bijection, an order
+isomorphism, or an isometry); the synchronized simulated process is $(X'_{\varphi(i)})_{i\in I}$.
+The \emph{ambiguity} of synchronization is the automorphism group of $I$, since together with
+$\varphi$ every $\varphi\circ g$, $g$ an automorphism of $I$, is admissible.
+\end{definition}
+
+\begin{proposition}[Ambiguity of synchronization]\label{prop:lenses:sync}
+(a) A bare set of $m$ indices has $m!$ automorphisms. (b) A finite chain $\{1<\dots<m\}$ has the
+identity as its only order automorphism. (c) The order automorphisms of $(\Z,\le)$ are exactly the
+translations $i\mapsto i+\tau$, $\tau\in\Z$. (d) For $m\ge2$, the isometries of $\{1,\dots,m\}$ with
+the metric $\abs{i-j}$ are the identity and the reversal $i\mapsto m+1-i$.
+\end{proposition}
+\begin{proof}
+(a) Every bijection is an automorphism. (b) An order automorphism maps the least element to the
+least element; induction on $m$. (c) An order automorphism $g$ preserves the covering relation ($j$
+covers $i$ if $i<j$ and no index lies strictly between them); in $\Z$ the unique cover of $i$ is
+$i+1$, hence $g(i+1)=g(i)+1$ for all $i$ and $g(i)=i+g(0)$. Translations are order automorphisms.
+(d) An isometry maps the unique pair at distance $m-1$, namely $\{1,m\}$, onto itself. If $g(1)=1$,
+then $\abs{g(i)-1}=i-1$ forces $g(i)=i$; if $g(1)=m$, then $\abs{g(i)-m}=i-1$ forces $g(i)=m+1-i$.
+Both maps are isometries.
+\end{proof}
+
+Part (c) is the formal content of \emph{``Time-delay poses no obstacle to synchronization over
+indices that include a time-index''} \cite[p.~8]{FP}: once the order of time is respected, the only
+freedom left is an unknown delay $\tau\in\Z$, a single integer parameter. Parts (a), (b) and (d)
+formalize \emph{``for synchronization over indices other than time does one need a sense of order
+over the indices more than enumeration''} \cite[p.~8]{FP}: with a bare enumeration of $m$ location
+indices every one of the $m!$ bijections is admissible, so the synchronization is not determined by
+the index structure, whereas an order leaves one and the metric of a line leaves two. For product
+structures the automorphism groups multiply.
+
+\begin{theorem}[Sim-to-real gap]\label{thm:lenses:simreal}
+Let $(\Xc,\varrho)$ be a Polish metric space, $\Pc_1(\Xc)$ the set of laws with finite first moment
+and $W_1$ the Kantorovich--Wasserstein distance on $\Pc_1(\Xc)$.
+\begin{enumerate}
+\item[(a)] For $P,P'\in\Pc_1(\Xc)$ and every Lipschitz $f$,
+$\abs{\int f\,\dd P-\int f\,\dd P'}\le\Lip(f)\,W_1(P,P')$; by the Kantorovich--Rubinstein theorem
+\cite{Villani2009}, the supremum of the left-hand side over $\Lip(f)\le1$ equals $W_1(P,P')$.
+\item[(b)] Let $Q$ (real one-step dynamics) and $Q'$ (simulator) be Markov kernels on $\Xc$ with
+values in $\Pc_1(\Xc)$ such that $W_1(Q(x,\cdot),Q(y,\cdot))\le\kappa\,\varrho(x,y)$ for all
+$x,y$ and $\sup_xW_1(Q(x,\cdot),Q'(x,\cdot))\le\varepsilon$. Then for every $\mu\in\Pc_1(\Xc)$ and
+$t\in\N$,
+\begin{equation}\label{eq:lenses:simreal}
+W_1(\mu Q^t,\mu Q'^t)\le\varepsilon\sum_{s=0}^{t-1}\kappa^s ,
+\end{equation}
+so the real and simulated chains started from $\mu$ satisfy $\abs{\E f(X_t)-\E f(X'_t)}\le
+\Lip(f)\,\varepsilon\sum_{s<t}\kappa^s$, which is bounded by $\Lip(f)\,\varepsilon/(1-\kappa)$
+uniformly in $t$ if $\kappa<1$.
+\item[(c)] Let $\Xc=\prod_{v\in V}\Xc_v$ for a finite node set $V$ with $\varrho=\sum_v\varrho_v$, and
+let $Q(x,\cdot)=\bigotimes_vQ_v(x,\cdot)$, $Q'(x,\cdot)=\bigotimes_vQ'_v(x,\cdot)$ with node kernels
+$Q_v,Q'_v\colon\Xc\to\Pc_1(\Xc_v)$ satisfying
+$W_1(Q_v(x,\cdot),Q_v(y,\cdot))\le\sum_{u\in V}c_{vu}\varrho_u(x_u,y_u)$ and
+$\sup_xW_1(Q_v(x,\cdot),Q'_v(x,\cdot))\le\varepsilon_v$. Then (b) holds with
+$\kappa=\max_{u}\sum_{v}c_{vu}$ and $\varepsilon=\sum_v\varepsilon_v$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+(a) For every coupling $\gamma$ of $P$ and $P'$,
+$\abs{\int f\,\dd P-\int f\,\dd P'}=\abs{\int(f(x)-f(y))\,\gamma(\dd x,\dd y)}\le\Lip(f)\int\varrho\,\dd\gamma$;
+take the infimum over $\gamma$.
+
+(b) Fix $x_0$. By the triangle inequality for $W_1$,
+$\int\varrho(x_0,y)\,Q(x,\dd y)=W_1(Q(x,\cdot),\delta_{x_0})\le\kappa\varrho(x,x_0)+W_1(Q(x_0,\cdot),\delta_{x_0})$,
+and similarly for $Q'$ with an additional $\varepsilon$; hence $\mu Q^t,\mu Q'^t\in\Pc_1(\Xc)$ for all
+$t$. Let $f$ be $1$-Lipschitz. By (a), $\abs{Qf(x)-Qf(y)}\le W_1(Q(x,\cdot),Q(y,\cdot))\le\kappa\varrho(x,y)$
+and $\abs{Qf(x)-Q'f(x)}\le\varepsilon$. Writing $e_t=W_1(\mu Q^t,\mu Q'^t)$,
+\[
+\int f\,\dd(\mu Q^{t+1})-\int f\,\dd(\mu Q'^{t+1})
+=\Big[\int Qf\,\dd(\mu Q^t)-\int Qf\,\dd(\mu Q'^t)\Big]+\int(Qf-Q'f)\,\dd(\mu Q'^t)\le\kappa e_t+\varepsilon ,
+\]
+using (a) for the $\kappa$-Lipschitz function $Qf$. Taking the supremum over $f$ and using the
+Kantorovich--Rubinstein theorem gives $e_{t+1}\le\kappa e_t+\varepsilon$ with $e_0=0$, whence
+\eqref{eq:lenses:simreal}; the bound on $\E f(X_t)-\E f(X'_t)$ follows from (a).
+
+(c) If $\gamma_v$ are couplings of $\mu_v,\nu_v\in\Pc_1(\Xc_v)$, their product is a coupling of
+$\bigotimes_v\mu_v$ and $\bigotimes_v\nu_v$ with cost $\sum_v\int\varrho_v\,\dd\gamma_v$, so
+$W_1(\bigotimes_v\mu_v,\bigotimes_v\nu_v)\le\sum_vW_1(\mu_v,\nu_v)$. Therefore
+$W_1(Q(x,\cdot),Q(y,\cdot))\le\sum_v\sum_uc_{vu}\varrho_u(x_u,y_u)\le\big(\max_u\sum_vc_{vu}\big)\varrho(x,y)$
+and $W_1(Q(x,\cdot),Q'(x,\cdot))\le\sum_v\varepsilon_v$.
+\end{proof}
+
+\begin{remark}[Dependence on the node count and on the dimension]\label{rem:lenses:simnodes}
+The simulator error is additive over data-nodes, $\varepsilon=\sum_v\varepsilon_v$, and the
+amplification factor $\kappa$ is the largest column sum of the interlink sensitivity matrix
+$(c_{vu})$. On the complete digraph of order $n$ (Section~\ref{sec:star}) with $c_{vv}=\kappa_0<1$
+and $c_{vu}=c$ for $u\ne v$ one has $\kappa=\kappa_0+(n-1)c$, so a bound uniform in time requires
+$c<(1-\kappa_0)/(n-1)$: the interlinks must weaken as the number of nodes grows. For
+$\Xc_v=\R^{d_v}$ with the Euclidean metric and Gaussian node kernels that differ only in their
+means, $Q_v(x,\cdot)=\mathrm N(m_v(x),\Sigma_v)$ and $Q'_v(x,\cdot)=\mathrm N(m'_v(x),\Sigma_v)$, the
+translation coupling gives $\varepsilon_v\le\sup_x\abs{m_v(x)-m'_v(x)}$, which involves $d_v$ only
+through this Euclidean norm.
+\end{remark}

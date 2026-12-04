@@ -1,0 +1,915 @@
+% =====================================================================
+%  Section 7 (s07_count): Variation over the count of data-nodes.
+% =====================================================================
+\PartTitle{VARIATION OVER THE COUNT OF DATA-NODES}{EXCHANGEABILITY, SET FUNCTIONS, GRAPH LIMITS AND MEAN FIELD}\label{sec:count}
+% local macros of this section (prefixed by the tag `count')
+\newcommand{\countStir}[2]{\genfrac\{\}{0pt}{}{#1}{#2}}
+\newcommand{\countMMD}{\operatorname{MMD}}
+
+\Para{Correspondence with \FP.} The DL-StarSystem of \FP{} starts with a fixed number of
+data-nodes, \emph{``Start rudimentarily with 5 nodes''}, and is to be extended in the
+count: \emph{``Starlink Orders 1, \dots\ 5 work. Generalization to higher orders would but
+require a heavier computer''}, \emph{``One obvious generalization lies in DL-StarSystems of
+the $n$'th order''} \cite[p.~16]{FP}. For observers rather than datasets, \FP{} lists
+\emph{``Multiple observers, multi-agent RL''} and \emph{``Multi-agent, multi-observer swarm
+deployment''} \cite[p.~13]{FP}, and \emph{``Multi-agent, multi-observer for both input and
+output with static central control coordinator''} \cite[p.~14]{FP}. The links between the
+nodes of a system of order $n$ are arrays, \emph{``consider the problem
+$\CrossDL_{\Df}\xrightarrow{L}(L_{ij})_{i,j\in\{1,\dots,n\}}$''} \cite[p.~5]{FP}, and the
+choice between node-specific and shared learners is the hyperparameter
+\emph{``Consideration trade-off training multiple small networks versus training one big
+network''} \cite[p.~12]{FP}. The count is unbounded, \emph{``There, however, is no bound to
+the extent of data-collection, and so is the extent of scale boundless''}
+\cite[p.~20]{FP}, and \FP{} asks for a \emph{``Specification definition `$\Df$ as a
+continuum'\,''} and a \emph{``Specification definition `Statistics of the continuum
+$\Df$'\,''} \cite[p.~19]{FP}.
+
+These passages become: exchangeability (\thesection.1); multiset functions and equivariant
+maps, the ``one big network'' (\thesection.2); empirical-measure functionals
+(\thesection.3); Poisson node processes, the zeta prior and the Chinese restaurant process
+(\thesection.4--\thesection.5); exchangeable arrays and graphons for $(L_{ij})_{i,j\le n}$
+(\thesection.6); the McKean--Vlasov limit of $n$ interacting node-learners
+(\thesection.7). De Finetti's directing measure, the graphon and the McKean--Vlasov flow
+are three meanings of a \emph{continuum of data-nodes} (regime R5); ``$\Df$ as a
+continuum'' in function space is treated in Section~\ref{sec:continuum}.
+
+\Para{Standing notation.} $\Xc$ is a Polish space, the space of the datum of one node:
+$\Xc=\R^d$ in the regimes D1--D2 and a separable Hilbert space $\Hc$ in the regime D3 of
+Definition~\ref{def:prelim:nodes}, whose regimes R1--R5 of the node count we use
+throughout. Nodes of different modalities or dimensions $d_\tau$ are covered by the
+Polish disjoint union $\Xc=\bigsqcup_\tau\Xc_\tau$ over countably many node types $\tau$.
+We write $[n]=\{1,\dots,n\}$, let $S_n$ act on $\Xc^n$ by permuting coordinates, and put
+$(n)_k=n(n-1)\cdots(n-k+1)$, $\mathbf 1=(1,\dots,1)^\top\in\R^n$ and
+$J=\mathbf 1\mathbf 1^\top$.
+
+\Para{\thesection.1. Count-consistent node models and exchangeability.} ``Starlink Orders
+1, \dots\ 5 work'' presupposes that the models of the different orders are related; the
+minimal relation is marginal consistency.
+
+\begin{definition}[Count-consistent node model]\label{def:count:consistent}
+A \emph{count-consistent node model} is a family $(P_n)_{n\ge1}$, $P_n\in\Pc(\Xc^n)$, with
+$P_{n+1}\circ\mathrm{pr}_{[n]}^{-1}=P_n$, where $\mathrm{pr}_{[k]}$ denotes the projection
+onto the first $k$ coordinates; it is \emph{symmetric} if every $P_n$ is $S_n$-invariant. A
+sequence $(X_v)_{v\in\N}$ is \emph{exchangeable} if its law is invariant under every
+bijection of $\N$ that fixes all but finitely many points.
+\end{definition}
+
+By Kolmogorov's extension theorem \cite{Kallenberg2002}, a count-consistent model is the
+family of marginals of a unique law $P_\infty$ on the Polish space $\Xc^{\N}$, and it is
+symmetric if and only if $P_\infty$ is exchangeable: a permutation fixing every $v>n$
+preserves each $P_m$, $m\ge n$, hence all probabilities of cylinder sets.
+
+\begin{theorem}[de Finetti, Hewitt--Savage; see {\cite[Chapter~1]{Kallenberg2005}}]\label{thm:count:definetti}
+A sequence $(X_v)_{v\in\N}$ of random elements of the Polish space $\Xc$ is exchangeable if
+and only if there is a random probability measure $\Xi$ on $\Xc$ such that, conditionally
+on $\Xi$, the $X_v$ are i.i.d.\ with law $\Xi$, i.e.\
+$\Prob((X_v)_{v}\in A)=\E[\Xi^{\otimes\N}(A)]$ for Borel $A\subseteq\Xc^{\N}$. Then
+$\mu_n=\frac1n\sum_{v\le n}\delta_{X_v}\to\Xi$ weakly, almost surely.
+\end{theorem}
+
+We do not reproduce the proof; the last assertion is Theorem~\ref{thm:count:varadarajan}
+applied conditionally on $\Xi$. Thus a symmetric model of the DL-StarSystem that is
+consistent across \emph{all} orders is a mixture of models with i.i.d.\ node data, and the
+mixing variable $\Xi$, the almost sure limit of the empirical node measures, is the
+continuum of nodes behind $(P_n)$. Consistency across all orders is essential:
+$P_2=\frac12(\delta_{(0,1)}+\delta_{(1,0)})$ on $\{0,1\}^2$ is symmetric, but not a mixture
+of i.i.d.\ laws, since $P_2(x_1=x_2)=0<\frac12\le\int(p^2+(1-p)^2)\,M(\dd p)$ for every
+mixing law $M$, and it has no symmetric extension to order $3$, under which all three pairs
+of coordinates would differ almost surely. Inside a symmetric model of large order the
+obstruction is small.
+
+\begin{theorem}[Finite de Finetti theorem]\label{thm:count:finitedf}
+Let $1\le k\le N$, let $P_N\in\Pc(\Xc^N)$ be $S_N$-invariant, and let $M_N$ be the law of the
+empirical measure $\mu_N=\frac1N\sum_{i\le N}\delta_{X_i}$ of $(X_1,\dots,X_N)\sim P_N$. Then
+\begin{equation}\label{eq:count:finitedf}
+\TV\Big(P_N\circ\mathrm{pr}_{[k]}^{-1},\ \int_{\Pc(\Xc)}\nu^{\otimes k}\,M_N(\dd\nu)\Big)
+\le1-\frac{(N)_k}{N^k}\le\frac{k(k-1)}{2N}.
+\end{equation}
+\end{theorem}
+
+Bounds of this form are due to Diaconis and Freedman \cite{Diaconis1980finite}, who also
+obtained the order $ck/N$ for spaces with $c$ points; we give the coupling proof.
+
+\begin{proof}
+Let $X\sim P_N$, let $I\in[N]^k$ have i.i.d.\ uniform coordinates and $J'$ be uniform on the
+injective tuples in $[N]^k$, with $X,I,J'$ independent. Let $D$ be the event that the $I_r$
+are distinct, so $\Prob(D)=(N)_k/N^k$; put $J=I$ on $D$ and $J=J'$ on $D^c$. As $I$ is
+uniform on injective tuples given $D$, $J$ is uniform on injective tuples and independent of
+$X$, and by $S_N$-invariance $(X_{J_1},\dots,X_{J_k})$ has law
+$P_N\circ\mathrm{pr}_{[k]}^{-1}$. Given $X$, the $X_{I_r}$ are i.i.d.\ with law $\mu_N$, so
+$(X_{I_1},\dots,X_{I_k})$ has law $\int\nu^{\otimes k}M_N(\dd\nu)$. The distance in
+\eqref{eq:count:finitedf} is therefore at most $\Prob(J\neq I)\le\Prob(D^c)$, and
+$1-\prod_{j<k}(1-j/N)\le\sum_{j<k}j/N$.
+\end{proof}
+
+For the five nodes of \FP's Starlink order $5$ inside a symmetric system of order $N$ the
+bound is $10/N$, whatever $\Xc$ and the dimension $d$: the possibility to ``generalize to
+higher orders'' forces, quantitatively, the conditionally i.i.d.\ structure.
+
+\Para{\thesection.2. Functions of a variable number of nodes.} A learner serving the
+DL-StarSystem of every order, without access to node labels, is a function of the
+unordered node data.
+
+\begin{definition}[Multisets, count-free statistics, sum-decompositions]\label{def:count:multiset}
+$\Mc(\Xc)=\bigsqcup_{n\ge0}\Xc^n/S_n$ is the space of finite multisets; the class of
+$(x_1,\dots,x_n)$ is written $[x_1,\dots,x_n]$, identified with $\sum_i\delta_{x_i}$, and
+$|m|=n$ is its count; $\Mc_{\le n}(\Xc)=\bigsqcup_{j\le n}\Xc^j/S_j$. A \emph{count-free
+statistic} is a map $f\colon\Mc(\Xc)\to\R$. A \emph{sum-decomposition} of $f$ through
+$\R^D$ is a pair $\phi\colon\Xc\to\R^D$, $\rho\colon\R^D\to\R$ with
+$f([x_1,\dots,x_n])=\rho(\sum_{i\le n}\phi(x_i))$ for all $n\ge0$ and $x_i\in\Xc$.
+\end{definition}
+
+\begin{theorem}[Prime encoding of multisets]\label{thm:count:prime}
+Let $\Xc$ be countable, $c\colon\Xc\to\{1,2,\dots\}$ injective, $p_1<p_2<\cdots$ the primes,
+$\phi(x)=\ln p_{c(x)}$ and $\Phi(m)=\sum_{x\in m}\phi(x)$ (with multiplicity). Then $\Phi$ is
+injective on $\Mc(\Xc)$, $|m|$ is the number of prime factors of $e^{\Phi(m)}\in\N$ counted
+with multiplicity, $\Phi(\Mc(\Xc))\subseteq\{\ln q:q\in\N\}$ has no accumulation point, and
+for every $f\colon\Mc(\Xc)\to\R$ there is a continuous $\rho\colon\R\to\R$ with
+\begin{equation}\label{eq:count:prime}
+f([x_1,\dots,x_n])=\rho\Big(\sum_{i=1}^n\ln p_{c(x_i)}\Big)\quad\text{for all }n\ge0\text{
+and }x_1,\dots,x_n\in\Xc .
+\end{equation}
+Thus one pair $(\phi,\rho)$ serves all node counts $n$ simultaneously.
+\end{theorem}
+
+\begin{proof}
+$e^{\Phi([x_1,\dots,x_n])}=\prod_ip_{c(x_i)}\in\N$, and $\{q:\ln q\le M\}$ is finite for each
+$M$. If $\Phi(m)=\Phi(m')$, the two products of primes coincide, so by the fundamental
+theorem of arithmetic \cite[Theorem~2]{HardyWright2008} the multisets of prime factors, and
+hence (as $k\mapsto p_k$ and $c$ are injective) $m$ and $m'$, coincide. Define $\rho$ on the
+closed discrete set $\Phi(\Mc(\Xc))$, which has minimum $\Phi(\emptyset)=0$ and is
+unbounded, by $\rho(\Phi(m))=f(m)$, and extend it by linear interpolation between
+consecutive points and by $f(\emptyset)$ on $(-\infty,0)$.
+\end{proof}
+
+Fixed-base encodings $\phi(x)=q^{-c(x)}$, $q\ge2$, are injective on finite \emph{sets}, the
+setting of the countable case in \cite{Zaheer2017}, but not on multisets ($q$ copies of $y$
+with $c(y)=2$ and one copy of $x$ with $c(x)=1$ give $q\cdot q^{-2}=q^{-1}$); unique
+factorization removes every restriction on multiplicities, as required when several nodes
+carry the same datum. The price is discontinuity: for $\Xc=\Q^d$, $\phi$ is unbounded on every
+open set. Continuity forces the latent dimension to grow with $n$ and $d$.
+
+\begin{theorem}[Power sums; continuous sum-decompositions]\label{thm:count:contsum}
+Let $d,n_{\max}\in\N$, $D=\binom{n_{\max}+d}{d}$, and let $\psi\colon\R^d\to\R^D$ list the
+monomials $x^\alpha=x_1^{\alpha_1}\cdots x_d^{\alpha_d}$ with $|\alpha|\le n_{\max}$.
+(i) $\Psi(m)=\sum_{x\in m}\psi(x)$ is injective on $\Mc_{\le n_{\max}}(\R^d)$. (ii) If
+$K\subset\R^d$ is compact and $f\colon\Mc_{\le n_{\max}}(K)\to\R$ is continuous (each
+$f_n\colon K^n\to\R$ continuous and $S_n$-invariant), then $f=\rho\circ\Psi$ with $\rho$
+continuous on the compact set $\Psi(\Mc_{\le n_{\max}}(K))$, and $\rho$ extends continuously
+to $\R^D$ by Tietze's extension theorem \cite{Dudley2002real}.
+\end{theorem}
+
+\begin{proof}
+(i) Let $\Psi([x_1,\dots,x_n])=\Psi([y_1,\dots,y_{n'}])$; the coordinate $\alpha=0$ gives
+$n=n'$. Let $S$ be the finite set of points occurring, and choose $w\in\R^d$ outside the
+finitely many hyperplanes $\{\ip w{a-b}=0\}$, $a\ne b\in S$, so that $\ip w\cdot$ is
+injective on $S$. For $t_i=\ip w{x_i}$, $s_i=\ip w{y_i}$ and $j\le n$, the multinomial
+theorem gives $\sum_it_i^j=\sum_{|\alpha|=j}\frac{j!}{\alpha!}w^\alpha\sum_ix_i^\alpha$, and
+likewise for $s$, so the power sums $p_j$ of $t$ and $s$ agree for $j\le n$. For
+$E(z)=\prod_i(1+t_iz)=\sum_je_jz^j$ the logarithmic derivative gives
+$zE'(z)=E(z)\sum_{r\ge1}(-1)^{r-1}p_rz^r$, i.e.\ Newton's identities
+$je_j=\sum_{r\le j}(-1)^{r-1}e_{j-r}p_r$; hence $\prod_i(z-t_i)=\prod_i(z-s_i)$, the multisets
+$[t_i]$ and $[s_i]$ agree, and, $\ip w\cdot$ being injective on $S$, so do the multisets of
+the $x_i$ and of the $y_i$. (ii) $\Mc_{\le n_{\max}}(K)$ is a finite union of compact
+metrizable spaces $K^n/S_n$ (metric $\min_{\sigma}\max_i|x_i-y_{\sigma(i)}|$), $\Psi$ is
+continuous and injective, hence a homeomorphism onto its image, and $\rho=f\circ\Psi^{-1}$.
+\end{proof}
+
+\begin{proposition}[The latent dimension must grow like $nd$]\label{prop:count:lower}
+Let $U\subseteq\R^d$ be open and nonempty, $n\in\N$, $\phi\colon U\to\R^D$ continuous, and
+suppose that $\Phi_n(x)=\sum_{i\le n}\phi(x_i)$ separates multisets, i.e.\
+$\Phi_n(x)=\Phi_n(y)$ implies $[x]=[y]$ for $x,y\in U^n$. This holds in particular if every
+continuous $S_n$-invariant $f\colon U^n\to\R$ equals $\rho\circ\Phi_n$ for some $\rho$. Then
+$D\ge nd$.
+\end{proposition}
+
+\begin{proof}
+If $[x]\ne[y]$, $f(z)=\min_{\sigma\in S_n}\sum_i|z_i-x_{\sigma(i)}|$ is continuous, invariant,
+and $f(x)=0<f(y)$; this gives the second sentence. The set $V\subseteq U^n$ of tuples whose
+first coordinates satisfy $x_{1,1}<\dots<x_{n,1}$ is open and nonempty, and $x\mapsto[x]$ is
+injective on $V$, so $\Phi_n|_V$ is a continuous injection. If $D<nd$, then
+$x\mapsto(\Phi_n(x),0)\in\R^D\times\R^{nd-D}$ is a continuous injection of the open set
+$V\subseteq\R^{nd}$ into $\R^{nd}$ with image in $\R^D\times\{0\}$, which has empty interior,
+contradicting Brouwer's invariance of domain \cite[Section~2.B]{Hatcher2002algebraic}.
+\end{proof}
+
+For real-valued node data ($d=1$), Zaheer et al.\ \cite{Zaheer2017} proposed
+sum-decompositions $\rho(\sum\phi)$ as a universal architecture for set functions, and
+Wagstaff et al.\ \cite{Wagstaff2019} showed that, for continuous $\phi$ and $\rho$, a latent
+dimension equal to the maximal set size suffices and in general cannot be lowered.
+Theorem~\ref{thm:count:contsum} and Proposition~\ref{prop:count:lower} give a
+$d$-dimensional picture: the least $D$ admitting a continuous $\phi$ with $\Phi_n$ injective
+on multisets of exactly $n$ points of $\R^d$ satisfies $nd\le D\le\binom{n+d}{d}-1$ (the
+coordinate $\alpha=0$ is redundant when $n$ is known); both bounds equal $n$ for $d=1$, and we
+do not determine $D$ in general. For \FP: one continuous network serving all orders
+$n\le n_{\max}$ (the ``one big network'' of \cite[p.~12]{FP}) exists, with latent width at
+least $n_{\max}d$; Theorem~\ref{thm:count:prime} avoids this only at the price of
+discontinuity.
+
+Linear layers acting on node-indexed data behave oppositely: invariance under relabelling
+of the nodes makes the number of parameters independent of $n$. Let $S_n$ act on $[n]^m$ by
+$\sigma\cdot(i_1,\dots,i_m)=(\sigma(i_1),\dots,\sigma(i_m))$ and on $(\R^n)^{\otimes m}$
+accordingly; $\countStir mj$ denotes the Stirling numbers of the second kind and
+$\operatorname{Bell}(m)=\sum_{j\le m}\countStir mj$ the Bell numbers.
+
+\begin{lemma}[Orbits of node relabellings]\label{lem:count:orbits}
+The orbit of $i\in[n]^m$ is determined by its equality pattern, the partition
+$\{\{r:i_r=a\}:a\in\{i_1,\dots,i_m\}\}$ of $[m]$, and every partition of $[m]$ into at most
+$n$ blocks occurs. The number of orbits is $\sum_{j=1}^{\min(m,n)}\countStir mj$, which
+equals $\operatorname{Bell}(m)$ for all $n\ge m$.
+\end{lemma}
+
+\begin{proof}
+$\sigma$ is injective, so $\sigma\cdot i$ has the pattern of $i$. If $i,i'$ have the same
+pattern, $i_r\mapsto i'_r$ is a well-defined injection between subsets of $[n]$ of equal
+size, which extends to $\sigma\in S_n$ with $\sigma\cdot i=i'$. Giving the blocks of a
+partition with at most $n$ blocks distinct values in $[n]$ realizes it as a pattern.
+\end{proof}
+
+\begin{theorem}[Equivariant linear layers on node-indexed tensors]\label{thm:count:equiv}
+For $k+l\ge1$, the linear maps $T\colon(\R^n)^{\otimes k}\to(\R^n)^{\otimes l}$ commuting with
+$S_n$ form a space whose dimension is the number of $S_n$-orbits on $[n]^{k+l}$, with the
+orbit indicators as a basis; it equals $\operatorname{Bell}(k+l)$ for every $n\ge k+l$. In
+particular, for $n\ge2$: (i) the equivariant maps $\R^n\to\R^n$ are exactly $aI+bJ$, $a,b$
+unique; (ii) for node data in $\R^c$ and outputs in $\R^{c'}$, the maps
+$T\colon\R^{n\times c}\to\R^{n\times c'}$ with $T(PX)=PT(X)$ for all permutation matrices $P$
+are exactly $T(X)=XA+JXB$, $A,B\in\R^{c\times c'}$: $2cc'$ parameters for every $n$.
+\end{theorem}
+
+\begin{proof}
+In coordinates, $(P_\sigma TP_\sigma^{-1})_{j,i}=T_{\sigma^{-1}\cdot j,\sigma^{-1}\cdot i}$,
+so $T$ is equivariant iff $(T_{j,i})$ is constant on the orbits of $[n]^{l}\times[n]^{k}=
+[n]^{k+l}$; the orbit indicators have disjoint supports, and Lemma~\ref{lem:count:orbits}
+gives the count. (i) The orbits on $[n]^2$ are the diagonal and the off-diagonal, so
+$T=a'I+b'(J-I)$. (ii) For fixed channels $(p,q)$ the coefficient matrix
+$(\tau_{iq,jp})_{i,j}$ of $T$ is equivariant, so by (i)
+$T(X)_{iq}=\sum_pa_{pq}X_{ip}+\sum_pb_{pq}\sum_{j\ne i}X_{jp}$, i.e.\
+$T(X)=X(A'-B')+JXB'$; conversely $PJ=JP=J$.
+\end{proof}
+
+For node-pair arrays such as $(L_{ij})_{i,j\le n}$ ($k=l=2$) the dimension is
+$\operatorname{Bell}(4)=15$ for all $n\ge4$; Maron et al.\ \cite{Maron2019invariant} computed
+these dimensions for graph network layers. This is the formal content of ``multiple small
+networks versus one big network'' \cite[p.~12]{FP}: a linear map on $\R^{n\times n}$ has $n^4$
+parameters, an equivariant one $15$, whatever the order $n$. The operation ``CombPer'' of \FP{}
+(Section~\ref{sec:obscnn}) permutes the \emph{positions} of $i\in[n]^m$ ($S_m$), node
+relabelling permutes the \emph{values} ($S_n$); the two actions commute. The resulting
+numbers of orbits, i.e.\ of independent invariant linear scalarizations
+$L\mapsto\sum_i\lambda_iL_i$ of a loss tensor of order $m$, are in
+Table~\ref{tab:count:orbits}; for the joint action, the orbit of $i$ is determined by the
+block sizes of its equality pattern, a partition of the integer $m$ into at most $n$ parts.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{|l|c|c|c|c|}
+\hline
+symmetry of $(L_{i_1\dots i_m})$ & general $n\ge m$ & $m=2$ & $m=3$ & $m=4$\\
+\hline
+none & $n^m$ & $25$ & $125$ & $625$\\
+\hline
+CombPer ($S_m$ on positions) & $\binom{n+m-1}{m}$ & $15$ & $35$ & $70$\\
+\hline
+node relabelling ($S_n$ on values) & $\operatorname{Bell}(m)$ & $2$ & $5$ & $15$\\
+\hline
+both ($S_n\times S_m$) & partition number $p(m)$ & $2$ & $3$ & $5$\\
+\hline
+\end{tabular}
+\caption{Number of orbits on $[n]^m$, i.e.\ of independent invariant linear
+scalarizations of a loss tensor of order $m$; the last three columns are for Starlink
+order $n=5$ of \FP.}
+\label{tab:count:orbits}
+\end{table}
+
+\Para{\thesection.3. Empirical-measure functionals.} The second way to remove the count is
+to normalize it: $f(m)=F(\mu_m)$ with $\mu_m=|m|^{-1}\sum_{x\in m}\delta_x$ and
+$F\colon\Pc(\Xc)\to\R$ (\emph{mean-field type}); such $f$ does not distinguish a node
+population from its $r$-fold replication, and it has a continuum limit when the node data
+are i.i.d.\ samples of a node-type law $\mu$.
+
+\begin{theorem}[Varadarajan]\label{thm:count:varadarajan}
+If $\Xc$ is a separable metric space and $X_1,X_2,\dots$ are i.i.d.\ with law $\mu$, then
+almost surely $\mu_n=\frac1n\sum_{i\le n}\delta_{X_i}\to\mu$ weakly; hence
+$F(\mu_n)\to F(\mu)$ for every weakly continuous $F$.
+\end{theorem}
+
+\begin{proof}
+Let $\mathcal G$ be the countable family of finite unions of balls with centres in a
+countable dense set and rational radii; every open $O$ is an increasing union of sets
+$G_k\in\mathcal G$. By the strong law of large numbers \cite{Durrett2019}, almost surely
+$\mu_n(G)\to\mu(G)$ for all $G\in\mathcal G$; then $\liminf_n\mu_n(O)\ge\mu(G_k)\uparrow
+\mu(O)$ for every open $O$: weak convergence, by the portmanteau theorem
+\cite[Theorem~2.1]{Billingsley1999}.
+\end{proof}
+
+Rates require a metric on $\Pc(\Xc)$, and here the dimension enters. Let $W_1(\mu,\nu)=
+\inf_\gamma\int|x-y|\,\dd\gamma$ over couplings $\gamma$ of $\mu,\nu\in\Pc(\R^d)$, and let
+$\omega_d=\pi^{d/2}/\Gamma(\frac d2+1)$ be the volume of the unit ball.
+
+\begin{proposition}[Curse of dimensionality for $W_1$]\label{prop:count:w1}
+If $\mu\in\Pc(\R^d)$ has a density bounded by $M$, every $\nu$ supported on at most $n$
+points satisfies $W_1(\mu,\nu)\ge\frac12(2M\omega_dn)^{-1/d}$. In particular, for $\mu$
+uniform on $[0,1]^d$, surely
+\begin{equation}\label{eq:count:w1lower}
+W_1(\mu_n,\mu)\ge c_d\,n^{-1/d},\qquad c_d=\tfrac12(2\omega_d)^{-1/d}\sim
+\sqrt{d/(8\pi e)}\quad(d\to\infty),
+\end{equation}
+while $\E W_1(\mu_n,\mu)\le C_dn^{-1/d}$ for $d\ge3$ \cite[Theorem~1]{FournierGuillin2015};
+the rate $n^{-1/d}$ goes back to Dudley \cite{Dudley1969}.
+\end{proposition}
+
+\begin{proof}
+Let $\nu$ live on $\{y_1,\dots,y_n\}$ and $\delta(x)=\min_i|x-y_i|$. Every coupling satisfies
+$\int|x-y|\,\dd\gamma\ge\int\delta\,\dd\mu\ge r\mu(\delta\ge r)\ge r(1-nM\omega_dr^d)$, as
+$\mu(\delta<r)\le\mu(\bigcup_iB(y_i,r))$; take $r=(2nM\omega_d)^{-1/d}$. Stirling's formula
+gives $\omega_d^{1/d}\sim\sqrt{2\pi e/d}$.
+\end{proof}
+
+A $W_1$-Lipschitz statistic, e.g.\ $F=W_1(\cdot,\mu)$, may thus need
+$n\ge(2\omega_d)^{-1}(2\varepsilon)^{-d}$ nodes for accuracy $\varepsilon$. Kernel mean embeddings behave differently. Let $k$ be a
+measurable positive definite kernel on $\Xc$ with reproducing kernel Hilbert space
+$\Hc_k$. Elements of $\Hc_k$ are pointwise limits of combinations of the $k(\cdot,y)$,
+hence measurable, and $|h(x)|\le\norm h\sqrt{k(x,x)}$; so if $\int\sqrt{k(x,x)}\,\dd\mu<
+\infty$, the functional $h\mapsto\int h\,\dd\mu$ has a Riesz representer $m_\mu\in\Hc_k$,
+the \emph{mean embedding}, with $m_\mu(y)=\int k(x,y)\,\mu(\dd x)$, and
+$\countMMD_k(\mu,\nu)=\norm{m_\mu-m_\nu}_{\Hc_k}=\sup_{\norm h\le1}|\int h\,\dd\mu-\int
+h\,\dd\nu|$ \cite{Gretton2012}.
+
+\begin{theorem}[Dimension-free rate for kernel mean embeddings]\label{thm:count:mmd}
+Let $\mu$ be a law on a measurable space $\Xc$ with $\E k(X,X)<\infty$ for $X\sim\mu$, and let
+$X'$, $X_1,\dots,X_n$ be independent copies of $X$. Then
+\begin{equation}\label{eq:count:mmd}
+\E\norm{m_{\mu_n}-m_\mu}_{\Hc_k}^2=\frac{\E k(X,X)-\E k(X,X')}{n}\le\frac{\E k(X,X)}{n}.
+\end{equation}
+If $k(x,x)\le K$ for all $x$, then $\Prob(\norm{m_{\mu_n}-m_\mu}_{\Hc_k}\ge\sqrt{K/n}+t)
+\le\exp(-nt^2/(2K))$ for $t>0$.
+\end{theorem}
+
+\begin{proof}
+With $m_{\mu_n}=\frac1n\sum_ik(X_i,\cdot)$ and $\ip{k(x,\cdot)}{k(y,\cdot)}=k(x,y)$,
+$\norm{m_{\mu_n}-m_\mu}^2=\frac1{n^2}\sum_{i,j}k(X_i,X_j)-\frac2n\sum_im_\mu(X_i)+
+\norm{m_\mu}^2$, all terms being integrable since $|k(x,y)|\le\sqrt{k(x,x)k(y,y)}$. The
+expectations are $\frac1n\E k(X,X)+(1-\frac1n)\E k(X,X')$, $-2\E k(X,X')$ and $\E k(X,X')=
+\norm{m_\mu}^2\ge0$, which gives \eqref{eq:count:mmd}. If $k\le K$ on the diagonal, changing
+one $X_i$ moves $m_{\mu_n}$ by at most $2\sqrt K/n$; Jensen's inequality and McDiarmid's
+inequality (Lemma~\ref{lem:prelim:mcdiarmid}, \cite{McDiarmid1989}) give the tail bound.
+\end{proof}
+
+\begin{example}[Gaussian kernels in high and infinite dimension]\label{ex:count:gauss}
+The Gaussian kernel $k_h(x,y)=\exp(-\norm{x-y}^2/(2h^2))$ is positive definite on every real
+inner product space: it equals $g(x)g(y)e^{\ip xy/h^2}$ with $g(x)=e^{-\norm x^2/(2h^2)}$, and
+$e^{\ip xy/h^2}$ is a limit of sums of Hadamard powers of Gram matrices (Schur product
+theorem \cite{HornJohnson2013}). As $k_h(x,x)=1$, Theorem~\ref{thm:count:mmd} gives
+$\E\countMMD_{k_h}(\mu_n,\mu)\le n^{-1/2}$ for every $d$, including $\Xc=\Hc$ (regime D3); on
+$\R^d$, $\countMMD_{k_h}$ is a metric \cite{Sriperumbudur2010}. The dimension reappears in
+the discrepancies to be detected: for $\mu=N(a,I_d)$ and $\nu=N(b,I_d)$ a Gaussian
+computation gives
+\begin{equation*}
+\countMMD_{k_h}(\mu,\nu)^2=2\Big(\frac{h^2}{h^2+2}\Big)^{d/2}
+\Big(1-e^{-|a-b|^2/(2(h^2+2))}\Big),
+\end{equation*}
+exponentially small in $d$ for fixed $h$, and between $e^{-1}|a-b|^2/(2(d+2))$ and
+$|a-b|^2/(d+2)$ for $h^2=d$ and $|a-b|^2\le2(d+2)$. The estimation error is dimension-free;
+the separation of a fixed mean shift is of order $|a-b|/\sqrt d$.
+\end{example}
+
+\Para{\thesection.4. Random node counts.} When ``there is no bound to the extent of
+data-collection'' the count is random (regime R3): a \emph{random node configuration} is a
+random element $\Pi$ of $\Mc(\Xc)$, for the $\sigma$-algebra generated by the counts
+$m\mapsto m(A)$, $A\in\Bor(\Xc)$, with node count $N=\Pi(\Xc)$.
+
+\begin{definition}[Poisson node process]\label{def:count:poisson}
+For a finite measure $\nu$ on $\Xc$ with $\lambda=\nu(\Xc)>0$, the \emph{Poisson node
+process} with intensity $\nu$ is $\Pi=\sum_{i\le N}\delta_{X_i}$ with $N$ Poisson with mean
+$\lambda$, independent of the i.i.d.\ $X_1,X_2,\dots$ with law $\nu/\lambda$.
+\end{definition}
+
+The following formulas are classical \cite{Kingman1993}; we include the short proofs.
+
+\begin{theorem}[Campbell, factorial moments, Mecke]\label{thm:count:campbell}
+For measurable $f,h,g\ge0$ on $\Xc$, $\Xc^k$ and $\Xc\times\Mc(\Xc)$, with ${\sum}^{\ne}$ the
+sum over $k$-tuples of distinct indices $i_1,\dots,i_k\le N$,
+\begin{gather}
+\E\sum_{i\le N}f(X_i)=\int f\,\dd\nu,\qquad\E{\sum}^{\ne}h(X_{i_1},\dots,X_{i_k})=
+\int h\,\dd\nu^{\otimes k},\qquad\E[(N)_k]=\lambda^k,\label{eq:count:factorial}\\
+\E\sum_{i\le N}g(X_i,\Pi)=\int\E\,g(x,\Pi+\delta_x)\,\nu(\dd x).\label{eq:count:mecke}
+\end{gather}
+\end{theorem}
+
+\begin{proof}
+$\E[(N)_k]=\sum_{n\ge k}e^{-\lambda}\lambda^n/(n-k)!=\lambda^k$, and given $N=n$ the sum
+${\sum}^{\ne}$ has $(n)_k$ terms of mean $\lambda^{-k}\int h\,\dd\nu^{\otimes k}$; $k=1$ gives
+Campbell's formula. For \eqref{eq:count:mecke}, by exchangeability of the $X_i$ the left side
+equals $\sum_{n\ge1}e^{-\lambda}\frac{\lambda^n}{(n-1)!}\E\,g(X_n,\delta_{X_n}+\sum_{i<n}
+\delta_{X_i})=\int\sum_{j\ge0}e^{-\lambda}\frac{\lambda^j}{j!}\E\,g(x,\delta_x+\sum_{i\le j}
+\delta_{X_i})\,\nu(\dd x)$, which is the right side.
+\end{proof}
+
+The DL-StarSystem on the random node set has $N(N-1)$ interlinks (arcs of the complete
+symmetric digraph, Definition~\ref{def:star:system}); their expected number is
+$\E[N(N-1)]=\lambda^2$, the expected total cost of interlinks with cost $h(x,y)$ is
+$\iint h\,\dd\nu\,\dd\nu$, and inquiry paths with two arcs (ordered triples of distinct
+nodes) number $\lambda^3$ on average.
+For a kernel $k$ with $\int k(x,x)\,\dd\nu<\infty$ and $S=\sum_{x\in\Pi}k(x,\cdot)$,
+\eqref{eq:count:factorial} gives $\E\norm S^2=\int k(x,x)\,\dd\nu+\norm{m_\nu}^2$ and
+$\E\ip S{m_\nu}=\norm{m_\nu}^2$, hence $\E\norm{S-m_\nu}^2_{\Hc_k}=\int k(x,x)\,\nu(\dd x)$,
+which equals $\lambda$ for Gaussian kernels in every dimension. Exhaustive inquiry, by
+contrast, does not survive the randomization of the count.
+
+\begin{proposition}[Exhaustive versus dynamic-programming inquiry]\label{prop:count:inquiry}
+Let $N$ be Poisson with mean $\lambda$ and $C_N$ the number of simple directed paths
+(sequences of $k\ge1$ distinct nodes, the case $k=1$ included) in the complete symmetric
+digraph on $N$ nodes. Then $C_N=\lfloor e\,N!\rfloor-1$ for $N\ge1$, $\E C_N=\sum_{k\ge1}\lambda^k$, which is
+$\lambda/(1-\lambda)$ for $\lambda<1$ and $+\infty$ for $\lambda\ge1$, whereas
+$\E N^3=\lambda^3+3\lambda^2+\lambda$.
+\end{proposition}
+
+\begin{proof}
+$C_N=\sum_{k\le N}(N)_k=\sum_{j<N}N!/j!$, and the integer $\sum_{j\le N}N!/j!$ equals
+$eN!-\sum_{j>N}N!/j!$ with $0<\sum_{j>N}N!/j!<\sum_{i\ge1}(N+1)^{-i}\le1$, hence equals
+$\lfloor eN!\rfloor$. Tonelli's theorem and
+\eqref{eq:count:factorial} give $\E C_N$; finally $N^3=(N)_3+3(N)_2+N$.
+\end{proof}
+
+All-pairs shortest-path inquiry, by the Floyd--Warshall algorithm with $O(N^3)$ operations
+\cite{Cormen2001} (Section~\ref{sec:star}), has finite expected cost for every $\lambda$,
+while exhaustive enumeration of inquiry paths has infinite expected cost once
+$\lambda\ge1$: the strongest form of ``generalization to higher orders would but require a
+heavier computer''.
+
+\begin{theorem}[Superposition, colouring, marking, mapping; Kingman \cite{Kingman1993}]\label{thm:count:kingman}
+For independent Poisson node processes $\Pi_1,\Pi_2$ with intensities $\nu_1,\nu_2$:
+(a) $\Pi_1+\Pi_2$ has intensity $\nu_1+\nu_2$; (b) retaining each node $x$ of $\Pi_1$
+independently with probability $p(x)$ yields independent Poisson node processes of retained
+and deleted nodes, with intensities $p\nu_1$ and $(1-p)\nu_1$; (c) with independent marks
+$Y_x\sim\kappa(x,\cdot)$ in a Polish space $\Yc$, $\sum_{x\in\Pi_1}\delta_{(x,Y_x)}$ is a
+Poisson node process with intensity $\nu_1\otimes\kappa$; (d) the image of $\Pi_1$ under a
+measurable map $T$ into a Polish space is one with intensity $\nu_1\circ T^{-1}$.
+\end{theorem}
+
+We do not reproduce the proofs. Marks carry high-dimensional node data ($\Yc=\R^d$ or $\Hc$),
+and \eqref{eq:count:factorial}--\eqref{eq:count:mecke} hold on $\Xc\times\Yc$ with no
+dependence on the dimension of $\Yc$. Colouring and superposition describe nodes leaving and
+joining: if the nodes arriving during $[0,t]$ form a Poisson node process on
+$\Xc\times[0,t]$ with intensity $\nu\otimes\mathrm{Leb}$ and stay for i.i.d.\ lifetimes with
+distribution function $G$, then by (c), (b), (d) the nodes present at time $t$ form a Poisson
+node process with intensity $\nu\int_0^t(1-G(s))\,\dd s$. Without departures, and with
+independent arrivals in the intervals $(j-1,j]$, the count satisfies $n_t/t\to\lambda$
+almost surely (regime R4), by the strong law of large numbers for the i.i.d.\ increments
+$n_j-n_{j-1}$ and monotonicity.
+
+The prior information on an unknown count is a law $\pi$ on $\N=\{1,2,\dots\}$. Poisson priors
+have super-exponentially light tails; ``no bound to the extent of data-collection'' is better
+reflected by polynomial tails.
+
+\begin{proposition}[The zeta prior]\label{prop:count:zeta}
+For $s>1$ let $\pi_s(n)=n^{-s}/\zeta(s)$, $\zeta(s)=\sum_{n\ge1}n^{-s}$. Then (i)
+$H(\pi_s)=\ln\zeta(s)-s\zeta'(s)/\zeta(s)<\infty$, and $H(\pi_s)\to\infty$ as $s\downarrow1$;
+(ii) the Shannon code length of $n$ is $s\ln n+\ln\zeta(s)$ nats, and a prefix code with
+lengths $\lceil s\log_2n+\log_2\zeta(s)\rceil$ bits exists; (iii)
+$\E_{\pi_s}n=\zeta(s-1)/\zeta(s)$ for $s>2$, and $\E_{\pi_s}n=\infty$ for $1<s\le2$.
+\end{proposition}
+
+\begin{proof}
+(i) $H(\pi_s)=\sum_n\pi_s(n)(s\ln n+\ln\zeta(s))$ and $\sum_nn^{-s}\ln n=-\zeta'(s)$ by
+termwise differentiation, legitimate by uniform convergence on $[s_0,\infty)$, $s_0>1$; as
+$s\downarrow1$, $H(\pi_s)\ge\ln\zeta(s)\ge\ln\frac1{s-1}$. (ii) The lengths satisfy
+$\sum_n2^{-\lceil\log_2(1/\pi_s(n))\rceil}\le1$, so a prefix code with these lengths exists by
+Kraft's theorem for countable alphabets \cite{CoverThomas2006}. (iii) is immediate.
+\end{proof}
+
+Only the Dirichlet series on the half-line $s>1$ is used, nothing about the zeros of $\zeta$
+(Section~\ref{sec:plan}). The logarithmic code length is unavoidable: if $\pi$ is
+non-increasing, $n\pi(n)\le\sum_{j\le n}\pi(j)\le1$, so $\ln(1/\pi(n))\ge\ln n$; the zeta
+prior is within the factor $s$ of this minimum, up to the constant $\ln\zeta(s)$ (universal
+codes for the integers refine it \cite{Elias1975universal}). The count prior interacts with the dimension as follows.
+
+\begin{proposition}[Entropy of a count-and-grid prior]\label{prop:count:grid}
+Let $H(\pi)<\infty$, let node $v$ carry a parameter in $[0,C]^{d_v}$, discretized by a grid
+$G_v$ with $q=\lceil C/\varepsilon\rceil$ points per axis, and let the prior $w$ draw
+$n\sim\pi$ and then $(\theta_v)_{v\le n}$ uniformly from $\prod_{v\le n}G_v$. Then
+\begin{equation}\label{eq:count:grid}
+H(w)=H(\pi)+\ln q\cdot\sum_{n\ge1}\pi(n)\sum_{v\le n}d_v ;
+\end{equation}
+for $\pi=\pi_s$, $d_v\equiv d\ge1$ and $\varepsilon<C$ (so $q\ge2$),
+$H(w)=H(\pi_s)+d\ln q\,\zeta(s-1)/\zeta(s)$ if $s>2$, and $H(w)=\infty$ if $1<s\le2$.
+\end{proposition}
+
+\begin{proof}
+By the chain rule for discrete entropy, $H(w)=H(\pi)+\sum_n\pi(n)\ln|\prod_{v\le n}G_v|$; use
+Proposition~\ref{prop:count:zeta}(iii).
+\end{proof}
+
+By the information budget (Theorem~\ref{thm:oagsi:budget}), $H(w)$ bounds the expected total
+information gain of every policy; \eqref{eq:count:grid} shows that this price is linear in
+the total dimension $\sum_{v\le n}d_v$, logarithmic in the resolution, and finite under a
+zeta count prior exactly when $s>2$.
+
+\Para{\thesection.5. An unbounded number of latent node classes.} Nodes may fall into
+classes (types of intralinks) whose number is unknown and grows with the population.
+
+\begin{definition}[Chinese restaurant process]\label{def:count:crp}
+For $\alpha>0$, $\operatorname{CRP}(\alpha)$ is the sequence of random partitions $\Pi_N$ of
+$[N]$ with $\Pi_1=\{\{1\}\}$ in which, given $\Pi_N$ with blocks $A_1,\dots,A_K$, the
+element $N+1$ joins $A_j$ with probability $|A_j|/(\alpha+N)$ and opens a new block with
+probability $\alpha/(\alpha+N)$; $K_N$ is the number of blocks of $\Pi_N$.
+\end{definition}
+
+\begin{proposition}[Exchangeable partition probability function]\label{prop:count:eppf}
+For every partition $\{A_1,\dots,A_k\}$ of $[N]$,
+\begin{equation}\label{eq:count:eppf}
+\Prob(\Pi_N=\{A_1,\dots,A_k\})=\frac{\alpha^k\prod_{j\le k}(|A_j|-1)!}{\prod_{i<N}(\alpha+i)};
+\end{equation}
+hence the law of $\Pi_N$ is invariant under permutations of $[N]$, and $\Pi_N$ is the
+restriction of $\Pi_{N+1}$ to $[N]$.
+\end{proposition}
+
+\begin{proof}
+The probability of a history is a product of factors with denominators $\alpha+i$,
+$i<N$; within a block, the first element contributes the numerator $\alpha$ and the later
+ones $1,2,\dots,|A_j|-1$.
+\end{proof}
+
+If $G\sim\operatorname{DP}(\alpha,G_0)$ is a Dirichlet process \cite{Ferguson1973} with
+non-atomic base measure $G_0$ on a Polish space and, given $G$, $Z_1,Z_2,\dots$ are i.i.d.\
+$G$, the partition of $[N]$ by ties among $Z_1,\dots,Z_N$ has the law of $\Pi_N$
+\cite{Pitman2006}; so the law of $K_N$ does not depend on $G_0$, nor on the dimension of the
+space carrying it.
+
+\begin{theorem}[Logarithmic growth of the number of classes]\label{thm:count:crp}
+$K_N=\sum_{i\le N}\eta_i$ with independent $\eta_i\sim\mathrm{Bernoulli}(\alpha/(\alpha+i-1))$.
+Consequently
+\begin{gather}
+\E K_N=\sum_{i=1}^N\frac{\alpha}{\alpha+i-1},\qquad\Var K_N=\sum_{i=1}^N\frac{\alpha(i-1)}
+{(\alpha+i-1)^2},\label{eq:count:crp}\\
+\alpha\ln\Big(1+\frac N\alpha\Big)\le\E K_N\le1+\alpha\ln\Big(1+\frac{N-1}\alpha\Big),
+\notag
+\end{gather}
+and $K_N/\ln N\to\alpha$ almost surely and in mean.
+\end{theorem}
+
+\begin{proof}
+The indicator $\eta_i$ that $i$ opens a block has conditional probability
+$p_i=\alpha/(\alpha+i-1)$ given $\Pi_{i-1}$, a constant; hence
+$\Prob(\eta_i=b_i,\,i\le N)=\prod_ip_i^{b_i}(1-p_i)^{1-b_i}$ and the $\eta_i$ are independent.
+Comparing $\sum_{j<N}\frac1{\alpha+j}$ with $\int\frac{\dd x}{\alpha+x}$ gives the bounds,
+so $\E K_N/\ln N\to\alpha$. The independent centred variables $(\eta_i-p_i)/\ln(i+1)$ have
+summable variances ($p_i\le\alpha/(i-1)$ for $i\ge2$), so their series converges almost
+surely, and Kronecker's lemma \cite[Chapter~12]{Williams1991} gives
+$(K_N-\E K_N)/\ln(N+1)\to0$ almost surely; $\E|K_N-\E K_N|\le(\E K_N)^{1/2}$ gives the
+convergence in mean.
+\end{proof}
+
+Under the two-parameter (Pitman--Yor) generalization the number of classes grows like a
+power $N^{\sigma}$, $0<\sigma<1$ \cite{Pitman2006}.
+
+\begin{construction}[Growing DL-StarSystem]\label{constr:count:growing}
+Given $\alpha>0$, a law $G_0$ on a Polish type space $\mathcal T$, and Markov kernels
+$\kappa\colon\mathcal T\to\Pc(\Xc)$ (node data, $\Xc=\R^d$ or $\Hc$) and
+$\iota\colon\mathcal T^2\to\Pc(\mathcal S)$ (interlinks in a Polish space $\mathcal S$),
+Algorithm~\ref{alg:count:growing} draws all variables conditionally independently given the
+past: a DL-StarSystem whose order grows without bound.
+\end{construction}
+
+\begin{algorithm}[htbp]
+\caption{Growing DL-StarSystem (formal generative model).}\label{alg:count:growing}
+$K\leftarrow0$\;
+\For{$t=1,2,\dots,n_{\max}$}{
+ $c_t\leftarrow j\le K$ with probability $|\{s<t:c_s=j\}|/(\alpha+t-1)$, or
+ $c_t\leftarrow K+1$ with probability $\alpha/(\alpha+t-1)$\;
+ \lIf{$c_t=K+1$}{$K\leftarrow K+1$ and draw $\tau_K\sim G_0$}
+ $Z_t\leftarrow\tau_{c_t}$, draw the node datum $X_t\sim\kappa(Z_t,\cdot)$\;
+ \lFor{$s<t$}{draw $\xi_{st}\sim\iota(Z_s,Z_t)$ and $\xi_{ts}\sim\iota(Z_t,Z_s)$}
+}
+\Return{$(X_t)_{t\le n_{\max}}$, $(\xi_{st})_{s\neq t\le n_{\max}}$, $K$} $\square$
+\end{algorithm}
+
+\begin{proposition}\label{prop:count:growing}
+The law of $((X_t)_{t\le n},(\xi_{st})_{s\ne t\le n})$ in Algorithm~\ref{alg:count:growing}
+is invariant under relabellings $\sigma\in S_n$ and consistent in $n$, so the infinite array
+is jointly exchangeable; the number of classes satisfies $K_n/\ln n\to\alpha$ almost surely.
+\end{proposition}
+
+\begin{proof}
+Given $\Pi_n$, distinct blocks have i.i.d.\ types, so $\Prob(Z_t\in B_t,\,t\le n)=\sum_\pi
+\Prob(\Pi_n=\pi)\prod_{A\in\pi}G_0(\bigcap_{t\in A}B_t)$; replacing $B_t$ by
+$B_{\sigma^{-1}(t)}$ replaces $\pi$ by $\sigma^{-1}\pi$, which leaves $\Prob(\Pi_n=\pi)$
+unchanged (Proposition~\ref{prop:count:eppf}). So $(Z_t)$ is exchangeable; given $(Z_t)$ the
+other variables are independent with laws depending only on the types involved. The last
+claim is Theorem~\ref{thm:count:crp}.
+\end{proof}
+
+\Para{\thesection.6. Exchangeable interlink arrays and graph limits.} If the arrays
+$(L_{ij})_{i,j\le n}$ of \cite[p.~5]{FP}, or any interlink data, are consistent in $n$ and
+carry no information in the node labels, they are restrictions of one jointly exchangeable
+array: an array $(\xi_{ij})_{i\ne j}$ indexed by ordered pairs of distinct positive integers,
+with values in a Polish space $\mathcal S$, whose law is invariant under
+$(\xi_{ij})\mapsto(\xi_{\sigma(i)\sigma(j)})$ for every bijection $\sigma$ of $\N$ fixing all
+but finitely many points.
+
+\begin{theorem}[Aldous--Hoover \cite{Aldous1981,Hoover1979}; see {\cite[Chapter~7]{Kallenberg2005}}]\label{thm:count:aldoushoover}
+An $\mathcal S$-valued array $(\xi_{ij})_{i\ne j}$ is jointly exchangeable if and only if there
+is a Borel $f\colon[0,1]^4\to\mathcal S$ with
+$(\xi_{ij})_{i\ne j}\overset d=(f(U_\emptyset,U_i,U_j,U_{\{i,j\}}))_{i\ne j}$, where
+$U_\emptyset$, $U_i$ $(i\in\N)$, $U_{\{i,j\}}$ $(i<j)$ are i.i.d.\ uniform on $[0,1]$.
+\end{theorem}
+
+We do not reproduce the proof of ``only if''; ``if'' holds because a finite permutation of
+indices permutes the i.i.d.\ family $(U_i,U_{\{i,j\}})$. For \FP: label-free interlink arrays
+of all orders are samples of one function $f$ at random points $U_1,\dots,U_n$ of a
+continuum of node types, $U_\emptyset$ playing the role of $\Xi$ in
+Theorem~\ref{thm:count:definetti}; the interlinks may be high-dimensional ($\mathcal
+S=\R^{d\times d}$ for the linear interlinks of Section~\ref{sec:star}), the latent node
+variables are one-dimensional. For random graphs on $\N$ ($\{0,1\}$-valued
+symmetric arrays) the representation reads, in law, $\xi_{ij}=\ind\{U_{\{i,j\}}\le
+w(U_i,U_j)\}$ with a random symmetric $w$ \cite{Diaconis2008graph}.
+
+\begin{definition}[Graphons, densities, cut distance]\label{def:count:graphon}
+A \emph{graphon} is a measurable symmetric $w\colon[0,1]^2\to[0,1]$; the $w$-random graph
+$G(n,w)$ on $[n]$ joins $i\ne j$ with probability $w(U_i,U_j)$, independently given i.i.d.\
+uniform $U_1,\dots,U_n$. For a simple graph $F$ on $[k]$ and a graph $G$ on $[n]$,
+$t(F,w)=\int_{[0,1]^k}\prod_{ab\in E(F)}w(x_a,x_b)\,\dd x$, $t(F,G)=\hom(F,G)/n^k$ and
+$t_{\mathrm{inj}}(F,G)=\mathrm{inj}(F,G)/(n)_k$, where $\hom$ and $\mathrm{inj}$ count all,
+respectively injective, maps $[k]\to[n]$ sending edges to edges. The step graphon $w_G$ is $1$
+on $I_i\times I_j$ for $ij\in E(G)$ and $0$ elsewhere, $I_i=(\frac{i-1}n,\frac in]$, so
+$t(F,w_G)=t(F,G)$. The cut norm is $\norm V_\square=\sup_{S,T}|\int_{S\times T}V|$ over
+measurable $S,T\subseteq[0,1]$, and $\delta_\square(u,w)=\inf_\varphi\norm{u-w^\varphi}_\square$
+over invertible measure-preserving $\varphi$, $w^\varphi(x,y)=w(\varphi(x),\varphi(y))$
+\cite{Lovasz2012}.
+\end{definition}
+
+\begin{proposition}[Homomorphism densities as count-free statistics]\label{prop:count:sampling}
+Let $F$ have $k$ vertices and $n\ge k$. Then (i) $\E t_{\mathrm{inj}}(F,G(n,w))=t(F,w)$;
+(ii) $\Prob(|t_{\mathrm{inj}}(F,G(n,w))-t(F,w)|\ge\varepsilon)\le2e^{-2n\varepsilon^2/k^2}$;
+(iii) $|t(F,G)-t_{\mathrm{inj}}(F,G)|\le\binom k2/n$ for every graph $G$ on $[n]$.
+\end{proposition}
+
+\begin{proof}
+(i) An injective $\varphi\colon[k]\to[n]$ maps distinct edges to distinct pairs, which are
+present independently given $U$; as the $U_{\varphi(a)}$ are i.i.d.\ uniform,
+\begin{equation*}
+\Prob(\varphi\text{ is a homomorphism})=\E\prod_{ab\in E(F)}w(U_{\varphi(a)},U_{\varphi(b)})
+=t(F,w).
+\end{equation*}
+(ii) Generate $G(n,w)$ from independent
+$Y_m=(U_m,(V_{jm})_{j<m})$, with $V_{jm}$ uniform and $j\sim m$ iff $V_{jm}\le w(U_j,U_m)$.
+Changing $Y_m$ affects only edges at $m$, hence only the $k(n-1)_{k-1}$ injective maps
+hitting $m$, and moves $t_{\mathrm{inj}}$ by at most $k(n-1)_{k-1}/(n)_k=k/n$; apply
+McDiarmid's inequality. (iii) $0\le\hom-\mathrm{inj}\le n^k-(n)_k$ and
+$t_{\mathrm{inj}}\in[0,1]$ give $|t-t_{\mathrm{inj}}|\le1-(n)_k/n^k\le\binom k2/n$.
+\end{proof}
+
+\begin{lemma}[Counting lemma]\label{lem:count:counting}
+For graphons $u,w$ and a simple graph $F$ with $m$ edges, $|t(F,u)-t(F,w)|\le
+m\norm{u-w}_\square$ and $|t(F,u)-t(F,w)|\le m\,\delta_\square(u,w)$.
+\end{lemma}
+
+\begin{proof}
+For $g,h\colon[0,1]\to[0,1]$, $|\iint V(x,y)g(x)h(y)|\le\norm V_\square$: the expression is
+linear in $g$ and in $h$, so its extreme values are attained at indicators. With edges
+$e_1,\dots,e_m$, $\prod_lu(x_{e_l})-\prod_lw(x_{e_l})=\sum_l\prod_{s<l}w(x_{e_s})(u-w)
+(x_{e_l})\prod_{s>l}u(x_{e_s})$. In the $l$-th term, for fixed coordinates outside
+$e_l=\{a,b\}$, every other factor depends on at most one of $x_a,x_b$ ($F$ is simple), so the
+integral over $(x_a,x_b)$ is at most $\norm{u-w}_\square$. Finally $t(F,w^\varphi)=t(F,w)$.
+\end{proof}
+
+\begin{theorem}[Lov\'asz--Szegedy \cite{LovaszSzegedy2006}; see \cite{Lovasz2012}]\label{thm:count:ls}
+If $(G_n)$ are finite simple graphs with $|V(G_n)|\to\infty$ and $t(F,G_n)$ converges for
+every simple graph $F$, there is a graphon $w$ with $t(F,G_n)\to t(F,w)$ for all $F$. The
+graphons modulo $\delta_\square=0$ form a compact space under $\delta_\square$, and
+convergence of all densities is equivalent to $\delta_\square$-convergence.
+\end{theorem}
+
+By Proposition~\ref{prop:count:sampling}(ii),(iii) and the Borel--Cantelli lemma, the
+restrictions $G_n$ to $[n]$ of the $w$-random graph on $\N$ satisfy, almost surely,
+$t(F,G_n)\to t(F,w)$ for all of the countably many $F$: the densities $t(F,\cdot)$ are
+statistics defined for every node count and consistent at the dimension-free rate
+$k/\sqrt n$.
+
+\begin{proposition}[The DL-StarSystem of order $n$ as $n\to\infty$]\label{prop:count:star}
+For the complete graph $K_n$ underlying the DL-StarSystem of order $n$:
+$\norm{w_{K_n}-1}_\square=1/n$; $t(F,K_n)=P_F(n)/n^k$ with $P_F$ the chromatic polynomial
+of $F$ ($k$ vertices, $m$ edges); and $|t(F,K_n)-1|\le m/n$. The DL-StarSystems converge to
+the constant graphon $1$ on the continuum $[0,1]$ of nodes (Figure~\ref{fig:count:graphon}).
+\end{proposition}
+
+\begin{proof}
+$1-w_{K_n}=\ind_{\bigcup_iI_i\times I_i}\ge0$ has integral $1/n$, so the cut norm is attained
+at $S=T=[0,1]$. Homomorphisms $F\to K_n$ are the proper $n$-colourings of $F$. The last claim
+is Lemma~\ref{lem:count:counting} with $t(F,1)=1$.
+\end{proof}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{scope}
+\foreach \i in {0,...,4}{\foreach \j in {0,...,4}{\ifnum\i=\j\else
+  \fill[black!60] (0.56*\i,0.56*\j) rectangle ++(0.56,0.56);\fi}}
+\draw (0,0) rectangle (2.8,2.8);
+\node[below] at (1.4,0) {$w_{K_5}$};
+\end{scope}
+\begin{scope}[xshift=3.8cm]
+\foreach \i in {0,...,9}{\foreach \j in {0,...,9}{\ifnum\i=\j\else
+  \fill[black!60] (0.28*\i,0.28*\j) rectangle ++(0.28,0.28);\fi}}
+\draw (0,0) rectangle (2.8,2.8);
+\node[below] at (1.4,0) {$w_{K_{10}}$};
+\end{scope}
+\draw[-{Stealth[length=5pt]}] (6.9,1.4) -- node[above]{$n\to\infty$} (8.3,1.4);
+\begin{scope}[xshift=8.6cm]
+\fill[black!60] (0,0) rectangle (2.8,2.8);
+\draw (0,0) rectangle (2.8,2.8);
+\node[below] at (1.4,0) {$w\equiv1$};
+\end{scope}
+\end{tikzpicture}
+\caption{Step graphons of the DL-StarSystems of orders $5$ and $10$ (shaded: value $1$; the
+diagonal blocks, which would be self-links, have value $0$) and their limit, the constant
+graphon on the continuum of nodes; $\norm{w_{K_n}-1}_\square=1/n$.}
+\label{fig:count:graphon}
+\end{figure}
+
+\begin{proposition}[Random walk of a graphon]\label{prop:count:walk}
+Let $w$ be a graphon with degree function $d_w(x)=\int_0^1w(x,y)\,\dd y\ge\delta>0$, and
+define the Markov kernel $P_w(x,\dd y)=w(x,y)\,\dd y/d_w(x)$ and
+$\pi_w(\dd x)=d_w(x)\,\dd x/\int d_w$ on $[0,1]$. (i) $\pi_w$ is reversible for $P_w$, a
+self-adjoint Hilbert--Schmidt contraction on $L^2(\pi_w)$ with eigenvalue $1$ and other
+eigenvalues in $[-1,1]$ accumulating only at $0$. (ii) If $G$ on $[n]$ has no isolated
+vertex, the block index of the $P_{w_G}$-walk is the simple random walk on $G$; for $G=K_n$
+it has transition matrix $(J-I)/(n-1)$, eigenvalues $1$ and $-1/(n-1)$, and is at total
+variation distance $1/n$ from uniform after one step, while for $w\equiv1$ every
+$P_w(x,\cdot)$ is uniform.
+\end{proposition}
+
+\begin{proof}
+(i) $\pi_w(\dd x)P_w(x,\dd y)=w(x,y)\,\dd x\,\dd y/\int d_w$ is symmetric. Relative to
+$\pi_w$, the operator $P_w$ has a bounded symmetric kernel, namely
+$w(x,y)\int d_w/(d_w(x)d_w(y))\le\delta^{-2}$, and $\norm{P_wf}^2\le\int P_w(f^2)\,
+\dd\pi_w=\norm f^2$ by Jensen's inequality; apply the spectral theorem for compact
+self-adjoint operators. (ii) For $x\in I_i$,
+$P_{w_G}(x,I_j)=\ind\{ij\in E(G)\}/\deg(i)$ does not depend on $x\in I_i$; for $K_n$ the
+walk from $i$ is uniform on the other $n-1$ nodes, at distance
+$\frac12(\frac1n+(n-1)(\frac1{n-1}-\frac1n))=\frac1n$ from uniform.
+\end{proof}
+
+\Para{\thesection.7. A continuum of interacting node-learners.} Let the nodes be learners,
+\FP's ``multiple observers'' in ``swarm deployment'' with a ``central coordinator''.
+Learner $i\le n$ holds a parameter $\theta^i_t\in\R^d$ (the weights of its network, so $d$
+is large) whose dynamics depend on its own parameter and on the empirical distribution of
+all parameters, which the coordinator can broadcast.
+
+\begin{assumption}\label{ass:count:lip}
+On a filtered probability space with the usual conditions, $(B^i)_{i\ge1}$ are independent
+standard $d$-dimensional Brownian motions, $(\theta^i_0)_{i\ge1}$ are i.i.d.\
+$\Fc_0$-measurable with law $\mu_0\in\Pc(\R^d)$, $\sigma\ge0$, and $b\colon\R^d\times\R^d\to
+\R^d$ satisfies $\norm b_\infty=\sup|b|<\infty$ and $|b(x,y)-b(x',y')|\le
+L(|x-x'|+|y-y'|)$.
+\end{assumption}
+
+The \emph{$n$-learner system} and the \emph{McKean--Vlasov equation} are
+\begin{align}
+\theta^{i,n}_t&=\theta^i_0+\int_0^t\frac1n\sum_{j=1}^nb(\theta^{i,n}_s,\theta^{j,n}_s)\,\dd s
++\sigma B^i_t,\qquad i\le n,\label{eq:count:particles}\\
+\bar\theta_t&=\theta_0+\int_0^t\int b(\bar\theta_s,y)\,\mu_s(\dd y)\,\dd s+\sigma B_t,
+\qquad\mu_s=\Law(\bar\theta_s).\label{eq:count:mckean}
+\end{align}
+
+\begin{proposition}[Well-posedness]\label{prop:count:wellposed}
+Under Assumption~\ref{ass:count:lip}, \eqref{eq:count:particles} has a unique continuous
+adapted solution, and for $\theta_0\sim\mu_0$ independent of a Brownian motion $B$,
+\eqref{eq:count:mckean} has a pathwise unique continuous adapted solution
+$\bar\theta=\Gamma(\theta_0,B)$, with a Borel map $\Gamma$ depending only on
+$(b,\sigma,\mu_0)$.
+\end{proposition}
+
+\begin{proof}
+The drift $g(x)_i=\frac1n\sum_jb(x_i,x_j)$ on $\R^{nd}$ is $2L$-Lipschitz (use
+$(\sum_j|z_j|)^2\le n\sum_j|z_j|^2$), so \eqref{eq:count:particles} is solved pathwise by
+Picard iteration. For \eqref{eq:count:mckean} put $X^{(0)}_t=\theta_0+\sigma B_t$ and,
+recursively, $\beta_k(t,x)=\E\,b(x,X^{(k)}_t)$, which is continuous by dominated
+convergence, and $X^{(k+1)}_t=\theta_0+\int_0^t\beta_k(s,X^{(k)}_s)\,\dd s+\sigma B_t$. As
+$\sup_x|\beta_k-\beta_{k-1}|(s,x)\le L\E|X^{(k)}_s-X^{(k-1)}_s|$, the quantities
+$\Delta_k(t)=\E\sup_{s\le t}|X^{(k+1)}_s-X^{(k)}_s|$ satisfy $\Delta_k(t)\le2L\int_0^t
+\Delta_{k-1}$ and $\Delta_0(t)\le\norm b_\infty t$, so $\Delta_k(T)\le\norm b_\infty
+T(2LT)^k/k!$. Hence $X^{(k)}\to X$ uniformly on compacts almost surely, $\beta_k\to
+\beta(s,x)=\E\,b(x,X_s)$ uniformly, and $X$ solves \eqref{eq:count:mckean};
+$\Gamma=\lim\Gamma_k$ for the Borel maps $X^{(k)}=\Gamma_k(\theta_0,B)$. Two solutions with
+the same $(\theta_0,B)$ satisfy $\varphi(t)\le2L\int_0^t\varphi$ for
+$\varphi(t)=\E\sup_{s\le t}|X_s-Y_s|\le2\norm b_\infty t$, so $\varphi=0$ by Gronwall's
+inequality ($u\le a+c\int_0^tu$, $u$ bounded, implies $u(t)\le ae^{ct}$).
+\end{proof}
+
+Let $\bar\theta^i=\Gamma(\theta^i_0,B^i)$, the \emph{synchronously coupled} limit learners,
+driven by the initial values and noises of \eqref{eq:count:particles}; they are i.i.d.\ and
+$\mu_t=\Law(\bar\theta^i_t)$.
+
+\begin{theorem}[Propagation of chaos with rate $1/n$]\label{thm:count:chaos}
+Under Assumption~\ref{ass:count:lip}, for all $T>0$, $n\ge1$ and $i\le n$,
+\begin{equation}\label{eq:count:chaos}
+\sup_{t\le T}\E|\theta^{i,n}_t-\bar\theta^i_t|^2\le\frac{C(T)}n,\qquad
+C(T)=4\norm b_\infty^2\,T\,e^{(4L+1)T}.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Let $e_i(t)=\theta^{i,n}_t-\bar\theta^i_t$. The noise cancels: $e_i(t)=\int_0^t(A_i+R_i)\,
+\dd s$, where, at time $s$,
+$A_i=\frac1n\sum_j(b(\theta^{i,n},\theta^{j,n})-b(\bar\theta^i,\bar\theta^j))$ and
+$R_i=\frac1n\sum_j\zeta_{ij}$ with $\zeta_{ij}=b(\bar\theta^i,\bar\theta^j)-\int
+b(\bar\theta^i,y)\,\mu_s(\dd y)$; the integrands are continuous, so $e_i$ is $C^1$. First,
+$|A_i|\le L|e_i|+\frac Ln\sum_j|e_j|$. Second, given $\bar\theta^i_s$, the $\zeta_{ij}$,
+$j\ne i$, are independent and centred with conditional second moments at most $\norm
+b_\infty^2$, and $\zeta_{ii}$ is $\bar\theta^i_s$-measurable with $|\zeta_{ii}|\le2\norm
+b_\infty$; all cross terms vanish, and
+\begin{equation*}
+\E|R_i|^2=\frac1{n^2}\Big(\E|\zeta_{ii}|^2+\sum_{j\ne i}\E|\zeta_{ij}|^2\Big)\le\frac{(n+3)
+\norm b_\infty^2}{n^2}\le\frac{4\norm b_\infty^2}n .
+\end{equation*}
+From $|e_i(t)|^2=2\int_0^t\ip{e_i}{A_i+R_i}$, $2xy\le x^2+y^2$ and
+$(\frac1n\sum_j|e_j|)^2\le\frac1n\sum_j|e_j|^2$ we get
+$|e_i(t)|^2\le\int_0^t((3L+1)|e_i|^2+\frac Ln\sum_j|e_j|^2+|R_i|^2)\,\dd s$. The average
+$u(t)=\frac1n\sum_i\E|e_i(t)|^2$ thus satisfies $u(t)\le\int_0^t((4L+1)u+4\norm
+b_\infty^2/n)\,\dd s$, and Gronwall's inequality gives $u(t)\le4\norm b_\infty^2te^{(4L+1)t}/n$.
+By pathwise uniqueness the solution map of \eqref{eq:count:particles} commutes with
+permutations of the i.i.d.\ inputs $(\theta^i_0,B^i)$, so the pairs
+$(\theta^{i,n},\bar\theta^i)_{i\le n}$ are exchangeable and $\E|e_i(t)|^2=u(t)$ for every $i$.
+\end{proof}
+
+\begin{corollary}[The coordinator's broadcast becomes deterministic]\label{cor:count:chaos}
+Let $\mu^n_t=\frac1n\sum_{i\le n}\delta_{\theta^{i,n}_t}$, $t\le T$. For bounded Lipschitz
+$\varphi\colon\R^d\to\R^{d'}$, $\E|\int\varphi\,\dd\mu^n_t-\int\varphi\,\dd\mu_t|\le
+(\Lip(\varphi)\sqrt{C(T)}+\norm\varphi_\infty)/\sqrt n$; with $\varphi=b(x,\cdot)$, the
+broadcast field converges to the deterministic field $\int b(x,y)\,\mu_t(\dd y)$ at rate
+$n^{-1/2}$, for each $x$. For bounded Lipschitz $\Phi$ on $(\R^d)^k$ (propagation of chaos in
+the sense of Kac \cite{McKean1966,Sznitman1991}),
+\begin{equation*}
+\Big|\E\,\Phi(\theta^{1,n}_t,\dots,\theta^{k,n}_t)-\int\Phi\,\dd\mu_t^{\otimes k}\Big|\le
+\Lip(\Phi)\sqrt{kC(T)/n}.
+\end{equation*}
+\end{corollary}
+
+\begin{proof}
+$|\int\varphi\,\dd\mu^n_t-\frac1n\sum_i\varphi(\bar\theta^i_t)|\le\frac{\Lip(\varphi)}n\sum_i
+|e_i(t)|$, and $\E|\frac1n\sum_i\varphi(\bar\theta^i_t)-\int\varphi\,\dd\mu_t|\le
+\norm\varphi_\infty/\sqrt n$ by independence. For $\Phi$ use $(\bar\theta^i_t)_{i\le k}\sim
+\mu_t^{\otimes k}$ and $\E(\sum_{i\le k}|e_i(t)|^2)^{1/2}\le\sqrt{kC(T)/n}$.
+\end{proof}
+
+\begin{proposition}[Nonlinear Fokker--Planck equation]\label{prop:count:fp}
+For every $\varphi\in C^2_b(\R^d)$ the flow $\mu_t$ satisfies
+\begin{equation}\label{eq:count:fp}
+\int\varphi\,\dd\mu_t=\int\varphi\,\dd\mu_0+\int_0^t\int\Big(\ip{\nabla\varphi(x)}
+{\textstyle\int b(x,y)\,\mu_s(\dd y)}+\frac{\sigma^2}2\Delta\varphi(x)\Big)\mu_s(\dd x)\,\dd s,
+\end{equation}
+the weak form of $\partial_t\mu_t=-\nabla\cdot\big(\mu_t\int b(\cdot,y)\mu_t(\dd y)\big)+
+\frac{\sigma^2}2\Delta\mu_t$.
+\end{proposition}
+
+\begin{proof}
+Apply It\^o's formula \cite{Oksendal2003} to $\varphi(\bar\theta_t)$; the stochastic integral
+$\sigma\int_0^t\nabla\varphi(\bar\theta_s)\cdot\dd B_s$ has mean zero because $\nabla\varphi$
+is bounded; take expectations and use Fubini's theorem.
+\end{proof}
+
+\begin{remark}[Dimension and the coordinator]\label{rem:count:mf}
+In \eqref{eq:count:chaos} the dimension enters only through $\norm b_\infty$ (a supremum of
+Euclidean norms) and $L$; if each coordinate of $b$ is bounded by $\beta$, then $\norm
+b_\infty\le\beta\sqrt d$ and $C(T)$ grows linearly in $d$. Gradient learning with saturated
+consensus, $b(x,y)=-\nabla V(x)+\kappa(y-x)/(1+|y-x|)$ with $\nabla V$ bounded and
+$L_V$-Lipschitz, $\kappa\ge0$, satisfies Assumption~\ref{ass:count:lip} with $\norm
+b_\infty\le\norm{\nabla V}_\infty+\kappa$, $L=L_V+\kappa$, as $z\mapsto z/(1+|z|)$ is
+$1$-Lipschitz (its differential has eigenvalues $(1+|z|)^{-2}$, $(1+|z|)^{-1}$). The proof
+uses only the inner product and the independence of the inputs, and applies verbatim in a
+separable Hilbert space with continuous $\Hc$-valued driving processes in place of $\sigma
+B^i$, e.g.\ $Q$-Wiener processes with trace-class $Q$ \cite{DaPratoZabczyk2014}.
+Corollary~\ref{cor:count:chaos} makes \FP's ``static central control coordinator'' precise:
+in the limit the broadcast is the deterministic field $\int b(\cdot,y)\mu_t(\dd y)$, the
+learners decouple, and the swarm obeys the single equation \eqref{eq:count:fp} (on
+multi-agent reinforcement learning see \cite{Albrecht2024}).
+\end{remark}
+
+\Para{Variation over the count of data-nodes and high dimensionality.} All bounds of this
+section hold for every fixed $n$ with explicit constants (regimes R1--R2); random, growing and
+infinite counts (R3--R5) were treated in \thesection.1 and \thesection.4--\thesection.7.
+\emph{Symmetry removes $n$}: a symmetric model of order $N$ is within $k(k-1)/(2N)$ of conditionally i.i.d.\
+on any $k$ nodes (Theorem~\ref{thm:count:finitedf}); one prime encoding serves all $n$
+(Theorem~\ref{thm:count:prime}); equivariant linear layers have $\operatorname{Bell}(k+l)$
+parameters for all $n\ge k+l$, and $2cc'$ for node data with $c$ channels
+(Theorem~\ref{thm:count:equiv}); label-free arrays of all orders come from one function $f$
+(Theorem~\ref{thm:count:aldoushoover}). \emph{Normalization turns $n$ into a sample size}:
+$\E\countMMD\le\sqrt{K/n}$ with a sub-Gaussian tail (Theorem~\ref{thm:count:mmd}),
+homomorphism densities deviate by $\varepsilon$ with probability at most
+$2e^{-2n\varepsilon^2/k^2}$ (Proposition~\ref{prop:count:sampling}), and mean-field learners
+are $C(T)/n$-close in mean square to their McKean--Vlasov limit
+(Theorem~\ref{thm:count:chaos}). \emph{Randomizing $n$ separates polynomial from
+super-exponential costs}: $\E[(N)_k]=\lambda^k$, but the expected number of inquiry paths is
+infinite for $\lambda\ge1$ (Proposition~\ref{prop:count:inquiry}); an unknown count costs
+$s\ln n+\ln\zeta(s)$ nats (Proposition~\ref{prop:count:zeta}); latent classes grow like
+$\alpha\ln N$ (Theorem~\ref{thm:count:crp}). The dimension enters \emph{not at all} in
+Theorems~\ref{thm:count:finitedf}, \ref{thm:count:campbell}, \ref{thm:count:crp} (any Polish
+space); \emph{through the geometry of the discrepancy} in the contrast between the curse
+$c_dn^{-1/d}$, $c_d\sim\sqrt{d/(8\pi e)}$, for $W_1$ (Proposition~\ref{prop:count:w1}) and
+the dimension-free kernel rate, valid for $d=\infty$, with separations of order
+$|a-b|/\sqrt d$ (Example~\ref{ex:count:gauss}); and \emph{at least linearly} in the latent
+width $nd\le D\le\binom{n+d}d-1$ (Proposition~\ref{prop:count:lower},
+Theorem~\ref{thm:count:contsum}), in the prior entropy $\ln q\sum_{v\le n}d_v$
+(Proposition~\ref{prop:count:grid}), and in $C(T)$ through $\norm b_\infty\le\beta\sqrt d$
+(Remark~\ref{rem:count:mf}).
