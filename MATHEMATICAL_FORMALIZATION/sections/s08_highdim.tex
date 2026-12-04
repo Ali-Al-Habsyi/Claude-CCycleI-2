@@ -12,7 +12,14 @@ with $\Df$, captured by only a Vision-lens''} \cite[p.~5]{FP}. The out-channel s
 \emph{``sets the count of features to be considered in loss-determination and environment
 generation''}, the encoder is built by \emph{``greedy feature-identifier selection''}
 \cite[p.~7]{FP}, and \emph{``A brute-force approach such as taken in the above algorithm
-can however come with excessive computational cost''} \cite[p.~8]{FP}. In the limit of
+can however come with excessive computational cost''} \cite[p.~8]{FP}. What is known in
+advance about a domain is to be built into the learner: \emph{``The essence of any form of
+application lies in their respective domain-constants, translatable to learning
+architecture. (Examples are to be found in Hubble's Law's cosmological constants for
+pre-filtering red-shift and blue-shift [\dots])''} \cite[p.~1]{FP}, and the next page
+adds \emph{``Correctness check and efficiency consideration by fixing constant nature,
+such as constant Hubble's Law. For focus of learning on the unknown, comparable to
+temporal basis for time-series''} \cite[p.~2]{FP}. In the limit of
 resolution \FP{} asks for \emph{``Representation with $\infty$-information density, as
 $\Df$ has $\infty$-information density''} \cite[pp.~16--17]{FP}, states
 \emph{``Information density $\Df$ is without bound''}, seeks \emph{``to extract data
@@ -29,15 +36,24 @@ $O(\varepsilon^{-2}\ln n)$ dimensions, whatever $d$ (\thesection.3);
 principal components, asymptotically, exactly above the Baik--Ben~Arous--P\'ech\'e
 threshold $\theta>\sqrt{d/N}$ (\thesection.5), and of
 the support of a sparse vector of entanglement coefficients by the Lasso, the convex
-substitute for NP-hard best-subset selection (\thesection.6); the curse of dimensionality
-and intrinsic dimension (\thesection.7); ``$\infty$-information density'' as unbounded
+substitute for NP-hard best-subset selection (\thesection.6); ``domain-constants'' as
+known values of functionals of the law of the node data (or of its parameter), which
+restrict the statistical model; the ``efficiency consideration'' as the exact reduction of
+the in-sample risk of least squares from $\sigma^2(p+q)/N$ to $\sigma^2p/N$ when $q$
+coefficients are known, which for $p+q>N$ separates a non-identifiable from an
+identifiable problem; the ``focus of learning on the unknown'' with a known ``temporal
+basis'' as the Frisch--Waugh--Lovell partialling-out, valid also for the Lasso; and the
+``Correctness check'' as the exact $\mathrm F$-test of the fixed constant, whose power is
+governed by exactly the quantity that measures the harm of a wrong constant
+(\thesection.7); the curse of dimensionality
+and intrinsic dimension (\thesection.8); ``$\infty$-information density'' as unbounded
 Kullback--Leibler information along a resolution sequence, i.e.\ infinite divergence
 between two hypotheses about the field whatever the resolution sequence, implied by
 their mutual singularity and, for the Gaussian hypotheses treated, equivalent to it
 (Cameron--Martin, Feldman--H\'ajek), with the ``observal with infinite capacity''
 identifying the diffusion coefficient of a Brownian field exactly (\thesection.4,
-\thesection.8); and
-dimension-free kernel learning (\thesection.9). A metric-entropy measure of the
+\thesection.9); and
+dimension-free kernel learning (\thesection.10). A metric-entropy measure of the
 information in $\Df$ is the subject of Section~\ref{sec:continuum}.
 
 \Para{Standing notation.} We fix a node $v$ of a data-node system
@@ -739,7 +755,425 @@ $\mathbf X_v$ are i.i.d.\ $\mathrm N(0,I+\theta_vu_vu_v^\top)$ and $d_v/N_v\to\g
 $\theta_v>\sqrt{\gamma_v}$ and $(\theta_v-\sqrt{\gamma_v})^2/\theta_v>\eta$, and to $0$ if
 $\theta_v<\sqrt{\gamma_v}$ (Proposition~\ref{prop:highdim:threshold}(a)).
 
-\Para{\thesection.7. The curse of dimensionality and intrinsic dimension.}
+\Para{\thesection.7. Domain constants and the focus of learning on the unknown.} Part of
+the law of the node data may be known before any observation, from the theory of the
+domain. We formalize such knowledge as a restriction of the statistical model and
+determine, in the Gaussian linear model, what it is worth (the efficiency), how learning
+is focused on the part that remains unknown (the partialling-out of a known basis), and
+how a fixed constant is checked against the data (an exact test).
+
+\begin{definition}[Domain constant; restricted model]\label{def:highdim:domainconst}
+Let $(P_\vartheta)_{\vartheta\in\Theta}$ be a statistical model for the data of a node,
+i.e.\ a family of probability measures on their sample space. A \emph{domain constant} is
+a map $\mathsf c$ from $\Theta$ to a set $\mathcal C$ together with a value $\mathsf c_0
+\in\mathsf c(\Theta)$ fixed before the data are observed; if $\vartheta\mapsto
+P_\vartheta$ is injective, $\mathsf c(P_\vartheta):=\mathsf c(\vartheta)$ is a functional
+of the law of the data. The constant is \emph{correct} if the true parameter lies in
+$\Theta_{\mathsf c_0}=\mathsf c^{-1}(\mathsf c_0)$. \emph{Translating it into the learning
+architecture} means passing to the \emph{restricted model}
+$(P_\vartheta)_{\vartheta\in\Theta_{\mathsf c_0}}$: estimators and tests are designed for,
+and their risks are evaluated over, $\Theta_{\mathsf c_0}$. A \emph{pre-filter} is a
+deterministic lens $\delta_h$ (Definition~\ref{def:lenses:lens}), $h$ measurable, that is
+applied to the data before learning and chosen with the help of $\mathsf c_0$.
+\end{definition}
+
+In an architecture (Definition~\ref{def:lenses:architecture}) a fixed constant can be
+represented by a module that is the target of no arrow: its state $\mathsf c_0$ is never
+redrawn, and learning acts on the other modules only.
+
+We work in the following model. Throughout this subsection, $\mathbf X\in\R^{N\times p}$
+and $\mathbf Z\in\R^{N\times q}$ are deterministic (or conditioned upon) design matrices,
+the columns of $\mathbf X$ being features whose effect is unknown and those of $\mathbf Z$
+a basis supplied by the domain, and
+\begin{equation}\label{eq:highdim:linmodel}
+Y=\mathbf X\beta+\mathbf Z\eta+\xi,\qquad\xi\sim\mathrm N(0,\sigma^2I_N),\qquad
+\mu=\mathbf X\beta+\mathbf Z\eta,
+\end{equation}
+with parameter $\vartheta=(\beta,\eta,\sigma)\in\R^p\times\R^q\times(0,\infty)$; the
+domain constant is $\mathsf c(\vartheta)=\eta$, with known value $\eta_0$. For a matrix
+$\mathbf A$ with $N$ rows, $\Pi_{\mathbf A}$ is the orthogonal projection of $\R^N$ onto
+the column space $\operatorname{col}(\mathbf A)$, and $M_{\mathbf A}=I_N-\Pi_{\mathbf A}$;
+if $\mathbf A$ has full column rank, then $\Pi_{\mathbf A}=\mathbf A(\mathbf A^\top
+\mathbf A)^{-1}\mathbf A^\top$. \emph{Least squares} of $y\in\R^N$ on $\mathbf A$ means
+any minimizer of $b\mapsto\norm{y-\mathbf Ab}^2$; its fitted value is $\Pi_{\mathbf A}y$,
+and if $\mathbf A$ has full column rank the minimizer is unique and equals $(\mathbf
+A^\top\mathbf A)^{-1}\mathbf A^\top y$, the \emph{least-squares coefficient}.
+
+\begin{example}[An illustration of {\cite[p.~1]{FP}}]\label{ex:highdim:hubble}
+Let $q=1$, let $Y_i$ be the radial velocity of source $i$ inferred from its red-shift (a
+blue-shift if $Y_i<0$), and let the $i$-th entry of $\mathbf Z$ be its distance $z_i>0$.
+A proportionality $Y_i=\eta z_i+\text{remainder}$ with a known factor $\eta=\eta_0$, as in
+Hubble's law, is a domain constant; the pre-filter $h(y)=y-\mathbf Z\eta_0$ removes the
+known part, and learning focuses on the unknown remainder $\mathbf X\beta+\xi$. As $h$ is
+a bijection of $\R^N$, every procedure based on $Y$ is a procedure based on $h(Y)$ and
+conversely: the pre-filter itself loses no information, and the gains established below
+stem from the restriction of the model. The example illustrates the formal structure
+only; nothing is asserted about astronomical data or methods.
+\end{example}
+
+\begin{lemma}[Orthogonal decomposition of a column space]\label{lem:highdim:orthdec}
+Let $\mathbf A\in\R^{N\times a}$ and $\mathbf B\in\R^{N\times b}$. Then
+$\operatorname{col}([\mathbf A\ \mathbf B])$ is the orthogonal direct sum of
+$\operatorname{col}(\mathbf A)$ and $\operatorname{col}(M_{\mathbf A}\mathbf B)$, so that
+$\Pi_{[\mathbf A\ \mathbf B]}=\Pi_{\mathbf A}+\Pi_{M_{\mathbf A}\mathbf B}$. If
+$[\mathbf A\ \mathbf B]$ has full column rank, then so has $M_{\mathbf A}\mathbf B$.
+\end{lemma}
+
+\begin{proof}
+As $\mathbf A^\top M_{\mathbf A}=0$, $\operatorname{col}(M_{\mathbf A}\mathbf B)\perp
+\operatorname{col}(\mathbf A)$, and $\mathbf B=\Pi_{\mathbf A}\mathbf B+M_{\mathbf A}
+\mathbf B$ shows that $\operatorname{col}(\mathbf A)+\operatorname{col}(\mathbf B)=
+\operatorname{col}(\mathbf A)+\operatorname{col}(M_{\mathbf A}\mathbf B)$. For orthogonal
+subspaces $U\perp U'$, $\Pi_U+\Pi_{U'}$ is symmetric, idempotent (as $\Pi_U\Pi_{U'}=0$)
+and acts as the identity on $U\oplus U'$, which contains its range; hence it equals
+$\Pi_{U\oplus U'}$. If $M_{\mathbf A}\mathbf Bu=0$, then $\mathbf Bu=\Pi_{\mathbf A}
+\mathbf Bu=\mathbf Au'$ for some $u'\in\R^a$, so $[\mathbf A\ \mathbf B]$ annihilates the
+vector $(-u',u)$, and full column rank forces $u=0$.
+\end{proof}
+
+\begin{proposition}[The value of a known constant]\label{prop:highdim:fixing}
+In the model \eqref{eq:highdim:linmodel}:
+
+(a) If $[\mathbf X\ \mathbf Z]$ has full column rank (so that $p+q\le N$), the joint
+least-squares coefficient $(\hat\beta,\hat\eta)$ of $Y$ on $[\mathbf X\ \mathbf Z]$
+satisfies
+\begin{equation}\label{eq:highdim:riskjoint}
+\frac1N\E\norm{\mathbf X\hat\beta+\mathbf Z\hat\eta-\mu}^2=\frac{\sigma^2(p+q)}N .
+\end{equation}
+(b) If $\mathbf X$ has full column rank and $\tilde\beta$ is the least-squares coefficient
+of $Y-\mathbf Z\eta_0$ on $\mathbf X$, then
+\begin{equation}\label{eq:highdim:riskfixed}
+\frac1N\E\norm{\mathbf X\tilde\beta+\mathbf Z\eta_0-\mu}^2=\frac{\sigma^2p}N+\frac1N
+\norm{M_{\mathbf X}\mathbf Z(\eta-\eta_0)}^2,
+\end{equation}
+which equals $\sigma^2p/N$ if the constant is correct. Under the hypothesis of (a),
+fixing $\eta_0$ lowers the risk if and only if $\norm{M_{\mathbf X}\mathbf Z(\eta-\eta_0)}
+^2<q\sigma^2$.
+
+(c) \emph{(Identifiability.)} The parameter $(\beta,\eta)$ is identifiable, i.e.\ distinct
+values induce distinct laws of $Y$, if and only if $[\mathbf X\ \mathbf Z]$ has full
+column rank; this fails whenever $p+q>N$. The coefficient $\beta$ alone is identifiable
+(equal laws force equal $\beta$) if and only if $\mathbf X$ has full column rank and
+$\operatorname{col}(\mathbf X)\cap\operatorname{col}(\mathbf Z)=\{0\}$, which fails, for
+instance, if $\operatorname{col}(\mathbf Z)=\R^N$. In the restricted model
+$\{\eta=\eta_0\}$, $\beta$ is identifiable if and only if $\mathbf X$ has full column rank,
+whatever $q$.
+\end{proposition}
+
+\begin{proof}
+(a) The fitted value is $\Pi Y$ with $\Pi=\Pi_{[\mathbf X\ \mathbf Z]}$. As $\mu\in
+\operatorname{col}([\mathbf X\ \mathbf Z])$, $\Pi Y-\mu=\Pi\xi$, and $\E\norm{\Pi\xi}^2=
+\E\,\xi^\top\Pi\xi=\sigma^2\tr\Pi=\sigma^2(p+q)$. (b) Put $w=\mathbf Z(\eta-\eta_0)$, so
+that $Y-\mathbf Z\eta_0=\mathbf X\beta+w+\xi$ and $\mathbf X\tilde\beta=\Pi_{\mathbf X}
+(Y-\mathbf Z\eta_0)=\mathbf X\beta+\Pi_{\mathbf X}w+\Pi_{\mathbf X}\xi$. Hence
+$\mathbf X\tilde\beta+\mathbf Z\eta_0-\mu=\Pi_{\mathbf X}\xi-M_{\mathbf X}w$ is a sum of
+two orthogonal vectors, and $\E\norm{\Pi_{\mathbf X}\xi}^2=\sigma^2p$. The last claim
+compares \eqref{eq:highdim:riskfixed} with \eqref{eq:highdim:riskjoint}. (c) The law
+$\mathrm N(\mu,\sigma^2I_N)$ determines $\mu$ and $\sigma$, and the linear map $(\beta,
+\eta)\mapsto\mathbf X\beta+\mathbf Z\eta$ is injective if and only if $[\mathbf X\
+\mathbf Z]$ has full column rank, which requires $p+q\le N$. If $\mathbf X\beta+\mathbf Z
+\eta=\mathbf X\beta'+\mathbf Z\eta'$, then $\mathbf X(\beta-\beta')=\mathbf Z(\eta'-\eta)
+\in\operatorname{col}(\mathbf X)\cap\operatorname{col}(\mathbf Z)$, so $\beta=\beta'$ under
+the two conditions. Conversely, if $\mathbf Xb=0$ with $b\ne0$, or $0\ne\mathbf Xb=
+\mathbf Zg$, then $(\beta+b,\eta)$, respectively $(\beta+b,\eta-g)$, gives the same mean as
+$(\beta,\eta)$. In the restricted model the mean is $\mathbf X\beta+\mathbf Z\eta_0$, and
+$\mathbf X\beta=\mathbf X\beta'$ forces $\beta=\beta'$ if and only if $\mathbf X$ has full
+column rank.
+\end{proof}
+
+The risks in (a) and (b) do not depend on $(\beta,\eta)$, and their proofs use only
+$\E\xi=0$ and $\Cov\xi=\sigma^2I_N$. An in-sample risk at most $\epsilon$ thus requires
+$N\ge\sigma^2(p+q)/\epsilon$ observations for joint least squares and $N\ge\sigma^2p/
+\epsilon$ with the correct constant fixed: this is the \emph{``efficiency consideration''} in
+exact form. In regime (D1), with $p,q$ fixed, the gain is the factor $(p+q)/p$. In regime
+(D2), with $q=q_N$, $q/N\to\gamma\in(0,1)$ and $p/N\to0$, the risk of joint least squares
+tends to $\sigma^2\gamma>0$, while that of the restricted fit tends to $0$: the gain is
+decisive. If $p+q>N$, the joint model is not identifiable, whereas the restricted model is
+identifiable as soon as $\mathbf X$ has full column rank; at $p+q=N$, with full column
+rank, joint least squares interpolates, $\mathbf X\hat\beta+\mathbf Z\hat\eta=Y$, its risk
+is $\sigma^2$, and no degree of freedom is left to estimate $\sigma^2$; the test of
+Theorem~\ref{thm:highdim:ftest}(b) below, which needs $N>p+q$, is then unavailable. In regime (D3) the known
+part may be infinite-dimensional. Let $Y_i=x_i^\top\beta+f(t_i)+\xi_i$, where $x_i^\top$
+is the $i$-th row of $\mathbf X$, $f\in C([0,1])$ is a trend and $t_1,\dots,t_N$ are
+distinct. If $f$ were only known to be continuous, then for every $\beta'$ the
+(e.g.\ piecewise linear) continuous function $f'$ interpolating the values
+$f(t_i)+x_i^\top(\beta-\beta')$ at the points $t_i$ would give $(\beta',f')$ the same law
+of $Y$ as $(\beta,f)$, so that $\beta$ would not be identifiable from any number of
+observations; if $f=f_0$ is known, $\beta$ is identifiable as soon as $\mathbf X$ has full
+column rank, and the proof of (b), with $\mathbf Z\eta_0$ replaced by $(f_0(t_i))_{i\le
+N}$, gives the risk $\sigma^2p/N$.
+
+The \emph{``temporal basis for time-series''} is the case in which the basis $\mathbf Z$ is
+known but its coefficient $\eta$ is not. Learning can then still be focused on $\beta$, by
+projecting the known basis out of the data and out of the features, at no loss relative
+to the joint fit.
+
+\begin{theorem}[Frisch and Waugh \cite{Frisch1933partial}; Lovell \cite{Lovell1963seasonal}]\label{thm:highdim:fwl}
+Let $[\mathbf X\ \mathbf Z]$ have full column rank, let $Y\in\R^N$, and let $(\hat\beta,
+\hat\eta)$ be the least-squares coefficient of $Y$ on $[\mathbf X\ \mathbf Z]$.
+
+(a) $M_{\mathbf Z}\mathbf X$ has full column rank, and
+\begin{equation}\label{eq:highdim:fwl}
+\hat\beta=(\mathbf X^\top M_{\mathbf Z}\mathbf X)^{-1}\mathbf X^\top M_{\mathbf Z}Y;
+\end{equation}
+thus $\hat\beta$ is the least-squares coefficient of $M_{\mathbf Z}Y$ on $M_{\mathbf Z}
+\mathbf X$, and also of $Y$ on $M_{\mathbf Z}\mathbf X$. Symmetrically, $\hat\eta=
+(\mathbf Z^\top M_{\mathbf X}\mathbf Z)^{-1}\mathbf Z^\top M_{\mathbf X}Y$.
+
+(b) The residuals coincide, $Y-\mathbf X\hat\beta-\mathbf Z\hat\eta=M_{\mathbf Z}Y-
+M_{\mathbf Z}\mathbf X\hat\beta$, and $\mathbf Z\hat\eta=\Pi_{\mathbf Z}(Y-\mathbf X
+\hat\beta)$.
+
+(c) In the model \eqref{eq:highdim:linmodel}, $\hat\beta\sim\mathrm N(\beta,\sigma^2
+(\mathbf X^\top M_{\mathbf Z}\mathbf X)^{-1})$, whereas the coefficient $\tilde\beta$ of
+Proposition~\ref{prop:highdim:fixing}(b) with $\eta_0=\eta$ satisfies $\tilde\beta\sim
+\mathrm N(\beta,\sigma^2(\mathbf X^\top\mathbf X)^{-1})$; in the Loewner order,
+$(\mathbf X^\top M_{\mathbf Z}\mathbf X)^{-1}\succeq(\mathbf X^\top\mathbf X)^{-1}$, with
+equality if and only if $\mathbf X^\top\mathbf Z=0$. Moreover, $\E\norm{Y-\mathbf X\hat
+\beta-\mathbf Z\hat\eta}^2=\sigma^2(N-p-q)$.
+\end{theorem}
+
+\begin{proof}
+(a) By Lemma~\ref{lem:highdim:orthdec} with $(\mathbf A,\mathbf B)=(\mathbf Z,\mathbf X)$,
+$M_{\mathbf Z}\mathbf X$ has full column rank, and the fitted value $\Pi_{[\mathbf X\
+\mathbf Z]}Y=\Pi_{\mathbf Z}Y+\Pi_{M_{\mathbf Z}\mathbf X}Y$ is decomposed along
+$\operatorname{col}(\mathbf Z)\oplus\operatorname{col}(M_{\mathbf Z}\mathbf X)$. Along the
+same direct sum, the fitted value also decomposes as $\mathbf X\hat\beta+\mathbf Z\hat
+\eta=M_{\mathbf Z}\mathbf X\hat\beta+(\Pi_{\mathbf Z}\mathbf X\hat\beta+\mathbf Z\hat
+\eta)$. Comparing components and using $M_{\mathbf Z}^\top M_{\mathbf Z}=M_{\mathbf Z}$,
+\[M_{\mathbf Z}\mathbf X\hat\beta=\Pi_{M_{\mathbf Z}\mathbf X}Y=M_{\mathbf Z}\mathbf X
+(\mathbf X^\top M_{\mathbf Z}\mathbf X)^{-1}\mathbf X^\top M_{\mathbf Z}Y,\]
+and cancelling the injective $M_{\mathbf Z}\mathbf X$ gives \eqref{eq:highdim:fwl}. The
+least-squares coefficient of $y\in\R^N$ on $M_{\mathbf Z}\mathbf X$ is $(\mathbf X^\top
+M_{\mathbf Z}\mathbf X)^{-1}\mathbf X^\top M_{\mathbf Z}y$, the same for $y=M_{\mathbf Z}Y$
+and for $y=Y$. Exchanging the roles of $\mathbf X$ and $\mathbf Z$ gives the formula for
+$\hat\eta$. (b) The residual is $Y-\Pi_{\mathbf Z}Y-\Pi_{M_{\mathbf Z}\mathbf X}Y=
+M_{\mathbf Z}Y-M_{\mathbf Z}\mathbf X\hat\beta$, and the comparison of the components in
+$\operatorname{col}(\mathbf Z)$ gives $\mathbf Z\hat\eta=\Pi_{\mathbf Z}Y-\Pi_{\mathbf Z}
+\mathbf X\hat\beta$. (c) With $\mathbf L=(\mathbf X^\top M_{\mathbf Z}\mathbf X)^{-1}
+\mathbf X^\top M_{\mathbf Z}$ we have $\hat\beta=\mathbf LY$, $\mathbf L\mathbf X=I_p$ and
+$\mathbf L\mathbf Z=0$, so $\hat\beta=\beta+\mathbf L\xi$ is Gaussian with mean $\beta$
+and covariance $\sigma^2\mathbf L\mathbf L^\top=\sigma^2(\mathbf X^\top M_{\mathbf Z}
+\mathbf X)^{-1}$; likewise $\tilde\beta=\beta+(\mathbf X^\top\mathbf X)^{-1}\mathbf X^\top
+\xi$. The matrices $\mathbf G=\mathbf X^\top\mathbf X$ and $\mathbf G'=\mathbf X^\top
+M_{\mathbf Z}\mathbf X$ are positive definite, and $\mathbf G-\mathbf G'=(\Pi_{\mathbf Z}
+\mathbf X)^\top\Pi_{\mathbf Z}\mathbf X\succeq0$. Hence $\mathbf G^{-1/2}\mathbf G'\mathbf
+G^{-1/2}$ has its eigenvalues in $(0,1]$, its inverse $\mathbf G^{1/2}\mathbf G'^{-1}
+\mathbf G^{1/2}$ has them in $[1,\infty)$, and $\mathbf G'^{-1}\succeq\mathbf G^{-1}$, with
+equality if and only if $\mathbf G'=\mathbf G$, i.e.\ $\Pi_{\mathbf Z}\mathbf X=0$, i.e.\
+(as $\mathbf Z^\top\Pi_{\mathbf Z}=\mathbf Z^\top$) $\mathbf Z^\top\mathbf X=0$. Finally,
+the residual is $M_{[\mathbf X\ \mathbf Z]}Y=M_{[\mathbf X\ \mathbf Z]}\xi$, with expected
+squared norm $\sigma^2\tr M_{[\mathbf X\ \mathbf Z]}=\sigma^2(N-p-q)$.
+\end{proof}
+
+For a \emph{temporal basis}, let $t_1<\dots<t_N$ be observation times and $\mathbf Z=
+(t_i^{k-1})_{i\le N,\,k\le q}$ with $q\le N$, a polynomial trend; $\mathbf Z$ has full
+column rank, since a nonzero polynomial of degree less than $q$ has fewer than $q$ roots
+(seasonal indicators may be appended if full column rank is preserved). By
+Theorem~\ref{thm:highdim:fwl}, if $[\mathbf X\ \mathbf Z]$ has full column rank,
+detrending $Y$ and every column of $\mathbf X$ by least squares on $\mathbf Z$ and then
+fitting $\beta$ yields exactly the joint coefficient
+$\hat\beta$ and the joint residuals; this is the situation of \cite{Frisch1933partial},
+and of \cite{Lovell1963seasonal} for seasonal adjustment. The residuals, however, carry
+only $N-p-q$ degrees of freedom: dividing their squared norm by $N-p$, as if the detrended
+data were $N$ fresh observations, underestimates $\sigma^2$ by the factor
+$(N-p-q)/(N-p)$, which tends to $1-\gamma<1$ in regime (D2) with $q/N\to\gamma$ and
+$p/N\to0$. If the trend is known, it is subtracted instead, and
+Proposition~\ref{prop:highdim:fixing}(b) applies.
+
+\begin{remark}[A known basis in the sparse model]\label{rem:highdim:lassobasis}
+In the setting of Assumption~\ref{ass:highdim:sparse}, let the response also contain a
+known basis $\mathbf Z\in\R^{N\times q}$ with unknown coefficient, $Y=\mathbf X\beta^*+
+\mathbf Z\eta+\xi$, and let $(\hat\beta,\hat\eta)$ minimize $\frac1{2N}\norm{Y-\mathbf Xb-
+\mathbf Zg}^2+\lambda\norm b_1$ over $(b,g)\in\R^d\times\R^q$, the coefficient of
+$\mathbf Z$ being unpenalized. By Pythagoras, $\norm{Y-\mathbf Xb-\mathbf Zg}^2=
+\norm{M_{\mathbf Z}(Y-\mathbf Xb)}^2+\norm{\Pi_{\mathbf Z}(Y-\mathbf Xb)-\mathbf Zg}^2$;
+hence $(\hat\beta,\hat\eta)$ is a minimizer if and only if $\hat\beta$ solves
+\eqref{eq:highdim:lasso} for the design $M_{\mathbf Z}\mathbf X$ and the response
+$M_{\mathbf Z}Y=M_{\mathbf Z}\mathbf X\beta^*+M_{\mathbf Z}\xi$, and $\mathbf Z\hat\eta=
+\Pi_{\mathbf Z}(Y-\mathbf X\hat\beta)$: the reduction of Theorem~\ref{thm:highdim:fwl}
+holds for the Lasso. The columns of $M_{\mathbf Z}\mathbf X$ obey the normalization of
+Assumption~\ref{ass:highdim:sparse}, as $\norm{M_{\mathbf Z}\mathbf Xe_j}\le\norm{\mathbf
+Xe_j}$, and $(M_{\mathbf Z}\mathbf X)^\top M_{\mathbf Z}\xi=\mathbf X^\top M_{\mathbf Z}
+\xi$ has centred Gaussian coordinates with variances $\sigma^2\norm{M_{\mathbf Z}\mathbf
+Xe_j}^2\le\sigma^2N$. The proofs of Lemma~\ref{lem:highdim:event} and of
+Corollary~\ref{cor:highdim:lasso}(a),(b) therefore apply verbatim: if $M_{\mathbf Z}
+\mathbf X$ satisfies $\mathrm{RE}(S,\kappa)$, the conclusions of
+Corollary~\ref{cor:highdim:lasso}(a),(b), in particular the rate $6\sigma\kappa^{-1}
+\sqrt{2s\ln(d/\delta)/N}$, hold for $\hat\beta$. As $\norm{M_{\mathbf Z}\mathbf
+X\Delta}\le\norm{\mathbf X\Delta}$, the restricted eigenvalue can only decrease; the loss
+is the collinearity of the features with the known basis, as in
+Theorem~\ref{thm:highdim:fwl}(c). In regime (D2) with $d\gg N$, the known basis is thus
+handled exactly and the unknown high-dimensional part by the Lasso.
+\end{remark}
+
+The \emph{``Correctness check''} of \cite[p.~2]{FP} compares the data with the
+restricted model. It rests on
+the following description of Gaussian vectors along orthogonal subspaces.
+
+\begin{lemma}[Gaussian projections]\label{lem:highdim:cochran}
+Let $\xi\sim\mathrm N(0,\sigma^2I_N)$, $\sigma>0$, and let $L_1,\dots,L_J$ be mutually
+orthogonal subspaces of $\R^N$ of dimensions $r_1,\dots,r_J$. Then the projections
+$\Pi_{L_1}\xi,\dots,\Pi_{L_J}\xi$ are independent. Moreover, if $a\in L_k$ and
+$g\sim\mathrm N(0,I_{r_k})$, then
+\[\Law\big(\sigma^{-2}\norm{a+\Pi_{L_k}\xi}^2\big)=\Law\big(\norm{g+\sigma^{-1}\norm a\,
+e_1}^2\big);\]
+in particular, $\sigma^{-2}\norm{\Pi_{L_k}\xi}^2\sim\chi^2_{r_k}$.
+\end{lemma}
+
+\begin{proof}
+There are an orthonormal basis $u_1,\dots,u_N$ of $\R^N$ and disjoint sets
+$I_1,\dots,I_J\subseteq\{1,\dots,N\}$ such that, for each $k$, $(u_i)_{i\in I_k}$ is a
+basis of $L_k$ whose first element is $a/\norm a$ if $a\ne0$. With $U=(u_1,\dots,u_N)$, we have $U^\top\xi\sim\mathrm N(0,
+\sigma^2U^\top U)=\mathrm N(0,\sigma^2I_N)$, so the variables $\zeta_i=\ip\xi{u_i}/\sigma$
+are i.i.d.\ $\mathrm N(0,1)$. Now $\Pi_{L_k}\xi=\sigma\sum_{i\in I_k}\zeta_iu_i$ depends
+only on $(\zeta_i)_{i\in I_k}$, which gives the independence, and
+\[\norm{a+\Pi_{L_k}\xi}^2=\sigma^2\sum_{i\in I_k}\big(\zeta_i+\ip a{u_i}/\sigma\big)^2,\]
+where $\ip a{u_i}=\norm a$ for the first index $i$ of $I_k$ and $\ip a{u_i}=0$ for the
+others.
+\end{proof}
+
+\begin{theorem}[Correctness check: the exact $\mathrm F$-test]\label{thm:highdim:ftest}
+In the model \eqref{eq:highdim:linmodel} let $[\mathbf X\ \mathbf Z]$ have full column
+rank and $m=N-p-q\ge1$. Let $(\hat\beta,\hat\eta)$ be the joint least-squares
+coefficient, $\mathrm{RSS}_1=\norm{M_{[\mathbf X\ \mathbf Z]}Y}^2$, $\mathrm{RSS}_0=
+\norm{M_{\mathbf X}(Y-\mathbf Z\eta_0)}^2$, $\hat\sigma^2=\mathrm{RSS}_1/m$,
+\begin{equation}\label{eq:highdim:fstat}
+T=\frac{(\mathrm{RSS}_0-\mathrm{RSS}_1)/q}{\hat\sigma^2},\qquad\delta=\frac{\norm{
+M_{\mathbf X}\mathbf Z(\eta-\eta_0)}}\sigma .
+\end{equation}
+Let $\mathrm F_{q,m}$ be the law of $(U/q)/(W/m)$ for independent $U\sim\chi^2_q$ and
+$W\sim\chi^2_m$, which has a continuous distribution function, and let $f_{q,m;1-\alpha}$
+be its $(1-\alpha)$-quantile, $\alpha\in(0,1)$.
+
+(a) $\mathrm{RSS}_0-\mathrm{RSS}_1=(\hat\eta-\eta_0)^\top\mathbf Z^\top M_{\mathbf X}
+\mathbf Z(\hat\eta-\eta_0)\ge0$: $T$ measures the discrepancy between the learned constant
+$\hat\eta$ and the known $\eta_0$, standardized by $\hat\sigma^2(\mathbf Z^\top M_{\mathbf
+X}\mathbf Z)^{-1}$, the estimated covariance of $\hat\eta$.
+
+(b) The variable $W=\mathrm{RSS}_1/\sigma^2$ has the law $\chi^2_m$ and is independent
+of the difference $\mathrm{RSS}_0-\mathrm{RSS}_1$, which has the law of the variable
+$\sigma^2\norm{g+\delta e_1}^2$, where $g\sim\mathrm N(0,I_q)$. In particular, if the constant is correct, then $T\sim\mathrm F_{q,m}$ whatever
+$\beta$ and $\sigma$, and the check rejecting $\eta=\eta_0$ when $T>f_{q,m;1-\alpha}$ has
+level exactly $\alpha$.
+
+(c) The rejection probability depends on $(\beta,\eta,\sigma)$ only through $\delta$; it is
+nondecreasing in $\delta$, equals $\alpha$ at $\delta=0$, and tends to $1$ as $\delta\to
+\infty$. By Proposition~\ref{prop:highdim:fixing}(b), $\sigma^2\delta^2/N$ is exactly the
+excess risk caused by the wrong constant, and fixing the wrong constant is no better than
+joint least squares if and only if $\delta^2\ge q$.
+
+(d) \emph{(Regime D2.)} Let $c>0$ and $q=q_N\to\infty$, $m=m_N\to\infty$. Then the
+probability that the check accepts a wrong constant with $\delta^2\ge cq$ tends to $0$,
+uniformly over all designs and parameters; in particular, every wrong constant that is
+harmful in the sense of (c) is detected with probability tending to $1$.
+
+(e) \emph{(Known noise level.)} If $\sigma$ is known, then for every $\mathbf X$ of full
+column rank $p<N$ and every $\mathbf Z$, with no further condition (so $p+q>N$ is
+allowed), $\mathrm{RSS}_0/\sigma^2$ has the law of $\norm{g'+\delta e_1}^2$ with $g'\sim
+\mathrm N(0,I_{N-p})$; the check rejecting when $\mathrm{RSS}_0/\sigma^2$ exceeds the
+$(1-\alpha)$-quantile of $\chi^2_{N-p}$ has level $\alpha$, and its rejection probability
+is nondecreasing in $\delta$.
+\end{theorem}
+
+\begin{proof}
+Put $Y_0=Y-\mathbf Z\eta_0=\mathbf X\beta+\mathbf Z(\eta-\eta_0)+\xi$ and $L=
+\operatorname{col}(M_{\mathbf X}\mathbf Z)$. By Lemma~\ref{lem:highdim:orthdec} with
+$(\mathbf A,\mathbf B)=(\mathbf X,\mathbf Z)$, $\dim L=q$ and $M_{\mathbf X}=M_{[\mathbf X\
+\mathbf Z]}+\Pi_L$, the two projections having orthogonal ranges. (a) As $M_{[\mathbf X\
+\mathbf Z]}\mathbf Z=0$, $\mathrm{RSS}_1=\norm{M_{[\mathbf X\ \mathbf Z]}Y_0}^2$, so
+$\mathrm{RSS}_0=\norm{M_{\mathbf X}Y_0}^2=\mathrm{RSS}_1+\norm{\Pi_LY_0}^2$. By
+Theorem~\ref{thm:highdim:fwl}(a), $\mathbf Z^\top M_{\mathbf X}Y_0=\mathbf Z^\top
+M_{\mathbf X}\mathbf Z(\hat\eta-\eta_0)$, whence $\Pi_LY_0=M_{\mathbf X}\mathbf Z(\mathbf
+Z^\top M_{\mathbf X}\mathbf Z)^{-1}\mathbf Z^\top M_{\mathbf X}Y_0=M_{\mathbf X}\mathbf Z
+(\hat\eta-\eta_0)$, whose squared norm is the stated quadratic form; the covariance of
+$\hat\eta$ is $\sigma^2(\mathbf Z^\top M_{\mathbf X}\mathbf Z)^{-1}$ by
+Theorem~\ref{thm:highdim:fwl}(c) with the roles of $\mathbf X$ and $\mathbf Z$ exchanged.
+(b) First, $M_{[\mathbf X\ \mathbf Z]}Y_0=M_{[\mathbf X\ \mathbf Z]}\xi$. Next, $L\perp
+\operatorname{col}(\mathbf X)$ gives $\Pi_L\mathbf X=0$ and $\Pi_L\mathbf Z(\eta-\eta_0)=
+\Pi_LM_{\mathbf X}\mathbf Z(\eta-\eta_0)=M_{\mathbf X}\mathbf Z(\eta-\eta_0)$, so
+$\Pi_LY_0=a+\Pi_L\xi$ with $a=M_{\mathbf X}\mathbf Z(\eta-\eta_0)\in L$ and $\norm a=
+\sigma\delta$. Lemma~\ref{lem:highdim:cochran}, applied to $L_1=L$ and $L_2=
+\operatorname{col}([\mathbf X\ \mathbf Z])^\perp$, of dimension $m$, gives the claims; if
+$\delta=0$, then $T=(U/q)/(W/m)$ with the independent $U=\norm{\Pi_L\xi}^2/\sigma^2\sim
+\chi^2_q$ and $W=\mathrm{RSS}_1/\sigma^2\sim\chi^2_m$, and $\Prob(T>f_{q,m;1-\alpha})=
+\alpha$ by continuity. (c) By (b), $T$ has the law of $((g_1+\delta)^2+R)\,m/(qW)$ with
+independent $g_1\sim\mathrm N(0,1)$, $R\sim\chi^2_{q-1}$ ($R=0$ if $q=1$) and $W\sim
+\chi^2_m$. For $s\ge0$ and $\varphi$ the standard normal density, $\psi_s(\delta)=
+\Prob(\abs{g_1+\delta}>s)=\int_{s-\delta}^\infty\varphi+\int_{-\infty}^{-s-\delta}\varphi$
+has derivative $\varphi(s-\delta)-\varphi(s+\delta)\ge0$ for $\delta\ge0$, since
+$\abs{s-\delta}\le s+\delta$, and tends to $1$ as $\delta\to\infty$. Conditionally on
+$(R,W)$, the rejection probability is $\psi_s(\delta)$ with $s=(qf_{q,m;1-\alpha}W/m-R)
+_+^{1/2}$; taking expectations (and dominated convergence for the limit) gives the claims.
+The last sentence compares \eqref{eq:highdim:riskfixed} with \eqref{eq:highdim:riskjoint}.
+(d) Let $f=f_{q,m;1-\alpha}$ and $U=\norm{g+\delta e_1}^2$, so that $\E U=q+\delta^2$ and
+$\Var U=2q+4\delta^2$ (as $\Var((g_1+\delta)^2)=2+4\delta^2$), while $\Var W=2m$. Fix
+$\epsilon\in(0,1]$ with $(1+\epsilon)^2\le1+c/2$. If $\delta=0$, then, by Chebyshev's
+inequality and $(1+\epsilon/3)/(1-\epsilon/3)\le1+\epsilon$,
+\[\Prob(T>1+\epsilon)\le\Prob\big(U>q(1+\tfrac\epsilon3)\big)+\Prob\big(W<m(1-
+\tfrac\epsilon3)\big)\le\frac{18}{q\epsilon^2}+\frac{18}{m\epsilon^2};\]
+for $N$ so large that this is less than $\alpha$, we get $f<1+\epsilon$. Then, if $r=
+\delta^2/q\ge c$, Chebyshev's inequality gives
+\begin{align*}
+\Prob(T\le f)&\le\Prob\big(U\le q(1+\epsilon)^2\big)+\Prob\big(W>m(1+\epsilon)\big)\\
+&\le\frac{2q+4qr}{q^2(r-c/2)^2}+\frac2{m\epsilon^2}\le\frac{8+16c}{qc^2}+\frac2{m
+\epsilon^2},
+\end{align*}
+because $r-c/2\ge r/2$ and $(8+16r)/r^2$ decreases in $r$; the bound tends to $0$ and does
+not depend on the design or the parameters. (e) Here $M_{\mathbf X}(Y-\mathbf Z\eta_0)=a+
+M_{\mathbf X}\xi$ with $a$ as in (b), and $M_{\mathbf X}$ is the projection onto
+$\operatorname{col}(\mathbf X)^\perp$, of dimension $N-p$; apply
+Lemma~\ref{lem:highdim:cochran} and argue as in (c).
+\end{proof}
+
+\begin{corollary}[Known constants at many nodes]\label{cor:highdim:constnodes}
+Let $V$ be countable and let each node $v\in V$ carry a model $Y_v=\mathbf X_v\beta_v+
+\mathbf Z_v\eta_v+\xi_v$ of the form \eqref{eq:highdim:linmodel}, with $[\mathbf X_v\
+\mathbf Z_v]\in\R^{N_v\times(p_v+q_v)}$ of full column rank, $N_v>p_v+q_v$, $\xi_v\sim
+\mathrm N(0,\sigma_v^2I_{N_v})$, a known node-specific constant $\eta_{v,0}$, and the
+statistic $T_v$ of \eqref{eq:highdim:fstat}. In (a) and (b) no independence between nodes
+is assumed.
+
+(a) Summed over the nodes, the expected squared in-sample prediction error is
+$\sum_v\sigma_v^2(p_v+q_v)$ for joint least squares and $\sum_v(\sigma_v^2p_v+\norm{
+M_{\mathbf X_v}\mathbf Z_v(\eta_v-\eta_{v,0})}^2)$ with the constants fixed.
+
+(b) Let $\alpha\in(0,1)$, $w_v>0$ and $\sum_vw_v\le1$, and let the check at node $v$
+reject $\eta_v=\eta_{v,0}$ if $T_v>f_{q_v,N_v-p_v-q_v;1-\alpha w_v}$. The probability that
+some correct constant is rejected is at most $\alpha$; for $n<\infty$ nodes and $w_v=1/n$,
+each node is checked at level $\alpha/n$.
+
+(c) \emph{(Shared constant.)} Let $n<\infty$, let $\xi_1,\dots,\xi_n$ be independent with
+$\sigma_v=\sigma$, and let $q_v=q$ and $\eta_v=\eta$ for all $v$. Least squares in the
+stacked model, which estimates $\eta$ once from all nodes, has total expected squared
+in-sample prediction error $\sigma^2(\sum_vp_v+q)$; estimating $\eta$ separately at each
+node costs $\sigma^2(\sum_vp_v+nq)$, and knowing $\eta$ costs $\sigma^2\sum_vp_v$.
+\end{corollary}
+
+\begin{proof}
+(a) Multiply \eqref{eq:highdim:riskjoint} and \eqref{eq:highdim:riskfixed} by $N_v$ and sum
+over $v$. (b) If $\eta_v=\eta_{v,0}$, the check at $v$ rejects with probability $\alpha
+w_v$ by Theorem~\ref{thm:highdim:ftest}(b); the union bound gives at most $\alpha\sum_v
+w_v\le\alpha$. (c) Stacking the nodes gives $(Y_1,\dots,Y_n)=\mathbf D(\beta_1,\dots,
+\beta_n,\eta)+(\xi_1,\dots,\xi_n)$ (column vectors), where
+\[\mathbf D=\begin{pmatrix}\mathbf X_1&&0&\mathbf Z_1\\&\ddots&&\vdots\\0&&\mathbf X_n&
+\mathbf Z_n\end{pmatrix}\in\R^{(\sum_vN_v)\times(\sum_vp_v+q)}\]
+and the stacked noise is $\mathrm N(0,\sigma^2I)$ by independence. If $\mathbf D$
+annihilates $(b_1,\dots,b_n,g)$, then $\mathbf X_vb_v+\mathbf Z_vg=0$, hence $b_v=0$ and
+$g=0$, by the full column rank of the $[\mathbf X_v\ \mathbf Z_v]$. So
+Proposition~\ref{prop:highdim:fixing}(a) applies to the design $\mathbf D$, with $p+q$
+replaced by $\sum_vp_v+q$. The other two costs are the sums over $v$ of
+\eqref{eq:highdim:riskjoint} and \eqref{eq:highdim:riskfixed}, multiplied by $N_v$.
+\end{proof}
+
+With $N_v=N$ and $p_v=p$, the risk per observation of the stacked fit is $\sigma^2(np+q)/
+(nN)\to\sigma^2p/N$ as $n\to\infty$: a constant shared by all nodes is learned from the
+count of nodes and becomes, asymptotically, as good as known, even if $q/N\to\gamma>0$;
+node-specific constants cost $\sigma^2q/N$ per observation whatever $n$, unless they are
+supplied by the domain. Parts (a) and (b) hold as stated for countably many nodes
+(R5).
+
+\Para{\thesection.8. The curse of dimensionality and intrinsic dimension.}
 
 \begin{lemma}[Empty space]\label{lem:highdim:empty}
 Let $X_1,\dots,X_N$ be i.i.d.\ uniform on $[0,1]^d$, $x\in[0,1]^d$ and $h\in(0,\frac12]$.
@@ -804,7 +1238,7 @@ dimension. The manifold hypothesis is an assumption on the node law $P_v$, not a
 Proposition~\ref{prop:highdim:manifold} makes precise how $m$ replaces the exponent $d$ of
 Lemma~\ref{lem:highdim:empty} and Theorem~\ref{thm:highdim:stone}.
 
-\Para{\thesection.8. The meaning of $\infty$-information density.} We now give the formal
+\Para{\thesection.9. The meaning of $\infty$-information density.} We now give the formal
 content of \emph{``Information density $\Df$ is without bound''}. By Kakutani's theorem
 \cite{Kakutani1948equivalence}, product measures $\bigotimes_j\rho_j$ and
 $\bigotimes_j\rho'_j$ on $\R^{\N}$ with $\rho_j\sim\rho'_j$ are equivalent if
@@ -1019,7 +1453,7 @@ $\sum_j(\tilde t_j-1)^2\le s^{-4}\sum_j(\lambda'_j-\lambda_j)^2<\infty$, both op
 being trace class.
 \end{remark}
 
-\Para{\thesection.9. Kernel methods: dimension-free learning at a node.} A kernel replaces
+\Para{\thesection.10. Kernel methods: dimension-free learning at a node.} A kernel replaces
 the coordinates of the node datum by a feature map into a Hilbert space.
 
 \begin{definition}[Positive-definite kernel; RKHS]\label{def:highdim:rkhs}
@@ -1132,7 +1566,9 @@ enters only through union bounds, which replace a confidence level $\delta$ by $
 and thus cost a term $\ln n$ inside logarithms: $\sqrt{\ln(n/\delta)/N_v}$ in
 Corollary~\ref{cor:highdim:kolonodes}, $\ln(nd_v/\delta)$ in
 Corollary~\ref{cor:highdim:lasso}(c), $1+\sqrt{2\ln(n/\delta)}$ in
-Remark~\ref{rem:highdim:mmdnodes} (regimes R1, R2). Under a random count (R3) these bounds
+Remark~\ref{rem:highdim:mmdnodes}, and the level $\alpha/n$ of each check of a domain
+constant in Corollary~\ref{cor:highdim:constnodes}(b) (regimes R1, R2). Under a random
+count (R3) these bounds
 hold conditionally on $n=m$ for every $m$, hence unconditionally; a growing count (R4) is
 handled by the weights $\delta/(t(t+1))$ of Corollary~\ref{cor:highdim:count}(c), and
 countably many nodes (R5) by summable weights $w_v$. The embedding dimension
@@ -1146,6 +1582,18 @@ $s_v\ln d_v/N_v\to0$; in (D3) the dimension-free results
 (Corollary~\ref{cor:highdim:dimfree}, Theorem~\ref{thm:highdim:kolo},
 Proposition~\ref{prop:highdim:mmd}) hold verbatim, and the new phenomenon is the mutual
 singularity of Gaussian hypotheses, the formal meaning of $\infty$-information density.
+Known domain constants act on the dimension of the unknown: at node $v$ they lower the
+in-sample risk of least squares from $\sigma_v^2(p_v+q_v)/N_v$ to $\sigma_v^2p_v/N_v$
+(Proposition~\ref{prop:highdim:fixing}), which is decisive in (D2) when $q_v/N_v$ has a
+positive limit; with them, $\beta_v$ is identifiable as soon as $\mathbf X_v$ has full
+column rank, even when $p_v+q_v>N_v$, where $(\beta_v,\eta_v)$ is not, or when the known
+part is infinite-dimensional (D3). A known basis with unknown coefficients is partialled
+out at no loss (Theorem~\ref{thm:highdim:fwl}, Remark~\ref{rem:highdim:lassobasis}), and
+the check of a constant detects every harmful error with probability tending to $1$ as
+$q_v$ and $N_v-p_v-q_v$ grow (Theorem~\ref{thm:highdim:ftest}(d)). In the count, a
+constant shared by all nodes is learned from the nodes at the total cost $\sigma^2q$,
+spread over $\sum_vN_v$ observations, whereas node-specific constants cost
+$\sigma_v^2q_v$ at every node (Corollary~\ref{cor:highdim:constnodes}).
 
 \begin{table}[htbp]
 \centering\small
@@ -1166,6 +1614,11 @@ Thm.~\ref{thm:highdim:bbp}, Prop.~\ref{prop:highdim:threshold} & threshold
 $\theta_v>\sqrt{\gamma_v}$, $\gamma_v=\lim d_v/N_v$ & none (node by node)\\
 Thm.~\ref{thm:highdim:lasso}, Cor.~\ref{cor:highdim:lasso} & rate
 $\sigma_v\kappa_v^{-1}\sqrt{s_v\ln d_v/N_v}$ & $\ln d_v$ becomes $\ln(nd_v/\delta)$\\
+Prop.~\ref{prop:highdim:fixing}, Thms.~\ref{thm:highdim:fwl}, \ref{thm:highdim:ftest},
+Cor.~\ref{cor:highdim:constnodes} & risk $\sigma_v^2(p_v+q_v)/N_v$, and
+$\sigma_v^2p_v/N_v$ with $q_v$ coefficients known; joint fit unidentifiable if
+$p_v+q_v>N_v$ & checks at level $\alpha/n$; a shared constant costs $\sigma^2q$ in
+total\\
 Thm.~\ref{thm:highdim:stone}, Prop.~\ref{prop:highdim:manifold} & $N^{-p/(2p+d)}$;
 intrinsic $m$ replaces $d$ & $\ln(n/\delta)$ in coverage radius\\
 Props.~\ref{prop:highdim:kakutani}--\ref{prop:highdim:qv} & singularity needs $d=\infty$

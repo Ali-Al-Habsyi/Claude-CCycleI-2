@@ -25,26 +25,46 @@ of \emph{``a grand theorizer, a grand observer''} \cite[p.~1]{FP}; and to the cy
 \emph{``The device subsequently observes, learns, observes, learns, \dots, until
 reached terminal criterion''} \cite[p.~5]{FP}, in which \emph{``the lens sharpness
 is adjusted by a learner that has learned or is learning the optimal adjustment of
-lenses''} \cite[p.~9]{FP}.
+lenses''} \cite[p.~9]{FP}. The observer need not be alone: \FP{} lists
+\emph{``Multiple observers, multi-agent RL''} and \emph{``Multi-agent,
+multi-observer swarm deployment''} \cite[p.~13]{FP}, \emph{``Multi-agent,
+multi-observer for both input and output with static central control
+coordinator''} \cite[p.~14]{FP} and the assembly \emph{``CNN-RNN-DMARL''}
+\cite[p.~15]{FP}, after observing that \emph{``the agent's necessity follows the
+unobservability of one dataspace in its completion. Hence, a similar agent might be
+deployed over output dataspace''} \cite[p.~8]{FP}. Finally, \FP{} asks for
+compatibility and exhibitability, \emph{``For compatibility, investigate
+conventional settings in the current framework. For exhibitability, apply the
+current framework to settings that extend conventional settings''}, and asks
+\emph{``Would observation over a setting in its completion be necessary in some
+situations due to a traveler's restriction? [\dots] Worlds are big indeed''}
+\cite[p.~9]{FP}.
 
 Following the order of \FP, we start from Hutter's universal agent AIXI
 \cite{Hutter2005,Hutter2024} (\thesection.1--\thesection.2), extend its
 agent--environment model by lenses attached to a growing set of data-nodes with
 observation spaces of arbitrary dimension (\thesection.3), and define
-omni-observance, omniscience and OAGSI policies (\thesection.4). The main results
-are an information budget valid for every policy (Theorem~\ref{thm:oagsi:budget}),
-an omni-observance theorem for static worlds (Theorem~\ref{thm:oagsi:omni}),
-quantitative bounds in the count of data-nodes and in the dimension
-(\thesection.8), the existence of OAGSI policies for static worlds
-(\thesection.9), and three limitations: incomputability over all computable
+omni-observance, omniscience and OAGSI policies (\thesection.4); the conventional
+setting of Bayesian sequence prediction is the case of a single lens, in which these
+requirements are met automatically (Proposition~\ref{prop:oagsi:compat}). The main
+results are an information budget valid for every policy
+(Theorem~\ref{thm:oagsi:budget}), an omni-observance theorem for static worlds
+(Theorem~\ref{thm:oagsi:omni}) together with a characterization of the encounters
+that a traveler restricted to a sub-collection of lenses can learn
+(Proposition~\ref{prop:oagsi:complete}), quantitative bounds in the count of
+data-nodes and in the dimension (\thesection.8), the existence of OAGSI policies for
+static worlds (\thesection.9), three limitations: incomputability over all computable
 environments (\thesection.10), failure of omni-observance outside exploration times
 in history-dependent worlds (\thesection.11), and the quantum limits of a single
-lens (\thesection.12). The informal notions are matched with formal objects in
-Table~\ref{tab:oagsi:dictionary}. The query of \cite[p.~26]{FP} is not a
+lens (\thesection.12), and the reduction of a centrally coordinated team of observers
+to a single observer, whose pooled information budget does not grow with the number
+of observers (\thesection.13). The informal notions are matched with formal objects
+in Table~\ref{tab:oagsi:dictionary}. The query of \cite[p.~26]{FP} is not a
 mathematical statement, and no result of this section is a claim about it or about
-the Millennium Prize Problems (\thesection.13).
+the Millennium Prize Problems (\thesection.14); there we also determine what the
+natural candidate policy for the open existence problem achieves.
 
-\begin{table}[t]
+\begin{table}[tp]
 \centering
 \footnotesize
 \begin{tabular}{|p{6.2cm}|p{6.2cm}|p{1.2cm}|}
@@ -83,12 +103,23 @@ $\Df=F(\tilde\theta)$, learnable iff lens-identifiable & \thesection.7\\
 a heavier computer'' \cite[p.~16]{FP} & growing node sets $V_t$, zeta prior on the
 count, price linear in $\sum_vd_v$ & \thesection.8\\
 \hline
-``position and velocity of a particle are noncommuting operators'' \cite[p.~23]{FP}
-& quantum lenses, Robertson's inequality, informational completeness &
-\thesection.12\\
+``For compatibility, investigate conventional settings''; ``Would observation over
+a setting in its completion be necessary'' \cite[p.~9]{FP} & sequence prediction as
+the one-lens case; learnable through $\Lambda'$ iff $\Lambda'$-identifiable &
+\thesection.4, \thesection.7\\
+\hline
+``position and velocity of a particle are noncommuting operators'', Jaffe and
+Witten \cite{JaffeWitten2006} quoted in \cite[p.~23]{FP} & quantum lenses,
+Robertson's inequality, informational completeness & \thesection.12\\
+\hline
+``Multiple observers, multi-agent RL'' \cite[p.~13]{FP}; ``Multi-agent,
+multi-observer for both input and output with static central control coordinator''
+\cite[p.~14]{FP} & teams; coordinator: policy on joint histories; pooled budget
+$H(w)$ & \thesection.13\\
 \hline
 ``Query: Build the mathematics at a level that transcends [\dots]''
-\cite[p.~26]{FP} & precisely posed open problems & \thesection.13\\
+\cite[p.~26]{FP} & precisely posed open problems; threshold exploration &
+\thesection.14\\
 \hline
 \end{tabular}
 \caption{Correspondence between the last problem of \FP{} and the formal objects of
@@ -654,6 +685,71 @@ $w_t(E_0)\to1$ for the set $E_0$ of states observationally equivalent to the tru
 (Corollary~\ref{cor:oagsi:identify}).
 \end{remark}
 
+Under the heading ``Compatibility One'' \FP{} asks to \emph{``investigate
+conventional settings in the current framework''} \cite[p.~9]{FP}. The most
+conventional setting, Bayesian sequence prediction, is the case of one lens and no
+motor choice. There Theorem~\ref{thm:oagsi:merging} reduces to Solomonoff's bound
+(Corollary~\ref{cor:oagsi:merging}(c)), dominance turns it into merging of opinions in
+the sense of Blackwell and Dubins \cite{BlackwellDubins1962}, and
+Definition~\ref{def:oagsi:omni} is satisfied automatically, for every prior.
+
+\begin{proposition}[Compatibility: Bayesian sequence prediction]
+\label{prop:oagsi:compat}
+In Definition~\ref{def:oagsi:env} let $V=V_t=\{v_0\}$ for all $t$,
+$\Lambda^{(v_0)}=\{\lambda_0\}$ and $\mathcal U=\{m_0\}$, so that
+$\Ac_t=\{a_0\}$ with $a_0=(\lambda_0,m_0)$ and there is exactly one policy $\pi$, and
+let $\Mc$, $w$ be as in Definition~\ref{def:oagsi:env}(g), with $H(w)\in[0,\infty]$
+arbitrary. Then:
+\begin{itemize}
+\item[(a)] $\sum_{t\ge1}\E^\pi_\mu\KL\big(\mu_t(\cdot\mid h_{<t},a_0)\Vert
+\xi_t(\cdot\mid a_0)\big)\le\ln(1/w_\mu)$ for every $\mu\in\Mc$, and $\pi$ is
+uniformly omni-observant;
+\item[(b)] $\pi$ is asymptotically omniscient: for every $\mu\in\Mc$,
+$\Prob^\pi_\mu$-almost surely,
+\[\TV\Big(\sum_\nu w_t(\nu)\Prob^\pi_{\nu,h_{<t}},\,\Prob^\pi_{\mu,h_{<t}}\Big)
+\longrightarrow0\qquad(t\to\infty);\]
+\item[(c)] $\pi$ is asymptotically optimal in mean for every discount; hence $\pi$ is
+an OAGSI policy for $(\Mc,w,\gamma)$.
+\end{itemize}
+\end{proposition}
+
+\begin{proof}
+(a) Proposition~\ref{prop:oagsi:merging} with $\nu=\mu$ bounds the partial sums, and
+$T\to\infty$ (monotone convergence) gives the bound. The series of divergences is
+therefore finite $\Prob^\pi_\mu$-almost surely, its terms tend to zero, and so do the
+total variations, by Lemma~\ref{lem:prelim:pinsker}; as $\Ac_t=\{a_0\}$, this is
+uniform omni-observance. (b) Fix $t$. The measure obtained by composing the
+restriction of $\Prob^\pi_\nu$ to $\Fc_{t-1}$ with the measurable kernel
+$h_{<t}\mapsto\Prob^\pi_{\nu,h_{<t}}$ has the same finite-dimensional laws as
+$\Prob^\pi_\nu$, so it equals $\Prob^\pi_\nu$ by the uniqueness in
+Theorem~\ref{thm:prelim:ionescu}: $\Prob^\pi_{\nu,h_{<t}}$ is a version of the
+conditional law of the continuation $(a_t,e_t,a_{t+1},\dots)$ given $\Fc_{t-1}$ under
+$\Prob^\pi_\nu$. For $G\in\Fc_{t-1}$ and a measurable set $C$ of continuations,
+Lemma~\ref{lem:oagsi:bayes}(ii), applied to the $\Fc_{t-1}$-measurable function
+$\ind_G\Prob^\pi_{\nu,h_{<t}}(C)$, and Tonelli's theorem give
+\[\Prob^\pi_\xi\big(G\cap\{(a_t,e_t,\dots)\in C\}\big)=\sum_\nu w_\nu\,\E^\pi_\nu
+\big[\ind_G\Prob^\pi_{\nu,h_{<t}}(C)\big]=\E^\pi_\xi\Big[\ind_G\sum_\nu
+w_t(\nu)\Prob^\pi_{\nu,h_{<t}}(C)\Big],\]
+so the posterior mixture of the continuation laws is a version of the conditional law
+of the continuation given $\Fc_{t-1}$ under $\Prob^\pi_\xi$. Since
+$\Prob^\pi_\mu\le w_\mu^{-1}\Prob^\pi_\xi$ (Lemma~\ref{lem:oagsi:bayes}(i)) on the
+Polish space $\mathcal H_\infty$, the theorem of Blackwell and Dubins
+\cite{BlackwellDubins1962} states that the total variation between regular
+conditional laws of the future given $\Fc_{t-1}$ under $\Prob^\pi_\mu$ and under
+$\Prob^\pi_\xi$ tends to zero $\Prob^\pi_\mu$-almost surely; we do not reproduce its
+proof. Two versions of a conditional law on a countably generated $\sigma$-algebra
+agree almost surely as measures, and $\Prob^\pi_\xi$-null sets are
+$\Prob^\pi_\mu$-null; a countable union of exceptional sets over $t$ gives (b), the
+supremum in Definition~\ref{def:oagsi:omni}(c) being over the single policy $\pi$. (c)
+$V^*_\mu=V^\pi_\mu$, since $\pi$ is the only policy.
+\end{proof}
+
+Thus conventional settings are special cases in which OAGSI is automatic, even for
+priors of infinite entropy. The content of OAGSI
+lies in the extension by a choice among several lenses (``exhibitability''): with two
+lenses, the Bayes-optimal policy of Example~\ref{ex:oagsi:offpolicy} is not
+omni-observant.
+
 \Para{\thesection.5. Priors of finite entropy.} The budget of \thesection.6 is the
 prior entropy $H(w)$. For the universal prior it is infinite
 (Remark~\ref{rem:oagsi:infinite}); we read this, by way of interpretation rather than as a
@@ -950,6 +1046,123 @@ converge in probability to two different constants, which is impossible.
 \end{proof}
 Thus $\Df$ can be learned through lenses exactly when it is a function of the totality
 of what the lenses can show.
+
+Under the heading ``Exhibitability One'' \FP{} asks: \emph{``Would observation over a
+setting in its completion be necessary in some situations due to a traveler's
+restriction? How would such an activity occur? Worlds are big indeed''}
+\cite[p.~9]{FP}. We read a traveler's restriction as a restriction to a
+sub-collection $\Lambda'\subseteq\Lambda$ of lenses with
+$\Lambda'\cap\Lambda_1\neq\varnothing$. A policy is \emph{confined to $\Lambda'$} if
+$\pi_t(\Lambda'\times\mathcal U\mid h_{<t})=1$ for all $t$ and $h_{<t}$; states are
+\emph{$\Lambda'$-equivalent}, $\theta\equiv_{\Lambda'}\theta'$, if
+$\nu^\theta_\lambda=\nu^{\theta'}_\lambda$ for all $\lambda\in\Lambda'$; the target $F$
+is \emph{$\Lambda'$-identifiable} if it is constant on $\Lambda'$-equivalence classes,
+and \emph{learnable through $\Lambda'$} if there are a policy $\pi$ confined to
+$\Lambda'$ and measurable maps $f_t\colon\mathcal H_t\to\Yc$ with
+$f_t(h_{1:t})\to F(\theta)$ in $\Prob^\pi_\theta$-probability for every
+$\theta\in\Theta$. A lens $\lambda$ is \emph{indispensable} for $F$ if there are
+$\theta,\theta'\in\Theta$ with $\nu^\theta_{\lambda'}=\nu^{\theta'}_{\lambda'}$ for
+all $\lambda'\neq\lambda$ and $F(\theta)\neq F(\theta')$.
+
+\begin{proposition}[Restricted travelers and complete observation]
+\label{prop:oagsi:complete}
+Assume that the class is static and parametrized, that $H(w)<\infty$ and that every
+lens is available from a finite time, and let $F\colon\Theta\to\Yc$ take values in
+a metric space.
+\begin{itemize}
+\item[(a)] Let $\Lambda'\subseteq\Lambda$ and $\Lambda'\cap\Lambda_1\neq\varnothing$.
+Then $F$ is learnable through $\Lambda'$ if and only if $F$ is
+$\Lambda'$-identifiable. In that case the following policy and estimators learn $F$,
+with $f_t(h_{1:t})=F(\theta)$ for all large $t$, $\Prob^\pi_\theta$-almost surely,
+for every $\theta$: at time $t$ play $(\lambda,m_0)$, $m_0\in\mathcal U$ fixed, where
+$\lambda$ is the first element of $\Lambda'\cap\Lambda_t$ (in a fixed enumeration)
+with $\IG_t(\lambda)\ge\frac12\sup_{\Lambda'\cap\Lambda_t}\IG_t$ (the first element
+if the supremum is infinite); and let $f_t(h_{1:t})=F(\theta)$ for the first $\theta$
+(in a fixed enumeration of $\Theta$) with $\sum_{\theta':F(\theta')=F(\theta)}
+w_{t+1}(\theta')>\frac12$, and $f_t=y_0\in\Yc$ fixed if there is none.
+\item[(b)] If $\Lambda_1=\Lambda$ and $|\Lambda|\ge2$, then observation in its
+completion is necessary, i.e.\ $F$ is learnable through $\Lambda$ but through no
+nonempty $\Lambda'\subsetneq\Lambda$, if and only if $F$ is $\Lambda$-identifiable and
+every lens is indispensable for $F$.
+\item[(c)] Let $\lambda$ be indispensable for $F$, with $\theta,\theta'$ as in the
+definition. If $\pi$ is any policy, confined or not, and $f_t(h_{1:t})$ converges in
+$\Prob^\pi_\vartheta$-probability to $F(\vartheta)$ for $\vartheta\in\{\theta,
+\theta'\}$, then $\Prob^\pi_\theta(\lambda_t=\lambda\text{ for some }t)>0$ and
+$\Prob^\pi_{\theta'}(\lambda_t=\lambda\text{ for some }t)>0$: the lens must be looked
+through.
+\end{itemize}
+\end{proposition}
+
+\begin{proof}
+(a) Let $F$ not be $\Lambda'$-identifiable: $\theta_0\equiv_{\Lambda'}\theta_1$ and
+$F(\theta_0)\neq F(\theta_1)$. In a static class the kernel
+$\nu^\theta_t(\cdot\mid h_{<t},(\lambda,m))$ depends on $\theta$ only through
+$\nu^\theta_\lambda$, so the kernels of $\theta_0$ and $\theta_1$ agree on actions in
+$\Lambda'\times\mathcal U$. If $\pi$ is confined to $\Lambda'$, every
+$\pi_t(\cdot\mid h_{<t})$ is carried by $\Lambda'\times\mathcal U$, so the iterated
+compositions of kernels that form the finite-dimensional laws of $\Prob^\pi_{\theta_0}$
+and $\Prob^\pi_{\theta_1}$ coincide, and $\Prob^\pi_{\theta_0}=\Prob^\pi_{\theta_1}$
+(Theorem~\ref{thm:prelim:ionescu}). Under this common law $f_t(h_{1:t})$ cannot
+converge in probability both to $F(\theta_0)$ and to $F(\theta_1)$. Hence learnability
+through $\Lambda'$ implies $\Lambda'$-identifiability.
+
+Conversely, let $F$ be $\Lambda'$-identifiable. Replacing $\Lambda^{(v)}$ by
+$\Lambda^{(v)}\cap\Lambda'$ and deleting the nodes without lenses in $\Lambda'$ gives
+an OAGSI interaction model, the \emph{restricted model}; its node sets are nonempty as
+$\Lambda'\cap\Lambda_1\neq\varnothing$, its class is static and parametrized, every
+lens is available from a finite time, $H(w)<\infty$, its policies are the policies
+confined to $\Lambda'$, with the same interaction laws, posteriors and information
+gains, and its observational equivalence is $\equiv_{\Lambda'}$. By the remark after
+Theorem~\ref{thm:oagsi:budget} in the restricted model,
+$S'_t=\sup_{\Lambda'\cap\Lambda_t}\IG_t<\infty$ for all $t$, almost surely; on this
+event the policy of (a) satisfies $\IG_t(\lambda_t)\ge\frac12S'_t$ for every $t$, so its
+set \eqref{eq:oagsi:exploration} in the restricted model, with $\kappa=\frac12$ and
+$\eta_t=0$, is all of $\N$. Corollary~\ref{cor:oagsi:identify} for the restricted
+model gives, for every $\theta_0$, $w_t(E_0)\to1$ $\Prob^\pi_{\theta_0}$-almost surely,
+where $E_0=\{\theta:\theta\equiv_{\Lambda'}\theta_0\}$, and $F=F(\theta_0)$ on $E_0$.
+So, almost surely for all large $t$, the value $F(\theta_0)$ has posterior mass
+$\sum_{\theta':F(\theta')=F(\theta_0)}w_{t+1}(\theta')\ge w_{t+1}(E_0)>\frac12$; the
+sets $\{F=y\}$, $y\in F(\Theta)$, being disjoint, no other value has mass above
+$\frac12$, and $f_t(h_{1:t})=F(\theta_0)$. The maps $f_t$ are measurable, since
+$w_{t+1}$ is a function of $h_{1:t}$ and only countably many cases occur.
+
+(b) If $F$ is $\Lambda$-identifiable and every lens is indispensable, $F$ is learnable
+through $\Lambda$ by (a); and for nonempty $\Lambda'\subsetneq\Lambda$ pick
+$\lambda\notin\Lambda'$: the states $\theta,\theta'$ witnessing indispensability of
+$\lambda$ are $\Lambda'$-equivalent with $F(\theta)\neq F(\theta')$, so $F$ is not
+learnable through $\Lambda'$ by (a) (note $\Lambda'\cap\Lambda_1=\Lambda'\neq
+\varnothing$). Conversely, learnability through $\Lambda$ gives $\Lambda$-identifiability
+by (a); for $\lambda\in\Lambda$ the set $\Lambda\setminus\{\lambda\}$ is nonempty and
+proper, $F$ is not learnable through it, and by (a) it is not
+$(\Lambda\setminus\{\lambda\})$-identifiable, which is the indispensability of
+$\lambda$.
+
+(c) Suppose that $\Prob^\pi_\theta(\lambda_t\neq\lambda\text{ for all }t)=1$. We show
+by induction that $\Prob^\pi_\theta=\Prob^\pi_{\theta'}$ on $\Fc_t$ for all $t$; the
+case $t=0$ is trivial. If the two laws agree on $\Fc_{t-1}$, the laws of
+$(h_{<t},a_t)$ agree, both being the law of $h_{<t}$ composed with $\pi_t$, and give
+probability zero to $\{\lambda_t=\lambda\}$; off this event the kernels
+$\nu^\theta_t(\cdot\mid h_{<t},a_t)$ and $\nu^{\theta'}_t(\cdot\mid h_{<t},a_t)$ agree, so
+the laws of $(h_{<t},a_t,e_t)$ agree. The union of the $\Fc_t$ is a $\pi$-system
+generating $\Fc_\infty$, so $\Prob^\pi_\theta=\Prob^\pi_{\theta'}$, and the estimators
+cannot converge to the two values $F(\theta)\neq F(\theta')$; the same argument applies
+with $\theta,\theta'$ interchanged.
+\end{proof}
+
+\begin{example}[Worlds are big indeed]\label{ex:oagsi:bigworld}
+Let one node carry lenses $\lambda_1,\lambda_2,\dots$, all available from time $1$;
+let $\Theta$ be the countable set of finitely supported $\theta\in\{0,1\}^\N$, with
+$\nu^\theta_{\lambda_k}=\delta_{\theta_k}$, and let $w(\theta)=\prod_k
+2^{-k\theta_k}(1-2^{-k})^{1-\theta_k}$, the product of the Bernoulli$(2^{-k})$ laws,
+which gives probability one to $\Theta$ (Borel--Cantelli) and positive mass to each
+$\theta\in\Theta$, with $H(w)=\sum_kh(2^{-k})\approx2.19$ nats, $h$ the binary
+entropy. The encounter $F(\theta)=\theta$ is $\Lambda$-identifiable, and every lens is
+indispensable ($\theta=0$ and $\theta'=\ind_{\{k\}}$ differ only at $\lambda_k$):
+observation in its completion is necessary, a traveler confined to all lenses but one
+cannot learn $F$, and every policy that learns $F$ looks through every lens with
+positive probability. The encounter $F(\theta)=\theta_1$ is learnable by a traveler
+confined to $\{\lambda_1\}$.
+\end{example}
 
 \Para{\thesection.8. The price of omni-observance in the count of data-nodes and in
 the dimension.} \FP{} reports that \emph{``Starlink Orders 1, \dots 5 work.
@@ -1276,10 +1489,14 @@ omni-observance (Theorem~\ref{thm:oagsi:static}); in general we do not know whet
 they can be reconciled (Problem~\ref{prob:oagsi:existence}).
 
 \Para{\thesection.12. Quantum limits of a single lens.} The curriculum of \FP{} passes
-through quantum field theory, quoting that \emph{``In quantum mechanics, the position and
-velocity of a particle are noncommuting operators acting on a Hilbert space, and
-classical notions such as `the trajectory of a particle' do not apply''}
-\cite[p.~23]{FP}. Let $\mathrm{Herm}(d)$ be the real space of self-adjoint $d\times d$ matrices ($\dim_\R=d^2$)
+through quantum field theory: under the Yang--Mills problem, \FP{} quotes from the
+problem description of Jaffe and Witten \cite{JaffeWitten2006} the sentence
+\emph{``In quantum mechanics, the position and velocity of a particle are
+noncommuting operators acting on a Hilbert space, and classical notions such as `the
+trajectory of a particle' do not apply''} \cite[p.~23]{FP}. The sentence is Jaffe and
+Witten's, not \FP's; the Yang--Mills problem itself is stated in
+Section~\ref{sec:millennium}, and only the elementary quantum mechanics behind the
+sentence is used here. Let $\mathrm{Herm}(d)$ be the real space of self-adjoint $d\times d$ matrices ($\dim_\R=d^2$)
 and $\mathcal D_d=\{\varrho\in\mathrm{Herm}(d):\varrho\ge0,\ \tr\varrho=1\}$ the states.
 A \emph{quantum lens} with finite outcome set $J$ is a positive operator valued measure
 $(E_j)_{j\in J}$, $E_j\ge0$, $\sum_jE_j=I$; in the state $\varrho$ it shows $j$ with
@@ -1362,7 +1579,244 @@ and \thesection.7 applies verbatim. An informationally complete lens on $n$
 qubit nodes ($d=2^n$) has at least $4^n$ outcomes, exponential in the count.
 \end{remark}
 
-\Para{\thesection.13. The OAGSI problem.} What remains is formulated as precise
+\Para{\thesection.13. Multiple observers.} \FP{} envisages \emph{``Multiple
+observers, multi-agent RL''} and \emph{``Multi-agent, multi-observer swarm
+deployment''} \cite[p.~13]{FP}, \emph{``Multi-agent, multi-observer for both input
+and output with static central control coordinator''}, noting that \emph{``In every
+multi-agent deployment can a central coordinator steer over the above points''} and
+that \emph{``Every technological vehicle, under specialization to its setting can
+function as an observer, either autonomous or not''} \cite[p.~14]{FP}, and a
+\emph{``Multi-agent extension towards first most general implementation''} with the
+assembly \emph{``CNN-RNN-DMARL''} \cite[p.~15]{FP}. The pair of an input and an output
+observer goes back to \emph{``the agent's necessity follows the unobservability of
+one dataspace in its completion. Hence, a similar agent might be deployed over output
+dataspace''} \cite[p.~8]{FP}. We formalize teams of observers acting on one world;
+bold letters denote joint objects.
+
+\begin{definition}[Teams of observers]\label{def:oagsi:team}
+A \emph{team} on the OAGSI interaction model consists of the following objects.
+\begin{itemize}
+\item[(a)] A finite nonempty set $\mathcal I$ of \emph{observers}. Observer $i$ has
+node sets $V^i_1\subseteq V^i_2\subseteq\cdots\subseteq V$, lens sets
+$\Lambda^{i,(v)}$ for $v\in V^i=\bigcup_tV^i_t$ and a motor space $\mathcal U^i$ as in
+Definition~\ref{def:oagsi:env}(a)--(c), hence lens sets
+$\Lambda^i_t=\bigsqcup_{v\in V^i_t}\Lambda^{i,(v)}$ and action sets
+$\Ac^i_t=\Lambda^i_t\times\mathcal U^i$; for instance an \emph{input observer} whose
+nodes carry input data and an \emph{output observer} whose nodes carry output data.
+\item[(b)] \emph{Joint actions} $\boldsymbol a=(a^i)_{i\in\mathcal I}$,
+$a^i=(\lambda^i,m^i)$, in $\boldsymbol{\Ac}=\prod_i\Ac^i$, with
+$\boldsymbol{\Ac}_t=\prod_i\Ac^i_t$; \emph{joint percepts}
+$\boldsymbol e=(\boldsymbol o,r)$, $\boldsymbol o=(o^i)_{i\in\mathcal I}$,
+$o^i\in\Ob_{\lambda^i}$, with a \emph{common reward} $r\in[0,1]$; joint histories
+$\boldsymbol h_{<t}$. For $J\subseteq\mathcal I$ the percept of the \emph{sub-team}
+$J$ is $e^J=((o^i)_{i\in J},r)$, and its \emph{private history} is
+$h^J_{<t}=(a^J_k,e^J_k)_{k<t}$, $a^J=(a^i)_{i\in J}$; $h^i=h^{\{i\}}$.
+\item[(c)] \emph{Joint environments} are sequences $\nu=(\nu_t)_{t\in\N}$ of
+Markov kernels $\nu_t(\dd\boldsymbol e\mid\boldsymbol h_{<t},\boldsymbol a)$ such
+that every observer observes through the lens it has chosen,
+$\nu_t(\prod_i\Ob_{\lambda^i}\times[0,1]\mid\boldsymbol h_{<t},\boldsymbol a)=1$;
+the observations of different observers may be dependent, since they look at one
+world.
+A joint environment is \emph{static} if it is given by laws
+$\nu_{\boldsymbol\lambda}\in\Pc(\prod_i\Ob_{\lambda^i})$ and a reward function of
+$(\boldsymbol\lambda,\boldsymbol o)$ as in Definition~\ref{def:oagsi:env}(e). A
+countable class $\Mc$ of joint environments and a prior $w$ are given as in
+Definition~\ref{def:oagsi:env}(g).
+\item[(d)] \emph{Information structures.} A \emph{central coordinator} is a sequence of
+Markov kernels $\boldsymbol\pi_t(\dd\boldsymbol a\mid\boldsymbol h_{<t})$ with
+$\boldsymbol\pi_t(\boldsymbol{\Ac}_t\mid\boldsymbol h_{<t})=1$: percepts are shared and
+the joint action is chosen from the joint history. (We read ``static'' in
+\cite[p.~14]{FP} as: the coordinator has no lens and no motor component of its own.)
+A \emph{decentralized profile} (autonomous observers) consists of policies
+$\pi^i_t(\dd a^i\mid h^i_{<t})$ on the private histories with independent
+randomizations, $\boldsymbol\pi_t(\cdot\mid\boldsymbol h_{<t})=\bigotimes_{i\in\mathcal
+I}\pi^i_t(\cdot\mid h^i_{<t})$.
+\end{itemize}
+\end{definition}
+
+\begin{proposition}[A coordinated team is one observer]\label{prop:oagsi:team}
+In Definition~\ref{def:oagsi:team}, the node universe $\boldsymbol V=\prod_iV^i$, the
+node sets $\boldsymbol V_t=\prod_iV^i_t$, the lens sets
+$\boldsymbol\Lambda^{(\boldsymbol v)}=\prod_i\Lambda^{i,(v^i)}$ of
+$\boldsymbol v=(v^i)_i$, the observation spaces $\Ob_{\boldsymbol\lambda}=
+\prod_i\Ob_{\lambda^i}$ of $\boldsymbol\lambda=(\lambda^i)_i$ and the motor space
+$\boldsymbol{\mathcal U}=\prod_i\mathcal U^i$ form an OAGSI interaction model, the
+\emph{joint observer}, with lens sets $\boldsymbol\Lambda_t=\prod_i\Lambda^i_t$, action
+sets $\boldsymbol{\Ac}_t$, the joint environments as environments and the central
+coordinators as policies. Every decentralized profile is a central coordinator.
+Consequently every result of this section on OAGSI interaction models and their
+policies (Lemma~\ref{lem:oagsi:bayes}, Proposition~\ref{prop:oagsi:merging},
+Theorems~\ref{thm:oagsi:budget}, \ref{thm:oagsi:omni}, \ref{thm:oagsi:static},
+\ref{thm:oagsi:general}, Corollaries~\ref{cor:oagsi:completion},
+\ref{cor:oagsi:identify} and Propositions~\ref{prop:oagsi:complete},
+\ref{prop:oagsi:persistent}) applies to the team whenever its hypotheses hold for the
+joint observer, with the posterior, predictive and information gain of the
+coordinator, computed from joint histories. If every observer has the same finite
+action set $\Ac$, the joint observer has $|\Ac|^{|\mathcal I|}$ actions, and with
+finite observation and reward sets the setting of \thesection.1--\thesection.2 and
+\thesection.10 applies to it.
+\end{proposition}
+
+\begin{proof}
+Finite products of countable sets are countable and finite products of Polish spaces
+are Polish; $\boldsymbol V_t$ is finite, nonempty and increasing in $t$, and
+$\boldsymbol\Lambda^{(\boldsymbol v)}$ is countable and nonempty. Products distribute
+over disjoint unions, $\prod_i\bigsqcup_{v\in V^i_t}\Lambda^{i,(v)}=
+\bigsqcup_{\boldsymbol v\in\boldsymbol V_t}\boldsymbol\Lambda^{(\boldsymbol v)}$, which
+is Definition~\ref{def:oagsi:env}(b) for $\boldsymbol\Lambda_t$. The percept space is
+$\bigsqcup_{\boldsymbol\lambda}\Ob_{\boldsymbol\lambda}\times[0,1]$, and
+Definition~\ref{def:oagsi:env}(e)--(g) are
+Definition~\ref{def:oagsi:team}(c),(d). For a decentralized profile the projections
+$\boldsymbol h_{<t}\mapsto h^i_{<t}$ are measurable, so
+$\boldsymbol h_{<t}\mapsto\prod_i\pi^i_t(C_i\mid h^i_{<t})$ is measurable for every
+measurable rectangle $\prod_iC_i$; the rectangles form a $\pi$-system generating the
+Borel sets of $\boldsymbol{\Ac}$, and the sets $C$ for which
+$\boldsymbol h_{<t}\mapsto\boldsymbol\pi_t(C\mid\boldsymbol h_{<t})$ is measurable form a
+$\lambda$-system, so $\boldsymbol\pi_t$ is a Markov kernel, carried by
+$\boldsymbol{\Ac}_t$. Finally $|\prod_i\Ac|=|\Ac|^{|\mathcal I|}$.
+\end{proof}
+
+Decentralization can only lower the optimal value, the decentralized profiles being
+among the central coordinators; the information-theoretic results hold for both. If
+the rewards differ, or the percepts are private, the team problem is no longer a
+single-agent problem, and we record the basic facts.
+
+\begin{remark}[Games and decentralized control; cited]\label{rem:oagsi:games}
+(i) \emph{Individual rewards.} If observer $i$ receives its own reward $r^i$ and the
+world is a known finite controlled Markov chain, with finite state set $\mathsf S$,
+finite action sets, transition probabilities $P(s'\mid s,\boldsymbol a)$, rewards
+$r^i(s,\boldsymbol a)$ and a discount factor $\beta\in[0,1)$, the team is a
+\emph{finite discounted stochastic game}. Shapley \cite{Shapley1953stochastic} proved
+that a two-person zero-sum stochastic game ($r^1=-r^2$; his model with positive
+stopping probabilities contains the discounted case) has a value and that both players
+have optimal stationary strategies, i.e.\ strategies that depend on the current state
+only; Fink \cite{Fink1964equilibrium} proved that every finite discounted stochastic
+game with finitely many players has an equilibrium in stationary strategies. Learning
+in such games when the world is unknown is multi-agent reinforcement learning
+\cite{Albrecht2024}. (ii) \emph{Private percepts.} With a common reward but private
+percepts, optimizing over decentralized profiles is the control of a decentralized
+partially observable Markov decision process. For finite sets and a finite horizon,
+deciding whether some profile attains at least a given expected total reward is
+NEXP-complete as soon as there are at least two observers
+\cite{Bernstein2002complexity} (we refer there for the encoding of instances). Since
+$\mathrm P\subsetneq\mathrm{EXP}\subseteq\mathrm{NEXP}$ by the deterministic time
+hierarchy theorem \cite[Ch.~3]{AroraBarak2009}, this decision problem has no
+polynomial-time algorithm, unconditionally. We do not reproduce these results.
+\end{remark}
+
+\begin{corollary}[Pooled information budget]\label{cor:oagsi:pooled}
+Let a team, a central coordinator $\boldsymbol\pi$ (for instance a decentralized
+profile), and the posterior $w_t$ and predictive $\xi_t$ of the joint observer be
+given. For $J\subseteq\mathcal I$ let $\nu^J_t(\cdot\mid\boldsymbol h_{<t},
+\boldsymbol a)$ and $\xi^J_t(\cdot\mid\boldsymbol a)$ be the laws of $e^J$ under
+$\nu_t(\cdot\mid\boldsymbol h_{<t},\boldsymbol a)$ and $\xi_t(\cdot\mid\boldsymbol a)$,
+and let
+\[\IG^J_t(\boldsymbol a)=\sum_\nu w_t(\nu)\KL\big(\nu^J_t(\cdot\mid\boldsymbol h_{<t},
+\boldsymbol a)\,\Vert\,\xi^J_t(\cdot\mid\boldsymbol a)\big)\]
+be the information gain of the percepts of $J$; $\IG^{\mathcal I}_t=\IG_t$ is that of
+the joint observer. Then, under the Bayesian law of the team:
+\begin{itemize}
+\item[(a)] $\IG^J_t(\boldsymbol a)\le\IG^{J'}_t(\boldsymbol a)\le\IG_t(\boldsymbol a)$
+for $J\subseteq J'\subseteq\mathcal I$;
+\item[(b)] $\sum_{t\le T}\E\,\IG_t(\boldsymbol a_t)=I(\tilde\nu;\boldsymbol h_{1:T})\le
+H(w)$ and $I(\tilde\nu;h^J_{1:T})\le I(\tilde\nu;\boldsymbol h_{1:T})$ for all $T$ and
+$J$; hence $\E\sum_{t\ge1}\max_{J\subseteq\mathcal I}\IG^J_t(\boldsymbol a_t)\le
+H(w)$, and every sub-team, every single observer included, gains in total at most
+$H(w)$ about the world from its own percepts;
+\item[(c)] $\E\,\#\{t:\IG_t(\boldsymbol a_t)>\eta\}\le H(w)/\eta$ and
+$\E\,\#\{(t,i):\IG^{\{i\}}_t(\boldsymbol a_t)>\eta\}\le|\mathcal I|H(w)/\eta$ for
+$\eta>0$;
+\item[(d)] if the joint class is static, every joint lens is available from a finite
+time, $H(w)<\infty$ and the set \eqref{eq:oagsi:exploration} of the coordinator is
+almost surely infinite, then for every $\mu\in\Mc$, $\Prob^{\boldsymbol\pi}_\mu$-almost
+surely, $\sup_{\boldsymbol\lambda}\max_{J}\TV(\xi^J_{t,\boldsymbol\lambda},
+\mu^J_{\boldsymbol\lambda})\to0$, where $\xi^J_{t,\boldsymbol\lambda}$ and
+$\mu^J_{\boldsymbol\lambda}$ are the marginals of $\xi_{t,\boldsymbol\lambda}$ and
+$\mu_{\boldsymbol\lambda}$ on the observations of $J$.
+\end{itemize}
+The bounds in (a), (b), (d) and the first bound in (c) do not depend on the number
+$|\mathcal I|$ of observers.
+\end{corollary}
+
+\begin{proof}
+(a) The projection $p^J\colon\boldsymbol e\mapsto e^J$ is continuous, and
+$p^J=p^J_{J'}\circ p^{J'}$ with the projection $p^J_{J'}$ from the percepts of $J'$ to
+those of $J$. Images of measures depend linearly on the measure, so
+$\xi^J_t(\cdot\mid\boldsymbol a)=\sum_\nu w_t(\nu)\nu^J_t(\cdot\mid\boldsymbol h_{<t},
+\boldsymbol a)$ is the image of $\xi^{J'}_t(\cdot\mid\boldsymbol a)$ under $p^J_{J'}$,
+and Lemma~\ref{lem:prelim:dpi}(a) gives $\KL(\nu^J_t\Vert\xi^J_t)\le\KL(\nu^{J'}_t\Vert
+\xi^{J'}_t)$ for every $\nu$; multiply by $w_t(\nu)$ and sum. (b) The identity and the
+bound are Theorem~\ref{thm:oagsi:budget} for the joint observer
+(Proposition~\ref{prop:oagsi:team}); $h^J_{1:T}$ is a measurable function of
+$\boldsymbol h_{1:T}$, so Lemma~\ref{lem:prelim:dpi}(c) gives the inequality; by (a)
+the maximum over $J$ is attained at $J=\mathcal I$, and $T\to\infty$ (monotone
+convergence) gives the rest. (c) The first bound is Theorem~\ref{thm:oagsi:budget};
+by (a), $\IG^{\{i\}}_t(\boldsymbol a_t)>\eta$ implies $\IG_t(\boldsymbol a_t)>\eta$, so
+the number of pairs is at most $|\mathcal I|$ times the number of times. (d)
+Theorem~\ref{thm:oagsi:omni}(b) for the joint observer and
+Lemma~\ref{lem:prelim:dpi}(b) for the projections.
+\end{proof}
+
+Thus the price of multi-observer omni-observance, measured by the budget $H(w)$ and
+by the number of informative rounds of the team, does not grow with the number of
+observers: more observers may extract the budget in fewer rounds, never more of it.
+Not implied are bounds on the sum of the individual gains, or of the joint gain by
+the sum of the individual ones:
+
+\begin{example}[Redundant and synergistic observers]\label{ex:oagsi:pooled}
+Let $\Mc=\{\mu_0,\mu_1\}$ be a static class of joint environments with
+$w=(\frac12,\frac12)$, so that $H(w)=\ln2$; every observer has one lens with
+observation space $\{0,1\}$, motor spaces are points and rewards vanish. (a)
+\emph{Redundancy.} If in $\mu_\vartheta$ every observer sees $\vartheta$, then
+$I(\tilde\nu;h^i_{1:1})=\ln2$ for every $i$: the individual gains add up to
+$|\mathcal I|H(w)$, and at $t=1$ every observer's look is $\eta$-informative for
+$\eta<\ln2$, so the factor $|\mathcal I|$ in (c) cannot be removed. (b)
+\emph{Synergy.} Let $\mathcal I=\{1,\dots,k\}$, $k\ge2$, and let $\mu_\vartheta$ show
+the team the law of $(U_1,\dots,U_{k-1},\vartheta\oplus U_1\oplus\dots\oplus U_{k-1})$
+with independent fair bits $U_i$, $\oplus$ the addition modulo~$2$, independently in
+each round. Under both $\mu_0$ and $\mu_1$ the observations of a proper sub-team
+$J\subsetneq\mathcal I$ are independent fair bits: if $k\notin J$ they are
+$(U_i)_{i\in J}$; if $k\in J$, pick $i_0\in\mathcal I\setminus J$, so $i_0<k$, and note
+that, conditionally on $(U_i)_{i\neq i_0}$, the observations $(U_i)_{i\in J,i<k}$ are
+fixed and the last one, $\vartheta\oplus U_{i_0}\oplus c$ with $c$ the sum of the
+other $U_i$, is a fair bit. Hence $\IG^J_t=0$ and $I(\tilde\nu;h^J_{1:T})=0$ for all $t$
+and $T$, whereas the sum modulo $2$ of all observations is $\vartheta$ and
+$\IG_1=I(\tilde\nu;\boldsymbol h_{1:1})=\ln2$. The world is learnable by the whole
+team and by no proper sub-team, whose observations are independent of it:
+observation by the complete team is necessary, in the sense of the question of
+\cite[p.~9]{FP}.
+\end{example}
+
+\begin{remark}[Swarms and the input/output pair]\label{rem:oagsi:meanfield}
+(i) A \emph{swarm} \cite[p.~13]{FP} is a team of exchangeable observers:
+$\Ac^i=\Ac$ for all $i$, and the joint environments and the prior are invariant under
+the permutations of $\mathcal I$ acting on joint actions and percepts. Its information
+budget is $H(w)$ whatever $|\mathcal I|$ (Corollary~\ref{cor:oagsi:pooled}), while the
+joint action set grows as $|\Ac|^{|\mathcal I|}$; for finite $\Ac$ the empirical
+distribution $|\mathcal I|^{-1}\sum_i\delta_{a^i}$ of a joint action takes at most
+$(|\mathcal I|+1)^{|\Ac|}$ values \cite[Ch.~11]{CoverThomas2006}, and coordinators
+acting through it are the natural objects as $|\mathcal I|\to\infty$. When the
+observers have individual rewards that depend on the others only through such
+empirical distributions, the limit $|\mathcal I|\to\infty$ is the subject of the theory
+of mean-field games of Lasry and Lions \cite{Lasry2007mean} and of Huang, Malham\'e and
+Caines \cite{Huang2006large}: a representative player solves a control problem in a
+population distribution that, in equilibrium, is reproduced by the players' optimal
+behaviour, i.e.\ a backward Hamilton--Jacobi--Bellman equation is coupled with a
+forward Kolmogorov or McKean--Vlasov equation. This is the game-theoretic analogue of
+the exchangeable node models and of the McKean--Vlasov limit of interacting
+node-learners of Section~\ref{sec:count}; we use none of these results. (ii) The
+agents over the input and the output data-spaces of \cite[p.~8]{FP} form a team
+$\mathcal I=\{\mathrm{in},\mathrm{out}\}$ whose lenses are attached to input and to
+output data-nodes: two walkers whose observations are indexed by synchronized index
+structures in the sense of Section~\ref{sec:lenses}, so that the joint percept pairs
+input and output observations with the same (time or location) index, and the joint
+environment is a coupling of what the two walkers see. By
+Corollary~\ref{cor:oagsi:pooled}(a) pooling them never loses information, and by
+Example~\ref{ex:oagsi:pooled}(b) it can be indispensable: a relation between input
+and output (there, a parity) can be invisible to each walker and visible to the pair.
+\end{remark}
+
+\Para{\thesection.14. The OAGSI problem.} What remains is formulated as precise
 problems; we do not know their answers and claim nothing about them.
 
 \begin{problem}[Existence and computability]\label{prob:oagsi:existence}
@@ -1377,6 +1831,171 @@ computable or limit-computable OAGSI policies exist? By
 Corollary~\ref{cor:oagsi:diag}, no computable OAGSI policy exists for a class
 containing all computable deterministic environments.
 \end{problem}
+
+\begin{remark}[A natural candidate]\label{rem:oagsi:candidate}
+A natural candidate for Problem~\ref{prob:oagsi:existence} interleaves
+\emph{threshold exploration}, i.e.\ playing an action of (nearly) maximal information
+gain whenever $S_t=\sup_{a\in\Ac_t}\IG_t(a)$ exceeds a threshold $\eta_t\to0$, with an
+asymptotically optimal policy, for instance Thompson sampling, which is asymptotically
+optimal in mean in every countable class \cite{Leike2016}.
+Proposition~\ref{prop:oagsi:threshold} proves what threshold exploration achieves by
+itself; Example~\ref{ex:oagsi:threshold} and Remark~\ref{rem:oagsi:missing} show what
+is missing.
+\end{remark}
+
+\begin{proposition}[Threshold exploration]\label{prop:oagsi:threshold}
+Let $H(w)<\infty$, $\kappa\in(0,1)$, $(\eta_t)$ a deterministic sequence with
+$\eta_t>0$ and $\eta_t\to0$, and $\pi^{\mathrm b}$ any policy, the \emph{base policy}.
+Assume either (A) that every $\Ac_t$ is countable, with a fixed enumeration, and
+$S_t=\sup_{a\in\Ac_t}\IG_t(a)$; or (S) that the class is static, every $\Lambda_t$ has
+a fixed enumeration, $S_t=\sup_{\lambda\in\Lambda_t}\IG_t(\lambda)$, and a fixed
+$m_0\in\mathcal U$ is used. The \emph{threshold policy} $\pi^\eta$ plays, if
+$\eta_t<S_t<\infty$, the first action $a$ (in case (S): $(\lambda,m_0)$ with the first
+lens $\lambda$) with $\IG_t(a)\ge\kappa S_t$, and otherwise acts by
+$\pi^{\mathrm b}_t(\cdot\mid h_{<t})$; the times with $\eta_t<S_t<\infty$ are its
+\emph{exploration times} $t_1<t_2<\cdots$ (finitely or infinitely many). Then:
+\begin{itemize}
+\item[(a)] almost surely every $t\in\N$ belongs to the set $\mathcal T$ of
+\eqref{eq:oagsi:exploration} and of Theorem~\ref{thm:oagsi:general}, for this $\kappa$
+and these $\eta_t$, and $S_t\to0$; for every $\mu\in\Mc$,
+$\Prob^{\pi^\eta}_\mu$-almost surely,
+\[\sup_{a\in\Ac_t}\TV\big(\xi_t(\cdot\mid a),\mu_t(\cdot\mid h_{<t},a)\big)^2\le
+\frac{S_t}{2\,w_t(\mu)}\longrightarrow0,\]
+so that $\pi^\eta$ is uniformly omni-observant; in case (S), if every lens is
+available from a finite time, all conclusions of Theorem~\ref{thm:oagsi:omni} hold;
+\item[(b)] $\sum_k\eta_{t_k}\le\kappa^{-1}\sum_t\IG_t(a_t)$, hence
+$\E^{\pi^\eta}_\xi\sum_k\eta_{t_k}\le H(w)/\kappa$ and $\sum_k\eta_{t_k}<\infty$
+almost surely; if $(\eta_t)$ is non-increasing, the number $N_T$ of exploration times
+up to $T$ satisfies $\E^{\pi^\eta}_\xi N_T\le H(w)/(\kappa\eta_T)$, and
+$N_T/T\to0$ almost surely if $T\eta_T\to\infty$.
+\end{itemize}
+\end{proposition}
+
+\begin{proof}
+As in Construction~\ref{con:oagsi:policy}, $S_t$ (a countable supremum), the event
+$\{\eta_t<S_t<\infty\}$ and the selected action are measurable in $h_{<t}$, and the
+recursive definition is consistent; if $\eta_t<S_t<\infty$, then $\kappa S_t<S_t$, so
+an action with $\IG_t(a)\ge\kappa S_t$ exists. Thus $\pi^\eta$ is a policy. By the
+remark after Theorem~\ref{thm:oagsi:budget}, $S_t\le H(w_t)<\infty$ for all $t$,
+almost surely. On this event $\IG_t(a_t)\ge\kappa S_t$ at exploration times, and
+$\IG_t(a_t)\ge0\ge S_t-\eta_t\ge\kappa S_t-\eta_t$ at all other times, which proves
+the first claim of (a). By Theorem~\ref{thm:oagsi:budget}, $\IG_t(a_t)\to0$ almost
+surely, hence $S_t\le\max\{\eta_t,\kappa^{-1}\IG_t(a_t)\}\to0$. Keeping one term of
+\eqref{eq:oagsi:ig} and using Pinsker's inequality, as in the proof of
+Theorem~\ref{thm:oagsi:general}, gives the bound on the total variations (in case (S)
+they equal $\TV(\xi_{t,\lambda},\mu_\lambda)$ and do not depend on the motor component,
+Remark~\ref{rem:oagsi:omnidef}(iii)), and $w_t(\mu)\to w_\infty(\mu)>0$,
+$\Prob^{\pi^\eta}_\mu$-almost surely, by Lemma~\ref{lem:oagsi:bayes}(iv),(v); almost
+sure statements under $\Prob^{\pi^\eta}_\xi$ transfer to $\Prob^{\pi^\eta}_\mu$ by
+Lemma~\ref{lem:oagsi:bayes}(i). In case (S), $\mathcal T=\N$ is infinite, and
+Theorem~\ref{thm:oagsi:omni} applies. (b) At an exploration time
+$\IG_t(a_t)\ge\kappa S_t>\kappa\eta_t$; summation and Theorem~\ref{thm:oagsi:budget}
+give the first claims. If $(\eta_t)$ is non-increasing, $\eta_TN_T\le\sum_{k:t_k\le
+T}\eta_{t_k}$; take expectations, or divide by $T\eta_T$.
+\end{proof}
+
+\begin{example}[Thresholds versus coins]\label{ex:oagsi:threshold}
+Let $\gamma_t=\gamma^t$ with $\gamma\in(0,1)$, $\kappa\in(0,1)$, let $(\eta_t)$ and
+$(\varepsilon_t)$ be positive deterministic sequences tending to zero, let
+$h(p)=-p\ln p-(1-p)\ln(1-p)$, and let $p_j\in(0,\frac12)$ satisfy
+$h(p_j)=2^{-j}\ln2$, $j\in\N$.
+\begin{itemize}
+\item[(a)] \emph{Threshold exploration need not be asymptotically optimal in mean.}
+Choose $s_1<s_2<\cdots$ with $\eta_{s_j}<2^{-j}\ln2$. A node $v_0$, available from time
+$1$, carries a lens $\alpha$ that shows a fixed point $\ast$ with reward $1$; nodes
+$v_j$, available from time $s_j$, carry lenses $\lambda_j$ with
+$\Ob_{\lambda_j}=\{0,1\}$ and reward $0$; $\mathcal U$ is a point. The states are the
+finitely supported $\theta\in\{0,1\}^\N$, acting as static environments with
+$\nu^\theta_\alpha=\delta_\ast$ and $\nu^\theta_{\lambda_j}=\delta_{\theta_j}$, and
+$w(\theta)=\prod_jp_j^{\theta_j}(1-p_j)^{1-\theta_j}$. Then $w$ is a probability vector
+on $\Theta$ with $w>0$ and $H(w)=\sum_jh(p_j)=\ln2$, so
+Theorem~\ref{thm:oagsi:static} yields an OAGSI policy for $(\Mc,w,\gamma)$. But, for
+every base policy, $\pi^\eta$ explores at every time $s_j$, almost surely, receiving
+reward $0$, so that $\E^{\pi^\eta}_\theta[V^*_\theta(h_{<s_j})-
+V^{\pi^\eta}_\theta(h_{<s_j})]\ge1-\gamma$ for all $j$ and $\theta$: $\pi^\eta$ is not
+asymptotically optimal in mean. The same holds for the time-dependent environments
+with two actions $\alpha,\beta$ in which $\beta$, with reward $0$, shows $\theta_j$ at
+time $s_j$ and $0$ at all other times; there the policy that always plays $\alpha$ is
+an OAGSI policy.
+\item[(b)] \emph{Exploration by coins need not be omni-observant.} Let lenses
+$\alpha,\beta$ be available at all times, $\mathcal U$ a point,
+$\Theta=\{0,1\}$ and $w=(\frac12,\frac12)$; $\alpha$ shows $\ast$ with reward $1$, and
+$\beta$, with reward $0$, shows $\vartheta$ at the times $r_1<r_2<\cdots$ and $0$ at
+all other times, where $\varepsilon_{r_j}\le2^{-j-1}$ and $\eta_{r_1}<\ln2$. The
+policy that, independently at each time $t$ with probability $\varepsilon_t$, plays an
+action of maximal information gain ($\alpha$ in case of a tie), and $\alpha$
+otherwise, is not omni-observant,
+whereas the threshold policy with base policy ``always $\alpha$'' is an OAGSI policy.
+\end{itemize}
+\end{example}
+
+\begin{proof}[Verification]
+(a) Since $h$ increases on $[0,\frac12]$ from $0$ to $\ln2$, the $p_j$ exist, and
+$h(p)\ge p\ln(1/p)\ge p\ln2$ for $p\le\frac12$ gives $p_j\le2^{-j}$. Hence the product
+of the Bernoulli$(p_j)$ laws gives probability one to $\Theta$ (Borel--Cantelli) and
+the mass $w(\theta)\ge\prod_j(1-p_j)\prod_{j:\theta_j=1}p_j>0$ to $\theta\in\Theta$,
+and $H(w)=\E\sum_j(-\ln p_j^{\theta_j}(1-p_j)^{1-\theta_j})=\sum_jh(p_j)$ by monotone
+convergence. The class is static, every lens is available from a finite time, and
+Theorem~\ref{thm:oagsi:static} applies. Fix $j$ and let $\theta^{(j)}$ be $\theta$ with
+the coordinate $j$ flipped. Before $s_j$ the lens $\lambda_j$ is not available, and
+the kernels of $\theta$ and $\theta^{(j)}$ agree on all other lenses; the induction in
+the proof of Proposition~\ref{prop:oagsi:complete}(c) gives
+$\Prob^{\pi^\eta}_\theta=\Prob^{\pi^\eta}_{\theta^{(j)}}$ on $\Fc_{s_j-1}$, so
+$w_{s_j}(\theta)\,w(\theta^{(j)})=w_{s_j}(\theta^{(j)})\,w(\theta)$ almost surely
+(Lemma~\ref{lem:oagsi:bayes}(ii)); as $w(\theta)(1-p_j)=w(\theta^{(j)})p_j$ if
+$\theta_j=1$, summing over the pairs $\{\theta,\theta^{(j)}\}$ gives
+$(1-p_j)\,w_{s_j}(\{\theta_j=1\})=p_j\,w_{s_j}(\{\theta_j=0\})$, i.e.\
+$w_{s_j}(\{\theta:\theta_j=1\})=p_j$. Thus
+$\xi_{s_j,\lambda_j}$ is the Bernoulli$(p_j)$ law and
+$\IG_{s_j}(\lambda_j)=p_j\ln\frac1{p_j}+(1-p_j)\ln\frac1{1-p_j}=h(p_j)>\eta_{s_j}$,
+while $\IG_{s_j}(\alpha)=0$: $s_j$ is an exploration time, and $\pi^\eta$ plays some
+lens $\lambda_i$, with reward $0$. Playing $\alpha$ at every step yields reward $1$ at
+every step, so $V^*_\theta\equiv1$, whereas $V^{\pi^\eta}_\theta(h_{<s_j})\le1-
+\gamma_{s_j}/\Gamma_{s_j}=\gamma$. In the time-dependent variant the same computation
+applies to $\beta$ at the times $s_j$; the policy that always plays $\alpha$ is
+optimal, never updates its prior, predicts $\alpha$, and $\beta$ at times other than
+the $s_j$, exactly, and predicts $\beta$ at time $s_j$ by the Bernoulli$(p_j)$ law, at
+total variation $p_j\to0$ from the truth once $\theta_j=0$, i.e.\ for all large $j$.
+
+(b) At a time $r_j$ before $\vartheta$ has been observed,
+$\IG_{r_j}(\beta)=\ln2>0=\IG_{r_j}(\alpha)$; at all other times no action is
+informative. On the event that $\beta$ has not been played at $r_1,\dots,r_{j-1}$,
+$\vartheta$ has not been observed, and the conditional probability, given
+$\Fc_{r_j-1}$, of playing $\beta$ at $r_j$ is $\varepsilon_{r_j}$. Hence, under every
+$\Prob_\vartheta$, $\beta$ is never played at a time $r_j$ with probability
+$\prod_j(1-\varepsilon_{r_j})\ge1-\sum_j2^{-j-1}=\frac12$; on this event the posterior
+stays $(\frac12,\frac12)$, and the predictive law of $\beta$ at every time $r_j$ is at
+total variation $\frac12$ from $\delta_\vartheta$. The threshold policy plays $\alpha$
+before $r_1$, $\beta$ at $r_1$ (as $\ln2>\eta_{r_1}$), and $\alpha$ afterwards, all
+information gains vanishing from then on; its predictions are exact after $r_1$ and
+its value equals $V^*_\vartheta\equiv1$ after $r_1$.
+\end{proof}
+
+\begin{remark}[What is missing]\label{rem:oagsi:missing}
+In the quantity $\E_\mu[V^*_\mu(h_{<t})-V^\pi_\mu(h_{<t})]$, whose convergence to
+zero is asymptotic optimality in mean, the steps $k\ge t$ carry the weights
+$\gamma_k/\Gamma_t$; for the geometric discount the step $t$ alone has weight
+$1-\gamma$. For an interleaving of threshold
+exploration with a base policy two things are therefore needed. (i) The
+\emph{discounted exploration penalty} from time $t$, the expected loss caused by the
+exploration steps $k\ge t$ with these weights, must tend to zero in mean as
+$t\to\infty$. Proposition~\ref{prop:oagsi:threshold}(b) controls only the
+$\eta$-weighted number $\sum_k\eta_{t_k}$ of exploration steps, which is compatible
+with exploration at deterministic times, and in Example~\ref{ex:oagsi:threshold}(a)
+the penalty at the times $s_j$ is at least $1-\gamma$. (ii) The optimality argument of
+the base policy must survive the interleaving: the asymptotic optimality of Thompson
+sampling \cite{Leike2016} is a statement about its own interaction law, whereas in
+the interleaved policy its steps are taken on histories generated by both rules, the
+exploration steps changing the posterior from which it samples. In static worlds both
+requirements are met by deciding to explore with independent coins of vanishing
+probability instead of a threshold, and by exploiting the posterior mean
+(Theorem~\ref{thm:oagsi:static}): the penalty from time $t$ is then at most
+$\sup_{k\ge t}\varepsilon_k$, and exploitation is optimal once all lens predictions are
+correct. Thresholds alone fail even in static worlds
+(Example~\ref{ex:oagsi:threshold}(a)), coins alone fail in history-dependent worlds
+(Example~\ref{ex:oagsi:threshold}(b)), and whether some policy is an OAGSI policy for
+every countable class is Problem~\ref{prob:oagsi:existence}.
+\end{remark}
 
 \begin{problem}[Rates in the budget, the count and the dimension]\label{prob:oagsi:rates}
 For static classes, determine the minimax order in $H(w)$, $n$, the $d_v$ and $\eta$
@@ -1405,7 +2024,8 @@ Prize Problems \cite{CMI2006}, the Poincar\'e conjecture has been proved by Pere
 \cite{Perelman2002,Perelman2003}; the other six (P versus NP, the Riemann hypothesis,
 Yang--Mills existence and mass gap, Navier--Stokes existence and smoothness, the Birch and
 Swinnerton-Dyer conjecture, the Hodge conjecture) remain open, and nothing in this paper
-bears on their solution.
+bears on their solution; their statements and the established mathematics around them
+are the subject of Section~\ref{sec:millennium}.
 
 \Para{Variation over the count of data-nodes and high dimensionality.} The merging
 bounds (Theorem~\ref{thm:oagsi:merging}, Proposition~\ref{prop:oagsi:merging}), the
@@ -1428,3 +2048,20 @@ nodes (Remark~\ref{rem:oagsi:price}). Persistent randomization needs $c\le1/|\Ac
 bound of Proposition~\ref{prop:oagsi:persistent} grows at least linearly in the number
 of available lenses; Theorem~\ref{thm:oagsi:diag} does not involve $n$ or $d_v$; and an
 informationally complete quantum lens on $n$ qubit nodes has at least $4^n$ outcomes.
+The number $|\mathcal I|$ of observers of a team (\thesection.13) plays a role
+different from that of $n$: the pooled budget $H(w)$, the bound $H(w)/\eta$ on the
+expected number of $\eta$-informative rounds and the convergence of all sub-team
+predictions do not depend on $|\mathcal I|$ (Corollary~\ref{cor:oagsi:pooled}),
+counted in individual looks the bound becomes $|\mathcal I|H(w)/\eta$, with a factor
+$|\mathcal I|$ that redundant observers attain (Example~\ref{ex:oagsi:pooled}), and
+what grows exponentially is the joint action set, of size $|\Ac|^{|\mathcal I|}$, so
+that persistent randomization of a team needs $c\le|\Ac|^{-|\mathcal I|}$; exchangeable
+swarms with $|\mathcal I|\to\infty$ lead to mean-field limits, as the count of
+data-nodes does in Section~\ref{sec:count}. Whether a traveler confined to a
+sub-collection of lenses can learn the encounter depends only on identifiability
+(Proposition~\ref{prop:oagsi:complete}), whatever $n$ and the $d_v$; if every node
+carries an indispensable lens, every policy that learns the encounter must look at
+every one of the $n$ nodes. Neither the compatibility result
+(Proposition~\ref{prop:oagsi:compat}) nor threshold exploration
+(Proposition~\ref{prop:oagsi:threshold}) involves $n$ or the $d_v$, except through
+$H(w)$ in the latter.
