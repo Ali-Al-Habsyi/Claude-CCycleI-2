@@ -40,10 +40,11 @@ substitute for NP-hard best-subset selection (\thesection.6); ``domain-constants
 known values of functionals of the law of the node data (or of its parameter), which
 restrict the statistical model; the ``efficiency consideration'' as the exact reduction of
 the in-sample risk of least squares from $\sigma^2(p+q)/N$ to $\sigma^2p/N$ when $q$
-coefficients are known, which for $p+q>N$ separates a non-identifiable from an
-identifiable problem; the ``focus of learning on the unknown'' with a known ``temporal
-basis'' as the Frisch--Waugh--Lovell partialling-out, valid also for the Lasso; and the
-``Correctness check'' as the exact $\mathrm F$-test of the fixed constant, whose power is
+coefficients are known, which for $p+q>N$, with linearly independent unknown features,
+separates a non-identifiable from an identifiable problem; the ``focus of learning on the
+unknown'' with a known ``temporal basis'' as the Frisch--Waugh--Lovell partialling-out,
+valid also for the Lasso; and the ``Correctness check'' as the classical exact
+$\mathrm F$-test of the fixed constant, whose power is
 governed by exactly the quantity that measures the harm of a wrong constant
 (\thesection.7); the curse of dimensionality
 and intrinsic dimension (\thesection.8); ``$\infty$-information density'' as unbounded
@@ -773,8 +774,9 @@ $\Theta_{\mathsf c_0}=\mathsf c^{-1}(\mathsf c_0)$. \emph{Translating it into th
 architecture} means passing to the \emph{restricted model}
 $(P_\vartheta)_{\vartheta\in\Theta_{\mathsf c_0}}$: estimators and tests are designed for,
 and their risks are evaluated over, $\Theta_{\mathsf c_0}$. A \emph{pre-filter} is a
-deterministic lens $\delta_h$ (Definition~\ref{def:lenses:lens}), $h$ measurable, that is
-applied to the data before learning and chosen with the help of $\mathsf c_0$.
+deterministic lens $\delta_h$ (Definition~\ref{def:lenses:lens}), $h$ measurable, whose
+input space is the sample space of the data: it is applied to the data before learning
+and chosen with the help of $\mathsf c_0$.
 \end{definition}
 
 In an architecture (Definition~\ref{def:lenses:architecture}) a fixed constant can be
@@ -881,8 +883,9 @@ $\mathbf X\beta=\mathbf X\beta'$ forces $\beta=\beta'$ if and only if $\mathbf X
 column rank.
 \end{proof}
 
-The risks in (a) and (b) do not depend on $(\beta,\eta)$, and their proofs use only
-$\E\xi=0$ and $\Cov\xi=\sigma^2I_N$. An in-sample risk at most $\epsilon$ thus requires
+The risk in (a), and the risk in (b) when the constant is correct, do not depend on
+$(\beta,\eta)$, and the proofs of (a) and (b) use only $\E\xi=0$ and $\Cov\xi=
+\sigma^2I_N$. An in-sample risk at most $\epsilon$ thus requires
 $N\ge\sigma^2(p+q)/\epsilon$ observations for joint least squares and $N\ge\sigma^2p/
 \epsilon$ with the correct constant fixed: this is the \emph{``efficiency consideration''} in
 exact form. In regime (D1), with $p,q$ fixed, the gain is the factor $(p+q)/p$. In regime
@@ -892,8 +895,9 @@ decisive. If $p+q>N$, the joint model is not identifiable, whereas the restricte
 identifiable as soon as $\mathbf X$ has full column rank; at $p+q=N$, with full column
 rank, joint least squares interpolates, $\mathbf X\hat\beta+\mathbf Z\hat\eta=Y$, its risk
 is $\sigma^2$, and no degree of freedom is left to estimate $\sigma^2$; the test of
-Theorem~\ref{thm:highdim:ftest}(b) below, which needs $N>p+q$, is then unavailable. In regime (D3) the known
-part may be infinite-dimensional. Let $Y_i=x_i^\top\beta+f(t_i)+\xi_i$, where $x_i^\top$
+Theorem~\ref{thm:highdim:ftest}(b) below, which needs $N>p+q$, is then unavailable. The
+known part may even be infinite-dimensional, the analogue of regime (D3) for the
+parameter. Let $Y_i=x_i^\top\beta+f(t_i)+\xi_i$, where $x_i^\top$
 is the $i$-th row of $\mathbf X$, $f\in C([0,1])$ is a trend and $t_1,\dots,t_N$ are
 distinct. If $f$ were only known to be continuous, then for every $\beta'$ the
 (e.g.\ piecewise linear) continuous function $f'$ interpolating the values
@@ -903,8 +907,8 @@ observations; if $f=f_0$ is known, $\beta$ is identifiable as soon as $\mathbf X
 column rank, and the proof of (b), with $\mathbf Z\eta_0$ replaced by $(f_0(t_i))_{i\le
 N}$, gives the risk $\sigma^2p/N$.
 
-The \emph{``temporal basis for time-series''} is the case in which the basis $\mathbf Z$ is
-known but its coefficient $\eta$ is not. Learning can then still be focused on $\beta$, by
+We read the \emph{``temporal basis for time-series''} as the case in which the basis
+$\mathbf Z$ is known but its coefficient $\eta$ is not. Learning can then still be focused on $\beta$, by
 projecting the known basis out of the data and out of the features, at no loss relative
 to the joint fit.
 
@@ -1007,13 +1011,17 @@ Theorem~\ref{thm:highdim:fwl}(c). In regime (D2) with $d\gg N$, the known basis 
 handled exactly and the unknown high-dimensional part by the Lasso.
 \end{remark}
 
-The \emph{``Correctness check''} of \cite[p.~2]{FP} compares the data with the
-restricted model. It rests on
-the following description of Gaussian vectors along orthogonal subspaces.
+We formalize the \emph{``Correctness check''} of \cite[p.~2]{FP} as the classical
+$\mathrm F$-test of the linear hypothesis $\eta=\eta_0$, which compares the data with the
+restricted model. Lemma~\ref{lem:highdim:cochran} and
+Theorem~\ref{thm:highdim:ftest}(a)--(c),(e) are standard facts of the theory of the
+Gaussian linear model, and (d) is an elementary consequence; all proofs are given in full.
+The
+test rests on the following description of Gaussian vectors along orthogonal subspaces.
 
 \begin{lemma}[Gaussian projections]\label{lem:highdim:cochran}
 Let $\xi\sim\mathrm N(0,\sigma^2I_N)$, $\sigma>0$, and let $L_1,\dots,L_J$ be mutually
-orthogonal subspaces of $\R^N$ of dimensions $r_1,\dots,r_J$. Then the projections
+orthogonal subspaces of $\R^N$ of positive dimensions $r_1,\dots,r_J$. Then the projections
 $\Pi_{L_1}\xi,\dots,\Pi_{L_J}\xi$ are independent. Moreover, if $a\in L_k$ and
 $g\sim\mathrm N(0,I_{r_k})$, then
 \[\Law\big(\sigma^{-2}\norm{a+\Pi_{L_k}\xi}^2\big)=\Law\big(\norm{g+\sigma^{-1}\norm a\,
@@ -1023,19 +1031,20 @@ in particular, $\sigma^{-2}\norm{\Pi_{L_k}\xi}^2\sim\chi^2_{r_k}$.
 
 \begin{proof}
 There are an orthonormal basis $u_1,\dots,u_N$ of $\R^N$ and disjoint sets
-$I_1,\dots,I_J\subseteq\{1,\dots,N\}$ such that, for each $k$, $(u_i)_{i\in I_k}$ is a
-basis of $L_k$ whose first element is $a/\norm a$ if $a\ne0$. With $U=(u_1,\dots,u_N)$, we have $U^\top\xi\sim\mathrm N(0,
+$I_1,\dots,I_J\subseteq\{1,\dots,N\}$ such that, for each $j$, $(u_i)_{i\in I_j}$ is a
+basis of $L_j$, the first element of $(u_i)_{i\in I_k}$ being $a/\norm a$ if $a\ne0$.
+With $U=(u_1,\dots,u_N)$, we have $U^\top\xi\sim\mathrm N(0,
 \sigma^2U^\top U)=\mathrm N(0,\sigma^2I_N)$, so the variables $\zeta_i=\ip\xi{u_i}/\sigma$
-are i.i.d.\ $\mathrm N(0,1)$. Now $\Pi_{L_k}\xi=\sigma\sum_{i\in I_k}\zeta_iu_i$ depends
-only on $(\zeta_i)_{i\in I_k}$, which gives the independence, and
+are i.i.d.\ $\mathrm N(0,1)$. Now $\Pi_{L_j}\xi=\sigma\sum_{i\in I_j}\zeta_iu_i$ depends
+only on $(\zeta_i)_{i\in I_j}$, which gives the independence, and
 \[\norm{a+\Pi_{L_k}\xi}^2=\sigma^2\sum_{i\in I_k}\big(\zeta_i+\ip a{u_i}/\sigma\big)^2,\]
 where $\ip a{u_i}=\norm a$ for the first index $i$ of $I_k$ and $\ip a{u_i}=0$ for the
 others.
 \end{proof}
 
 \begin{theorem}[Correctness check: the exact $\mathrm F$-test]\label{thm:highdim:ftest}
-In the model \eqref{eq:highdim:linmodel} let $[\mathbf X\ \mathbf Z]$ have full column
-rank and $m=N-p-q\ge1$. Let $(\hat\beta,\hat\eta)$ be the joint least-squares
+In the model \eqref{eq:highdim:linmodel} let, except in (e), $[\mathbf X\ \mathbf Z]$ have
+full column rank and $m=N-p-q\ge1$. Let $(\hat\beta,\hat\eta)$ be the joint least-squares
 coefficient, $\mathrm{RSS}_1=\norm{M_{[\mathbf X\ \mathbf Z]}Y}^2$, $\mathrm{RSS}_0=
 \norm{M_{\mathbf X}(Y-\mathbf Z\eta_0)}^2$, $\hat\sigma^2=\mathrm{RSS}_1/m$,
 \begin{equation}\label{eq:highdim:fstat}
@@ -1053,8 +1062,9 @@ X}\mathbf Z)^{-1}$, the estimated covariance of $\hat\eta$.
 
 (b) The variable $W=\mathrm{RSS}_1/\sigma^2$ has the law $\chi^2_m$ and is independent
 of the difference $\mathrm{RSS}_0-\mathrm{RSS}_1$, which has the law of the variable
-$\sigma^2\norm{g+\delta e_1}^2$, where $g\sim\mathrm N(0,I_q)$. In particular, if the constant is correct, then $T\sim\mathrm F_{q,m}$ whatever
-$\beta$ and $\sigma$, and the check rejecting $\eta=\eta_0$ when $T>f_{q,m;1-\alpha}$ has
+$\sigma^2\norm{g+\delta e_1}^2$, where $g\sim\mathrm N(0,I_q)$. In particular, if the
+constant is correct, then $T\sim\mathrm F_{q,m}$ whatever $\beta$ and $\sigma$, and the
+check rejecting $\eta=\eta_0$ when $T>f_{q,m;1-\alpha}$ has
 level exactly $\alpha$.
 
 (c) The rejection probability depends on $(\beta,\eta,\sigma)$ only through $\delta$; it is
@@ -1069,8 +1079,8 @@ uniformly over all designs and parameters; in particular, every wrong constant t
 harmful in the sense of (c) is detected with probability tending to $1$.
 
 (e) \emph{(Known noise level.)} If $\sigma$ is known, then for every $\mathbf X$ of full
-column rank $p<N$ and every $\mathbf Z$, with no further condition (so $p+q>N$ is
-allowed), $\mathrm{RSS}_0/\sigma^2$ has the law of $\norm{g'+\delta e_1}^2$ with $g'\sim
+column rank $p<N$ and every $\mathbf Z$ (so that $p+q>N$ is allowed),
+$\mathrm{RSS}_0/\sigma^2$ has the law of $\norm{g'+\delta e_1}^2$ with $g'\sim
 \mathrm N(0,I_{N-p})$; the check rejecting when $\mathrm{RSS}_0/\sigma^2$ exceeds the
 $(1-\alpha)$-quantile of $\chi^2_{N-p}$ has level $\alpha$, and its rejection probability
 is nondecreasing in $\delta$.
@@ -1587,8 +1597,9 @@ in-sample risk of least squares from $\sigma_v^2(p_v+q_v)/N_v$ to $\sigma_v^2p_v
 (Proposition~\ref{prop:highdim:fixing}), which is decisive in (D2) when $q_v/N_v$ has a
 positive limit; with them, $\beta_v$ is identifiable as soon as $\mathbf X_v$ has full
 column rank, even when $p_v+q_v>N_v$, where $(\beta_v,\eta_v)$ is not, or when the known
-part is infinite-dimensional (D3). A known basis with unknown coefficients is partialled
-out at no loss (Theorem~\ref{thm:highdim:fwl}, Remark~\ref{rem:highdim:lassobasis}), and
+part is infinite-dimensional (the analogue of (D3) for the parameter). A known basis with
+unknown coefficients is partialled out at no loss relative to the joint fit
+(Theorem~\ref{thm:highdim:fwl}, Remark~\ref{rem:highdim:lassobasis}), and
 the check of a constant detects every harmful error with probability tending to $1$ as
 $q_v$ and $N_v-p_v-q_v$ grow (Theorem~\ref{thm:highdim:ftest}(d)). In the count, a
 constant shared by all nodes is learned from the nodes at the total cost $\sigma^2q$,

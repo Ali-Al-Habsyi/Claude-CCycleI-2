@@ -37,10 +37,10 @@ Data-space Set-up} that \emph{``Deployment of algorithms are dependent on synchr
 by synchronization in time-indices and by synchronization in location-indices''}, that
 \emph{``Time-delay poses no obstacle to synchronization over indices that include a
 time-index''} and that \emph{``for synchronization over indices other than time does one need a
-sense of order over the indices more than enumeration''} \cite[p.~8]{FP}. On page~9,
-\emph{``the lens sharpness is adjusted by a learner that has learned or is learning the optimal
-adjustment of lenses''}, the Proposal asks \emph{``How else might an optimal lens be chosen?''},
-and under \emph{Exhibitability One} it asks \emph{``Data can take many forms, thus would a
+sense of order over the indices more than enumeration''} \cite[p.~8]{FP}. On page~9 the Proposal
+states that \emph{``the lens sharpness is adjusted by a learner that has learned or is learning the
+optimal adjustment of lenses''}, asks \emph{``How else might an optimal lens be chosen?''}, and,
+under \emph{Exhibitability One}, asks \emph{``Data can take many forms, thus would a
 setting-encoding network be better than interpretation after encoding?''} \cite[p.~9]{FP}. What is
 known in advance enters through \emph{``domain-constants, translatable to learning architecture.
 (Examples are to be found in Hubble's Law's cosmological constants for pre-filtering red-shift and
@@ -682,8 +682,8 @@ $c$ and Hubble's constant $H_0$ as domain constants, is a conversion. By
 Proposition~\ref{prop:lenses:prefilter}(a) the distance lens $\ell^D$ is Blackwell equivalent to
 the redshift lens: converting redshift into distance by a known law loses nothing, in any decision
 problem. (ii) Discarding the blue-shifted sources, $S=[0,\infty)$, or retaining only a window
-$S=[z_1,z_2]$ of redshifts, is a selection $g_S$. By Proposition~\ref{prop:lenses:prefilter}(b) it can only raise
-Bayes risks, and by part~(c) it is lossless for a target $\Df$ exactly when the posterior of $\Df$
+$S=[z_1,z_2]$ of redshifts, is a selection $g_S$. By Proposition~\ref{prop:lenses:prefilter}(b)
+it cannot lower any Bayes risk, and by part~(c) it is lossless for a target $\Df$ exactly when the posterior of $\Df$
 is a.s.\ constant on the discarded redshifts. (iii) By (i), the conversion is Blackwell equivalent
 to the raw redshift lens whatever the value of $H_0>0$; the value of a known constant is therefore
 not informational but statistical. A learner that knows the constant has fewer parameters to
@@ -728,7 +728,7 @@ $I(O;Z)=H(O)$ in $[0,\infty]$, and if $\Zc$ is finite with $q$ elements, then $H
 \begin{proof}
 (a) The first assertion is (i)$\Rightarrow$(iv) of Proposition~\ref{prop:lenses:suff}, and the
 second is its final assertion. Trivially $\Df\perp O\mid O$. In Example~\ref{ex:lenses:lda} the
-sufficient encoder is a nonzero linear functional on $\R^d$, and in Theorem~\ref{thm:lenses:gauss}
+sufficient encoder is a linear functional on $\R^d$, and in Theorem~\ref{thm:lenses:gauss}
 it is a linear map from $\R^d$ to $\R^k$; neither is injective if $d>1$, respectively $d>k$.
 
 (b) Let $\vartheta$ be a regular version of $\Prob(O\in\cdot\mid Z)$, which exists because $\Ob$ is
@@ -943,8 +943,9 @@ therefore optimal exactly when they are sufficient, and neither can be better th
 observation. Any advantage of an encoder is statistical. With $N$ samples in high dimension, the
 estimation term of Theorem~\ref{thm:lenses:twostage} is governed by the dimension of the
 representation rather than by that of the observation (Remark~\ref{rem:lenses:stagedim}), at the
-price of the insufficiency term: a setting-encoding network learned from the same $N$ samples pays
-for its own estimation, whereas a generic encoding fixed in advance, or learned in Stage~1 on other
+price of the insufficiency term: a setting-encoding network learned from the same samples pays
+for its own estimation (after sample splitting, Theorem~\ref{thm:lenses:twostage} applies with $N$
+the size of the part reserved for Stage~2), whereas a generic encoding fixed in advance, or learned in Stage~1 on other
 data, costs no samples of the setting but may be insufficient. The construction of encoders by the
 obs-CNN tree is the subject of Section~\ref{sec:obscnn}, and the statistics of high-dimensional
 observations that of Section~\ref{sec:highdim}.
@@ -1428,6 +1429,195 @@ synchronization for simulation pre-deploy''} \cite[p.~1]{FP}. Under the hypothes
 Theorem~\ref{thm:lenses:simreal}(c) its constants are $\kappa=\max_u\sum_vc_{vu}$ and
 $\varepsilon=\sum_v\varepsilon_v$.
 
+The simulated world may also be used to see more of what is rare in the real one. \FP{} envisages
+\emph{``simulated mirages for amplification of subsets of setting features''} and expects that
+\emph{``Results in deep generative network will serve as a basis for observing beyond the
+plain''} \cite[p.~14]{FP}. We formalize a mirage as a mixture of the real law with a generated
+law, and the amplification of a subset of features as a reweighting by a likelihood ratio.
+
+\begin{definition}[Simulated mirage; amplification of features]\label{def:lenses:mirage}
+Let $\Xc$ be a Polish data space, $P\in\Pc(\Xc)$ the law of the real setting and $P_\theta$ a law
+generated by a DGN (Definition~\ref{def:lenses:dgn}). For $\alpha\in[0,1]$ the \emph{mirage
+mixture} is
+\begin{equation}\label{eq:lenses:mixture}
+\bar P_\alpha=(1-\alpha)P+\alpha P_\theta ,
+\end{equation}
+the law of the random element that equals $X'$ on $\{\xi=1\}$ and $X$ on $\{\xi=0\}$, for
+independent $X\sim P$, $X'\sim P_\theta$ and $\xi$ with $\Prob(\xi=1)=\alpha=1-\Prob(\xi=0)$: a
+fraction $\alpha$ of the data is simulated. Let $\varphi\colon\Xc\to\Xc_\varphi$ be a measurable
+\emph{feature map} into a Polish space (for $\Xc=\prod_{j\in J}\Xc_j$ and a subset $S\subseteq J$
+of setting features, $\varphi(x)=x_S=(x_j)_{j\in S}$), and let $\mathsf w\colon\Xc_\varphi\to
+[0,\infty)$ be measurable with $c_{\mathsf w}=\int\mathsf w\circ\varphi\,\dd P\in(0,\infty)$. The
+\emph{amplification} of the features $\varphi$ by the weight $\mathsf w$ is the law
+\begin{equation}\label{eq:lenses:amplify}
+P^{\mathsf w}(\dd x)=c_{\mathsf w}^{-1}\,\mathsf w(\varphi(x))\,P(\dd x).
+\end{equation}
+\end{definition}
+
+For instance, $\mathsf w=r\ind_A+\ind_{\Xc_\varphi\setminus A}$ with $r>1$ multiplies the odds of
+the feature event $\{\varphi\in A\}$ by $r$.
+
+\begin{proposition}[Mirages and amplification]\label{prop:lenses:mirage}
+In the setting of Definition~\ref{def:lenses:mirage}:
+\begin{enumerate}
+\item[(a)] If $\varrho$ is a complete metric inducing the topology of $\Xc$ and
+$P,P_\theta\in\Pc_1(\Xc)$, then $\bar P_\alpha\in\Pc_1(\Xc)$, $W_1(\bar
+P_\alpha,P)=\alpha\,W_1(P_\theta,P)$, and for every Lipschitz function $f\colon\Xc\to\R$
+\begin{equation}\label{eq:lenses:miragebound}
+\Big|\int f\,\dd\bar P_\alpha-\int f\,\dd P\Big|=\alpha\,\Big|\int f\,\dd P_\theta-\int f\,\dd
+P\Big|\le\alpha\,\Lip(f)\,W_1(P_\theta,P).
+\end{equation}
+\item[(b)] $P^{\mathsf w}\ll P$ with $\dd P^{\mathsf w}/\dd P=c_{\mathsf w}^{-1}\,\mathsf
+w\circ\varphi$; the image of $P^{\mathsf w}$ under $\varphi$ is $c_{\mathsf w}^{-1}\mathsf
+w\cdot\varphi_\#P$; and every regular version of the conditional law of $X$ given $\varphi(X)$
+for $X\sim P$ is also one for $X\sim P^{\mathsf w}$. Amplification changes the law of the
+amplified features and nothing else.
+\item[(c)] $P\ll P^{\mathsf w}$ if and only if $\mathsf w\circ\varphi>0$ $P$-a.s. In that case
+importance reweighting is exact:
+\begin{equation}\label{eq:lenses:reweight}
+\int f\,\dd P=\int f\,\frac{c_{\mathsf w}}{\mathsf w\circ\varphi}\,\dd P^{\mathsf w}
+\end{equation}
+for every measurable $f$ that is nonnegative or $P$-integrable. If
+$P(\mathsf w\circ\varphi=0)>0$, then no measurable function $\rho\ge0$ satisfies
+$\int f\,\dd P=\int f\rho\,\dd P^{\mathsf w}$ for all bounded measurable $f$.
+\item[(d)] If $\alpha<1$, then $P\ll\bar P_\alpha$ and $\dd P/\dd\bar P_\alpha\le(1-\alpha)^{-1}$
+$\bar P_\alpha$-a.s. If moreover the DGN generates the amplified law, $P_\theta=P^{\mathsf w}$,
+then $\bar P_\alpha=P^{\mathsf w_\alpha}$ with $\mathsf w_\alpha=1-\alpha+\alpha c_{\mathsf
+w}^{-1}\mathsf w\ge1-\alpha$, and $\dd P/\dd\bar P_\alpha=1/(\mathsf w_\alpha\circ\varphi)$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+(a) For $x_0\in\Xc$, $\int\varrho(x_0,\cdot)\,\dd\bar P_\alpha=(1-\alpha)\int\varrho(x_0,\cdot)\,\dd
+P+\alpha\int\varrho(x_0,\cdot)\,\dd P_\theta<\infty$, and a Lipschitz $f$ is integrable under every
+law in $\Pc_1(\Xc)$ because $\abs{f(x)}\le\abs{f(x_0)}+\Lip(f)\varrho(x_0,x)$. As the integral is
+linear in the measure, $\int f\,\dd\bar P_\alpha-\int f\,\dd P=\alpha(\int f\,\dd P_\theta-\int
+f\,\dd P)$, and \eqref{eq:lenses:kr} gives \eqref{eq:lenses:miragebound}. Taking the supremum over
+all $f$ with $\Lip(f)\le1$ on both sides and using the Kantorovich--Rubinstein theorem
+(Theorem~\ref{thm:lenses:simreal}(a)) yields $W_1(\bar P_\alpha,P)=\alpha\,W_1(P_\theta,P)$.
+
+(b) The density is read off from \eqref{eq:lenses:amplify}, and the image law follows by the
+change-of-variables formula. Let $\varkappa$ be a regular version of the conditional law of $X$
+given $\varphi(X)$ under $P$, so that $\int\ind_B\,(u\circ\varphi)\,\dd
+P=\int\varkappa(\varphi,B)\,(u\circ\varphi)\,\dd P$ for $B\in\Bor(\Xc)$ and measurable
+$u\ge0$ on $\Xc_\varphi$. With $u=\ind_C\mathsf w$, $C\in\Bor(\Xc_\varphi)$, this gives
+\[
+P^{\mathsf w}\big(B\cap\varphi^{-1}(C)\big)=c_{\mathsf w}^{-1}\int\ind_B\,(\ind_C\mathsf w)\circ\varphi\,\dd P
+=\int\varkappa(\varphi,B)\,\ind_C\circ\varphi\,\dd P^{\mathsf w},
+\]
+which is the defining property of a regular version of the conditional law under $P^{\mathsf w}$.
+
+(c) If $\mathsf w\circ\varphi>0$ $P$-a.s.\ and $P^{\mathsf w}(A)=0$, then $\int_A\mathsf
+w\circ\varphi\,\dd P=0$, hence $P(A)=0$. For measurable $f\ge0$,
+$\int f\,c_{\mathsf w}(\mathsf w\circ\varphi)^{-1}\,\dd P^{\mathsf w}=\int_{\{\mathsf
+w\circ\varphi>0\}}f\,\dd P=\int f\,\dd P$, and $P$-integrable $f$ are treated through $f^+$ and
+$f^-$. If $A=\{\mathsf w\circ\varphi=0\}$ has $P(A)>0$, then $P^{\mathsf w}(A)=0$, so
+$P\not\ll P^{\mathsf w}$, and a function $\rho$ as stated would give $P(A)=\int\ind_A\rho\,\dd
+P^{\mathsf w}=0$.
+
+(d) $\bar P_\alpha(A)\ge(1-\alpha)P(A)$ for all $A$, so $P\ll\bar P_\alpha$, and the density
+$\rho=\dd P/\dd\bar P_\alpha$ satisfies $\int_A\big(\rho-(1-\alpha)^{-1}\big)\,\dd\bar P_\alpha\le0$
+for every $A$; for $A=\{\rho>(1-\alpha)^{-1}\}$ this forces $\bar P_\alpha(A)=0$. If $P_\theta=P^{\mathsf
+w}$, then $\bar P_\alpha=(\mathsf w_\alpha\circ\varphi)\cdot P$ with $\int\mathsf
+w_\alpha\circ\varphi\,\dd P=1$, i.e.\ $\bar P_\alpha=P^{\mathsf w_\alpha}$ and $c_{\mathsf
+w_\alpha}=1$, and (c) applies because $\mathsf w_\alpha\ge1-\alpha>0$.
+\end{proof}
+
+By (a), a mirage with simulated fraction $\alpha$ moves every Lipschitz statistic of the data by at
+most $\alpha\Lip(f)W_1(P_\theta,P)$, however poor the generator; by (b) and (c), an amplified law
+can be used to learn about the real one exactly when the weight vanishes only on a set of feature
+values of $P$-probability zero, and \eqref{eq:lenses:reweight} then converts amplified expectations
+into real ones; by (d), mixing
+real data into a mirage keeps the likelihood ratio below $(1-\alpha)^{-1}$, at the price of diluting
+the amplification from $\mathsf w$ to $\mathsf w_\alpha$.
+
+\begin{remark}[Amplifying many features at once]\label{rem:lenses:amplify}
+The identity \eqref{eq:lenses:reweight} is exact, but its sample version degrades exponentially in
+the number of amplified features. Let $P=\bigotimes_{j\in J}P_j$ on $\Xc=\prod_{j\in J}\Xc_j$, let
+$S\subseteq J$ have $s<\infty$ elements, and let $\mathsf w(x_S)=\prod_{j\in S}\mathsf w_j(x_j)$
+with measurable $\mathsf w_j>0$ and $\int\mathsf w_j\,\dd P_j=1$. Then $c_{\mathsf w}=1$, the
+likelihood ratio is $\rho=\dd P/\dd P^{\mathsf w}=\prod_{j\in S}\mathsf w_j(x_j)^{-1}$, and, as
+$\dd P^{\mathsf w}=\rho^{-1}\dd P$, Tonelli's theorem gives
+\[
+\int\rho^2\,\dd P^{\mathsf w}=\int\rho\,\dd P=\prod_{j\in S}\int\mathsf w_j^{-1}\,\dd P_j ,
+\]
+where each factor is at least $1$ by Jensen's inequality, with equality only if $\mathsf w_j=1$
+$P_j$-a.s. For $X_1,\dots,X_N$ i.i.d.\ with law $P^{\mathsf w}$, the estimator
+$\frac1N\sum_{i=1}^Nf(X_i)\rho(X_i)$ of $\int f\,\dd P$ is unbiased by \eqref{eq:lenses:reweight},
+and for $f=1$ its variance is $\frac1N\big(\prod_{j\in S}\int\mathsf w_j^{-1}\,\dd P_j-1\big)$. If
+$P_j(A_j)=\frac12$ and $\mathsf w_j=1+a$ on $A_j$ and $1-a$ off $A_j$, with $0<a<1$, each factor
+equals $(1-a^2)^{-1}$, and the variance $\frac1N\big((1-a^2)^{-s}-1\big)$ grows exponentially in the
+number $s$ of amplified features. In a mirage mixture, by contrast,
+Proposition~\ref{prop:lenses:mirage}(d) gives $\int\rho^2\,\dd\bar P_\alpha\le(1-\alpha)^{-1}\int
+\rho\,\dd\bar P_\alpha=(1-\alpha)^{-1}$ for $\rho=\dd P/\dd\bar P_\alpha$, so the reweighted
+estimator of the mean of a statistic with values in $[0,1]$ has variance at most
+$(N(1-\alpha))^{-1}$, whatever $s$.
+\end{remark}
+
+Finally, correctness established in a simple and well-understood setting is to carry over to more
+complex ones: \emph{``Simple settings will serve as foundations for complex setting for correctness
+verification''}, and \emph{``Generalization to new settings to be ancored [sic] in deployment to
+setting of sure expected functionality''} \cite[p.~14]{FP}. We call a setting one \emph{of sure
+expected functionality} for a predictor $h$ if the risk of $h$ under its data law is known, and
+quantify the anchoring by the Kantorovich--Rubinstein bound.
+
+\begin{proposition}[Transfer from a setting of sure expected functionality]\label{prop:lenses:transfer}
+Let $(\Xc,\varrho)$ be a Polish metric space, let $P_{\mathrm s},P_{\mathrm t}\in\Pc_1(\Xc)$ be
+the laws of the data in a simple (source) setting and in a target setting, let $\mathsf H$ be a set
+of predictors and, for $h\in\mathsf H$, let $\lambda_h\colon\Xc\to\R$ be the loss of $h$ at the
+data point $x$, assumed $L$-Lipschitz for every $h$. Put $\mathcal R_{\mathrm
+s}(h)=\int\lambda_h\,\dd P_{\mathrm s}$ and $\mathcal R_{\mathrm t}(h)=\int\lambda_h\,\dd
+P_{\mathrm t}$.
+\begin{enumerate}
+\item[(a)] $\abs{\mathcal R_{\mathrm t}(h)-\mathcal R_{\mathrm s}(h)}\le L\,W_1(P_{\mathrm
+s},P_{\mathrm t})$ for every $h\in\mathsf H$.
+\item[(b)] If $h_{\mathrm s}\in\mathsf H$ and $\eta\ge0$ satisfy $\mathcal R_{\mathrm
+s}(h_{\mathrm s})\le\inf_{h\in\mathsf H}\mathcal R_{\mathrm s}(h)+\eta$, then $\mathcal R_{\mathrm
+t}(h_{\mathrm s})\le\inf_{h\in\mathsf H}\mathcal R_{\mathrm t}(h)+\eta+2L\,W_1(P_{\mathrm
+s},P_{\mathrm t})$.
+\item[(c)] For a ladder of settings $P_{\mathrm s}=P_0,P_1,\dots,P_m=P_{\mathrm t}$ in
+$\Pc_1(\Xc)$, $\abs{\mathcal R_{\mathrm t}(h)-\mathcal R_{\mathrm s}(h)}\le
+L\sum_{i=1}^mW_1(P_{i-1},P_i)$.
+\item[(d)] If, instead of being Lipschitz, the losses $\lambda_h$ are measurable with values in
+$[0,1]$, then, for arbitrary $P_{\mathrm s},P_{\mathrm t}\in\Pc(\Xc)$, $\abs{\mathcal R_{\mathrm
+t}(h)-\mathcal R_{\mathrm s}(h)}\le\TV(P_{\mathrm s},P_{\mathrm t})\le\sqrt{\KL(P_{\mathrm
+t}\Vert P_{\mathrm s})/2}$.
+\item[(e)] Let $\Xc=\Ob\times\Yc$ carry the metric
+$\varrho((o,y),(o',y'))=\varrho_{\Ob}(o,o')+\varrho_{\Yc}(y,y')$, let $(\Ac,\varrho_{\Ac})$ be a
+metric space, and let $\lambda\colon\Yc\times\Ac\to\R$ satisfy
+\[
+\abs{\lambda(y,a)-\lambda(y',a')}\le L_\lambda\big(\varrho_{\Yc}(y,y')+\varrho_{\Ac}(a,a')\big).
+\]
+If $h\colon\Ob\to\Ac$ is $L_h$-Lipschitz, then $\lambda_h(o,y)=\lambda(y,h(o))$ is
+$L_\lambda\max\{1,L_h\}$-Lipschitz.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+(a) is \eqref{eq:lenses:kr} for $f=\lambda_h$, which is integrable under $P_{\mathrm s}$ and
+$P_{\mathrm t}$ as in the proof of Proposition~\ref{prop:lenses:mirage}(a). (b) For every
+$h\in\mathsf H$, by (a) twice, $\mathcal R_{\mathrm t}(h_{\mathrm s})\le\mathcal R_{\mathrm
+s}(h_{\mathrm s})+LW_1\le\mathcal R_{\mathrm s}(h)+\eta+LW_1\le\mathcal R_{\mathrm
+t}(h)+\eta+2LW_1$ with $W_1=W_1(P_{\mathrm s},P_{\mathrm t})$; take the infimum over $h$. (c)
+Write $\mathcal R_{\mathrm t}(h)-\mathcal R_{\mathrm s}(h)$ as a telescoping sum over the ladder
+and apply (a) to each step. (d) As in the proof of
+Proposition~\ref{prop:lenses:excess}(c), $\abs{\int g\,\dd\mu-\int g\,\dd\nu}\le\TV(\mu,\nu)$ for
+measurable $g$ with values in $[0,1]$; the second inequality is Pinsker's inequality
+(Lemma~\ref{lem:prelim:pinsker}). (e) $\abs{\lambda(y,h(o))-\lambda(y',h(o'))}\le
+L_\lambda\big(\varrho_{\Yc}(y,y')+L_h\varrho_{\Ob}(o,o')\big)\le L_\lambda\max\{1,L_h\}\,
+\varrho((o,y),(o',y'))$.
+\end{proof}
+
+For the absolute loss $\lambda(y,a)=\abs{y-a}$ on $\Yc=\Ac=\R$ one has $L_\lambda=1$, and for the
+squared loss on $[-B,B]^2$, $L_\lambda=4B$, since $\abs{(y-a)^2-(y'-a')^2}\le4B(\abs{y-y'}
++\abs{a-a'})$ there. Part~(a) is the anchoring: a risk verified in a setting of sure expected
+functionality carries over to the new setting up to $L\,W_1(P_{\mathrm s},P_{\mathrm t})$. Part~(c)
+formalizes simple settings as foundations: a complex setting reached through a ladder of small steps
+inherits the verification up to the accumulated cost of the steps. For two Gaussian settings
+$\mathrm N(m_{\mathrm s},\Sigma)$ and $\mathrm N(m_{\mathrm t},\Sigma)$ on $\R^d$ with the
+Euclidean metric, $W_1=\abs{m_{\mathrm s}-m_{\mathrm t}}$: the translation coupling gives
+``$\le$'', and if $m_{\mathrm s}\ne m_{\mathrm t}$, \eqref{eq:lenses:kr} for the $1$-Lipschitz
+function $x\mapsto u^\top x$, $u=(m_{\mathrm s}-m_{\mathrm t})/\abs{m_{\mathrm s}-m_{\mathrm t}}$,
+gives ``$\ge$''.
+
 \Para{\thesection.10. Modules and lenses indexed by data-nodes.} The $\ast\ast\ast$-box is a list of
 node domains, \emph{``interlinked by representation of [Reality] by [GlobeMaps, PcChips, MolStruct,
 ConductCrossObservation]''} \cite[p.~3]{FP}; the DL-StarSystem is to \emph{``Start rudimentarily
@@ -1670,6 +1860,51 @@ I(\Df;O_V)=\tfrac12\ln\det\Big(I_k+\sum_{v\in V}S_v\Big),\qquad
 \end{equation}
 \end{remark}
 
+\begin{remark}[Data types, conversions and the ladder of scales]\label{rem:lenses:datatypes}
+(a) \emph{Conversions.} The data types \emph{``Numeric Array, Image, Sound (convertible to Image),
+Numeric Array $\rightarrow$ Image by Image Generator, DeepDream''} \cite[p.~16]{FP} are Polish
+spaces, such as $\R^m$, $\R^{p_1\times p_2\times3}$ and $L^2(\R)$, and a change of the data type
+of a node observation is a pre-filter in the sense of Definition~\ref{def:lenses:prefilter}, which
+is a conversion when it is injective. By the Lusin--Souslin theorem, an injective Borel map between
+standard Borel spaces has a Borel image and is a Borel isomorphism onto it
+\cite[Theorem~15.1, Corollary~15.2]{Kechris1995classical}; accordingly, by
+Proposition~\ref{prop:lenses:prefilter}(a), lenses related by a conversion are Blackwell
+equivalent. Examples of conversions are the arrangement of $m=p_1p_2$ numbers as a $p_1\times p_2$
+image (a permutation of coordinates), an injective image generator, and the short-time Fourier
+transform
+\[
+V_\psi f(x,\xi)=\int_{\R}f(t)\,\overline{\psi(t-x)}\,e^{-2\pi it\xi}\,\dd t\qquad(x,\xi\in\R)
+\]
+of a sound $f\in L^2(\R)$ with a window $\psi\in L^2(\R)\setminus\{0\}$, which satisfies
+$\norm{V_\psi f}_{L^2(\R^2)}=\norm{\psi}_{L^2(\R)}\norm{f}_{L^2(\R)}$ \cite[Chapter~3]{Grochenig2001}
+and is therefore an injective bounded linear map from $L^2(\R)$ into $L^2(\R^2)$. Changes of data
+type that are not injective are garblings that may lose information: the spectrogram
+$\abs{V_\psi f}^2$ does not distinguish $f$ from $-f$, and quantization to finitely many grey levels is many-to-one; by
+Proposition~\ref{prop:lenses:prefilter}(b), they lose nothing for $\Df$ exactly when they are
+sufficient. Node-wise changes of data type $g_v$, $v\in V$, define the Borel map
+$(o_v)_{v}\mapsto(g_v(o_v))_{v}$ on $\Ob_V$ (Lemma~\ref{lem:lenses:polish}(b)), which is injective
+if every $g_v$ is; node-wise conversions therefore preserve the Blackwell class of a product lens
+$\ell_V$ for every $n\le\aleph_0$.
+
+(b) \emph{Scales.} We read \emph{``Microscale $\rightarrow$ Exascale''} \cite[p.~16]{FP} as a
+ladder of resolutions. Let $(\mathcal V_j)_{j\in\Z}$ be an increasing sequence of closed subspaces of
+$L^2(\R)$ with dense union and trivial intersection (for instance the approximation spaces of a
+multiresolution analysis, which is treated in Section~\ref{sec:continuum}), and let $P_j$ be the
+orthogonal projection onto $\mathcal V_j$. On the world space $\lensesW=L^2(\R)$ the deterministic lenses
+$\delta_{P_j}$, $j\in\N$, form a sharpening chain (Definition~\ref{def:lenses:chain}) with the
+garblings $G_j=\delta_{P_j}$, because $P_jP_{j+1}=P_j$. By Theorem~\ref{thm:lenses:limit}(a) its
+limit lens is $\delta_{h_\infty}$ with $h_\infty(w)=(P_jw)_{j\in\N}$, and it is Blackwell
+equivalent to the perfect lens: $\norm{w-P_jw}=\operatorname{dist}(w,\mathcal V_j)\to0$ by density of
+$\bigcup_j\mathcal V_j$, so the identity of $\lensesW$ is the pointwise limit of the
+$\sigma(h_\infty)$-measurable maps $P_j$, and Proposition~\ref{prop:lenses:deterministic} together
+with Lemma~\ref{lem:lenses:preorder} applies. In the coarse direction, for $k\ge j$ one has
+$\norm{P_{-j}w-P_{-k}w}^2=\norm{P_{-j}w}^2-\norm{P_{-k}w}^2$, so $(P_{-j}w)_{j\in\N}$ is a Cauchy
+sequence whose limit lies in $\bigcap_j\mathcal V_j=\{0\}$: as the scale coarsens, the observations of every
+world state tend to $0$, and the lenses approach the blind lens $\delta_0$ pointwise. At level $j$
+the Haar multiresolution analysis resolves $2^j$ coefficients per unit length; resolution sequences
+of lenses and the corresponding regimes D1--D3 are studied in Section~\ref{sec:highdim}.
+\end{remark}
+
 \Para{Variation over the count of data-nodes and high dimensionality.} We summarize the dependence
 of the results of this section on $n=\abs V$ and on the dimensions $d_v$ (regimes R1--R5 and D1--D3
 of Definition~\ref{def:prelim:nodes}).
@@ -1678,9 +1913,12 @@ of Definition~\ref{def:prelim:nodes}).
 with no constant depending on $n$ or $d_v$: Lemma~\ref{lem:lenses:preorder},
 Theorems~\ref{thm:lenses:garbling}, \ref{thm:lenses:limit}, \ref{thm:lenses:minimal},
 \ref{thm:lenses:closedloop} and~\ref{thm:lenses:dgn}(a), Propositions~\ref{prop:lenses:deterministic},
-\ref{prop:lenses:suff}, \ref{prop:lenses:ib}, \ref{prop:lenses:product}
-and~\ref{prop:lenses:randomnodes}, and Corollaries~\ref{cor:lenses:info}
-and~\ref{cor:lenses:growing}. By Lemma~\ref{lem:lenses:polish} they cover every node set with $n\le\aleph_0$ (R1--R4, and R5
+\ref{prop:lenses:suff}, \ref{prop:lenses:prefilter}, \ref{prop:lenses:generation},
+\ref{prop:lenses:ib}, \ref{prop:lenses:mirage}, \ref{prop:lenses:transfer},
+\ref{prop:lenses:product} and~\ref{prop:lenses:randomnodes}, and
+Corollaries~\ref{cor:lenses:info} and~\ref{cor:lenses:growing}; in
+Propositions~\ref{prop:lenses:mirage} and~\ref{prop:lenses:transfer} the dimensions enter only
+through the distances $W_1$, $\TV$ and $\KL$ between the laws involved (item (vi)). By Lemma~\ref{lem:lenses:polish} they cover every node set with $n\le\aleph_0$ (R1--R4, and R5
 in its countable form) and every $d_v\in\N\cup\{\infty\}$ (D1--D3). Blackwell's converse,
 in the form stated in Theorem~\ref{thm:lenses:blackwell}, assumes finite world and observation
 spaces, i.e.\ finitely many nodes with finite alphabets; beyond that case one passes to Le~Cam's
@@ -1720,4 +1958,25 @@ $\varepsilon=\sum_v\varepsilon_v\le n\max_v\varepsilon_v$ and $\kappa=\max_u\sum
 complete digraph with $\varepsilon_v=\varepsilon_0$, $c_{vv}=\kappa_0$ and $c_{vu}=c$ ($u\ne v$),
 the time-uniform sim-to-real gap is at most $\Lip(f)\,n\varepsilon_0/(1-\kappa_0-(n-1)c)$, provided
 $\kappa_0+(n-1)c<1$. The dimensions $d_v$ enter only through the node metrics $\varrho_v$.
+\item[(vi)] \emph{Pre-filters, codes, mirages and transfer.} Node-wise injective conversions
+preserve the Blackwell class of $\ell_V$ for every $n\le\aleph_0$ and all dimensions
+(Remark~\ref{rem:lenses:datatypes}). Prediction needs only a sufficient code, which in the Gaussian
+case \eqref{eq:lenses:gaussnodes} has dimension $k$, whatever $n$ and the $d_v$; exact
+regeneration of $n<\infty$ independent node observations with countable alphabets through a code
+with $q$ values requires
+$\ln q\ge H(O_V)=\sum_{v\in V}H(O_v)$ (Proposition~\ref{prop:lenses:generation}(c)), a code length
+at least linear in $n$ when the node entropies are bounded below. Amplifying $s$ independent
+features by the weights of Remark~\ref{rem:lenses:amplify} multiplies the second moment of the
+importance weights by $(1-a^2)^{-s}$, exponentially in $s$, whereas a mirage mixture keeps the
+weights below $(1-\alpha)^{-1}$ for all $n$ and $d$ (Proposition~\ref{prop:lenses:mirage}(d)). The
+bounds \eqref{eq:lenses:miragebound} and Proposition~\ref{prop:lenses:transfer}(a) are free of $n$
+and $d$ in form, and the dependence enters through $W_1$: for node-wise independent settings with
+the sum metric, $W_1(\bigotimes_vP_{\mathrm s,v},\bigotimes_vP_{\mathrm t,v})\le\sum_{v\in
+V}W_1(P_{\mathrm s,v},P_{\mathrm t,v})$ (proof of Theorem~\ref{thm:lenses:simreal}(c)), at most
+$n$ times the largest node distance; for Gaussian settings with a common covariance on $\R^d$,
+$W_1=\abs{m_{\mathrm s}-m_{\mathrm t}}$, which equals $\delta\sqrt d$ when each of the $d$
+coordinates of the mean is shifted by $\delta$; and if the source law is replaced by an empirical
+law of $N$ samples, the transfer bound contains a $W_1$-distance from a law with $N$ atoms, which
+for the uniform target law on $[0,1]^d$ is at least $\frac12(2N\omega_d)^{-1/d}$ by
+\eqref{eq:lenses:w1lower}.
 \end{enumerate}

@@ -13,23 +13,30 @@ require a heavier computer''}, \emph{``One obvious generalization lies in DL-Sta
 the $n$'th order''} \cite[p.~16]{FP}. For observers rather than datasets, \FP{} lists
 \emph{``Multiple observers, multi-agent RL''} and \emph{``Multi-agent, multi-observer swarm
 deployment''} \cite[p.~13]{FP}, and \emph{``Multi-agent, multi-observer for both input and
-output with static central control coordinator''} \cite[p.~14]{FP}. The links between the
-nodes of a system of order $n$ are arrays, \emph{``consider the problem
+output with static central control coordinator''}, adding that \emph{``In every multi-agent
+deployment can a central coordinator steer over the above points''} \cite[p.~14]{FP}. The
+links between the nodes of a system of order $n$ are arrays, \emph{``consider the problem
 $\CrossDL_{\Df}\xrightarrow{L}(L_{ij})_{i,j\in\{1,\dots,n\}}$''} \cite[p.~5]{FP}, and the
-choice between node-specific and shared learners is the hyperparameter
-\emph{``Consideration trade-off training multiple small networks versus training one big
-network''} \cite[p.~12]{FP}. The count is unbounded, \emph{``There, however, is no bound to
+choice between node-specific and shared learners is that of the hyperparameters $r'$ and
+$\lambda_n$, both glossed \emph{``Consideration trade-off training multiple small networks
+versus training one big network''} \cite[p.~12]{FP}. The count is unbounded, \emph{``There, however, is no bound to
 the extent of data-collection, and so is the extent of scale boundless''}
 \cite[p.~20]{FP}, and \FP{} asks for a \emph{``Specification definition `$\Df$ as a
 continuum'\,''} and a \emph{``Specification definition `Statistics of the continuum
 $\Df$'\,''} \cite[p.~19]{FP}.
 
 These passages become: exchangeability (\thesection.1); multiset functions and equivariant
-maps, the ``one big network'' (\thesection.2); empirical-measure functionals
-(\thesection.3); Poisson node processes, the zeta prior and the Chinese restaurant process
-(\thesection.4--\thesection.5); exchangeable arrays and graphons for $(L_{ij})_{i,j\le n}$
-(\thesection.6); the McKean--Vlasov limit of $n$ interacting node-learners
-(\thesection.7). De Finetti's directing measure, the graphon and the McKean--Vlasov flow
+maps, the ``one big network'' read as one parameter-shared network serving all orders, with
+the parameter counts of node-wise, unconstrained and equivariant maps (\thesection.2; the
+same passage is read in Section~\ref{sec:config} as a grouping of the data-nodes with a loss
+weight); empirical-measure functionals (\thesection.3); Poisson node processes, the zeta
+prior and the Chinese restaurant process (\thesection.4--\thesection.5); exchangeable arrays
+and graphons for $(L_{ij})_{i,j\le n}$ (\thesection.6); the McKean--Vlasov limit of $n$
+interacting node-learners and of a swarm under a common feedback (\thesection.7). Of the
+multi-observer passages, this section formalizes only the parameter dynamics of many
+interacting learners; observers acting in a common environment, their teams under a central
+coordinator and the pooled information budget are formalized in Section~\ref{sec:oagsi}
+(Remark~\ref{rem:count:observers}). De Finetti's directing measure, the graphon and the McKean--Vlasov flow
 are three meanings of a \emph{continuum of data-nodes} (regime R5); ``$\Df$ as a
 continuum'' in function space is treated in Section~\ref{sec:continuum}.
 
@@ -111,8 +118,8 @@ and $1-(N)_k/N^k$.
 
 For the five nodes of \FP's Starlink order $5$ inside a symmetric system of order $N$ the
 bound is $1-(N)_5/N^5\le10/N$ (e.g.\ $0.0965$ for $N=100$), whatever $\Xc$ and the dimension
-$d$: the possibility to ``generalize to higher orders'' forces, quantitatively, the
-conditionally i.i.d.\ structure.
+$d$: a symmetric ``Generalization to higher orders'' \cite[p.~16]{FP} forces,
+quantitatively, the conditionally i.i.d.\ structure.
 
 \Para{\thesection.2. Functions of a variable number of nodes.} A learner serving the
 DL-StarSystem of every order, without access to node labels, is a function of the
@@ -263,10 +270,31 @@ $X=e_iu^\top$ and a row $j\ne i$ give $u^\top B=0$ for all $u$, so $B=0$, and th
 
 Case (i) appears in \cite{Zaheer2017}; the general characterization, with the basis of orbit
 (equality-pattern) indicators, is due to Maron et al.\ \cite{Maron2019invariant}, who derived
-it for the layers of invariant and equivariant graph networks. For node-pair arrays such as $(L_{ij})_{i,j\le n}$ ($k=l=2$) the dimension is
-$\operatorname{Bell}(4)=15$ for all $n\ge4$. This is the formal content of ``multiple small
-networks versus one big network'' \cite[p.~12]{FP}: a linear map on $\R^{n\times n}$ has $n^4$
-parameters, an equivariant one $15$ for every order $n\ge4$ (and fewer for $n\le3$). The operation ``CombPer'' of \FP{}
+it for the layers of invariant and equivariant graph networks. For node-pair arrays such as
+$(L_{ij})_{i,j\le n}$ ($k=l=2$) the dimension is $\operatorname{Bell}(4)=15$ for all $n\ge4$.
+
+We read the passage ``Consideration trade-off training multiple small networks versus
+training one big network'' \cite[p.~12]{FP}, the gloss of the hyperparameters $r'$ and
+$\lambda_n$, through these counts. For node data $X\in\R^{n\times c}$ and outputs in
+$\R^{n\times c'}$, $n$ node-wise linear maps $X_{i\cdot}\mapsto X_{i\cdot}A_i$,
+$A_i\in\R^{c\times c'}$ (multiple small networks), have $ncc'$ parameters and pass no
+information between the nodes; one unconstrained linear map $\R^{n\times c}\to\R^{n\times
+c'}$ (one big network) has $n^2cc'$ parameters; the equivariant maps $T(X)=XA+JXB$ of
+Theorem~\ref{thm:count:equiv}(ii) have $2cc'$ parameters for every $n\ge2$, are shared by all
+nodes, and couple them only through the node sum, since $JXB=\mathbf 1(\mathbf 1^\top X)B$. A
+node-wise map is equivariant only if it is shared, $A_i=A$ for all $i$ (for the matrix $P$
+transposing the rows $i\ne j$, row $i$ of $T(PX)=PT(X)$ reads $X_{j\cdot}A_i=X_{j\cdot}A_j$),
+which is the case $B=0$. For node-pair
+arrays, a linear map on $\R^{n\times n}$ has $n^4$ parameters, an equivariant one $15$ for
+every order $n\ge4$ (and fewer for $n\le3$). Thus one equivariant network serves every order
+$n$ with $2cc'$ parameters, twice those of a single node-wise map, whatever $n$. The same
+passage of \FP{} is also read in Section~\ref{sec:config}, as a grouping of the data-nodes
+into blocks, one network per block, trained with a weight between the blockwise losses and
+the joint loss; that reading formalizes how many networks are trained and with which loss,
+the present one how many parameters one network shared by all nodes needs, so that the two
+formalizations capture different aspects of one passage.
+
+The operation ``CombPer'' of \FP{}
 (Section~\ref{sec:obscnn}) permutes the \emph{positions} of $i\in[n]^m$ ($S_m$), node
 relabelling permutes the \emph{values} ($S_n$); the two actions commute. The resulting
 numbers of orbits, i.e.\ of independent invariant linear scalarizations
@@ -389,8 +417,8 @@ $|a-b|^2/(d+2)$ for $h^2=d$ and $|a-b|^2\le2(d+2)$. The estimation error is dime
 the separation of a fixed mean shift is of order $|a-b|/\sqrt d$.
 \end{example}
 
-\Para{\thesection.4. Random node counts.} When ``there is no bound to the extent of
-data-collection'' the count is random (regime R3): a \emph{random node configuration} is a
+\Para{\thesection.4. Random node counts.} When there is ``no bound to the extent of
+data-collection'' \cite[p.~20]{FP}, the count is random (regime R3): a \emph{random node configuration} is a
 random element $\Pi$ of $\Mc(\Xc)$, for the $\sigma$-algebra generated by the counts
 $m\mapsto m(A)$, $A\in\Bor(\Xc)$, with node count $N=\Pi(\Xc)$.
 
@@ -451,8 +479,8 @@ $\lfloor eN!\rfloor$. Tonelli's theorem and
 All-pairs shortest-path inquiry, by the Floyd--Warshall algorithm with $O(N^3)$ operations
 \cite{Cormen2001} (Section~\ref{sec:star}), has finite expected cost for every $\lambda$,
 while exhaustive enumeration of inquiry paths has infinite expected cost once
-$\lambda\ge1$: the strongest form of ``generalization to higher orders would but require a
-heavier computer''.
+$\lambda\ge1$: the strongest form of ``Generalization to higher orders would but require a
+heavier computer'' \cite[p.~16]{FP}.
 
 \begin{theorem}[Superposition, colouring, marking, mapping; Kingman \cite{Kingman1993}]\label{thm:count:kingman}
 For independent Poisson node processes $\Pi_1,\Pi_2$ with intensities $\nu_1,\nu_2$:
@@ -781,9 +809,11 @@ walk from $i$ is uniform on the other $n-1$ nodes, at distance
 $\frac12(\frac1n+(n-1)(\frac1{n-1}-\frac1n))=\frac1n$ from uniform.
 \end{proof}
 
-\Para{\thesection.7. A continuum of interacting node-learners.} Let the nodes be learners,
-\FP's ``multiple observers'' in ``swarm deployment'' with a ``central coordinator''.
-Learner $i\le n$ holds a parameter $\theta^i_t\in\R^d$ (the weights of its network, so $d$
+\Para{\thesection.7. A continuum of interacting node-learners.} Let the nodes be learners.
+\FP{} envisages ``Multiple observers, multi-agent RL'' and ``Multi-agent, multi-observer
+swarm deployment'' \cite[p.~13]{FP}, over which ``a central coordinator'' can ``steer''
+\cite[p.~14]{FP}; of this we formalize here the parameter dynamics of the learners only
+(Remark~\ref{rem:count:observers}). Learner $i\le n$ holds a parameter $\theta^i_t\in\R^d$ (the weights of its network, so $d$
 is large) whose dynamics depend on its own parameter and on the empirical distribution of
 all parameters, which the coordinator can broadcast.
 
