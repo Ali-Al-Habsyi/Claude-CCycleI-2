@@ -530,8 +530,9 @@ of Theorem~\ref{thm:config:existence}: optimal configurations then exist and for
 whereas without upper semicontinuity they need not exist (Remark~\ref{rem:config:hyp}). Existence
 does not make them cheap to find: for an evaluation available only as a black box, a procedure exact for
 every evaluation performs all evaluations on some input (Proposition~\ref{prop:config:blackbox}), and
-for $L$-Lipschitz criteria of $p$ continuous hyperparameters a deterministic search needs at least
-$(L/(2\varepsilon))^p-1$ evaluations for the worst-case accuracy $\varepsilon$
+for $L$-Lipschitz criteria of $p$ continuous hyperparameters ranging over $[0,1]^p$ with the maximum
+metric a deterministic search needs at least $(L/(2\varepsilon))^p-1$ evaluations for the worst-case
+accuracy $\varepsilon$
 (Proposition~\ref{prop:config:adaptive}(c)). What the formalization removes is the manual step, not
 prior knowledge, which reappears as the choice of $\mathcal C$, of the criterion, and of the structure
 that makes the search affordable. (ii) The \emph{``(pre-learned) iterative sharpening''} of the
@@ -540,12 +541,16 @@ each evaluation from the results of the earlier ones. In the worst case over $\L
 deterministic search with $N$ evaluations is better than grid search with $N+1$ points
 (Proposition~\ref{prop:config:adaptive}(a)); on $[0,1]^p$ the worst-case (expected) error of every
 search, adaptive or not, randomized or not, is at least of the order $LN^{-1/p}$ that grid search
-attains, up to absolute constant factors (Proposition~\ref{prop:config:adaptive}(c)); and without
-structure exact search needs all evaluations anyway (Proposition~\ref{prop:config:blackbox}). Hence
-the RL-route can be better than \emph{``basic grid-search''} only on other classes of criteria, i.e.\
-under structure, as in Proposition~\ref{prop:config:adaptive}(d), where adaptivity reduces $\lfloor
-M/2\rfloor$ evaluations to $2\lceil\log_2M\rceil$, or on average under a prior over the criteria met
-in deployment, by which a pre-learned policy is then judged.
+attains, up to absolute constant factors (by (a) and (c), the ratio of the grid bound
+$L/(2\lfloor N^{1/p}\rfloor)$ to the lower bound $L/(4\lceil(2N+2)^{1/p}\rceil)$ is at most
+$4+4/\lfloor N^{1/p}\rfloor\le8$, as $\lceil(2N+2)^{1/p}\rceil\le2\lfloor N^{1/p}\rfloor+2$);
+and without structure exact search needs all evaluations anyway
+(Proposition~\ref{prop:config:blackbox}). Hence the RL-route can improve on \emph{``basic
+grid-search''} by more than a constant factor only on other classes of criteria, i.e.\ under
+structure, as in Proposition~\ref{prop:config:adaptive}(d), where adaptivity reduces the number of
+evaluations from at least $\lfloor M/2\rfloor$ to at most $2\lceil\log_2M\rceil$, from order $M$ to
+order $\log M$, or on average under a prior over the criteria met in deployment, by which a
+pre-learned policy is then judged.
 \end{remark}
 
 We now make the \emph{``distance between network specifications''} precise.
@@ -642,11 +647,12 @@ A \emph{deterministic episodic problem with terminal reward} $\mathfrak D=(\math
 A,\mathsf f,R)$ consists of a finite set $\mathsf S$ of states, an initial state $s_\circ$, finite sets
 $\mathsf A(s)$ of actions admissible at $s\in\mathsf S$, with the \emph{terminal states}
 $\mathsf T:=\{s\colon\mathsf A(s)=\varnothing\}$, a motion map assigning $\mathsf f(s,a)\in\mathsf S$ to
-$a\in\mathsf A(s)$, and a \emph{terminal reward} $R\colon\mathsf T\to\R$, such that for some $H\in\N$
-every sequence of admissible actions from $s_\circ$ reaches $\mathsf T$ within $H$ steps. It is a
-deterministic MDP as in Definition~\ref{def:walker:mdp} with $\gamma=1$ and horizon $H$ (inadmissible
-actions acting as admissible ones, terminal states absorbing, a transition into $t\in\mathsf T$
-earning $R(t)$). Its \emph{decision tree} $\mathcal T(\mathfrak D)$ has as vertices the
+$a\in\mathsf A(s)$, and a \emph{terminal reward} $R\colon\mathsf T\to\R$, such that $s_\circ\notin\mathsf
+T$ and, for some $H\in\N$, every sequence of admissible actions from $s_\circ$ reaches $\mathsf T$
+within $H$ steps. It is a deterministic MDP as in Definition~\ref{def:walker:mdp} with $\gamma=1$ and
+horizon $H$ (inadmissible actions acting as admissible ones, terminal states absorbing, a transition
+from $s\notin\mathsf T$ into $t\in\mathsf T$ earning $R(t)$ and every other transition earning
+$0$). Its \emph{decision tree} $\mathcal T(\mathfrak D)$ has as vertices the
 \emph{admissible histories} $h=(a_1,\dots,a_j)$, $j\ge0$, where $s_0:=s_\circ$, $a_i\in\mathsf
 A(s_{i-1})$, $s_i:=\mathsf f(s_{i-1},a_i)$ and $s_i\notin\mathsf T$ for $i<j$; its root is the empty
 history, the parent of $h$ is $(a_1,\dots,a_{j-1})$, and its leaves are the $h$ with
@@ -668,19 +674,21 @@ $\abs\sigma=m$, $\mathsf f(\sigma,\lambda)=\sigma\lambda$, $\mathsf f(\sigma,\ma
 Definition~\ref{def:config:construction} with the absorbing state $\dagger$ split into copies and the
 redundant actions at depth $m$ removed. (ii) The (idealized) \emph{placement problem} $\mathfrak
 D^{\mathrm{pl}}_{g,m'}$ places macros $1,\dots,m'$, one per step and in this order, into distinct cells
-of a set $\Gamma$ of $g\ge m'$ cells, as the agent of \cite{Mirhoseini2021} places one macro per step:
+of a set $\Gamma$ of $g\ge m'\ge1$ cells, as the agent of \cite{Mirhoseini2021} places one macro per step:
 its states are the injective sequences $(\gamma_1,\dots,\gamma_j)$ in $\Gamma$ with $j\le m'$, with
-$\mathsf A(\gamma_1,\dots,\gamma_j)=\Gamma\setminus\{\gamma_1,\dots,\gamma_j\}$ for $j<m'$; the motion
-appends the chosen cell, and $R$ is a reward of the complete placements.
+$\mathsf A(\gamma_1,\dots,\gamma_j)=\Gamma\setminus\{\gamma_1,\dots,\gamma_j\}$ for $j<m'$ and
+$\mathsf A=\varnothing$ for $j=m'$; the motion appends the chosen cell, and $R$ is a reward of the
+complete placements.
 \end{example}
 
 \begin{proposition}[Decision trees]\label{prop:config:trees}
 Let $\mathfrak D,\mathfrak D'$ be deterministic episodic problems with terminal reward.
-\textup{(a)} The deterministic policies of $\mathfrak D$ are identified with the maps choosing one
-child at every inner vertex of $\mathcal T(\mathfrak D)$; the return of such a map is the label of
-the leaf ending the path it chooses from the root, and the optimal value is the largest leaf label.
-Every isomorphism $\mathcal T(\mathfrak D)\to\mathcal T(\mathfrak D')$ induces a bijection of these
-policies that preserves returns, and isomorphic problems have isomorphic decision trees.
+\textup{(a)} Every deterministic policy of $\mathfrak D$ determines, on the admissible histories, a
+\emph{choice map} choosing one child at every inner vertex of $\mathcal T(\mathfrak D)$, and every
+choice map arises in this way; the return of the policy is the label of the leaf ending the path
+that its choice map chooses from the root, and the optimal value is the largest leaf label. Every
+isomorphism $\mathcal T(\mathfrak D)\to\mathcal T(\mathfrak D')$ induces a bijection of the choice
+maps that preserves returns, and isomorphic problems have isomorphic decision trees.
 \textup{(b)} If $\mathfrak D$ and $\mathfrak D'$ are tree-like, they are isomorphic if and only if
 $\mathcal T(\mathfrak D)$ and $\mathcal T(\mathfrak D')$ are isomorphic. Without tree-likeness the
 ``if'' fails. \textup{(c)} $\mathfrak D^{\mathrm{con}}_{q,m}$ and $\mathfrak D^{\mathrm{pl}}_{g,m'}$ are
@@ -699,8 +707,12 @@ an unlabelled rooted tree only if $m=m'=1$ and $q=g$.
 \begin{proof}
 (a) The children of an inner vertex $h$ are the $(h,a)$, $a\in\mathsf A(s(h))$, and histories of
 actions determine the states, so a deterministic policy (Section~\ref{sec:walker}), restricted to
-admissible histories, is a choice of children. From the root it generates a path, which ends at a leaf
-after at most $H$ steps and earns the label of that leaf, and every leaf ends such a path. An
+the histories of states and actions along admissible histories and with each inadmissible action
+replaced by the admissible one it acts as, is a choice of children; conversely, a choice map is
+realized by the policy that follows it along admissible histories and acts arbitrarily elsewhere.
+From the root a choice map generates a path, which ends at a leaf after at most $H$ steps, the only
+possibly nonzero reward being the label of that leaf, earned on entering it (as $s_\circ\notin\mathsf T$), and
+every leaf ends such a path. An
 isomorphism $\varphi$ maps the children of $h$ bijectively onto those of $\varphi(h)$, so a choice
 map $\kappa$ goes to $\varphi\circ\kappa\circ\varphi^{-1}$, paths go to paths and labels are kept. If
 $(\beta,(\alpha_s)_s)$ is an isomorphism of problems, then $(a_1,\dots,a_j)\mapsto(\alpha_{s_0}(a_1),
@@ -730,7 +742,7 @@ $q=g$ and $g^2=g(g-1)$, impossible as $g\ge m'\ge2$; so $m=1$ and $q=g$.
 \end{proof}
 
 \begin{remark}[Precision of {\cite[p.~1]{FP}}]\label{rem:config:onetoone}
-By Proposition~\ref{prop:config:trees}(b),(d), CNN construction and (idealized) chip placement are not
+By Proposition~\ref{prop:config:trees}(a),(d), CNN construction and (idealized) chip placement are not
 isomorphic decision problems. Their decision trees differ in shape, with branching $q+1$ at the depths $j<m$
 and leaves at every depth from $1$ to $m+1$ for construction, and branching $g-j$ decreasing in the
 depth $j$ and leaves at one depth for placement, and in size, $\sum_{j\le m}q^j$ against $(g)_{m'}$ complete episodes; a mere
@@ -741,7 +753,7 @@ labelled trees. On this model class the same algorithms can be run verbatim (bac
 Proposition~\ref{prop:config:bellman}, and the learners of \thesection.5, which need only simulated
 episodes), and the same black-box limitation holds: by Proposition~\ref{prop:config:blackbox} with
 $\mathbb X$ the set of leaves, a method exact for every reward evaluates $\sum_{j\le m}q^j$,
-respectively $(g)_{m'}$, rewards on some input; e.g.\ $(100)_{10}\approx6.28\cdot10^{19}$ placements
+respectively $(g)_{m'}$, rewards on some input whenever this number is at least $2$; e.g.\ $(100)_{10}\approx6.28\cdot10^{19}$ placements
 of $10$ macros into $100$ cells. In this sense \FP's \emph{``one-to-one translatable''} holds at the
 level of the model class, not as an isomorphism, in accordance with \FP's own words \emph{``the
 chip-placement analogy''} \cite[p.~9]{FP}. We read the \emph{``secondary, iteratively transformable,
@@ -1154,8 +1166,9 @@ whose states or state--action pairs are drawn from a fixed data law $\mu$, is an
 \emph{concentrability coefficients}. For approximate value iteration, Munos
 \cite{Munos2007performance} bounds the asymptotic loss $\norm{V^*-V^{\pi_k}}$ in $L_p(\rho)$ by a factor
 depending only on $\gamma$, times $C(\rho,\mu)^{1/p}$, times the asymptotic $L_p(\mu)$-errors of the
-approximation steps, where $C(\rho,\mu)$ is finite only if, for every $j$, the state laws reached
-from $\rho$ in $j$ steps under arbitrary policies have bounded densities with respect to $\mu$; Chen
+approximation steps, where $C(\rho,\mu)$ is finite only if, for every $j\ge1$, the state laws reached
+from $\rho$ in $j$ steps under arbitrary sequences of stationary policies have bounded densities with
+respect to $\mu$; Chen
 and Jiang \cite{Chen2019information} prove finite-sample bounds for fitted $Q$-iteration under a
 concentrability assumption on $\mu$ and a completeness assumption on the function class, and discuss
 the necessity of such assumptions. Without coverage no guarantee is possible at all
@@ -1168,12 +1181,14 @@ policy: \FP's \emph{``Policy $\pi_\theta(a|s)$ to be learned by, e.g., DQN''} \c
 be read with this $\pi_\theta$, which for each $(s,a)$ takes at most the two values
 $\varepsilon/\abs\Ac$ and $1-\varepsilon+\varepsilon/\abs\Ac$ and is therefore continuous on a
 connected open $\Theta$ only if it is constant. Theorem~\ref{thm:config:pg} and
-Proposition~\ref{prop:config:natural} do not apply to it; separately parametrized policies $\pi_\theta$
-are learned by policy-gradient methods such as PPO. The guarantees (ii)--(iii) require every
-state--action pair to be visited infinitely often, and pixel states $\Sp=\{0,\dots,b-1\}^d$ give
-$b^d\abs\Ac$ pairs, for which an offline learner needs more than $(b^d\abs\Ac-1)\log2$ samples to
-keep its expected normalized suboptimality below $\frac18$ uniformly over rewards in $[0,1]$ and
-initial states (Proposition~\ref{prop:config:offline}): precise forms of \emph{``space's breadth''}
+Proposition~\ref{prop:config:natural}, which need continuously differentiable $\theta\mapsto\pi_\theta$,
+thus either do not apply to it or yield the zero gradient; separately parametrized policies
+$\pi_\theta$ are learned by policy-gradient methods such as PPO. The guarantees (ii)--(iii) require
+every state--action pair to be visited infinitely often, and pixel states $\Sp=\{0,\dots,b-1\}^d$
+give $b^d\abs\Ac$ pairs, for which, already when the actions do not move the state, an offline
+learner needs more than $(b^d\abs\Ac-1)\log2$ samples to keep its expected normalized suboptimality
+below $\frac18$ uniformly over rewards in $[0,1]$ and initial states
+(Proposition~\ref{prop:config:offline}): precise forms of \emph{``space's breadth''}
 \cite[p.~4]{FP}.
 \end{remark}
 
@@ -1183,7 +1198,7 @@ and $\mu\in\Pc(\Sp\times\Ac)$. An \emph{offline learner with $N$ samples} observ
 $D_N=(s_i,a_i,r(s_i,a_i),s'_i)_{i\le N}$, where the $(s_i,a_i)$ are independent with law $\mu$ and,
 given them, the $s'_i$ are independent with laws $P(\cdot\mid s_i,a_i)$, and it outputs a stationary
 policy $\hat\pi=\Psi(D_N,\xi)$, for a Borel map $\Psi$ and a random input $\xi$ independent of
-$D_N$. Let $(\bar s,\bar a)\in\Sp\times\Ac$ and $w^*:=\max_\pi d^\pi_\rho(\bar s)\pi(\bar a|\bar s)$,
+$D_N$, whose law, like $\Psi$, is part of the learner and does not depend on the reward. Let $(\bar s,\bar a)\in\Sp\times\Ac$ and $w^*:=\max_\pi d^\pi_\rho(\bar s)\pi(\bar a|\bar s)$,
 the maximum over stationary $\pi$. For every offline learner there is a reward
 $r\colon\Sp\times\Ac\to[0,1]$ such that, in the MDP $(\Sp,\Ac,P,r,\gamma)$,
 \begin{equation}\label{eq:config:offline}
@@ -1341,7 +1356,7 @@ groups'' of Corollary~\ref{cor:config:scoper} has $q_0\sum_{j\le k}S(n,j)\le q_0
 the blocks by $1,\dots,j$ in the order of a fixed enumeration of $V$), so that
 $t_k\le\sqrt{(\log(2Kq_0/\delta)+n\log k)/(2N_{\mathrm{ev}})}$, with $n$ entering only linearly
 under the root. In the terms of Remark~\ref{rem:config:difficulty}, fewer than $B_n2^{-t}$ groupings
-have a level of difficulty $K<\log_2B_n-t-1$, where $\log_2B_n$ is of exact order $n\log n$; and for
+have a level of difficulty $K(\mathfrak p)<\log_2B_n-t-1$, where $\log_2B_n$ is of exact order $n\log n$; and for
 the fixed-length code of the groupings by $\lceil\log_2B_n\rceil$ bits, a prefix code with a single
 level, Remark~\ref{rem:config:difficulty}(iii) reproduces the selection error of order
 $\sqrt{n\log n/N_{\mathrm{ev}}}$ found above. If the configuration
@@ -1372,7 +1387,8 @@ $\eta$ of the estimated gains, which depends on the estimator, the sample sizes 
 dimensions $d_v$ (Section~\ref{sec:highdim}), the guarantee degrading additively by $k(2\eta+\tau)$
 (Proposition~\ref{prop:config:robust}). (D1)--(D2): tabular methods on $d$-dimensional pixel states
 with $b$ levels face $b^d\abs\Ac$ state--action pairs, exponential in $d$, and offline learners with
-uniform guarantees need more than $(b^d\abs\Ac-1)\log2$ samples (Proposition~\ref{prop:config:offline});
+guarantees uniform over rewards and initial states need, already when the actions do not move the
+state, more than $(b^d\abs\Ac-1)\log2$ samples (Proposition~\ref{prop:config:offline});
 if the state collects the pixel arrays of all $n$ nodes, the bound is $(b^{\sum_vd_v}\abs\Ac-1)\log2$,
 exponential in the total dimension $\sum_vd_v\ge n$. On the other hand the identities of
 Theorems~\ref{thm:config:pdl} and~\ref{thm:config:pg} and the constant

@@ -146,11 +146,14 @@ environments to complex environments, e.g.\ 2D $\to$ 3D''} \cite[p.~15]{FP}, wit
 ``Conv3D'' layers of \cite[p.~3]{FP} in place of 2D ones, therefore multiplies the
 number of weights of a layer by $K$ for the same $C_i$, $C_o$, $K$ and leaves the
 number of biases unchanged, whereas passing from $N^2$ to $N^3$ grid points multiplies
-$|G|^2$ by $N^2$. If the third axis is time, a Conv3D layer of temporal width $K_t$ has
-$C_oC_iK^2K_t$ weights, while a 2D layer that reads a window of $h$ frames as $hC_i$
-channels has $C_ohC_iK^2$: weight sharing in time divides the count by $h/K_t$. Both
-read the observation sequence through a state history in the sense of
-Definition~\ref{def:obscnn:recurrent} below.
+$|G|^2$ by $N^2$. If the third axis is time, a Conv3D layer of temporal width $K_t\le N_3$
+(window $\{0,\dots,K-1\}^2\times\{0,\dots,K_t-1\}$) has $C_oC_iK^2K_t$ weights by the
+same proof; a 2D layer that reads the last $h$ frames as $hC_i$ channels and is applied
+at every time is the case $K_t=h$, with $C_ohC_iK^2$ weights, whereas a stack of Conv3D
+layers of temporal widths $K_l$ and unit temporal strides reads $1+\sum_l(K_l-1)$ frames
+(Proposition~\ref{prop:obscnn:rf}) with layer counts proportional to the $K_l$ rather
+than to the length of that window. Both read the observation sequence through a state
+history in the sense of Definition~\ref{def:obscnn:recurrent} below.
 \end{remark}
 
 \begin{theorem}[Equivariance characterizes convolution]\label{thm:obscnn:equiv}
@@ -655,8 +658,8 @@ $\Fc_m:=\sigma(Z^{(0)},\dots,Z^{(m)})$ and $\Fc_\infty:=\sigma(\bigcup_m\Fc_m)$.
 canonical instance is $Z^{(l)}:=(S[p]\Dd)_{|p|=l}$, i.e.\ $\Fc_m=\sigma(S[p]\Dd:|p|\le
 m)$; others are the outputs of an encoder whose layers are added gradually
 \cite[p.~7]{FP}, node observations revealed one at a time (regimes R4, R5), and the
-observations of a moving observer revealed in time, $Z^{(t)}:=(a_{t-1},o_t)$
-(\S\thesection.7). Let
+observations of a moving observer revealed in time, $Z^{(0)}:=o_0$ and
+$Z^{(t)}:=(a_{t-1},o_t)$ (\S\thesection.7). Let
 $R_m:=\inf\{\E\,\ell(\Df,a):a\ \Fc_m\text{-measurable}\}$, $m\in\N_0\cup\{\infty\}$.
 \end{definition}
 
@@ -917,21 +920,24 @@ $\|x^{(\mu)}\|\le R_\mu$ for each modality.
 \Para{\thesection.7. Recurrent cross-observation.} \FP{} equips the cross-observer with
 memory, \emph{``$\CrossDL=[\mathrm{CrossCNNRNN}]$''} \cite[p.~12]{FP}. Observations now
 arrive in time $t\in\N_0$; we write $x_{s:t}:=(x_s,\dots,x_t)$, and in this paragraph
-$A$, $B$ denote matrices, $\lambda$ a lens and $\ell$ a loss.
+$A$, $B$ denote matrices, $\ell$ a loss, and $\lambda$ a lens or, in $J_m(\lambda)$, an
+eigenvalue.
 
 \begin{definition}[Recurrent encoder; state history]\label{def:obscnn:recurrent}
-Let $\Xc$ (inputs) and $\Zc$ (states) be Polish spaces. A \emph{recurrent encoder} is a
-pair of measurable maps $\Psi_0\colon\Xc\to\Zc$ and $\Psi\colon\Zc\times\Xc\to\Zc$; it
-maps an input sequence $(x_t)_{t\ge0}$ to the states
+Let $\Xc_0$, $\Xc$ (inputs) and $\Zc$ (states) be Polish spaces. A \emph{recurrent
+encoder} consists of two measurable maps $\Psi_0\colon\Xc_0\to\Zc$ and
+$\Psi\colon\Zc\times\Xc\to\Zc$; it maps an input sequence $(x_t)_{t\ge0}$, with
+$x_0\in\Xc_0$ and $x_t\in\Xc$ for $t\ge1$, to the states
 \begin{equation}\label{eq:obscnn:recurrent}
 z_0:=\Psi_0(x_0),\qquad z_t:=\Psi(z_{t-1},x_t)\quad(t\ge1),
 \end{equation}
 and a \emph{recurrent network} is a parametrized family $(\Psi_{0,\theta},\Psi_\theta)$.
 In cross-observation the inputs are readouts $x_t:=E(o_t)$ of observations $o_t\in\Ob$
-by a measurable $E\colon\Ob\to\Xc$, canonically $E(o):=(S[p]o)_{|p|\le m}$
-(Definition~\ref{def:obscnn:tree}), possibly followed by a linear map; for an acting
-observer (Section~\ref{sec:walker}), $x_t:=(a_{t-1},E(o_t))$ includes the preceding
-action. The \emph{state history of length $h\in\N$} is the shift register:
+by a measurable map $E$ from $\Ob$ to a Polish space \textup{(}so $\Xc_0=\Xc$\textup{)},
+canonically $E(o):=(S[p]o)_{|p|\le m}$ (Definition~\ref{def:obscnn:tree}), possibly
+followed by a linear map; for an acting observer (Section~\ref{sec:walker}),
+$x_0:=E(o_0)$ and, for $t\ge1$, $x_t:=(a_{t-1},E(o_t))$ includes the preceding action.
+The \emph{state history of length $h\in\N$} is the shift register: $\Xc_0:=\Xc$,
 $\Zc:=\Xc^h$, $\Psi_0(x):=(x_\star,\dots,x_\star,x)$ for a fixed $x_\star\in\Xc$, and
 $\Psi((\xi_1,\dots,\xi_h),x):=(\xi_2,\dots,\xi_h,x)$; thus $z_t=x_{t-h+1:t}$, with
 $x_s:=x_\star$ for $s<0$.
@@ -939,18 +945,19 @@ $x_s:=x_\star$ for $s<0$.
 
 \noindent By induction, $z_t=\Psi^{(t)}(x_{0:t})$ for measurable maps $\Psi^{(t)}$:
 recurrent encoders are causal, $\sigma(z_t)\subseteq\sigma(x_{0:t})$, and their state
-space does not grow with $t$, as the space $\Xc^{t+1}$ of full histories does. The state
+space does not grow with $t$, as the space $\Xc_0\times\Xc^t$ of full histories does. The state
 history $h_s$ of \FP{} is the shift register, applied either to the frames
 (\emph{``static past observations over time intervals''}) or, within one frame, to the
 sequence of glances of which the state $s$ consists (\emph{``past sequences of static
 observation within one time-frame''}) \cite[p.~13]{FP}. A Conv3D network whose third
 axis is time, with causal temporal windows $\{t-K_l+1,\dots,t\}$ and unit temporal
-strides, reads at time $t$ exactly the frames $o_{t-h+1:t}$ with $h=1+\sum_l(K_l-1)$, by
-Proposition~\ref{prop:obscnn:rf} applied to the reversed time axis; it is a function $F$
-of the state history of length $h$. To \emph{``attach Conv3D Network to RNN-Network as,
+strides, has at time $t$ an output that is a function of the frames $o_{t-h+1:t}$, with
+$h=1+\sum_l(K_l-1)$, by Proposition~\ref{prop:obscnn:rf} applied to the reversed time
+axis; it is a function $F$ of the state history of length $h$. To \emph{``attach Conv3D Network to RNN-Network as,
 e.g., specified in [DLB], Figure 10.4.2''} \cite[p.~3]{FP} is to feed
 $F(o_{t-h+1:t})$ into a recurrent encoder $(\Psi_0,\Psi)$; the result is again a
-recurrent encoder, with states $(z_t,o_{t-h+2:t})\in\Zc\times\Ob^{h-1}$. We read [DLB]
+recurrent encoder, with states $(z_t,o_{t-h+2:t})\in\Zc\times\Ob^{h-1}$ if $h\ge2$.
+We read [DLB]
 as the book \cite{Goodfellow2016}, which is in the bibliography of \FP, and its
 ``Figure 10.4.2'' presumably as Section~10.4 of that book, on encoder--decoder
 (sequence-to-sequence) architectures, in which a recurrent encoder compresses $x_{0:T}$
@@ -1001,7 +1008,8 @@ Theorem~\ref{thm:prelim:ionescu} there is a process $(s_t,o_t,a_t)_{t\ge0}$ with
 $s_0\sim\mu_0$, $o_t\sim\lambda(\cdot\mid s_t)$, $a_t\sim\pi_t(\cdot\mid y_t)$ and
 $s_{t+1}\sim P(\cdot\mid s_t,a_t)$, each conditionally on all preceding coordinates. Let
 $\nu:=\sum_s\lambda(\cdot\mid s)$, choose densities $g_s=\dd\lambda(\cdot\mid s)/\dd\nu$
-with $g_s\ge0$ and $\sum_sg_s\equiv1$, and for $b\in\Delta(\Sp)$, $a\in\Ac$, $o\in\Ob$
+with $g_s\ge0$ and $\sum_sg_s\equiv1$, and for $b$ in the simplex
+$\Delta(\Sp):=\Pc(\Sp)\subset\R^{\Sp}$, $a\in\Ac$, $o\in\Ob$
 put $(bP_a)(s'):=\sum_sb(s)P(s'\mid s,a)$,
 \[
 \Theta_0(o)(s):=\frac{g_s(o)\,\mu_0(s)}{\sum_{s''}g_{s''}(o)\,\mu_0(s'')},\qquad
@@ -1038,7 +1046,8 @@ $\xi(a,o)=(a,E(o))$\textup{)}, then
 R^*(\sigma(b_t,a_t))=R^*(\sigma(y_t,a_t))\le R^*(\sigma(z_t,a_t)).
 \]
 \item[(d)] If $g_s=\tilde g_s\circ E$ $\nu$-almost everywhere for a measurable
-$E\colon\Ob\to\Xc$ and measurable $\tilde g_s\colon\Xc\to[0,\infty)$, $s\in\Sp$, then
+$E\colon\Ob\to\Xc$, $\Xc$ Polish, and measurable $\tilde g_s\colon\Xc\to[0,\infty)$,
+$s\in\Sp$, then
 $b_t$ coincides almost surely with the state of a recurrent encoder with inputs $E(o_0)$
 and $(a_{j-1},E(o_j))$.
 \end{enumerate}
@@ -1081,9 +1090,10 @@ $\mathfrak G$-measurable $u$, (b) and the disintegration theorem
 \E\,\psi^*(b_t,a_t)$, where $\psi^*(b,a):=\inf_{u\in\mathcal U}\psi(b,a,u)=
 \inf_j\psi(b,a,d_j)$ for a dense sequence $(d_j)$ in $\mathcal U$ is measurable. For
 $\varepsilon>0$, $J:=\min\{j:\psi(b_t,a_t,d_j)\le\psi^*(b_t,a_t)+\varepsilon\}$ is
-$\sigma(b_t,a_t)$-measurable, and $u_\varepsilon:=d_J$ satisfies
+$\sigma(b_t,a_t)$-measurable (and finite), and $u_\varepsilon:=d_J$ satisfies
 $\E\,\ell(\Upsilon_t,u_\varepsilon)=\E\,\psi(b_t,a_t,u_\varepsilon)\le
-R^*(\mathfrak G)+\varepsilon$; hence $R^*(\sigma(b_t,a_t))\le R^*(\mathfrak G)$.
+\E\,\psi^*(b_t,a_t)+\varepsilon\le R^*(\mathfrak G)+\varepsilon$; hence
+$R^*(\sigma(b_t,a_t))\le R^*(\mathfrak G)$.
 (d) Let $\tilde\Theta_0$, $\tilde\Theta$ be defined by the formulas for $\Theta_0$,
 $\Theta$ with $\tilde g_s(e)$ in place of $g_s(o)$. Then $\Theta_0(o)=
 \tilde\Theta_0(E(o))$ and $\Theta(b,a,o)=\tilde\Theta(b,a,E(o))$ for all $b$, $a$ and all
@@ -1092,11 +1102,15 @@ to $\nu$, so almost surely no $o_t$ lies in that set, and by induction $b_t$ is 
 of $(\tilde\Theta_0,\tilde\Theta)$ on the inputs $E(o_0)$, $(a_{j-1},E(o_j))$.
 \end{proof}
 
-\noindent For finite $\Ob$, (a) is the belief filter of Section~\ref{sec:walker}, where
+\noindent Parts (a) and (b) are classical: the posterior is computed recursively and is
+a statistic sufficient for control \cite[Ch.~10]{BertsekasShreve1978}; we have included
+the proof for a general observation space and history-dependent randomized policies.
+For finite $\Ob$, (a) is the belief filter of Section~\ref{sec:walker}, where
 $(b_t,a_t)$ is shown to be a controlled Markov process on $\Delta(\Sp)$ (the belief MDP);
 that a POMDP and its belief MDP have the same optimal value is classical
-\cite{Kaelbling1998}. By (c), no recurrent cross-observer, of whatever state dimension and
-readout, predicts the next reward and observation better than the filter, whose state
+\cite{Kaelbling1998}. By (c), for every such loss, no recurrent cross-observer, of whatever
+state dimension and readout, predicts the next reward and observation better than the
+filter, whose state
 has dimension $|\Sp|-1$ however large the dimension of the observations; (d) is a
 factorization criterion: a readout loses nothing for filtering if the likelihoods factor
 through it, and the likelihood vector $o\mapsto(g_s(o))_s\in\Delta(\Sp)$ is such a
@@ -1109,7 +1123,9 @@ $\Pc(\Sp)$; for the corresponding reduction of control problems with imperfect s
 information on Borel spaces see \cite[Ch.~10]{BertsekasShreve1978}; we do not reproduce
 the details.
 
-\noindent Linear recurrent encoders are explicit, and their memory can be quantified. Let
+\noindent Linear recurrent encoders are explicit, and their memory can be quantified.
+Section~\ref{sec:dynamics} studies the same recurrences as linear dynamical systems; we
+state here, in the notation of this section, what recurrent cross-observation needs. Let
 $\varrho(A)$ denote the spectral radius of a square matrix $A$; norms are Euclidean norms
 and the induced operator norms.
 
@@ -1149,7 +1165,7 @@ $\kappa\vartheta^t\norm{z_0}+\kappa\norm B\bar x\sum_{k=h}^{t-1}\vartheta^k$, an
 $\sum_{k=h}^{t-1}\vartheta^k=(\vartheta^h-\vartheta^t)/(1-\vartheta)$ for $t>h$; the
 bound on $\norm{z_t}$ follows in the same way from (a), and in the scalar case
 $z_t-z^{(h)}_t=\sum_{k=h}^{t-1}\vartheta^k$. (c) On $[(k-1)\Delta,k\Delta]$ the input is
-constant, and the variation-of-constants formula of Section~\ref{sec:dynamics} gives
+constant, and Duhamel's (variation-of-constants) formula of Section~\ref{sec:dynamics} gives
 $z(k\Delta)=e^{\Delta A_c}z((k-1)\Delta)+\int_0^\Delta e^{(\Delta-s)A_c}B_cx_k\,\dd s$;
 substitute $u=\Delta-s$. Triangularizing $A_c$ (e.g.\ by its Jordan form
 \cite[Ch.~3]{HornJohnson2013}) shows that the eigenvalues of $e^{\Delta A_c}$ are the
@@ -1157,10 +1173,11 @@ numbers $e^{\Delta\mu}$, $\mu$ an eigenvalue of $A_c$, and $|e^{\Delta\mu}|=
 e^{\Delta\operatorname{Re}\mu}$.
 \end{proof}
 
-\noindent A stable linear recurrence is thus approximated uniformly in time, at the
-exponential rate $\vartheta^h$, by a state history of length $h$ followed by a linear
-map, i.e.\ by the temporal part of a Conv3D layer of width $h$. The window cannot be
-shorter than the memory of $A$: let $J_m(\lambda):=\lambda I+N_m$, with $N_m$ the
+\noindent A stable linear recurrence is thus approximated, uniformly in $t\ge h$ and with
+error at most $\kappa\vartheta^h(\norm{z_0}+\norm B\bar x/(1-\vartheta))$, by a state
+history of length $h$ followed by a linear map, i.e.\ by the temporal part of a Conv3D
+layer of width $h$. A window shorter than a Jordan block of $A$ may miss a coordinate
+entirely: let $J_m(\lambda):=\lambda I+N_m$, with $N_m$ the
 nilpotent $m\times m$ matrix with ones on the first superdiagonal as in
 Section~\ref{sec:dynamics}. For $A=J_m(\lambda)$, $0<\lambda<1$, $B=e_m$, $z_0=0$ and
 $x_s\equiv1$, one has $(A^k)_{1m}=\binom k{m-1}\lambda^{k-m+1}$ (see the proof of
@@ -1183,10 +1200,13 @@ and $\mathcal L$ is differentiable with $\nabla_A\mathcal L=\sum_{t=1}^T\bar
 z_tz_{t-1}^\top$, $\nabla_B\mathcal L=\sum_{t=1}^T\bar z_tx_t^\top$ and
 $\nabla_{z_0}\mathcal L=A^\top\bar z_1$ \textup{(}gradients for the Frobenius inner
 product\textup{)}.
-\item[(b)] The term $(A^\top)^k\nabla\ell_{t+k}(z_{t+k})$ of lag $k$ in $\bar z_t$
-has norm at most $\|A^k\|\,\|\nabla\ell_{t+k}(z_{t+k})\|$; moreover
-$\sup\{\|(A^\top)^kg\|:\|g\|=1\}=\|A^k\|$, where $\varrho(A)^k\le\|A^k\|$ for all
-$k$, $\sup_k\|A^k\|\vartheta^{-k}<\infty$ for every $\vartheta>\varrho(A)$, and
+\item[(b)] For every lag $k$, the term of lag $k$ in $\bar z_t$ satisfies
+\[
+\|(A^\top)^k\nabla\ell_{t+k}(z_{t+k})\|\le\|A^k\|\,\|\nabla\ell_{t+k}(z_{t+k})\|,
+\qquad\sup_{\|g\|=1}\|(A^\top)^kg\|=\|A^k\|,
+\]
+where $\varrho(A)^k\le\|A^k\|$ for all $k$, $\sup_k\|A^k\|\vartheta^{-k}<\infty$ for
+every $\vartheta>\varrho(A)$, and
 $\|A^k\|=\varrho(A)^k$ if $A$ is normal. Hence the terms of long lags vanish
 exponentially if $\varrho(A)<1$, and in suitable directions grow at least like
 $\varrho(A)^k$ if $\varrho(A)>1$.
@@ -1195,18 +1215,19 @@ $\lambda\in\R$ and $\frac14<|\lambda|<1$, one has $\varrho(A)=|\lambda|<1$ and
 $A^k\to0$, but $\norm{A^{2m-2}}\ge(4|\lambda|)^{m-1}/(2m-1)$.
 \item[(d)] \textup{(}Nonlinear recurrences.\textup{)} If instead
 $z_t=\sigma(Az_{t-1}+Bx_t)$ with a differentiable $\sigma\colon\R\to\R$ acting
-coordinatewise and $|\sigma'|\le1$, then, with $D_u:=\diag(\sigma'(Az_{u-1}+Bx_u))$,
+coordinatewise and $|\sigma'|\le1$, then
 \[
-\frac{\partial z_t}{\partial z_s}=D_tA\,D_{t-1}A\cdots D_{s+1}A,\qquad\text{so that}
-\qquad\Big\|\frac{\partial z_t}{\partial z_s}\Big\|\le\|A\|^{t-s}.
+\frac{\partial z_t}{\partial z_s}=D_tA\,D_{t-1}A\cdots D_{s+1}A,\qquad
+D_u:=\diag\big(\sigma'(Az_{u-1}+Bx_u)\big),
 \]
+so that $\|\partial z_t/\partial z_s\|\le\|A\|^{t-s}$.
 \end{enumerate}
 \end{proposition}
 
 \begin{proof}
-(a) Proposition~\ref{prop:obscnn:linrnn}(a), started at time $s$, gives
-$z_t=A^{t-s}z_s+\sum_{u=s+1}^tA^{t-u}Bx_u$, and unrolling the recursion gives the formula
-for $\bar z_t$. The states are polynomials in $(A,B,z_0)$, so $\mathcal L$ is
+(a) Proposition~\ref{prop:obscnn:linrnn}(a), applied from time $s$ on, shows that $z_t$
+is $A^{t-s}z_s$ plus a term that does not depend on $z_s$, whence the Jacobian; unrolling
+the recursion gives the formula for $\bar z_t$. The states are polynomials in $(A,B,z_0)$, so $\mathcal L$ is
 differentiable; along a direction $(\dot A,\dot B,\dot z_0)$ the derivatives $\dot z_t$
 of the states satisfy $\dot z_t=A\dot z_{t-1}+\dot Az_{t-1}+\dot Bx_t$, and summation by
 parts gives
@@ -1223,8 +1244,9 @@ real matrix, its largest singular value, is the same on $\R^q$ and on $\C^q$. By
 Jordan form \cite[Ch.~3]{HornJohnson2013}, $A=SJS^{-1}$ with blocks $J_{m_i}(\lambda_i)$,
 so $\norm{A^k}\le\norm S\norm{S^{-1}}\max_i\norm{J_{m_i}(\lambda_i)^k}$, and by the
 binomial formula and $\norm{N_m^j}\le1$, $\norm{J_m(\lambda)^k}\le\sum_{j<m}\binom
-kj|\lambda|^{k-j}$, which for $|\lambda|\le\varrho(A)$ is $\varrho(A)^k$ times a
-polynomial in $k$ if $\varrho(A)>0$, while $A^k=0$ for $k\ge q$ if $\varrho(A)=0$. A
+kj|\lambda|^{k-j}$, which for $|\lambda|\le\varrho(A)$ is at most $\varrho(A)^k$ times
+a polynomial in $k$ if $\varrho(A)>0$, while $A^k=0$ for $k\ge q$ if $\varrho(A)=0$;
+hence $\sup_k\norm{A^k}\vartheta^{-k}<\infty$ for $\vartheta>\varrho(A)$. A
 normal $A$ is unitarily diagonalizable, so $\norm{A^k}=\varrho(A)^k$. (c) By the binomial
 formula, $A^k=\sum_{j=0}^{\min\{k,m-1\}}\binom kj\lambda^{k-j}N_m^j$, and among the
 $N_m^j$ only $N_m^{m-1}$ has a nonzero entry at $(1,m)$, equal to $1$; hence
@@ -1239,22 +1261,29 @@ although $\varrho(A)=\frac12$: a stable recurrence can amplify back-propagated g
 by a factor exponential in the state dimension before they vanish, the discrete
 counterpart of the transient growth of $e^{tJ_m(\lambda)}$ in Section~\ref{sec:dynamics}
 (non-normal transients are the subject of \cite{Trefethen2005pseudospectra}), and then
-also $\kappa\ge\sup_k\norm{A^k}$ in \eqref{eq:obscnn:fading} is large. In continuous time
-the Jacobian $\partial z(t)/\partial z(s)=e^{(t-s)A_c}$ plays the role of $A^{t-s}$.
+also $\kappa\ge\sup_k\norm{A^k}$ in \eqref{eq:obscnn:fading} is large. In continuous time,
+for a continuous input, Duhamel's formula of Section~\ref{sec:dynamics} gives
+$z(t)=e^{(t-s)A_c}z(s)+\int_s^te^{(t-r)A_c}B_cx(r)\,\dd r$ for $0\le s\le t$, so the
+Jacobian $\partial z(t)/\partial z(s)=e^{(t-s)A_c}$ plays the role of $A^{t-s}$; the
+proof of Proposition~\ref{prop:obscnn:linrnn}(c) applies this formula on each sampling
+interval.
 Back-propagation through time is the backward recursion for $\bar z_t$ after a forward
 pass that stores $z_{0:T}$ \cite[Ch.~10]{Goodfellow2016}; the same gradient is obtained
 forwards, without storing the past, by propagating the sensitivities
 $\partial z_t/\partial A_{ij}=A\,\partial z_{t-1}/\partial A_{ij}+(z_{t-1})_je_i$
-together with $z_t$, which is real-time recurrent learning \cite{Williams1989learning},
-at the price of $q^3$ sensitivities. These are the gradients configured by the
-hyperparameter ``RNNoptimization'' \cite[p.~13]{FP}: by (b) and (c), their long-lag
-behaviour is governed by $\varrho(A)$, and their transients by the non-normality of $A$.
-In Algorithm~\ref{alg:obscnn:cross} below a sample may be a whole episode, with the
-features replaced by the final states $z_T$ of a recurrent encoder fed with the readouts;
-Proposition~\ref{prop:obscnn:alg} uses only the independence of the samples and holds
-verbatim, and Theorem~\ref{thm:obscnn:rademacher} applies to linear readouts of $z_T$
-with $R:=\kappa\norm{z_0}+\kappa\norm B\bar x/(1-\vartheta)$ by
-Proposition~\ref{prop:obscnn:linrnn}(b), independently of $q$, $p$ and $T$.
+together with $z_t$; this is the linear case of real-time recurrent learning
+\cite{Williams1989learning}, at the price of $q^3$ sensitivities. The hyperparameters of
+``RNNoptimization'' \cite[p.~13]{FP} configure the descent along these gradients; by (b)
+and (c), their long-lag behaviour is governed by $\varrho(A)$, and their transients by
+the non-normality of $A$. In Algorithm~\ref{alg:obscnn:cross} below a sample may be a
+whole episode, with the features replaced by the final states $z_T$ of a recurrent
+encoder fed with the readouts; Proposition~\ref{prop:obscnn:alg} uses only the
+independence of the samples and holds verbatim, and for a linear recurrent encoder as
+in Proposition~\ref{prop:obscnn:linrnn}(b), with inputs bounded by $\bar x$,
+Theorem~\ref{thm:obscnn:rademacher} applies to norm-bounded linear readouts of $z_T$
+with the input radius $R:=\kappa\norm{z_0}+\kappa\norm B\bar x/(1-\vartheta)$ ($B$ the
+input matrix), which is free of $T$ and, given $\kappa$, $\vartheta$, $\norm B$,
+$\norm{z_0}$ and $\bar x$, of $q$ and $p$.
 
 \Para{\thesection.8. Cross-observation as a formal algorithm.} Let $V$ be a set of
 $n$ data-nodes with real observations $X_v$, let the bank and a real readout $\varphi$
@@ -1320,11 +1349,12 @@ remove the dependence on $n$. For recurrent cross-observation of $n$ nodes whose
 chains (uncontrolled, $|\Ac|=1$) and observations are independent across nodes, the
 posterior on $\prod_v\Sp_v$ is the product of the node posteriors (for independent pairs
 $(U_v,W_v)$ the conditional law of $(U_v)_v$ given $(W_v)_v$ is the product of those of
-$U_v$ given $W_v$, as one checks on rectangles), so the optimal recurrent state of
-Proposition~\ref{prop:obscnn:filter} has dimension $\sum_v(|\Sp_v|-1)$, linear in $n$;
-for coupled nodes it lies in $\Delta(\prod_v\Sp_v)$, of dimension $\prod_v|\Sp_v|-1$,
-exponential in $n$. A state history of length $h$ over $n$ nodes with readouts in $\R^p$
-has dimension $nhp$. \emph{Dimension.} A layer has $C_oC_iK^2+C_o$ parameters
+$U_v$ given $W_v$, as one checks on rectangles), so that the filter of
+Proposition~\ref{prop:obscnn:filter} runs as $n$ node filters in parallel on
+$\prod_v\Delta(\Sp_v)$, of dimension $\sum_v(|\Sp_v|-1)$, linear in $n$; for coupled
+nodes it runs on $\Delta(\prod_v\Sp_v)$, of dimension $\prod_v|\Sp_v|-1$, exponential
+in $n$. A state history of length $h$ over $n$ nodes with readouts in $\R^p$ has
+dimension $nhp$. \emph{Dimension.} A layer has $C_oC_iK^2+C_o$ parameters
 for every $|G|$, and $C_oC_iK^r+C_o$ on $r$-dimensional grids, so that 2D $\to$ 3D
 multiplies the weights by $K$ (Remark~\ref{rem:obscnn:threed}), against
 $C_oC_i|G|^2+C_o|G|$ for unstructured maps; the energy
@@ -1339,15 +1369,17 @@ $(1-|G|^{-1})^{m-1}$ of \eqref{eq:obscnn:decay} gives $m^*(\tau)\le\lceil\frac{|
 (Example~\ref{ex:obscnn:invariance}). Recurrent states need not grow with the
 dimension of the observations: the filter has dimension $|\Sp|-1$ for every
 $d_v\le\infty$ and uses from each frame only its likelihood vector
-(Proposition~\ref{prop:obscnn:filter}). For a linear recurrence with $z_0=0$,
-\eqref{eq:obscnn:fading} gives accuracy $\varepsilon$ with a window of length
+(Proposition~\ref{prop:obscnn:filter}). For a linear recurrence $z_t=Az_{t-1}+Bx_t$
+with $z_0=0$ and $0<\vartheta<1$, \eqref{eq:obscnn:fading} gives accuracy $\varepsilon$
+with a window of
+length
 $h\ge\ln\frac{\kappa\norm B\bar x}{\varepsilon(1-\vartheta)}\big/\ln\frac1\vartheta$, a
 bound free of the state dimension $q$ and the input dimension $p$ given
 $(\kappa,\vartheta,\norm B,\bar x)$; but $\kappa\ge(4|\lambda|)^{q-1}/(2q-1)$ for
 $A=J_q(\lambda)$, $\frac14<|\lambda|<1$ (Proposition~\ref{prop:obscnn:bptt}(c)), so that
-for these non-normal recurrences the guaranteed window grows at least linearly in $q$,
-and for
-$A=J_q(\lambda)$, $0<\lambda<1$, windows of length at most $q-1$ miss a coordinate of the
-state entirely (after Proposition~\ref{prop:obscnn:linrnn}). Hilbert
+for these non-normal recurrences the guaranteed window is at least a linear function of
+$q$ minus a term of order $\ln q$, and for $A=J_q(\lambda)$, $0<\lambda<1$, $B=e_q$ and constant
+inputs, windows of length at most $q-1$ miss a coordinate of the state entirely (after
+Proposition~\ref{prop:obscnn:linrnn}). Hilbert
 targets with $\dim\Yc=\infty$ are admitted in Theorem~\ref{thm:obscnn:filtration}(c);
 further phenomena of high dimension are treated in Section~\ref{sec:highdim}.
