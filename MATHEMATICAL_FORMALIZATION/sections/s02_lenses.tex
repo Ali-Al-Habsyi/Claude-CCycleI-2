@@ -923,6 +923,33 @@ used for stage 2 deployment''} \cite[p.~4]{FP}. With $n$ data-nodes carrying rep
 dimensions $k_v$, the relevant dimension is $\sum_vk_v$.
 \end{remark}
 
+\begin{remark}[A setting-encoding network, or interpretation after encoding?]\label{rem:lenses:exhibit}
+Under \emph{Exhibitability One} \FP{} asks: \emph{``Data can take many forms, thus would a
+setting-encoding network be better than interpretation after encoding?''} \cite[p.~9]{FP}. We read
+a \emph{setting-encoding network} as an encoder $E\colon\Ob\to\Zc$ constructed for the setting at
+hand, and \emph{interpretation after encoding} as a composition $E_1\circ E_0$ of a generic
+encoding $E_0\colon\Ob\to\Zc_0$, fixed for all settings (for instance a conversion of data types,
+Remark~\ref{rem:lenses:datatypes}), and an interpretation $E_1\colon\Zc_0\to\Zc$. At the level of
+laws the question has a definite answer. By the data-processing inequality
+(Lemma~\ref{lem:prelim:dpi}), $I(\Df;E(O))\le I(\Df;O)$ and $I(\Df;E_1(E_0(O)))\le
+I(\Df;E_0(O))\le I(\Df;O)$: no encoder, however constructed, increases the information about the
+target; and by Theorem~\ref{thm:lenses:garbling}, applied to the garblings $\delta_E\circ\ell$ and
+$\delta_{E_1\circ E_0}\circ\ell$ of $\ell$, no encoder lowers the Bayes risk of any decision
+problem. If $I(\Df;O)<\infty$, equality $I(\Df;E(O))=I(\Df;O)$ holds if and only if $E$ is
+sufficient (Proposition~\ref{prop:lenses:suff}). Moreover, if $E_1\circ E_0$ is sufficient, so is
+$E_0$: by Proposition~\ref{prop:lenses:suff}(iii), $\Pi(O)=\rho(E_1(E_0(O)))$ a.s.\ for a kernel
+$\rho$, hence $\Prob(\Df\in\cdot\mid E_0(O))=\E[\Pi(O)\mid E_0(O)]=\Pi(O)$ a.s. Both designs are
+therefore optimal exactly when they are sufficient, and neither can be better than the raw
+observation. Any advantage of an encoder is statistical. With $N$ samples in high dimension, the
+estimation term of Theorem~\ref{thm:lenses:twostage} is governed by the dimension of the
+representation rather than by that of the observation (Remark~\ref{rem:lenses:stagedim}), at the
+price of the insufficiency term: a setting-encoding network learned from the same $N$ samples pays
+for its own estimation, whereas a generic encoding fixed in advance, or learned in Stage~1 on other
+data, costs no samples of the setting but may be insufficient. The construction of encoders by the
+obs-CNN tree is the subject of Section~\ref{sec:obscnn}, and the statistics of high-dimensional
+observations that of Section~\ref{sec:highdim}.
+\end{remark}
+
 \Para{\thesection.7. The architecture as a typed multigraph of kernels.}
 \begin{definition}[Architecture]\label{def:lenses:architecture}
 Let $\mathsf T=\{\mathsf{int},\mathsf{rep},\mathsf{nav},\mathsf{ins},\mathsf{cor}\}$ be the set of
@@ -1038,20 +1065,23 @@ $\mathsf{cor}$: update map of the calibration\\ \hline
 (7) Reality $\leftrightarrows$ DGN &
 $\mathsf{ins}$: discrepancy $D(P_\theta,\hat P_N)$ from real data &
 $\mathsf{cor}$: update $\theta\mapsto\mathfrak c(\theta,X_{1:N})$ (Definition~\ref{def:lenses:dgn})\\ \hline
-(9) $\ast\ast\ast$-box $\leftrightarrows$ $\ast\ast\ast\ast$-box &
-$\bigotimes_{v\in V}\mathsf{int}_v$: node-wise lenses and encoders &
-$\bigotimes_{v\in V}\mathsf{rep}_v$: node-wise decoders\\ \hline
+(9) $\ast\ast\ast$-box $\leftrightarrows$ $\ast\ast\ast\ast$-box (no entry in Legend One) &
+$\bigotimes_{v\in V}\mathsf{int}_v$ (our reading): node-wise lenses and encoders &
+$\bigotimes_{v\in V}\mathsf{rep}_v$ (our reading): node-wise decoders\\ \hline
 $(\ast\ast)$ Reality $\leftrightarrows$ Walker DRL &
 $\mathsf{int}$: lens family on the real world &
 $\mathsf{nav}$: policy acting on the real world\\ \hline
 $(\ast\ast\ast)$ Reality $\leftrightarrows$ $\ast\ast\ast$-box &
-$\mathsf{int}$: projection $w\mapsto(w_v)_{v\in V}$ onto the node domains &
+$\mathsf{int}$ (our reading): projection $w\mapsto(w_v)_{v\in V}$ onto the node domains &
 $\mathsf{rep}$: Reality represented by the node data $\prod_v\lensesW_v$\\ \hline
 $(\ast\ast\ast\ast)$ Cross-DL $\leftrightarrows$ $\ast\ast\ast\ast$-box &
-$\mathsf{int}$: restriction $\theta\mapsto(\theta_v)_{v\in V}$ to node learners &
+$\mathsf{int}$ (our reading): restriction $\theta\mapsto(\theta_v)_{v\in V}$ to node learners &
 $\mathsf{rep}$: Cross-DL represented by the node-specialized learners\\ \hline
 \end{tabular}
-\caption{Formal reading of the links of Figure~\ref{fig:lenses:blueprint}. The node set
+\caption{Formal reading of the links of Figure~\ref{fig:lenses:blueprint}. The types of links
+(1)--(8) and $(\ast\ast)$ are those of Legend One \cite[p.~3]{FP}. Link (9) has no entry in Legend
+One, so both of its entries are our reading; for $(\ast\ast\ast)$ and $(\ast\ast\ast\ast)$ Legend
+One names only the representation, and the interpretation entries are our reading. The node set
 $V=\{$Globe Maps, PcChips, MolStruct, Conduct Cross-observation$\}$ of the $\ast\ast\ast$-box
 has $n=4$ elements in \FP{} and is arbitrary (finite or countable) in the formal object; \FP{}
 writes $p(a\mid s)$ for transition probabilities, for which we write $P(\cdot\mid s,a)$.}
@@ -1139,6 +1169,11 @@ $\theta\mapsto D(P_\theta,\hat P_N)$. \emph{Extensions} of the environment are g
 conditional generators, i.e.\ by the same construction with $G$ depending also on the observed
 part of the data.
 \end{definition}
+
+A DGN with $P_\theta=P$ regenerates the marginal law of the data from latent noise; by
+Proposition~\ref{prop:lenses:generation}(b) this marginal requirement involves no code at all,
+whereas regenerating an observation from its code, as a decoder does, requires the conditional law
+of the observation given the code.
 
 Let $\Hc_k$ be the reproducing kernel Hilbert space of a bounded continuous positive-definite
 kernel $k$ on $\Xc$, and put $K=\sup_xk(x,x)<\infty$. The map $x\mapsto k(x,\cdot)\in\Hc_k$ is continuous,
