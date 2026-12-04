@@ -1,0 +1,1177 @@
+% =====================================================================
+%  Section 8 (s08_highdim): High-dimensional data at a node.
+% =====================================================================
+\PartTitle{HIGH-DIMENSIONAL DATA AT A NODE}{CONCENTRATION, RANDOM MATRICES, SPARSITY AND INFINITE DIMENSION}\label{sec:highdim}
+
+\Para{Correspondence with \FP.} The data observed at a node of \FP{} are high-dimensional
+from the outset: \emph{``Neuro-image by IC-scan in higher-dimensions''} \cite[p.~1]{FP}.
+They serve the identification of features of the target encounter $\Df$: \emph{``The
+problem resides mainly in feature-identification from, e.g., vision by lens''} and
+\emph{``Feature-collection by VisionCNN captures many features that are likely entangled
+with $\Df$, captured by only a Vision-lens''} \cite[p.~5]{FP}. The out-channel size $C_o$
+\emph{``sets the count of features to be considered in loss-determination and environment
+generation''}, the encoder is built by \emph{``greedy feature-identifier selection''}
+\cite[p.~7]{FP}, and \emph{``A brute-force approach such as taken in the above algorithm
+can however come with excessive computational cost''} \cite[p.~8]{FP}. In the limit of
+resolution \FP{} asks for \emph{``Representation with $\infty$-information density, as
+$\Df$ has $\infty$-information density''} \cite[pp.~16--17]{FP}, states
+\emph{``Information density $\Df$ is without bound''}, seeks \emph{``to extract data
+$\Df$, infinitely progressive in level of detail''}, and instructs \emph{``Assume first
+observal with infinite capacity and deduce therefrom''} \cite[p.~17]{FP}.
+
+These passages become: the regimes (D1)--(D3) of Definition~\ref{def:prelim:nodes}, with
+an IC-scan as a \emph{field node} (D3) seen through a \emph{resolution sequence} of lenses
+whose resolved nodes are in (D1) and, as the resolution grows, in (D2)
+(\thesection.1); ``many features'' as exponentially many nearly orthogonal directions
+(\thesection.2) and random projections preserving all relations among $n$ nodes in
+$O(\varepsilon^{-2}\ln n)$ dimensions, whatever $d$ (\thesection.3);
+``feature-identification'' as recovery of a spiked principal direction, possible by
+principal components, asymptotically, exactly above the Baik--Ben~Arous--P\'ech\'e
+threshold $\theta>\sqrt{d/N}$ (\thesection.5), and of
+the support of a sparse vector of entanglement coefficients by the Lasso, the convex
+substitute for NP-hard best-subset selection (\thesection.6); the curse of dimensionality
+and intrinsic dimension (\thesection.7); ``$\infty$-information density'' as unbounded
+Kullback--Leibler information along a resolution sequence, i.e.\ infinite divergence
+between two hypotheses about the field whatever the resolution sequence, implied by
+their mutual singularity and, for the Gaussian hypotheses treated, equivalent to it
+(Cameron--Martin, Feldman--H\'ajek), with the ``observal with infinite capacity''
+identifying the diffusion coefficient of a Brownian field exactly (\thesection.4,
+\thesection.8); and
+dimension-free kernel learning (\thesection.9). A metric-entropy measure of the
+information in $\Df$ is the subject of Section~\ref{sec:continuum}.
+
+\Para{Standing notation.} We fix a node $v$ of a data-node system
+(Definition~\ref{def:prelim:nodes}) and suppress the index $v$ until several nodes are
+considered. The node datum is a random element $X$ of $\R^d$ (regimes D1, D2) or of a real
+separable Hilbert space $\Hc$ (regime D3, ``$d=\infty$''), and the intralink consists of
+$N$ independent copies $X_1,\dots,X_N$. We write $\norm\cdot,\ip\cdot\cdot$ for the
+Euclidean or Hilbert norm and inner product, $\norm A_{\mathrm{op}}$ for the operator
+norm, $\mathrm N(m,\Sigma)$ for Gaussian laws, $\chi^2_k$ for the law of the sum of squares
+of $k$ independent standard normal variables, and $Z\sim\mathrm N(0,I_d)$. A bounded
+operator $A$ on $\Hc$ is \emph{positive} if $\ip{Ah}h\ge0$ for all $h$; a positive $A$ is
+\emph{trace class} if $\tr A=\sum_j\ip{Ae_j}{e_j}<\infty$ for one (equivalently, every)
+orthonormal basis $(e_j)$; $x\otimes x$ is the operator $h\mapsto\ip xhx$. $\TV$ and $\KL$
+are as in Section~\ref{sec:prelim}. The letter $n$ always denotes the count of data-nodes;
+$c,C$ denote absolute constants.
+
+\Para{\thesection.1. Field nodes and resolution sequences.} An imaging device records a
+field at a finite resolution, and every refinement raises the dimension of the node.
+
+\begin{definition}[Field node; resolution sequence]\label{def:highdim:resolution}
+(a) A \emph{field node} is a data-node whose data space is an infinite-dimensional real
+separable Hilbert space $\Hc$, e.g.\ $\Hc=L^2(D)$ for a bounded domain $D\subseteq\R^m$
+($m=3$ for a volumetric scan, $m=4$ if time is recorded).
+
+(b) Let $\Hc$ be a real separable Hilbert space of finite or infinite dimension. A
+\emph{resolution sequence} on $\Hc$ is a sequence of Borel maps
+$\pi_K\colon\Hc\to\R^{d_K}$, $K\in\N$, with $\sigma(\pi_K)\subseteq\sigma(\pi_{K+1})$
+and $\sigma(\bigcup_K\sigma(\pi_K))=\Bor(\Hc)$. The data-node with datum $\pi_K(X)$ is the
+\emph{resolved node of level $K$}, of dimension $d_K$.
+
+(c) If $E_1\subseteq E_2\subseteq\cdots$ are finite-dimensional subspaces of $\Hc$ with
+dense union and $(g_{K,l})_{l\le d_K}$ is an orthonormal basis of $E_K$, the
+\emph{projective} sequence is $\pi_K(x)=(\ip x{g_{K,l}})_{l\le d_K}$. Instances: the
+\emph{spectral} sequence, $E_K=\operatorname{span}\{e_1,\dots,e_{d_K}\}$ for an
+orthonormal basis $(e_j)$ and $d_K\uparrow\dim\Hc$; and the \emph{voxel} sequence on $L^2([0,1)^m)$, where $E_K$
+consists of the functions constant on each of the $2^{mK}$ dyadic cubes $Q$ of side
+$2^{-K}$, $g_{K,Q}=2^{mK/2}\ind_Q$, and $d_K=2^{mK}$.
+\end{definition}
+
+\begin{lemma}\label{lem:highdim:resolution}
+Every projective sequence, in particular the spectral and the voxel sequence, is a
+resolution sequence.
+\end{lemma}
+
+\begin{proof}
+As $E_K\subseteq E_{K+1}$, $\pi_K$ is a linear function of $\pi_{K+1}$. Let $P_K$ be the
+orthogonal projection onto $E_K$; since $P_Kx$ is the best approximation of $x$ in $E_K$,
+nestedness and density give $P_Kx\to x$ for every $x$. Hence, for fixed $y$,
+$\norm{x-y}^2=\lim_K\sum_l(\ip x{g_{K,l}}-\ip y{g_{K,l}})^2$ is measurable with respect to
+$\sigma(\bigcup_K\sigma(\pi_K))$, which therefore contains all open balls and, $\Hc$ being
+separable, all open sets; the converse inclusion holds as each $\pi_K$ is continuous. The
+voxel spaces are nested, and their union is dense because compactly supported continuous
+functions are dense in $L^2$ and are uniform limits of dyadic step functions.
+\end{proof}
+
+A resolved node of fixed level $K$ is in regime (D1). If $N=N_K$ scans are taken at level
+$K$ and $N_K\to\infty$ more slowly than $d_K$, then $d_K/N_K\to\infty$ as $K\to\infty$: this
+is the case $\gamma=\infty$ (``$d\gg N$'') of regime (D2); the field node itself is in
+regime (D3). Accordingly, every result below is either non-asymptotic and explicit in
+$(d,N)$, and then applies to each resolved node and along (D2), or dimension-free, and
+then holds uniformly over all resolved nodes and for the field node.
+
+\Para{\thesection.2. Concentration of measure and near-orthogonality.}
+
+\begin{lemma}[Gaussian and $\chi^2$ tails]\label{lem:highdim:tails}
+(a) If $Z_1\sim\mathrm N(0,1)$ and $t\ge0$, then $\Prob(Z_1\ge t)\le\frac12e^{-t^2/2}$ and
+$\Prob(\abs{Z_1}\ge t)\le e^{-t^2/2}$.
+
+(b) If $W\sim\chi^2_k$, then $\Prob(W\ge\beta k)\le e^{\frac k2(1-\beta+\ln\beta)}$ for
+$\beta>1$, and $\Prob(W\le\beta k)\le e^{\frac k2(1-\beta+\ln\beta)}$ for $\beta\in(0,1)$.
+
+(c) In particular, for $\varepsilon\in(0,1)$,
+\begin{equation}\label{eq:highdim:dg}
+\begin{aligned}
+\Prob\big(W\ge(1+\varepsilon)k\big)&\le\exp\Big(-\frac
+k2\Big(\frac{\varepsilon^2}2-\frac{\varepsilon^3}3\Big)\Big),\\
+\Prob\big(W\le(1-\varepsilon)k\big)&\le e^{-k\varepsilon^2/4}\le\exp\Big(-\frac
+k2\Big(\frac{\varepsilon^2}2-\frac{\varepsilon^3}3\Big)\Big).
+\end{aligned}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+(a) With $\varphi$ the standard normal density,
+$\Prob(Z_1\ge t)=\int_0^\infty\varphi(t+u)\dd u=e^{-t^2/2}\int_0^\infty e^{-tu}\varphi(u)
+\dd u\le\frac12e^{-t^2/2}$; use symmetry. (b) Let $W=\sum_{i\le k}Z_i^2$ with independent
+standard normal $Z_i$; then $\E e^{sZ_1^2}=(1-2s)^{-1/2}$ for $s<\frac12$. For $\beta>1$,
+Markov's inequality with $s=\frac12(1-\beta^{-1})$ gives
+$\Prob(W\ge\beta k)\le e^{-s\beta k}(1-2s)^{-k/2}=e^{-(\beta-1)k/2}\beta^{k/2}$; for
+$\beta<1$ and $s=\frac12(\beta^{-1}-1)$, $\Prob(W\le\beta k)\le e^{s\beta k}\E e^{-sW}=
+e^{(1-\beta)k/2}\beta^{k/2}$. (c) The function $u-\frac{u^2}2+\frac{u^3}3-\ln(1+u)$
+vanishes at $0$ and has derivative $u^3/(1+u)\ge0$ for $u\ge0$, and
+$\ln(1-\varepsilon)\le-\varepsilon-\frac{\varepsilon^2}2$; insert $\beta=1\pm\varepsilon$
+in (b). The last inequality is $\frac{\varepsilon^2}4\ge\frac12(\frac{\varepsilon^2}2-
+\frac{\varepsilon^3}3)$.
+\end{proof}
+
+\begin{theorem}[Gaussian concentration; see \cite{Ledoux2001}, {\cite[Chapter~2]{Wainwright2019}}]\label{thm:highdim:gaussconc}
+Let $Z\sim\mathrm N(0,I_d)$ and let $f\colon\R^d\to\R$ be $L$-Lipschitz for the Euclidean
+norm. Then $\E e^{s(f(Z)-\E f(Z))}\le e^{s^2L^2/2}$ for all $s\in\R$; consequently
+$\Prob(\abs{f(Z)-\E f(Z)}\ge t)\le2e^{-t^2/(2L^2)}$ for $t\ge0$, and $\Var f(Z)\le L^2$.
+The constants do not depend on $d$.
+\end{theorem}
+
+We do not reproduce the proof of the bound on the moment generating function; see also
+\cite[Section~5.2]{Vershynin2018}. The tail bound follows by Markov's inequality with
+$s=t/L^2$. For $Y=f(Z)-\E f(Z)$, dominated convergence (with $\abs{e^{sY}-1-sY}\le
+\frac{s^2}2Y^2e^{\abs Y}$ for $\abs s\le1$) gives
+\[\E Y^2=\lim_{s\to0}\frac2{s^2}\big(\E e^{sY}-1\big)\le\lim_{s\to0}\frac2{s^2}
+\big(e^{s^2L^2/2}-1\big)=L^2 .\]
+
+\begin{corollary}[Norm concentration: the thin shell]\label{cor:highdim:shell}
+If $Z\sim\mathrm N(0,I_d)$, then $d-1\le(\E\norm Z)^2\le d$,
+$\Prob(\abs{\norm Z-\E\norm Z}\ge t)\le2e^{-t^2/2}$ for $t\ge0$, and
+$\Prob(\abs{\norm Z^2/d-1}\ge\varepsilon)\le2e^{-\frac d2(\frac{\varepsilon^2}2-
+\frac{\varepsilon^3}3)}$ for $\varepsilon\in(0,1)$. Thus $Z$ lies in a thin shell of
+radius $\sqrt d$ and width $O(1)$.
+\end{corollary}
+
+\begin{proof}
+Apply Theorem~\ref{thm:highdim:gaussconc} to $z\mapsto\norm z$ and use $(\E\norm Z)^2=
+\E\norm Z^2-\Var\norm Z$; the last bound is Lemma~\ref{lem:highdim:tails}(c) for
+$\norm Z^2\sim\chi^2_d$.
+\end{proof}
+
+\begin{proposition}[Exponentially many nearly orthogonal feature directions]\label{prop:highdim:orth}
+Let $Z_1,\dots,Z_M$, $M\ge2$, be independent $\mathrm N(0,I_d)$, $U_i=Z_i/\norm{Z_i}$,
+and $\varepsilon\in(0,\frac12]$.
+
+(a) $\Prob\big(\max_{i\ne j}\abs{\ip{U_i}{U_j}}>\varepsilon\big)\le M(M-1)
+e^{-d\varepsilon^2/4}$. Hence, if $\delta\in(0,1)$ and $d\ge4\varepsilon^{-2}\ln(M^2/
+\delta)$, the $U_i$ are pairwise $\varepsilon$-orthogonal with probability at least
+$1-\delta$.
+
+(b) For every integer $M$ with $2\le M<e^{d\varepsilon^2/8}$ there are unit vectors
+$u_1,\dots,u_M\in\R^d$ with $\abs{\ip{u_i}{u_j}}\le\varepsilon$ for $i\ne j$.
+
+(c) For every unit vector $u\in\R^d$, $\E\ip{U_1}u^2=1/d$.
+\end{proposition}
+
+\begin{proof}
+(a) Fix $i\ne j$. Conditionally on $Z_i$, $\ip{U_i}{Z_j}\sim\mathrm N(0,1)$, hence also
+unconditionally. As $\{\abs{\ip{U_i}{U_j}}>\varepsilon\}\subseteq\{\abs{\ip{U_i}{Z_j}}>
+\varepsilon\sqrt{d/2}\}\cup\{\norm{Z_j}^2<d/2\}$, Lemma~\ref{lem:highdim:tails}(a),(c)
+bound its probability by $e^{-d\varepsilon^2/4}+e^{-d/16}\le2e^{-d\varepsilon^2/4}$, since
+$\varepsilon\le\frac12$; take the union bound over the $M(M-1)/2$ pairs. (b) If
+$M^2<e^{d\varepsilon^2/4}$, the probability in (a) is smaller than $1$. (c) For an
+orthogonal $O$ with $Ou=e_1$, $OZ_1\sim Z_1$, so $\ip{U_1}u$ has the law of the first
+coordinate of $U_1$, and by exchangeability $\E\ip{U_1}u^2=\frac1d\E\norm{U_1}^2=\frac1d$.
+\end{proof}
+
+\begin{remark}[Many entangled features]\label{rem:highdim:features}
+By (b), the count $C_o$ of features with little mutual interference may be exponential in
+$d$. By (c), a lens oriented at random captures only the fraction $1/d$ of the energy of a
+fixed feature direction: \emph{``captured by only a Vision-lens''} requires lenses adapted
+to the feature, which the procedures of \thesection.5--\thesection.6 estimate. With $M=n$,
+(a) shows that random embeddings of $n$ nodes are pairwise nearly orthogonal once
+$d\ge4\varepsilon^{-2}\ln(n^2/\delta)$: the count enters logarithmically.
+\end{remark}
+
+\Para{\thesection.3. Random projections: the Johnson--Lindenstrauss lemma.} The loss
+arrays $(L_{ij})_{i,j\in\{1,\dots,n\}}$ of \cite[p.~5]{FP} compare the data of different
+nodes (Section~\ref{sec:obscnn}). When they are squared distances between node representatives in
+a high- or infinite-dimensional space, they survive a random linear compression whose
+dimension depends only on $\ln n$.
+
+\begin{theorem}[Johnson--Lindenstrauss \cite{JohnsonLindenstrauss1984}, constants of Dasgupta--Gupta \cite{DasguptaGupta2003}]\label{thm:highdim:jl}
+Let $\Hc$ be a real Hilbert space (e.g.\ $\R^d$, or separable of infinite dimension), $n\ge2$,
+$x_1,\dots,x_n\in\Hc$, $\varepsilon\in(0,1)$, $k\in\N$ and $c_\varepsilon=
+\frac{\varepsilon^2}2-\frac{\varepsilon^3}3$. Let $E\subseteq\Hc$ be a finite-dimensional
+subspace containing $x_1,\dots,x_n$, with orthonormal basis $f_1,\dots,f_m$, let $G\in
+\R^{k\times m}$ have independent $\mathrm N(0,1)$ entries, and define the random linear map
+\begin{equation}\label{eq:highdim:jlmap}
+F\colon\Hc\to\R^k,\qquad Fx=k^{-1/2}\,G\,\big(\ip x{f_1},\dots,\ip x{f_m}\big)^\top .
+\end{equation}
+(a) For $w\in E\setminus\{0\}$, $k\norm{Fw}^2/\norm w^2\sim\chi^2_k$.
+
+(b) With probability at least $1-n(n-1)e^{-kc_\varepsilon/2}$, for all $i,j\le n$,
+\begin{equation}\label{eq:highdim:jl}
+(1-\varepsilon)\norm{x_i-x_j}^2\le\norm{Fx_i-Fx_j}^2\le(1+\varepsilon)\norm{x_i-x_j}^2 .
+\end{equation}
+(c) If $k\ge4c_\varepsilon^{-1}\ln n$, then \eqref{eq:highdim:jl} holds with probability
+at least $1/n$; in particular a linear map $F\colon\Hc\to\R^k$ satisfying
+\eqref{eq:highdim:jl} exists. If $k\ge2c_\varepsilon^{-1}\ln(n^2/\delta)$ with
+$\delta\in(0,1)$, then \eqref{eq:highdim:jl} holds with probability at least $1-\delta$.
+\end{theorem}
+
+For $\Hc=\R^d$ one may take $E=\R^d$, i.e.\ $F=k^{-1/2}G$ with $G\in\R^{k\times d}$, a map
+drawn before the points are seen.
+
+\begin{proof}
+(a) Let $c=(\ip w{f_l})_{l\le m}$, so $\norm c=\norm w$. The coordinates of $Gc$ are
+independent $\mathrm N(0,\norm c^2)$, so $k\norm{Fw}^2/\norm w^2=\norm{Gc}^2/\norm
+c^2\sim\chi^2_k$. (b) Fix $i<j$ with $w=x_i-x_j\ne0$. Since $Fx_i-Fx_j=Fw$, by (a) and
+Lemma~\ref{lem:highdim:tails}(c) the inequality \eqref{eq:highdim:jl} fails for this pair
+with probability at most $\Prob(W\ge(1+\varepsilon)k)+\Prob(W\le(1-\varepsilon)k)\le
+2e^{-kc_\varepsilon/2}$, $W\sim\chi^2_k$; take the union bound over the $n(n-1)/2$ pairs.
+(c) The failure probability in (b) is at most $n(n-1)n^{-2}=1-\frac1n$ under the first
+condition, and at most $n(n-1)\delta/n^2<\delta$ under the second.
+\end{proof}
+
+\begin{corollary}[Count of nodes versus dimension]\label{cor:highdim:count}
+Let $\varepsilon\in(0,1)$.
+
+(a) \emph{(Regimes R1, R2, any $d\le\infty$.)} Any $n$ node representatives in a Hilbert
+space admit a linear map into $\R^k$, $k=\lceil4c_\varepsilon^{-1}\ln n\rceil$, which
+distorts all squared distances by factors in $[1-\varepsilon,1+\varepsilon]$.
+
+(b) \emph{(Necessity of $\ln n$.)} If $x_1,\dots,x_n$ are orthonormal and $F$ is any map
+into $\R^k$ satisfying \eqref{eq:highdim:jl}, then
+\[k\ge\frac{\ln n}{\ln\big(1+2\sqrt{(1+\varepsilon)/(1-\varepsilon)}\big)} .\]
+Hence for an infinite orthonormal family (count $n=\infty$, regime R5) no map into any
+$\R^k$ satisfies \eqref{eq:highdim:jl}.
+
+(c) \emph{(Regime R4.)} Let $\delta\in(0,1)$. Suppose that at each time $t\in\N$ there
+are $n_t\ge1$ node representatives, possibly random (e.g.\ with an adapted count $n_t$),
+and that a map $F_t$ as in \eqref{eq:highdim:jlmap} with $k_t\ge2c_\varepsilon^{-1}
+\ln(n_t^2t(t+1)/\delta)$ is drawn whose Gaussian matrix, conditionally on the
+representatives present at time $t$, has independent $\mathrm N(0,1)$ entries. Then with
+probability at least $1-\delta$, \eqref{eq:highdim:jl} holds for every $F_t$ on the
+representatives present at time $t$.
+\end{corollary}
+
+\begin{proof}
+(a) is Theorem~\ref{thm:highdim:jl}(c). (b) Put $a=\sqrt{2(1-\varepsilon)}$,
+$b=\sqrt{2(1+\varepsilon)}$ and $y_i=Fx_i$. Then $a\le\norm{y_i-y_j}\le b$ for $i\ne j$, so
+the open balls $B(y_i,a/2)$ are disjoint and contained in $B(y_1,b+a/2)$; comparing
+volumes, $n(a/2)^k\le(b+a/2)^k$, i.e.\ $n\le(1+2b/a)^k$. (c) By
+Theorem~\ref{thm:highdim:jl}(b), applied conditionally on the representatives present at
+time $t$, the conditional failure probability at time $t$ is at most
+$n_t(n_t-1)e^{-k_tc_\varepsilon/2}\le\delta/(t(t+1))$; take expectations, the union bound
+over $t$, and use $\sum_t\frac1{t(t+1)}=1$.
+\end{proof}
+
+If $\tilde L_{uv}=\norm{Fx_u-Fx_v}^2$ replaces $L_{uv}=\norm{x_u-x_v}^2$, every comparison
+$L_{uv}<L_{u'v'}$ with $(1+\varepsilon)L_{uv}<(1-\varepsilon)L_{u'v'}$ is preserved on the
+event \eqref{eq:highdim:jl}, so inquiry rules of the DL-StarSystem based on such
+comparisons (Section~\ref{sec:star}) are unaffected. For $N_v$ samples per node, (a)
+applied to all $\sum_vN_v$ sample points shows that $k=O(\varepsilon^{-2}\ln\sum_vN_v)$
+suffices.
+
+\Para{\thesection.4. Infinite-dimensional nodes: Gaussian measures and the
+Karhunen--Lo\`eve expansion.} In regime (D3) the node datum is a random element of a
+separable Hilbert space $\Hc$, e.g.\ an image at infinite resolution.
+
+\begin{definition}[Gaussian measure]\label{def:highdim:gaussian}
+A Borel probability measure $\mu$ on $\Hc$ is \emph{Gaussian} if for every $h\in\Hc$ the
+image of $\mu$ under $x\mapsto\ip xh$ is a Gaussian law on $\R$ (Dirac masses admitted).
+A random element of $\Hc$ is Gaussian if its law is.
+\end{definition}
+
+\begin{theorem}[See {\cite[Chapter~2]{DaPratoZabczyk2014}}, \cite{Bogachev1998}]\label{thm:highdim:gaussfacts}
+Let $\mu$ be a Gaussian measure on $\Hc$. Then $\int\norm x^2\mu(\dd x)<\infty$, and there
+are a mean $m\in\Hc$ and a positive self-adjoint trace-class covariance operator $Q$ with
+\[\int\ip xh\,\mu(\dd x)=\ip mh,\qquad\int\ip{x-m}h\ip{x-m}{h'}\mu(\dd x)=\ip{Qh}{h'}\]
+for $h,h'\in\Hc$.
+Conversely, for every $m\in\Hc$ and every positive self-adjoint trace-class $Q$ there is
+exactly one Gaussian measure $\mathrm N(m,Q)$ with mean $m$ and covariance $Q$.
+\end{theorem}
+
+We do not reproduce the proof.
+
+\begin{theorem}[Karhunen--Lo\`eve expansion]\label{thm:highdim:kl}
+Let $X$ be a random element of $\Hc$ with $\E\norm X^2<\infty$ and $\E\ip Xh=0$ for all
+$h\in\Hc$.
+
+(a) $\ip{Qh}{h'}=\E\ip Xh\ip X{h'}$ defines a positive self-adjoint trace-class operator
+with $\tr Q=\E\norm X^2$. Let $\lambda_1\ge\lambda_2\ge\dots>0$ be its positive
+eigenvalues (finitely or countably many, repeated according to multiplicity) with
+orthonormal eigenvectors $e_1,e_2,\dots$, and put $\lambda_j=0$ beyond their number.
+
+(b) The coefficients $\xi_j=\ip X{e_j}$ satisfy $\E\xi_i\xi_j=\lambda_j\ind_{\{i=j\}}$;
+almost surely $X=\sum_j\xi_je_j$ in norm; and
+\begin{equation}\label{eq:highdim:kltail}
+\E\Big\|X-\sum_{j\le K}\xi_je_j\Big\|^2=\sum_{j>K}\lambda_j\xrightarrow[K\to\infty]{}0 .
+\end{equation}
+(c) For every orthogonal projection $P$ of rank $K$, $\E\norm{X-PX}^2\ge\sum_{j>K}
+\lambda_j$, with equality for the projection onto $\operatorname{span}\{e_1,\dots,e_K\}$.
+
+(d) If $X$ is Gaussian, the $\xi_j/\sqrt{\lambda_j}$ ($\lambda_j>0$) are independent
+$\mathrm N(0,1)$.
+\end{theorem}
+
+\begin{proof}
+(a) Since $\abs{\E\ip Xh\ip X{h'}}\le\E\norm X^2\norm h\norm{h'}$, the Riesz
+representation theorem yields a bounded, self-adjoint, positive $Q$. For an orthonormal
+basis $(g_l)$, Tonelli's theorem and Parseval's identity give $\sum_l\ip{Qg_l}{g_l}=
+\E\norm X^2$; thus $Q^{1/2}$ is Hilbert--Schmidt, $Q$ is compact, and the spectral theorem
+for compact self-adjoint operators \cite[Chapter~6]{Brezis2011} gives
+$\Hc=\ker Q\oplus\overline{\operatorname{span}}\{e_j\}$ with eigenvalues of finite
+multiplicity. (b) $\E\xi_i\xi_j=\ip{Qe_i}{e_j}$. For $g\in\ker Q$, $\E\ip Xg^2=\ip{Qg}g
+=0$; applied to a countable orthonormal basis of $\ker Q$, this gives $X\in(\ker Q)^\perp$
+a.s., and Parseval's identity there gives $X=\sum_j\xi_je_j$ and $\norm{X-\sum_{j\le K}
+\xi_je_j}^2=\sum_{j>K}\xi_j^2$; take expectations and recall $\sum_j\lambda_j=\tr Q<
+\infty$. (c) If $g_1,\dots,g_K$ is an orthonormal basis of the range of $P$, then
+$\E\norm{X-PX}^2=\tr Q-\sum_{l\le K}\ip{Qg_l}{g_l}$ and $\sum_{l\le K}\ip{Qg_l}{g_l}=\sum_j
+\lambda_jw_j$ with $w_j=\norm{Pe_j}^2\in[0,1]$ and $\sum_jw_j\le K$ (Bessel's
+inequality). If there are fewer than $K$ positive eigenvalues, $\sum_j\lambda_jw_j\le
+\sum_{j\le K}\lambda_j$ trivially; otherwise
+\[\sum_j\lambda_jw_j-\sum_{j\le K}\lambda_j=\sum_{j\le K}\lambda_j(w_j-1)+\sum_{j>K}
+\lambda_jw_j\le\lambda_K\Big(\sum_jw_j-K\Big)\le0 .\]
+Equality is \eqref{eq:highdim:kltail}. (d) Each $\sum_ja_j\xi_j=\ip X{\sum_ja_je_j}$ is
+Gaussian, so $(\xi_1,\dots,\xi_K)$ is a centred Gaussian vector with diagonal covariance.
+\end{proof}
+
+By (c), the Karhunen--Lo\`eve truncation is the optimal $K$-dimensional lens for
+mean-square reconstruction of the field.
+
+\begin{example}[Brownian field node]\label{ex:highdim:bm}
+Let $B$ be a standard Brownian motion with continuous paths \cite{RevuzYor1999},
+$\sigma>0$, $\Hc=L^2([0,1])$ and $X=\sigma B$. For continuous $f$, $\ip Xf$ is a pathwise
+limit of Gaussian Riemann sums, and for $f\in\Hc$ a pathwise limit of $\ip X{f_l}$ with
+continuous $f_l\to f$; so $X$ is a centred Gaussian random element of $\Hc$, with
+covariance $(Qf)(t)=\sigma^2\int_0^1\min(s,t)f(s)\dd s$ by Fubini's theorem. Its
+Karhunen--Lo\`eve data are
+\begin{equation}\label{eq:highdim:bmkl}
+\lambda_j=\frac{\sigma^2}{(j-\frac12)^2\pi^2},\qquad e_j(t)=\sqrt2\sin\big((j-\tfrac12)\pi
+t\big),\qquad j\in\N,
+\end{equation}
+so $\tr Q=\sigma^2/2$, $\norm Q_{\mathrm{op}}=4\sigma^2/\pi^2$ and $\sum_{j>K}\lambda_j\le
+\sigma^2/(\pi^2(K-\frac12))$. Indeed, $(Qf)(t)=\sigma^2\int_0^t\int_u^1f(s)\dd s\dd u$ is
+$C^1$ with $(Qf)(0)=0=(Qf)'(1)$ and $(Qf)'(t)=\sigma^2\int_t^1f$; so $Qf=0$ forces
+$\int_t^1f=0$ for all $t$, i.e.\ $f=0$, and the eigenvectors of the injective $Q$ form an
+orthonormal basis of $\Hc$. If $Qe=\lambda e$, $\lambda>0$, then
+$e=\lambda^{-1}Qe$ is $C^2$ with $\lambda e''=-\sigma^2e$, $e(0)=0=e'(1)$; hence
+$e(t)=\sqrt2\sin(\sigma t/\sqrt\lambda)$ with $\cos(\sigma/\sqrt\lambda)=0$, which is
+\eqref{eq:highdim:bmkl}. Finally $\sum_j(j-\frac12)^{-2}=\pi^2/2$ and $\sum_{j>K}
+(j-\frac12)^{-2}\le\int_K^\infty(x-\frac12)^{-2}\dd x$.
+\end{example}
+
+\begin{corollary}[Dimension-free Gaussian concentration]\label{cor:highdim:dimfree}
+Let $X\sim\mathrm N(m,Q)$ on $\Hc$, $\dim\Hc\le\infty$, and let $f\colon\Hc\to\R$ be
+$L$-Lipschitz. Then $\E e^{s(f(X)-\E f(X))}\le e^{s^2L^2\norm Q_{\mathrm{op}}/2}$ for
+$s\in\R$, $\Prob(\abs{f(X)-\E f(X)}\ge t)\le2e^{-t^2/(2L^2\norm Q_{\mathrm{op}})}$, and
+$\Var f(X)\le L^2\norm Q_{\mathrm{op}}$.
+\end{corollary}
+
+\begin{proof}
+Apply Theorem~\ref{thm:highdim:kl} to $X-m$ and put $X_K=m+\sum_{j\le K}\xi_je_j$. Then
+$f(X_K)=g_K(\zeta)$ with $\zeta=(\xi_j/\sqrt{\lambda_j})_{j\le K}\sim\mathrm N(0,I_K)$
+(Theorem~\ref{thm:highdim:kl}(d)) and $g_K(z)=f(m+\sum_{j\le K}\sqrt{\lambda_j}z_je_j)$,
+which is $L\sqrt{\lambda_1}$-Lipschitz, $\lambda_1=\norm Q_{\mathrm{op}}$; so
+Theorem~\ref{thm:highdim:gaussconc} applies to $f(X_K)$ (if there are only $K_0$ positive
+eigenvalues, $X=X_{K_0}$ a.s.). As $K\to\infty$, $X_K\to X$ a.s.\ and in $L^2$, hence
+$f(X_K)\to f(X)$ a.s.\ and $\E f(X_K)\to\E f(X)$, and Fatou's lemma transfers the bound on
+the moment generating function to $X$; the other claims follow as after
+Theorem~\ref{thm:highdim:gaussconc}.
+\end{proof}
+
+\begin{lemma}[Effective rank]\label{lem:highdim:effrank}
+For a positive trace-class operator $\Sigma\ne0$ let $\mathbf r(\Sigma)=\tr\Sigma/
+\norm\Sigma_{\mathrm{op}}$, so that $1\le\mathbf r(\Sigma)\le\rank\Sigma$. If
+$X\sim\mathrm N(0,\Sigma)$, then $(\E\norm X)^2\le\tr\Sigma\le(1+\frac\pi2)(\E\norm X)^2$.
+\end{lemma}
+
+\begin{proof}
+The first inequality is Jensen's, as $\tr\Sigma=\E\norm X^2$. By
+Corollary~\ref{cor:highdim:dimfree} for $f=\norm\cdot$, $\tr\Sigma=(\E\norm X)^2+\Var\norm
+X\le(\E\norm X)^2+\norm\Sigma_{\mathrm{op}}$; and for a unit eigenvector $e_1$ of the top
+eigenvalue $\lambda_1$, $\E\norm X\ge\E\abs{\ip X{e_1}}=\sqrt{2\lambda_1/\pi}$ gives
+$\norm\Sigma_{\mathrm{op}}=\lambda_1\le\frac\pi2(\E\norm X)^2$.
+\end{proof}
+
+\Para{\thesection.5. Covariance and principal features in high dimension.} Let
+$X_1,\dots,X_N$ be i.i.d.\ centred random elements of $\Hc$ ($d\le\infty$) with covariance
+$\Sigma$ and sample covariance $\hat\Sigma=N^{-1}\sum_{i\le N}X_i\otimes X_i$. A
+\emph{principal feature} of the node is a leading eigenvector of $\Sigma$.
+
+\begin{theorem}[Koltchinskii and Lounici \cite{KoltchinskiiLounici2017}]\label{thm:highdim:kolo}
+There are absolute constants $c_0$, $c_1$, $C_1$, $C_2>0$ with the following property.
+Let $X_1,\dots,X_N$ be i.i.d.\ $\mathrm N(0,\Sigma)$ in a separable Hilbert space, where
+$\Sigma\ne0$, and let $\mathbf r=\mathbf r(\Sigma)$. Then
+\begin{equation}\label{eq:highdim:kolo}
+c_1\norm\Sigma_{\mathrm{op}}\Big(\sqrt{\frac{\mathbf r}N}\vee\frac{\mathbf r}N\Big)\le
+\E\norm{\hat\Sigma-\Sigma}_{\mathrm{op}}\le C_1\norm\Sigma_{\mathrm{op}}\Big(\sqrt{
+\frac{\mathbf r}N}\vee\frac{\mathbf r}N\Big),
+\end{equation}
+and if $\mathbf r\le c_0N$, then for every $t\ge1$, with probability at least $1-e^{-t}$,
+\begin{equation}\label{eq:highdim:kolodev}
+\big|\norm{\hat\Sigma-\Sigma}_{\mathrm{op}}-\E\norm{\hat\Sigma-\Sigma}_{\mathrm{op}}\big|
+\le C_2\norm\Sigma_{\mathrm{op}}\Big(\sqrt{\frac tN}\vee\frac tN\Big).
+\end{equation}
+\end{theorem}
+
+We do not reproduce the proof. In \cite{KoltchinskiiLounici2017} the result is stated in
+separable Banach spaces with $(\E\norm X)^2/\norm\Sigma_{\mathrm{op}}$ in place of
+$\mathbf r(\Sigma)$; by Lemma~\ref{lem:highdim:effrank} the two differ at most by the
+factor $1+\pi/2$, which is absorbed into the constants. The bound is dimension-free and
+applies to field nodes, whose Gaussian covariance is always trace class
+(Theorem~\ref{thm:highdim:gaussfacts}): for the Brownian field node $\mathbf
+r=\pi^2/8$, so $\E\norm{\hat Q-Q}_{\mathrm{op}}\le C\sigma^2N^{-1/2}$ although $d=\infty$.
+For $\Sigma=I_d$, $\mathbf r=d$ and the error is of order $\sqrt{d/N}+d/N$, which does not
+vanish in regime (D2) with $\gamma>0$.
+
+\begin{corollary}[All nodes simultaneously]\label{cor:highdim:kolonodes}
+Let $V$ be countable and, for $v\in V$, let $X_{v,1},\dots,X_{v,N_v}$ be i.i.d.\
+$\mathrm N(0,\Sigma_v)$, $\Sigma_v\ne0$, with $\mathbf r_v=\mathbf r(\Sigma_v)\le c_0N_v$ (no independence
+between nodes is assumed). Let $w_v>0$, $\sum_vw_v\le1$, $\delta\in(0,e^{-1}]$ and
+$t_v=\ln(1/(w_v\delta))$. With probability at least $1-\delta$, for all $v\in V$,
+\begin{equation}\label{eq:highdim:kolonodes}
+\frac{\norm{\hat\Sigma_v-\Sigma_v}_{\mathrm{op}}}{\norm{\Sigma_v}_{\mathrm{op}}}\le C_1
+\Big(\sqrt{\frac{\mathbf r_v}{N_v}}\vee\frac{\mathbf r_v}{N_v}\Big)+C_2\Big(\sqrt{
+\frac{t_v}{N_v}}\vee\frac{t_v}{N_v}\Big);
+\end{equation}
+for $n<\infty$ nodes and $w_v=1/n$, $t_v=\ln(n/\delta)$.
+\end{corollary}
+
+\begin{proof}
+As $t_v\ge1$, \eqref{eq:highdim:kolo} and \eqref{eq:highdim:kolodev} with $t=t_v$ apply at
+each node, and the union bound gives the failure probability $\sum_ve^{-t_v}\le\delta$.
+\end{proof}
+
+\begin{theorem}[Marchenko and Pastur \cite{MarchenkoPastur1967}; see {\cite[Chapter~3]{BaiSilverstein2010}}]\label{thm:highdim:mp}
+Let $(x_{ij})_{i,j\in\N}$ be i.i.d.\ real random variables with mean $0$ and variance $1$,
+let $d=d(N)$ with $d/N\to\gamma\in(0,\infty)$, and let $\hat\Sigma_N=N^{-1}\sum_{i\le N}
+X_iX_i^\top$ with $X_i=(x_{i1},\dots,x_{id})^\top$. Then, almost surely,
+$F_N=d^{-1}\sum_{j\le d}\delta_{\lambda_j(\hat\Sigma_N)}$ converges weakly to
+\begin{equation}\label{eq:highdim:mplaw}
+\mu_\gamma(\dd x)=\Big(1-\frac1\gamma\Big)_+\delta_0(\dd x)+\frac{\sqrt{(\lambda_+-x)(x-
+\lambda_-)}}{2\pi\gamma x}\ind_{[\lambda_-,\lambda_+]}(x)\,\dd x,\qquad\lambda_\pm=
+(1\pm\sqrt\gamma)^2.
+\end{equation}
+\end{theorem}
+
+We do not reproduce the proof. Since $\mu_\gamma$ charges every neighbourhood of
+$\lambda_+$, the portmanteau theorem shows that almost surely
+\[\liminf_N\lambda_{\max}(\hat\Sigma_N)\ge\lambda_+,\qquad\text{hence}\qquad\liminf_N
+\norm{\hat\Sigma_N-I_d}_{\mathrm{op}}\ge2\sqrt\gamma+\gamma>0:\]
+the sample eigenvalues spread over $[\lambda_-,\lambda_+]$ although all population
+eigenvalues equal $1$. The edge $\lambda_+$ is the noise level against which features must
+be detected.
+
+\begin{theorem}[Spiked covariance: the Baik--Ben Arous--P\'ech\'e transition \cite{BBP2005}; Paul \cite{Paul2007}]\label{thm:highdim:bbp}
+Let $r\in\N$, $\theta_1>\dots>\theta_r>0$ and $\gamma\in(0,1)$ be fixed. For each $d$ let
+$u_1,\dots,u_r\in\R^d$ be orthonormal, $\Sigma_d=I_d+\sum_{j\le r}\theta_ju_ju_j^\top$, and
+let $X_1,\dots,X_N$ be i.i.d.\ $\mathrm N(0,\Sigma_d)$ with $N=N(d)$, $d/N\to\gamma$. Let
+$\hat\lambda_1\ge\dots\ge\hat\lambda_d$ be the eigenvalues of $\hat\Sigma$ and $\hat u_j$
+a unit eigenvector for $\hat\lambda_j$. Then for each $j\le r$, in probability as
+$d\to\infty$:
+
+(a) $\hat\lambda_j\to(1+\theta_j)(1+\gamma/\theta_j)$ if $\theta_j>\sqrt\gamma$, and
+$\hat\lambda_j\to(1+\sqrt\gamma)^2$ if $\theta_j\le\sqrt\gamma$;
+
+(b) $\ip{\hat u_j}{u_j}^2\to(1-\gamma/\theta_j^2)/(1+\gamma/\theta_j)$ if
+$\theta_j>\sqrt\gamma$, and $\ip{\hat u_j}{u_j}^2\to0$ if $\theta_j<\sqrt\gamma$.
+\end{theorem}
+
+For real Gaussian data and $\gamma\in(0,1)$, statements (a) and (b) can be found in Paul
+\cite{Paul2007}; the transition in (a) was discovered by Baik, Ben Arous and P\'ech\'e
+\cite{BBP2005} for complex Gaussian data, together with the fluctuations of
+$\hat\lambda_1$, and Benaych-Georges and Nadakuditi \cite{BenaychGeorgesNadakuditi2011}
+obtain limits of this type for general finite-rank perturbations, expressed through
+integral transforms of the limiting spectral law. We do not reproduce the proofs.
+
+\begin{lemma}[Perturbation of the top eigenvector; cf.\ \cite{DavisKahan1970,YuWangSamworth2015}]\label{lem:highdim:dk}
+Let $A,\hat A$ be bounded self-adjoint operators on a real Hilbert space and $u$ a unit
+vector with $Au=\lambda_1u$, $\lambda_1=\sup_{\norm x=1}\ip{Ax}x$, and let
+$g=\lambda_1-\sup\{\ip{Aw}w:\norm w=1,\ w\perp u\}>0$. If the unit vector $\hat u$
+satisfies $\ip{\hat A\hat u}{\hat u}=\sup_{\norm x=1}\ip{\hat Ax}x$, then
+\begin{equation}\label{eq:highdim:dk}
+\sin\angle(\hat u,u):=\sqrt{1-\ip{\hat u}u^2}\le\frac{2\norm{\hat A-A}_{\mathrm{op}}}g .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+We may assume $a=\ip{\hat u}u\in[0,1)$ (if $a=1$ there is nothing to prove) and write
+$\hat u=au+bw$ with $w\perp u$ a unit vector and $b=\sqrt{1-a^2}>0$. As $Au=\lambda_1u\perp w$, $\ip{A\hat u}{\hat u}=a^2\lambda_1+b^2
+\ip{Aw}w\le\lambda_1-b^2g$. With $D=\hat A-A$, maximality of $\hat u$ gives
+$\ip{A\hat u}{\hat u}+\ip{D\hat u}{\hat u}\ge\lambda_1+\ip{Du}u$, so, $D$ being
+self-adjoint,
+\[b^2g\le\ip{D\hat u}{\hat u}-\ip{Du}u=\ip{D(\hat u-u)}{\hat u+u}\le\norm
+D_{\mathrm{op}}\norm{\hat u-u}\norm{\hat u+u}=2b\norm D_{\mathrm{op}},\]
+because $\norm{\hat u\mp u}^2=2\mp2a$ and $(2-2a)(2+2a)=4b^2$.
+\end{proof}
+
+\begin{proposition}[Feature identifiability threshold]\label{prop:highdim:threshold}
+(a) \emph{(Asymptotic; regime D2.)} In Theorem~\ref{thm:highdim:bbp} let $r=1$,
+$\theta=\theta_1$, $u=u_1$ and $c(\theta,\gamma)=(1-\gamma/\theta^2)/(1+\gamma/\theta)$.
+If $\theta>\sqrt\gamma$, then $\hat\lambda_1\to\lambda(\theta)=(1+\theta)(1+\gamma/
+\theta)$ and $\ip{\hat u_1}u^2\to c(\theta,\gamma)\in(0,1)$, where
+\begin{equation}\label{eq:highdim:gaps}
+\lambda(\theta)-(1+\sqrt\gamma)^2=\frac{(\theta-\sqrt\gamma)^2}\theta>0,\qquad
+1-c(\theta,\gamma)=\frac{\gamma(1+\theta)}{\theta(\theta+\gamma)};
+\end{equation}
+if $\theta<\sqrt\gamma$, then $\hat\lambda_1\to(1+\sqrt\gamma)^2$ and
+$\ip{\hat u_1}u^2\to0$. Thus a feature of strength $\theta$ at a node with $N$ samples of
+dimension $d$ is identified by principal components when $\theta>\sqrt{d/N}$
+asymptotically, i.e.\ $N>d/\theta^2$, and is invisible to them when $\theta<\sqrt{d/N}$.
+
+(b) \emph{(Non-asymptotic; regimes D1--D3.)} Let $X_1,\dots,X_N$ be i.i.d.\
+$\mathrm N(0,\Sigma)$ in a separable Hilbert space, let the top eigenvalue of $\Sigma$
+have a unit eigenvector $u$ and gap $g>0$ as in Lemma~\ref{lem:highdim:dk}, and let $\hat
+u$ be a random unit vector that is a.s.\ a top eigenvector of $\hat\Sigma$. Then
+\begin{equation}\label{eq:highdim:sinbound}
+\E\sin\angle(\hat u,u)\le\frac{2C_1\norm\Sigma_{\mathrm{op}}}g\Big(\sqrt{\frac{\mathbf
+r(\Sigma)}N}\vee\frac{\mathbf r(\Sigma)}N\Big).
+\end{equation}
+For $\Sigma=I_d+\theta uu^\top$, $d\ge2$, the right side equals $\frac{2C_1}\theta\big(
+\sqrt{(1+\theta)(d+\theta)/N}\vee(d+\theta)/N\big)$.
+\end{proposition}
+
+\begin{proof}
+(a) is Theorem~\ref{thm:highdim:bbp} with $r=1$ and the identities $(1+\theta)(1+\gamma/
+\theta)-(1+\sqrt\gamma)^2=\theta-2\sqrt\gamma+\gamma/\theta$ and $1-c(\theta,\gamma)=
+(\gamma/\theta+\gamma/\theta^2)/(1+\gamma/\theta)$. (b) Lemma~\ref{lem:highdim:dk} with
+$A=\Sigma$, $\hat A=\hat\Sigma$ gives $\sin\angle(\hat u,u)\le2\norm{\hat\Sigma-\Sigma}_
+{\mathrm{op}}/g$; take expectations and use \eqref{eq:highdim:kolo}. For $\Sigma=I_d+
+\theta uu^\top$, $\norm\Sigma_{\mathrm{op}}=1+\theta$, $\tr\Sigma=d+\theta$, $g=\theta$.
+\end{proof}
+
+For $d\gg\theta$ and $N(1+\theta)\ge d+\theta$ the square of the bound in (b) is of order
+$(1+\theta)d/(\theta^2N)$, while for $\theta>\sqrt\gamma$ (so that $\theta<\theta+\gamma<
+2\theta$) the exact limit $1-c(\theta,\gamma)$ of $\sin^2\angle(\hat u_1,u)$ lies between
+$\gamma(1+\theta)/(2\theta^2)$ and $\gamma(1+\theta)/\theta^2$: above the threshold, the
+dimension-free bound has the correct dependence on $(d,N,\theta)$ up to constants. For $n$
+nodes, the identifiable ones are those with $\theta_v>\sqrt{\gamma_v}$, a condition free of
+$n$; and on the event of Corollary~\ref{cor:highdim:kolonodes},
+Lemma~\ref{lem:highdim:dk} gives $\sin\angle(\hat u_v,u_v)\le2\norm{\Sigma_v}_{\mathrm{op}}
+\rho_v/g_v$ for all $v$ simultaneously, $\rho_v$ denoting the right side of
+\eqref{eq:highdim:kolonodes}.
+Figure~\ref{fig:highdim:bbp} displays the transition.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=2.9cm,y=2.3cm]
+\draw[->] (0,0) -- (3.3,0) node[below] {$\theta$};
+\draw[->] (0,0) -- (0,1.15) node[above] {$\lim\ip{\hat u_1}u^2$};
+\foreach \x in {1,2,3} \draw (\x,0) -- (\x,-0.03) node[below] {\small $\x$};
+\foreach \y in {0.5,1} \draw (0,\y) -- (-0.03,\y) node[left] {\small $\y$};
+\draw[dashed,gray] (0,1) -- (3.2,1);
+\draw[thick] (0,0) -- (0.5,0);
+\draw[thick,domain=0.5:3.2,samples=90] plot (\x,{(1-0.25/(\x*\x))/(1+0.25/\x)});
+\draw[thick,densely dotted] (0.5,0) -- (0.8,0);
+\draw[thick,densely dotted,domain=0.8:3.2,samples=90] plot (\x,{(1-0.64/(\x*\x))/(1+0.64/\x)});
+\draw (0.5,0) -- (0.5,-0.03) node[below] {\small $\tfrac12$};
+\draw (0.8,0) -- (0.8,-0.03) node[below] {\small $0.8$};
+\end{tikzpicture}
+\caption{Limiting squared overlap $c(\theta,\gamma)$ between the leading sample
+eigenvector and the feature direction (Proposition~\ref{prop:highdim:threshold}(a)), for
+$\gamma=1/4$ (solid, threshold $\sqrt\gamma=1/2$) and $\gamma=0.64$ (dotted, threshold
+$0.8$). Below the threshold the feature is not identifiable by principal components.}
+\label{fig:highdim:bbp}
+\end{figure}
+
+\Para{\thesection.6. Sparse entanglement and the Lasso.} ``Many features that are likely
+entangled with $\Df$'' are formalized as a high-dimensional linear model in which few
+features carry the signal.
+
+\begin{assumption}[Sparse linear entanglement]\label{ass:highdim:sparse}
+At the node, the feature vectors $X_1,\dots,X_N\in\R^d$ form the rows of the design
+$\mathbf X\in\R^{N\times d}$ (e.g.\ $d=C_o\times$ the number of spatial positions of a
+convolutional encoder), and $Y=\mathbf X\beta^*+\xi$ is observed. Here $\beta^*\in\R^d$
+has support $S$, $\abs S=s\ge1$ (the features \emph{entangled with} $\Df$), and
+$\xi\sim\mathrm N(0,\sigma^2I_N)$; the design is deterministic (or conditioned upon), with
+columns normalized by $\norm{\mathbf Xe_j}^2\le N$ for $j\le d$.
+\end{assumption}
+
+The \emph{Lasso} \cite{Tibshirani1996} with parameter $\lambda>0$ is any
+\begin{equation}\label{eq:highdim:lasso}
+\hat\beta\in\argmin_{\beta\in\R^d}\Big\{\frac1{2N}\norm{Y-\mathbf X\beta}^2+\lambda\norm
+\beta_1\Big\};
+\end{equation}
+the objective is convex, continuous and at least $\lambda\norm\beta_1$, so minimizers
+exist.
+
+\begin{definition}[Restricted eigenvalue condition]\label{def:highdim:re}
+For $S\subseteq\{1,\dots,d\}$ let $\mathcal C(S)=\{\Delta\in\R^d:\norm{\Delta_{S^c}}_1\le
+3\norm{\Delta_S}_1\}$, $\Delta_S$ denoting the restriction of $\Delta$ to $S$. The design
+satisfies $\mathrm{RE}(S,\kappa)$, $\kappa>0$, if $N^{-1}\norm{\mathbf X\Delta}^2\ge
+\kappa\norm\Delta^2$ for all $\Delta\in\mathcal C(S)$.
+\end{definition}
+
+\begin{theorem}[Oracle inequality; cf.\ \cite{BickelRitovTsybakov2009}, {\cite[Chapter~7]{Wainwright2019}}]\label{thm:highdim:lasso}
+Let $Y=\mathbf X\beta^*+\xi$ with $\supp\beta^*\subseteq S$, $\abs S=s$, assume
+$\mathrm{RE}(S,\kappa)$ and $\lambda\ge2\norm{\mathbf X^\top\xi}_\infty/N$. Then every
+solution of \eqref{eq:highdim:lasso} satisfies $\hat\beta-\beta^*\in\mathcal C(S)$ and
+\begin{equation}\label{eq:highdim:oracle}
+\norm{\hat\beta-\beta^*}_2\le\frac{3\lambda\sqrt s}\kappa,\qquad\norm{\hat\beta-
+\beta^*}_1\le\frac{12\lambda s}\kappa,\qquad\frac1N\norm{\mathbf X(\hat\beta-\beta^*)}^2
+\le\frac{9\lambda^2s}\kappa .
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Let $\Delta=\hat\beta-\beta^*$. Comparing the objective at $\hat\beta$ and $\beta^*$ and
+expanding $\norm{\xi-\mathbf X\Delta}^2$ gives the basic inequality
+\[\frac1{2N}\norm{\mathbf X\Delta}^2\le\frac1N\xi^\top\mathbf X\Delta+\lambda\big(\norm{
+\beta^*}_1-\norm{\hat\beta}_1\big).\]
+By H\"older's inequality, $N^{-1}\xi^\top\mathbf X\Delta\le N^{-1}\norm{\mathbf X^\top
+\xi}_\infty\norm\Delta_1\le\frac\lambda2(\norm{\Delta_S}_1+\norm{\Delta_{S^c}}_1)$, and as
+$\beta^*_{S^c}=0$, $\norm{\beta^*}_1-\norm{\hat\beta}_1=\norm{\beta^*_S}_1-\norm{\beta^*_S+
+\Delta_S}_1-\norm{\Delta_{S^c}}_1\le\norm{\Delta_S}_1-\norm{\Delta_{S^c}}_1$. Hence
+\[0\le\frac1{2N}\norm{\mathbf X\Delta}^2\le\frac{3\lambda}2\norm{\Delta_S}_1-
+\frac\lambda2\norm{\Delta_{S^c}}_1,\]
+so $\Delta\in\mathcal C(S)$, and by $\mathrm{RE}(S,\kappa)$ and the Cauchy--Schwarz
+inequality $\kappa\norm\Delta^2\le N^{-1}\norm{\mathbf X\Delta}^2\le3\lambda\norm{\Delta_S}
+_1\le3\lambda\sqrt s\norm\Delta$. This gives the first bound, and then
+$\norm\Delta_1\le4\norm{\Delta_S}_1\le4\sqrt s\norm\Delta$ and
+$N^{-1}\norm{\mathbf X\Delta}^2\le3\lambda\sqrt s\norm\Delta$ give the others.
+\end{proof}
+
+\begin{lemma}[The noise event]\label{lem:highdim:event}
+Under Assumption~\ref{ass:highdim:sparse}, if $\delta\in(0,1)$ and $\lambda=2\sigma\sqrt{
+2\ln(d/\delta)/N}$, then $\lambda\ge2\norm{\mathbf X^\top\xi}_\infty/N$ with probability at
+least $1-\delta$.
+\end{lemma}
+
+\begin{proof}
+The variable $(\mathbf X^\top\xi)_j$ is centred Gaussian with variance at most
+$\sigma^2N$. By Lemma~\ref{lem:highdim:tails}(a), the probability that its absolute value
+exceeds $N\lambda/2$ is at most
+\[\exp\big(-N\lambda^2/(8\sigma^2)\big)=\delta/d;\]
+take the union bound over $j\le d$.
+\end{proof}
+
+\begin{corollary}[Rates, feature identification and $n$ nodes]\label{cor:highdim:lasso}
+Under Assumption~\ref{ass:highdim:sparse} and $\mathrm{RE}(S,\kappa)$, let $\delta\in(0,1)$ and
+$\lambda=2\sigma\sqrt{2\ln(d/\delta)/N}$.
+
+(a) With probability at least $1-\delta$, $\norm{\hat\beta-\beta^*}_2\le6\sigma\kappa^{-1}
+\sqrt{2s\ln(d/\delta)/N}$.
+
+(b) Let $\tau=3\lambda\sqrt s/\kappa$ and $\hat S=\{j:\abs{\hat\beta_j}>\tau\}$. If
+$\min_{j\in S}\abs{\beta^*_j}>2\tau$, then $\Prob(\hat S=S)\ge1-\delta$.
+
+(c) Let $V$ be countable, let each node $v\in V$ satisfy the assumptions with its own
+parameters $d_v$, $N_v$, $s_v$, $\sigma_v$, $\kappa_v$, $S_v$, and let $w_v>0$,
+$\sum_vw_v\le1$. With
+$\lambda_v=2\sigma_v\sqrt{2\ln(d_v/(w_v\delta))/N_v}$, the conclusions of (a) and (b), with
+$\delta$ replaced by $w_v\delta$, hold for all $v$ simultaneously with probability at
+least $1-\delta$. For $n$ nodes and $w_v=1/n$ the rate is $6\sigma_v\kappa_v^{-1}\sqrt{
+2s_v\ln(nd_v/\delta)/N_v}$.
+\end{corollary}
+
+\begin{proof}
+(a) Combine Lemma~\ref{lem:highdim:event} and Theorem~\ref{thm:highdim:lasso}. (b) On the
+event of Lemma~\ref{lem:highdim:event}, $\norm{\hat\beta-\beta^*}_\infty\le\tau$; so
+$\abs{\hat\beta_j}\ge\abs{\beta^*_j}-\tau>\tau$ for $j\in S$ and $\abs{\hat\beta_j}\le
+\tau$ for $j\notin S$. (c) Apply Lemma~\ref{lem:highdim:event} at node $v$ with confidence
+$w_v\delta$ and take the union bound.
+\end{proof}
+
+The rate $\sigma\sqrt{s\ln d/N}$ depends on $d$ only logarithmically: the Lasso is
+consistent in regime (D2) whenever $s\ln d/N\to0$ with $\sigma/\kappa$ bounded, even if
+$d/N\to\infty$. For Gaussian
+random designs, $\mathrm{RE}$ holds with high probability once $N\ge Cs\ln d$, where $C$
+and $\kappa$ depend on the population covariance \cite[Chapter~7]{Wainwright2019}. For the
+resolved nodes of a field with $d_K=2^{mK}$ and a resolution-independent sparsity,
+$\ln d_K=mK\ln2$: the rate grows only like $\sqrt K$ in the resolution level $K$.
+
+\begin{theorem}[Natarajan \cite{Natarajan1995}]\label{thm:highdim:natarajan}
+The following problem is NP-hard: given $A\in\Q^{m\times d}$, $b\in\Q^m$ and a rational
+$\epsilon>0$, find, if one exists, an $x\in\R^d$ with $\norm{Ax-b}_2\le\epsilon$ having
+the fewest nonzero entries among all such vectors.
+\end{theorem}
+
+We do not reproduce the proof.
+
+\begin{remark}[Greedy and brute-force selection in \FP]\label{rem:highdim:greedy}
+Best-subset selection, minimizing $\norm{Y-\mathbf X\beta}^2$ over vectors with at most
+$s$ nonzero entries, solves the problem of Theorem~\ref{thm:highdim:natarajan} when run for
+$s=0,1,\dots,d$; its brute-force version examines $\sum_{s'\le s}\binom d{s'}$ supports.
+This is the counterpart, in the linear model, of the \emph{``excessive computational
+cost''} of the brute-force search of \cite[p.~8]{FP}, which concerns layer configurations
+of an encoder; the correspondence is an analogy, not an identity. Natarajan also bounds
+the number of columns chosen by the greedy heuristic, which adds one column at a time; the
+\emph{``greedy feature-identifier selection''} of \cite[p.~7]{FP}, which adds
+convolutional layers one at a time, is a heuristic of the same kind, but the guarantee of
+\cite{Natarajan1995} concerns least squares only. The Lasso replaces the count of nonzero
+entries by the convex $\norm\beta_1$. NP-hardness is a worst-case statement; it does not
+preclude efficient recovery under $\mathrm{RE}$, and nothing here bears on the P versus NP
+problem.
+\end{remark}
+
+\begin{algorithm}[htbp]
+\caption{Feature identification at the nodes of a system of order $n$.}\label{alg:highdim:features}
+\KwIn{for $v\le n$: design $\mathbf X_v\in\R^{N_v\times d_v}$, responses $Y_v$,
+parameters $\sigma_v,s_v,\kappa_v$; margin $\eta>0$; confidence $\delta\in(0,1)$}
+\For{$v=1,\dots,n$}{
+$(\hat\lambda_v,\hat u_v)\leftarrow$ top eigenpair of $\hat\Sigma_v=N_v^{-1}\mathbf
+X_v^\top\mathbf X_v$\;
+\lIf{$\hat\lambda_v>(1+\sqrt{d_v/N_v})^2+\eta$}{report the principal feature $\hat u_v$}
+$\lambda_v\leftarrow2\sigma_v\sqrt{2\ln(nd_v/\delta)/N_v}$;\quad $\hat\beta_v\leftarrow$
+a solution of \eqref{eq:highdim:lasso} for $(\mathbf X_v,Y_v,\lambda_v)$\;
+$\tau_v\leftarrow3\lambda_v\sqrt{s_v}/\kappa_v$;\quad $\hat S_v\leftarrow\{j:\abs{\hat
+\beta_{v,j}}>\tau_v\}$\;
+}
+\Return{the reported $\hat u_v$ and $(\hat S_v)_{v\le n}$} $\square$
+\end{algorithm}
+
+Suppose that every node of Algorithm~\ref{alg:highdim:features} satisfies the
+restricted eigenvalue condition $\mathrm{RE}(S_v,\kappa_v)$ and
+Assumption~\ref{ass:highdim:sparse}, and that the smallest nonzero entry of $\beta^*_v$
+exceeds $2\tau_v$ in absolute value. Then
+$\hat S_v=S_v$ for all $v$ with probability at least $1-\delta$
+(Corollary~\ref{cor:highdim:lasso}(c)). If the rows of
+$\mathbf X_v$ are i.i.d.\ $\mathrm N(0,I+\theta_vu_vu_v^\top)$ and $d_v/N_v\to\gamma_v\in
+(0,1)$, the spectral step reports a feature with probability tending to $1$ if
+$\theta_v>\sqrt{\gamma_v}$ and $(\theta_v-\sqrt{\gamma_v})^2/\theta_v>\eta$, and to $0$ if
+$\theta_v<\sqrt{\gamma_v}$ (Proposition~\ref{prop:highdim:threshold}(a)).
+
+\Para{\thesection.7. The curse of dimensionality and intrinsic dimension.}
+
+\begin{lemma}[Empty space]\label{lem:highdim:empty}
+Let $X_1,\dots,X_N$ be i.i.d.\ uniform on $[0,1]^d$, $x\in[0,1]^d$ and $h\in(0,\frac12]$.
+Then $\Prob(\min_i\norm{X_i-x}\le h)\le N(2h)^d$. In particular, a sample point within
+distance $\frac14$ of $x$ with probability at least $\frac12$ requires $N\ge2^{d-1}$.
+\end{lemma}
+
+\begin{proof}
+The ball of radius $h$ about $x$ lies in the cube $x+[-h,h]^d$ of volume $(2h)^d$; use the
+union bound over $i\le N$.
+\end{proof}
+
+\begin{theorem}[Stone \cite{Stone1982}]\label{thm:highdim:stone}
+Consider nonparametric regression of $Y$ on $X\in\R^d$, where the regression function
+ranges over the functions on a compact set whose derivatives of order $k$ are H\"older
+continuous of exponent $\alpha\in(0,1]$; put $p=k+\alpha$. Under the regularity
+conditions of \cite{Stone1982} on the design and on the conditional law of $Y$ given $X$,
+the optimal rate of convergence in $L^q$ norm from $N$ observations is $N^{-p/(2p+d)}$ for
+$0<q<\infty$, and $(N/\ln N)^{-p/(2p+d)}$ for $q=\infty$.
+\end{theorem}
+
+We do not reproduce the proof; the lower bounds rest on reductions to multiple hypothesis
+testing as in \cite[Chapter~2]{Tsybakov2009}. Accuracy $\epsilon$ thus requires of the
+order of $\epsilon^{-2-d/p}$ observations, exponentially many in $d$ for fixed
+$\epsilon<1$. The \emph{manifold hypothesis} asserts that the node law is concentrated
+near a set of small intrinsic dimension $m\ll d$; the following proposition shows what it
+buys.
+
+\begin{proposition}[Coverage at the intrinsic dimension]\label{prop:highdim:manifold}
+Let $P$ be a Borel probability measure on $\R^d$ with support $M$, and let $m,c,h_0>0$
+satisfy
+\begin{equation}\label{eq:highdim:ahlfors}
+P\big(\bar B(x,h)\big)\ge c\,h^m\qquad(x\in M,\ 0<h\le h_0).
+\end{equation}
+Let $X_1,\dots,X_N$ be i.i.d.\ $P$. (a) For $h\in(0,h_0]$, outside an event of probability
+at most $2^m(ch^m)^{-1}e^{-Nch^m}$, every $x\in M$ satisfies $\min_i\norm{X_i-x}\le2h$.
+(b) Let $N\ge3$, $\delta\in(0,1)$ and $h_N=(\ln(2^mN/\delta)/(cN))^{1/m}\le h_0$. With
+probability at least $1-\delta$, every $x\in M$ is within $2h_N$ of the sample, and for
+every $L$-Lipschitz $f\colon\R^d\to\R$ the nearest-neighbour interpolant
+$\hat f(x)=f(X_{i(x)})$, $i(x)\in\argmin_i\norm{X_i-x}$, satisfies $\sup_{x\in M}\abs{\hat
+f(x)-f(x)}\le2Lh_N$. The ambient dimension $d$ does not enter.
+\end{proposition}
+
+\begin{proof}
+(a) If $y_1,\dots,y_J\in M$ satisfy $\norm{y_a-y_b}>h$ for $a\ne b$, the closed balls
+$\bar B(y_a,h/2)$ are disjoint with masses at least $c(h/2)^m$, so $J\le2^m(ch^m)^{-1}$;
+hence a maximal such family exists, and every $x\in M$ lies within $h$ of some $y_a$. If
+each $\bar B(y_a,h)$ contains a sample point, every $x\in M$ is within $2h$ of the
+sample; some $\bar B(y_a,h)$ contains none with probability at most $J(1-ch^m)^N$. (b) For
+$h=h_N$ the bound in (a) equals $\delta/\ln(2^mN/\delta)\le\delta$, as $2^mN/\delta>e$;
+and $\abs{\hat f(x)-f(x)}\le L\norm{X_{i(x)}-x}$.
+\end{proof}
+
+For example, the image of the uniform law on $[0,1]^m$ under an affine isometry into
+$\R^d$ satisfies \eqref{eq:highdim:ahlfors} with $c=m^{-m/2}$, $h_0=\sqrt m$: for $x$ in
+the cube and $l=h/\sqrt m\le1$, each $x_i$ lies in an interval of length $l$ inside
+$[0,1]$, and the product of these intervals has mass $l^m$ and lies within distance $h$
+of $x$. Bickel and Li \cite{BickelLi2007} show that local polynomial regression on an
+unknown manifold attains rates governed by the intrinsic dimension, and Kpotufe
+\cite{Kpotufe2011} that $k$-nearest-neighbour regression adapts to the local intrinsic
+dimension. The manifold hypothesis is an assumption on the node law $P_v$, not a theorem;
+Proposition~\ref{prop:highdim:manifold} makes precise how $m$ replaces the exponent $d$ of
+Lemma~\ref{lem:highdim:empty} and Theorem~\ref{thm:highdim:stone}.
+
+\Para{\thesection.8. The meaning of $\infty$-information density.} We now give the formal
+content of \emph{``Information density $\Df$ is without bound''}. By Kakutani's theorem
+\cite{Kakutani1948equivalence}, product measures $\bigotimes_j\rho_j$ and
+$\bigotimes_j\rho'_j$ on $\R^{\N}$ with $\rho_j\sim\rho'_j$ are equivalent if
+$\prod_jH_j>0$ and mutually singular if $\prod_jH_j=0$, where $H_j=\int\sqrt{\dd\rho_j
+\dd\rho'_j}\in(0,1]$ is the Hellinger affinity; since $1-H\le-\ln H\le2(1-H)$ for
+$H\in[\frac12,1]$, $\prod_jH_j>0$ if and only if $\sum_j(1-H_j)<\infty$.
+
+\begin{proposition}[Mean shifts and rescalings of Gaussian measures]\label{prop:highdim:kakutani}
+Let $Q$ be a positive self-adjoint trace-class operator on $\Hc$ with orthonormal
+eigenvectors $(e_j)_{j\in J}$ for its positive eigenvalues $(\lambda_j)_{j\in J}$,
+$J\subseteq\N$, and $\mu=\mathrm N(0,Q)$.
+
+(a) \emph{(Cameron--Martin dichotomy.)} For $h\in\Hc$, $\mathrm N(h,Q)$ and $\mu$ are
+equivalent if $h\in Q^{1/2}(\Hc)$, i.e.\ if $h\perp\ker Q$ and $\sum_j\ip h{e_j}^2/
+\lambda_j<\infty$, and mutually singular otherwise.
+
+(b) \emph{(Feldman--H\'ajek dichotomy, commuting case.)} Let $\ker Q=\{0\}$, let $Q'$ be
+positive and trace class with $Q'e_j=\lambda'_je_j$, $\lambda'_j>0$, and
+$t_j=\lambda'_j/\lambda_j$. Then $\mathrm N(0,Q')$ and $\mu$ are equivalent if
+$\sum_j(t_j-1)^2<\infty$, and mutually singular otherwise.
+
+(c) Let $\ker Q=\{0\}$, $J=\N$ and $\pi_K(x)=(\ip x{e_j})_{j\le K}$. Then
+\begin{align}
+\KL\big(\mathrm N(h,Q)\pi_K^{-1}\,\Vert\,\mu\pi_K^{-1}\big)&=\frac12\sum_{j\le K}\frac{\ip
+h{e_j}^2}{\lambda_j},\label{eq:highdim:klmean}\\
+\KL\big(\mathrm N(0,Q')\pi_K^{-1}\,\Vert\,\mu\pi_K^{-1}\big)&=\frac12\sum_{j\le K}(t_j-1-
+\ln t_j),\label{eq:highdim:klcov}
+\end{align}
+and in both cases these are bounded in $K$ if and only if the measures are equivalent.
+\end{proposition}
+
+\begin{proof}
+\emph{Reduction.} Let $\Hc_0=(\ker Q)^\perp$ and $\Phi x=(\ip x{e_j})_{j\in J}$ on
+$\Hc_0$. As in Lemma~\ref{lem:highdim:resolution}, $\Bor(\Hc_0)=\Phi^{-1}(\Bor(\R^J))$, so
+absolute continuity and singularity of measures on $\Hc_0$ are equivalent to those of their
+images under $\Phi$. For $h\in\Hc_0$, $\mathrm N(h,Q)(\Hc_0)=1$ (as in the proof of
+Theorem~\ref{thm:highdim:kl}(b)), and the coordinates $\ip x{e_j}$ are jointly Gaussian
+and uncorrelated, so $\mathrm N(h,Q)\Phi^{-1}=\bigotimes_j\mathrm N(h_j,\lambda_j)$ with
+$h_j=\ip h{e_j}$. (a) If $h\notin\Hc_0$, then $\mu(\Hc_0)=1=\mathrm N(h,Q)(h+\Hc_0)$ and
+$\Hc_0\cap(h+\Hc_0)=\emptyset$. If $h\in\Hc_0$, the affinities are
+$H_j=e^{-h_j^2/(8\lambda_j)}$, so $\prod_jH_j>0$ iff $\sum_jh_j^2/\lambda_j<\infty$; and
+$Q^{1/2}y=\sum_j\sqrt{\lambda_j}\ip y{e_j}e_j$ shows that this, with $h\in\Hc_0$, means
+$h\in Q^{1/2}(\Hc)$. (b) Here $H_j=(2\sqrt{t_j}/(1+t_j))^{1/2}$, so $1-H_j^2=q(t_j)$ with
+$q(t)=(\sqrt t-1)^2/(1+t)$ and $1-H_j\in[\frac12q(t_j),q(t_j)]$. The function $q$
+decreases on $(0,1]$, increases on $[1,\infty)$, vanishes only at $1$, and $q(t)/(t-1)^2
+\to\frac18$ as $t\to1$; hence $\sum_jq(t_j)<\infty$ iff $\sum_j(t_j-1)^2<\infty$, both
+conditions forcing $t_j\to1$. (c) By independence and the chain rule
+(Lemma~\ref{lem:prelim:chainrule}), the divergences are sums of
+$\KL(\mathrm N(h_j,\lambda_j)\Vert\mathrm N(0,\lambda_j))=h_j^2/(2\lambda_j)$, respectively
+$\KL(\mathrm N(0,\lambda'_j)\Vert\mathrm N(0,\lambda_j))=\frac12\psi(t_j)$ with
+$\psi(t)=t-1-\ln t$; $\psi$ has the monotonicity of $q$, vanishes only at $1$ and
+$\psi(t)/(t-1)^2\to\frac12$, so the sums are bounded iff the criteria of (a), (b) hold.
+\end{proof}
+
+\begin{theorem}[Feldman \cite{Feldman1958}, H\'ajek \cite{Hajek1958}; Cameron and Martin \cite{CameronMartin1944}]\label{thm:highdim:fh}
+Two Gaussian measures on a separable Hilbert space are either equivalent or mutually
+singular, and $\mathrm N(m_1,Q_1)\sim\mathrm N(m_2,Q_2)$ if and only if (i)
+$Q_1^{1/2}(\Hc)=Q_2^{1/2}(\Hc)=:\Hc_0$, (ii) $m_1-m_2\in\Hc_0$, and (iii)
+$(Q_1^{-1/2}Q_2^{1/2})(Q_1^{-1/2}Q_2^{1/2})^*-I$ is Hilbert--Schmidt on
+$\overline{\Hc_0}$.
+\end{theorem}
+
+We do not reproduce the proof; for this formulation see
+\cite{DaPratoZabczyk2014,Bogachev1998}. Cameron and Martin \cite{CameronMartin1944}
+established the equivalence of Wiener measure and its translates by sufficiently smooth
+paths, with an explicit density. Proposition~\ref{prop:highdim:kakutani} proves the dichotomy and
+conditions (ii), (iii) in the commuting situation.
+
+\begin{definition}[Information density along a resolution sequence]\label{def:highdim:infodensity}
+Let $(\pi_K)$ be a resolution sequence on $\Hc$ and $\mu,\nu\in\Pc(\Hc)$ two candidate
+laws of the node field (two hypotheses about $\Df$). The \emph{information at resolution
+$K$} is $I_K=\KL(\mu\pi_K^{-1}\Vert\nu\pi_K^{-1})\in[0,\infty]$; put
+$T_K=\TV(\mu\pi_K^{-1},\nu\pi_K^{-1})$. The pair has \emph{unbounded} (or
+\emph{$\infty$-}) \emph{information density} along $(\pi_K)$ if $\sup_KI_K=\infty$, and it
+is \emph{perfectly discriminable} if $\mu\perp\nu$.
+\end{definition}
+
+\begin{proposition}[Perfect discrimination and unbounded information]\label{prop:highdim:infodensity}
+In the setting of Definition~\ref{def:highdim:infodensity}:
+
+(a) $I_K\uparrow\KL(\mu\Vert\nu)$ and $T_K\uparrow\TV(\mu,\nu)$ as $K\to\infty$ (both
+sequences nondecreasing). In particular, $\sup_KI_K=\KL(\mu\Vert\nu)$ is the same for
+all resolution sequences.
+
+(b) $I_K\ge\ln\big(1/(2(1-T_K))\big)$, with $\ln(1/0)=\infty$.
+
+(c) The smallest average error of a (possibly randomized) test between $\mu$ and $\nu$
+based on $\pi_K(X)$, with prior weights $\frac12,\frac12$, is $\frac12(1-T_K)$.
+
+(d) If $\mu\perp\nu$, then $I_K\to\infty$ and the error in (c) tends to $0$, along every
+resolution sequence.
+
+(e) If $(\mu,\nu)$ is one of the pairs of Proposition~\ref{prop:highdim:kakutani}(c),
+then $\KL(\mu\Vert\nu)=\infty$ if and only if $\mu\perp\nu$; hence, along every
+resolution sequence, $\sup_KI_K=\infty$ if and only if $\mu\perp\nu$. If instead
+$\dim\Hc<\infty$ and $\mu,\nu$ are Gaussian with nonsingular covariances, then
+$\mu\sim\nu$ and $\sup_KI_K=\KL(\mu\Vert\nu)<\infty$ along every resolution sequence.
+\end{proposition}
+
+\begin{proof}
+(a) By the Doob--Dynkin lemma $\pi_K=\varphi_K\circ\pi_{K+1}$ with $\varphi_K$ Borel, so
+$I_K\le I_{K+1}\le\KL(\mu\Vert\nu)$ by the data-processing inequality
+(Lemma~\ref{lem:prelim:dpi}), and $T_K\le T_{K+1}\le\TV(\mu,\nu)$ since $T_K$ is the
+supremum of $\abs{\mu(A)-\nu(A)}$ over $A\in\sigma(\pi_K)$. As $\bigcup_K\sigma(\pi_K)$ is
+an algebra generating $\Bor(\Hc)$, each Borel $A$ and $\eta>0$ admit $K$ and $A'\in
+\sigma(\pi_K)$ with $(\mu+\nu)(A\triangle A')<\eta$ \cite{Kallenberg2002}; then
+$\abs{\mu(A)-\nu(A)}\le T_K+\eta$. For the divergence, let $\rho=\frac12(\mu+\nu)$, let
+$f,g$ be versions of $\dd\mu/\dd\rho$, $\dd\nu/\dd\rho$ with values in $[0,2]$, and let
+$\phi(a,b)=a\ln(a/b)$ on $[0,\infty)^2$, with $0\ln(0/b)=0$ and $a\ln(a/0)=\infty$ for
+$a>0$. Then $\phi$ is lower semicontinuous, $\phi(a,b)\ge a-b$, and
+$\KL(\alpha\Vert\beta)=\int\phi(\dd\alpha/\dd\rho',\dd\beta/\dd\rho')\,\dd\rho'$ for
+probability measures $\alpha,\beta$ dominated by a $\sigma$-finite $\rho'$. Put
+$\Fc_K=\sigma(\pi_K)$, $f_K=\E_\rho[f\mid\Fc_K]$ and $g_K=\E_\rho[g\mid\Fc_K]$. If
+$\tilde f_K$ is a density of $\mu\pi_K^{-1}$ with respect to $\rho\pi_K^{-1}$, then
+$\tilde f_K\circ\pi_K$ is $\Fc_K$-measurable and $\int_{\pi_K^{-1}(B)}\tilde f_K\circ\pi_K
+\,\dd\rho=\mu(\pi_K^{-1}(B))$ for Borel $B$, so $f_K=\tilde f_K\circ\pi_K$ $\rho$-a.s.;
+likewise for $g_K$, whence $I_K=\int\phi(f_K,g_K)\,\dd\rho$. Since $\sigma(\bigcup_K\Fc_K)=
+\Bor(\Hc)$, L\'evy's upward theorem (Theorem~\ref{thm:prelim:levy}) gives $f_K\to f$ and
+$g_K\to g$ $\rho$-a.s.; as $\phi(f_K,g_K)\ge-2$, Fatou's lemma and lower semicontinuity
+yield $\KL(\mu\Vert\nu)=\int\phi(f,g)\,\dd\rho\le\liminf_KI_K$. (b) Let $p,q$ be densities
+of $\mu\pi_K^{-1},\nu\pi_K^{-1}$ with respect to their sum $\rho_K$. Then
+$1-T_K=\int\min(p,q)\dd\rho_K$, and by the Cauchy--Schwarz inequality
+$(\int\sqrt{pq}\,\dd\rho_K)^2\le\int\min(p,q)\dd\rho_K\int\max(p,q)\dd\rho_K\le2(1-T_K)$.
+If $I_K<\infty$, then $q>0$ a.s.\ under $\mu\pi_K^{-1}$ and Jensen's inequality gives
+$\int\sqrt{pq}\,\dd\rho_K=\int_{\{p>0\}}p\,e^{\frac12\ln(q/p)}\dd\rho_K\ge e^{-I_K/2}$.
+(c) A test deciding for $\nu$ with probability $\vartheta(\pi_K(X))$, where
+$\vartheta\colon\R^{d_K}\to[0,1]$ is Borel, has average error
+$\frac12\int(\vartheta p+(1-\vartheta)q)\,\dd\rho_K=\frac12\big(1-\int\vartheta(q-p)\,
+\dd\rho_K\big)\ge\frac12(1-T_K)$, as $\int(q-p)_+\dd\rho_K=T_K$; equality holds for
+$\vartheta=\ind_{\{q>p\}}$. (d) Singular measures have $\TV(\mu,\nu)=1$; apply (a)--(c).
+(e) The sequence $\pi_K$ of Proposition~\ref{prop:highdim:kakutani}(c) is the spectral
+resolution sequence (Lemma~\ref{lem:highdim:resolution}); along it, by (a),
+$\KL(\mu\Vert\nu)$ is the limit of the right side of \eqref{eq:highdim:klmean},
+respectively \eqref{eq:highdim:klcov}, which is finite if and only if $\mu\sim\nu$, i.e.\
+(by the dichotomies of Proposition~\ref{prop:highdim:kakutani}(a),(b)) if and only if
+$\mu$ and $\nu$ are not mutually singular; the rest follows from (a). Nondegenerate
+Gaussian laws on $\R^d$ have positive densities, hence are equivalent, with the finite
+divergence $\frac12(\tr(\Sigma_2^{-1}\Sigma_1)-d+(m_2-m_1)^\top\Sigma_2^{-1}(m_2-m_1)+
+\ln(\det\Sigma_2/\det\Sigma_1))$; conclude with (a).
+\end{proof}
+
+The ``observal with infinite capacity'' observes the whole $\sigma$-algebra $\bigvee_K
+\sigma(\pi_K)$. For the Brownian field its power, and the price of finite capacity, are
+explicit; the resolution is now the time grid of mesh $1/K$.
+
+\begin{proposition}[Quadratic variation: the observer of infinite capacity]\label{prop:highdim:qv}
+For $\sigma>0$ let $\mathbb W_\sigma$ be the law of $\sigma B$ on $C([0,1])$ (supremum
+norm, Borel $\sigma$-algebra) and, for $\omega\in C([0,1])$ and $K\in\N$,
+\[Q_K(\omega)=\sum_{i=1}^K\Big(\omega\Big(\frac iK\Big)-\omega\Big(\frac{i-1}K\Big)\Big)^2.\]
+(a) Under $\mathbb W_\sigma$, $KQ_K/\sigma^2\sim\chi^2_K$; hence $\E Q_K=\sigma^2$, $\Var
+Q_K=2\sigma^4/K$, and the discrete-to-continuum error is $\norm{Q_K-\sigma^2}_{L^2(\mathbb
+W_\sigma)}=\sigma^2\sqrt{2/K}$; in particular $Q_K\to\sigma^2$ in $L^2(\mathbb W_\sigma)$.
+
+(b) $Q_{2^k}\to\sigma^2$ $\mathbb W_\sigma$-almost surely as $k\to\infty$.
+
+(c) If $\sigma_1\ne\sigma_2$, then $\mathbb W_{\sigma_1}\perp\mathbb W_{\sigma_2}$.
+
+(d) Let $\pi_K(\omega)=(\omega(\frac iK))_{i\le K}$ and $t=\sigma_2^2/\sigma_1^2$. Then
+$\KL(\mathbb W_{\sigma_2}\pi_K^{-1}\Vert\mathbb W_{\sigma_1}\pi_K^{-1})=\frac K2(t-1-\ln
+t)$. If $\sigma_1<\sigma_2$, the test deciding for $\sigma_2$ iff $Q_K\ge\frac12(\sigma_1^2
++\sigma_2^2)$ errs with probability at most $e^{\frac K2(1-\beta_1+\ln\beta_1)}$ under
+$\mathbb W_{\sigma_1}$ and at most $e^{\frac K2(1-\beta_2+\ln\beta_2)}$ under $\mathbb
+W_{\sigma_2}$, where $\beta_1=\frac{1+t}2$ and $\beta_2=\frac{1+t^{-1}}2$; both exponents
+are negative.
+\end{proposition}
+
+\begin{proof}
+(a) Under $\mathbb W_\sigma$ the increments $\omega(\frac iK)-\omega(\frac{i-1}K)$,
+$i\le K$, are independent with law $\mathrm N(0,\sigma^2/K)$, and the variance of
+$\chi^2_K$ is $2K$. (b) By Chebyshev's
+inequality and (a), $\mathbb W_\sigma(\abs{Q_{2^k}-\sigma^2}>\eta)\le2\sigma^4/(\eta^2
+2^k)$, which is summable in $k$; by the Borel--Cantelli lemma, for each $\eta=1/l$,
+$l\in\N$, a.s.\ $\abs{Q_{2^k}-\sigma^2}\le1/l$ eventually; intersect over $l$. (c) Each
+$Q_K$ is continuous, so $A_\sigma=\{Q_{2^k}\to\sigma^2\}$ is Borel; $\mathbb W_\sigma
+(A_\sigma)=1$ by (b), and $A_{\sigma_1}\cap A_{\sigma_2}=\emptyset$. (d) Both laws have
+$\omega(0)=0$ a.s., and passing from $\pi_K(\omega)$ to the increments is a linear
+bijection of $\R^K$; by the data-processing inequality in both directions and the chain
+rule, the divergence is $K\cdot\KL(\mathrm N(0,\sigma_2^2/K)\Vert\mathrm N(0,\sigma_1^2/K))
+=\frac K2(t-1-\ln t)$. With $W=KQ_K/\sigma_j^2\sim\chi^2_K$ under $\mathbb W_{\sigma_j}$,
+the error probabilities are $\Prob(W\ge\beta_1K)$ and $\Prob(W<\beta_2K)$, where
+$\beta_1>1>\beta_2$; apply Lemma~\ref{lem:highdim:tails}(b), noting $1-\beta+\ln\beta<0$
+for $\beta\ne1$.
+\end{proof}
+
+Under the continuous inclusion $C([0,1])\subseteq L^2([0,1])$, $\mathbb W_{\sigma_i}$ has
+image $\mathrm N(0,\sigma_i^2Q_1)$, $Q_1$ being the covariance of Example~\ref{ex:highdim:bm}
+for $\sigma=1$; these images fall under Proposition~\ref{prop:highdim:kakutani}(b) with
+$t_j=t$ for all $j$, so they are singular, and so are their preimages: a second proof of
+(c).
+
+\begin{remark}[Reading of {\cite[pp.~16--17]{FP}}]\label{rem:highdim:reading}
+(i) \emph{``Information density $\Df$ is without bound''} is, formally, a property of a
+pair of hypotheses about $\Df$, not of $\Df$ alone; it does not depend on the resolution
+sequence, since $\sup_KI_K=\KL(\mu\Vert\nu)$
+(Proposition~\ref{prop:highdim:infodensity}(a)), and it follows from perfect
+discriminability (Proposition~\ref{prop:highdim:infodensity}(d)). (ii) For nondegenerate Gaussian models it fails in every finite dimension,
+however large (Proposition~\ref{prop:highdim:infodensity}(e)): it is a genuinely
+infinite-dimensional (D3) phenomenon, the analogue in the dimension of infinitely many
+independent nodes (Kakutani's theorem; Section~\ref{sec:prelim}). (iii) An observer of
+infinite capacity identifies $\sigma$ from one path; an observer of capacity $K$ errs by
+$\sigma^2\sqrt{2/K}$ in mean square and discriminates $\sigma_1$ from $\sigma_2$ with error
+exponentially small in $K$ (Proposition~\ref{prop:highdim:qv}). Nothing here asserts that
+a physical device realizes $K=\infty$. (iv) Perfect discrimination needs noiseless
+observation at all scales. Let $(e_j)$ be an orthonormal basis of $\Hc$ consisting of
+eigenvectors of $Q$ (and of $Q'$), with eigenvalues $\lambda_j\ge0$ (and $\lambda'_j$), and
+let each $\ip X{e_j}$ be observed with an independent $\mathrm N(0,s^2)$ error, $s>0$. In
+the situations of Proposition~\ref{prop:highdim:kakutani}(a),(b) the laws of the
+observations are products of one-dimensional Gaussian laws, and the affinity computations
+of its proof give equivalence, because $\sum_jh_j^2/(\lambda_j+s^2)\le\norm h^2/s^2$ and
+the variance ratios $\tilde t_j=(\lambda'_j+s^2)/(\lambda_j+s^2)$ satisfy
+$\sum_j(\tilde t_j-1)^2\le s^{-4}\sum_j(\lambda'_j-\lambda_j)^2<\infty$, both operators
+being trace class.
+\end{remark}
+
+\Para{\thesection.9. Kernel methods: dimension-free learning at a node.} A kernel replaces
+the coordinates of the node datum by a feature map into a Hilbert space.
+
+\begin{definition}[Positive-definite kernel; RKHS]\label{def:highdim:rkhs}
+Let $\Xc$ be a set. A symmetric $k\colon\Xc\times\Xc\to\R$ is a \emph{positive-definite
+kernel} if $\sum_{i,j\le N}a_ia_jk(x_i,x_j)\ge0$ for all $N\in\N$, $x_i\in\Xc$, $a_i\in\R$.
+A \emph{reproducing kernel Hilbert space} (RKHS) with kernel $k$ is a Hilbert space
+$\Hc_k$ of real functions on $\Xc$ with $k(x,\cdot)\in\Hc_k$ and $f(x)=\ip
+f{k(x,\cdot)}_{\Hc_k}$ for all $f\in\Hc_k$, $x\in\Xc$.
+\end{definition}
+
+\begin{theorem}[Moore--Aronszajn \cite{Aronszajn1950}; see {\cite[Chapter~12]{Wainwright2019}}]\label{thm:highdim:aronszajn}
+For every positive-definite kernel $k$ there is exactly one RKHS $\Hc_k$ with kernel $k$,
+and $\operatorname{span}\{k(x,\cdot):x\in\Xc\}$ is dense in $\Hc_k$.
+\end{theorem}
+
+We do not reproduce the proof. Since $\abs{f(x)}\le\norm f_{\Hc_k}\sqrt{k(x,x)}$, norm
+convergence in $\Hc_k$ implies pointwise convergence. On any real inner-product space,
+$\R^d$ or a separable Hilbert space alike, the Gaussian kernel $k(x,y)=e^{-\norm{x-y}^2/
+(2\ell^2)}$ is positive definite: for $x_1,\dots,x_N$, the matrices $(\ip{x_i}{x_j}^r)
+_{i,j}$ are positive semidefinite by the Schur product theorem \cite{HornJohnson2013}, hence
+so is $(e^{\ip{x_i}{x_j}/\ell^2})_{i,j}$, and $k(x_i,x_j)=D_iD_je^{\ip{x_i}{x_j}/\ell^2}$
+with $D_i=e^{-\norm{x_i}^2/(2\ell^2)}$.
+
+\begin{theorem}[Representer theorem]\label{thm:highdim:representer}
+Let $k$ be a positive-definite kernel on $\Xc$, $x_1,\dots,x_N\in\Xc$,
+$\mathcal L\colon\R^N\to\R$, $\Omega\colon[0,\infty)\to\R$ strictly increasing, and
+$J(f)=\mathcal L(f(x_1),\dots,f(x_N))+\Omega(\norm f_{\Hc_k})$ for $f\in\Hc_k$.
+
+(a) Every minimizer of $J$ lies in $V_N=\operatorname{span}\{k(x_i,\cdot):i\le N\}$, and
+$\inf_{\Hc_k}J=\inf_{V_N}J$.
+
+(b) If $\mathcal L$ is continuous and bounded below and $\Omega(t)=\lambda t^2$ with
+$\lambda>0$, a minimizer exists; if moreover $\mathcal L$ is convex, it is unique.
+\end{theorem}
+
+\begin{proof}
+(a) Write $f=f_\parallel+f_\perp$ with $f_\parallel\in V_N$, $f_\perp\perp V_N$. Then
+$f(x_i)=\ip f{k(x_i,\cdot)}=f_\parallel(x_i)$ and $\norm f^2=\norm{f_\parallel}^2+\norm
+{f_\perp}^2$, so $J(f_\parallel)\le J(f)$, strictly if $f_\perp\ne0$. (b) On the
+finite-dimensional $V_N$, $J$ is continuous and $J(f)\ge\inf\mathcal L+\lambda\norm f^2$,
+so its sublevel sets are compact and $J$ attains $\inf_{V_N}J=\inf_{\Hc_k}J$. If
+$\mathcal L$ is convex, $J$ is strictly convex, as $f\mapsto(f(x_i))_i$ is linear and
+$\norm f^2$ strictly convex; so the minimizer is unique.
+\end{proof}
+
+For the squared loss, $J(f)=N^{-1}\sum_i(y_i-f(x_i))^2+\lambda\norm f^2$, the unique
+minimizer is $\hat f=\sum_i\alpha_ik(x_i,\cdot)$ with $\alpha=(\mathbf K+N\lambda
+I_N)^{-1}y$, $\mathbf K=(k(x_i,x_j))_{i,j}$: on $V_N$, $J$ is the convex function
+$N^{-1}\norm{y-\mathbf K\alpha}^2+\lambda\alpha^\top\mathbf K\alpha$ of $\alpha$, whose
+gradient $2N^{-1}\mathbf K((\mathbf K+N\lambda I_N)\alpha-y)$ vanishes there. The data
+enter only through the $N\times N$ matrix $\mathbf K$, whatever the dimension of $\Xc$.
+
+\begin{proposition}[Dimension-free uniform deviations]\label{prop:highdim:mmd}
+Let $(\Xc,\mathcal A)$ be a measurable space, $k$ a jointly measurable positive-definite
+kernel with $\kappa^2=\sup_xk(x,x)<\infty$, $P$ a probability measure on $\Xc$, and
+$X,X_1,\dots,X_N$ i.i.d.\ $P$.
+
+(a) There is a unique $m_P\in\Hc_k$, the \emph{mean embedding} of $P$, with $\ip
+f{m_P}=\E f(X)$ for $f\in\Hc_k$; moreover $m_P(x)=\E k(X,x)$.
+
+(b) The uniform deviation over the unit ball of $\Hc_k$ satisfies
+\[\Delta_N:=\sup_{\norm f_{\Hc_k}\le1}\Big|\frac1N\sum_{i\le N}f(X_i)-\E f(X)\Big|=\Big\|
+\frac1N\sum_{i\le N}k(X_i,\cdot)-m_P\Big\|_{\Hc_k},\]
+$\E\Delta_N^2\le\kappa^2/N$, and, for $\delta\in(0,1)$, with probability at least
+$1-\delta$,
+\begin{equation}\label{eq:highdim:mmd}
+\Delta_N\le\frac\kappa{\sqrt N}\Big(1+\sqrt{2\ln(1/\delta)}\Big).
+\end{equation}
+(c) For $x_1,\dots,x_N\in\Xc$, $B>0$ and independent uniform signs $\epsilon_i$,
+\[\E\sup_{\norm f_{\Hc_k}\le B}\frac1N\sum_{i\le N}\epsilon_if(x_i)\le\frac{B\kappa}{\sqrt
+N}.\]
+\end{proposition}
+
+\begin{proof}
+(a) Every $f\in\Hc_k$ is measurable, being a pointwise limit of finite linear
+combinations of the functions $k(x,\cdot)$ (Theorem~\ref{thm:highdim:aronszajn}). Since
+$\abs{\E f(X)}\le\kappa\norm f$, the Riesz representation theorem gives $m_P$, and
+$f=k(x,\cdot)$ gives $m_P(x)=\E k(X,x)$. (b) The identity is the equality case of the
+Cauchy--Schwarz inequality. Expanding the square,
+\[\Delta_N^2=\frac1{N^2}\sum_{i,j}k(X_i,X_j)-\frac2N\sum_im_P(X_i)+\norm{m_P}^2,\]
+which is measurable, and $\norm{m_P}^2=\E m_P(X)=\E k(X,X')$ for an independent copy
+$X'$. For $i\ne j$, $\E k(X_i,X_j)=\E k(X,X')=\E m_P(X_i)$, so
+$\E\Delta_N^2=N^{-1}(\E k(X,X)-\E k(X,X'))\le\kappa^2/N$. Replacing one $X_i$ changes
+$N^{-1}\sum_ik(X_i,\cdot)$ by at most $2\kappa/N$ in norm, as $\norm{k(x,\cdot)}=\sqrt
+{k(x,x)}$; McDiarmid's inequality (Lemma~\ref{lem:prelim:mcdiarmid}) and $\E\Delta_N\le
+\kappa/\sqrt N$ give $\Prob(\Delta_N\ge\kappa/\sqrt N+u)\le e^{-Nu^2/(2\kappa^2)}$; take
+$u=\kappa\sqrt{2\ln(1/\delta)/N}$. (c) The supremum equals
+$BN^{-1}\norm{\sum_i\epsilon_ik(x_i,\cdot)}$, and by Jensen's inequality its expectation is
+at most $BN^{-1}(\sum_ik(x_i,x_i))^{1/2}$.
+\end{proof}
+
+\begin{remark}[Kernel loss arrays between nodes]\label{rem:highdim:mmdnodes}
+For node laws $P_u,P_v$ on a common space, $\mathrm{MMD}_k(P_u,P_v)=\norm{m_{P_u}-
+m_{P_v}}_{\Hc_k}$ \cite{Gretton2012}; for the Gaussian kernel on $\R^d$ it is a metric on
+$\Pc(\R^d)$ \cite{Sriperumbudur2010,Muandet2017}. Let node $v$ carry $N_v$ i.i.d.\
+samples $X_{v,i}$ of $P_v$ and put $\hat m_v=N_v^{-1}\sum_{i\le N_v}k(X_{v,i},\cdot)$. By
+Proposition~\ref{prop:highdim:mmd}(b) with confidence $\delta/n$ at each node and the
+union bound, with probability at least $1-\delta$,
+$\norm{\hat m_v-m_{P_v}}\le e_v=\kappa N_v^{-1/2}(1+\sqrt{2\ln(n/\delta)})$ for all $n$
+nodes, so all empirical discrepancies $\norm{\hat m_u-\hat m_v}$ are within $e_u+e_v$ of
+the true ones: a loss array of the DL-StarSystem with error free of $d_v$ and growing
+with the count like $\sqrt{\ln n}$. By Theorem~\ref{thm:highdim:jl}, applied in $\Hc_k$
+to $\hat m_1,\dots,\hat m_n$, its squares are preserved up to factors in $[1-\eta,1+\eta]$
+in $O(\eta^{-2}\ln n)$ dimensions.
+\end{remark}
+
+\Para{Variation over the count of data-nodes and high dimensionality.}
+Table~\ref{tab:highdim:summary} summarizes the dependence on $d_v$ and on $n$. The count
+enters only through union bounds, which replace a confidence level $\delta$ by $\delta/n$
+and thus cost a term $\ln n$ inside logarithms: $\sqrt{\ln(n/\delta)/N_v}$ in
+Corollary~\ref{cor:highdim:kolonodes}, $\ln(nd_v/\delta)$ in
+Corollary~\ref{cor:highdim:lasso}(c), $1+\sqrt{2\ln(n/\delta)}$ in
+Remark~\ref{rem:highdim:mmdnodes} (regimes R1, R2). Under a random count (R3) these bounds
+hold conditionally on $n=m$ for every $m$, hence unconditionally; a growing count (R4) is
+handled by the weights $\delta/(t(t+1))$ of Corollary~\ref{cor:highdim:count}(c), and
+countably many nodes (R5) by summable weights $w_v$. The embedding dimension
+$k=\lceil4c_\varepsilon^{-1}\ln n\rceil$ grows logarithmically in $n$, and no
+finite-dimensional compression of infinitely many orthonormal node representatives exists
+(Corollary~\ref{cor:highdim:count}(b)). In the dimension, (D1) is covered with explicit
+constants; in (D2), spectral feature identification is governed by the threshold
+$\theta_v>\sqrt{\gamma_v}$ and the edge $(1+\sqrt{\gamma_v})^2$
+(Proposition~\ref{prop:highdim:threshold}), while sparse recovery needs only
+$s_v\ln d_v/N_v\to0$; in (D3) the dimension-free results
+(Corollary~\ref{cor:highdim:dimfree}, Theorem~\ref{thm:highdim:kolo},
+Proposition~\ref{prop:highdim:mmd}) hold verbatim, and the new phenomenon is the mutual
+singularity of Gaussian hypotheses, the formal meaning of $\infty$-information density.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Dependence on the dimension and on the count of data-nodes.}\label{tab:highdim:summary}
+\begin{tabular}{|>{\raggedright\arraybackslash}p{3.9cm}|>{\raggedright\arraybackslash}p{5.0cm}|>{\raggedright\arraybackslash}p{4.6cm}|}
+\hline
+Result & dimension $d_v$ (D1--D3) & count $n$ (R1--R5)\\
+\hline
+Thm.~\ref{thm:highdim:gaussconc}, Cor.~\ref{cor:highdim:dimfree} & none:
+$\Var f\le L^2\norm Q_{\mathrm{op}}$ & $\sqrt{\ln n}$ in deviations\\
+Prop.~\ref{prop:highdim:orth} & $d\ge4\varepsilon^{-2}\ln(M^2/\delta)$ for $M$
+directions & $M=n$\\
+Thm.~\ref{thm:highdim:jl}, Cor.~\ref{cor:highdim:count} & none ($d=\infty$ allowed) &
+$k=O(\varepsilon^{-2}\ln n)$, $k\gtrsim\ln n$; $n=\infty$ excluded\\
+Thm.~\ref{thm:highdim:kolo}, Cor.~\ref{cor:highdim:kolonodes} & effective rank
+$\mathbf r(\Sigma_v)\le d_v$ & additive $\sqrt{\ln(n/\delta)/N_v}$\\
+Thm.~\ref{thm:highdim:bbp}, Prop.~\ref{prop:highdim:threshold} & threshold
+$\theta_v>\sqrt{\gamma_v}$, $\gamma_v=\lim d_v/N_v$ & none (node by node)\\
+Thm.~\ref{thm:highdim:lasso}, Cor.~\ref{cor:highdim:lasso} & rate
+$\sigma_v\kappa_v^{-1}\sqrt{s_v\ln d_v/N_v}$ & $\ln d_v$ becomes $\ln(nd_v/\delta)$\\
+Thm.~\ref{thm:highdim:stone}, Prop.~\ref{prop:highdim:manifold} & $N^{-p/(2p+d)}$;
+intrinsic $m$ replaces $d$ & $\ln(n/\delta)$ in coverage radius\\
+Props.~\ref{prop:highdim:kakutani}--\ref{prop:highdim:qv} & singularity needs $d=\infty$
+& many nodes: Kakutani\\
+Prop.~\ref{prop:highdim:mmd} & none: $\kappa^2=\sup_xk(x,x)$ & $\sqrt{\ln n}$ in
+deviations\\
+\hline
+\end{tabular}
+\end{table}
