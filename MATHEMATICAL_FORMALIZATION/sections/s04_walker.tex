@@ -65,23 +65,30 @@ Constructible Avenues of Pursuit include a \emph{``Gain in sum of existing trade
 movement capacity for higher observation capacity''} \cite[p.~15]{FP}.
 
 These passages are replaced by: a Markov decision process and a walker model
-(Definitions~\ref{def:walker:mdp}, \ref{def:walker:model}), in which a larger move set never
-lowers the value (Proposition~\ref{prop:walker:mobility}) and the time-interval between movements
-is a sampling interval (Remark~\ref{rem:walker:sampling}); potential-difference rewards
-(Theorem~\ref{thm:walker:shaping}); nearest-neighbour (birth--death) kernels; $P$-local minima of
-the loss (Proposition~\ref{prop:walker:greedy}); the first-revisit time, shown to be an invalid
-completion criterion and replaced, as the \emph{``terminal criterion''} of exploration, by a
-missing-mass certificate (Theorem~\ref{thm:walker:certificate}); the empirical kernel and the
-simulation lemma; a POMDP whose observation kernel is a lens, with its belief MDP (the
-``state-space mixtures''), which also covers localization, map-matching and pulsar navigation
-(Remark~\ref{rem:walker:filtering}); platforms with sensor maps, between which navigation
-transfers exactly under a lumpability condition and stably under perturbations of the sensor
-kernel, with the field of view as a state constraint
-(Propositions~\ref{prop:walker:transfer}, \ref{prop:walker:approxtransfer},
-Remark~\ref{rem:walker:fov}); the hypersimplex and the occupation polytope
-(Theorem~\ref{thm:walker:occupation}); and budgeted walkers, whose optimal value is monotone in the
-budget, in the move set and in the sharpness of the lens and is computed by a linear program with
-Lagrangian duality (Theorem~\ref{thm:walker:budget}, Proposition~\ref{prop:walker:tradeoff}).
+(Definitions~\ref{def:walker:mdp}, \ref{def:walker:model}), in which the time-interval between
+movements is a sampling interval subject to the Nyquist condition
+(Remark~\ref{rem:walker:sampling}); potential-difference rewards (Theorem~\ref{thm:walker:shaping});
+the comparison of a mobile with a non-mobile device, mobility never lowering the value and raising
+it exactly when a move has positive advantage over resting (Proposition~\ref{prop:walker:mobility});
+nearest-neighbour (birth--death) kernels; $P$-local minima of the loss
+(Proposition~\ref{prop:walker:greedy}); the first-revisit time, shown to be an invalid completion
+criterion and replaced, as the \emph{``terminal criterion''} of exploration, by a missing-mass
+certificate (Theorem~\ref{thm:walker:certificate}); the empirical kernel and the simulation lemma; a
+POMDP whose observation kernel is a lens, with its belief MDP (the ``state-space mixtures''), which
+also covers network traversal, localization, map-matching and pulsar navigation
+(Remark~\ref{rem:walker:filtering}); platforms with their own dynamics and sensor maps into a
+common sensor space (Definition~\ref{def:walker:platform}), ``the required sensors'' being a
+lumpability condition (Lemma~\ref{lem:walker:lumpable}), under which navigation transfers exactly
+between platforms, and stably, with the sharp constant $2\gamma\varepsilon\norm
+r_\infty/(1-\gamma)^2$, under perturbations of the sensor kernel
+(Propositions~\ref{prop:walker:transfer}, \ref{prop:walker:approxtransfer}), the field of view
+being a state constraint (Remark~\ref{rem:walker:fov}); the hypersimplex and the occupation polytope
+(Theorem~\ref{thm:walker:occupation}); and budgeted walkers, a constrained POMDP whose optimal value
+is monotone in the budget, in the move set and in the sharpness of the lens and, under full
+observation, is a linear program over the occupation polytope with Lagrangian duality
+(Definition~\ref{def:walker:budget}, Theorem~\ref{thm:walker:budget}), while trading movement
+capacity for observation capacity gains strictly when the movement capacity exceeds the sweep
+width, and otherwise depending on the discount (Proposition~\ref{prop:walker:tradeoff}).
 \FP{} writes
 $p(a|s)$ for transition probabilities; we write $P(\dd s'\mid s,a)$ for the transition kernel and
 reserve $\pi(\dd a\mid s)$ for policies. The learning algorithms named in \FP{} (PPO,
@@ -249,15 +256,40 @@ probabilities $1-p_k-q_k$, where $q_0=p_M=0$.
 \end{definition}
 
 Definition~\ref{def:walker:nn} is \emph{``actions only allow transition between states that are
-distanced in index by 1''} \cite[p.~7]{FP}. If moves occur every $\Delta>0$ time units
-(\emph{``4 seconds to 4 days''} \cite[p.~8]{FP}) and rewards are discounted at a continuous rate
-$\beta>0$, then $\gamma=e^{-\beta\Delta}$ and $(\beta\Delta)^{-1}\le(1-\gamma)^{-1}\le1+(\beta\Delta)^{-1}$;
-the continuous-time limit is treated in Section~\ref{sec:dynamics}. Finally, the
+distanced in index by 1''} \cite[p.~7]{FP}. The
 \emph{``traversal route''} $s_{t+1}=F(s_t,f(s_t))$ of a deterministic walker with
 $f\in\Pi_{\mathrm{SD}}$ on a finite $\Sp$ is eventually periodic: if $j\le\abs{\Sp}$ is minimal
 with $s_j=s_{t_0}$ for some $t_0<j$ (pigeonhole), then $s_{t+j-t_0}=s_t$ for all $t\ge t_0$. Its
 \emph{``terminal, settled state''} is a cycle of length $1$, and its \emph{``circularities''} are
-the cycles.
+the cycles. If moves occur every $\Delta>0$ time units
+(\emph{``4 seconds to 4 days''} \cite[p.~8]{FP}) and rewards are discounted at a continuous rate
+$\beta>0$, then $\gamma=e^{-\beta\Delta}$ and $(\beta\Delta)^{-1}\le(1-\gamma)^{-1}\le1+(\beta\Delta)^{-1}$;
+the continuous-time limit is treated in Section~\ref{sec:dynamics}, and the choice of $\Delta$ is
+the subject of the following remark.
+
+\begin{remark}[The time-interval between movements is a sampling interval]\label{rem:walker:sampling}
+\FP{} makes the \emph{``Time-interval between movements tweakable, e.g.\ 4 seconds to 4 days
+depending on activity-intensity over $\Sp$''} \cite[p.~8]{FP}. Let the activity at a location
+$w$ be a signal $f_w$ in the space $PW_W$ of $f\in L^2(\R)$ whose Fourier transform vanishes
+almost everywhere outside $[-W,W]$, so that the activity-intensity is measured by the bandwidth
+$W>0$. A walker that records $f_w$ every $\Delta$ time units obtains the samples $f_w(t_0+k\Delta)$,
+$k\in\Z$. As $PW_W$ is invariant under translations and $PW_W\subseteq PW_{1/(2\Delta)}$ for
+$\Delta\le1/(2W)$, the sampling theorem of Section~\ref{sec:continuum} shows that these samples
+determine every $f_w\in PW_W$ if $\Delta\le1/(2W)$, whereas for $\Delta>1/(2W)$ the sampling map
+is not injective on $PW_W$ (aliasing). The interval admissible for activity of bandwidth $W$ is
+therefore $\Delta\le1/(2W)$: the range from $4$ seconds to $4$ days ($345600$ seconds) serves
+bandwidths from $1/8$ down to $1/691200\approx1.45\cdot10^{-6}$ cycles per second, a factor of
+$86400$. An interval depending on the activity at the current state, $\Delta(s)\le1/(2W(s))$ with
+$\Delta(s)\ge\Delta_{\min}>0$, replaces $\gamma^t$ by the random discount
+$\Gamma_t:=\prod_{j<t}e^{-\beta\Delta(s_j)}$ (a semi-Markov decision process with deterministic
+holding times \cite{Puterman1994}); the Bellman operator $(TV)(s)=\max_a[r(s,a)+e^{-\beta\Delta(s)}(P_aV)(s)]$
+is then a contraction of modulus $e^{-\beta\Delta_{\min}}$, and the proof of
+Theorem~\ref{thm:walker:bellman} carries over with $\gamma^t$ replaced by $\Gamma_t$. Finally, a
+walker that monitors $n$ locations (for instance $n$ data-nodes) in a cyclic tour, one location per
+movement, samples each of them every $n\Delta$ time units; exact reconstruction of activity of
+bandwidth $W$ at every location then requires $\Delta\le1/(2nW)$, so the required frequency of
+movement grows linearly in the count of monitored locations.
+\end{remark}
 
 \Para{\thesection.3. Loss-configuration rewards.} We formalize the rewards of \cite[p.~7]{FP} and
 determine exactly what they reward.
@@ -368,6 +400,56 @@ and $\mathrm{Reach}_{\le k}(s)=\bigcup_a\mathrm{Reach}_{\le k-1}(F(s,a))$ since 
 induct on $k$. (iii) $U_k\le U_{k-1}$, and reachable states are reachable along simple paths.
 \end{proof}
 
+The list of possible improvements in \cite[p.~8]{FP} contains the \emph{``device of observation
+and deployment (Drone better than non-mobile device)''}. A non-mobile device is a walker whose
+only move is the rest move; the comparison is one of action sets.
+
+\begin{proposition}[Mobility never hurts]\label{prop:walker:mobility}
+Let $\mathfrak M=(\Sp,\Ac,P,\bar r,\gamma)$ be an MDP with Polish $\Sp$ and finite $\Ac$, let
+$\emptyset\ne\Ac'\subseteq\Ac$, and let $\mathfrak M_{\Ac'}$ be the restriction of $\mathfrak M$ to
+the actions in $\Ac'$ (same $\Sp$, $P$, $\bar r$, $\gamma$ and horizon), with optimal value
+$V^*_{\Ac'}$.
+\begin{enumerate}\setlength{\itemsep}{0pt}
+\item[(i)] $V^*_{\Ac'}\le V^*_{\Ac}$, for $\gamma<1$ and for every finite horizon.
+\item[(ii)] Let $\gamma<1$ and let $a_\circ$ be a rest action. The non-mobile device
+$\Ac'=\{a_\circ\}$ has the value $V_\circ(s)=r(s,a_\circ)/(1-\gamma)$ and the advantage
+\begin{equation}\label{eq:walker:mobility}
+A_\circ(s,a):=r(s,a)+\frac{\gamma}{1-\gamma}\int r(s',a_\circ)\,P(\dd s'\mid s,a)-\frac{r(s,a_\circ)}{1-\gamma}.
+\end{equation}
+If $A_\circ\le0$, then $V^*_\Ac=V_\circ$; if $A_\circ(s,a)>0$ for some $a$, then
+$V^*_\Ac(s)\ge V_\circ(s)+\max_aA_\circ(s,a)>V_\circ(s)$. Thus mobility strictly increases the
+value from some state if and only if $A_\circ(s,a)>0$ for some $(s,a)$.
+\item[(iii)] Let $\mathfrak M$ be finite and deterministic with a rest action, $\gamma=1$, horizon
+$T$ and reward $\tilde r$. The non-mobile device has value $0$, the mobile walker has the value
+$L(s_0)-\min_{\mathrm{Reach}_{\le T}(s_0)}L$ (Proposition~\ref{prop:walker:stopping}(ii)), and
+this is positive if and only if a state of strictly smaller loss than $s_0$ is reachable from
+$s_0$ within $T$ moves.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(i) Extend a policy $\pi'$ of $\mathfrak M_{\Ac'}$ to a policy $\pi$ of $\mathfrak M$ by
+$\pi_t(\cdot\mid h_t):=\delta_{a'}$, for a fixed $a'\in\Ac'$, on histories containing an action
+outside $\Ac'$. The law of $(s_t,a_t)_{t\ge0}$ under $\pi'$ in $\mathfrak M_{\Ac'}$, viewed as a law
+on $(\Sp\times\Ac)^{\N_0}$, has the conditional laws that define $\Prob^\pi_s$ in $\mathfrak M$
+(histories with actions outside $\Ac'$ have probability zero), so it equals $\Prob^\pi_s$ by the
+uniqueness in Theorem~\ref{thm:prelim:ionescu}, and $V^{\pi'}_{\Ac'}=V^\pi_\Ac\le V^*_\Ac$.
+(ii) Under $a_\circ$ the state never changes, so $V_\circ(s)=\sum_t\gamma^tr(s,a_\circ)$, and
+$A_\circ(s,a)=r(s,a)+\gamma(P_aV_\circ)(s)-V_\circ(s)$, whence
+$\max_aA_\circ(s,a)=(TV_\circ)(s)-V_\circ(s)\ge0$ (take $a=a_\circ$). If $A_\circ\le0$, then
+$TV_\circ=V_\circ$, and $V_\circ=V^*_\Ac$ by Theorem~\ref{thm:walker:bellman}(iii). In general
+$TV_\circ\ge V_\circ$ and the monotonicity of $T$ give $T^{k+1}V_\circ\ge T^kV_\circ$ for all $k$,
+so $V^*_\Ac=\lim_kT^kV_\circ\ge TV_\circ$ by Theorem~\ref{thm:walker:bellman}(v).
+(iii) Under $a_\circ$ the state is constant, so the return $L(s_0)-L(s_T)$ of
+Theorem~\ref{thm:walker:shaping}(a) vanishes; the rest is Proposition~\ref{prop:walker:stopping}(ii)
+and $s_0\in\mathrm{Reach}_{\le T}(s_0)$.
+\end{proof}
+
+Thus a \emph{``Drone better than non-mobile device''} \cite[p.~8]{FP} holds in the weak sense
+always, and in the strict sense exactly under the conditions of (ii) and (iii). The extension of
+policies in (i) applies verbatim to the partially observed walkers of \S\thesection.8 and to the
+budgeted walkers of \S\thesection.11 (Theorem~\ref{thm:walker:budget}(ii)).
+
 \Para{\thesection.4. Local optima and the greedy walker.} \FP{} declares a \emph{``Local optimum if
 any action results in negative reward, after which settle for optimal optimum''} \cite[p.~8]{FP}.
 Both halves of the sentence have a precise meaning.
@@ -404,8 +486,9 @@ collecting the loss reduction $1$, whereas by Proposition~\ref{prop:walker:stopp
 optimal value for every horizon $T\ge M$ is $L(0)-L(M)=1+K$; the optimal route accepts the reward
 $\tilde r=-1$ on the move $1\to2$. The ratio $1/(1+K)$ is arbitrarily small. A walker that
 re-plans from state $1$ with a horizon $h<M-1$ finds no improvement, since every state within
-distance $h$ of $1$ has loss at least $L(1)=0$: ``settling for the optimal optimum'' requires
-planning over the graph distance to a global minimizer, not local acceptance tests.
+distance $h$ of $1$ has loss at least $L(1)=0$: to \emph{``settle for optimal optimum''}
+\cite[p.~8]{FP} the walker must plan over the graph distance to a global minimizer; local
+acceptance tests do not suffice.
 \end{example}
 
 \begin{figure}[htbp]
@@ -771,7 +854,7 @@ $d_v$. Without structure this cannot be avoided entirely: a kernel is unconstrai
 $(s,a)$ never sampled, and visiting each pair once takes $\abs{\Ac}q^D$ samples. Sample complexities
 polynomial in $\abs{\Sp}$ without a generative model exist \cite{KearnsSingh2002}, but they are
 exponential in $D$; structure that removes the exponential dependence on $n$ is given in
-\S\thesection.10.
+\S\thesection.12.
 
 \Para{\thesection.8. Partial observability: the walker behind a lens.} We take up
 \emph{``framework POMDP possible''} \cite[p.~12]{FP}; all spaces are finite here.
@@ -836,7 +919,246 @@ $\pi'$ in the $\ell'$-problem, and $V^\pi_\ell(\rho)=V^{\pi'}_{\ell'}(\rho)$. Th
 lens garbles to every lens, and every lens garbles to a constant one.
 \end{proof}
 
-\Para{\thesection.9. The hypersimplex and the occupation polytope.} We formalize the
+\begin{remark}[Network traversal, localization, map-matching, pulsar navigation]\label{rem:walker:filtering}
+The guides that \FP{} names for the walker are instances of the objects of this section; we record
+the identification, which is a formal reading and not a claim about the cited applications.
+(a) \emph{Traversal over a network.} A \emph{``brain-network topology representation''}
+\cite[pp.~1--2]{FP} is a finite connected graph $(V,E)$ with $\abs V\ge2$ and symmetric weights
+$\omega_{uv}=\omega_{vu}$, positive exactly on $E$; a \emph{``traversal, over the brain''}
+\cite[p.~2]{FP} is a walker with location space $V$ whose moves follow the edges. Its exploration
+kernel $K(u,v):=\omega_{uv}/\omega_u$, $\omega_u:=\sum_v\omega_{uv}>0$, is reversible with respect
+to $\varpi(v):=\omega_v/\sum_x\omega_x$, since $\varpi(u)K(u,v)=\omega_{uv}/\sum_x\omega_x$ is
+symmetric in $(u,v)$. The lazy kernel $\frac12(I+K)$ is irreducible and aperiodic, so that its
+$\mathrm{dist}(t)$ tends to $0$ geometrically \cite{LevinPeres2017}; via
+Lemma~\ref{lem:walker:thin}, Theorem~\ref{thm:walker:certificate} then certifies the exploration
+with respect to $\varpi$ (\S\thesection.6), and Matthews' bound controls the cover time. The pursuit
+of an \emph{``appropriate Network hyper-parametrization''} \cite[p.~2]{FP} is the stopping problem
+of Proposition~\ref{prop:walker:stopping} on a graph whose vertices are configurations, with the
+loss of the configured network as $L$.
+(b) \emph{Localization and map-matching} \cite[p.~2]{FP}. The location $w_t$ of the vehicle is
+hidden, and a map specifies a lens $\ell(\cdot\mid w)$, the law of what is sensed at $w$; with the
+motion kernel this is the POMDP of Definition~\ref{def:walker:pomdp} with $\Sp=\mathcal W$. The
+belief $b_t$ of Proposition~\ref{prop:walker:belief} is the posterior law of the location given the
+observable history, updated by the recursion (i) (the Bayes filter); map-matching is the choice of
+a point estimate such as $\argmax_wb_t(w)$.
+(c) \emph{Pulsar navigation} \cite[p.~2]{FP}. If the observation is the vector of phases of the
+periodic signals received from $J$ sources, the lens takes values in the torus $(\R/\Z)^J$ and is
+in general not injective on positions, so that positions are not observable states
+(\S\thesection.2) and the walker navigates on beliefs; on a finite grid of positions the filter is
+that of Proposition~\ref{prop:walker:belief}.
+In all three cases the walker plans in the belief MDP, and
+Proposition~\ref{prop:walker:blackwell} orders the sensors by the value they permit.
+\end{remark}
+
+\Para{\thesection.9. Platforms and sensors: transfer of navigation.} \FP{} asserts that the
+deep-sea deployment \emph{``is reconstructible in traversal over every other platform if given the
+required sensors''}, and that the navigation control learnable for the DSMV is \emph{``in turn''}
+realized on a drone, a land crawler or a Mars rover \cite[p.~1]{FP}. We model each platform by its
+own controlled Markov process, observed through a sensor map into a sensor space common to all
+platforms, and we identify ``the required sensors'' with a lumpability condition.
+
+\begin{definition}[Platform; sensor-feedback policy]\label{def:walker:platform}
+Fix a Polish \emph{sensor space} $\Ob$ and a finite set $\Ac$ of \emph{commands}. A
+\emph{platform} is a triple $\mathfrak P=(\Xc,Q,\sigma)$ of a Polish \emph{platform state space}
+$\Xc$ (position, orientation and velocity of the vehicle and the relevant state of its
+surroundings), a Markov kernel $Q(\dd x'\mid x,a)$ from $\Xc\times\Ac$ to $\Xc$ (its own
+\emph{dynamics}) and a Borel \emph{sensor map} $\sigma\colon\Xc\to\Ob$. For the DSMV of \FP{},
+$\Ob\subseteq\R^m$ collects finitely many readings, among them $\delta_{tar}$, $\delta_{OLS}$,
+$i_{RI}$, $\dot w_b$ and the distance to obstacle \cite[p.~1]{FP}. A \emph{sensor-feedback
+policy} is a sequence $\pi=(\pi_t)_{t\ge0}$ of Markov kernels from $(\Ob\times\Ac)^t\times\Ob$ to
+$\Ac$; it is \emph{stationary} if $\pi_t(\cdot\mid o_0,a_0,\dots,o_t)=\pi(\cdot\mid o_t)$ for a
+kernel $\pi$ from $\Ob$ to $\Ac$. For $\rho\in\Pc(\Xc)$, Theorem~\ref{thm:prelim:ionescu} yields a
+unique law $\Prob^\pi_{\mathfrak P,\rho}$ of $(x_t,a_t)_{t\ge0}$ with $x_0\sim\rho$,
+$a_t\sim\pi_t(\cdot\mid o_0,a_0,\dots,o_t)$ and $x_{t+1}\sim Q(\cdot\mid x_t,a_t)$, where
+$o_t:=\sigma(x_t)$. The \emph{controlled sensor process} $(o_t,a_t)_{t\ge0}$ of $\mathfrak P$ is
+\emph{Markov with kernel} $S$, a Markov kernel from $\Ob\times\Ac$ to $\Ob$, if
+\begin{equation}\label{eq:walker:sensormarkov}
+\Prob^\pi_{\mathfrak P,\rho}\bigl(o_{t+1}\in B\bigm| o_0,a_0,\dots,o_t,a_t\bigr)=S(B\mid o_t,a_t)\quad\text{a.s.}
+\end{equation}
+for every $\rho\in\Pc(\Xc)$, every sensor-feedback policy $\pi$, every $t\ge0$ and every
+$B\in\Bor(\Ob)$. For a bounded Borel reward $\bar r\colon\Ob\times\Ac\times\Ob\to\R$ computed from
+the sensors (e.g.\ a loss-configuration reward of the picture) and $\gamma\in[0,1)$, the
+\emph{value} of $\pi$ on $\mathfrak P$ is
+$V^\pi_{\mathfrak P}(\rho):=\E^\pi_{\mathfrak P,\rho}\sum_{t\ge0}\gamma^t\bar r(o_t,a_t,o_{t+1})$,
+$V^\pi_{\mathfrak P}(x):=V^\pi_{\mathfrak P}(\delta_x)$, and
+$V^*_{\mathfrak P}:=\sup_\pi V^\pi_{\mathfrak P}$, the supremum over sensor-feedback policies.
+\end{definition}
+
+The policy acts only on what the installed sensors capture, as in the \emph{``path planning for
+underactuated vehicle or roamer by sensor-induced state-representation restricted to vision
+captured by installed visual system''} of \cite[p.~1]{FP}; underactuation, i.e.\ fewer independent
+commands than degrees of freedom of $\Xc$, is a property of the supports of $Q(\cdot\mid x,a)$ and
+needs no change of the definition. The question is when the sensor process of one platform can
+stand in for that of another.
+
+\begin{lemma}[The required sensors: lumpability]\label{lem:walker:lumpable}
+The controlled sensor process of a platform $(\Xc,Q,\sigma)$ is Markov with kernel $S$ if and only
+if
+\begin{equation}\label{eq:walker:lumpable}
+Q\bigl(\sigma^{-1}(B)\bigm| x,a\bigr)=S\bigl(B\mid\sigma(x),a\bigr)\qquad\text{for all }x\in\Xc,\
+a\in\Ac,\ B\in\Bor(\Ob).
+\end{equation}
+In that case even $\Prob^\pi_{\mathfrak P,\rho}(o_{t+1}\in B\mid x_0,a_0,\dots,x_t,a_t)=S(B\mid
+o_t,a_t)$ almost surely.
+\end{lemma}
+
+\begin{proof}
+If \eqref{eq:walker:lumpable} holds, then by the construction of $\Prob^\pi_{\mathfrak P,\rho}$,
+$\Prob(o_{t+1}\in B\mid x_{0:t},a_{0:t})=Q(\sigma^{-1}(B)\mid x_t,a_t)=S(B\mid o_t,a_t)$, a function
+of $(o_t,a_t)$; conditioning on $(o_{0:t},a_{0:t})$ (tower property) gives
+\eqref{eq:walker:sensormarkov}. Conversely, let $x\in\Xc$, $a\in\Ac$, $\rho=\delta_x$,
+$\pi_0=\delta_a$ and $t=0$. As $(o_0,a_0)=(\sigma(x),a)$ is then deterministic, the left side of
+\eqref{eq:walker:sensormarkov} is almost surely the constant $\Prob(o_1\in
+B)=Q(\sigma^{-1}(B)\mid x,a)$, and the right side is $S(B\mid\sigma(x),a)$.
+\end{proof}
+
+Condition~\eqref{eq:walker:lumpable} says that the reading $\sigma(x)$ is a sufficient statistic
+of the platform state for the next reading under every command. It holds for $\sigma=\mathrm{id}$
+with $S=Q$, and it fails for the non-injective picture map of \S\thesection.2, where the states
+$1$ and $3$ have the same picture but the move $+1$ leads to different pictures.
+
+\begin{proposition}[Exact transfer between platforms]\label{prop:walker:transfer}
+Let $\mathfrak P_k=(\Xc_k,Q_k,\sigma_k)$, $k=1,2$, be platforms with common $\Ob$ and $\Ac$ whose
+controlled sensor processes are Markov with the same kernel $S$, and let $\rho_k\in\Pc(\Xc_k)$
+have the same sensor image $\rho_1\circ\sigma_1^{-1}=\rho_2\circ\sigma_2^{-1}=:\rho_\Ob$. For every
+sensor-feedback policy $\pi$, the law of $(o_t,a_t)_{t\ge0}$ under $\Prob^\pi_{\mathfrak
+P_1,\rho_1}$ equals its law under $\Prob^\pi_{\mathfrak P_2,\rho_2}$, and both equal the law
+$\Prob^\pi_{\rho_\Ob}$ of the state-action process of the \emph{sensor MDP}
+$(\Ob,\Ac,S,\bar r,\gamma)$ under $\pi$ (Definition~\ref{def:walker:policy}). Consequently:
+\begin{enumerate}\setlength{\itemsep}{0pt}
+\item[(i)] $V^\pi_{\mathfrak P_1}(\rho_1)=V^\pi_{\mathfrak P_2}(\rho_2)$ for every sensor-feedback
+policy $\pi$, every bounded Borel $\bar r$ on $\Ob\times\Ac\times\Ob$ and every $\gamma\in[0,1)$,
+and likewise for every finite horizon; in particular $V^\pi_{\mathfrak P_1}(x_1)=V^\pi_{\mathfrak
+P_2}(x_2)$ whenever $\sigma_1(x_1)=\sigma_2(x_2)$.
+\item[(ii)] $V^*_{\mathfrak P_k}(x_k)=V^*_S(\sigma_k(x_k))$, where $V^*_S$ is the optimal value of
+the sensor MDP, and its stationary deterministic optimal policy $f^*$
+(Theorem~\ref{thm:walker:bellman}(iv)) is optimal on both platforms from every initial state.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Fix $k$ and write $\Prob:=\Prob^\pi_{\mathfrak P_k,\rho_k}$. Then $o_0=\sigma_k(x_0)$ has law
+$\rho_\Ob$; $\Prob(a_t\in C\mid x_{0:t},a_{0:t-1})=\pi_t(C\mid o_0,a_0,\dots,o_t)$ is a function of
+$(o_{0:t},a_{0:t-1})$ and hence also equals $\Prob(a_t\in C\mid o_{0:t},a_{0:t-1})$ by the tower
+property; and $\Prob(o_{t+1}\in B\mid o_{0:t},a_{0:t})=S(B\mid o_t,a_t)$ by
+\eqref{eq:walker:sensormarkov}. By induction on $T$, the law of $(o_0,a_0,\dots,o_T,a_T)$ is
+therefore $\rho_\Ob\otimes\pi_0\otimes S\otimes\pi_1\otimes\cdots\otimes S\otimes\pi_T$ in the
+notation of Theorem~\ref{thm:prelim:ionescu}; it does not depend on $k$ and is the corresponding
+marginal of $\Prob^\pi_{\rho_\Ob}$. By the uniqueness in Theorem~\ref{thm:prelim:ionescu} the laws
+on $(\Ob\times\Ac)^{\N_0}$ coincide. (i) The discounted or finite-horizon return is a bounded Borel
+function of $(o_t,a_t)_{t\ge0}$; for the second claim take $\rho_k:=\delta_{x_k}$. (ii) The
+sensor-feedback policies are exactly the policies of the sensor MDP, whose histories are
+$(o_0,a_0,\dots,o_t)$. By the identity of laws for $\mathfrak P_k$ alone with $\rho_k=\delta_{x_k}$,
+$V^*_{\mathfrak P_k}(x_k)$ is the optimal value of the sensor MDP from $\sigma_k(x_k)$, which equals
+$V^*_S(\sigma_k(x_k))=V^{f^*}_S(\sigma_k(x_k))$ by Theorem~\ref{thm:walker:bellman}(iii)--(iv).
+\end{proof}
+
+A platform thus enters navigation only through its sensor kernel $S$: a policy learned on the
+DSMV, for instance by the explorative estimation of \S\thesection.7 applied to $S$, is optimal on
+a drone, a land crawler or a rover with the same commands and the same sensor kernel, although
+the platform state spaces, the dynamics and the sensor maps all differ. Exactness requires equal
+kernels; the next proposition quantifies a discrepancy.
+
+\begin{proposition}[Approximate transfer]\label{prop:walker:approxtransfer}
+Let $\mathfrak P_1,\mathfrak P_2$ be platforms with common $\Ob$ and $\Ac$ whose controlled sensor
+processes are Markov with kernels $S_1,S_2$, let $\gamma\in[0,1)$, write
+$\operatorname{osc}g:=\sup g-\inf g$ for bounded $g$, and let
+\begin{equation*}
+\varepsilon:=\sup_{o\in\Ob,\,a\in\Ac}\TV\bigl(S_1(\cdot\mid o,a),S_2(\cdot\mid o,a)\bigr).
+\end{equation*}
+Let $\pi$ be a stationary sensor-feedback policy and $x_k\in\Xc_k$ with
+$\sigma_1(x_1)=\sigma_2(x_2)$.
+\begin{enumerate}\setlength{\itemsep}{0pt}
+\item[(i)] If $\bar r(o,a,o')=r(o,a)$ depends on the current reading and command only, then
+$\abs{V^\pi_{\mathfrak P_1}(x_1)-V^\pi_{\mathfrak P_2}(x_2)}\le\gamma\varepsilon\operatorname{osc}r/(1-\gamma)^2\le2\gamma\varepsilon\norm
+r_\infty/(1-\gamma)^2$.
+\item[(ii)] For a general transition reward $\bar r$, such as \eqref{eq:walker:lossconf} on
+readings, the difference is at most $\varepsilon\operatorname{osc}\bar
+r/(1-\gamma)^2\le2\varepsilon\norm{\bar r}_\infty/(1-\gamma)^2$.
+\item[(iii)] If $\Delta$ denotes the bound in (i) or (ii), then $\abs{V^*_{\mathfrak
+P_1}(x_1)-V^*_{\mathfrak P_2}(x_2)}\le\Delta$, and the stationary deterministic optimal policy
+$f^*_1$ of the sensor MDP of $\mathfrak P_1$ satisfies $V^{f^*_1}_{\mathfrak P_2}(x_2)\ge
+V^*_{\mathfrak P_2}(x_2)-2\Delta$.
+\item[(iv)] The constant $2\gamma$ in (i) is sharp: for $\gamma,\varepsilon\in(0,1)$ there are
+platforms with two readings and $\norm r_\infty=1$ for which the difference in (i) equals
+$2\gamma\varepsilon/((1-\gamma)(1-\gamma+\gamma\varepsilon))$, whose ratio to
+$2\gamma\varepsilon/(1-\gamma)^2$ tends to $1$ as $\varepsilon\to0$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For probability measures $\mu,\nu$ on $\Ob$ and a Borel function $g$ with values in
+$[\underline g,\overline g]$, Fubini's theorem and $g=\underline g+\int_{\underline
+g}^{\overline g}\ind\{g>u\}\,\dd u$ give
+\begin{equation}\label{eq:walker:osc}
+\Bigl\lvert\int g\,\dd\mu-\int g\,\dd\nu\Bigr\rvert=\Bigl\lvert\int_{\underline g}^{\overline
+g}\bigl(\mu\{g>u\}-\nu\{g>u\}\bigr)\,\dd u\Bigr\rvert\le(\overline g-\underline g)\TV(\mu,\nu).
+\end{equation}
+By Proposition~\ref{prop:walker:transfer}, applied to each platform alone,
+$V^\pi_{\mathfrak P_k}(x_k)=v_k(o)$, where $o:=\sigma_k(x_k)$ and $v_k$ is the value of $\pi$ in
+the sensor MDP $(\Ob,\Ac,S_k,\bar r,\gamma)$. By Theorem~\ref{thm:walker:bellman}(ii),
+$v_k=r_k+\gamma S_{k,\pi}v_k$ with $S_{k,\pi}(o,\cdot):=\sum_a\pi(a\mid o)S_k(\cdot\mid o,a)$ and
+$r_k(o):=\sum_a\pi(a\mid o)\int\bar r(o,a,o')\,S_k(\dd o'\mid o,a)$. As $r_k$ takes values in
+$[\inf\bar r,\sup\bar r]$ and $v_k=\sum_t\gamma^tS^t_{k,\pi}r_k$, we have $\operatorname{osc}v_k\le
+\operatorname{osc}\bar r/(1-\gamma)$, and by \eqref{eq:walker:osc}, $\norm{r_1-r_2}_\infty\le
+\varepsilon\operatorname{osc}\bar r$ and
+$\norm{(S_{1,\pi}-S_{2,\pi})v_1}_\infty\le\varepsilon\operatorname{osc}v_1$. Now
+\begin{equation*}
+v_1-v_2=(r_1-r_2)+\gamma(S_{1,\pi}-S_{2,\pi})v_1+\gamma S_{2,\pi}(v_1-v_2)
+\end{equation*}
+gives $(1-\gamma)\norm{v_1-v_2}_\infty\le\norm{r_1-r_2}_\infty+\gamma\varepsilon
+\operatorname{osc}\bar r/(1-\gamma)$. In (i), $r_1=r_2$ and $\operatorname{osc}\bar
+r=\operatorname{osc}r$, which gives $\gamma\varepsilon\operatorname{osc}r/(1-\gamma)^2$; in (ii),
+$\varepsilon\operatorname{osc}\bar r+\gamma\varepsilon\operatorname{osc}\bar
+r/(1-\gamma)=\varepsilon\operatorname{osc}\bar r/(1-\gamma)$. Finally $\operatorname{osc}g\le
+2\norm g_\infty$.
+(iii) By Proposition~\ref{prop:walker:transfer}(ii), $V^*_{\mathfrak P_k}(x_k)=v^{f^*_k}_k(o)$ for
+the stationary deterministic optimal policy $f^*_k$ of the $k$-th sensor MDP, where $v^f_k$ denotes
+the value of $f$ in that MDP. Hence $V^*_{\mathfrak P_1}(x_1)=v^{f^*_1}_1(o)\le
+v^{f^*_1}_2(o)+\Delta\le V^*_{\mathfrak P_2}(x_2)+\Delta$, symmetrically, and
+$v^{f^*_1}_2(o)\ge v^{f^*_1}_1(o)-\Delta\ge v^{f^*_2}_1(o)-\Delta\ge v^{f^*_2}_2(o)-2\Delta$.
+(iv) Let $\Xc_k=\Ob=\{o_+,o_-\}$, $\sigma_k=\mathrm{id}$, $Q_k=S_k$, $r(o_\pm,a):=\pm1$ for all
+$a$, $S_1(\cdot\mid o,a):=\delta_o$, $S_2(\cdot\mid o_-,a):=\delta_{o_-}$ and $S_2(\cdot\mid
+o_+,a):=(1-\varepsilon)\delta_{o_+}+\varepsilon\delta_{o_-}$. The supremum of the total variation
+distances is $\varepsilon$, $v_1(o_+)=1/(1-\gamma)$, $v_2(o_-)=-1/(1-\gamma)$, and
+$v_2(o_+)=1+\gamma(1-\varepsilon)v_2(o_+)-\gamma\varepsilon/(1-\gamma)$ gives
+$v_1(o_+)-v_2(o_+)=2\gamma\varepsilon/((1-\gamma)(1-\gamma+\gamma\varepsilon))$.
+\end{proof}
+
+Since $\norm{\mu-\nu}_1=2\TV(\mu,\nu)$, Lemma~\ref{lem:walker:simulation}(i)--(ii) gives, on
+finite spaces, the bounds $2\gamma\varepsilon\norm r_\infty/(1-\gamma)^2$ and
+$2\varepsilon\norm{\bar r}_\infty/(1-\gamma)^2$ in the present notation.
+Proposition~\ref{prop:walker:approxtransfer} recovers them on Polish sensor spaces, with the
+oscillation in place of $2\norm{\cdot}_\infty$, and (iv) shows that the constant cannot be
+improved. A sensor kernel learned on one platform therefore transfers with a loss linear in the
+total variation discrepancy, amplified by $(1-\gamma)^{-2}$.
+
+\begin{remark}[Field of view as a state constraint]\label{rem:walker:fov}
+The \emph{``inherent limitation in range observer vision''} \cite[p.~2]{FP} is a constraint on
+platform states. Let the platform state contain the position $p\in\R^3$ of the camera, its unit
+optical axis $u\in S^2$ and the position $z\in\R^3$ of the target, and let the visual system have
+half-angle $\vartheta\in(0,\pi/2)$ and range $R>0$. The target is \emph{in view} if
+\begin{equation*}
+x\in F:=\bigl\{x\colon\abs{z-p}\le R,\ \ip{z-p}{u}\ge\abs{z-p}\cos\vartheta\bigr\},
+\end{equation*}
+i.e.\ if $z$ lies in the closed circular cone with apex $p$, axis $u$ and half-angle $\vartheta$,
+truncated at distance $R$; $F$ is closed, and a vision-restricted sensor map carries no
+information on $z$ outside $F$ (for instance, $\sigma(x)$ is a fixed symbol for $x\notin F$).
+Keeping the target in view is the state constraint $x_t\in F$ for all $t$. On a finite platform
+the set of states from which some policy achieves this with probability one is the largest fixed
+point $F_\infty\subseteq F$ of the monotone map $\Psi(G):=\{x\in G\colon Q(G\mid x,a)=1\text{ for
+some }a\}$, and $F_\infty=\Psi^j(F)$ for $j\ge\abs F$: the sets $\Psi^j(F)$ decrease and
+stabilize after at most $\abs F$ strict decreases; from $x\in F_\infty$ every choice of $a(x)$ with
+$Q(F_\infty\mid x,a(x))=1$ stays in $F_\infty$ forever; and, by induction on $j$, every policy
+started outside $\Psi^j(F)$ leaves $F$ within $j$ steps with positive probability. Constrained
+navigation is the walker on $F_\infty$ with the nonempty action sets $\{a\colon Q(F_\infty\mid
+x,a)=1\}$, for which Theorem~\ref{thm:walker:bellman} holds with the same proof. The relaxed
+requirement that the discounted probability of losing sight,
+$\E\sum_t\gamma^t\ind\{x_t\notin F\}$, stay below a level is a budget constraint with cost
+$\ind\{x\notin F\}$ (\S\thesection.11).
+\end{remark}
+
+\Para{\thesection.10. The hypersimplex and the occupation polytope.} We formalize the
 Hypersymplectic illustration One \cite[p.~10]{FP}. We write $\Delta(k,m)$ for the hypersimplex in
 $\R^m$ (usually $\Delta(k,n)$; we reserve $n$ for the count of data-nodes), and denote \FP's
 bounding constant ``$L$'' by $\Lambda$, to avoid a clash with the loss.
@@ -1019,7 +1341,237 @@ and Howard's policy iteration are strongly polynomial \cite{Ye2011}; see also
 \emph{``states distanced in index by 1''}.
 \end{remark}
 
-\Para{\thesection.10. Many data-nodes and high-dimensional node data.} We record the dependence on
+\Para{\thesection.11. Budgeted walkers: movement capacity versus observation capacity.} Among the
+Readily Constructible Avenues of Pursuit \cite[pp.~14--15]{FP}, \FP{} lists a \emph{``Gain in sum
+of existing trade-offs by lowering movement capacity for higher observation capacity''}
+\cite[p.~15]{FP}. We give two formalizations: a walker that pays for every movement and every
+observation from a discounted budget, i.e.\ a constrained Markov decision process in the sense of
+\cite{Altman1999}, whose linear program lives on the occupation polytope of \S\thesection.10; and a
+search problem in which the two capacities are the move set and the range of the lens.
+
+\begin{definition}[Budgeted walker]\label{def:walker:budget}
+A \emph{budgeted walker} consists of finite sets $\Sp$ of states, $\Ac_{\mathrm{mv}}$ of moves,
+$\Lambda$ of lens settings and $\Ob$ of observations; a motion kernel $P(s'\mid s,m)$; lenses
+$\ell_\lambda\colon\Sp\to\Pc(\Ob)$ for $\lambda\in\Lambda\cup\{\lambda_{\mathrm{in}}\}$
+(Definition~\ref{def:lenses:lens}), $\lambda_{\mathrm{in}}$ being the initial setting; the action
+set $\Ac:=\Ac_{\mathrm{mv}}\times\Lambda$; a reward $r\colon\Sp\times\Ac\to\R$; a cost
+$c=(c_1,\dots,c_K)\colon\Sp\times\Ac\to[0,\infty)^K$; $\gamma\in(0,1)$; $\rho\in\Pc(\Sp)$; and a
+\emph{budget} $B\in\R^K$. The walker starts in $s_0\sim\rho$ and observes
+$o_0\sim\ell_{\lambda_{\mathrm{in}}}(\cdot\mid s_0)$; after the action $a_t=(m_t,\lambda_t)$ it moves
+to $s_{t+1}\sim P(\cdot\mid s_t,m_t)$ and observes $o_{t+1}\sim\ell_{\lambda_t}(\cdot\mid
+s_{t+1})$, so that the lens setting chosen at time $t$ determines the next observation.
+Admissible policies are as in Definition~\ref{def:walker:pomdp}, and for such $\pi$
+\begin{equation*}
+V^\pi:=\E^\pi_\rho\sum_{t\ge0}\gamma^tr(s_t,a_t),\qquad
+C^\pi:=\E^\pi_\rho\sum_{t\ge0}\gamma^tc(s_t,a_t)\in[0,\infty)^K;
+\end{equation*}
+the \emph{constrained optimal value} is $V^*(B):=\sup\{V^\pi\colon C^\pi\le B\}$, with $\le$
+componentwise and $\sup\emptyset:=-\infty$, and $B$ is \emph{feasible} if $V^*(B)>-\infty$. The
+main case is $K=1$ with $c(s,(m,\lambda))=c_{\mathrm{mv}}(m)+c_{\mathrm{obs}}(\lambda)$, a movement
+cost plus an observation cost that increases with the sharpness of $\ell_\lambda$; with $K=2$ and
+$c=(c_{\mathrm{mv}},c_{\mathrm{obs}})$, movement and observation have separate budgets. The walker
+is \emph{fully observed} if $\Ob=\Sp$ and $\ell_\lambda(\cdot\mid s)=\delta_s$ for all $\lambda$.
+\end{definition}
+
+\begin{theorem}[Budgeted walkers]\label{thm:walker:budget}
+Consider a budgeted walker.
+\begin{enumerate}\setlength{\itemsep}{0pt}
+\item[(i)] \emph{(Budget.)} If $B\le B'$, then $V^*(B)\le V^*(B')$.
+\item[(ii)] \emph{(Capacities.)} If $\emptyset\ne\Ac'_{\mathrm{mv}}\subseteq\Ac_{\mathrm{mv}}$ and
+$\emptyset\ne\Lambda'\subseteq\Lambda$, and $V^*_{\Ac'}$ denotes the constrained optimal value of
+the walker restricted to the actions $\Ac'_{\mathrm{mv}}\times\Lambda'$, then
+$V^*_{\Ac'}(B)\le V^*(B)$ for every $B$.
+\item[(iii)] \emph{(Sharpness.)} If $\ell'_\lambda$ is a garbling of $\ell_\lambda$
+(Definition~\ref{def:lenses:blackwell}) for every $\lambda\in\Lambda\cup\{\lambda_{\mathrm{in}}\}$,
+and $V^*_{\ell'}$ denotes the constrained optimal value with the lenses $\ell'$, then
+$V^*_{\ell'}(B)\le V^*(B)$ for every $B$. In particular, among all budgeted walkers with the same
+$(\Sp,\Ac,P,r,c,\gamma,\rho)$ the fully observed one has the largest constrained value.
+\item[(iv)] \emph{(Linear program.)} Let the walker be fully observed, and let $\mathcal Q_\rho$ be
+the occupation polytope \eqref{eq:walker:flow} of the MDP $(\Sp,\Ac,P,r,\gamma)$ with
+$P(s'\mid s,(m,\lambda)):=P(s'\mid s,m)$. Then $V^\pi=\frac1{1-\gamma}\ip\mu r$ and
+$C^\pi_k=\frac1{1-\gamma}\ip\mu{c_k}$, where $\mu$ is the occupation measure of $\pi$, and for
+feasible $B$
+\begin{equation}\label{eq:walker:budgetlp}
+V^*(B)=\frac1{1-\gamma}\max\bigl\{\ip\mu r\colon\mu\in\mathcal Q_\rho,\
+\ip\mu{c_k}\le(1-\gamma)B_k\ (k=1,\dots,K)\bigr\}.
+\end{equation}
+The feasible budgets form a convex set on which $V^*$ is concave. The maximum is attained at some
+$\mu$ whose stationary policy $\pi_\mu(a\mid s):=\mu(s,a)/\sum_{a'}\mu(s,a')$ is optimal and is
+deterministic at all visited states ($\sum_a\mu(s,a)>0$) except at most as many as there are
+binding constraints ($\ip\mu{c_k}=(1-\gamma)B_k$), hence at most $K$.
+\item[(v)] \emph{(Lagrangian duality.)} Let the walker be fully observed and $B$ feasible. For
+$\eta\in[0,\infty)^K$ let $r_\eta:=r-\ip\eta c$, and let $V^*_\eta(\rho):=\int V^*_{r_\eta}\,\dd\rho$
+be the unconstrained optimal value for the reward $r_\eta$ (Theorem~\ref{thm:walker:bellman}). Then
+\begin{equation}\label{eq:walker:lagrange}
+V^*(B)=\min_{\eta\in[0,\infty)^K}\bigl(V^*_\eta(\rho)+\ip\eta B\bigr),
+\end{equation}
+the minimum being attained. If $\eta^*$ is a minimizer, a policy $\pi$ is optimal for the
+constrained problem if and only if $C^\pi\le B$, $\ip{\eta^*}{B-C^\pi}=0$, and the value of $\pi$
+from $\rho$ for the reward $r_{\eta^*}$ equals $V^*_{\eta^*}(\rho)$. Moreover
+$V^*(B')\le V^*(B)+\ip{\eta^*}{B'-B}$ for every $B'\in\R^K$ (shadow prices).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(i) The set of feasible policies increases with $B$.
+(ii) As in the proof of Proposition~\ref{prop:walker:mobility}(i), an admissible policy of the
+restricted walker, extended to the remaining observable histories, is an admissible policy of the
+full walker that induces the same law of $(s_t,o_t,u_t,a_t)_{t\ge0}$; values and costs coincide.
+(iii) Let $\ell'_\lambda=G_\lambda\circ\ell_\lambda$ with Markov kernels $G_\lambda$, and let $\pi'$
+be admissible for the lenses $\ell'$. Let $\pi$ use part of its private randomization $u_t$ to
+draw $o'_t\sim G_{\lambda_{t-1}}(\cdot\mid o_t)$, where $\lambda_{-1}:=\lambda_{\mathrm{in}}$, and
+the rest to play $a_t$ as $\pi'_t$ does after $(o'_0,a_0,\dots,o'_t)$. Conditionally on $s_t$ and
+the past, $o'_t$ has law $\ell'_{\lambda_{t-1}}(\cdot\mid s_t)$, so, as in the proof of
+Proposition~\ref{prop:walker:blackwell}, $(s_t,o'_t,a_t)_{t\ge0}$ under $\pi$ has the law of
+$(s_t,o_t,a_t)_{t\ge0}$ under $\pi'$ with the lenses $\ell'$; hence $V^\pi=V^{\pi'}$ and
+$C^\pi=C^{\pi'}$, the latter computed with $\ell'$. The full-information lens garbles to every lens.
+(iv) In the fully observed case $o_t=s_t$, and $\bar\pi_t(\cdot\mid h_t):=\Prob^\pi_\rho(a_t\in\cdot\mid
+h_t)$ defines a policy $\bar\pi\in\Pi$ (Definition~\ref{def:walker:policy}) with the same law of
+$(s_t,a_t)_{t\ge0}$, because the private randomizations do not enter the transitions,
+$\Prob^\pi_\rho(s_{t+1}=s'\mid h_t,a_t)=P(s'\mid s_t,a_t)$; conversely every policy in $\Pi$ is
+admissible. Theorem~\ref{thm:walker:occupation}(i)--(ii), applied to $r$ and to each $c_k$, gives
+the formulas for $V^\pi$ and $C^\pi$ and \eqref{eq:walker:budgetlp}; the maximum over the nonempty
+compact feasible set is attained, and every $\mu\in\mathcal Q_\rho$ is the occupation measure of
+$\pi_\mu$ (completed arbitrarily at unvisited states) by the proof of
+Theorem~\ref{thm:walker:occupation}(i). If $\mu,\mu'$ are optimal for feasible $B,B'$ and
+$\theta\in[0,1]$, then $\theta\mu+(1-\theta)\mu'\in\mathcal Q_\rho$ satisfies the constraints for
+$\theta B+(1-\theta)B'$, which gives convexity and concavity. The feasible set of
+\eqref{eq:walker:budgetlp} is a polytope, so the maximum is attained at a vertex $\mu$
+\cite{Ziegler1995}. With the slacks $\xi_k:=(1-\gamma)B_k-\ip\mu{c_k}\ge0$, $(\mu,\xi)$ is a vertex
+of the polytope of all $(\mu,\xi)\ge0$ satisfying \eqref{eq:walker:flow} and
+$\ip\mu{c_k}+\xi_k=(1-\gamma)B_k$, which is affinely isomorphic to the feasible set; as in the
+proof of Theorem~\ref{thm:walker:occupation}(iii), the columns of this linear system that belong to
+$\supp\mu$ and to $\{k\colon\xi_k>0\}$ are linearly independent. With
+$\Sp_+:=\{s\colon\sum_a\mu(s,a)>0\}$, \eqref{eq:walker:flow} forces $P(s'\mid s,a)=0$ for
+$s'\notin\Sp_+$ and $(s,a)\in\supp\mu$, so all these columns lie in a coordinate space of dimension
+$\abs{\Sp_+}+K$, and $\abs{\supp\mu}+\abs{\{k\colon\xi_k>0\}}\le\abs{\Sp_+}+K$. As every $s\in\Sp_+$
+carries at least one pair of $\supp\mu$, $\pi_\mu$ randomizes in at most
+$\abs{\supp\mu}-\abs{\Sp_+}\le\abs{\{k\colon\xi_k=0\}}$ states of $\Sp_+$.
+(v) The program in \eqref{eq:walker:budgetlp} maximizes $\ip\mu r$ over $\mu\ge0$ subject to the
+equations \eqref{eq:walker:flow} and to $\ip\mu{c_k}\le(1-\gamma)B_k$; it is feasible and bounded,
+its feasible set lying in the probability simplex. Its dual minimizes
+$(1-\gamma)(\ip\rho v+\ip\eta B)$ over $v\in\R^\Sp$ and $\eta\in[0,\infty)^K$ subject to
+\begin{equation*}
+v(s)\ge r(s,a)-\ip{\eta}{c(s,a)}+\gamma(P_av)(s)\qquad\text{for all }(s,a)\in\Sp\times\Ac,
+\end{equation*}
+that is, $v\ge T_\eta v$ for the Bellman operator $T_\eta$ of \eqref{eq:walker:bellman} with the
+reward $r_\eta$. By the duality theorem of linear programming \cite[Chapter~29]{Cormen2001} the
+dual has an optimal solution $(v^*,\eta^*)$, and the two optimal values are equal. For fixed $\eta$,
+$v\ge T_\eta v$ implies $v\ge T^j_\eta v\to V^*_{r_\eta}$ by monotonicity and
+Theorem~\ref{thm:walker:bellman}(v), so $\ip\rho v\ge V^*_\eta(\rho)$, with equality for the
+feasible $v=V^*_{r_\eta}$. Hence the dual value is $(1-\gamma)\min_\eta(V^*_\eta(\rho)+\ip\eta B)$,
+attained at $\eta^*$, and \eqref{eq:walker:lagrange} follows from \eqref{eq:walker:budgetlp}. By
+linearity of the expectation, the value of a policy $\pi$ from $\rho$ for the reward $r_\eta$ is
+$V^\pi-\ip\eta{C^\pi}$, and it is at most $V^*_\eta(\rho)$ by Theorem~\ref{thm:walker:bellman}(iii)
+and the reduction to $\Pi$ in (iv). If $\pi$ satisfies the three conditions, then
+$V^\pi=V^*_{\eta^*}(\rho)+\ip{\eta^*}B=V^*(B)$. If $\pi$ is optimal, then
+\begin{equation*}
+V^*(B)=V^\pi=\bigl(V^\pi-\ip{\eta^*}{C^\pi}\bigr)+\ip{\eta^*}{C^\pi}\le
+V^*_{\eta^*}(\rho)+\ip{\eta^*}B=V^*(B),
+\end{equation*}
+using $\eta^*\ge0$ and $C^\pi\le B$, so both inequalities are equalities. Finally, every $\pi$ with
+$C^\pi\le B'$ satisfies $V^\pi\le V^*_{\eta^*}(\rho)+\ip{\eta^*}{B'}=V^*(B)+\ip{\eta^*}{B'-B}$ by the
+same estimate.
+\end{proof}
+
+The constraints of \eqref{eq:walker:budgetlp} cut the occupation polytope $\mathcal Q_\rho$ of
+Theorem~\ref{thm:walker:occupation} by $K$ half-spaces, so its vertices are in general no longer
+deterministic policies, and the single switches of Remark~\ref{rem:walker:simplex} give way to the
+pivots of the cut polytope. Randomization cannot be dispensed with: for one state, one move and
+two lens settings, with $r=c=1$ on the sharp setting, $r=c=0$ on the coarse one, and
+$B=\frac1{2(1-\gamma)}$, the optimal value $\frac1{2(1-\gamma)}$ is attained by choosing the sharp
+setting with probability $\frac12$ at every step, whereas the two deterministic stationary policies
+are infeasible or have value $0$. A single budget for both kinds of cost performs the best split:
+with obvious notation,
+\begin{equation*}
+V^*_{c_{\mathrm{mv}}+c_{\mathrm{obs}}}(B)=\sup\bigl\{V^*_{(c_{\mathrm{mv}},c_{\mathrm{obs}})}(B_{\mathrm{mv}},B-B_{\mathrm{mv}})\colon
+B_{\mathrm{mv}}\in\R\bigr\},
+\end{equation*}
+since a policy with $C^\pi_{\mathrm{mv}}+C^\pi_{\mathrm{obs}}\le B$ meets the separate budgets
+$B_{\mathrm{mv}}:=C^\pi_{\mathrm{mv}}$ and $B-B_{\mathrm{mv}}$, and conversely. This is a formal
+reading of the \emph{``Gain in sum of existing trade-offs''}: a walker with a common budget lowers
+its movement expenditure in favour of observation, or conversely, exactly as far as this raises its
+value, and by (v) it prices both kinds of expenditure at the common rate $\eta^*$. If cheaper
+movement lowers $c_{\mathrm{mv}}$ by at most $\delta\ge0$ per step, every $C^\pi$ decreases by at
+most $\delta/(1-\gamma)$, and (i) and (v) bound the gain in the fully observed case by
+$0\le V^*_{\mathrm{new}}(B)-V^*(B)\le V^*(B+\frac\delta{1-\gamma})-V^*(B)\le\eta^*\delta/(1-\gamma)$.
+By (ii), lowering a capacity never gains by itself; a gain can only come from what the freed
+capacity buys, which the following search problem makes explicit.
+
+\begin{proposition}[Movement capacity versus observation capacity]\label{prop:walker:tradeoff}
+Let $m\ge1$, let the sites form the cycle $\Z_m$ with graph distance $d$, and let a target $\theta$
+be uniform on $\Z_m$. The walker starts at a site $w_0$, has \emph{movement capacity}
+$\kappa\in\N_0$ (moves $w\mapsto w+j$, $\abs j\le\kappa$) and \emph{observation capacity}
+$\rho\in\N_0$ (its lens reports $\ind\{d(w_t,\theta)\le\rho\}$), and receives the reward $1$ at the
+detection time $\tau:=\inf\{t\ge0\colon d(w_t,\theta)\le\rho\}$. Let $\gamma\in(0,1)$,
+$W:=\min\{2\rho+1,m\}$ (the \emph{sweep width}) and $v:=\min\{\kappa,W\}$ (the \emph{sweep rate}).
+Then
+\begin{equation}\label{eq:walker:sweep}
+\sup_\pi\E^\pi\gamma^\tau=V^*(\kappa,\rho):=(1-\gamma)\sum_{t\ge0}\gamma^t\min\Bigl\{1,\frac{W+tv}m\Bigr\},
+\end{equation}
+the supremum over admissible policies (Definition~\ref{def:walker:pomdp}) being attained by the
+\emph{sweep} $w_t:=w_0+tv$.
+\begin{enumerate}\setlength{\itemsep}{0pt}
+\item[(i)] $V^*$ is nondecreasing in $\kappa$ and in $\rho$, and depends on $\kappa$ only through
+$\min\{\kappa,2\rho+1\}$: movement capacity beyond the sweep width is wasted.
+\item[(ii)] If $2\rho+1<\min\{\kappa,m\}$, then lowering the movement capacity to any
+$\kappa'\ge2\rho+1$ for a higher observation capacity $\rho'>\rho$ strictly increases the value:
+$V^*(\kappa',\rho')>V^*(\kappa,\rho)$.
+\item[(iii)] For $m\ge2\rho+1$, $mV^*(\kappa,\rho)$ increases to
+$I(\kappa,\rho):=2\rho+1+\frac{\gamma}{1-\gamma}\min\{\kappa,2\rho+1\}$ as $m\to\infty$. If
+$1\le\kappa\le2\rho+1$, the exchange $(\kappa,\rho)\mapsto(\kappa-1,\rho+1)$ of one unit of movement
+capacity for one unit of observation capacity changes $I$ by $2-\frac\gamma{1-\gamma}$; hence, for
+all sufficiently large $m$, it strictly increases the value if $\gamma<\frac23$ and strictly
+decreases it if $\gamma>\frac23$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Realize the actions as $a_t=F_t(y_t,u_{0:t},\zeta_t)$ with i.i.d.\ uniform $\zeta_t$ independent of
+everything else (inverse distribution functions on the finite move set); by the uniqueness in
+Theorem~\ref{thm:prelim:ionescu} this does not change the law. Running the same recursion with all
+lens reports set to $0$ defines the \emph{blind path} $(\tilde w_t)_{t\ge0}$, a function of $w_0$,
+$(u_t)$ and $(\zeta_t)$ and hence independent of $\theta$. Before detection every report is $0$, so
+$w_t=\tilde w_t$ for $t\le\tau$ and $\tau=\inf\{t\colon d(\tilde w_t,\theta)\le\rho\}$. Let
+$D_j:=\{x\in\Z_m\colon d(\tilde w_j,x)\le\rho\}$, an arc of $W$ consecutive sites, and
+$C_t:=D_0\cup\dots\cup D_t$. Then $\Prob(\tau\le t\mid\tilde w)=\abs{C_t}/m$, and summation by
+parts gives
+\begin{equation*}
+\E\gamma^\tau=\sum_{t\ge0}\gamma^t\bigl(\Prob(\tau\le t)-\Prob(\tau\le t-1)\bigr)
+=(1-\gamma)\sum_{t\ge0}\gamma^t\,\frac{\E\abs{C_t}}m.
+\end{equation*}
+If $\tilde w_{t+1}=\tilde w_t+j$ with $0\le j\le\kappa$, then $D_{t+1}\setminus
+D_t\subseteq\{\tilde w_t+\rho+1,\dots,\tilde w_t+\rho+j\}$, so that $\abs{D_{t+1}\setminus
+D_t}\le\min\{j,W\}\le v$, and symmetrically for $j<0$. Hence $\abs{C_t}\le\min\{m,W+tv\}$, which
+proves $\le$ in \eqref{eq:walker:sweep}. The sweep moves by $v\le\kappa$, and as $v\le W$ its arcs
+leave no gaps: $C_t=\{w_0-\rho,\dots,w_0+\rho+tv\}$ has $\min\{m,W+tv\}$ elements, which gives
+equality.
+(i) The right side of \eqref{eq:walker:sweep} is nondecreasing in $W$ and in $v$, which are
+nondecreasing in $\rho$ and in $\kappa$, and $v=\min\{\min\{\kappa,2\rho+1\},m\}$.
+(ii) Here $W=2\rho+1<\kappa$, so $v=W$, while $W':=\min\{2\rho'+1,m\}>W$ and
+$v':=\min\{\kappa',W'\}\ge W=v$. Every term of the series for $(\kappa',\rho')$ is at least the
+corresponding term for $(\kappa,\rho)$, and the terms for $t=0$ are $\min\{1,W'/m\}>W/m$.
+(iii) For $m\ge2\rho+1$, $W=2\rho+1$ and $v=\min\{\kappa,2\rho+1\}$ do not depend on $m$, and
+$m\min\{1,(W+tv)/m\}=\min\{m,W+tv\}$ increases to $W+tv$; by monotone convergence $mV^*(\kappa,\rho)$
+increases to $(1-\gamma)\sum_t\gamma^t(W+tv)=W+\gamma v/(1-\gamma)=I(\kappa,\rho)$. If
+$1\le\kappa\le2\rho+1$, then $\min\{\kappa-1,2\rho+3\}=\kappa-1$ and $\min\{\kappa,2\rho+1\}=\kappa$, so
+$I(\kappa-1,\rho+1)-I(\kappa,\rho)=2-\gamma/(1-\gamma)$, which is positive if and only if
+$\gamma<\frac23$; as $m(V^*(\kappa-1,\rho+1)-V^*(\kappa,\rho))$ converges to this number, it has its
+sign for all large $m$ when $\gamma\ne\frac23$.
+\end{proof}
+
+Proposition~\ref{prop:walker:tradeoff} makes the gain of \cite[p.~15]{FP} conditional. The gain is
+strict when the movement capacity exceeds the sweep width $2\rho+1$, by (ii); in the balanced regime
+$\kappa\le2\rho+1$ it holds for an impatient walker ($\gamma<\frac23$) and fails for a patient one
+($\gamma>\frac23$), by (iii). The monotonicity in $\rho$ in (i) is a property of the search problem
+and not an instance of Theorem~\ref{thm:walker:budget}(iii): if $2\rho+1<m$ and $\rho'>\rho$, the
+lens of range $\rho$ is not a garbling of the lens of range $\rho'$
+(Definition~\ref{def:lenses:blackwell}), since a garbling would have to map the report $1$ to $1$ at
+the states with $d(w,\theta)\le\rho$ and to $0$ at those with $\rho<d(w,\theta)\le\rho'$. The sweep
+covers all $m$ sites after $\lceil(m-W)/v\rceil$ moves ($v\ge1$), so for $m=q^D$ sites complete
+coverage takes a number of moves exponential in $D$ unless the capacities are, whatever their split.
+
+\Para{\thesection.12. Many data-nodes and high-dimensional node data.} We record the dependence on
 the count $n$ of data-nodes and the dimensions $d_v$ (regimes R1--R5 and D1--D3 of
 Definition~\ref{def:prelim:nodes}). Let $\Sp=\prod_{v\in V}\Xc_v$ with $\abs V=n$,
 $\abs{\Xc_v}=q^{d_v}$, $q\ge2$, and $D:=\sum_vd_v$. Then $\abs{\Sp}=q^D$; by
@@ -1111,10 +1663,13 @@ set is the subject of Section~\ref{sec:oagsi} (Definition~\ref{def:oagsi:env}).
 
 \Para{Variation over the count of data-nodes and high dimensionality.} With $D=\sum_vd_v$ and pixel
 spaces $\abs{\Xc_v}=q^{d_v}$: (1) Theorems~\ref{thm:walker:bellman} and \ref{thm:walker:shaping}
-and Proposition~\ref{prop:walker:avi} hold for every Polish state space, hence for all $n\le\infty$
-and $d_v\le\infty$ (regimes R1--R5, D1--D3), and Propositions~\ref{prop:walker:stopping} and
-\ref{prop:walker:greedy} for every finite state space, whatever its size; the contraction modulus
-$\gamma$ and the error amplification $(1-\gamma)^{-1}$ do not depend on $n$ or $d_v$. (2) For
+and Propositions~\ref{prop:walker:mobility}(i)--(ii) and \ref{prop:walker:avi} hold for every
+Polish state space, hence for all $n\le\infty$ and $d_v\le\infty$ (regimes R1--R5, D1--D3), and
+Propositions~\ref{prop:walker:stopping} and \ref{prop:walker:greedy} for every finite state space,
+whatever its size; the contraction modulus $\gamma$ and the error amplification
+$(1-\gamma)^{-1}$ do not depend on $n$ or $d_v$. A walker that monitors $n$ data-nodes of
+bandwidth $W$ in a cyclic tour must move at least every $1/(2nW)$ time units
+(Remark~\ref{rem:walker:sampling}): the frequency of movement grows linearly in $n$. (2) For
 $M+1=q^D$ states the first circularity occurs after $O(1)$ (simple random walk on an index path)
 or $\Theta(\sqrt M)$ (uniform starts) expected steps, coverage after $\Theta(M^2)$ resp.\
 $\Theta(M\ln M)$; on the DL-StarSystem of order $n$, after $\Theta(\sqrt n)$ resp.\
@@ -1129,4 +1684,15 @@ exponential in $\max_vd_v$ and $k$. For a random count $n$ these bounds hold con
 and $\E\abs{\Sp}=\E q^{dn}$ may be infinite although $\E n<\infty$. (5) The belief simplex has
 dimension $q^D-1$, the occupation polytope $\abs{\Ac}^{q^D}$ vertices; yet local optimality on the
 polytope, and with respect to single switches, is global for all $n$ and $d_v$, and sharper lenses
-never decrease the attainable value.
+never decrease the attainable value. (6) The transfer of navigation between platforms
+(Propositions~\ref{prop:walker:transfer} and \ref{prop:walker:approxtransfer}) holds for Polish
+sensor spaces of every dimension, e.g.\ $\Ob=\prod_v\Ob_v$ for sensors that read $n\le\infty$ nodes
+with $d_v\le\infty$, and the transfer constant $\gamma\varepsilon\operatorname{osc}r/(1-\gamma)^2$
+depends on neither; what the count and the dimension affect is whether a given sensor map satisfies
+the lumpability condition \eqref{eq:walker:lumpable}. (7) The linear program
+\eqref{eq:walker:budgetlp} of a fully observed budgeted walker on $q^D$ states has
+$q^D\abs{\Ac}$ variables and $q^D+K$ constraints, but some optimal stationary policy randomizes in at
+most $K$ states, a number independent of $n$ and $d_v$; the monotonicity in the budget, the
+capacities and the sharpness of the lens holds in all regimes. The sweep of
+Proposition~\ref{prop:walker:tradeoff} covers $m=q^D$ sites only after $\lceil(q^D-W)/v\rceil$
+moves.
