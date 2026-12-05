@@ -41,7 +41,7 @@ convolutional layers)''} \cite[p.~12]{FP}. On depth: \emph{``The extent of
 preconceptualization in vision is measured by the scope of multi-channel
 CNN-application, therefore continue the procedure of data-point-entanglement until
 pre-defined threshold reached''} \cite[p.~7]{FP}. On memory: \emph{``$\CrossDL$ =
-[CrossCNNRNN]''} \cite[p.~12]{FP}; \emph{``For (online) deployment and assembly of Conv3D
+\mbox{[CrossCNNRNN]}''} \cite[p.~12]{FP}; \emph{``For (online) deployment and assembly of Conv3D
 Network, attach Conv3D Network to RNN-Network as, e.g., specified in [DLB], Figure
 10.4.2''} \cite[p.~3]{FP}; \emph{``Feature-collection with considered history of feature
 observation for capture of feature-movement''} \cite[p.~7]{FP}; \emph{``$h_s$ (definition
@@ -66,13 +66,15 @@ $U$-statistics over data-nodes (Definition~\ref{def:obscnn:ustat},
 Theorems~\ref{thm:obscnn:hoeffding} and~\ref{thm:obscnn:perm}); the threshold is a
 stopping rule along a martingale (Theorem~\ref{thm:obscnn:filtration});
 $\CrossDL=[\mathrm{CrossCNNRNN}]$ and $h_s$ become state-space models and their filters
-(Theorems~\ref{thm:obscnn:kalman} and~\ref{thm:obscnn:garch}); training on one stream is
+(Theorems~\ref{thm:obscnn:kalman} and~\ref{thm:obscnn:garch}), and feature-movement is
+learned only from history (Example~\ref{ex:obscnn:velocity}); training on one stream is
 learning from $\beta$-mixing data (Theorem~\ref{thm:obscnn:erm}); audiograms and infrared
 lenses are spectrograms and blur-plus-noise lenses
 (Propositions~\ref{prop:obscnn:stft}--\ref{prop:obscnn:wiener}). Lenses are compared in
 Section~\ref{sec:lenses}, and the rewards $\hat r_i,\tilde r_i$ of a controlled Markov
 process are treated in Section~\ref{sec:walker}; here they enter only through the Bayes
-risks $L_s$ of feature sets.
+risks $L_s$ of feature sets. Further passages of \cite[pp.~5, 7, 8, 13 and~16]{FP} are
+quoted in \S\S\thesection.5--\thesection.8, where they are formalized.
 
 \Para{Conventions.} \FP{} uses the letter $n$ both for the number of applications of
 obs-CNN and for the size of the index alphabet; we separate these roles. The number of
@@ -123,8 +125,8 @@ which is Hermitian positive semidefinite for every $\lambda\in\mathbf T^r$.
 \end{theorem}
 
 \begin{proof}
-For $r=1$ the theorem is Herglotz's theorem and its multivariate extension
-\cite[Chs.~4 and~11]{BrockwellDavis1991}; we give the argument for general $r$. Let
+For $r=1$ the theorem is Herglotz's theorem and its multivariate extension due to
+Cram\'er \cite[Chs.~4 and~11]{BrockwellDavis1991}; we give the argument for general $r$. Let
 $\Lambda_N=\{1,\dots,N\}^r$ and $c_N(h):=\prod_{j=1}^r(1-\abs{h_j}/N)_+$. For $v\in\C^C$
 and $\lambda\in\mathbf T^r$, positive semidefiniteness of covariances gives
 $0\le\Var(\sum_{s\in\Lambda_N}e^{-i\ip{s}{\lambda}}v^*X_s)=\sum_{s,t\in\Lambda_N}
@@ -148,6 +150,11 @@ $f_X$ is continuous, $f_N\to f_X$ uniformly (the weights $c_N(h)\uparrow1$ and t
 series is absolutely summable), $f_X\succeq0$, and term-by-term integration gives
 $\int e^{i\ip{h}{\lambda}}f_X(\lambda)\dd\lambda=\Gamma_X(h)$; by (a), $F_X=f_X\dd\lambda$.
 \end{proof}
+
+\noindent For $r=1$ the process itself then has the \emph{spectral representation}
+$X_t=\mu+\int_{\mathbf T}e^{it\lambda}\,\xi(\dd\lambda)$ with a $\C^C$-valued
+orthogonal-increment process $\xi$, $\E[\xi(A)\xi(B)^*]=F_X(A\cap B)$
+\cite[Chs.~4 and~11]{BrockwellDavis1991}; we work with the covariance form only.
 
 \begin{theorem}[Linear filters of stationary fields]\label{thm:obscnn:filter}
 Let $X$ be a weakly stationary $\C^{C_i}$-valued field on $\Z^r$ with mean $\mu$ and
@@ -906,7 +913,16 @@ $\Var U_{10}=0.364$ (Monte Carlo with $2\cdot10^4$ replications: $0.362$).
 instruction \emph{``continue the procedure of data-point-entanglement until
 pre-defined threshold reached''} \cite[p.~7]{FP}, with the iteration count $n$ of
 convolutional layers as a hyperparameter \cite[p.~12]{FP}, asks for a rule that stops
-adding features. Its stochastic form is a filtration indexed by depth.
+adding features, and \FP{} expects the threshold to be crossed: \emph{``Vision-adequacy.
+Assurance of threshold crossing by movement over environment of deployment can be granted
+by movement over environment''} \cite[p.~7]{FP}. The layers are stacked:
+\emph{``$\CrossDL^s_{\Df}$ might be 1 network, with $\Dd$-dependent obs.\ CNN$_{\Df}$
+stacked after the previous, resulting in an optimal network that might bear the
+intepretation of an optimal lens''} \cite[p.~13]{FP}. Stochastically, stacking layers (or
+moving to reveal new features) generates a filtration indexed by depth, the optimal network
+at depth $m$ is the Bayes act given the features of depth at most $m$, whose risk does not
+increase with depth (Theorem~\ref{thm:obscnn:filtration}(b),(c),(e)), and part~(d) of that
+theorem is an assurance of threshold crossing.
 
 \begin{definition}[Feature filtration]\label{def:obscnn:filtration}
 Let $\Phi_0,\Phi_1,\dots$ be random elements of Polish spaces, the features revealed in
@@ -997,7 +1013,11 @@ $\CrossDL=[\mathrm{CrossCNNRNN}]$ \cite[p.~12]{FP} the cross-observer carries a 
 state $\mathsf h_t=\Psi(\mathsf h_{t-1},o_t)$; the Conv3D network attached to it
 \cite[p.~3]{FP}, with causal temporal kernels of size $K_\tau$, sees the finite history
 $(o_{t-K_\tau+1},\dots,o_t)$, the state history $h_s$ of \cite[p.~13]{FP}. We read [DLB]
-as \cite{Goodfellow2016}, whose Chapter~10 treats recurrent networks. Statistically, a
+as \cite{Goodfellow2016}, whose Chapter~10 treats recurrent networks. Of the observed
+evolution \FP{} demands: \emph{``It is the evolution in its entirety that must be
+defined''} \cite[p.~8]{FP}; in a state-space model this is the law of the whole state
+process, fixed by an initial law and transition kernels
+(Theorem~\ref{thm:prelim:ionescu}). Statistically, a
 recurrent encoder is a \emph{filter}: the optimal hidden state is the conditional law of a
 hidden Markov state given the past observations, which is finite-dimensional and exactly
 computable in the linear Gaussian and the finite-state cases.
@@ -1107,6 +1127,27 @@ filtered variance at its end, i.e.\ the error of the best estimator based on a s
 history $h_s$ of length $L$, is $2$, $1.2$, $1.0476$, $1.0118$, $1.0029$ for
 $L=1,\dots,5$, decreasing to the steady-state value $1$, which the recurrent state attains
 with a single number.
+\end{example}
+
+\begin{example}[Feature-movement is learned only from history]\label{ex:obscnn:velocity}
+Let a feature move with unknown constant velocity: $Z_t=(\ell_t,v_t)^\top=AZ_{t-1}$ with the
+Jordan block $A=\bigl(\begin{smallmatrix}1&1\\0&1\end{smallmatrix}\bigr)$ of \cite[p.~10]{FP} at $\lambda=1$
+(Section~\ref{sec:dynamics}), $Q_t=0$, $Y_t=\ell_t+\varepsilon_t$ and $R=2$. Then
+$Y_t=\ell_0+tv_0+\varepsilon_t$, $t\le L$, is a regression with the design $\mathbf X_L$ of
+rows $(1,t)$, and under the prior $Z_0\sim\Nor_2(0,\kappa I_2)$
+Lemma~\ref{lem:obscnn:gausscond} and the Woodbury identity give the conditional covariance
+$(\kappa^{-1}I_2+R^{-1}\mathbf X_L^\top\mathbf X_L)^{-1}$ of $(\ell_0,v_0)$ given
+$Y_{1:L}$. As $\kappa\to\infty$ (no prior knowledge of the movement) the conditional
+variance of the velocity tends to $\infty$ if $L=1$ and to $R/\sum_{t\le
+L}(t-\frac{L+1}2)^2=12R/(L(L^2-1))$ if $L\ge2$, namely $4$, $1$, $0.4$, $0.2$ for
+$L=2,\dots,5$ and $0.024$ for $L=10$, while that of the current position $\ell_L$ tends to
+$R(4L-2)/(L(L+1))\sim4R/L$; the recursions of Theorem~\ref{thm:obscnn:kalman} with
+$\kappa=10^8$ reproduce these values. A single static observation thus does not identify
+the movement (its law depends on $(\ell_0,v_0)$ only through $\ell_1$), whereas a history of
+$L$ frames determines it with precision of order $L^3$, against order $L$ for the position:
+this is the \emph{``capture of
+feature-movement''} by \emph{``considered history of feature observation''}
+\cite[p.~7]{FP}.
 \end{example}
 
 \begin{remark}[Cost and failure of the filter in high dimension]\label{rem:obscnn:kalmancost}
@@ -1288,7 +1329,10 @@ variance exists by part (e).
 \Para{\thesection.7. Learning cross-observers from dependent data.} A deployment produces
 one dependent stream to which the cross-observer is fitted, and bounds for independent
 samples do not apply; \FP{} makes the sampling interval a design variable, \emph{``e.g. 4
-seconds to 4 days''} \cite[p.~8]{FP}.
+seconds to 4 days''} \cite[p.~8]{FP}, and envisages \emph{``another overarching algorithm
+for a search of the optimal amount of layers with corresponding optimal layer-dimensions and
+network-propagation properties''} \cite[pp.~7--8]{FP}, that is, empirical risk minimization
+over a finite class of architectures.
 
 \begin{definition}[Absolute regularity]\label{def:obscnn:beta}
 For random elements $U,V$ of Polish spaces let $\beta(U,V):=\TV(\Law(U,V),\Law(U)\otimes
@@ -1297,8 +1341,8 @@ $\beta_Z(a):=\beta((Z_s)_{s\le0},(Z_s)_{s\ge a})$, $a\in\N$; $Z$ is \emph{$\beta
 \textup{(}absolutely regular\textup{)} if $\beta_Z(a)\to0$.
 \end{definition}
 
-\noindent This agrees with the classical definition through partitions \cite{Bradley2005}.
-Since $\Law(f(U),g(V))$ and $\Law(f(U))\otimes\Law(g(V))$ are the images of $\Law(U,V)$
+\noindent This agrees with the classical definition of absolute regularity through
+partitions \cite{Bradley2005}. Since $\Law(f(U),g(V))$ and $\Law(f(U))\otimes\Law(g(V))$ are the images of $\Law(U,V)$
 and $\Law(U)\otimes\Law(V)$ under $f\times g$, and total variation does not increase under
 a common measurable map, $\beta(f(U),g(V))\le\beta(U,V)$; in particular $\beta_Z$ is
 nonincreasing. Evaluating the two measures on rectangles gives
@@ -1382,16 +1426,20 @@ linear in $m$; the cost is computational, not statistical.
 \begin{example}[Dependence costs a factor of about six]\label{ex:obscnn:erm}
 Let $T=10^5$, $\abs{\mathfrak F}=1000$, $\delta=0.05$ and $\beta_Z(a)\le2^{-a}$. With
 $a=20$ and $\mu=2500$ blocks, $\delta_\circ\le2\cdot2499\cdot2^{-20}=0.0048$, and
-\eqref{eq:obscnn:ermrisk} bounds the excess risk by $0.095$; with $a=30$ it is $0.116$.
+\eqref{eq:obscnn:ermrisk} bounds the excess risk by $0.095$; with $a=30$, $\mu=1666$ blocks
+and the first $2a\mu=99960$ observations it is $0.116$.
 For $10^5$ independent observations Hoeffding's inequality would give
 $2(\log(2000/0.05)/(2\cdot10^5))^{1/2}=0.015$, a factor $6.6$ smaller.
 \end{example}
 
 \Para{\thesection.8. Multimodal lenses: spectrograms and thermal images.} \FP{} processes
-sound \emph{``by sound-representation in audiogram''} \cite[p.~5]{FP} and considers
-\emph{``the encoding of sound in audiospectograms, and the encoding of temperature via
-InfraRed lenses''} \cite[p.~7]{FP}: lenses (Definition~\ref{def:lenses:lens}) given by a
-time--frequency representation and by a blur followed by noise.
+sound \emph{``by sound-representation in audiogram''} \cite[p.~5]{FP}, lists \emph{``Sound
+(convertible to Image)''} among its datatypes \cite[p.~16]{FP}, and considers \emph{``the
+encoding of sound in audiospectograms, and the encoding of temperature via InfraRed
+lenses''} \cite[p.~7]{FP}, with a \emph{``thermolens given spectral features that might
+relate to $\Df$''} \cite[p.~5]{FP}: lenses (Definition~\ref{def:lenses:lens}) given by a
+time--frequency representation, which turns a sound into an image on the time--frequency
+lattice, and by a blur followed by noise.
 
 \begin{definition}[Short-time Fourier lens]\label{def:obscnn:stft}
 Let $w\in\ell^1(\Z)$ be real with $\sum_uw(u)^2=1$ (a \emph{window}) and let $X$ be a real
@@ -1493,7 +1541,7 @@ is stationary with Fourier coefficients $f_\Theta\sigma^2/(\abs{\hat\kappa}^2f_\
 \end{equation}
 nonincreasing in each $\abs{\hat\kappa(\xi)}$. \textup{(c)} If $\kappa'=\beta\circledast
 \kappa$ with $\beta$ real and $\abs{\hat\beta}\le1$, the lens $Y':=\kappa'\circledast\Theta+
-\varepsilon'$, with $\varepsilon'$ distributed as $\varepsilon$, is a garbling of $Y$
+\varepsilon'$, with $\varepsilon'$ independent of $\Theta$ and distributed as $\varepsilon$, is a garbling of $Y$
 (Definition~\ref{def:lenses:blackwell}); hence every decision maker weakly prefers the
 sharper lens $Y$ (Theorem~\ref{thm:lenses:garbling}).
 \end{proposition}
@@ -1534,8 +1582,8 @@ data-nodes.} For fixed order $m$ the CombPer counts are polynomial in $n$: $n^m$
 and $\binom{n+m-1}m\sim\binom nm\sim n^m/m!$ orbits and combinations; they are exponential
 in $m$, and for $m=n$, as in the last line of the display of \cite[p.~6]{FP}, there are
 $n^n$ tuples and at most $\frac124^n$ orbits (Proposition~\ref{prop:obscnn:combper}).
-CombPer losses improve at the rate $1/n$, uniformly: $\frac{m^2}n\sigma_1^2\le\Var U_n\le
-\frac mn\sigma_m^2$ (Theorem~\ref{thm:obscnn:hoeffding}), which is $O(m^2/n)$ when
+In regimes R1--R2 CombPer losses improve at the rate $1/n$ with explicit constants:
+$\frac{m^2}n\sigma_1^2\le\Var U_n\le\frac mn\sigma_m^2$ (Theorem~\ref{thm:obscnn:hoeffding}), which is $O(m^2/n)$ when
 $\sigma_c^2$ grows at most linearly in $c$, and $V$-statistics differ by $O(m^2/n)$
 (Proposition~\ref{prop:obscnn:vstat}); permutation tests are valid for every $n$, the
 smallest attainable $p$-value being the proportion of group elements at which the
@@ -1557,12 +1605,13 @@ in general. \emph{Dimension at a node.} Theorem~\ref{thm:obscnn:energy} and
 $r$; there are fewer than $2C_0k^m$ expected coefficients up to depth $m$, whatever the
 number $T^r$ of sites (Proposition~\ref{prop:obscnn:count}), each estimated at the rate
 $T^{-r/2}$ with the constants of Corollary~\ref{cor:obscnn:mixingvar}. A layer has
-$C_oC_iK^r+C_o$ parameters; with many input channels, $C_i=d_v$, it is a
-high-dimensional distributed-lag regression that requires the methods of
-Section~\ref{sec:highdim}. $U$-statistics are dimension-free: in
-Example~\ref{ex:obscnn:trace} the relative variance is $2/((n-1)r_{\mathrm{eff}})\le
-2/(n-1)$, also for $d=\infty$. The Kalman filter costs $O(d^3)$ and degrades through rank
-deficiency and spurious correlations (Remark~\ref{rem:obscnn:kalmancost}), whereas
+$C_oC_iK^r+C_o$ parameters; with many input channels, $C_i=d_v$ and $C_iK^r/T^r\to
+\gamma>0$ (regime D2), it is a high-dimensional distributed-lag regression that requires
+the methods of Section~\ref{sec:highdim}. $U$-statistics are dimension-free in all of
+D1--D3: in Example~\ref{ex:obscnn:trace} the relative variance is
+$2/((n-1)r_{\mathrm{eff}})\le2/(n-1)$, also for $d=\infty$. The Kalman filter costs
+$O(d^3)$, and its ensemble version degrades through rank deficiency and spurious
+correlations when $d/N_e$ is not small (Remark~\ref{rem:obscnn:kalmancost}), whereas
 stationary scenes cost $O(d\log d)$ (Proposition~\ref{prop:obscnn:wiener}); the proofs of
 Lemma~\ref{lem:obscnn:gausscond} and Theorem~\ref{thm:obscnn:kalman} use only covariances
 and independence and carry over, with operators in place of matrices, to states in a

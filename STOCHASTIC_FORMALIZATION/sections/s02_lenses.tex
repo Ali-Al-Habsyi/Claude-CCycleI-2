@@ -126,7 +126,7 @@ are conditionally independent given the world state (independent sensors).
 $C$, hence for all Borel sets by the $\pi$-$\lambda$ theorem. (ii) $\sigma(A_1,A_2,\dots)$ is the information
 structure of $w\mapsto(\ind_{A_k}(w))_{k\ge1}$. (iii) Lenses applied at successive times generate the observation filtration $\Fc^O_t=
 \sigma(O_s:s\le t)$ of Definition~\ref{def:prelim:filtration}; in this sense \emph{``The device subsequently
-observes, learns, observes, learns, \dots, until reached terminal criterion''} \cite[p.~5]{FP} describes a
+observes, learns, observes, learns, \dots., until reached terminal criterion''} \cite[p.~5]{FP} describes a
 filtration and a stopping time.
 \end{remark}
 
@@ -156,8 +156,10 @@ $\ell_\sigma=\ell_{\sigma'}K$ with $K(x,\cdot)=\Nor(x,\sigma^2-\sigma'^2)$, sinc
 \Nor(0,\sigma^2-\sigma'^2)=\Nor(w,\sigma^2)$. A thermostat is the indicator lens $\iota_c=\ell_\sigma
 \delta_{h_c}$, $h_c(x)=\ind\{x>c\}$; a pH meter is the lens $w\mapsto\Nor(-\log_{10}w,\sigma^2)$ on
 concentrations $w>0$. Each is obtained from a sharper lens by a post-processing that does not depend on the
-state of the world, the relation of Definition~\ref{def:lenses:blackwell}; the information lost by the
-indicator is computed in Example~\ref{ex:lenses:indicator}.
+state of the world (the thermolens from the HDR lens, the thermostat from the thermolens, and the pH meter, like
+every lens, from the perfect lens of Lemma~\ref{lem:lenses:preorder}(b)), the relation of
+Definition~\ref{def:lenses:blackwell}; the information lost by the indicator is computed in
+Example~\ref{ex:lenses:indicator}.
 \end{example}
 
 \begin{example}[Virtual data-collectors over a database of elementary trades]\label{ex:lenses:virtual}
@@ -237,7 +239,8 @@ every loss $L$, $r(\ell')\ge r(\ell)$. More generally, for every map $\Phi$ from
 \Ac)$ to $[-\infty,\infty]$, the supremum of $\Phi(\Law(W,A))$ over rules for $\ell'$ does not exceed
 the supremum over rules for $\ell$.
 \item[(c)] The value of information is monotone in the Blackwell order, and equivalent lenses have equal
-Bayes values. In particular, if $m$ risky assets have returns $R(w)\in\R^m$, the riskless return is $r_0>-1$,
+Bayes values. In particular, if $m$ risky assets have returns $R(w)\in\R^m$, with $R\colon\lensesW\to\R^m$
+measurable, the riskless return is $r_0>-1$,
 and an investor with initial wealth $x_0>0$ chooses a position $a$ in a closed set $\Ac\subseteq\R^m$ after a
 reading, with terminal wealth $X^a(w)=x_0(1+r_0)+a^\top(R(w)-r_0\ind)$ and a measurable utility $U$ such that
 $U(X^a(w))$ has an integrable envelope, then every such investor weakly prefers the sharper lens; so does every
@@ -387,8 +390,13 @@ deficiency of the restricted experiments.
 \end{definition}
 
 Le Cam \cite{LeCam1964,LeCam1986} uses the norm $2\TV$ and randomizations in a generalized sense; the
-infimum over Markov kernels in \eqref{eq:lenses:deficiency} can only be larger, and both coincide for finite
-observation spaces, where randomizations are stochastic matrices.
+infimum over Markov kernels in \eqref{eq:lenses:deficiency} can only be larger, and both coincide (up to the
+factor $2$) for finite observation spaces, where randomizations are stochastic matrices, and more generally when
+$\mathsf E$ is dominated and $\Ob'$ is Polish, since generalized randomizations are then given by Markov kernels
+\cite{LeCam1986,Strasser1985,Torgersen1991}. The Proposal holds that \emph{``Lens construction is
+setting-dependent and setting-distances are readily defined, or learned''} \cite[p.~15]{FP}; for lenses on a
+common set of world states, the Le Cam distance $\Delta$ is such a distance, defined by the decision problems the
+lenses serve.
 
 \begin{lemma}[Contraction of total variation]\label{lem:lenses:tvcontract}
 For $\mu,\nu\in\Pc(\Ob)$, every measurable $f\colon\Ob\to[0,1]$ and every Markov kernel
@@ -441,10 +449,33 @@ infimum on $\mathbb S$. If this infimum is $0$, the minimizing $K$ is a garbling
 
 The converse of (c) is Le Cam's randomization criterion: if every risk function attainable with $\mathsf F$
 is matched up to $\varepsilon$ by one attainable with $\mathsf E$, for all finite decision problems with losses in
-$[0,1]$, then the deficiency is at most $\varepsilon$ (with Le Cam's normalization and generalized randomizations),
+$[0,1]$, then the deficiency is at most $\varepsilon$ when the infimum in \eqref{eq:lenses:deficiency} is taken over
+Le Cam's generalized randomizations (in Le Cam's norm $2\TV$ the same bound reads $2\varepsilon$),
 and $\delta(\mathsf E,\mathsf F)=0$ if and only if $\mathsf F$ is a garbling of $\mathsf E$ in Le Cam's sense
-\cite{LeCam1964,LeCam1986,Torgersen1991}; we do not reproduce the proofs. The local theory describes the
-sharpness of a lens near a parameter value through a single matrix.
+\cite{LeCam1964,LeCam1986,Torgersen1991}; we do not reproduce the proofs. For a finite parameter set and Polish
+observation spaces, $\mathsf E$ is dominated by $|\Theta|^{-1}\sum_\theta P_\theta$, and the statement becomes:
+$\delta(\mathsf E,\mathsf F)=0$ if and only if $\mathsf E\succeq\mathsf F$ in the sense of
+Definition~\ref{def:lenses:blackwell}. In particular, incomparable lenses on a finite parameter set have positive
+deficiencies in both directions.
+
+\begin{example}[Two incomparable thermostats]\label{ex:lenses:deficiency}
+Let $\Theta=\{0,1\}$ (normal, overheated) and compare the lens $\mathsf E$ that never misses an overheating but
+gives false alarms with probability $0.2$, $P_0=(0.8,0.2)$ and $P_1=(0,1)$ (laws of the reading in
+$\{0,1\}$), with the symmetric lens $\mathsf F$ of accuracy $0.9$, $Q_0=(0.9,0.1)$, $Q_1=(0.1,0.9)$. A kernel
+$K$ on $\{0,1\}$ is given by $a=K(0,\{0\})$ and $c=K(1,\{0\})$. From $\mathsf E$ to $\mathsf F$,
+$\TV(P_1K,Q_1)=|c-0.1|$ and $\TV(P_0K,Q_0)=|0.8a+0.2c-0.9|$; if both are at most $t$, then $0.9-0.8a-0.2c\ge
+0.1-0.2c\ge0.08-0.2t$ forces $t\ge\frac1{15}$, with equality for $a=1$, $c=\frac16$. From $\mathsf F$ to
+$\mathsf E$, $\TV(Q_1K,P_1)=0.1a+0.9c$ and $\TV(Q_0K,P_0)=|0.9a+0.1c-0.8|$; if both are at most $t$, then $a\le
+10t-9c$ and $t\ge0.8-0.9a-0.1c\ge0.8-9t+8c$ force $t\ge0.08$, with equality for $a=0.8$, $c=0$. Hence
+$\delta(\mathsf E,\mathsf F)=\frac1{15}=0.0667$, $\delta(\mathsf F,\mathsf E)=0.08=\Delta(\mathsf E,\mathsf F)$
+(a linear program confirms both values), and neither lens is sharper. The bounds of
+Proposition~\ref{prop:lenses:deficiency}(c) are attained in the testing problem with $0$--$1$ loss: the pair
+of error probabilities $(0.1,0.1)$ of the test ``alarm if the reading is $1$'' with $\mathsf F$ is matched with
+$\mathsf E$ at best by $(\frac16,\frac16)$, and the pair $(0.2,0)$ of the same test with $\mathsf E$ is
+matched with $\mathsf F$ at best by $(0.28,0.08)$.
+\end{example}
+
+The local theory describes the sharpness of a lens near a parameter value through a single matrix.
 
 \begin{definition}[Local asymptotic normality]\label{def:lenses:lan}
 Let $\Theta\subseteq\R^p$ be open and let $(P_{N,\theta})_{\theta\in\Theta}$, $N\in\N$, be
@@ -561,7 +592,8 @@ $z=(\theta-c)/\sigma$, against $\sigma^{-2}$ for the thermolens. The retained fr
 (as $\phi(0)^2=1/(2\pi)$ and $\Phi(0)(1-\Phi(0))=\frac14$), $0.4386$ at $z=1$ and $0.1311$ at $z=2$; for Laplace
 noise of density $(2b)^{-1}e^{-|x|/b}$ the same computation gives the full information $b^{-2}$ at $z=0$. For
 Poisson trade counts (Example~\ref{ex:lenses:virtual}), an exponential family with $\eta=\log\theta$ and
-$A(\eta)=e^\eta$, Proposition~\ref{prop:lenses:lanexp} gives LAN with information $1/\theta$ per bin; with
+$A(\eta)=e^\eta$, Proposition~\ref{prop:lenses:lanexp} gives LAN with information $A''(\eta)=\theta$ per bin in the
+natural parameter, i.e.\ $\theta\,(\dd\eta/\dd\theta)^2=1/\theta$ per bin for $\theta$; with
 $\theta=50$ trades per minute and $N=390$ one-minute bins the Cramér--Rao bound for the standard deviation of an
 unbiased estimator of $\theta$ is $(390/50)^{-1/2}=0.358$.
 \end{example}
@@ -668,7 +700,8 @@ sufficient for $\ell$ on $\Theta$.
 \begin{proof}
 Since $\sum_ip_i=k$ $\nu$-a.e., $p_i(o)=k\,\psi_i(o)$, which is a factorization; hence $\psi$ is
 sufficient. Let $\varphi$ be sufficient and let $W$ be uniform on $\Theta$ with a reading $O$. By
-Proposition~\ref{prop:lenses:bayessuff}, $\Prob(W=\theta_i\mid O)=\Prob(W=\theta_i\mid\varphi(O))$ a.s.,
+Proposition~\ref{prop:lenses:bayessuff}, applied to the restriction of $\ell$ to the world space $\Theta$,
+$\Prob(W=\theta_i\mid O)=\Prob(W=\theta_i\mid\varphi(O))$ a.s.,
 and by Bayes' formula $\Prob(W=\theta_i\mid O)=\psi_i(O)$. Thus $\psi(O)$ is a.s.\ equal to a
 $\sigma(\varphi(O))$-measurable vector, and the Doob--Dynkin lemma gives $\psi=f\circ\varphi$
 $\nu$-a.e., hence $\ell(\theta_i,\cdot)$-a.e.\ for every $i$.
@@ -701,7 +734,13 @@ g(\psi(O)))$ has a first term orthogonal to $H_0$, a second term in $H_0$ orthog
 term in $H_1$; Pythagoras' theorem gives \eqref{eq:lenses:threeterms}. If $\Df\perp O\mid\psi(O)$, then
 $\E[\Df\mid O]=\E[\Df\mid O,\psi(O)]=\E[\Df\mid\psi(O)]$. In the learned case, independence implies that
 the conditional law of $(\Df,O)$ given $(D_1,D_2)=(d_1,d_2)$ is the unconditional one; apply
-\eqref{eq:lenses:threeterms} to the fixed maps $\Psi(d_1,\cdot)$ and $\Gamma(d_1,d_2,\cdot)$ and integrate.
+\eqref{eq:lenses:threeterms} (an identity in $[0,\infty]$ when $g(\psi(O))\notin L^2$) to the fixed maps
+$\Psi(d_1,\cdot)$ and $\Gamma(d_1,d_2,\cdot)$ and integrate. The terms are measurable in $(d_1,d_2)$: the left side
+by Fubini's theorem; the middle one because $\E|\E[\Df\mid Z]|^2=\sup_{g\in\mathcal G}\E\big(2\Df^\top g(Z)-
+|g(Z)|^2\big)$ for $Z=\Psi(d_1,O)$, where $\mathcal G$ is the countable family of simple functions with rational
+coefficients on a countable generating algebra of $\Bor(\Zc)$, dense in $L^2$ of every finite measure on $\Zc$, and
+each expectation is measurable in $d_1$ by Fubini's theorem; and the third as the difference of the left side and
+the first two.
 \end{proof}
 
 \begin{example}[Two readings of one target]\label{ex:lenses:tworeadings}
@@ -711,7 +750,7 @@ risk is $\sigma^2/(2+\sigma^2)=\frac13$. The representation $\psi(O)=O_1+O_2$ is
 $0$); keeping one node, $\psi(O)=O_1$, gives Bayes risk $\frac12$ and excess risk
 $\sigma^2/((1+\sigma^2)(2+\sigma^2))=\frac16$; the binary code $\psi(O)=\operatorname{sign}(O_1+O_2)$ gives
 $\E[\Df\mid\psi(O)]=\pm\frac13\sqrt6\sqrt{2/\pi}=\pm0.6515$, Bayes risk $1-0.6515^2=0.5756$ and excess risk
-$0.2423$. A Monte Carlo experiment with $2\cdot10^6$ draws reproduces the three risks to three decimals.
+$0.2423$. A Monte Carlo experiment with $2\cdot10^6$ draws reproduces the three risks within $10^{-3}$.
 This is the precise sense of \emph{``encodings that may cause information loss''}: the loss is the middle
 term of \eqref{eq:lenses:threeterms}.
 \end{example}
@@ -775,6 +814,9 @@ y)\in\Delta_m$, with growth rate $\lensesG(b\mid Y)=\E\log(b(X\mid Y)o_X)$. We p
 \lensesG(b)$ and $\lensesG^*(X\mid Y)=\sup_b\lensesG(b\mid Y)$.
 \end{definition}
 
+The following theorem is due to Kelly \cite{Kelly1956}; we state it in the form of
+\cite[Ch.~6]{CoverThomas2006} and give the complete proof.
+
 \begin{theorem}[The value of a lens in a horse-race market]\label{thm:lenses:kelly}
 For every horse race with arbitrary odds $o_i>0$ and every side information $Y$:
 \begin{enumerate}
@@ -822,11 +864,12 @@ Ville's inequality (Lemma~\ref{lem:prelim:ville}) and the supermartingale conver
 
 Part (c) is the numéraire property: in units of $S^*$ no strategy grows. For the asymptotic optimality of
 log-optimal strategies see \cite{Breiman1961,AlgoetCover1988}, for the numéraire portfolio of semimartingale
-markets \cite{Long1990,KaratzasKardaras2007}. For general markets
-with nonnegative return vectors $R\in\R^m_+$ and side information $Y$, Barron and Cover proved that the
-increase of the optimal growth rate over constant portfolios $b\in\Delta_m$ is at most $I(R;Y)$
-\cite{BarronCover1988}, \cite[Ch.~16]{CoverThomas2006}; we do not reproduce the proof. The horse race
-is the case of equality.
+markets \cite{Long1990,KaratzasKardaras2007}. For a general market with a random vector $R\in\R^m_+$ of gross
+returns and side information $Y$, Barron and Cover proved that the optimal growth rate $\sup_{b(\cdot)}\E\log
+b(Y)^\top R$ over measurable portfolio rules $y\mapsto b(y)\in\Delta_m$ exceeds the optimal growth rate
+$\sup_{b\in\Delta_m}\E\log b^\top R$ of constant portfolios by at most $I(R;Y)$ \cite{BarronCover1988},
+\cite[Ch.~16]{CoverThomas2006}; we do not reproduce the proof. The horse race, in which $R=o_X e_X$, is the case
+of equality.
 
 \begin{corollary}[The monetary value of $n$ lenses]\label{cor:lenses:nlenses}
 For readings $Y_1,\dots,Y_n$ of $n$ data-nodes, the growth gain of the product lens is
@@ -856,7 +899,8 @@ $\Fc_t=\sigma(X_1,\dots,X_t)$, be the filtration of an ordinary agent, and $\Gfi
 \Fc_t\vee\sigma(G)$, the \emph{initial enlargement} by a random element $G$ of a Polish space. For a
 filtration $\mathbb H\in\{\Filt,\Gfilt\}$, an $\mathbb H$-strategy is a sequence $b_t\in\Delta_m$ with
 $b_t$ $\mathcal H_{t-1}$-measurable, $S_T=\prod_{t\le T}b_t(X_t)o_t(X_t)$, and $u_{\mathbb H}=\sup\E\log
-S_T$ over $\mathbb H$-strategies.
+S_T$ over $\mathbb H$-strategies. The following discrete-time counterpart of the continuous-time results cited
+below \cite{AmendingerImkellerSchweizer1998,Ankirchner2006shannon} has an elementary proof.
 
 \begin{theorem}[Additional logarithmic utility of an insider]\label{thm:lenses:insider}
 $u_{\Filt}=\sum_t\E\log o_t(X_t)-H(X_{1:T})$ and $u_{\Gfilt}=\sum_t\E\log o_t(X_t)-H(X_{1:T}\mid G)$;
@@ -884,40 +928,65 @@ and $H(X_{1:T}\mid G)=0$ if and only if $X_{1:T}$ is a.s.\ determined by $G$.
 
 In continuous time, Jacod's condition, that the conditional laws $\Prob(G\in\cdot\mid\Fc_t)$ be a.s.\
 absolutely continuous with respect to $\Law(G)$, ensures that semimartingales remain semimartingales in the
-initially enlarged filtration \cite{Jacod1985}. Amendinger, Imkeller and Schweizer computed the additional
-expected logarithmic utility of such an insider in a complete Brownian market
-\cite{AmendingerImkellerSchweizer1998}, and Ankirchner, Dereich and Imkeller identified, in the models considered
-there, the utility increment with the Shannon information of the enlarged filtration relative to the original
-one, for an initial enlargement the mutual information between $G$ and the market information
-\cite{Ankirchner2006shannon}. We do not reproduce these results; the next example verifies the identity
-completely.
+initially enlarged filtration \cite{Jacod1985}; a Brownian motion $B$ then decomposes as $B=\tilde B+\int\alpha\,
+\dd s$ with a Brownian motion $\tilde B$ of the enlarged filtration and an \emph{information drift} $\alpha$. In a
+Brownian market the additional utility is a functional of $\alpha$ alone.
 
-\begin{example}[The insider who knows the terminal value]\label{ex:lenses:bridge}
-Let $W$ be a Brownian motion with natural filtration $\Filt$, the riskless rate $0$, $\dd S_t=\sigma S_t\dd W_t$,
-and let an agent hold the fraction $\pi_t$ of the wealth in the stock, $\dd X_t=\sigma\pi_tX_t\dd W_t$. For
-$\Filt$-predictable $\pi$ with $\E\int_0^{T'}\pi_t^2\dd t<\infty$, $\E\log X_{T'}=\log x-\frac{\sigma^2}2\E\int_0^{T'}
-\pi_t^2\dd t$, so the ordinary optimum is $\pi=0$.
-Let the insider know $G=W_T$, $T>T'$. Under $\Gfilt$, $W_t=\tilde W_t+\int_0^t\alpha_s\dd s$ on $[0,T']$
-with $\alpha_s=(W_T-W_s)/(T-s)$ and a $\Gfilt$-Brownian motion $\tilde W$ (the Brownian-bridge
-decomposition of the classical enlargement theory \cite{Jacod1985}, \cite[Ch.~VI]{Protter2005}). For a
-$\Gfilt$-predictable $\pi$ with $\E\int_0^{T'}\pi_t^2\dd t<\infty$, $\log X_{T'}=\log x+\int_0^{T'}\sigma
-\pi_t\dd\tilde W_t+\int_0^{T'}(\sigma\pi_t\alpha_t-\frac{\sigma^2}2\pi_t^2)\dd t$ and the stochastic integral
-has mean zero; pointwise maximization gives
+\begin{proposition}[Additional logarithmic utility in a Brownian market]\label{prop:lenses:insiderbm}
+Let $B$ be a standard Brownian motion on $[0,T']$ with its augmented natural filtration $\Filt$, let the stock
+follow $\dd S_t=S_t(\mu\,\dd t+\sigma\,\dd B_t)$ with constants $\mu\in\R$, $\sigma>0$, and let the riskless rate
+be $0$. Let $\Gfilt\supseteq\Filt$ be a filtration satisfying the usual conditions such that $B_t=\tilde B_t+
+\int_0^t\alpha_s\,\dd s$, $t\le T'$, with a $\Gfilt$-Brownian motion $\tilde B$ and a $\Gfilt$-progressively
+measurable $\alpha$ with $\E\int_0^{T'}\alpha_t^2\,\dd t<\infty$. For $\mathbb H\in\{\Filt,\Gfilt\}$, an
+$\mathbb H$-strategy is an $\mathbb H$-progressively measurable fraction $\pi$ of wealth held in the stock with
+$\E\int_0^{T'}\pi_t^2\,\dd t<\infty$, with wealth $\dd X_t=\pi_tX_t(\mu\,\dd t+\sigma\,\dd B_t)$, $X_0=x>0$, and
+$u_{\mathbb H}=\sup\E\log X_{T'}$ over $\mathbb H$-strategies. Then $u_{\Filt}=\log x+\mu^2T'/(2\sigma^2)$
+and $u_{\Gfilt}-u_{\Filt}=\frac12\E\int_0^{T'}\alpha_t^2\,\dd t$, attained by $\pi=\mu/\sigma^2$ and by $\pi=(\mu+\sigma\alpha)/\sigma^2$, respectively; the gain does not
+depend on $\mu$ and $\sigma$.
+\end{proposition}
+
+\begin{proof}
+Let $\pi$ be a $\Gfilt$-strategy. By the Cauchy--Schwarz inequality $\int_0^{T'}|\pi_t\alpha_t|\,\dd t<\infty$
+a.s., so $\int\pi\,\dd B=\int\pi\,\dd\tilde B+\int\pi\alpha\,\dd t$, and $X$ is the stochastic exponential of
+$\int\pi(\mu\,\dd t+\sigma\,\dd B)$; hence
 \[
-\E\log X_{T'}-\log x\le\tfrac12\E\int_0^{T'}\alpha_t^2\,\dd t=\tfrac12\int_0^{T'}\frac{\dd t}{T-t}=
-\tfrac12\log\frac{T}{T-T'},
+\log X_{T'}=\log x+\int_0^{T'}\Big(\pi_t(\mu+\sigma\alpha_t)-\frac{\sigma^2}2\pi_t^2\Big)\dd t+\int_0^{T'}
+\sigma\pi_t\,\dd\tilde B_t .
 \]
-with equality for $\pi=\alpha/\sigma$, which is admissible because $\E\alpha_t^2=1/(T-t)$. On the other
-hand, $W_T-W_{T'}$ is independent of $\Fc_{T'}$, so the chain rule gives $I(W_T;\Fc_{T'})=I(W_T;W_{T'})=
--\frac12\log(1-\Corr(W_T,W_{T'})^2)=-\frac12\log(1-T'/T)=\frac12\log\frac{T}{T-T'}$. The additional
-logarithmic utility equals the mutual information: for $T'=0.99\,T$ both are $\frac12\log100=2.3026$ nats,
-a factor $10$ in geometric-mean wealth, and both diverge as $T'\uparrow T$, in accordance with the insider
-arbitrage of Karatzas and Pikovsky \cite{KaratzasPikovsky1996}. The case of an omni-observant agent is
+The stochastic integral has mean zero since $\E\int_0^{T'}\pi_t^2\,\dd t<\infty$, and the $\dd t$-integrand is
+integrable by the Cauchy--Schwarz inequality. As $\max_{p\in\R}(pb-\frac{\sigma^2}2p^2)=b^2/(2\sigma^2)$,
+attained at $p=b/\sigma^2$, we obtain $\E\log X_{T'}\le\log x+(2\sigma^2)^{-1}\E\int_0^{T'}(\mu+\sigma\alpha_t)^2
+\,\dd t$, with equality for the $\Gfilt$-strategy $\pi=(\mu+\sigma\alpha)/\sigma^2$. Finally $\int_0^t\E\alpha_s\,
+\dd s=\E B_t-\E\tilde B_t=0$ for all $t$, so $\E\alpha_t=0$ for a.e.\ $t$ and the cross term
+$(\mu/\sigma)\E\int_0^{T'}\alpha_t\,\dd t$ vanishes. For $\mathbb H=\Filt$ the same computation applies with
+$\tilde B=B$ and $\alpha=0$.
+\end{proof}
+
+\begin{example}[The insider who knows a future price]\label{ex:lenses:bridge}
+Let the insider know $G=B_T$ for some $T>T'$, $\Gc_t=\Fc_t\vee\sigma(B_T)$ (made right-continuous). The
+Brownian-bridge decomposition of classical enlargement theory \cite{Jacod1985}, \cite[Ch.~VI]{Protter2005} gives
+the hypothesis of Proposition~\ref{prop:lenses:insiderbm} with $\alpha_s=(B_T-B_s)/(T-s)$, and $\E\alpha_s^2=
+1/(T-s)$ because $B_T-B_s$ is independent of $\Fc_s$. Hence $u_{\Gfilt}-u_{\Filt}=\frac12\int_0^{T'}
+\frac{\dd t}{T-t}=\frac12\log\frac{T}{T-T'}$. On the other hand, $B_T-B_{T'}$ is independent of $\Fc_{T'}$, so the chain rule gives $I(B_T;\Fc_{T'})=
+I(B_T;B_{T'})=-\frac12\log(1-\Corr(B_T,B_{T'})^2)=-\frac12\log(1-T'/T)$: the additional logarithmic utility
+equals the mutual information between the insider's knowledge and the market information, as in
+Theorem~\ref{thm:lenses:insider}. For $T'=0.99\,T$ both are $\frac12\log100=2.3026$ nats, a factor $10$ in
+geometric-mean wealth, whatever $\mu$ and $\sigma$, and both diverge as $T'\uparrow T$, in accordance with the
+insider arbitrage of Karatzas and Pikovsky \cite{KaratzasPikovsky1996}. The case of an omni-observant agent is
 taken up in Section~\ref{sec:oagsi}.
 \end{example}
 
+Amendinger, Imkeller and Schweizer computed the additional expected logarithmic utility of initially enlarged
+insiders in complete Brownian markets \cite{AmendingerImkellerSchweizer1998}, and Ankirchner, Dereich and
+Imkeller identified, in the models considered there, the utility increment with the Shannon information of the
+enlarged filtration relative to the original one, for an initial enlargement the mutual information between
+$G$ and the market information \cite{Ankirchner2006shannon}. We do not reproduce these results;
+Example~\ref{ex:lenses:bridge} is an instance verified completely above.
+
 \Para{\thesection.7. Choosing and sharpening a lens: rational inattention.} \emph{``How else might an
-optimal lens be chosen?''} \cite[p.~9]{FP}. In rational inattention \cite{Sims2003,MatejkaMcKay2015} an agent
+optimal lens be chosen?''} \cite[p.~9]{FP}. The Proposal envisages a network \emph{``that might bear the
+intepretation of an optimal lens''} \cite[p.~13]{FP} and a \emph{``Continuous lens-re-adjustment over visor
+movements''} \cite[p.~15]{FP}. In rational inattention \cite{Sims2003,MatejkaMcKay2015} an agent
 may choose any lens at a cost proportional to the information it delivers. Let $\pi$ be a prior on $\lensesW$,
 $\Ac$ a finite action set, $u\colon\lensesW\times\Ac\to\R$ bounded and measurable, and $\lambda>0$ the cost of
 one nat. A lens $\ell$ followed by a rule $\rho$ induces $P=\ell\rho\colon\lensesW\to\Pc(\Ac)$, and $I(W;A)\le
@@ -1085,9 +1154,8 @@ $x$ and continuous in $\theta$ with $\E\sup_\theta|f(X,\theta)|<\infty$. Then $\
 continuous and $\sup_\theta|N^{-1}\sum_{i\le N}f(X_i,\theta)-\E f(X,\theta)|\convp0$.
 \end{lemma}
 
-This is \cite[Lemma~2.4]{NeweyMcFadden1994}; we do not reproduce the proof, which covers $\Theta$ by finitely
-many balls on which the oscillation of $f$ has small expectation and applies the law of large numbers to the
-upper and lower envelopes.
+This is \cite[Lemma~2.4]{NeweyMcFadden1994}; we do not reproduce the proof. The following theorem is due to
+White \cite{White1982}; its proof is the argument of Theorem~\ref{thm:config:consistency}.
 
 \begin{theorem}[Quasi-maximum likelihood converges to the pseudo-true parameter]\label{thm:lenses:qmle}
 Let $X_1,X_2,\dots$ be \iid\ with law $P$, $\E_P|\log p(X)|<\infty$, $\theta\mapsto\log q_\theta(x)$
@@ -1158,10 +1226,24 @@ $\hat\theta_S-\theta_0=N^{-1}\sum_iU_i-(NS)^{-1}\sum_{i,s}U_{is}$ is a differenc
 variances $\sigma^2/N$ and $\sigma^2/(NS)$; apply the central limit theorem to both.
 \end{proof}
 
-The factor $1+1/S$ ($2$, $1.2$, $1.1$ for $S=1,5,10$) is the general price of simulation in the method of
-simulated moments \cite{McFadden1989,Pakes1989simulation} and in indirect inference
-\cite{GourierouxMonfortRenault1993}; we do not reproduce the general results. Finally, the discrepancy
-between the simulated and the real world must be controlled before deployment.
+The factor $1+1/S$ equals $2$, $1.2$, $1.1$ for $S=1,5,10$; it is the general price of simulation.
+
+\begin{remark}[Simulated moments and indirect inference]\label{rem:lenses:indirect}
+Let $Q_\theta=\Law(g(\theta,U))$ for a measurable simulator $g$, with simulation draws $U_{is}$, $i\le N$, $s\le S$,
+\iid\ and independent of the data $X_1,\dots,X_N$. The \emph{method of simulated moments}
+\cite{McFadden1989,Pakes1989simulation} minimizes $\Vert N^{-1}\sum_im(X_i)-(NS)^{-1}\sum_{i,s}m(g(\theta,
+U_{is}))\Vert_\Omega$ for a moment function $m$ and a positive definite weight $\Omega$. \emph{Indirect inference}
+\cite{GourierouxMonfortRenault1993} minimizes $\Vert\hat\beta-\tilde\beta_S(\theta)\Vert_\Omega$, where $\hat\beta$ and
+$\tilde\beta_S(\theta)$ are quasi-maximum likelihood estimators of an auxiliary model, typically a mirage, on the
+real and on the $NS$ simulated data. Under the hypotheses of Theorem~\ref{thm:lenses:qmle} they converge, for fixed
+$\theta$, to the pseudo-true auxiliary parameters $b(P)$ and $b(\theta)$ (the \emph{binding function}); if
+$P=Q_{\theta_0}$ and $b$ is injective, $\theta_0$ is identified although the auxiliary model is misspecified. Under
+the regularity conditions of the cited papers both estimators are asymptotically normal, and the factor $1+1/S$,
+which comes from the difference of means over $N$ real and $NS$ simulated draws, reappears in their asymptotic
+covariance matrices; we do not reproduce these results.
+\end{remark}
+
+Finally, the discrepancy between the simulated and the real world must be controlled before deployment.
 
 \begin{proposition}[Sim-to-real gap]\label{prop:lenses:simreal}
 (a) For laws $P,P'$ with finite first moments on a Polish metric space and every Lipschitz $f$,
@@ -1183,7 +1265,7 @@ Example~\ref{ex:lenses:gaussmirage}, $W_1=\int|F_P-F_{Q}|\,\dd x=0.1394$, and th
 ($\Lip=1$) differ by $-0.0454$, $-0.0060$ and $+0.0121$ for $K=0,1,2$: the Gaussian mirage overvalues the
 at-the-money payoff and undervalues the out-of-the-money one, within the bound. For data of dimension
 $d\ge3$ at a node, the Wasserstein distance between the empirical measure of $N$ simulated points and its
-law decays only like $N^{-1/d}$ \cite{Dudley1969,FournierGuillin2015}, whereas the Monte Carlo error for a
+law decays like $N^{-1/d}$ for laws with a density \cite{Dudley1969,FournierGuillin2015}, whereas the Monte Carlo error for a
 fixed $f$ is of order $N^{-1/2}$; dimension-free comparisons of simulated and real data use the kernel
 two-sample statistics of \cite{Gretton2012}, which formalize the \emph{inspection} arrows of the next
 paragraph.
@@ -1350,8 +1432,9 @@ Theorem~\ref{thm:obscnn:kalman}), and the information of an architecture is boun
 \begin{proposition}[No module knows more than its lenses]\label{prop:lenses:infobound}
 In the situation of Theorem~\ref{thm:lenses:closedloop}(c), realize the kernels of the agent's modules and
 arrows as $\varphi(\text{input},U)$ with independent uniform variables
-(Lemma~\ref{lem:lenses:randomization}), collected in $U$ and independent of $(W_0,\Df)$, of $Z^{\mathrm{ag}}_0$
-and of the randomness of Reality, and let $(W_0,\Df)\perp Z^{\mathrm{ag}}_0$. Then for every $t\ge1$
+(Lemma~\ref{lem:lenses:randomization}) collected in $U$, and those of Reality and of the arrows leaving it with
+uniform variables collected in $U^{\mathsf R}$, such that $U$, $Z^{\mathrm{ag}}_0$ and $(W_0,\Df,U^{\mathsf R})$
+are independent. Then for every $t\ge1$
 \[
 I(\Df;Z^{\mathrm{ag}}_t)\le I(\Df;O_{0:t-1}\mid Z^{\mathrm{ag}}_0,U)=\sum_{s=0}^{t-1}I(\Df;O_s\mid
 Z^{\mathrm{ag}}_0,U,O_{0:s-1}).
@@ -1431,8 +1514,9 @@ $\sum_v\sigma_v^{-2}=\infty$, the laws $\Prob_\theta$ of $(O_v)_v$ are mutually 
 and $\theta$ is a.s.\ recovered from the readings. If $s=\sum_v\sigma_v^{-2}<\infty$, the laws are mutually
 equivalent and the product lens is Blackwell equivalent to the single lens $\Nor(\theta,1/s)$.
 \item[(c)] Let $(V,\mathcal V,\nu)$ be a measure space of nodes with $0<\nu(V)<\infty$ and let $Y(B)=\theta\nu(B)+
-\sigma\mathfrak B(B)$, $B\in\mathcal V$, with a centred Gaussian process $\mathfrak B$ of covariance
-$\nu(B\cap B')$ (a continuum of nodes, white-noise lens). Then $Y(V)$ is sufficient, and the lens is
+\sigma\mathfrak B(B)$, $B\in\mathcal V_0$, with a centred Gaussian process $\mathfrak B$ of covariance
+$\nu(B\cap B')$ (a continuum of nodes, white-noise lens), read on a countable family $\mathcal V_0\subseteq\mathcal V$
+containing $V$, so that the reading is a random element of $\R^{\mathcal V_0}$. Then $Y(V)$ is sufficient, and the lens is
 Blackwell equivalent to $\Nor(\theta,\sigma^2/\nu(V))$, with Fisher information $\nu(V)/\sigma^2$.
 \end{enumerate}
 \end{proposition}
@@ -1520,4 +1604,5 @@ common noise (D1, Proposition~\ref{prop:lenses:highdim}); for $d/N\to\gamma>0$ t
 with excess risk $\gamma$ and excess variance $2\gamma$ (D2, Remark~\ref{rem:lenses:lanbreak}); in infinite dimension
 (D3) lenses are perfect or not according to the Cameron--Martin dichotomy; simulated and real data of dimension
 $d$ are compared in $W_1$ only at the rate $N^{-1/d}$ (paragraph~\thesection.8); and the insider value
-$I(G;X_{1:T})\le T\log m$ grows at most linearly in the horizon (Theorem~\ref{thm:lenses:insider}).
+$I(G;X_{1:T})\le T\log m$ grows at most linearly in the horizon (Theorem~\ref{thm:lenses:insider}), whereas in a
+Brownian market it diverges as the horizon approaches the date of the known price (Example~\ref{ex:lenses:bridge}).

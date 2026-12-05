@@ -1,0 +1,1368 @@
+% =====================================================================
+%  Section 5 (s05_dynamics): Linear stochastic dynamics.
+%  Formal File II: vector autoregressions, cointegration, matrix
+%  exponentials and Markov generators.  Formalizes [FP] pp. 10--12
+%  ("Example. First (and quick) technicality check", "Sample. Let
+%  location equal acceleration", items One--Four, "Matrix-exponentials
+%  sample computations"), p. 1 ("pseudospectral control for unknown ocean
+%  currents", "Financial Time Series Databases"), p. 2 ("temporal basis
+%  for time-series"), p. 8 ("Time-delay poses no obstacle to
+%  synchronization over indices that include a time-index").
+% =====================================================================
+\PartTitle{LINEAR STOCHASTIC DYNAMICS}{VECTOR AUTOREGRESSIONS, COINTEGRATION, MATRIX EXPONENTIALS AND MARKOV GENERATORS}\label{sec:dynamics}
+
+\Para{Correspondence with \FP.} Shortly before its first practical details, \FP{} inserts a
+paragraph headed \emph{``Example. First (and quick) technicality check by solving mathematical
+problems''}, announcing that \emph{``The following is preliminary and serves to illustrate. There
+is more to come, deductions more 'advanced'.''} \cite[p.~10]{FP}. Its sample problem
+reads \emph{``Let location equal acceleration. Express location in terms of time. This problem
+can be expressed in Differential Equations. The below is one simple illustration, and more
+complexity might follow similar lines. Clear example for utility in solution is efficiency gains
+for software-encoding of movement reinforcement-learning agent.''} \cite[p.~10]{FP}. Four items
+follow: \emph{``One. We have that $x(t)=e^{tA}x_0$ with A diagonalizable''}, with the modal
+expansion $x(t)=C\diag(e^{\lambda t})C^{-1}x_0=\sum_{j}v_j\exp(\lambda_jt)c_j$; item Two, which
+rewrites $\partial^2y/\partial t^2-y=0$ as a first-order system for $x=(y,\partial y/\partial t)$
+by means of extended matrices; item Three, a formula for the powers of a $2\times2$ Jordan block
+with a proof by induction; and \emph{``Four. Solution for $\partial x(t)/\partial t=Ax(t)$ with
+$x(0):=x_0$ is given by $x(t)=e^{tA}x_0$''} for the Fibonacci matrix $A$, with the instruction
+\emph{``For general form $A^k$ use diagonalizability of $A$. Denote the 'Golden Ratio', as known
+from Fibonacci Sequence, by $\phi$''} \cite[p.~10]{FP}. Under the heading
+\emph{``Matrix-exponentials sample computations''} \FP{} computes the powers of $\tilde A=\lambda
+I+N$ with the nilpotent shift $N$, under the proviso \emph{``Assume compatibility of matrix
+dimensions in all computation''}, and displays $e^{tA}$ and $e^{t\tilde A}$
+\cite[pp.~10--12]{FP}. The dynamics of \FP{} are those of a moving observer: \emph{``Path-planning
+in obstacle circumvention feasible by incorporation of setting specific obstacle-type in
+pseudospectral control for unknown ocean currents, generalizable to air currents''}
+\cite[p.~1]{FP}. Its data include \emph{``Financial Time Series Databases (Large Scale
+Cyberspace)''} \cite[p.~1]{FP}, and known structure is to be fixed \emph{``For focus of learning
+on the unknown, comparable to temporal basis for time-series''} \cite[p.~2]{FP}. Time is an
+index along which the data are aligned: \emph{``Deployment of algorithms are dependent on
+synchronization in index, by synchronization in time-indices and by synchronization in
+location-indices''}, and \emph{``Time-delay poses no obstacle to synchronization over indices
+that include a time-index''} \cite[p.~8]{FP}. Randomness enters through the devices:
+\emph{``Stochasticity in $p(a|s)$ stems from device imperfection or action stochasticity, although
+determinism in $p(a|s)$ is no obstacle''} \cite[p.~8]{FP}.
+
+We replace these passages by objects of stochastic analysis, time-series econometrics and
+financial mathematics. The matrix computations of \FP{} are first stated and proved correctly
+(\thesection.1); several of them are wrong, and each error is corrected with proof in a remark
+titled \emph{Correction to \FP}. Item One becomes the linear stochastic differential equation
+$\dd X=AX\,\dd t+\Sigma\,\dd W$, whose solution is the variation-of-constants formula and whose
+stationary law is governed by the Lyapunov equation; \emph{``Let location equal acceleration''}
+\cite[p.~10]{FP} becomes a saddle-type stochastic oscillator (\thesection.2). The powers $A^k$ are the impulse
+responses of a vector autoregression; item Three, the Jordan block, produces integrated
+processes and hump-shaped responses (\thesection.3). Item Four, the Fibonacci recursion, is an
+explosive autoregression, and least squares behaves differently in the stationary, unit-root and
+explosive regimes (\thesection.4). Common stochastic trends of several data-nodes are cointegration,
+characterized by the Granger representation theorem (\thesection.5). \emph{Synchronization in a
+time index} is the exact discretization of continuous-time processes, including delayed sensors,
+and its limits are aliasing and non-identification (\thesection.6). Matrix exponentials of
+generators are the transition matrices of continuous-time Markov chains, with the embedding
+problem of credit-rating migration (\thesection.7). The \emph{unknown currents} are drifts of
+diffusions, with the Fokker--Planck and Feynman--Kac equations and the fact that a current can
+be measured only over long time spans, never by sampling faster (\thesection.8). Linear recurrent
+networks are vector ARMA models, and vector autoregressions on $n$ data-nodes with $d$-dimensional
+data are analysed in \thesection.9.
+
+\Para{Standing conventions.} $(\Omega,\Fc,\Prob)$ is a complete probability space with a
+filtration $\Filt=(\Fc_t)_{t\ge0}$ satisfying the usual conditions
+(Definition~\ref{def:prelim:filtration}), and $W$ is a standard $m$-dimensional
+$\Filt$-Brownian motion; in discrete time $\Fc_t$ is generated by the initial values and the
+innovations up to time $t$. For a real or complex square matrix $A$, $\sigma(A)$ is its
+spectrum, $\rho(A)=\max\{\abs\lambda:\lambda\in\sigma(A)\}$ its spectral radius and
+$\alpha(A)=\max\{\operatorname{Re}\lambda:\lambda\in\sigma(A)\}$ its spectral abscissa; $A$ is
+\emph{stable} if $\alpha(A)<0$ and \emph{Schur stable} if $\rho(A)<1$. $\abs\cdot$ is the
+Euclidean norm, $\norm\cdot$ the induced (spectral) matrix norm, $\norm\cdot_F$ the Frobenius
+norm, $e^{tA}=\sum_{k\ge0}t^kA^k/k!$, $e_i$ the $i$-th unit vector and $\mathbf 1$ the vector of
+ones. $N_m\in\R^{m\times m}$ is the nilpotent shift with entries $1$ at the positions $(i,i+1)$
+and $0$ elsewhere, and $J_m(\lambda)=\lambda I_m+N_m$ is the Jordan block. Deterministic matrix
+analysis enters only as a tool: the Jordan normal form and Gelfand's formula
+$\rho(A)=\lim_{k\to\infty}\norm{A^k}^{1/k}$ \cite[Chapters~3 and~5]{HornJohnson2013}; the purely
+deterministic computations of \FP{} are also checked in the companion file \FFI. Data-nodes are those of
+Definition~\ref{def:prelim:nodes}: node $v\in V$, $n=\abs V$, carries $X^v_t\in\R^{d_v}$ (or a
+separable Hilbert space, $d_v=\infty$), the stacked vector is $X_t=(X^v_t)_{v\in V}\in\R^D$ with
+$D=\sum_vd_v$, and (R1)--(R5), (D1)--(D3) are the regimes defined there.
+
+\Para{\thesection.1. The computations of \FP{} as statements about linear dynamics.} Every result
+of this section uses the powers and exponentials of matrices; in the stochastic reading the
+entries of $A^k$ are impulse responses and those of $e^{tA}$ transition coefficients. We
+therefore first state the computations of \FP{} correctly.
+
+\begin{lemma}[Jordan blocks]\label{lem:dynamics:jordan}
+Let $m\ge1$, $\lambda\in\C$, $N=N_m$ and $J=J_m(\lambda)$.
+\textup{(a)} For $0\le j<m$, $N^j$ has entries $1$ at the positions $(i,i+j)$, $1\le i\le m-j$,
+and $0$ elsewhere; $N^m=0$, and $\norm{N^j}\le1$.
+\textup{(b)} For $k\in\N_0$, $J^k=\sum_{j=0}^{\min\{k,m-1\}}\binom kj\lambda^{k-j}N^j$; that is,
+the $j$-th superdiagonal of $J^k$ is constant and equal to $\binom kj\lambda^{k-j}$. For $m=2$
+and $k\ge1$,
+\begin{equation}\label{eq:dynamics:jordan2}
+J_2(\lambda)^k=\begin{pmatrix}\lambda^k&k\lambda^{k-1}\\0&\lambda^k\end{pmatrix}.
+\end{equation}
+\textup{(c)} For $t\in\R$, $e^{tJ}=e^{\lambda t}\sum_{j=0}^{m-1}\frac{t^j}{j!}N^j$; for $m=2$,
+$e^{tJ_2(\lambda)}=e^{\lambda t}\begin{psmallmatrix}1&t\\0&1\end{psmallmatrix}$.
+\textup{(d)} For every square matrix $A$ and every $\varepsilon>0$ there is $K<\infty$ with
+$\norm{A^k}\le K(\rho(A)+\varepsilon)^k$ for $k\in\N_0$ and $\norm{e^{tA}}\le
+Ke^{(\alpha(A)+\varepsilon)t}$ for $t\ge0$; moreover $\rho(A)^k\le\norm{A^k}$ for all $k$.
+\end{lemma}
+
+\begin{proof}
+(a) $Ne_1=0$ and $Ne_i=e_{i-1}$ for $i\ge2$, hence $N^je_i=e_{i-j}$ for $i>j$ and $N^je_i=0$
+otherwise; so $N^j$ maps distinct unit vectors to distinct unit vectors or to $0$, and
+$\norm{N^j}\le1$. (b) $\lambda I$ and $N$ commute, so the binomial formula applies, and $N^j=0$
+for $j\ge m$. For $m=2$ the induction of \FP{} gives the same: the case $k=1$ is $J$ itself, and
+$J^kJ=\begin{psmallmatrix}\lambda^{k+1}&\lambda^k+k\lambda^k\\0&\lambda^{k+1}\end{psmallmatrix}$.
+(c) For commuting matrices $e^{B+C}=e^Be^C$, and $e^{tN}=\sum_{j<m}t^jN^j/j!$ by (a). (d) If
+$Av=\mu v$ with $v\ne0$, then $A^kv=\mu^kv$, so $\abs\mu^k\le\norm{A^k}$. Write $A=SJ_AS^{-1}$ in
+Jordan form, with blocks $J_{m_i}(\lambda_i)$. By (a)--(c),
+$\norm{J_{m}(\lambda)^k}\le\sum_{j<m}k^j\abs\lambda^{k-j}$ and $\norm{e^{tJ_m(\lambda)}}\le
+e^{t\operatorname{Re}\lambda}\sum_{j<m}t^j/j!$; these are polynomials in $k$ (in $t$) times
+$\abs\lambda^{k}$ (times $e^{t\operatorname{Re}\lambda}$) when $\lambda\ne0$, and $J_m(0)^k=0$
+for $k\ge m$. Since $k^j\rho^k\le K_j(\rho+\varepsilon)^k$ and $t^je^{\alpha t}\le
+K_j'e^{(\alpha+\varepsilon)t}$, the bounds follow with $K$ absorbing $\norm S\norm{S^{-1}}$.
+\end{proof}
+
+\begin{remark}[Correction to {\cite[p.~10]{FP}}]\label{rem:dynamics:onetwo}
+(a) In item One, \FP{} writes $c_j=C^{-1}x_0e_j$, a product of two column vectors, which is not
+defined; the coefficient of the mode $e^{\lambda_jt}v_j$ is the coordinate
+$c_j=e_j^\top C^{-1}x_0$. With this reading item One is correct, and in the stochastic reading
+of \thesection.2 the modes $e^{\lambda_jt}v_j$ are the \emph{temporal basis} in which the mean
+$\E X_t=\sum_j(e_j^\top C^{-1}\E X_0)e^{\lambda_jt}v_j$ of a linear diffusion is expanded.
+(b) In item Two, \FP{} writes $\partial^2y/\partial t^2-y=\partial^2y/\partial t^2+\partial
+y/\partial t-\partial y/\partial t-y=:A'\partial x/\partial t+B'x$ for $x=(y,\partial y/\partial
+t)^\top$, i.e.\ $A'=(1\ \ 1)$ and $B'=(-1\ \ {-1})$, extends $A',B'$ to invertible matrices $A,B$
+and states $\partial x/\partial t=A^{-1}Bx$. First, $A\dot x+Bx=0$ gives $\dot x=-A^{-1}Bx$.
+Second, the set of solutions of $\dot x=Cx$ equals the set of pairs $(y,\dot y)$ with $\ddot y=y$
+if and only if $C=M:=\begin{psmallmatrix}0&1\\1&0\end{psmallmatrix}$, because two linear
+equations with the same solutions through every initial value have the same derivative at $t=0$.
+The illustratory extensions of \FP, $A=[[1\ 0]^\top[-1\ 1]^\top]$ and
+$B=[[-1\ 0]^\top[1\ 1]^\top]$, give $-A^{-1}B=\diag(1,-1)$ if the brackets list rows, and
+$-A^{-1}B=\begin{psmallmatrix}1&-2\\0&-1\end{psmallmatrix}$ if they list columns; neither
+matrix (nor its negative) equals $M$, although all of them have the eigenvalues $\pm1$ of $M$.
+An extension that works keeps the rows $A'$, $B'$ and adds the kinematic identity $\dot
+x_1-x_2=0$ as second row: $A=\begin{psmallmatrix}1&1\\1&0\end{psmallmatrix}$,
+$B=\begin{psmallmatrix}-1&-1\\0&-1\end{psmallmatrix}$, $-A^{-1}B=M$. In the stochastic reading
+the kinematic row is exactly what keeps the noise out of the location equation
+(Proposition~\ref{prop:dynamics:saddle}).
+\end{remark}
+
+\begin{remark}[Correction to {\cite[pp.~10--12]{FP}}]\label{rem:dynamics:jordancorr}
+(a) Item Three and the first display of the sample computations assert
+$J_2(\lambda)^n=\begin{psmallmatrix}\lambda^n&(n-1)\lambda^{n-1}\\0&\lambda^n\end{psmallmatrix}$.
+By \eqref{eq:dynamics:jordan2} the upper-right entry is $n\lambda^{n-1}$. The induction step of
+\FP{} is not at fault: writing $c_n$ for the upper-right entry, $J^{n+1}=J^nJ$ gives the
+recursion $c_{n+1}=\lambda c_n+\lambda^n$, which both $(n-1)\lambda^{n-1}$ and $n\lambda^{n-1}$
+satisfy; the two sequences differ in their initial value, and $J^1=J$ has $c_1=1$, whereas the
+formula of \FP{} gives $c_1=0$. It is therefore false for $n=1$ and, when $\lambda\ne0$, for every
+$n\ge1$. (b) The display $e^{tA}=\begin{psmallmatrix}e^\lambda&\frac{\lambda-1}\lambda e^\lambda\\
+0&e^\lambda\end{psmallmatrix}$ \cite[p.~11]{FP} does not depend on $t$; by
+Lemma~\ref{lem:dynamics:jordan}(c) the correct matrix is $e^{\lambda
+t}\begin{psmallmatrix}1&t\\0&1\end{psmallmatrix}$, whose upper-right entry at $t=1$ is $e^\lambda$.
+The display is what the erroneous power formula produces at $t=1$ when it is also used for
+$k=0$: for $\lambda\ne0$, $\sum_{k\ge0}(k-1)\lambda^{k-1}/k!=e^\lambda-e^\lambda/\lambda=
+\frac{\lambda-1}\lambda e^\lambda$; it is undefined for $\lambda=0$, where
+$e^{tJ_2(0)}=I+tN_2$. (c) For $\tilde A=\lambda I+N_m$, \FP{} replaces $\lambda I$ by the block
+matrix $\diag(A,\dots,A)$, which agrees with $\lambda I$ only if $A$ denotes the $1\times1$ matrix
+$(\lambda)$; the displayed sequence passes from $\tilde A$ directly to the third power; and it
+asserts that $\tilde A^n$ has diagonal $\lambda^n$, first superdiagonal $\lambda^{n-1}$ and no
+other nonzero entries \cite[p.~11]{FP}. By Lemma~\ref{lem:dynamics:jordan}(b) the first
+superdiagonal is $n\lambda^{n-1}$ and the $j$-th superdiagonal is $\binom nj\lambda^{n-j}$, nonzero
+for $2\le j\le\min\{n,m-1\}$ when $\lambda\ne0$. Likewise the $j$-th superdiagonal of $e^{t\tilde
+A}$ is $e^{\lambda t}t^j/j!$ for every $0\le j\le m-1$, not the single superdiagonal
+$\frac{\lambda-1}\lambda e^\lambda$ displayed on \cite[p.~12]{FP}. (d) In the stochastic reading
+these entries are the impulse responses of a vector autoregression and the transition
+coefficients of a linear diffusion; the corrected values $k\lambda^{k-1}$, $\binom kj\lambda^{k-j}$
+and $t^j/j!$ produce the hump-shaped responses of Proposition~\ref{prop:dynamics:hump} and the
+polynomial growth of variances of integrated processes in
+Proposition~\ref{prop:dynamics:integrated}.
+\end{remark}
+
+\Para{\thesection.2. Linear stochastic differential equations and the Lyapunov equation.} Item One of
+\FP{} solves $\dot x=Ax$. Since, in the words of \FP, stochasticity \emph{``stems from device
+imperfection''} \cite[p.~8]{FP}, a moving observer is described by the linear equation with additive noise. Its
+solution is the stochastic version of item One.
+
+\begin{theorem}[Variation of constants; {\cite[Section~5.6]{KaratzasShreve1991}}]\label{thm:dynamics:voc}
+Let $A\in\R^{d\times d}$, $\Sigma\in\R^{d\times m}$, and let $X_0$ be an $\Fc_0$-measurable random
+vector in $\R^d$.
+\textup{(a)} The process
+\begin{equation}\label{eq:dynamics:voc}
+X_t=e^{tA}X_0+\int_0^te^{(t-s)A}\Sigma\,\dd W_s,\qquad t\ge0,
+\end{equation}
+is continuous and adapted and satisfies, almost surely for all $t\ge0$,
+$X_t=X_0+\int_0^tAX_s\,\dd s+\Sigma W_t$, i.e.\ $\dd X_t=AX_t\,\dd t+\Sigma\,\dd W_t$; every
+continuous adapted solution with the initial value $X_0$ is indistinguishable from it.
+\textup{(b)} For $0\le s\le t$, $X_t=e^{(t-s)A}X_s+\xi_{s,t}$ with
+$\xi_{s,t}=\int_s^te^{(t-u)A}\Sigma\,\dd W_u$ independent of $\Fc_s$ and distributed as
+$\Nor(0,Q(t-s))$, where $Q(h)=\int_0^he^{uA}\Sigma\Sigma^\top e^{uA^\top}\dd u$. Hence $X$ is a
+Markov process with Gaussian transition laws $\Nor(e^{hA}x,Q(h))$, and a Gaussian process if
+$X_0$ is Gaussian.
+\textup{(c)} If $\E\abs{X_0}^2<\infty$, $m_0=\E X_0$ and $V_0=\Cov X_0$, then $\E X_t=e^{tA}m_0$,
+$V(t):=\Cov X_t=e^{tA}V_0e^{tA^\top}+Q(t)$ and $\Cov(X_t,X_s)=e^{(t-s)A}V(s)$ for $s\le t$; $V$ is
+the unique solution of $V'=AV+VA^\top+\Sigma\Sigma^\top$, $V(0)=V_0$.
+\end{theorem}
+
+\begin{proof}
+(a) $M_t=\int_0^te^{-sA}\Sigma\,\dd W_s$ is a continuous square-integrable martingale, and
+$X_t=e^{tA}(X_0+M_t)$, since the constant matrix $e^{tA}$ may be taken inside the stochastic
+integral. It\^o's formula \cite[Section~3.3]{KaratzasShreve1991} for $f(t,y)=e^{tA}y$, which is
+of class $C^1$ in $t$ and linear in $y$, so that no second-order term occurs, gives $\dd
+X_t=Ae^{tA}(X_0+M_t)\,\dd t+e^{tA}\,\dd M_t=AX_t\,\dd t+\Sigma\,\dd W_t$. If $X'$ is another
+continuous adapted solution, $D=X-X'$ satisfies $D_t=\int_0^tAD_s\,\dd s$ for all $t$, almost
+surely; hence $\abs{D_t}\le\norm A\int_0^t\abs{D_s}\dd s$, and Gronwall's inequality gives
+$D\equiv0$.
+(b) Subtracting $e^{(t-s)A}$ times \eqref{eq:dynamics:voc} at time $s$ from
+\eqref{eq:dynamics:voc} at time $t$ gives $X_t-e^{(t-s)A}X_s=\xi_{s,t}$. For a continuous
+deterministic $G\colon[s,t]\to\R^{d\times m}$, $\int_s^tG\,\dd W$ is the $L^2$-limit of the sums
+$\sum_iG(u_i)(W_{u_{i+1}}-W_{u_i})$ over partitions of $[s,t]$ with mesh tending to $0$; these
+sums are centered Gaussian vectors independent of $\Fc_s$, with covariances
+$\sum_iG(u_i)G(u_i)^\top(u_{i+1}-u_i)\to\int_s^tGG^\top\dd u$. Characteristic functions show that
+$L^2$-limits of centered Gaussian vectors are centered Gaussian, and independence of $\Fc_s$ is
+preserved in the limit. With $G(u)=e^{(t-u)A}\Sigma$ this proves the claim on $\xi_{s,t}$, and the
+Markov property follows. For $0=t_0<\dots<t_k$ the vectors $X_0,\xi_{t_0,t_1},\dots,
+\xi_{t_{k-1},t_k}$ are independent, each $\xi_{t_{i-1},t_i}$ being independent of
+$\Fc_{t_{i-1}}$, and the $X_{t_i}$ are linear functions of them; so $X$ is Gaussian if $X_0$ is.
+(c) The moment formulas follow from (b), the independence of $X_0$ and $\xi_{0,t}$, and that of
+$X_s$ and $\xi_{s,t}$. Since $\frac{\dd}{\dd u}(e^{uA}Ce^{uA^\top})=A(e^{uA}Ce^{uA^\top})+
+(e^{uA}Ce^{uA^\top})A^\top$ for every matrix $C$, integration gives
+$Q'(t)=e^{tA}\Sigma\Sigma^\top e^{tA^\top}=AQ(t)+Q(t)A^\top+\Sigma\Sigma^\top$, and
+$\frac{\dd}{\dd t}e^{tA}V_0e^{tA^\top}=A(e^{tA}V_0e^{tA^\top})+(e^{tA}V_0e^{tA^\top})A^\top$;
+uniqueness holds for linear differential equations with constant coefficients.
+\end{proof}
+
+\begin{theorem}[Stationary covariance and the Lyapunov equation]\label{thm:dynamics:lyapunov}
+Let $A,\Sigma,X$ be as in Theorem~\ref{thm:dynamics:voc} and $C=\Sigma\Sigma^\top$.
+\textup{(a)} If $\alpha(A)<0$, then $V_\infty=\int_0^\infty e^{sA}Ce^{sA^\top}\dd s$ converges
+absolutely, is symmetric and positive semidefinite, and is the unique solution
+$V\in\R^{d\times d}$ of the Lyapunov equation
+\begin{equation}\label{eq:dynamics:lyapunov}
+AV+VA^\top+C=0 .
+\end{equation}
+\textup{(b)} If $\alpha(A)<0$, then $X_t\convd\Nor(0,V_\infty)$ as $t\to\infty$ for every
+$\Fc_0$-measurable $X_0$, and $\E X_t\to0$, $\Cov X_t\to V_\infty$ if $\E\abs{X_0}^2<\infty$. If
+$X_0\sim\Nor(0,V_\infty)$, then $X$ is a strictly stationary Gaussian process with
+$\Cov(X_{t+h},X_t)=e^{hA}V_\infty$, $h\ge0$, and $\Nor(0,V_\infty)$ is the unique invariant law.
+\textup{(c)} $V_\infty$ is positive definite if and only if
+$\rank(\Sigma,A\Sigma,\dots,A^{d-1}\Sigma)=d$, i.e.\ the noise reaches every direction.
+\textup{(d)} Conversely, if $C$ is positive definite and $X$ is a solution with
+$\E\abs{X_t}^2<\infty$ and $\Cov X_t=V$ for all $t$ (for instance a weakly stationary solution),
+then $\alpha(A)<0$ and $V=V_\infty$.
+\end{theorem}
+
+\begin{proof}
+(a) By Lemma~\ref{lem:dynamics:jordan}(d) with $\alpha(A)+\varepsilon<0$ the integrand is
+$O(e^{2(\alpha(A)+\varepsilon)s})$; symmetry and semidefiniteness are inherited from the
+integrand. Integrating the derivative computed in the proof of Theorem~\ref{thm:dynamics:voc}(c)
+over $[0,R]$ and letting $R\to\infty$ gives $AV_\infty+V_\infty A^\top=\lim_Re^{RA}Ce^{RA^\top}-C
+=-C$. If $V,V'$ both solve \eqref{eq:dynamics:lyapunov}, then $D=V-V'$ satisfies
+$AD+DA^\top=0$, so $\frac{\dd}{\dd s}e^{sA}De^{sA^\top}=e^{sA}(AD+DA^\top)e^{sA^\top}=0$ and
+$D=e^{sA}De^{sA^\top}\to0$ as $s\to\infty$.
+(b) By Theorem~\ref{thm:dynamics:voc}, $X_t=e^{tA}X_0+\xi_{0,t}$ with $e^{tA}X_0\to0$ almost surely
+and $\xi_{0,t}\sim\Nor(0,Q(t))$, $Q(t)\to V_\infty$; the characteristic functions
+$\exp(-\frac12u^\top Q(t)u)$ converge, and Slutsky's lemma gives the convergence in law; the moment
+statements follow from Theorem~\ref{thm:dynamics:voc}(c). If $X_0\sim\Nor(0,V_\infty)$, then
+$\Cov X_t=e^{tA}V_\infty e^{tA^\top}+Q(t)=\int_t^\infty e^{uA}Ce^{uA^\top}\dd u+\int_0^t
+e^{uA}Ce^{uA^\top}\dd u=V_\infty$, the process is Gaussian with mean $0$ and covariance
+$e^{hA}V_\infty$ at lag $h$, which depends on $h$ only, so all finite-dimensional laws are
+shift-invariant. An invariant law $\mu$ satisfies $\mu=\Law(X_t)\to\Nor(0,V_\infty)$ when
+$X_0\sim\mu$, so $\mu=\Nor(0,V_\infty)$.
+(c) $u^\top V_\infty u=\int_0^\infty\abs{\Sigma^\top e^{sA^\top}u}^2\dd s$ vanishes if and only if
+$\Sigma^\top e^{sA^\top}u=0$ for all $s\ge0$, if and only if (derivatives at $s=0$ and the power
+series) $\Sigma^\top(A^\top)^ku=0$ for all $k\ge0$, if and only if (Cayley--Hamilton) this holds
+for $k<d$, i.e.\ $u$ is orthogonal to the range of $(\Sigma,A\Sigma,\dots,A^{d-1}\Sigma)$.
+(d) By Theorem~\ref{thm:dynamics:voc}(c), $0=V'=AV+VA^\top+C$, and
+$V=e^{tA}Ve^{tA^\top}+Q(t)\succeq Q(t)$ is positive definite for $t>0$. Let $\lambda\in\sigma(A)$
+and $w\in\C^d\setminus\{0\}$ with $w^*A=\lambda w^*$; then $A^\top w=\bar\lambda w$ and
+$0=w^*(AV+VA^\top+C)w=2\operatorname{Re}(\lambda)\,w^*Vw+w^*Cw$. As $w^*Vw>0$ and $w^*Cw>0$,
+$\operatorname{Re}\lambda<0$. By (a), $V=V_\infty$.
+\end{proof}
+
+\begin{example}[Damped stochastic oscillator; Ornstein--Uhlenbeck and Vasicek]\label{ex:dynamics:oscillator}
+Let acceleration equal \emph{minus} a multiple of location, with friction and noise:
+$\ddot y=-\kappa y-\gamma\dot y+\sigma\dot W$ with $\kappa,\gamma,\sigma>0$, i.e.\ $X=(y,\dot y)$,
+$A=\begin{psmallmatrix}0&1\\-\kappa&-\gamma\end{psmallmatrix}$, $\Sigma=(0,\sigma)^\top$. The
+eigenvalues of $A$ solve $\lambda^2+\gamma\lambda+\kappa=0$ and have negative real parts, and
+$(\Sigma,A\Sigma)=\begin{psmallmatrix}0&\sigma\\\sigma&-\gamma\sigma\end{psmallmatrix}$ has rank
+$2$. For $V=\begin{psmallmatrix}v_{11}&v_{12}\\v_{12}&v_{22}\end{psmallmatrix}$ the entries of
+\eqref{eq:dynamics:lyapunov} read $2v_{12}=0$, $v_{22}-\kappa v_{11}-\gamma v_{12}=0$ and
+$-2\kappa v_{12}-2\gamma v_{22}+\sigma^2=0$; hence $v_{12}=0$, $v_{22}=\sigma^2/(2\gamma)$ and
+$v_{11}=\sigma^2/(2\gamma\kappa)$. In the stationary state, position and velocity are
+uncorrelated at equal times and $\kappa\Var y=\Var\dot y$ (equipartition); for $\kappa=4$,
+$\gamma=\frac12$, $\sigma=1$, $\Var y=\frac14$ and $\Var\dot y=1$. The velocity equation alone
+($\kappa=0$) is the Ornstein--Uhlenbeck process $\dd v=-\gamma v\,\dd t+\sigma\,\dd W$
+\cite{Uhlenbeck1930theory} with stationary law $\Nor(0,\sigma^2/(2\gamma))$; its affine version
+$\dd r=\kappa(\theta-r)\,\dd t+s\,\dd W$ is the short-rate model of \cite{Vasicek1977equilibrium},
+whose stationary law $\Nor(\theta,s^2/(2\kappa))$ follows from (b) applied to $r-\theta$.
+\end{example}
+
+\FP's sample \emph{``Let location equal acceleration''} \cite[p.~10]{FP} has the opposite sign: $\ddot y=y$, with
+companion matrix $M$ of eigenvalues $\pm1$ (Remark~\ref{rem:dynamics:onetwo}). Adding noise to the
+velocity equation, as the kinematic row of $M$ requires, gives the following result.
+
+\begin{proposition}[Location equals acceleration, with noise]\label{prop:dynamics:saddle}
+Let $\sigma>0$, let $(y_0,v_0)$ be $\Fc_0$-measurable, $W$ one-dimensional, and let $(Y,V)$ solve
+$\dd Y_t=V_t\,\dd t$, $\dd V_t=Y_t\,\dd t+\sigma\,\dd W_t$, $(Y_0,V_0)=(y_0,v_0)$.
+\textup{(a)} $Y_t=y_0\cosh t+v_0\sinh t+\sigma\int_0^t\sinh(t-s)\,\dd W_s$.
+\textup{(b)} $S=Y+V$ and $U=Y-V$ solve $\dd S=S\,\dd t+\sigma\,\dd W$ and $\dd U=-U\,\dd t-
+\sigma\,\dd W$: an explosive and a stable Ornstein--Uhlenbeck process driven by the same noise, and
+$U_t\convd\Nor(0,\sigma^2/2)$.
+\textup{(c)} $e^{-t}Y_t\to Z:=\frac12\big(y_0+v_0+\sigma\int_0^\infty e^{-s}\dd W_s\big)$ almost
+surely, and in $L^2$ if $y_0,v_0\in L^2$; conditionally on $\Fc_0$,
+$Z\sim\Nor(\frac12(y_0+v_0),\sigma^2/8)$.
+\textup{(d)} $\Var(Y_t\mid\Fc_0)=\sigma^2(\frac14\sinh2t-\frac12t)\sim\sigma^2e^{2t}/8$.
+\textup{(e)} For no initial law is $Y$ a stationary process.
+\end{proposition}
+
+\begin{proof}
+(a) $M^2=I$, so $e^{tM}=\cosh t\,I+\sinh t\,M$, and (a) is the first coordinate of
+\eqref{eq:dynamics:voc} with $\Sigma=\sigma e_2$. (b) is immediate from the equations, and the
+law of $U_t$ follows from Theorem~\ref{thm:dynamics:lyapunov}(b) with $A=-1$, $V_\infty=\sigma^2/2$.
+(c) Integration by parts (It\^o's product rule with a deterministic $C^1$ factor) gives
+$\int_0^te^{-s}\dd W_s=e^{-t}W_t+\int_0^te^{-s}W_s\,\dd s$ and
+$\int_0^te^{s}\dd W_s=e^tW_t-\int_0^te^sW_s\,\dd s$. As $W_s/s\to0$ almost surely
+\cite[Section~2.9]{KaratzasShreve1991}, $\abs{W_s}\le K(1+s)$ for a finite random $K$; hence
+$\int_0^te^{-s}\dd W_s\to\int_0^\infty e^{-s}W_s\,\dd s$ and
+$e^{-2t}\abs{\int_0^te^s\dd W_s}\le2K(1+t)e^{-t}\to0$ almost surely; the same limits hold in
+$L^2$ by the It\^o isometry, the second moments being $\frac12e^{-2t}$ and
+$\frac12e^{-4t}(e^{2t}-1)$. By \eqref{eq:dynamics:voc}, $e^{-t}S_t=S_0+\sigma\int_0^te^{-s}\dd W_s$
+and $e^{-t}U_t=e^{-2t}U_0-\sigma e^{-2t}\int_0^te^s\dd W_s$, so $e^{-t}Y_t=\frac12e^{-t}(S_t+U_t)
+\to Z$. The variable $\int_0^\infty e^{-s}\dd W_s$ is $\Nor(0,\frac12)$ and independent of
+$\Fc_0$, which gives the conditional law. (d) By the It\^o isometry the conditional variance is
+$\sigma^2\int_0^t\sinh^2u\,\dd u=\sigma^2\int_0^t\frac12(\cosh2u-1)\,\dd u$. (e) If $Y$ were
+stationary, $\Prob(\abs{e^{-t}Y_t}>\varepsilon)=\Prob(\abs{Y_0}>\varepsilon e^t)\to0$ for every
+$\varepsilon>0$, contradicting (c), because $\Prob(Z=0)=\E[\Prob(Z=0\mid\Fc_0)]=0$.
+\end{proof}
+
+Thus the location in terms of time is $Y_t\approx Ze^t$ with a random amplitude $Z$ that
+aggregates the initial state and all shocks with geometrically decaying weights. This is the
+continuous-time form of the explosive autoregressions of \thesection.4, and it is the reason why
+least squares in explosive models has a non-Gaussian (Cauchy) limit. For the matrices $\tilde
+A=\lambda I+N$ of \FP{} in arbitrary dimension (\emph{``Assume compatibility of matrix dimensions
+in all computation''} \cite[p.~11]{FP}) a stable spectrum does not keep the stationary fluctuations small.
+
+\begin{proposition}[Non-normal amplification in high dimension]\label{prop:dynamics:nonnormal}
+Let $m\ge2$, $\mu>0$, $\sigma>0$, $W$ one-dimensional, and $\dd X=J_m(-\mu)X\,\dd t+\sigma
+e_m\,\dd W$, i.e.\ $\dd X^i=(-\mu X^i+X^{i+1})\,\dd t$ for $i<m$ and $\dd X^m=-\mu X^m\,\dd t
++\sigma\,\dd W$. Then $\alpha(J_m(-\mu))=-\mu$, and the stationary covariance satisfies
+\begin{equation}\label{eq:dynamics:nonnormal}
+V_\infty(i,i)=\frac{\sigma^2}{(2\mu)^{2(m-i)+1}}\binom{2(m-i)}{m-i},\qquad1\le i\le m;
+\end{equation}
+in particular $V_\infty(m,m)=\sigma^2/(2\mu)$ and, for $\mu=\frac12$,
+$V_\infty(1,1)/V_\infty(m,m)=\binom{2m-2}{m-1}\ge4^{m-1}/(2\sqrt{m-1})$.
+\end{proposition}
+
+\begin{proof}
+By Lemma~\ref{lem:dynamics:jordan}(a),(c), $(e^{sJ_m(-\mu)}e_m)_i=e^{-\mu s}s^{m-i}/(m-i)!$, so
+$V_\infty(i,i)=\sigma^2\int_0^\infty e^{-2\mu s}s^{2(m-i)}\dd s/((m-i)!)^2=
+\sigma^2(2(m-i))!/(((m-i)!)^2(2\mu)^{2(m-i)+1})$. For the lower bound let
+$c_k=\binom{2k}k$; then $c_1=2$ and $c_{k+1}=c_k\cdot2(2k+1)/(k+1)$, and $c_k\ge4^k/(2\sqrt k)$
+implies $c_{k+1}\ge4^{k+1}/(2\sqrt{k+1})$ because $(2k+1)^2\ge4k(k+1)$.
+\end{proof}
+
+For $\mu=\frac12$ every mode decays at rate $\frac12$, yet the first coordinate of a chain of
+$m=11$ coupled nodes fluctuates with $184756$ times the variance of the last; for $m=21$ the
+factor is $1.38\cdot10^{11}$. In regime (D2) the spectrum of the drift therefore says little
+about the size of stationary fluctuations; what matters is the non-normality of $A$, measured
+for instance by its $\varepsilon$-pseudospectra \cite{Trefethen2005pseudospectra}. (The word
+\emph{pseudospectral} in \FP{} refers to a collocation method of numerical optimal control; the
+coincidence of names with the pseudospectra of non-normal matrices is only terminological.)
+
+\Para{\thesection.3. Vector autoregressions, Jordan blocks and impulse responses.} The discrete-time
+counterpart of item One is the vector autoregression, the workhorse of empirical macroeconomics
+and finance \cite{Sims1980,Lutkepohl2005,Hamilton1994}; the powers computed in items Three and
+Four of \FP{} are its impulse responses.
+
+\begin{theorem}[Stationary vector autoregressions]\label{thm:dynamics:var}
+Let $A\in\R^{D\times D}$ and let $(\varepsilon_t)_{t\in\Z}$ be white noise in $\R^D$: $\E
+\varepsilon_t=0$ and $\E\varepsilon_t\varepsilon_s^\top=\delta_{ts}\Omega$. Consider the VAR$(1)$
+equation $X_t=AX_{t-1}+\varepsilon_t$, $t\in\Z$.
+\textup{(a)} If $\rho(A)<1$, then
+\begin{equation}\label{eq:dynamics:wold}
+X_t=\sum_{k\ge0}A^k\varepsilon_{t-k}
+\end{equation}
+converges absolutely almost surely and in $L^2$, solves the equation, and is its unique solution
+with $\sup_t\E\abs{X_t}^2<\infty$. It is weakly stationary with mean $0$ and
+$\Cov(X_{t+h},X_t)=A^h\Gamma$ for $h\ge0$, where $\Gamma=\sum_{k\ge0}A^k\Omega(A^k)^\top$ is the
+unique solution of the discrete Lyapunov equation $\Gamma=A\Gamma A^\top+\Omega$; it is strictly
+stationary if $(\varepsilon_t)$ is \iid. The impulse response of $X_{t+k}$ to $\varepsilon_t$ is
+$\Psi_k=A^k$, and $A^kX_t$ is the best linear predictor of $X_{t+k}$ given $(X_s)_{s\le t}$.
+\textup{(b)} If $\rho(A)<1$ and the equation is started at time $0$ from any $X_0'\in L^2$, then
+$X'_t-X_t=A^t(X'_0-X_0)$, so $\E\abs{X_t'-X_t}^2\le K^2(\rho(A)+\varepsilon)^{2t}\E\abs{X'_0-X_0}^2$
+with $K$ from Lemma~\ref{lem:dynamics:jordan}(d): the initial condition is forgotten geometrically.
+\textup{(c)} Conversely, if $\Omega$ is positive definite and the equation has a weakly stationary
+solution with $\Cov(\varepsilon_t,X_{t-1})=0$ for all $t$ (a causal solution), then $\rho(A)<1$.
+\end{theorem}
+
+\begin{proof}
+(a) By Lemma~\ref{lem:dynamics:jordan}(d), $\sum_k\norm{A^k}<\infty$. Since
+$\E\abs{\varepsilon_t}\le(\tr\Omega)^{1/2}$, monotone convergence gives
+$\E\sum_k\norm{A^k}\abs{\varepsilon_{t-k}}<\infty$, hence absolute convergence almost surely;
+orthogonality of the $\varepsilon_t$ gives $\E\abs{\sum_{k=K}^LA^k\varepsilon_{t-k}}^2=
+\sum_{k=K}^L\tr(A^k\Omega A^{k\top})\le\tr\Omega\sum_{k\ge K}\norm{A^k}^2\to0$, hence
+convergence in $L^2$ to the same limit. Splitting off the term $k=0$ shows that the series solves
+the equation. If $X,X'$ are solutions with bounded second moments, iteration gives
+$X_t-X'_t=A^k(X_{t-k}-X'_{t-k})$ for every $k$, whose second moment is at most
+$\norm{A^k}^2\cdot4\sup_s\max(\E\abs{X_s}^2,\E\abs{X'_s}^2)\to0$. The covariances follow from
+\eqref{eq:dynamics:wold} and orthogonality; $\Gamma=A\Gamma A^\top+\Omega$ is obtained by splitting
+off the term $k=0$, and if $\Gamma'$ is another solution, $\Gamma-\Gamma'=A^k(\Gamma-\Gamma')
+A^{k\top}\to0$. For \iid{} noise, $X$ is a fixed measurable function of the shifted noise
+sequence, whence strict stationarity. $X_{t+k}=A^kX_t+\sum_{j<k}A^j\varepsilon_{t+k-j}$, and the
+last sum is uncorrelated with the closed linear span of $\{X_s:s\le t\}$, which lies in that of
+$\{\varepsilon_s:s\le t\}$; so $A^kX_t$ is the orthogonal projection.
+(b) is immediate from the equation and Lemma~\ref{lem:dynamics:jordan}(d).
+(c) Causality gives $\Gamma:=\Cov X_t=A\Gamma A^\top+\Omega$. If $w^*A=\lambda w^*$ with $w\ne0$,
+then $w^*\Gamma w=\abs\lambda^2w^*\Gamma w+w^*\Omega w$, i.e.\
+$(1-\abs\lambda^2)\,w^*\Gamma w=w^*\Omega w>0$; as $w^*\Gamma w\ge0$, this forces
+$w^*\Gamma w>0$ and $\abs\lambda<1$.
+\end{proof}
+
+Causality cannot be dropped in (c): for $\abs a>1$ the scalar equation $X_t=aX_{t-1}+\varepsilon_t$
+has the stationary non-causal solution $X_t=-\sum_{k\ge1}a^{-k}\varepsilon_{t+k}$, which depends on
+the future. For filtering and forecasting (the recurrent encoders of Section~\ref{sec:obscnn},
+whose optimal linear filter is the Kalman filter of Theorem~\ref{thm:obscnn:kalman}) only causal
+solutions are relevant, and for them stationarity is equivalent to $\rho(A)<1$.
+
+A Jordan block at the eigenvalue $1$, item Three of \FP{} with $\lambda=1$, produces integrated
+processes, and the corrected power formula \eqref{eq:dynamics:jordan2} determines their variance
+growth.
+
+\begin{proposition}[Unit-root Jordan blocks generate integrated processes]\label{prop:dynamics:integrated}
+Let $m\ge2$, $J=J_m(1)$, let $(\varepsilon_t)_{t\ge1}$ be white noise in $\R^m$ with covariance
+$\Omega=(\omega_{ij})$, $X_0=0$ and $X_t=JX_{t-1}+\varepsilon_t$ for $t\ge1$; put $X_t=0$ and
+$\varepsilon_t=0$ for $t\le0$, and let $\mathsf L$ be the lag operator.
+\textup{(a)} $X_t=\sum_{k=0}^{t-1}J^k\varepsilon_{t-k}$ with $(J^k)_{ij}=\binom k{j-i}$ for
+$j\ge i$, and $(1-\mathsf L)^mX_t=\operatorname{adj}(I-J\mathsf L)\varepsilon_t$ for all $t\in\Z$,
+a moving average of order at most $m-1$ of the noise.
+\textup{(b)} For $m=2$ the first coordinate $Y_t=X_{1,t}$ has
+$\Var Y_t=t\,\omega_{11}+t(t-1)\,\omega_{12}+\frac16(t-1)t(2t-1)\,\omega_{22}$, which is
+asymptotic to $\omega_{22}t^3/3$ if $\omega_{22}>0$; $\Delta Y_t=X_{2,t-1}+\varepsilon_{1,t}$ has
+variance $(t-1)\omega_{22}+\omega_{11}$, and $\Delta^2Y_t=\varepsilon_{1,t}-\varepsilon_{1,t-1}+
+\varepsilon_{2,t-1}$ is a weakly stationary moving average for $t\ge2$: $Y$ is integrated of
+order two.
+\textup{(c)} If $\varepsilon_t=\eta_te_m$ with $\Var\eta_t=\sigma^2$, then $\Var
+X_{1,t}=\sigma^2\sum_{k=0}^{t-1}\binom k{m-1}^2\sim\sigma^2t^{2m-1}/((2m-1)((m-1)!)^2)$.
+\textup{(d)} In continuous time, $\dd X=N_mX\,\dd t+\sigma e_m\,\dd W$, $X_0=0$ (location,
+velocity, acceleration, \dots, with noise in the highest derivative: $\tilde A$ of \FP{} with
+$\lambda=0$) gives $X_{1,t}=\sigma\int_0^t\frac{(t-s)^{m-1}}{(m-1)!}\dd W_s$ and $\Var
+X_{1,t}=\sigma^2t^{2m-1}/((2m-1)((m-1)!)^2)$ exactly; for $m=2$ (acceleration equals noise)
+$\Var X_{1,t}=\sigma^2t^3/3$.
+\end{proposition}
+
+\begin{proof}
+(a) The first formula follows by iteration and the second from
+Lemma~\ref{lem:dynamics:jordan}(b). With the zero extension, $(I-J\mathsf L)X_t=\varepsilon_t$
+for all $t\in\Z$. The entries of $\operatorname{adj}(I-Jz)$ are minors of order $m-1$, hence
+polynomials of degree at most $m-1$, and $\operatorname{adj}(I-Jz)(I-Jz)=\det(I-Jz)I=(1-z)^mI$
+because $I-Jz$ is upper triangular with diagonal $1-z$. Applying the polynomial identity in
+$\mathsf L$ gives the claim.
+(b) By \eqref{eq:dynamics:jordan2}, $Y_t=\sum_{k=0}^{t-1}(\varepsilon_{1,t-k}+k\varepsilon_{2,t-k})$,
+whose variance is $\sum_{k<t}(\omega_{11}+2k\omega_{12}+k^2\omega_{22})$. The first row of the
+recursion is $Y_t=Y_{t-1}+X_{2,t-1}+\varepsilon_{1,t}$, and $X_{2,t-1}=\sum_{s<t}\varepsilon_{2,s}$
+is uncorrelated with $\varepsilon_{1,t}$; differencing once more uses $\Delta
+X_{2,t-1}=\varepsilon_{2,t-1}$ for $t\ge2$.
+(c) $(J^k)_{1m}=\binom k{m-1}$, and $\binom k{m-1}^2\sim k^{2m-2}/((m-1)!)^2$, so the sum is
+asymptotic to $t^{2m-1}/((2m-1)((m-1)!)^2)$ by comparison with $\sum_{k<t}k^{2m-2}$.
+(d) By Theorem~\ref{thm:dynamics:voc} and Lemma~\ref{lem:dynamics:jordan}(c),
+$(e^{uN_m}e_m)_1=u^{m-1}/(m-1)!$; the variance is $\sigma^2\int_0^tu^{2m-2}\dd u/((m-1)!)^2$ by
+the It\^o isometry.
+\end{proof}
+
+The leading constants in (c) and (d) coincide: the discrete chain and the continuous kinematic
+chain are two sides of the simplest portal between the discrete realm and the continuum
+(Section~\ref{sec:continuum}). Least squares for autoregressions with repeated unit roots is
+treated in \cite{Chan1988limiting}. A Jordan block inside the unit circle produces a
+second, transient phenomenon.
+
+\begin{proposition}[Hump-shaped impulse responses and transient amplification]\label{prop:dynamics:hump}
+Let $0<r<1$ and $J=J_2(r)$, so that $X_t=JX_{t-1}+\varepsilon_t$ is stationary with $\rho(J)=r$.
+\textup{(a)} The response of the first coordinate to a unit shock in the second,
+$f(k)=\Psi_k(1,2)=kr^{k-1}$, satisfies $f(k+1)\ge f(k)$ if and only if $k\le r/(1-r)$; it rises
+from $f(0)=0$, attains its maximum at $k^*=\lfloor r/(1-r)\rfloor+1$, decreases afterwards to
+$0$, and $\max_kf(k)\ge\frac r{1-r}e^{-1/r}$.
+\textup{(b)} $\norm{J^k}=\frac12r^{k-1}\big(k+\sqrt{k^2+4r^2}\big)$ for $k\ge0$; thus
+$\norm{J^1}>\norm{J^0}=1$, $\norm{J^k}\to0$, and $\sup_k\norm{J^k}\ge\frac r{1-r}e^{-1/r}\to\infty$
+as $r\uparrow1$, whereas the normal matrix $rI_2$ with the same spectrum has $\norm{(rI_2)^k}=r^k$.
+\textup{(c)} If $\Omega=\sigma^2I_2$, the stationary variance of the first coordinate is
+$\Gamma_{11}=\sigma^2\big(\frac1{1-r^2}+\frac{1+r^2}{(1-r^2)^3}\big)$, against $\sigma^2/(1-r^2)$
+for $rI_2$.
+\end{proposition}
+
+\begin{proof}
+(a) $f(k+1)/f(k)=r(k+1)/k\ge1$ if and only if $k\le r/(1-r)$. For the bound let
+$k_0=\lfloor1/(1-r)\rfloor\ge1$; then $k_0\ge r/(1-r)$ and $k_0\le1/(1-r)$, so
+$f(k_0)\ge k_0r^{k_0}\ge\frac r{1-r}r^{1/(1-r)}$, and $\log r\ge1-1/r$ gives
+$r^{1/(1-r)}\ge e^{-1/r}$.
+(b) For $B=\begin{psmallmatrix}a&b\\0&a\end{psmallmatrix}$ with $a,b\ge0$ the singular values
+satisfy $s_1s_2=a^2$ and $s_1^2+s_2^2=2a^2+b^2$, so $(s_1-s_2)^2=b^2$, $(s_1+s_2)^2=b^2+4a^2$, and
+$\norm B=s_1=\frac12(b+\sqrt{b^2+4a^2})$; insert $a=r^k$, $b=kr^{k-1}$ from
+\eqref{eq:dynamics:jordan2}. The remaining claims follow from $\norm{J^k}\ge f(k)$ and (a).
+(c) By Theorem~\ref{thm:dynamics:var}(a), $\Gamma_{11}=\sigma^2\sum_k((J^k)_{11}^2+(J^k)_{12}^2)
+=\sigma^2\sum_k(r^{2k}+k^2r^{2k-2})$, and $\sum_kk^2x^{k-1}=(1+x)/(1-x)^3$ for $\abs x<1$.
+\end{proof}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=0.3cm,y=1.05cm]
+\draw[->] (0,0) -- (42,0) node[right] {$k$};
+\draw[->] (0,0) -- (0,4.6);
+\foreach \y in {1,2,3,4} \draw (0,\y) -- (-0.35,\y) node[left] {\small $\y$};
+\foreach \x in {0,10,20,30,40} \draw (\x,0) -- (\x,-0.1) node[below] {\small $\x$};
+\draw[thick] plot[domain=0:40,samples=41] (\x,{\x*0.9^(\x-1)});
+\draw[densely dotted,thick] plot[domain=0:40,samples=41]
+  (\x,{0.9^(\x-1)*(\x+sqrt(\x*\x+3.24))/2});
+\draw[dashed] plot[domain=0:40,samples=41] (\x,{0.9^\x});
+\draw[thin] (10,3.874) -- (10,4.3) node[above] {\small $k^*$};
+\node[right] at (24,4.2) {\small $\norm{J^k}$ (dotted)};
+\node[right] at (24,3.6) {\small $\Psi_k(1,2)=k\,0.9^{k-1}$ (solid)};
+\node[right] at (24,3.0) {\small $\norm{(0.9I)^k}=0.9^k$ (dashed)};
+\end{tikzpicture}
+\caption{Impulse responses of the stationary VAR$(1)$ with the Jordan block $J=J_2(0.9)$ of item
+Three of \FP{} (Proposition~\ref{prop:dynamics:hump}). The cross response $k\,0.9^{k-1}$ rises to
+$3.874$ at the lags $k=9,10$ before decaying, and $\norm{J^k}$ peaks at $3.913$ ($k=9$), although
+both eigenvalues equal $0.9$; the normal matrix $0.9\,I_2$ decays monotonically.}
+\label{fig:dynamics:hump}
+\end{figure}
+
+\begin{example}[Numbers for item Three]\label{ex:dynamics:hump}
+For $r=0.9$, $r/(1-r)=9$, so $f(9)=f(10)=9\cdot0.9^8=3.874$ is the maximal cross response, above
+the lower bound $\frac{0.9}{0.1}e^{-1/0.9}=2.963$ of Proposition~\ref{prop:dynamics:hump}(a);
+the spectral norm reaches $\max_k\norm{J^k}=3.913$ at $k=9$ (Figure~\ref{fig:dynamics:hump}).
+With $\Omega=I_2$ the stationary variance of the first coordinate is $\Gamma_{11}=269.15$, compared
+with $5.263$ for $0.9I_2$, a factor $51.1$. Hump-shaped responses of this kind, which peak after
+several periods although every eigenvalue is inside the unit circle, are frequently found in
+estimated macroeconomic impulse responses, the tool introduced by Sims \cite{Sims1980}; the Jordan
+block of item Three is their simplest mechanism.
+\end{example}
+
+\Para{\thesection.4. The Fibonacci recursion as an explosive autoregression; least squares in three
+regimes.} Item Four of \FP{} iterates the Fibonacci matrix. Driven by noise, the Fibonacci recursion
+is an autoregression of order two with one explosive and one stable root.
+
+\begin{proposition}[The Fibonacci matrix and the Fibonacci autoregression]\label{prop:dynamics:fib}
+Let $F=\begin{psmallmatrix}1&1\\1&0\end{psmallmatrix}$, let $(F_k)_{k\ge0}$ be the Fibonacci
+numbers ($F_0=0$, $F_1=1$, $F_{k+1}=F_k+F_{k-1}$), $\phi=\frac{1+\sqrt5}2$ and
+$\psi=\frac{1-\sqrt5}2=-1/\phi$.
+\textup{(a)} $F^k=\begin{psmallmatrix}F_{k+1}&F_k\\F_k&F_{k-1}\end{psmallmatrix}$ for $k\ge1$;
+$\sigma(F)=\{\phi,\psi\}$ with eigenvectors $(\phi,1)^\top$ and $(\psi,1)^\top$;
+$F^k=\phi^kP_\phi+\psi^kP_\psi$ with the complementary orthogonal projections
+$P_\phi=(F-\psi I)/\sqrt5$ and $P_\psi=(\phi I-F)/\sqrt5$; $F_k=(\phi^k-\psi^k)/\sqrt5$ (Binet);
+$e^{tF}=e^{\phi t}P_\phi+e^{\psi t}P_\psi$, and the solution of $\dot x=Fx$, $x(0)=(1,0)^\top$, is
+\begin{equation}\label{eq:dynamics:fibode}
+x(t)=\tfrac1{\sqrt5}\big(e^{\phi t}(\phi,1)^\top-e^{\psi t}(\psi,1)^\top\big).
+\end{equation}
+\textup{(b)} Let $(\varepsilon_t)_{t\ge1}$ be \iid{} with mean $0$ and variance
+$\sigma^2\in(0,\infty)$, let $(Y_0,Y_{-1})$ be independent of $(\varepsilon_t)$, and let
+$Y_t=Y_{t-1}+Y_{t-2}+\varepsilon_t$ for $t\ge1$, i.e.\ $(Y_t,Y_{t-1})^\top=F(Y_{t-1},Y_{t-2})^\top
++\varepsilon_te_1$. Then $V_t=Y_t-\psi Y_{t-1}$ and $U_t=Y_t-\phi Y_{t-1}$ satisfy
+$V_t=\phi V_{t-1}+\varepsilon_t$ and $U_t=\psi U_{t-1}+\varepsilon_t$ for $t\ge1$, and
+$Y_t=(\phi V_t-\psi U_t)/\sqrt5$.
+\textup{(c)} $\phi^{-t}Y_t\to\frac\phi{\sqrt5}\big(V_0+\sum_{s\ge1}\phi^{-s}\varepsilon_s\big)$ almost
+surely, and in $L^2$ if $Y_0,Y_{-1}\in L^2$; $U$ is an autoregression with coefficient $\psi$,
+$\abs\psi<1$, which forgets its initial value geometrically.
+\end{proposition}
+
+\begin{proof}
+(a) $F^{k+1}=F^kF$ has rows $(F_{k+1}+F_k\ \ F_{k+1})$ and $(F_k+F_{k-1}\ \ F_k)$. The
+characteristic polynomial is $\lambda^2-\lambda-1$, with roots $\phi,\psi$; $\phi+\psi=1$,
+$\phi\psi=-1$, $\phi-\psi=\sqrt5$, and $F(\phi,1)^\top=(\phi+1,\phi)^\top=\phi(\phi,1)^\top$
+because $\phi^2=\phi+1$, likewise for $\psi$. $P_\phi$ and $P_\psi$ are symmetric,
+$P_\phi+P_\psi=I$, $\phi P_\phi+\psi P_\psi=F$, and $P_\phi P_\psi=-(F^2-F-I)/5=0$ by the
+Cayley--Hamilton theorem; hence they are complementary orthogonal projections and
+$F^k=\phi^kP_\phi+\psi^kP_\psi$. The $(2,1)$ entries $\pm1/\sqrt5$ give Binet's formula, the
+exponential series gives $e^{tF}$, and $P_\phi e_1=(\phi,1)^\top/\sqrt5$,
+$P_\psi e_1=-(\psi,1)^\top/\sqrt5$ (as $1-\psi=\phi$) give \eqref{eq:dynamics:fibode}.
+(b) $V_t-\phi V_{t-1}=Y_t-(\phi+\psi)Y_{t-1}+\phi\psi Y_{t-2}=Y_t-Y_{t-1}-Y_{t-2}=\varepsilon_t$,
+symmetrically for $U$, and $\phi V_t-\psi U_t=(\phi-\psi)Y_t$.
+(c) $\phi^{-t}V_t=V_0+\sum_{s=1}^t\phi^{-s}\varepsilon_s$ is a martingale bounded in $L^2$
+($\sum_s\phi^{-2s}=1/(\phi^2-1)=1/\phi$), so it converges almost surely and in $L^2$
+(Theorem~\ref{thm:prelim:doob}). Further $\phi^{-t}U_t=(\psi/\phi)^tU_0+\phi^{-t}\sum_{s=1}^t
+\psi^{t-s}\varepsilon_s$, and the second moment of the last term is at most
+$\phi^{-2t}\sigma^2/(1-\psi^2)$, which is summable in $t$; by Chebyshev's inequality and the
+Borel--Cantelli lemma $\phi^{-t}U_t\to0$ almost surely, and also in $L^2$. Insert both limits in
+(b).
+\end{proof}
+
+\begin{remark}[Correction to {\cite[p.~10]{FP}}]\label{rem:dynamics:fibcorr}
+In item Four, \FP{} states \emph{``Eigenvectors $v_1,v_2$ of $A$ are $v_1=[+\phi\ 1]^\top$,
+$v_1=[-\phi\ 1]^\top$ with respective eigenvalues $\lambda_1=\phi$ and $\lambda_2=\phi$''} and then
+solves for $c_1,c_2$ in $x(t)=c_1e^{\phi t}[\phi\ 1]^\top+c_2e^{-\phi t}[-\phi\ 1]^\top$
+\cite[p.~10]{FP}. (a) The eigenvalues of $F$ are $\phi$ and $\psi=-1/\phi\approx-0.618$, not $\phi$
+twice: $\tr F=1=\phi+\psi$, whereas a double eigenvalue $\phi$ would give the trace
+$2\phi\approx3.236$; and $\det F=-1=\phi\psi$. (b) $(-\phi,1)^\top$ is not an eigenvector:
+$F(-\phi,1)^\top=(1-\phi,-\phi)^\top$ equals $\lambda(-\phi,1)^\top$ only if $\lambda=-\phi$ and
+$1-\phi=\phi^2$, whereas $\phi^2=\phi+1$. The eigenvector for $\psi$ is $(\psi,1)^\top$,
+proportional to $(1,-\phi)^\top$ and orthogonal to $(\phi,1)^\top$, as it must be for the
+symmetric matrix $F$; the second label $v_1$ should read $v_2$. (c) Accordingly the second mode of
+$x(t)$ is $e^{\psi t}=e^{-t/\phi}$, not $e^{-\phi t}$. (d) The constants are fixed by
+$x(0)=(1,0)^\top$ and do not depend on $t$: $c_1=-c_2=1/\sqrt5$, by \eqref{eq:dynamics:fibode}.
+The expressions of \FP, e.g.\ $c_2=(e^{-\phi t}\phi-e^{-2\phi t}\phi)^{-1}$, depend on $t$ and are
+undefined at $t=0$, where the denominator vanishes. (e) In the list of powers,
+$F^4=\begin{psmallmatrix}5&3\\3&2\end{psmallmatrix}$, whereas \FP{} writes
+$[[5\ 2]^\top[3\ 2]^\top]$; and the last matrix listed, $[[F_n\ F_{n-1}]^\top[F_{n-1}\
+F_{n-2}]^\top]$, is $F^{n-1}$, not $F^n$. (f) The correction matters statistically. With the true
+eigenvalues, the noisy Fibonacci recursion of Proposition~\ref{prop:dynamics:fib}(b) splits into an
+explosive autoregression $V$ (root $\phi$) and a stationary one $U$ (root $\psi$), and $Y_t$ grows
+like $\phi^t$. With the double eigenvalue $\phi$ claimed by \FP, the autoregressive polynomial
+would be $(1-\phi z)^2$, whose companion matrix is similar to the Jordan block $J_2(\phi)$ (a
+symmetric matrix with a double eigenvalue $\phi$ would be $\phi I\ne F$); by
+Lemma~\ref{lem:dynamics:jordan}(b) such a process grows like $t\phi^t$ and has no stationary
+component. Recurrent encoders inherit the same dichotomy: gradients propagated through the
+Fibonacci recursion grow like $\phi^k$ (Section~\ref{sec:obscnn}).
+\end{remark}
+
+The growth rate of the data decides how fast autoregressive coefficients can be learned. We treat
+the scalar case, which by Proposition~\ref{prop:dynamics:fib}(b) covers each component of the
+Fibonacci autoregression once the other root is known.
+
+\begin{theorem}[Least squares in the stationary, unit-root and explosive regimes]\label{thm:dynamics:ar1}
+Let $(\varepsilon_t)_{t\ge1}$ be \iid{} with $\E\varepsilon_1=0$ and
+$\E\varepsilon_1^2=\sigma^2\in(0,\infty)$, let $Y_0$ be independent of $(\varepsilon_t)_{t\ge1}$,
+$Y_t=\rho Y_{t-1}+\varepsilon_t$ for $t\ge1$, $\Fc_t=\sigma(Y_0,\varepsilon_1,\dots,\varepsilon_t)$,
+and let $\hat\rho_T=\sum_{t=1}^TY_tY_{t-1}/\sum_{t=1}^TY_{t-1}^2$ be the least-squares estimator
+(put $\hat\rho_T=0$ if the denominator vanishes). Where the denominator is positive,
+\begin{equation}\label{eq:dynamics:lsrep}
+\hat\rho_T-\rho=\frac{\sum_{t=1}^TY_{t-1}\varepsilon_t}{\sum_{t=1}^TY_{t-1}^2}.
+\end{equation}
+\textup{(a)} \textup{(Stationary regime.)} If $\abs\rho<1$ and $\E Y_0^2<\infty$, then
+$\sqrt T(\hat\rho_T-\rho)\convd\Nor(0,1-\rho^2)$.
+\textup{(b)} \textup{(Unit root.)} If $\rho=1$ and $Y_0=0$, then, with a standard Brownian motion
+$W$,
+\begin{equation}\label{eq:dynamics:df}
+T(\hat\rho_T-1)\convd\frac{W(1)^2-1}{2\int_0^1W(r)^2\dd r}=\frac{\int_0^1W\,\dd W}{\int_0^1W(r)^2\dd r},
+\end{equation}
+and $\Prob(\hat\rho_T<1)\to\Prob(\abs{\Nor(0,1)}<1)=0.6827$.
+\textup{(c)} \textup{(Explosive regime.)} If $\abs\rho>1$, $Y_0=0$ and $\varepsilon_1\sim
+\Nor(0,\sigma^2)$, then $\rho^{-t}Y_t\to Z:=\sum_{s\ge1}\rho^{-s}\varepsilon_s$ almost surely and
+in $L^2$, and $\frac{\rho^T}{\rho^2-1}(\hat\rho_T-\rho)$ converges in law to the standard Cauchy
+law.
+\end{theorem}
+
+Part (a) is classical \cite[Chapter~8]{BrockwellDavis1991}, (b) is due to Dickey and Fuller
+\cite{DickeyFuller1979}, in the functional form of Phillips \cite{Phillips1987}, and (c) to White
+\cite{White1958} and Anderson \cite{Anderson1959}; we give complete proofs, using Donsker's
+invariance principle in (b) and the martingale central limit theorem in (a).
+
+\begin{proof}
+\eqref{eq:dynamics:lsrep} follows by inserting $Y_t=\rho Y_{t-1}+\varepsilon_t$. Since
+$Y_{t-1}$ is $\Fc_{t-1}$-measurable and $\varepsilon_t$ is independent of $\Fc_{t-1}$, the terms
+$Y_{t-1}\varepsilon_t$ are martingale differences, orthogonal in $L^2$ when $Y_{t-1}\in L^2$.
+
+(a) Summing $Y_t^2=\rho^2Y_{t-1}^2+2\rho Y_{t-1}\varepsilon_t+\varepsilon_t^2$ over $t\le T$ gives
+$(1-\rho^2)\sum_tY_{t-1}^2=\sum_t\varepsilon_t^2+2\rho\sum_tY_{t-1}\varepsilon_t+Y_0^2-Y_T^2$. As
+$Y_t=\rho^tY_0+S_t$ with $S_t=\sum_{s=1}^t\rho^{t-s}\varepsilon_s$, we have $\sup_t\E Y_t^2\le
+c:=2\E Y_0^2+2\sigma^2/(1-\rho^2)$, hence $\E(\sum_tY_{t-1}\varepsilon_t)^2\le\sigma^2cT$ and
+$\E\abs{Y_0^2-Y_T^2}\le2c$. With the strong law of large numbers for $\sum_t\varepsilon_t^2$ this
+gives $T^{-1}\sum_tY_{t-1}^2\convp\sigma^2/(1-\rho^2)$. The array $\xi_{T,t}=T^{-1/2}Y_{t-1}
+\varepsilon_t$ consists of martingale differences with $\sum_t\E[\xi_{T,t}^2\mid\Fc_{t-1}]=
+\sigma^2T^{-1}\sum_tY_{t-1}^2\convp\sigma^4/(1-\rho^2)$. For the conditional Lindeberg condition
+note that $S_t$ has the law of $\sum_{j=0}^{t-1}\rho^j\varepsilon_{j+1}$, a sequence that
+converges in $L^2$; hence $\{S_t^2\}$ is uniformly integrable, and so is $\{Y_t^2\}$ because
+$Y_t^2\le2Y_0^2+2S_t^2$. For $X\ge0$ independent of $\varepsilon_t$ and $K>0$,
+$\E[X\varepsilon_t^2\ind\{X\varepsilon_t^2>K\}]\le\E[X\ind\{X>\sqrt K\}]\,\sigma^2+\E X\cdot
+\E[\varepsilon_1^2\ind\{\varepsilon_1^2>\sqrt K\}]$; with $X=Y_{t-1}^2$ this shows that
+$\{Y_{t-1}^2\varepsilon_t^2:t\ge1\}$ is uniformly integrable, and therefore, for every $\delta>0$,
+$\E\sum_t\E[\xi_{T,t}^2\ind\{\abs{\xi_{T,t}}>\delta\}\mid\Fc_{t-1}]\le\sup_t\E[Y_{t-1}^2
+\varepsilon_t^2\ind\{Y_{t-1}^2\varepsilon_t^2>\delta^2T\}]\to0$. The martingale central limit
+theorem \cite[Corollary~3.1]{Hall1980martingale} gives $T^{-1/2}\sum_tY_{t-1}\varepsilon_t\convd
+\Nor(0,\sigma^4/(1-\rho^2))$, and Slutsky's lemma applied to the quotient
+$\sqrt T(\hat\rho_T-\rho)=(T^{-1/2}\sum_tY_{t-1}\varepsilon_t)/(T^{-1}\sum_tY_{t-1}^2)$ gives the
+limit $\Nor(0,1-\rho^2)$.
+
+(b) Summing $Y_t^2=Y_{t-1}^2+2Y_{t-1}\varepsilon_t+\varepsilon_t^2$ gives
+$\sum_tY_{t-1}\varepsilon_t=\frac12(Y_T^2-\sum_t\varepsilon_t^2)$. Let
+$S_T(r)=Y_{\lfloor Tr\rfloor}/(\sigma\sqrt T)$, $r\in[0,1]$, a random element of the Skorokhod space
+$D[0,1]$. As $S_T$ equals $Y_{t-1}/(\sigma\sqrt T)$ on $[(t-1)/T,t/T)$,
+\[
+T(\hat\rho_T-1)=\frac{\frac12\big(S_T(1)^2-T^{-1}\sum_t\varepsilon_t^2/\sigma^2\big)}
+{\int_0^1S_T(r)^2\dd r}.
+\]
+By Donsker's invariance principle \cite{Billingsley1999}, $S_T\convd W$ in $D[0,1]$. The map
+$x\mapsto(x(1),\int_0^1x(r)^2\dd r)$ is continuous at every continuous $x$, because Skorokhod
+convergence to a continuous limit is uniform convergence; $W$ is continuous, so
+$(S_T(1),\int S_T^2)\convd(W(1),\int W^2)$ by the continuous mapping theorem. Together with
+$T^{-1}\sum_t\varepsilon_t^2\to\sigma^2$ almost surely and $\Prob(\int_0^1W^2=0)=0$ this gives
+\eqref{eq:dynamics:df}; It\^o's formula gives $W(1)^2=1+2\int_0^1W\,\dd W$. The limit has no atom at
+$0$, so $\Prob(T(\hat\rho_T-1)<0)\to\Prob(W(1)^2<1)=2\Phi(1)-1$.
+
+(c) $Y_t=\rho^tZ_t$ with $Z_t=\sum_{s=1}^t\rho^{-s}\varepsilon_s$, a martingale bounded in $L^2$
+since $\sum_s\rho^{-2s}=1/(\rho^2-1)$; so $Z_t\to Z$ almost surely and in $L^2$
+(Theorem~\ref{thm:prelim:doob}), and $Z\sim\Nor(0,\sigma^2/(\rho^2-1))$. Next,
+$\rho^{-2T}\sum_tY_{t-1}^2=\sum_{j=1}^T\rho^{-2j}Z_{T-j}^2\to Z^2/(\rho^2-1)$ almost surely by
+dominated convergence, as $\sup_t\abs{Z_t}<\infty$ and $Z_{T-j}\to Z$ for each $j$. Further,
+$\rho^{-T}\sum_tY_{t-1}\varepsilon_t=\sum_t\rho^{t-1-T}Z_{t-1}\varepsilon_t=ZU_T-R_T$ with
+$U_T=\sum_{t=1}^T\rho^{t-1-T}\varepsilon_t$ and $R_T=\sum_{t=1}^T\rho^{t-1-T}(Z-Z_{t-1})
+\varepsilon_t$; since $\norm{Z-Z_{t-1}}_{L^2}=\sigma\abs\rho^{-t}(1-\rho^{-2})^{-1/2}$, the
+Cauchy--Schwarz inequality gives
+\begin{equation}\label{eq:dynamics:remainder}
+\E\abs{R_T}\le\sigma^2(1-\rho^{-2})^{-1/2}\,T\abs\rho^{-T-1}\to0 .
+\end{equation}
+Let $m=\lfloor T/2\rfloor$ and $U_T=U'_T+U''_T$ with $U'_T=\sum_{t>m}\rho^{t-1-T}\varepsilon_t$;
+then $\E(U''_T)^2\le\sigma^2\rho^{-2(T-m)}/(\rho^2-1)\to0$. $Z_m$ and $U'_T$ are independent,
+$Z_m\to Z$, and $U'_T$ has the law of $Z_{T-m}$ (reverse the order of summation), hence converges
+in law to $\Nor(0,\sigma^2/(\rho^2-1))$. Factorizing the joint characteristic function shows
+$(Z_m,U'_T)\convd(Z,W)$ with $W$ independent of $Z$ and equal to it in law. Since $Z-Z_m$,
+$U''_T$, $R_T$ and $\rho^{-2T}\sum_tY_{t-1}^2-Z^2/(\rho^2-1)$ tend to $0$ in probability,
+$(Z,U_T,R_T,\rho^{-2T}\sum_tY_{t-1}^2)\convd(Z,W,0,Z^2/(\rho^2-1))$
+\cite[Chapter~2]{vanderVaart1998}. As $\Prob(Z=0)=0$, the continuous mapping theorem applied to
+$(z,u,q,v)\mapsto(zu-q)/v$ yields $\rho^T(\hat\rho_T-\rho)\convd(\rho^2-1)W/Z$, and the quotient of
+two independent centered normal variables with equal variances is standard Cauchy.
+\end{proof}
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{|>{\raggedright\arraybackslash}p{2.6cm}|>{\raggedright\arraybackslash}p{2.6cm}|>{\raggedright\arraybackslash}p{2.9cm}|>{\raggedright\arraybackslash}p{4.4cm}|}
+\hline
+Regime & Normalization & Limit law & Numbers\\
+\hline
+stationary,\newline $\abs\rho<1$ & $\sqrt T(\hat\rho_T-\rho)$ & $\Nor(0,1-\rho^2)$ &
+$\rho=0.5$, $T=100$: standard deviation $\approx0.087$\\
+\hline
+unit root,\newline $\rho=1$ & $T(\hat\rho_T-1)$ & $\frac{W(1)^2-1}{2\int_0^1W^2}$ &
+$\Prob(\hat\rho_T<1)\to0.683$; $5\%$ quantile $\approx-8.0$\\
+\hline
+explosive,\newline $\abs\rho>1$ & $\frac{\rho^T}{\rho^2-1}(\hat\rho_T-\rho)$ & standard Cauchy (Gaussian
+errors) & $\rho=\phi$, $T=30$: $\abs{\hat\rho_T-\phi}\le8.7\cdot10^{-7}$ with probability
+$\approx\frac12$\\
+\hline
+\end{tabular}
+\caption{Least squares in the three regimes of Theorem~\ref{thm:dynamics:ar1}: the rate of
+learning an autoregressive coefficient is $\sqrt T$, $T$ or $\abs\rho^T$ according as the root is
+inside, on or outside the unit circle. The $5\%$ quantile $-8.04$ of the unit-root limit is from
+our simulation with $T=2000$ and $2\cdot10^5$ replications.}
+\label{tab:dynamics:regimes}
+\end{table}
+
+\begin{remark}[Accuracy and non-universality in the explosive regime]\label{rem:dynamics:explosive}
+(a) Steps of the proof of (c) other than the identification of the Cauchy law do not use
+normality: for \iid{} errors with $\Prob(Z=0)=0$ the limit is $(\rho^2-1)W/Z$ with $W,Z$
+independent copies of $\sum_{s\ge1}\rho^{-s}\varepsilon_s$, whose law depends on that of
+$\varepsilon_1$ \cite{Anderson1959}. In the explosive regime there is no invariance principle:
+early shocks are never averaged out, exactly as for the amplitude $Z$ of
+Proposition~\ref{prop:dynamics:saddle}. (b) By \eqref{eq:dynamics:remainder} the Cauchy
+approximation requires $T\abs\rho^{-T}$ to be small. For $\rho=1.05$ and $T=100$,
+$T\rho^{-T}=0.76$, and a simulation with $4\cdot10^4$ replications gives the quartiles $-1.43$,
+$-0.17$, $0.70$ of the normalized statistic instead of $-1$, $0$, $1$; for $\rho=1.1$ and $T=100$
+($T\rho^{-T}=0.0073$) it gives $-1.04$, $-0.01$, $0.98$.
+\end{remark}
+
+\begin{example}[Estimating the golden ratio from a noisy Fibonacci series]\label{ex:dynamics:golden}
+Let $Y_0=Y_{-1}=0$ and $\varepsilon_t\sim\Nor(0,\sigma^2)$ in
+Proposition~\ref{prop:dynamics:fib}(b), so that $V_0=U_0=0$. If the stable root $\psi$ is imposed
+(a domain constant in the sense of Definition~\ref{def:highdim:domainconst}, fixed \emph{``For
+focus of learning on the unknown''} \cite[p.~2]{FP}), the least-squares coefficient $\hat\phi_T$ of the
+autoregression of $V_t=Y_t-\psi Y_{t-1}$ satisfies $\phi^{T-1}(\hat\phi_T-\phi)\convd$ Cauchy by
+Theorem~\ref{thm:dynamics:ar1}(c), because $\phi^2-1=\phi$. For $T=30$, $\phi^{-29}=8.70\cdot10^{-7}$,
+so $\abs{\hat\phi_{30}-\phi}\le8.7\cdot10^{-7}$ with probability close to $\frac12$ (a simulation
+with $4\cdot10^4$ replications gives $0.495$), whatever $\sigma$ is. If instead $\phi$ is imposed,
+the coefficient $\hat\psi_T$ of the autoregression of $U_t=Y_t-\phi Y_{t-1}$ satisfies
+$\sqrt T(\hat\psi_T-\psi)\convd\Nor(0,1-\psi^2)=\Nor(0,1/\phi)$ by
+Theorem~\ref{thm:dynamics:ar1}(a): a standard deviation of about $\sqrt{0.618/30}=0.144$ for
+$T=30$. The explosive root is learned about $1.65\cdot10^5$ times more precisely than the stable
+one from the same thirty observations.
+\end{example}
+
+\Para{\thesection.5. Cointegration and the Granger representation theorem.} When several data-nodes
+carry unit roots, as the prices in \FP's \emph{``Financial Time Series Databases''} \cite[p.~1]{FP} do, they may
+share their stochastic trends: suitable linear combinations are stationary although each series
+is not. This is cointegration \cite{EngleGranger1987,Johansen1991,Johansen1995}.
+
+\begin{definition}[Integrated and cointegrated processes]\label{def:dynamics:coint}
+Let $(\varepsilon_t)_{t\in\Z}$ be \iid{} in $\R^d$ with mean $0$ and positive definite covariance
+$\Omega$. A process $(Z_t)_{t\ge0}$ in $\R^k$ is \emph{integrated of order zero}, I$(0)$, if
+$Z_t=\sum_{j\ge0}\Psi_j\varepsilon_{t-j}+R_t$ with $\sum_j\norm{\Psi_j}<\infty$ and $R_t\to0$ in
+$L^2$; then $\Psi(1)=\sum_j\Psi_j$ is its \emph{long-run matrix}, and $\sup_t\E\abs{Z_t}^2<\infty$.
+A process $X$ in $\R^d$ is I$(1)$ if $\Delta X_t=X_t-X_{t-1}$ is I$(0)$ with $\Psi(1)\ne0$. An I$(1)$
+process is \emph{cointegrated} with \emph{cointegrating vector} $v\ne0$ if $v^\top X$ is I$(0)$; the
+\emph{cointegrating rank} is the dimension of the space spanned by the cointegrating vectors.
+\end{definition}
+
+\begin{theorem}[Granger representation theorem for the VAR$(1)$]\label{thm:dynamics:grt}
+Let $\varepsilon$ be as in Definition~\ref{def:dynamics:coint}, $X_0\in L^2$, and
+$X_t=AX_{t-1}+\varepsilon_t$ for $t\ge1$; write $\Pi=A-I$, so that
+$\Delta X_t=\Pi X_{t-1}+\varepsilon_t$. Assume \textup{(i)} every eigenvalue of $A$ equals $1$ or has
+modulus less than $1$, and \textup{(ii)} $\rank\Pi=r$ with $1\le r\le d-1$, so that $\Pi=\alpha
+\beta^\top$ with $\alpha,\beta\in\R^{d\times r}$ of rank $r$; let $\alpha_\perp,\beta_\perp\in
+\R^{d\times(d-r)}$ have rank $d-r$ and satisfy $\alpha^\top\alpha_\perp=0$, $\beta^\top\beta_\perp=0$.
+Then the following are equivalent: \textup{($\alpha$)} $\alpha_\perp^\top\beta_\perp$ is nonsingular
+(the I$(1)$ condition); \textup{($\beta$)} $\beta^\top\alpha$ is nonsingular; \textup{($\gamma$)} the
+eigenvalue $1$ of $A$ is semisimple, with multiplicity $d-r$; \textup{($\delta$)}
+$G:=I_r+\beta^\top\alpha$ satisfies $\rho(G)<1$. Under these conditions, with
+$C=\beta_\perp(\alpha_\perp^\top\beta_\perp)^{-1}\alpha_\perp^\top$:
+\textup{(a)} \textup{(representation)}
+\begin{equation}\label{eq:dynamics:grt}
+X_t=C\Big(X_0+\sum_{s=1}^t\varepsilon_s\Big)+\alpha(\beta^\top\alpha)^{-1}\beta^\top X_t,\qquad
+\beta^\top X_t=G^t\beta^\top X_0+\sum_{j=0}^{t-1}G^j\beta^\top\varepsilon_{t-j},
+\end{equation}
+where $\beta^\top X$ is I$(0)$, $\rank C=d-r$, $\beta^\top C=0$ and $C\alpha=0$;
+\textup{(b)} $\Delta X$ is I$(0)$ with long-run matrix $C\ne0$, so $X$ is I$(1)$; the cointegrating
+vectors are exactly the nonzero elements of the column space of $\beta$, and the cointegrating
+rank is $r$;
+\textup{(c)} \textup{(error correction)} $\Delta X_t=\alpha(\beta^\top X_{t-1})+\varepsilon_t$, and
+the $d-r$ \emph{common stochastic trends} $\alpha_\perp^\top\sum_{s=1}^t\varepsilon_s$ are random
+walks.
+If \textup{($\alpha$)} fails, the eigenvalue $1$ of $A$ carries a Jordan block of size at least $2$,
+and some linear combination of $X_t$ has a variance growing at least like $t^3$: $X$ is not I$(1)$.
+\end{theorem}
+
+\begin{proof}
+\emph{Equivalences.} If $(a,b)\ne0$ and $\beta a+\alpha_\perp b=0$, then $a\ne0$ (as $\alpha_\perp$ has
+full rank) and $\alpha^\top\beta a=-\alpha^\top\alpha_\perp b=0$; conversely, if $\alpha^\top\beta
+a=0$ with $a\ne0$, then $\beta a\in\ker\alpha^\top$, which is the column space of $\alpha_\perp$.
+Hence the square matrix $[\beta,\alpha_\perp]$ is invertible if and only if $\alpha^\top\beta$ is,
+and in the same way if and only if $\beta_\perp^\top\alpha_\perp$ is. Transposition gives
+($\alpha$)$\Leftrightarrow$($\beta$). By Sylvester's determinant identity,
+$\det(zI_d-\alpha\beta^\top)=z^{d-r}\det(zI_r-\beta^\top\alpha)$, so the eigenvalue $0$ of $\Pi$
+(the eigenvalue $1$ of $A$) has algebraic multiplicity $d-r$ plus that of $0$ in $\beta^\top\alpha$,
+and geometric multiplicity $\dim\ker\Pi=d-r$; this gives ($\beta$)$\Leftrightarrow$($\gamma$). If
+($\beta$) holds, $M=[\beta,\alpha_\perp]^\top$ is invertible, and $\beta^\top A=G\beta^\top$,
+$\alpha_\perp^\top A=\alpha_\perp^\top$ give $MAM^{-1}=\diag(G,I_{d-r})$; by (i) every eigenvalue of
+$G$ is $1$ or of modulus $<1$, and $1\notin\sigma(G)$ because $G-I=\beta^\top\alpha$ is
+nonsingular; so ($\delta$) holds. Conversely ($\delta$) makes $\beta^\top\alpha=G-I$ nonsingular.
+
+(a) $P=C$ and $Q=\alpha(\beta^\top\alpha)^{-1}\beta^\top$ satisfy $P^2=P$, $Q^2=Q$ and $PQ=QP=0$
+(because $\alpha_\perp^\top\alpha=0$ and $\beta^\top\beta_\perp=0$), so $P+Q$ is idempotent with
+trace $(d-r)+r=d$, i.e.\ $P+Q=I$. Multiplying the equation by $\alpha_\perp^\top$ gives
+$\alpha_\perp^\top X_t=\alpha_\perp^\top(X_0+\sum_{s=1}^t\varepsilon_s)$, hence
+$PX_t=C(X_0+\sum_{s=1}^t\varepsilon_s)$; multiplying by $\beta^\top$ gives $\beta^\top X_t=
+G\beta^\top X_{t-1}+\beta^\top\varepsilon_t$, whose iteration is the second identity in
+\eqref{eq:dynamics:grt}; and $X_t=PX_t+QX_t$. Writing $\beta^\top X_t=\sum_{j\ge0}G^j\beta^\top
+\varepsilon_{t-j}+G^t(\beta^\top X_0-\sum_{j\ge0}G^j\beta^\top\varepsilon_{-j})$ and using
+$\sum_j\norm{G^j}<\infty$ (Lemma~\ref{lem:dynamics:jordan}(d)) shows that $\beta^\top X$ is I$(0)$.
+$C$ is a product of factors of full rank $d-r$, and $\beta^\top C=0$, $C\alpha=0$.
+(b) and (c) $\Delta X_t=\alpha\beta^\top X_{t-1}+\varepsilon_t=\sum_{j\ge0}\Psi_j\varepsilon_{t-j}+
+\alpha R_{t-1}$ with $\Psi_0=I$, $\Psi_j=\alpha G^{j-1}\beta^\top$ ($j\ge1$) and the remainder $R$ of
+$\beta^\top X$; its long-run matrix is $I+\alpha(I_r-G)^{-1}\beta^\top=I-Q=C\ne0$. If $v=\beta a$,
+$v^\top X=a^\top\beta^\top X$ is I$(0)$. If $v$ is not in the column space of $\beta$, then
+$C^\top v\ne0$, because $\ker C^\top=\ker\beta_\perp^\top$ is that column space; then
+$\E(v^\top C\sum_{s=1}^t\varepsilon_s)^2=t\,v^\top C\Omega C^\top v$ grows linearly, while
+$v^\top CX_0$ and $v^\top QX_t$ are bounded in $L^2$, so $\E(v^\top X_t)^2\to\infty$ and $v^\top X$
+is not I$(0)$. The error-correction form is the equation itself.
+If ($\alpha$) fails, ($\gamma$) fails. In Jordan coordinates $Z=S^{-1}X$ the coordinates of a block
+$J_m(1)$, $m\ge2$, obey $Z^{(1)}_t=J_m(1)Z^{(1)}_{t-1}+\eta_t$ with $\Cov\eta_t\succeq\lambda I$,
+$\lambda>0$, as $\Omega$ is positive definite; by Lemma~\ref{lem:dynamics:jordan}(b) the first of
+them is $\sum_{k<t}\sum_{j<m}\binom kj\eta_{1+j,t-k}$ plus an initial term of order $t^{m-1}$
+in $L^2$; the first sum has variance at least $\lambda\sum_{k<t}\binom k{m-1}^2$, which grows like
+$t^{2m-1}$, so the variance of the coordinate grows at least like $t^{2m-1}\ge t^3$.
+\end{proof}
+
+The Jordan block of item Three of \FP{} with $\lambda=1$ is exactly the failure of the I$(1)$
+condition: for $A=J_2(1)$, $\Pi=N_2=e_1e_2^\top$, $\alpha=e_1$, $\beta=e_2$,
+$\alpha_\perp=e_2$, $\beta_\perp=e_1$ and $\alpha_\perp^\top\beta_\perp=0$, in accordance with the I$(2)$
+behaviour of Proposition~\ref{prop:dynamics:integrated}. The parameters of a cointegrated VAR are
+estimated by Gaussian maximum likelihood.
+
+\begin{theorem}[Reduced-rank regression and the trace test; Johansen {\cite{Johansen1991,Johansen1995}}]\label{thm:dynamics:johansen}
+In the model $\Delta X_t=\alpha\beta^\top X_{t-1}+\varepsilon_t$, $t=1,\dots,T$, with
+$\varepsilon_t$ \iid{} $\Nor(0,\Omega)$ and $X_0$ fixed, let $S_{00}=T^{-1}\sum_t\Delta X_t\Delta
+X_t^\top$, $S_{11}=T^{-1}\sum_tX_{t-1}X_{t-1}^\top$, $S_{01}=S_{10}^\top=T^{-1}\sum_t\Delta
+X_tX_{t-1}^\top$, and let $\hat\lambda_1\ge\dots\ge\hat\lambda_d$ be the roots of
+$\det(\lambda S_{11}-S_{10}S_{00}^{-1}S_{01})=0$, with eigenvectors $\hat v_i$. (a) For a given rank
+$r$, the maximum likelihood estimator of the column space of $\beta$ is spanned by $\hat
+v_1,\dots,\hat v_r$, $\hat\alpha=S_{01}\hat\beta(\hat\beta^\top S_{11}\hat\beta)^{-1}$, and the
+maximized likelihood is proportional to $(\det S_{00}\prod_{i\le r}(1-\hat\lambda_i))^{-T/2}$.
+(b) The likelihood-ratio (trace) statistic of rank at most $r$ against rank at most $d$ is
+$-T\sum_{i=r+1}^d\log(1-\hat\lambda_i)$; under the conditions of Theorem~\ref{thm:dynamics:grt}
+with rank $r$ it converges in law to
+$\tr\{\int_0^1(\dd B)B^\top(\int_0^1BB^\top\dd u)^{-1}\int_0^1B(\dd B)^\top\}$, where $B$ is a
+standard Brownian motion in $\R^{d-r}$. We do not reproduce the proofs.
+\end{theorem}
+
+For $d-r=1$ the limit is $(\int_0^1B\,\dd B)^2/\int_0^1B^2$, the square of the limit of the
+Dickey--Fuller $t$-statistic $(\hat\rho_T-1)/\mathrm{se}(\hat\rho_T)$ in
+Theorem~\ref{thm:dynamics:ar1}(b): testing the cointegrating rank generalizes testing for a unit
+root.
+
+\begin{example}[Five data-nodes with one common trend]\label{ex:dynamics:fivenodes}
+\FP{} proposes to \emph{``Start rudimentarily with 5 nodes''} \cite[p.~16]{FP}. Let $n$ data-nodes
+carry scalar series, say the logarithms of $n$ linked prices, with the network VAR
+$A=aI_n+b\mathbf1\mathbf1^\top$: each node keeps the fraction $a$ of its own value and receives
+$b$ times the sum of all nodes. Then $\sigma(A)=\{a,a+nb\}$, with eigenvalue $a$ on
+$\mathbf1^\perp$ and $a+nb$ on $\mathbf1$. For $a=0.5$ and $b=0.1$: with $n=4$ nodes $\rho(A)=0.9$
+and the system is stationary; with $n=5$, $\Pi=A-I=-0.5(I-\frac15\mathbf1\mathbf1^\top)$ has rank
+$4$, and with $\beta\in\R^{5\times4}$ having orthonormal columns spanning $\mathbf1^\perp$ and
+$\alpha=-0.5\beta$ we get $\alpha_\perp=\beta_\perp=\mathbf1/\sqrt5$,
+$\alpha_\perp^\top\beta_\perp=1$, $G=0.5I_4$ and $C=\frac15\mathbf1\mathbf1^\top$. By
+Theorem~\ref{thm:dynamics:grt} the five nodes share one common stochastic trend, the cumulated
+average shock $\frac15\sum_v\sum_{s=1}^t\varepsilon^v_s$, every contrast $X^u-X^v$ is an
+autoregression with coefficient $0.5$, and the cointegrating rank is $4$; with $n=6$,
+$\rho(A)=1.1$ and the system is explosive. The node count is a bifurcation parameter of this
+network (\thesection.9).
+\end{example}
+
+\Para{\thesection.6. Synchronization in a time index: exact discretization, delays and aliasing.}
+Databases record continuous-time phenomena at discrete, possibly shifted, times. For linear
+diffusions the recorded data are again vector autoregressions, which makes \FP's statement on
+delays precise; the price is a loss of identification.
+
+\begin{proposition}[Exact discretization and delayed sensors]\label{prop:dynamics:sampling}
+Let $X$ solve $\dd X=AX\,\dd t+\Sigma\,\dd W$ as in Theorem~\ref{thm:dynamics:voc}, and let $\Delta>0$.
+\textup{(a)} $X^\Delta_k=X_{k\Delta}$ satisfies $X^\Delta_k=e^{\Delta A}X^\Delta_{k-1}+\eta_k$, $k\ge1$,
+with $\eta_k$ \iid{} $\Nor(0,\Omega_\Delta)$, $\Omega_\Delta=\int_0^\Delta e^{sA}\Sigma\Sigma^\top
+e^{sA^\top}\dd s$, and $\eta_k$ independent of $\Fc_{(k-1)\Delta}$: the sampled process is a Gaussian
+VAR$(1)$. If $\alpha(A)<0$, then $\rho(e^{\Delta A})=e^{\Delta\alpha(A)}<1$ and
+$\Omega_\Delta=V_\infty-e^{\Delta A}V_\infty e^{\Delta A^\top}$: the discrete Lyapunov equation of
+Theorem~\ref{thm:dynamics:var} holds with the same $V_\infty$, so the sampled VAR has the stationary
+law of the diffusion.
+\textup{(b)} Let $q$ sensors record $X$ at the times $k\Delta+\tau_i$ with clock offsets $0\le\tau_1
+<\dots<\tau_q<\Delta$, and let $Z_k=(X_{k\Delta+\tau_1},\dots,X_{k\Delta+\tau_q})\in\R^{qd}$. Then
+$Z_k=\mathcal AZ_{k-1}+\zeta_k$ with \iid{} Gaussian $\zeta_k$ independent of
+$\Fc_{(k-1)\Delta+\tau_q}$, where $\mathcal A$ has the blocks $\mathcal
+A_{iq}=e^{(\Delta+\tau_i-\tau_q)A}$ and $\mathcal A_{ij}=0$ for $j<q$.
+\textup{(c)} If $d=1$, $A=-\kappa<0$, $\Sigma=s$, $X_0\sim\Nor(0,s^2/(2\kappa))$, and two nodes record
+$Y^1_t=X_t$ and $Y^2_t=X_{t-\tau}$ with an unknown delay $\tau\in\R$, then
+$\Cov(Y^1_{t+h},Y^2_t)=\frac{s^2}{2\kappa}e^{-\kappa\abs{h+\tau}}$, which is maximal exactly at
+$h=-\tau$: the delay is identified by the cross-covariance function.
+\end{proposition}
+
+\begin{proof}
+(a) Theorem~\ref{thm:dynamics:voc}(b) with $s=(k-1)\Delta$, $t=k\Delta$ gives $\eta_k=\xi_{(k-1)\Delta,
+k\Delta}$; these are functionals of the increments of $W$ over disjoint intervals of equal length,
+hence \iid. The eigenvalues of $e^{\Delta A}$ are $e^{\Delta\lambda}$, $\lambda\in\sigma(A)$, and
+$V_\infty=\int_0^\Delta+\int_\Delta^\infty=\Omega_\Delta+e^{\Delta A}V_\infty e^{\Delta A^\top}$.
+(b) As $\tau_q-\tau_i<\Delta$, $(k-1)\Delta+\tau_q\le k\Delta+\tau_i$, and
+Theorem~\ref{thm:dynamics:voc}(b) gives $X_{k\Delta+\tau_i}=e^{(\Delta+\tau_i-\tau_q)A}
+X_{(k-1)\Delta+\tau_q}+\xi_{(k-1)\Delta+\tau_q,k\Delta+\tau_i}$. The vector $\zeta_k$ of these
+integrals depends only on the increments of $W$ on $((k-1)\Delta+\tau_q,k\Delta+\tau_q]$, which are
+disjoint for different $k$, of equal length and independent of $\Fc_{(k-1)\Delta+\tau_q}\supseteq
+\sigma(Z_{k-1},Z_{k-2},\dots)$. (c) By Theorem~\ref{thm:dynamics:lyapunov}(b) $X$ is stationary with
+$\Cov(X_{u+h},X_u)=\frac{s^2}{2\kappa}e^{-\kappa\abs h}$; take $u=t-\tau$ and lag $h+\tau$.
+\end{proof}
+
+Thus \emph{``Time-delay poses no obstacle to synchronization over indices that include a
+time-index''} \cite[p.~8]{FP} is true in two precise senses: delayed records of a linear diffusion
+again form a vector autoregression on the common index (b), and an unknown delay is identified (c).
+Estimation of such lead--lag parameters from non-synchronous high-frequency data is studied in
+\cite{Hoffmann2013estimation}, and non-synchronous covariance estimation in
+Section~\ref{sec:continuum}. Sampling can, however, destroy identification.
+
+\begin{proposition}[Aliasing and identification]\label{prop:dynamics:aliasing}
+Let $\Delta>0$, $a<0$, $b\in\R$, $\sigma>0$, $E=\begin{psmallmatrix}0&-1\\1&0\end{psmallmatrix}$,
+$R(\theta)=\cos\theta\,I_2+\sin\theta\,E$ the rotation by $\theta$, and for $k\in\Z$ let
+$A_k=aI_2+b_kE$ with $b_k=b+2\pi k/\Delta$.
+\textup{(a)} Let $X^{(k)}$ solve $\dd X=A_kX\,\dd t+\sigma\,\dd W$ ($W$ two-dimensional) with
+$X^{(k)}_0\sim\Nor(0,\frac{\sigma^2}{2\abs a}I_2)$. Each $X^{(k)}$ is stationary, and the sampled
+sequences $(X^{(k)}_{j\Delta})_{j\ge0}$, $k\in\Z$, all have the same law: that of the stationary
+Gaussian VAR$(1)$ with coefficient $e^{a\Delta}R(b\Delta)$ and innovation covariance
+$\sigma^2\frac{1-e^{2a\Delta}}{2\abs a}I_2$. The continuous-time laws are pairwise different, since
+$\Cov(X^{(k)}_h,X^{(k)}_0)=\frac{\sigma^2}{2\abs a}e^{ah}R(b_kh)$. Hence the frequency $b$ is
+identified by data sampled at spacing $\Delta$ at most modulo $2\pi/\Delta$.
+\textup{(b)} Conversely, let $X$ be a stationary solution of $\dd X=AX\,\dd t+\Sigma\,\dd W$ with
+$V_\infty$ positive definite. The law of $(X_{j\Delta})_j$ determines
+$\Phi=e^{\Delta A}=\Cov(X_\Delta,X_0)V_\infty^{-1}$. If $\Phi$ has distinct positive eigenvalues
+(e.g.\ if $A$ has distinct real eigenvalues), then $A$ is the only real matrix with $e^{\Delta A}=
+\Phi$, and $A$ and $\Sigma\Sigma^\top=-(AV_\infty+V_\infty A^\top)$ are identified.
+\end{proposition}
+
+\begin{proof}
+(a) $E^2=-I$, so $e^{tA_k}=e^{at}R(b_kt)$, and $R(b_k\Delta)=R(b\Delta+2\pi k)=R(b\Delta)$. As
+$R(\theta)R(\theta)^\top=I$, $e^{sA_k}\sigma^2e^{sA_k^\top}=\sigma^2e^{2as}I_2$, so $V_\infty=
+\frac{\sigma^2}{2\abs a}I_2$ and $\Omega_\Delta=\sigma^2\frac{1-e^{2a\Delta}}{2\abs a}I_2$ do not
+depend on $k$. By Proposition~\ref{prop:dynamics:sampling}(a) each sampled sequence is a Markov chain
+with initial law $\Nor(0,V_\infty)$ and transition law $\Nor(e^{a\Delta}R(b\Delta)x,\Omega_\Delta)$,
+and its law is determined by these (Theorem~\ref{thm:prelim:ionescu}). The covariance formula is
+Theorem~\ref{thm:dynamics:lyapunov}(b); for $k\ne k'$ and $h=\Delta/(2\abs{k-k'})$ the rotations
+$R(b_kh)$ and $R(b_{k'}h)$ differ by a rotation by $\pi$.
+(b) $\Cov(X_\Delta,X_0)=e^{\Delta A}V_\infty$ by Theorem~\ref{thm:dynamics:lyapunov}(b). Let $L$ be
+real with $e^L=\Phi$, and $\Phi=S\diag(\varphi_1,\dots,\varphi_d)S^{-1}$ with distinct
+$\varphi_i>0$ and real $S$. $L$ commutes with $e^L=\Phi$, so $S^{-1}LS$ commutes with
+$\diag(\varphi_i)$ and is therefore diagonal, $\diag(l_i)$, with real $l_i$ (as $S$ and $L$ are real)
+and $e^{l_i}=\varphi_i$; hence $l_i=\log\varphi_i$ and $L$ is unique. The formula for
+$\Sigma\Sigma^\top$ is \eqref{eq:dynamics:lyapunov}.
+\end{proof}
+
+Aliasing is the continuous-time identification problem of \cite{Phillips1973,HansenSargent1983}:
+without a priori restrictions, a continuous-time model is identified from equispaced data only up
+to the branches of the matrix logarithm.
+
+\begin{example}[Aliasing and mean reversion in numbers]\label{ex:dynamics:vasicek}
+(i) For daily sampling, $\Delta=1$, with $a=-0.1$ and $b=0.5$, the slow rotation with period
+$2\pi/0.5=12.57$ days and the fast one with $b_1=0.5+2\pi=6.783$, period $0.926$ days, produce
+identical daily data: a VAR$(1)$ with coefficient $e^{-0.1}R(0.5)=
+\begin{psmallmatrix}0.7941&-0.4338\\0.4338&0.7941\end{psmallmatrix}$ and innovation covariance
+$0.9063\,\sigma^2I_2$. (ii) For the Vasicek short rate $\dd r=\kappa(\theta-r)\,\dd t+s\,\dd W$ of
+Example~\ref{ex:dynamics:oscillator} with $\kappa=0.5$, $s=0.01$ and monthly data, $\Delta=1/12$,
+Proposition~\ref{prop:dynamics:sampling}(a) gives an AR$(1)$ with coefficient
+$\rho=e^{-\kappa\Delta}=0.9592$, stationary standard deviation $s/\sqrt{2\kappa}=0.01$ and
+innovation standard deviation $0.00283$. Over a span of ten years ($120$ months),
+Theorem~\ref{thm:dynamics:ar1}(a) and the delta method give for $\hat\kappa=-\Delta^{-1}\log\hat\rho$
+the approximate variance $(1-\rho^2)/(120\,\rho^2\Delta^2)=(e^{2\kappa\Delta}-1)/(10\Delta)$, a
+standard deviation of $0.323$, two thirds of $\kappa$ itself. For a fixed span $T$ the approximate
+variance $(e^{2\kappa\Delta}-1)/(T\Delta)$ decreases to $2\kappa/T$ as $\Delta\downarrow0$ but never
+falls below it, because $e^x-1\ge x$: weekly or daily sampling over the same ten years still leaves a
+standard deviation of at least $\sqrt{2\kappa/T}=0.316$. Mean reversion is learned from the span of
+the data, not from its frequency; Proposition~\ref{prop:dynamics:drift} below proves the same for a
+constant drift exactly.
+\end{example}
+
+\Para{\thesection.7. Markov generators, the embedding problem and credit migration.} When the
+walker of \FP{} moves among finitely many states (cells of a grid, market regimes, credit ratings),
+the matrix exponentials of the sample computations become transition matrices of continuous-time
+Markov chains. A matrix $Q=(q_{ij})\in\R^{K\times K}$ is a \emph{generator} if $q_{ij}\ge0$ for
+$i\ne j$ and $\sum_jq_{ij}=0$ for all $i$; we write $q_i=-q_{ii}$. A stochastic matrix $P$ is
+\emph{embeddable} if $P=e^Q$ for a generator $Q$, called a \emph{generator logarithm} of $P$.
+
+\begin{proposition}[Generators and transition semigroups]\label{prop:dynamics:semigroup}
+Let $Q\in\R^{K\times K}$. \textup{(a)} $Q$ is a generator if and only if $P(t)=e^{tQ}$ is a
+stochastic matrix for every $t\ge0$; then $P(s+t)=P(s)P(t)$ and $P'(t)=QP(t)=P(t)Q$. \textup{(b)} If
+$Q$ is a generator and $i\ne j$, then either $p_{ij}(t)>0$ for all $t>0$ or $p_{ij}(t)=0$ for all
+$t\ge0$. \textup{(c)} For a generator $Q$ and an initial law $\mu$ there is a Markov chain
+$(X_t)_{t\ge0}$ with $\Prob(X_{s+t}=j\mid\Fc^X_s)=p_{X_sj}(t)$; it is obtained from a jump chain with
+transition probabilities $q_{ij}/q_i$ and independent exponential holding times with rates $q_i$
+\cite[Chapters~2--3]{Norris1997}.
+\end{proposition}
+
+\begin{proof}
+(a) Let $Q$ be a generator and $c\ge\max_iq_i$. Then $Q+cI\ge0$ entrywise, so
+$e^{tQ}=e^{-ct}e^{t(Q+cI)}\ge0$, and $Q\mathbf1=0$ gives $e^{tQ}\mathbf1=\mathbf1$. Conversely,
+$Q=\lim_{t\downarrow0}(e^{tQ}-I)/t$ has nonnegative off-diagonal entries and zero row sums if every
+$e^{tQ}$ is stochastic. The semigroup property and the derivative follow from the exponential
+series. (b) $p_{ij}(t)=e^{-ct}\sum_kt^k((Q+cI)^k)_{ij}/k!$ is $e^{-ct}$ times a power series with
+nonnegative coefficients: it is positive for every $t>0$ if one coefficient is positive and
+identically zero otherwise. (c) is cited.
+\end{proof}
+
+\begin{theorem}[The embedding problem]\label{thm:dynamics:embedding}
+Let $P$ be a $K\times K$ stochastic matrix.
+\textup{(a)} $P$ is embeddable if and only if it has a logarithm that is a generator; then $P$ is the
+one-period transition matrix $P(1)$ of the time-homogeneous Markov chain of
+Proposition~\ref{prop:dynamics:semigroup}(c).
+\textup{(b)} If $P=e^Q$ with a generator $Q$, then $p_{ii}\ge e^{q_{ii}}$ for every $i$; hence
+$\prod_ip_{ii}\ge e^{\tr Q}=\det P>0$.
+\textup{(c)} If $P$ is embeddable and $p_{ij}=0$ for some $i\ne j$, then $(P^k)_{ij}=0$ for all
+$k\in\N$.
+\textup{(d)} For $K=2$, $P=\begin{psmallmatrix}1-a&a\\b&1-b\end{psmallmatrix}$ is embeddable if and
+only if $\det P=1-a-b>0$, i.e.\ $p_{11}+p_{22}>1$. The generator logarithm is then unique: $Q=0$ if
+$a+b=0$, and otherwise
+\begin{equation}\label{eq:dynamics:gen2}
+Q=\frac{-\log(1-a-b)}{a+b}\begin{pmatrix}-a&a\\b&-b\end{pmatrix}.
+\end{equation}
+\textup{(e)} For $K\ge3$ the conditions in (b) are not sufficient: $P=\begin{psmallmatrix}0.9&0.1&0\\
+0&0.8&0.2\\0&0&1\end{psmallmatrix}$ satisfies $\det P=\prod_ip_{ii}=0.72$ but is not embeddable.
+\end{theorem}
+
+\begin{proof}
+(a) is the definition together with Proposition~\ref{prop:dynamics:semigroup}. (b) With
+$c\ge\max_iq_i$, the diagonal entries of the powers of the nonnegative matrix $Q+cI$ satisfy
+$((Q+cI)^k)_{ii}\ge(q_{ii}+c)^k$, so $p_{ii}=e^{-c}\sum_k((Q+cI)^k)_{ii}/k!\ge e^{-c}e^{q_{ii}+c}=
+e^{q_{ii}}$. In probabilistic terms, $e^{q_{ii}}=e^{-q_i}$ is the probability that the chain started
+at $i$ does not jump before time $1$. The eigenvalues of $e^Q$ are the $e^\lambda$, $\lambda\in
+\sigma(Q)$, with multiplicities (Jordan form), so $\det e^Q=e^{\tr Q}=\prod_ie^{q_{ii}}$.
+(c) By Proposition~\ref{prop:dynamics:semigroup}(b), $p_{ij}(1)=0$ forces $p_{ij}(t)=0$ for all $t$,
+in particular $(P^k)_{ij}=p_{ij}(k)=0$.
+(d) Necessity follows from (b). Let $s=a+b\in(0,1)$ (for $s=0$, $P=I=e^0$) and
+$G=\begin{psmallmatrix}-a&a\\b&-b\end{psmallmatrix}$. Then $G^2=-sG$, hence $e^{tG}=I+\frac{1-e^{-st}}s
+G$, and for $t^*=-\log(1-s)/s>0$, $e^{t^*G}=I+G=P$, where $t^*G$ is a generator. If $L$ is any
+generator with $e^L=P$, then $L$ commutes with $P$, which has the distinct eigenvalues $1$ and
+$1-s$; so $L=xI+yG$, the zero row sums give $x=0$, and $e^{yG}=I+G$ forces $e^{-sy}=1-s$, i.e.\
+$y=t^*$.
+(e) $P$ is triangular, so $\det P=0.9\cdot0.8\cdot1$; and $(P^2)_{13}=0.1\cdot0.2=0.02>0=p_{13}$,
+which contradicts (c).
+\end{proof}
+
+The embedding problem was studied by Kingman \cite{Kingman1962}. For $K\ge3$ the conditions (b)
+and (c) are necessary but, by (e), not sufficient, and algorithms that search for generators, or for
+generators close to a given matrix, are given in \cite{IsraelRosenthalWei2001}. The matrix in (e) is the typical shape of an annual
+credit migration matrix with ratings $A$, $B$ and the absorbing default state $D$, estimated by counting
+annual transitions (cohorts): downgrades $A\to B$ and defaults $B\to D$ are observed, direct defaults
+$A\to D$ are not. Empirical rating matrices are often not embeddable for this and similar reasons
+\cite{IsraelRosenthalWei2001}; the principal matrix logarithm of the matrix in (e) has the negative entry $-0.0124$ at
+position $(1,3)$. In the model of Jarrow, Lando and Turnbull \cite{JarrowLandoTurnbull1997} the
+rating of a firm is a continuous-time Markov chain whose risk-neutral generator prices defaultable
+bonds. When rating histories are recorded in continuous time, the generator can be estimated
+directly.
+
+\begin{proposition}[Maximum likelihood for a generator]\label{prop:dynamics:genmle}
+Let $X$ be a Markov chain with generator $Q$ on $\{1,\dots,K\}$ and initial law $\mu$, observed on
+$[0,T]$; let $N_{ij}$ be the number of jumps from $i$ to $j$ and $R_i=\int_0^T\ind\{X_s=i\}\dd s$ the
+time spent in $i$. \textup{(a)} With respect to the measure that counts the sequence of visited
+states and is Lebesgue measure in the jump times, the path has the density
+\begin{equation}\label{eq:dynamics:genlik}
+L_T(Q)=\mu(X_0)\prod_{i\ne j}q_{ij}^{N_{ij}}\exp\Big(-\sum_iq_iR_i\Big).
+\end{equation}
+\textup{(b)} On $\{R_i>0\}$ the maximum likelihood estimator is $\hat q_{ij}=N_{ij}/R_i$, $j\ne i$.
+The same holds for several independent chains, with $N_{ij}$ and $R_i$ summed over the chains.
+\textup{(c)} If $Q$ is irreducible with stationary law $\pi$, then $\hat q_{ij}\to q_{ij}$ almost
+surely and $\sqrt T(\hat q_{ij}-q_{ij})_{i\ne j,\,q_{ij}>0}$ converges in law to independent
+$\Nor(0,q_{ij}/\pi_i)$ variables as $T\to\infty$ \cite{Albert1962estimating}.
+\end{proposition}
+
+\begin{proof}
+(a) By the construction in Proposition~\ref{prop:dynamics:semigroup}(c), a path that starts in $i_0$
+and jumps at times $t_1<\dots<t_m\le T$ to $i_1,\dots,i_m$ has the density
+$\mu(i_0)\prod_{l=1}^m\big(q_{i_{l-1}}e^{-q_{i_{l-1}}(t_l-t_{l-1})}\cdot q_{i_{l-1}i_l}/q_{i_{l-1}}
+\big)\cdot e^{-q_{i_m}(T-t_m)}$, $t_0=0$: exponential holding times, jumps with probabilities
+$q_{ij}/q_i$, and a last holding time exceeding $T-t_m$. Collecting the factors by states gives
+\eqref{eq:dynamics:genlik}. (b) $\log L_T=\log\mu(X_0)+\sum_{i\ne j}(N_{ij}\log q_{ij}-q_{ij}R_i)$ is a
+sum of concave functions of the separate $q_{ij}$, each maximized at $N_{ij}/R_i$ (at $0$ if
+$N_{ij}=0$); independent chains multiply their likelihoods. (c) is cited.
+\end{proof}
+
+\begin{example}[Default probabilities without observed defaults]\label{ex:dynamics:ratings}
+Suppose firms spent $R_A=1000$ and $R_B=400$ firm-years in the ratings $A$ and $B$, with observed
+transitions $N_{AB}=50$, $N_{BA}=20$, $N_{BD}=8$ and no direct default from $A$, $N_{AD}=0$.
+Proposition~\ref{prop:dynamics:genmle} gives $\hat Q=\begin{psmallmatrix}-0.05&0.05&0\\0.05&-0.07&0.02\\
+0&0&0\end{psmallmatrix}$, and the one-year matrix
+$e^{\hat Q}=\begin{psmallmatrix}0.9524&0.0471&0.00048\\0.0471&0.9336&0.0193\\0&0&1\end{psmallmatrix}$.
+Although no firm defaulted directly from $A$, the estimated one-year default probability of an
+$A$-rated firm is $4.8$ basis points, positive as it must be by
+Proposition~\ref{prop:dynamics:semigroup}(b), because the path $A\to B\to D$ has positive intensity.
+A cohort estimate would report zero and, as in Theorem~\ref{thm:dynamics:embedding}(e), need not be
+embeddable; this is the argument of \cite{Lando2002analyzing} for duration-based estimation. For
+chains observed only at discrete times the likelihood involves $e^Q$ itself and is maximized by EM
+or Markov chain Monte Carlo methods \cite{BladtSorensen2005}.
+\end{example}
+
+\Para{\thesection.8. Walkers in unknown currents: Fokker--Planck, Feynman--Kac and the estimation of
+currents.} \FP's vehicle navigating in \emph{``unknown ocean currents, generalizable to air
+currents''} \cite[p.~1]{FP} is, in stochastic terms, a diffusion
+\begin{equation}\label{eq:dynamics:current}
+\dd X_t=u(t,X_t)\,\dd t+\sigma(t,X_t)\,\dd W_t,\qquad X_t\in\R^d,
+\end{equation}
+whose drift $u$ is the current and whose diffusion coefficient $\sigma$ models turbulence and device
+noise. We assume that $u$ and $\sigma$ are continuous and Lipschitz in $x$, uniformly in $t$ on compact
+time intervals, so that \eqref{eq:dynamics:current} has a unique strong solution for every
+$\Fc_0$-measurable $X_0$ \cite[Section~5.2]{KaratzasShreve1991}. Its generator is
+$L_tf(x)=u(t,x)\cdot\nabla f(x)+\frac12\tr(a(t,x)\nabla^2f(x))$ with $a=\sigma\sigma^\top$.
+
+\begin{proposition}[Fokker--Planck equation]\label{prop:dynamics:fp}
+\textup{(a)} For $f\in C^2_c(\R^d)$, $t\mapsto\E f(X_t)$ is continuously differentiable with
+derivative $\E[(L_tf)(X_t)]$, i.e.\ $\E f(X_t)=\E f(X_0)+\int_0^t\E[(L_sf)(X_s)]\,\dd s$.
+\textup{(b)} If, for $t>0$, $X_t$ has a density $p(t,\cdot)$ with $p\in C^{1,2}((0,\infty)\times\R^d)$,
+and $u_i\in C^{0,1}$, $a_{ij}\in C^{0,2}$, then
+\begin{equation}\label{eq:dynamics:fp}
+\partial_tp=-\sum_i\partial_i(u_ip)+\tfrac12\sum_{i,j}\partial_i\partial_j(a_{ij}p)\qquad\text{on }
+(0,\infty)\times\R^d .
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+(a) By It\^o's formula \cite[Section~3.3]{KaratzasShreve1991}, $f(X_t)=f(X_0)+\int_0^t(L_sf)(X_s)\,
+\dd s+\int_0^t\nabla f(X_s)^\top\sigma(s,X_s)\,\dd W_s$. Since $\nabla f$ has compact support and
+$\sigma$ is continuous, the integrand of the stochastic integral is bounded on $[0,t]$, so the
+integral is a martingale with mean $0$; $L_sf$ is bounded and continuous on $[0,t]\times\R^d$, and
+Fubini's theorem gives the integrated form. Continuity of $s\mapsto\E[(L_sf)(X_s)]$ follows from the
+continuity of the paths and dominated convergence. (b) Let $f\in C_c^\infty(\R^d)$. As $f$ has
+compact support, differentiation under the integral and integration by parts without boundary terms
+give $\int f\,\partial_tp\,\dd x=\frac{\dd}{\dd t}\int fp\,\dd x=\int(L_tf)p\,\dd x=\int f\,L_t^*p\,
+\dd x$, where $L_t^*p$ is the right-hand side of \eqref{eq:dynamics:fp}. A continuous function that
+integrates to zero against every $f\in C_c^\infty$ vanishes.
+\end{proof}
+
+For the linear current $u(t,x)=Ax$ with constant $\sigma=\Sigma$ and Gaussian $X_0$, the densities are
+the Gaussian densities of Theorem~\ref{thm:dynamics:voc}, which are smooth for $t>0$ as soon as the
+rank condition of Theorem~\ref{thm:dynamics:lyapunov}(c) holds (its proof shows $Q(t)\succ0$ for
+$t>0$), even for degenerate noise such as that of the oscillator of
+Example~\ref{ex:dynamics:oscillator}. Expectations of functionals of the walker's terminal position
+solve the backward equation.
+
+\begin{theorem}[Feynman--Kac; {\cite{Kac1949}, \cite[Section~5.7]{KaratzasShreve1991}}]\label{thm:dynamics:fk}
+Let $u,\sigma$ be as above on $[0,T]\times\R^d$, $c\colon[0,T]\times\R^d\to[0,\infty)$ continuous,
+and $g\colon\R^d\to\R$ continuous with $\abs{g(x)}\le K(1+\abs x^{2\mu})$ for some $K>0$, $\mu\ge1$.
+If $v\in C([0,T]\times\R^d)\cap C^{1,2}([0,T)\times\R^d)$ solves $\partial_tv+L_tv-cv=0$ on
+$[0,T)\times\R^d$, $v(T,\cdot)=g$, and $\max_{0\le t\le T}\abs{v(t,x)}\le K(1+\abs x^{2\mu})$, then
+$v(t,x)=\E\big[g(X^{t,x}_T)\exp(-\int_t^Tc(s,X^{t,x}_s)\,\dd s)\big]$, where $X^{t,x}$ solves
+\eqref{eq:dynamics:current} on $[t,T]$ with $X^{t,x}_t=x$. We do not reproduce the proof.
+\end{theorem}
+
+With $d=1$, $u(t,x)=rx$, $\sigma(t,x)=\sigma_0x$, $c\equiv r$ and $g(x)=(x-K)^+$, the backward
+equation is the Black--Scholes equation $\partial_tv+rxv_x+\frac12\sigma_0^2x^2v_{xx}-rv=0$, and
+Theorem~\ref{thm:dynamics:fk} represents the option price as the discounted expected payoff under
+the pricing measure: the Black--Scholes equation is the backward Kolmogorov equation of the price
+diffusion with killing at the interest rate. Its derivation from absence of arbitrage and the price
+formula are in Section~\ref{sec:continuum} (Theorem~\ref{thm:continuum:bs}). We now ask what can be
+learned about an unknown current from the walker's own track.
+
+\begin{proposition}[A current is learned from the span, turbulence from the frequency]\label{prop:dynamics:drift}
+Let $X_t=x_0+\mu t+\sigma W_t$ ($d=1$, $x_0,\mu\in\R$, $\sigma>0$) be observed at $t_i=iT/n$,
+$i=0,\dots,n$, with $T>0$ fixed.
+\textup{(a)} $\hat\sigma^2_n=T^{-1}\sum_{i=1}^n(X_{t_i}-X_{t_{i-1}})^2$ satisfies
+$\E(\hat\sigma^2_n-\sigma^2)^2=2\sigma^4/n+4\mu^2\sigma^2T/n^2+\mu^4T^2/n^2$ and
+$\sqrt n(\hat\sigma^2_n-\sigma^2)\convd\Nor(0,2\sigma^4)$.
+\textup{(b)} For every $n$ and $\mu'\in\R$, the likelihood ratio of the observations under
+$(\mu',\sigma)$ with respect to $(\mu,\sigma)$ is $\exp\big((\mu'-\mu)(X_T-x_0)/\sigma^2-
+(\mu'^2-\mu^2)T/(2\sigma^2)\big)$; the total variation distance between the two laws of
+$(X_{t_0},\dots,X_{t_n})$ equals $2\Phi(\abs{\mu'-\mu}\sqrt T/(2\sigma))-1<1$; and the maximum
+likelihood estimator $\hat\mu=(X_T-x_0)/T$ has the law $\Nor(\mu,\sigma^2/T)$. Consequently no
+sequence of estimators $\hat\mu_n=\hat\mu_n(X_{t_0},\dots,X_{t_n})$ is consistent for $\mu$ as
+$n\to\infty$ with $T$ fixed, even when $\sigma$ is known.
+\textup{(c)} As $T\to\infty$, $\hat\mu\to\mu$ almost surely, with standard deviation $\sigma/\sqrt T$.
+\end{proposition}
+
+\begin{proof}
+Write $\Delta=T/n$ and $X_{t_i}-X_{t_{i-1}}=\mu\Delta+\sigma\sqrt\Delta Z_i$ with $Z_i$ \iid{}
+$\Nor(0,1)$. (a) For $Y=m+sZ$, $\E Y^2=m^2+s^2$ and $\Var Y^2=4m^2s^2+2s^4$; with $m=\mu\Delta$,
+$s^2=\sigma^2\Delta$, the bias of $\hat\sigma^2_n$ is $\mu^2T/n$ and its variance is
+$nT^{-2}(4\mu^2\sigma^2\Delta^3+2\sigma^4\Delta^2)=4\mu^2\sigma^2T/n^2+2\sigma^4/n$. Moreover
+$\sqrt n(\hat\sigma^2_n-\sigma^2)=\sigma^2n^{-1/2}\sum_i(Z_i^2-1)+r_n$ with
+$r_n=2\mu\sigma T^{1/2}n^{-1}\sum_iZ_i+\mu^2Tn^{-1/2}\to0$ in $L^2$, and $\Var Z_1^2=2$; apply the
+central limit theorem and Slutsky's lemma. (b) The increments are \iid{} $\Nor(\mu\Delta,\sigma^2
+\Delta)$, and the logarithm of the ratio of their joint densities is
+$\sum_i[(\Delta_i-\mu\Delta)^2-(\Delta_i-\mu'\Delta)^2]/(2\sigma^2\Delta)$ with $\Delta_i$ the
+increments, which equals the stated exponent because $\sum_i\Delta_i=X_T-x_0$ and $n\Delta=T$. The
+ratio is a function $h(S)$ of $S=X_T-x_0$, so $\TV=\int(h(S)-1)^+\dd\Prob_\mu$ equals the total
+variation distance between the laws $\Nor(\mu T,\sigma^2T)$ and $\Nor(\mu'T,\sigma^2T)$ of $S$, which
+is $2\Phi(\abs{\mu-\mu'}T/(2\sigma\sqrt T))-1$. If $\hat\mu_n$ were consistent at $\mu$ and $\mu'\ne
+\mu$, the events $A_n=\{\abs{\hat\mu_n-\mu}<\abs{\mu'-\mu}/2\}$ would satisfy $\Prob_\mu(A_n)\to1$ and
+$\Prob_{\mu'}(A_n)\to0$, so the total variation distance would tend to $1$. (c) $\hat\mu=\mu+\sigma
+W_T/T$, and $W_T/T\to0$ almost surely.
+\end{proof}
+
+The same holds for continuous observation on $[0,T]$, where the laws of Brownian motions with
+different drifts are equivalent (Section~\ref{sec:continuum}). For \FP's walker this means:
+infinitely fast sensing of its own track reveals the turbulence $\sigma$ exactly but leaves the
+current $\mu$ uncertain at the level $\sigma/\sqrt T$; only longer missions, or several walkers in the
+same current with independent noise, reduce it. With $n_w$ such walkers the sum of their
+displacements is sufficient for the common drift, the estimator has the law
+$\Nor(\mu,\sigma^2/(n_wT))$, and the total variation distance in (b) becomes
+$2\Phi(\abs{\mu'-\mu}\sqrt{n_wT}/(2\sigma))-1\to1$ as $n_w\to\infty$: the count of data-nodes
+substitutes for the time span.
+
+\begin{example}[Expected returns versus volatility]\label{ex:dynamics:drift}
+For the logarithm of an asset price with volatility $\sigma=0.2$ per square-root year, observed
+daily over $T=10$ years ($n=2520$), the realized variance estimates $\sigma^2=0.04$ with standard
+deviation about $\sigma^2\sqrt{2/n}=0.0011$, a relative error of $2.8\%$, while the drift estimate has
+standard deviation $\sigma/\sqrt T=0.063$ whatever the sampling frequency. The laws for $\mu=0.05$ and
+$\mu'=0.10$ have total variation distance $2\Phi(0.395)-1=0.307$, so every test between them has
+error probabilities summing to at least $0.693$. With $n_w=10$ or $100$ independent nodes of the same
+drift the distance rises to $0.789$ or $0.99992$. That expected returns cannot be estimated
+precisely from high-frequency data while volatilities can was emphasized by Merton
+\cite{Merton1980estimating}; the plug-in portfolio of Section~\ref{sec:continuum} inherits the
+drift uncertainty.
+\end{example}
+
+\begin{remark}[Control in a random current]\label{rem:dynamics:control}
+The \emph{pseudospectral control} of \FP{} is a numerical method for deterministic optimal control.
+In a random current the control problem is stochastic. For linear dynamics $\dd X=(AX+B\nu)\,\dd t
++\Sigma\,\dd W$ and the cost $\E[\int_0^T(X_t^\top RX_t+\nu_t^\top S\nu_t)\,\dd t+X_T^\top R_TX_T]$
+with $R,R_T\succeq0$, $S\succ0$, the optimal control is the linear feedback $\nu^*_t=-S^{-1}B^\top
+K(t)X_t$, where $K$ solves the Riccati equation $-K'=A^\top K+KA-KBS^{-1}B^\top K+R$, $K(T)=R_T$; the
+feedback does not depend on $\Sigma$, which enters only the optimal cost
+\cite[Chapter~11]{Oksendal2003}. When the state is observed with noise, the Kalman filter of
+Theorem~\ref{thm:obscnn:kalman} supplies the estimate on which such a feedback acts, and an unknown
+current adds a parameter whose learning is limited by Proposition~\ref{prop:dynamics:drift}; the
+resulting adaptive control problems are those of the walker and of the universal agent
+(Sections~\ref{sec:walker} and~\ref{sec:oagsi}).
+\end{remark}
+
+\Para{\thesection.9. Linear recurrent networks and vector autoregressions on many data-nodes.} \FP{}
+sets $\CrossDL=[\mathrm{CrossCNNRNN}]$ \cite[p.~12]{FP}: the cross-observer is recurrent. A
+\emph{linear} recurrent network $h_t=Wh_{t-1}+Uz_t$, $y_t=Ch_t+Dz_t$, with $W\in\R^{p\times p}$,
+$\rho(W)<1$ and white-noise input $z$, is a state-space model whose stationary output is a vector
+ARMA process: with $a(z)=\det(I-Wz)$, a polynomial of degree at most $p$ with $a(0)=1$ and all
+zeros outside the unit disc, multiplying $(I-W\mathsf L)h_t=Uz_t$ by the adjugate
+$\operatorname{adj}(I-W\mathsf L)$ gives $a(\mathsf L)y_t=\big(C\operatorname{adj}(I-W\mathsf L)U+
+a(\mathsf L)D\big)z_t$, an ARMA representation of orders at most $(p,p)$ with transfer function
+$C(I-Wz)^{-1}U+D$ \cite[Chapters~11 and~18]{Lutkepohl2005}. Its likelihood is computed by the
+Kalman filter (Theorem~\ref{thm:obscnn:kalman}); nonlinear recurrent volatility filters such as
+GARCH are treated in Section~\ref{sec:obscnn}, and a continuous-time network
+$\dot h=Wh+Uz$ sampled at spacing $\Delta$ is a VAR$(1)$ with matrix $e^{\Delta W}$ by
+Proposition~\ref{prop:dynamics:sampling}.
+
+We now let the state be the stacked data of $n$ nodes. The interlink from node $v$ to node $u$ is
+the block $A_{uv}\in\R^{d_u\times d_v}$ of $A=(A_{uv})_{u,v\in V}$, and $M=(\norm{A_{uv}})_{u,v}\in
+\R^{n\times n}$ is the matrix of interlink strengths.
+
+\begin{proposition}[Stationarity of vector autoregressions on $n$ nodes]\label{prop:dynamics:block}
+\textup{(a)} $\rho(A)\le\rho(M)$.
+\textup{(b)} If $\sum_{v\in V}\norm{A_{uv}}\le\theta<1$ for every node $u$, then $\rho(A)\le\theta$ and
+$\abs{(A^kx)_u}\le\theta^k\max_v\abs{x_v}$ for all $u$, $k$ and $x$: the VAR is stationary for
+every node count $n$ and all dimensions $d_v$, with a geometric rate of forgetting that does not
+depend on $n$ or $D$.
+\textup{(c)} For $d_v=1$ and $A=aI_n+b\mathbf1\mathbf1^\top$ with $\abs a<1$ and $b>0$, the VAR is
+stationary if and only if $n<(1-a)/b$; under the mean-field normalization
+$A=aI_n+\frac bn\mathbf1\mathbf1^\top$ it is stationary for all $n$ if and only if $\abs{a+b}<1$.
+\end{proposition}
+
+\begin{proof}
+(a) For $x=(x_v)_{v\in V}$ let $\abs x_V=(\abs{x_v})_{v\in V}\in\R^n$. Then $\abs{(Ax)_u}\le\sum_v
+\norm{A_{uv}}\abs{x_v}$, i.e.\ $\abs{Ax}_V\le M\abs x_V$ componentwise, and since $M\ge0$ preserves
+the componentwise order, $\abs{A^kx}_V\le M^k\abs x_V$ by induction. As the Euclidean norm is
+monotone on nonnegative vectors, $\abs{A^kx}=\norm{\abs{A^kx}_V}\le\norm{M^k\abs x_V}\le
+\norm{M^k}\,\abs x$; hence $\norm{A^k}\le\norm{M^k}$, and Gelfand's formula gives $\rho(A)\le\rho(M)$.
+(b) $M^k$ has row sums at most $\theta^k$, so $(M^k\abs x_V)_u\le\theta^k\max_v\abs{x_v}$, and
+$\rho(M)$ is at most the maximal row sum of $M$. (c) $\mathbf1\mathbf1^\top$ has the eigenvalue $n$
+on $\mathbf1$ and $0$ on $\mathbf1^\perp$, so the eigenvalues of $A$ are $a+nb$ (respectively $a+b$)
+and, if $n\ge2$, $a$; apply Theorem~\ref{thm:dynamics:var}.
+\end{proof}
+
+Example~\ref{ex:dynamics:fivenodes} is the case $a=0.5$, $b=0.1$ of (c): stationary for $n\le4$,
+cointegrated with one common trend at $n=5$ and explosive for $n\ge6$. If nodes arrive over time
+(regime (R4)) without renormalization of the interlinks, the network thus passes from stationarity
+through a unit root to explosion; the mean-field normalization of (c), or the row-sum condition of
+(b), prevents this uniformly in $n$. With a random node count (R3), say Poisson with mean $4$ and
+independent of the dynamics, the unnormalized network is stationary with probability
+$\Prob(\mathsf n\le4)=0.629$, has a unit root with probability $0.156$ and is explosive with
+probability $0.215$.
+
+Estimation cost grows with the square of the total dimension $D=\sum_vd_v$. If $\rho(A)<1$ and
+$(\varepsilon_t)$ is \iid{} with positive definite covariance $\Omega$ and finite fourth moments,
+the least-squares estimator $\hat A_T=(\sum_tX_tX_{t-1}^\top)(\sum_tX_{t-1}X_{t-1}^\top)^{-1}$
+satisfies $\sqrt T\vecop(\hat A_T-A)\convd\Nor(0,\Gamma^{-1}\otimes\Omega)$ with $\Gamma$ as in
+Theorem~\ref{thm:dynamics:var} \cite[Section~3.2]{Lutkepohl2005}. For $A=aI_D$ and
+$\Omega=\sigma^2I_D$ we have $\Gamma=\frac{\sigma^2}{1-a^2}I_D$, so the continuous mapping theorem gives
+$T\norm{\hat A_T-A}_F^2\convd(1-a^2)\chi^2_{D^2}$, with mean $(1-a^2)D^2=(1-a^2)n^2d^2$ when all
+$d_v=d$: the Frobenius error is of order $nd\sqrt{(1-a^2)/T}$. For $n=5$ nodes with $d=10$ features,
+$a=0.5$ and $T=1000$, the $2500$ coefficients are estimated with standard deviations $0.027$ each but a
+typical Frobenius error $\sqrt{1.875}=1.37$, against $\norm A_F=3.54$: the relative error
+$\sqrt{D(1-a^2)/(a^2T)}=0.39$ is small only if $T\gg D=nd$, because each of the $D$ equations has
+$D$ coefficients. Without structure, vector autoregressions on many high-dimensional nodes are
+therefore estimated poorly;
+sparse vector autoregressions and the Lasso \cite{BasuMichailidis2015} are treated in
+Section~\ref{sec:highdim} (Theorem~\ref{thm:highdim:lasso}), and Granger-causality networks between
+nodes in Section~\ref{sec:star}. For a continuum of nodes or infinite-dimensional node data (regimes
+(R5) and (D3)) the vector autoregression becomes an operator autoregression.
+
+\begin{proposition}[Autoregression in a Hilbert space]\label{prop:dynamics:arh}
+Let $\Hc$ be a separable Hilbert space, $\varrho\colon\Hc\to\Hc$ a bounded linear operator with
+$\norm{\varrho^{k_0}}<1$ for some $k_0\ge1$, and $(\varepsilon_t)_{t\in\Z}$ \iid{} $\Hc$-valued with
+$\E\varepsilon_t=0$, $\E\norm{\varepsilon_t}^2<\infty$ and covariance operator $C_\varepsilon$. Then
+$X_t=\sum_{k\ge0}\varrho^k\varepsilon_{t-k}$ converges almost surely and in $L^2(\Hc)$, is strictly
+stationary and is the unique solution of $X_t=\varrho X_{t-1}+\varepsilon_t$ with
+$\sup_t\E\norm{X_t}^2<\infty$; its covariance operator $C_X=\sum_k\varrho^kC_\varepsilon\varrho^{*k}$
+is trace class, with $\tr C_X\le\sum_k\norm{\varrho^k}^2\tr C_\varepsilon<\infty$.
+\end{proposition}
+
+\begin{proof}
+With $\vartheta=\norm{\varrho^{k_0}}^{1/k_0}<1$ and $K=\max_{j<k_0}\norm{\varrho^j}\vartheta^{-j}$,
+$\norm{\varrho^k}\le K\vartheta^k$. The proof of Theorem~\ref{thm:dynamics:var}(a) applies verbatim,
+with the Euclidean norm replaced by $\norm\cdot_\Hc$ and $\tr\Omega$ by
+$\E\norm{\varepsilon_t}^2=\tr C_\varepsilon$; the terms $\varrho^k\varepsilon_{t-k}$ are orthogonal
+in $L^2(\Hc)$, which gives $\tr C_X=\E\norm{X_t}^2=\sum_k\E\norm{\varrho^k\varepsilon_{t-k}}^2$.
+\end{proof}
+
+This is the autoregressive Hilbertian process of \cite{Bosq2000}, the discrete-time counterpart of
+the Ornstein--Uhlenbeck process in a Hilbert space \cite{DaPratoZabczyk2014}; node data such as a
+yield curve, an image or a spectrum observed at each time are of this kind.
+
+\Para{Variation over the count of data-nodes and high dimensionality.} For a fixed or arbitrary node
+count (R1), (R2), the linear dynamics of $n$ nodes with data in $\R^{d_v}$ live in dimension
+$D=\sum_vd_v$, and a VAR$(1)$ has $D^2=n^2d^2$ coefficients when $d_v=d$. Stationarity holds uniformly
+in $n$ and $D$ when every node receives interlinks of total strength at most $\theta<1$
+(Proposition~\ref{prop:dynamics:block}(b)); unnormalized all-to-all interlinks instead create a
+critical node count $(1-a)/b$, at which a common stochastic trend appears with cointegrating rank
+$n-1$ (Example~\ref{ex:dynamics:fivenodes}), and beyond which the system explodes. Least squares
+learns the $D^2$ coefficients with Frobenius error of order $D\sqrt{(1-a^2)/T}$; an autoregressive
+root is learned at rate $\sqrt T$, $T$ or $\abs\rho^T$ according to its position relative to the unit
+circle (Theorem~\ref{thm:dynamics:ar1}), so the explosive Fibonacci root $\phi$ is learned about
+$1.65\cdot10^5$ times more precisely than the stable root from thirty observations. A common current
+of $n_w$ independent walkers is learned with standard deviation $\sigma/\sqrt{n_wT}$
+(Proposition~\ref{prop:dynamics:drift} and the discussion following it): node count substitutes for time span, sampling frequency
+does not. For a random node count (R3) independent of the dynamics all statements hold conditionally
+on the node set, and probabilities of stationarity follow by averaging, as in the Poisson example of
+\thesection.9; for a growing node set (R4) the critical count is crossed in finite time unless the
+interlinks are renormalized. A continuum of nodes or infinite-dimensional node data (R5), (D3) lead to
+operator autoregressions with trace-class covariances (Proposition~\ref{prop:dynamics:arh}) and to
+Ornstein--Uhlenbeck processes in Hilbert spaces. In growing dimension (D2) the spectrum of the drift no
+longer controls the fluctuations: along a non-normal chain of $m$ coupled coordinates the stationary
+variance ratio is at least $4^{m-1}/(2\sqrt{m-1})$ (Proposition~\ref{prop:dynamics:nonnormal}), integrated chains
+have variances of order $t^{2m-1}$ (Proposition~\ref{prop:dynamics:integrated}), and a stable Jordan
+block with eigenvalue $r$ amplifies impulses by a factor at least $\frac r{1-r}e^{-1/r}$ before they
+decay (Proposition~\ref{prop:dynamics:hump}). For $n$ independent nodes with Markov generators $Q_v$ on
+$K$ states the joint chain has $K^n$ states and generator $\sum_v I\otimes\dots\otimes Q_v\otimes
+\dots\otimes I$ (a Kronecker sum), whose exponential is the Kronecker product
+$e^{Q_1}\otimes\dots\otimes e^{Q_n}$, so the joint transition matrix of independent embeddable nodes is
+embeddable; the generator of a single node has $K(K-1)$ intensities, estimated by the duration
+estimator of Proposition~\ref{prop:dynamics:genmle} from the pooled histories of exchangeable nodes.
+Finally, the identification problems of sampling multiply with the dimension: every complex pair of
+eigenvalues of a $D$-dimensional drift can be aliased by multiples of $2\pi/\Delta$
+(Proposition~\ref{prop:dynamics:aliasing}), see \cite{HansenSargent1983}.

@@ -1,0 +1,1438 @@
+\PartTitle{CALIBRATION, ESTIMATION AND THE CONFIGUROR}{MODEL CALIBRATION, EXTREMUM ESTIMATORS, MODEL SELECTION AND STOCHASTIC APPROXIMATION}\label{sec:config}
+% =====================================================================
+%  s10_config --- Formal File II, Section 10.
+%  No local macros are defined in this section.
+% =====================================================================
+
+\Para{Correspondence with \FP.} Behind the cross-observing and the walking learner, the blueprint of
+\FP{} places chains of learners whose objects are other learners: \emph{``Reality
+$\leftrightarrows$ cross-DL $\leftrightarrows$ Learner-calibration DRL $\leftrightarrows$ Scoper of
+Parametrization DRL $\leftrightarrows\ldots$''} and \emph{``(simulated) World $\leftrightarrows$
+Walker DRL ($\dagger$) $\leftrightarrows$ Walker-calibration DRL $\leftrightarrows\ldots$''}
+\cite[p.~2]{FP}. Already on its first page the Proposal asks for \emph{``a secondary, iteratively
+transformable, neural-network that takes inputs on iteratively transforming primary
+neural-networks''} \cite[p.~1]{FP}, and it envisages \emph{``mathematical optimization over all of a
+neural-network's parameters, leaving no room for human intuition in tweaking hyperparameters''}
+\cite[p.~2]{FP}. The First Algorithmic Set-up states: \emph{``Conv3D Network Chip placement
+assembly possible by calibrating on one time-varying variable''} \cite[p.~3]{FP}; training is to be
+\emph{``performed by PPO or SARSA($\lambda$) both being online reinforcement learning
+algorithms''}, and under the heading \emph{``Hyperparametric consideration''} we read that
+\emph{``Under Algorithm 3, value for variable in calibration is set under oculary's initial position,
+e.g., or is searched by orientation''} \cite[p.~4]{FP}. The three preliminary algorithms follow
+\cite[p.~6]{FP}: Algorithm~1 consists of \emph{``$(s',a',r')\leftarrow$ Environment Learning:
+Exploring Starts (e.g.)''}, \emph{``$(\pi_A,\pi_C)\leftarrow$ Navigation Learning: PPO (e.g.)''} and
+\emph{``Gen.\ $\leftarrow$ Generation$(\pi_A,\pi_C,[\mathrm{CrossDL}]_{\Df}))$''}; Algorithm~2 starts
+with \emph{``$(s^2,a^2,r^2)\leftarrow$ Environment Learning: Exploring starts over$\{s^2,a^2\}$''} and
+ends with \emph{``Re-define $\{s^2,a^2,r^2\}$ and vary over loss-configuration''}; the Third
+Preliminary Algorithm is a \emph{``Reinforcement Learning Configuror with state-space ($s^3,a^3$,
+loss-configuration($r$))''}, to be deployed so as to \emph{``iterate until threshold criterion or
+(near) guaranteed eventual convergence''}. The Proposal then asks, \emph{``For positive r, seek
+optimal loss-configuration, via, e.g.\ an agent-configuror''}, states that \emph{``Transition
+probabilities $p(a|s)$ defined by noise and imperfection in observer and environment may be
+approximated by initial environment exploration''}, proposes \emph{``CNN-Encoder construction by
+greedy feature-identifier selection''} by \emph{``gradual addition of convolutional layers''}, and
+suggests that \emph{``One might define another overarching algorithm for a search of the optimal
+amount of layers with corresponding optimal layer-dimensions''} \cite[p.~7]{FP}; it warns that
+\emph{``A brute-force approach such as taken in the above algorithm can however come with excessive
+computational cost''} and lists \emph{``configurors for optimization over improvement dimensions''}
+\cite[p.~8]{FP}. It holds that \emph{``The RL-route gives leeway for continuous or discrete,
+(pre-learned) iterative sharpening, an attribute that is not shared with manual initialization or
+basic grid-search automated within time-intervals''} \cite[p.~9]{FP}. Finally, the legend of
+Architecture~1 lists \emph{``Test architectures by deployment, i.e.\ grade constructions by
+simulation''}, \emph{``n (Iteration count application convolutional layers)''}, and twice the same
+description, for $r'$ and for $\lambda_n$: \emph{``Consideration trade-off training multiple small
+networks versus training one big network''} \cite[p.~12]{FP}; the legend of Architecture~2 lists
+\emph{``hyperparameters in optimization algorithm (velocity, parameters)''} and \emph{``$\pi_\theta(a|s)$
+optimizable network''}, with \emph{``immediate exploration dictates on-policy learning, for example
+by Proximal Policy Optimization (PPO)''} \cite[p.~13]{FP}.
+
+In stochastic terms these passages describe nested statistical procedures. A calibrating learner
+produces an estimate that the next learner treats as known: this is calibration of a model to data
+(\S\thesection.1), extremum estimation (\S\thesection.2) and, when two stages are chained,
+two-step estimation with its Murphy--Topel correction; a calibration value that is ``set'' rather
+than ``searched'' produces a first-order bias, and ``calibrating on one time-varying variable'' is
+recursive tracking of a drifting parameter (\S\thesection.3). The Scoper of Parametrization chooses
+the dimension of a parametrization: model selection by AIC, BIC, cross-validation and greedy forward
+selection (\S\thesection.4). The Walker-calibration learner and the configuror are stochastic
+approximation procedures: Robbins--Monro and Kiefer--Wolfowitz iterations, stochastic gradient
+ascent, policy gradients with baselines, the clipped surrogate of PPO and the natural gradient
+(\S\thesection.5). A search over finitely many configurations is a multi-armed bandit, and a search
+over a continuum of hyperparameters is Bayesian optimization with Gaussian processes
+(\S\thesection.6). Algorithms~1--3 of \FP{} are restated with what each of their steps provably
+delivers (\S\thesection.7), and the trade-off ``multiple small networks versus one big network'' is
+selection by hold-out and forecast combination (\S\thesection.8). As in Section~\ref{sec:obscnn}, the
+layer count that \FP{} calls $n$ is denoted $m$, since $n$ is the number of data-nodes
+(Definition~\ref{def:prelim:nodes}); \FP's $p(a|s)$ is our kernel $P(\cdot\mid s,a)$
+(Section~\ref{sec:walker}). The value of a lens and rational inattention are treated in
+Section~\ref{sec:lenses}, the Kalman filter in Section~\ref{sec:obscnn}, high-dimensional regression
+in Section~\ref{sec:highdim}, and the Black--Scholes model in Section~\ref{sec:continuum}.
+
+\Para{\thesection.1. Calibration of pricing models as a statistical inverse problem.} In financial
+mathematics, to calibrate a model is to choose its parameters so that it reproduces the observed
+prices of liquid instruments; the calibrated model is then used to price and hedge other claims.
+Statistically, calibration is the inversion of a forward map from parameters to prices observed with
+noise.
+
+\begin{definition}[Calibration problem]\label{def:config:calibration}
+Let $\Theta$ be a metric space and $m\in\N$. A \emph{pricing model for $m$ instruments} is a map
+$\Pi\colon\Theta\to\R^m$, typically $\Pi_j(\theta)=\E^{\Q_\theta}[e^{-rT_j}H_j]$ for a family of
+equivalent martingale measures $\Q_\theta$ and payoffs $H_j$ with maturities $T_j$. \emph{Quotes} are
+a random vector $y=\Pi(\theta_0)+\varepsilon$, where $\theta_0\in\Theta$ is the true parameter and
+$\varepsilon$ the quotation noise (bid--ask bounce, stale and asynchronous quotes). For weights
+$w_j>0$ and $\norm{u}_w^2=\sum_jw_ju_j^2$, a \emph{calibrated parameter} is any
+$\hat\theta\in\argmin_{\theta\in\Theta}\norm{\Pi(\theta)-y}_w^2$. The problem is \emph{identified}
+if $\Pi$ is injective, and \emph{well posed} (in the sense of Hadamard, \cite{EnglHankeNeubauer1996})
+if calibrated parameters exist, are unique and depend continuously on the quotes.
+\end{definition}
+
+\begin{proposition}[Calibration over a compact parameter set is stable]\label{prop:config:stable}
+Let $\Theta$ be compact and $\Pi$ continuous and injective. \textup{(a)} For every $y\in\R^m$ the set
+of calibrated parameters is nonempty and compact. \textup{(b)} If $y^{(k)}\to\Pi(\theta_0)$ and
+$\hat\theta^{(k)}$ is calibrated for $y^{(k)}$, then $\hat\theta^{(k)}\to\theta_0$. \textup{(c)} If
+the quotes are $y_N=\Pi(\theta_0)+\varepsilon_N$ with $\varepsilon_N\convp0$ and $\hat\theta_N$ is a
+measurable choice of calibrated parameters, then $\hat\theta_N\convp\theta_0$.
+\end{proposition}
+
+\begin{proof}
+(a) $\theta\mapsto\norm{\Pi(\theta)-y}_w^2$ is continuous on a compact set, so its minimum is
+attained, and the set of minimizers is closed in $\Theta$, hence compact. (b) By minimality,
+$\norm{\Pi(\hat\theta^{(k)})-y^{(k)}}_w\le\norm{\Pi(\theta_0)-y^{(k)}}_w\to0$, so
+$\Pi(\hat\theta^{(k)})\to\Pi(\theta_0)$. If $\hat\theta^{(k)}\not\to\theta_0$, a subsequence stays at
+distance at least $\epsilon>0$ from $\theta_0$ and, by compactness, has a further subsequence
+converging to some $\theta'$ with $d(\theta',\theta_0)\ge\epsilon$; by continuity
+$\Pi(\theta')=\Pi(\theta_0)$, contradicting injectivity. (c) By (b) and a contradiction argument,
+for every $\epsilon>0$ there is $\eta>0$ such that $\norm{y-\Pi(\theta_0)}<\eta$ implies that every
+parameter calibrated for $y$ lies within $\epsilon$ of $\theta_0$. Hence
+$\Prob(d(\hat\theta_N,\theta_0)\ge\epsilon)\le\Prob(\norm{\varepsilon_N}\ge\eta)\to0$.
+\end{proof}
+
+The simplest calibration in finance is that of one volatility to one option price. Let $\Phi$ and
+$\varphi$ denote the standard normal distribution function and density.
+
+\begin{proposition}[Implied volatility: identification and conditioning]\label{prop:config:impvol}
+Let $S,K,T>0$, $r\ge0$, and let $C(\sigma)=S\Phi(d_+)-Ke^{-rT}\Phi(d_-)$ with
+$d_\pm=(\log(S/K)+(r\pm\sigma^2/2)T)/(\sigma\sqrt T)$ be the Black--Scholes price of a European call
+(Theorem~\ref{thm:continuum:bs}). Then $C$ is continuously differentiable on $(0,\infty)$ with
+\begin{equation}\label{eq:config:vega}
+C'(\sigma)=S\varphi(d_+)\sqrt T>0,
+\end{equation}
+and $C$ is a strictly increasing bijection of $(0,\infty)$ onto $((S-Ke^{-rT})^+,S)$. Consequently
+every quote $c$ in this interval determines a unique \emph{implied volatility}
+$\sigma_{\mathrm{imp}}(c)=C^{-1}(c)$, with derivative $1/C'(\sigma_{\mathrm{imp}}(c))$. If
+$c_N=C(\sigma_0)+\varepsilon_N$ with $\sqrt N\varepsilon_N\convd\Nor(0,s^2)$, then
+$\sigma_{\mathrm{imp}}(c_N)$ is defined with probability tending to one and
+$\sqrt N(\sigma_{\mathrm{imp}}(c_N)-\sigma_0)\convd\Nor(0,s^2/C'(\sigma_0)^2)$.
+\end{proposition}
+
+\begin{proof}
+Since $d_+^2-d_-^2=(d_+-d_-)(d_++d_-)=\sigma\sqrt T\cdot2(\log(S/K)+rT)/(\sigma\sqrt T)$, we have
+$\varphi(d_-)/\varphi(d_+)=e^{(d_+^2-d_-^2)/2}=(S/K)e^{rT}$, that is,
+$S\varphi(d_+)=Ke^{-rT}\varphi(d_-)$. Hence
+$C'(\sigma)=S\varphi(d_+)\partial_\sigma d_+-Ke^{-rT}\varphi(d_-)\partial_\sigma
+d_-=S\varphi(d_+)\partial_\sigma(d_+-d_-)=S\varphi(d_+)\sqrt T$. As $\sigma\to\infty$, $d_+\to\infty$
+and $d_-\to-\infty$, so $C(\sigma)\to S$. As $\sigma\downarrow0$, both $d_\pm$ tend to $+\infty$,
+$-\infty$ or $0$ according as $\log(S/K)+rT$ is positive, negative or zero, so $C(\sigma)$ tends to
+$S-Ke^{-rT}$, to $0$, or to $(S-Ke^{-rT})/2=0$; in all cases to $(S-Ke^{-rT})^+$. A continuous strictly
+increasing function maps $(0,\infty)$ onto the open interval between its limits, and the inverse
+function theorem gives the derivative of $C^{-1}$. The last claim is the delta method
+\cite[Theorem~3.1]{vanderVaart1998}.
+\end{proof}
+
+\begin{example}[Where implied volatility is well and badly conditioned]\label{ex:config:impvol}
+For $S=K=100$, $r=0.05$, $T=1$, $\sigma_0=0.2$ we find $d_+=0.35$, $C=10.4506$ and $C'=100\,\varphi(0.35)=37.524$:
+a quotation error of one cent moves the implied volatility by $0.01/37.524=0.000266$, i.e.\ by
+$0.027$ volatility points. For the out-of-the-money call with $K=130$, $T=0.25$ (same $S,r,\sigma_0$),
+$C=0.02278$ and $C'=0.9952$, so one cent moves the implied volatility by $0.0100$, one full volatility
+point; for $K=150$, $T=0.25$, $C=0.000118$ is below the tick and $C'=0.01075$, so one cent moves it by
+$0.93$. The parameter is identified in all three cases, but the asymptotic standard deviation
+$s/C'(\sigma_0)$ of Proposition~\ref{prop:config:impvol} varies by a factor of about $3500$:
+identification is a property of the map, accuracy a property of its derivative.
+\end{example}
+
+The infinite-dimensional case (regime (D3)) is different in kind: there, stability fails even with
+identification.
+
+\begin{lemma}[Ill-posedness in infinite dimension]\label{lem:config:illposed}
+Let $A\colon\Hc\to\mathcal G$ be a compact injective linear operator between real Hilbert spaces
+with $\dim\Hc=\infty$. Then $A^{-1}\colon A(\Hc)\to\Hc$ is unbounded: there are $x_k\in\Hc$ with
+$\norm{x_k}=1$ and $\norm{Ax_k}\to0$.
+\end{lemma}
+
+\begin{proof}
+If $\norm x\le c\norm{Ax}$ for all $x$, then for an orthonormal sequence $(e_k)$ we would have
+$\norm{Ae_k-Ae_l}\ge\norm{e_k-e_l}/c=\sqrt2/c$ for $k\ne l$, so $(Ae_k)$ would have no convergent
+subsequence, contradicting the compactness of $A$.
+\end{proof}
+
+Thus data errors of size $\delta$ in the direction $Ax_k$ produce solution errors of size
+$\delta/\norm{Ax_k}\to\infty$. Regularization restores stability at the price of a bias; the
+following theorem is classical \cite{EnglHankeNeubauer1996}, and we give a complete elementary proof,
+together with its statistical version, which is ridge regression.
+
+\begin{theorem}[Tikhonov regularization: stability, rate and bias--variance]\label{thm:config:tikhonov}
+Let $A\colon\Hc\to\mathcal G$ be a bounded linear operator between real Hilbert spaces, $\alpha>0$,
+and $T_\alpha(x)=\norm{Ax-y}^2+\alpha\norm x^2$ for $y\in\mathcal G$.
+\begin{enumerate}
+\item[(a)] $T_\alpha$ has a unique minimizer $x_\alpha(y)=(A^*A+\alpha I)^{-1}A^*y$.
+\item[(b)] $\norm{x_\alpha(y)-x_\alpha(y')}\le\norm{y-y'}/(2\sqrt\alpha)$ for all $y,y'\in\mathcal G$.
+\item[(c)] If $y=Ax^\dagger$ with $x^\dagger=A^*w$ for some $w\in\mathcal G$ (source condition), then
+$\norm{x_\alpha(y)-x^\dagger}\le\frac{\sqrt\alpha}2\norm w$; if $\norm{y^\delta-y}\le\delta$, then
+$\norm{x_\alpha(y^\delta)-x^\dagger}\le\frac{\sqrt\alpha}2\norm w+\frac{\delta}{2\sqrt\alpha}$, which
+equals $\sqrt{\delta\norm w}$ for $\alpha=\delta/\norm w$ \textup($w\ne0$\textup).
+\item[(d)] Let $\Hc=\R^p$, $\mathcal G=\R^m$ and $y=Ax+\sigma\varepsilon$ with $\E\varepsilon=0$,
+$\Cov(\varepsilon)=I_m$, and let $A^\top A=\sum_{j\le p}s_j^2u_ju_j^\top$ with an orthonormal basis
+$(u_j)$ and $s_j\ge0$. Then $\hat x_\alpha=x_\alpha(y)$ has bias $-\alpha(A^\top A+\alpha I)^{-1}x$,
+covariance $\sigma^2(A^\top A+\alpha I)^{-1}A^\top A(A^\top A+\alpha I)^{-1}$, and
+\begin{equation}\label{eq:config:ridge}
+\E\norm{\hat x_\alpha-x}^2=\sum_{j=1}^p\frac{\alpha^2\ip{x}{u_j}^2+\sigma^2s_j^2}{(s_j^2+\alpha)^2}.
+\end{equation}
+If $\rank A=p$, this function of $\alpha$ is strictly decreasing near $\alpha=0$, so some $\alpha>0$
+has a smaller mean squared error than least squares. If $\varepsilon\sim\Nor(0,I_m)$ and
+$x\sim\Nor(0,\tau^2I_p)$ is independent of $\varepsilon$, then $\E[x\mid y]=\hat x_{\sigma^2/\tau^2}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(a) $B=A^*A+\alpha I$ is bounded and self-adjoint with $\ip{Bx}x\ge\alpha\norm x^2$, so $\norm{Bx}\ge
+\alpha\norm x$; hence $B$ is injective with closed range, and its range is dense because its
+orthogonal complement is $\ker B^*=\ker B=\{0\}$; so $B$ is bijective. For $x_\alpha=B^{-1}A^*y$ and
+$h\in\Hc$, $T_\alpha(x_\alpha+h)-T_\alpha(x_\alpha)=2\ip{Bx_\alpha-A^*y}h+\norm{Ah}^2+\alpha\norm
+h^2=\norm{Ah}^2+\alpha\norm h^2$, which is positive for $h\ne0$. (b) Let $z=B^{-1}A^*(y-y')$. Then
+$\norm{Az}^2+\alpha\norm z^2=\ip{Bz}z=\ip{y-y'}{Az}\le\norm{y-y'}\norm{Az}$, so $\alpha\norm z^2\le
+\norm{y-y'}\norm{Az}-\norm{Az}^2\le\norm{y-y'}^2/4$. (c) $x_\alpha(Ax^\dagger)-x^\dagger=B^{-1}(A^*A
+x^\dagger-Bx^\dagger)=-\alpha B^{-1}A^*w=-\alpha x_\alpha(w)$, and $\norm{x_\alpha(w)}\le\norm
+w/(2\sqrt\alpha)$ by (b) with $y'=0$. The second bound follows by the triangle inequality and (b),
+and its value at $\alpha=\delta/\norm w$ is $\frac12\sqrt{\delta\norm w}+\frac12\sqrt{\delta\norm
+w}$. (d) $\E\hat x_\alpha=B^{-1}A^\top Ax=x-\alpha B^{-1}x$ and $\Cov(\hat
+x_\alpha)=\sigma^2B^{-1}A^\top AB^{-1}$; in the basis $(u_j)$ both matrices are diagonal, and the mean
+squared error, the squared norm of the bias plus the trace of the covariance, is \eqref{eq:config:ridge}.
+If all $s_j>0$, the right side is a rational function of $\alpha\in[0,\infty)$ whose derivative at
+$0$ is $-2\sigma^2\sum_js_j^{-4}<0$ (the first term of each summand has derivative $0$ there).
+Finally, under the Gaussian assumptions the posterior density of $x$ is proportional to
+$\exp(-\norm{y-Ax}^2/(2\sigma^2)-\norm x^2/(2\tau^2))$, the exponential of a strictly concave quadratic
+function; the posterior is therefore Gaussian, its mean is the maximizer, and by (a) this is
+$\hat x_{\sigma^2/\tau^2}$.
+\end{proof}
+
+\begin{remark}[Local volatility]\label{rem:config:dupire}
+If under $\Q$ the stock follows $\dd S_t=rS_t\,\dd t+\sigma_{\mathrm{loc}}(t,S_t)S_t\,\dd W_t$ without
+dividends and the call prices $C(K,T)$ are smooth in strike and maturity, then
+$\sigma_{\mathrm{loc}}^2(K,T)=2(\partial_TC+rK\partial_KC)/(K^2\partial^2_{KK}C)$ \cite{Dupire1994};
+we do not reproduce the derivation. Calibrating the function $\sigma_{\mathrm{loc}}$ is a calibration
+problem with an infinite-dimensional parameter, and Dupire's formula exhibits its ill-posedness: it
+requires the second strike derivative of noisy data. Since $C(K,T)=e^{-rT}\E^\Q(S_T-K)^+$, if $S_T$
+has a continuous law then $\partial_KC=-e^{-rT}\Q(S_T>K)$ by dominated convergence, and if $S_T$
+has a continuous density $q$ under $\Q$, then $e^{rT}\partial^2_{KK}C=q(K)$, the risk-neutral
+density; in the Black--Scholes model, by the identity in the proof of
+Proposition~\ref{prop:config:impvol}, $\partial^2_{KK}C=e^{-rT}\varphi(d_-)/(K\sigma\sqrt T)$.
+\end{remark}
+
+\begin{example}[Noise amplification in a second difference]\label{ex:config:dupire}
+Let quotes at strikes $K-h$, $K$, $K+h$ carry independent errors of standard deviation $s$. The
+estimate $(C(K+h)-2C(K)+C(K-h))/h^2$ of $\partial^2_{KK}C$ has error standard deviation $\sqrt6\,s/h^2$
+and bias $\frac{h^2}{12}\partial^4_KC+O(h^4)$. For Black--Scholes prices with $S=K=100$, $r=0.05$,
+$\sigma=0.2$, $T=1$, the target is $\partial^2_{KK}C=e^{-0.05}\varphi(0.15)/20=0.018762$. With
+$s=0.01$ and $h=1$ the noise standard deviation is $0.0245$, larger than the target itself; with
+$h=5$ it is $0.00098$ and the bias is $-0.000096$; with $h=10$ they are $0.000245$ and $-0.000378$.
+The step $h$ plays the role of $\alpha$ in Theorem~\ref{thm:config:tikhonov}(c): too little
+smoothing lets noise dominate, too much creates bias.
+\end{example}
+
+\Para{\thesection.2. Extremum estimators.} The calibrated parameter, the maximum likelihood fit of
+a generative model, the minimizer of an empirical loss of a cross-observer and the solution of a
+GMM problem are all maximizers of random criteria. \FP's \emph{``mathematical optimization over all
+of a neural-network's parameters''} \cite[p.~2]{FP} is, statistically, the computation of such an
+estimator, and its numerical inaccuracy is part of the definition.
+
+\begin{definition}[Extremum estimator]\label{def:config:extremum}
+Let $\Theta$ be a compact metric space and, for $N\in\N$, let $\hat Q_N\colon\Omega\times\Theta\to\R$
+be a \emph{random criterion}: $\hat Q_N(\cdot,\theta)$ is measurable for every $\theta$ and
+$\hat Q_N(\omega,\cdot)$ is continuous for every $\omega$ (so that $\sup_\Theta\hat Q_N$, a supremum
+over a countable dense set, is measurable). An \emph{extremum estimator} is a random element
+$\hat\theta_N$ of $\Theta$ with $\hat Q_N(\hat\theta_N)\ge\sup_\Theta\hat Q_N-\rho_N$, where the
+\emph{optimization error} $\rho_N\ge0$ satisfies $\rho_N\convp0$. It is an \emph{M-estimator} if
+$\hat Q_N(\theta)=N^{-1}\sum_{i\le N}q(X_i,\theta)$ for random elements $X_i$ of a measurable space
+$\Xc$ and a function $q\colon\Xc\times\Theta\to\R$ that is measurable in $x$ and continuous in
+$\theta$.
+\end{definition}
+
+\begin{lemma}[Uniform law of large numbers]\label{lem:config:ulln}
+Let $X_1,X_2,\ldots$ be \iid\ random elements of $\Xc$, $\Theta$ a compact metric space, and
+$q\colon\Xc\times\Theta\to\R$ measurable in $x$ and continuous in $\theta$ with
+$\E\sup_\theta\abs{q(X_1,\theta)}<\infty$. Then $Q(\theta)=\E q(X_1,\theta)$ is continuous and
+$\sup_\theta\abs{N^{-1}\sum_{i\le N}q(X_i,\theta)-Q(\theta)}\to0$ almost surely.
+\end{lemma}
+
+\begin{proof}
+For $\theta\in\Theta$ and $\eta>0$ let $\Delta(x,\theta,\eta)=\sup\{\abs{q(x,\theta')-q(x,\theta)}:
+d(\theta',\theta)<\eta\}$, measurable as a supremum over a countable dense set. By continuity,
+$\Delta(x,\theta,\eta)\downarrow0$ as $\eta\downarrow0$, and $\Delta\le2\sup_{\theta'}\abs{q(x,\theta')}$;
+by dominated convergence $\E\Delta(X_1,\theta,\eta)\to0$. This gives the continuity of $Q$, since
+$\abs{Q(\theta')-Q(\theta)}\le\E\Delta(X_1,\theta,\eta)$ when $d(\theta',\theta)<\eta$. Given
+$\epsilon>0$, choose for every $\theta$ an $\eta_\theta$ with $\E\Delta(X_1,\theta,\eta_\theta)<
+\epsilon$, and finitely many balls $B(\theta_k,\eta_k)$, $k\le K$, covering $\Theta$. For $\theta\in
+B(\theta_k,\eta_k)$,
+\begin{multline*}
+\Bigl|\frac1N\sum_iq(X_i,\theta)-Q(\theta)\Bigr|\le\Bigl|\frac1N\sum_iq(X_i,\theta_k)-Q(\theta_k)\Bigr|\\
++\frac1N\sum_i\Delta(X_i,\theta_k,\eta_k)+\E\Delta(X_1,\theta_k,\eta_k).
+\end{multline*}
+By the strong law of large numbers applied to the $2K$ integrable sequences on the right, the
+supremum over $\theta$ of the left side has $\limsup_N$ at most $2\epsilon$ almost surely; take
+$\epsilon=1/j$, $j\in\N$.
+\end{proof}
+
+\begin{theorem}[Consistency of extremum estimators; Newey and McFadden {\cite[Theorem~2.1]{NeweyMcFadden1994}}]\label{thm:config:consistency}
+In Definition~\ref{def:config:extremum}, suppose there is a continuous function
+$Q_0\colon\Theta\to\R$ with a unique maximizer $\theta_0$ such that
+$D_N=\sup_\theta\abs{\hat Q_N(\theta)-Q_0(\theta)}\convp0$. Then every extremum estimator satisfies
+$\hat\theta_N\convp\theta_0$. If $D_N\to0$ and $\rho_N\to0$ almost surely, then
+$\hat\theta_N\to\theta_0$ almost surely.
+\end{theorem}
+
+\begin{proof}
+Let $\epsilon>0$ and $B_\epsilon=\{\theta:d(\theta,\theta_0)\ge\epsilon\}$; if $B_\epsilon=\emptyset$
+there is nothing to prove. $B_\epsilon$ is compact, so by continuity and uniqueness
+$\eta=Q_0(\theta_0)-\max_{B_\epsilon}Q_0>0$. On $\{\hat\theta_N\in B_\epsilon\}$,
+\[Q_0(\theta_0)-\eta\ge Q_0(\hat\theta_N)\ge\hat Q_N(\hat\theta_N)-D_N\ge\hat Q_N(\theta_0)-\rho_N-D_N
+\ge Q_0(\theta_0)-\rho_N-2D_N,\]
+so $\{\hat\theta_N\in B_\epsilon\}\subseteq\{\rho_N+2D_N\ge\eta\}$, whose probability tends to $0$.
+In the almost sure case, $\rho_N+2D_N<\eta$ eventually, for every $\epsilon=1/j$.
+\end{proof}
+
+\begin{corollary}[M-estimators, maximum likelihood and calibration to random quotes]\label{cor:config:mest}
+\textup{(a)} Let $X_i$ be \iid, $q$ as in Lemma~\ref{lem:config:ulln}, and let $\theta_0$ be the unique
+maximizer of $Q(\theta)=\E q(X_1,\theta)$. Then every M-estimator with $\rho_N\to0$ a.s.\ converges to
+$\theta_0$ almost surely. \textup{(b)} In particular, let $(Z_i,Y_i)$ be \iid\ with
+$Y_i=\Pi(Z_i,\theta_0)+\varepsilon_i$, $\E[\varepsilon_i\mid Z_i]=0$, $\E\varepsilon_i^2<\infty$, where
+$Z_i$ describes the $i$-th quoted instrument (strike, maturity), $\Pi(z,\cdot)$ is continuous,
+$\sup_\theta\abs{\Pi(z,\theta)}\le\bar\Pi(z)$ with $\E\bar\Pi(Z_1)^2<\infty$, and
+$\Prob(\Pi(Z_1,\theta)\ne\Pi(Z_1,\theta_0))>0$ for $\theta\ne\theta_0$. Then nonlinear least-squares
+calibration, $q((z,y),\theta)=-(y-\Pi(z,\theta))^2$, is strongly consistent.
+\end{corollary}
+
+\begin{proof}
+(a) Combine Lemma~\ref{lem:config:ulln} with Theorem~\ref{thm:config:consistency}. (b) The envelope is
+$\sup_\theta(Y-\Pi(Z,\theta))^2\le2Y^2+2\bar\Pi(Z)^2$, which is integrable, and since the cross term
+has mean zero by $\E[\varepsilon\mid Z]=0$,
+$\E(Y-\Pi(Z,\theta))^2=\E\varepsilon^2+\E(\Pi(Z,\theta_0)-\Pi(Z,\theta))^2$, which is uniquely minimized
+at $\theta_0$.
+\end{proof}
+
+For maximum likelihood, $q=\log p_\theta$ and $Q(\theta)=\E\log p_\theta(X_1)$ is maximized at the
+parameters closest to the law of the data in Kullback--Leibler divergence; when the model is
+misspecified, these are the pseudo-true parameters of the \emph{``simulated mirages''} of
+Section~\ref{sec:lenses}. The fit of the generative model in Algorithm~\ref{alg:config:first} below
+is of this kind.
+
+\begin{theorem}[Asymptotic normality; {\cite[Theorem~5.23]{vanderVaart1998}}]\label{thm:config:sandwich}
+Let $\Theta\subseteq\R^p$ and let $\hat\theta_N$ be an M-estimator with $\rho_N=o_\Prob(N^{-1})$ and
+$\hat\theta_N\convp\theta_0$, an interior point at which $Q$ is maximal and admits a second-order
+Taylor expansion with nonsingular Hessian $\mathbf H$. Suppose $q(x,\cdot)$ is differentiable at
+$\theta_0$ for almost every $x$, with gradient $\dot q(x)$, and $\abs{q(x,\theta_1)-q(x,\theta_2)}\le
+\bar q(x)\norm{\theta_1-\theta_2}$ near $\theta_0$ with $\E\bar q(X_1)^2<\infty$. Then
+$\sqrt N(\hat\theta_N-\theta_0)=-\mathbf H^{-1}N^{-1/2}\sum_i\dot q(X_i)+o_\Prob(1)\convd
+\Nor(0,\mathbf H^{-1}\mathbf\Sigma\mathbf H^{-1})$ with $\mathbf\Sigma=\E\dot q(X_1)\dot q(X_1)^\top$.
+We do not reproduce the proof; a version for twice differentiable criteria is
+\cite[Theorem~3.1]{NeweyMcFadden1994}.
+\end{theorem}
+
+For a correctly specified likelihood, $-\mathbf H=\mathbf\Sigma$ is the Fisher information and the
+\emph{sandwich} $\mathbf H^{-1}\mathbf\Sigma\mathbf H^{-1}$ reduces to its inverse; under
+misspecification the two differ \cite{White1982}.
+
+\begin{definition}[Generalized method of moments]\label{def:config:gmm}
+Let $g\colon\Xc\times\Theta\to\R^k$, $\Theta\subseteq\R^p$, $k\ge p$, satisfy the \emph{moment
+condition} $\E g(X_1,\theta_0)=0$, let $\hat g_N(\theta)=N^{-1}\sum_ig(X_i,\theta)$, and let
+$\hat W_N\convp W$, a symmetric positive semidefinite matrix. The \emph{GMM estimator} minimizes
+$\hat g_N(\theta)^\top\hat W_N\hat g_N(\theta)$ \cite{Hansen1982}.
+\end{definition}
+
+Under regularity conditions (identification, $G=\E\partial_\theta g(X_1,\theta_0)$ of rank $p$, finite
+$S=\E g(X_1,\theta_0)g(X_1,\theta_0)^\top$), $\sqrt N(\hat\theta_N-\theta_0)\convd\Nor(0,V_W)$ with
+$V_W=(G^\top WG)^{-1}G^\top WSWG(G^\top WG)^{-1}$ \cite{Hansen1982,NeweyMcFadden1994}. Calibration of a
+pricing model to quotes is the special case of exactly identified minimum distance, and the Euler
+equations of consumption-based asset pricing, $\E[M_{t+1}(\theta)R_{t+1}-1\mid\Fc_t]=0$ for a
+stochastic discount factor $M_{t+1}(\theta)$ and gross returns $R_{t+1}$, are the motivating example
+of \cite{Hansen1982}.
+
+\begin{proposition}[Optimal weighting {\cite{Hansen1982}}]\label{prop:config:gmmopt}
+If $S$ is positive definite and $G$ has rank $p$, then $V_W-(G^\top S^{-1}G)^{-1}$ is positive
+semidefinite for every positive semidefinite $W$ with $G^\top WG$ invertible, and $V_{S^{-1}}=(G^\top
+S^{-1}G)^{-1}$.
+\end{proposition}
+
+\begin{proof}
+Let $\mathbf A=(G^\top WG)^{-1}G^\top W$ and $\mathbf B=(G^\top S^{-1}G)^{-1}G^\top S^{-1}$; then
+$\mathbf AG=\mathbf BG=I_p$, $V_W=\mathbf AS\mathbf A^\top$ and $\mathbf BS\mathbf B^\top=(G^\top
+S^{-1}G)^{-1}$. Since $(\mathbf A-\mathbf B)S\mathbf B^\top=(\mathbf A-\mathbf B)G(G^\top
+S^{-1}G)^{-1}=0$, we get $\mathbf AS\mathbf A^\top=\mathbf BS\mathbf B^\top+(\mathbf A-\mathbf
+B)S(\mathbf A-\mathbf B)^\top$.
+\end{proof}
+
+With efficient weighting and a consistent estimator $\hat S$ of $S$, Hansen's test statistic
+$J_N=N\hat g_N(\hat\theta_N)^\top\hat S^{-1}\hat g_N(\hat\theta_N)$ converges in distribution to
+$\chi^2_{k-p}$ when the moment conditions hold \cite{Hansen1982}; we do not reproduce the proof. It
+tests the over-identifying restrictions, that is, the specification of the model.
+
+\begin{example}[Two moments of a Poisson count]\label{ex:config:poisson}
+Let $X_i$ be Poisson with mean $\lambda$, a count of events at a node per period, and
+$g(x,\lambda)=(x-\lambda,\,x^2-\lambda-\lambda^2)$. From $\E X^3=\lambda^3+3\lambda^2+\lambda$ and
+$\E X^4=\lambda^4+6\lambda^3+7\lambda^2+\lambda$ we get $S=\bigl(\begin{smallmatrix}\lambda&2\lambda^2+
+\lambda\\2\lambda^2+\lambda&4\lambda^3+6\lambda^2+\lambda\end{smallmatrix}\bigr)$ and
+$G=-(1,1+2\lambda)^\top=-S(1,0)^\top/\lambda$, whence $G^\top S^{-1}G=1/\lambda$ and the efficient
+variance is $\lambda$, the Cram\'er--Rao bound, attained already by $\bar X$. At $\lambda=1$, the
+identity weighting gives $V_I=G^\top SG/(G^\top G)^2=118/100=1.18$, and the second moment alone gives
+$11/9=1.222$; $J_N\convd\chi^2_1$.
+\end{example}
+
+\Para{\thesection.3. Nested learners as two-step estimators.} A calibrating learner of \FP{} delivers
+a calibration that the learner above it treats as known, as in \emph{``a secondary, iteratively
+transformable, neural-network that takes inputs on iteratively transforming primary
+neural-networks''} \cite[p.~1]{FP}. In econometrics this is a two-step estimator: a first step
+estimates a calibration (nuisance, hyper-) parameter $\gamma$, a second step estimates $\theta$ with
+$\hat\gamma$ plugged in. Ignoring the first step gives wrong standard errors; the correct asymptotic
+variance follows by stacking both steps into one system of estimating equations
+\cite{MurphyTopel1985}, \cite[Section~6]{NeweyMcFadden1994}.
+
+\begin{assumption}[Two-step estimating equations]\label{ass:config:twostep}
+Let $X_1,X_2,\ldots$ be \iid\ random elements of a measurable space $\Xc$, let $B\subseteq\R^{p+q}$
+have the interior point $\beta_0=(\theta_0,\gamma_0)$, and let $g\colon\Xc\times B\to\R^p$ and
+$h\colon\Xc\times B\to\R^q$ be measurable, $h(x,\theta,\gamma)=h(x,\gamma)$ not depending on $\theta$.
+Write $\psi=(g,h)$, $\bar\psi_N(\beta)=N^{-1}\sum_{i\le N}\psi(X_i,\beta)$, and similarly $\bar g_N$,
+$\bar h_N$. The estimators $\hat\beta_N=(\hat\theta_N,\hat\gamma_N)$ are random elements of $B$ such that:
+\textup{(i)} $\hat\beta_N\convp\beta_0$, $\sqrt N\,\bar h_N(\hat\gamma_N)\convp0$ (first step) and
+$\sqrt N\,\bar g_N(\hat\theta_N,\hat\gamma_N)\convp0$ (second step); \textup{(ii)}
+$\E\psi(X_1,\beta_0)=0$ and $\E\norm{\psi(X_1,\beta_0)}^2<\infty$; \textup{(iii)} for a closed ball
+$\mathcal N\subseteq B$ centred at $\beta_0$, $\beta\mapsto\psi(x,\beta)$ is continuously
+differentiable on $\mathcal N$ for every $x$, and $\E\sup_{\beta\in\mathcal
+N}\norm{\partial_\beta\psi(X_1,\beta)}<\infty$; \textup{(iv)} $G_\theta=\E\partial_\theta
+g(X_1,\beta_0)$ and $H_\gamma=\E\partial_\gamma h(X_1,\gamma_0)$ are nonsingular. We put
+$G_\gamma=\E\partial_\gamma g(X_1,\beta_0)\in\R^{p\times q}$ and denote by $\Sigma_{gg}$,
+$\Sigma_{gh}=\Sigma_{hg}^\top$, $\Sigma_{hh}$ the blocks of $\Cov\psi(X_1,\beta_0)$.
+\end{assumption}
+
+\begin{theorem}[Two-step estimation and the Murphy--Topel correction]\label{thm:config:twostep}
+Under Assumption~\ref{ass:config:twostep},
+\begin{gather*}
+\sqrt N(\hat\gamma_N-\gamma_0)=-H_\gamma^{-1}\frac1{\sqrt N}\sum_{i\le N}h(X_i,\gamma_0)+o_\Prob(1),\\
+\sqrt N(\hat\theta_N-\theta_0)=-G_\theta^{-1}\frac1{\sqrt N}\sum_{i\le N}\bigl(g(X_i,\beta_0)-G_\gamma
+H_\gamma^{-1}h(X_i,\gamma_0)\bigr)+o_\Prob(1),
+\end{gather*}
+and $\sqrt N(\hat\theta_N-\theta_0)\convd\Nor(0,V)$ with $V_\gamma=H_\gamma^{-1}\Sigma_{hh}H_\gamma^{-\top}$
+and
+\begin{equation}\label{eq:config:mt}
+V=G_\theta^{-1}\bigl(\Sigma_{gg}-G_\gamma H_\gamma^{-1}\Sigma_{hg}-\Sigma_{gh}H_\gamma^{-\top}G_\gamma^\top
++G_\gamma V_\gamma G_\gamma^\top\bigr)G_\theta^{-\top}.
+\end{equation}
+In particular the naive variance $G_\theta^{-1}\Sigma_{gg}G_\theta^{-\top}$, computed as if $\gamma_0$
+were known, is correct when $G_\gamma=0$.
+\end{theorem}
+
+\begin{proof}
+\emph{Step 1.} Each entry of $\partial_\beta\psi(x,\beta)$ is measurable in $x$, as a limit of
+difference quotients, and continuous in $\beta$ on the compact set $\mathcal N$, with an integrable
+envelope by (iii). By Lemma~\ref{lem:config:ulln}, $\sup_{\beta\in\mathcal N}\norm{\partial\bar\psi_N(\beta)
+-\mathbf J(\beta)}\to0$ almost surely, where $\mathbf J(\beta)=\E\partial_\beta\psi(X_1,\beta)$ is
+continuous on $\mathcal N$. Since $h$ does not depend on $\theta$,
+$\mathbf J:=\mathbf J(\beta_0)=\bigl(\begin{smallmatrix}G_\theta&G_\gamma\\0&H_\gamma\end{smallmatrix}\bigr)$,
+which is nonsingular by (iv). \emph{Step 2.} On $E_N=\{\hat\beta_N\in\mathcal N\}$, whose probability
+tends to $1$, the segment from $\beta_0$ to $\hat\beta_N$ lies in the convex set $\mathcal N$, and
+$\bar\psi_N(\hat\beta_N)-\bar\psi_N(\beta_0)=\tilde{\mathbf J}_N(\hat\beta_N-\beta_0)$ with
+$\tilde{\mathbf J}_N=\int_0^1\partial\bar\psi_N(\beta_0+t(\hat\beta_N-\beta_0))\,\dd t$ (put
+$\tilde{\mathbf J}_N=\mathbf J$ off $E_N$). Moreover $\norm{\tilde{\mathbf J}_N-\mathbf J}\le
+\sup_{\mathcal N}\norm{\partial\bar\psi_N-\mathbf J(\cdot)}+\sup_{t\le1}\norm{\mathbf J(\beta_0+t(\hat
+\beta_N-\beta_0))-\mathbf J}\convp0$ by Step~1, consistency and continuity of $\mathbf J$.
+\emph{Step 3.} Inversion is continuous at $\mathbf J$, so $\tilde{\mathbf J}_N$ is invertible with
+probability tending to one and $\tilde{\mathbf J}_N^{-1}\convp\mathbf J^{-1}$. By the central limit
+theorem and (ii), $\sqrt N\bar\psi_N(\beta_0)=O_\Prob(1)$, and by (i), $\sqrt N\bar\psi_N(\hat\beta_N)=
+o_\Prob(1)$. Hence $\sqrt N(\hat\beta_N-\beta_0)=\tilde{\mathbf J}_N^{-1}(\sqrt N\bar\psi_N(\hat\beta_N)-
+\sqrt N\bar\psi_N(\beta_0))=-\mathbf J^{-1}\sqrt N\bar\psi_N(\beta_0)+o_\Prob(1)$. \emph{Step 4.} One
+checks $\mathbf J^{-1}=\bigl(\begin{smallmatrix}G_\theta^{-1}&-G_\theta^{-1}G_\gamma H_\gamma^{-1}\\0&
+H_\gamma^{-1}\end{smallmatrix}\bigr)$; its two block rows give the two displays. By the central limit
+theorem, $\sqrt N(\hat\theta_N-\theta_0)$ converges to the normal law with covariance
+$G_\theta^{-1}\Cov(g-G_\gamma H_\gamma^{-1}h)G_\theta^{-\top}$, and expanding this covariance gives
+\eqref{eq:config:mt}.
+\end{proof}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\footnotesize,>=Stealth,
+  box/.style={draw,rectangle,align=center,text width=7.6cm,minimum height=0.95cm,inner sep=3pt},
+  note/.style={align=left,text width=4.1cm,font=\footnotesize}]
+\node[box] (W) at (0,0) {Reality, (simulated) World:\\ data $X_1,\dots,X_N\sim P$; quotes $y=\Pi(\theta_0)+\varepsilon$};
+\node[box] (C) at (0,1.8) {Learner-/Walker-calibration (first step):\\
+  $\bar h_N(\hat\gamma)=o_\Prob(N^{-1/2})$, or tracking $\hat\gamma_t$};
+\node[box] (L) at (0,3.6) {cross-DL, Walker DRL (second step):\\
+  $\bar g_N(\hat\theta,\hat\gamma)=o_\Prob(N^{-1/2})$, or $\theta_{n+1}=\theta_n+a_ng_{n+1}$};
+\node[box] (S) at (0,5.4) {Scoper of Parametrization, configuror:\\ $\hat c\in\argmax_c\hat J(c)$ on fresh evaluations};
+\draw[->,thick] (W) -- node[right]{$X$} (C);
+\draw[->,thick] (C) -- node[right]{$\hat\gamma$} (L);
+\draw[->,thick] (L) -- node[right]{$\hat\theta(\hat\gamma)$} (S);
+\draw[->] (W.west) -- ++(-0.35,0) |- (L.west);
+\draw[->] (S.west) -- ++(-0.75,0) |- node[pos=0.25,left]{$\hat c$} (C.west);
+\node[note,right=0.3cm of W] {Propositions~\ref{prop:config:stable}--\ref{prop:config:impvol}, Theorem~\ref{thm:config:tikhonov}};
+\node[note,right=0.3cm of C] {Theorem~\ref{thm:config:twostep}, Corollary~\ref{cor:config:separate}, Propositions~\ref{prop:config:fixedcal}, \ref{prop:config:tracking}};
+\node[note,right=0.3cm of L] {Theorems~\ref{thm:config:consistency}, \ref{thm:config:rm}, \ref{thm:config:sga}, \ref{thm:config:score}};
+\node[note,right=0.3cm of S] {Theorems~\ref{thm:config:greedy}, \ref{thm:config:ucb}, \ref{thm:config:holdout}};
+\end{tikzpicture}
+\caption{The calibration chains of the blueprint of \cite[p.~2]{FP} read as nested statistical
+procedures. Each level receives the output of the level below as a plug-in value; the configuror
+returns its selection $\hat c$ to the calibrating level. The notes name the results of this
+section that govern each level.}\label{fig:config:tower}
+\end{figure}
+
+\begin{corollary}[Calibration on a separate sample]\label{cor:config:separate}
+Suppose that $g$ satisfies the conditions on $g$ in \textup{(ii)--(iv)} of
+Assumption~\ref{ass:config:twostep}, that
+$\hat\gamma=\hat\gamma_{N_1}$ is computed from a sample independent of $X_1,X_2,\ldots$ and satisfies
+$\sqrt{N_1}(\hat\gamma_{N_1}-\gamma_0)\convd\Nor(0,V_\gamma)$, that $(\hat\theta_N,\hat\gamma_{N_1})
+\convp\beta_0$ and $\sqrt N\bar g_N(\hat\theta_N,\hat\gamma_{N_1})\convp0$, and that $N/N_1\to\kappa
+\in[0,\infty)$. Then $\sqrt N(\hat\theta_N-\theta_0)\convd\Nor\bigl(0,G_\theta^{-1}(\Sigma_{gg}+\kappa
+G_\gamma V_\gamma G_\gamma^\top)G_\theta^{-\top}\bigr)$.
+\end{corollary}
+
+\begin{proof}
+Steps~1--3 of the proof of Theorem~\ref{thm:config:twostep}, applied to the $p$ equations $\bar g_N$
+in the variables $\beta$, give $\sqrt N\bar g_N(\hat\theta_N,\hat\gamma_{N_1})-\sqrt N\bar
+g_N(\beta_0)=\hat G_\theta\sqrt N(\hat\theta_N-\theta_0)+\hat G_\gamma\sqrt N(\hat\gamma_{N_1}-\gamma_0)$
+with $(\hat G_\theta,\hat G_\gamma)\convp(G_\theta,G_\gamma)$. Hence $\sqrt N(\hat\theta_N-\theta_0)=
+-G_\theta^{-1}\bigl(\sqrt N\bar g_N(\beta_0)+G_\gamma\sqrt{N/N_1}\sqrt{N_1}(\hat\gamma_{N_1}-\gamma_0)
+\bigr)+o_\Prob(1)$. The two vectors in the bracket are independent with limits $\Nor(0,\Sigma_{gg})$ and
+$\Nor(0,\kappa V_\gamma)$ after the factor $\sqrt{N/N_1}$; since their characteristic functions
+factorize, they converge jointly to the product law, and the claim follows by Slutsky's lemma.
+\end{proof}
+
+With a separate calibration sample the correction $\kappa G_\gamma V_\gamma G_\gamma^\top$ is positive
+semidefinite: the first step always costs precision. With the same sample, the cross terms of
+\eqref{eq:config:mt} may make $V$ smaller than the naive variance.
+
+\begin{example}[A calibrated relative loss]\label{ex:config:ratio}
+Let $X$ and $Y$ be the losses of a reference configuration and of a candidate configuration on the
+same evaluation episode, with means $2$ and $3$, unit variances and correlation $0.8$. The relative
+loss $\theta_0=\E Y/\E X=1.5$ is estimated in two steps: the calibration $\hat\gamma=\bar X$
+($h=x-\gamma$), then $\hat\theta=\bar Y/\hat\gamma$ ($g=y-\theta\gamma$). Here $G_\theta=-2$,
+$G_\gamma=-1.5$, $H_\gamma=-1$, and Theorem~\ref{thm:config:twostep} gives
+$V=\Var(Y-1.5X)/4=(1+2.25-2.4)/4=0.2125$, while the naive variance is $\Var(Y)/4=0.25$; with the
+calibration taken from a separate sample of the same size ($\kappa=1$), Corollary~\ref{cor:config:separate}
+gives $(1+2.25)/4=0.8125$. Reusing the evaluation episodes for the calibration acts as common random
+numbers.
+\end{example}
+
+The Proposal also allows that the \emph{``value for variable in calibration is set''} rather than
+\emph{``searched''} \cite[p.~4]{FP}. A fixed calibration value $\bar\gamma\ne\gamma_0$ shifts the
+target of the second step.
+
+\begin{proposition}[A calibration value that is set: first-order bias]\label{prop:config:fixedcal}
+Under \textup{(ii)--(iv)} of Assumption~\ref{ass:config:twostep}, the map $m(\theta,\gamma)=\E
+g(X_1,\theta,\gamma)$ is continuously differentiable on $\mathcal N$ with $\partial m=\E\partial g$, and
+there are a neighbourhood $\mathcal U$ of $\gamma_0$ and a continuously differentiable map
+$\gamma\mapsto\theta(\gamma)$ on $\mathcal U$ with $\theta(\gamma_0)=\theta_0$ and
+$m(\theta(\gamma),\gamma)=0$, unique near $\theta_0$, such that $\theta(\bar\gamma)-\theta_0=
+-G_\theta^{-1}G_\gamma(\bar\gamma-\gamma_0)+o(\norm{\bar\gamma-\gamma_0})$ as $\bar\gamma\to\gamma_0$.
+\end{proposition}
+
+\begin{proof}
+By the mean value theorem, difference quotients of $g(x,\cdot)$ on $\mathcal N$ are bounded by
+$\sup_{\mathcal N}\norm{\partial_\beta g(x,\cdot)}$, which is integrable; dominated convergence gives
+$\partial m=\E\partial g$ and its continuity. As $\partial_\theta m(\beta_0)=G_\theta$ is
+nonsingular, the implicit function theorem yields $\theta(\cdot)$ with derivative
+$-G_\theta^{-1}G_\gamma$ at $\gamma_0$.
+\end{proof}
+
+Thus, under the hypotheses of Theorem~\ref{thm:config:consistency} at $\bar\gamma$, the second step
+converges to $\theta(\bar\gamma)$, and the error of a fixed calibration is of first order in
+$\bar\gamma-\gamma_0$ unless $G_\gamma=0$. The condition $G_\gamma=0$ is the orthogonality that makes
+debiased machine learning work (Section~\ref{sec:highdim}): a second step whose estimating equation
+is insensitive to the calibration needs neither the correction \eqref{eq:config:mt} nor a precise
+calibration.
+
+The \emph{``calibrating on one time-varying variable''} of \cite[p.~3]{FP} has a precise stochastic
+reading as recursive calibration of a single parameter that drifts in time; the following
+computation is classical.
+
+\begin{proposition}[Calibrating on one time-varying variable]\label{prop:config:tracking}
+Let $\gamma_t=\gamma_{t-1}+\eta_t$ and $Y_t=\gamma_t+\varepsilon_t$ for $t\ge1$, where
+$\gamma_0-\hat\gamma_0,\eta_1,\varepsilon_1,\eta_2,\varepsilon_2,\ldots$ are square integrable and
+pairwise uncorrelated, $\E\eta_t=\E\varepsilon_t=0$, $\Var\eta_t=q>0$, $\Var\varepsilon_t=r>0$. For a
+gain $a\in(0,2)$ let $\hat\gamma_t=\hat\gamma_{t-1}+a(Y_t-\hat\gamma_{t-1})$. Then $e_t=\gamma_t-
+\hat\gamma_t$ satisfies $\E e_t=(1-a)^t\E e_0$, and $\Var e_t$ converges geometrically to
+\begin{equation}\label{eq:config:track}
+v(a)=\frac{(1-a)^2q+a^2r}{a(2-a)}.
+\end{equation}
+The function $v$ has a unique minimizer on $(0,2)$, $a^*=(\sqrt{q^2+4qr}-q)/(2r)$, which equals
+$P/(P+r)$ for the positive fixed point $P=(q+\sqrt{q^2+4qr})/2$ of the Riccati map $P\mapsto
+Pr/(P+r)+q$ of this local-level model, i.e.\ the steady-state Kalman gain
+(Theorem~\ref{thm:obscnn:kalman}); and $v(a^*)=a^*r$.
+\end{proposition}
+
+\begin{proof}
+From $e_t=(1-a)(e_{t-1}+\eta_t)-a\varepsilon_t$, where $e_{t-1}$ is a linear combination of
+$e_0,\eta_s,\varepsilon_s$, $s<t$, we get $\E e_t=(1-a)\E e_{t-1}$ and $v_t=\Var e_t=(1-a)^2
+(v_{t-1}+q)+a^2r$, so $v_t-v(a)=(1-a)^2(v_{t-1}-v(a))$ with $(1-a)^2<1$. With $N(a)=(1-a)^2q+a^2r$ and
+$D(a)=a(2-a)$, a direct computation gives $N'D-ND'=2(ra^2+qa-q)$. The quadratic $ra^2+qa-q$ is
+increasing on $(0,\infty)$, negative at $0$ and positive at $1$, so it has exactly one root $a^*\in(0,1)$,
+and $v$ decreases on $(0,a^*]$ and increases on $[a^*,2)$. The fixed point equation of the Riccati map
+is $P^2-qP-qr=0$, and $P/(P+r)=(q+s)/(q+s+2r)$ with $s=\sqrt{q^2+4qr}$ equals $(s-q)/(2r)$ because
+$(s-q)(q+s+2r)=s^2-q^2+2r(s-q)=2r(q+s)$. Finally $ra^{*2}=q(1-a^*)$ gives
+$N(a^*)=q(1-a^*)(2-a^*)$ and $v(a^*)=q(1-a^*)/a^*=ra^*$.
+\end{proof}
+
+For $q=0.01$ and $r=1$ we get $a^*=0.0951$ and $v(a^*)=0.0951$, whereas a sluggish gain $a=0.02$ gives
+$v=0.2526$ (lag) and a nervous gain $a=0.5$ gives $v=0.3367$ (noise). For a constant parameter, $q=0$,
+\eqref{eq:config:track} becomes $ar/(2-a)$, which decreases to $0$ as $a\downarrow0$: no constant gain
+is optimal, and decreasing gains, the running mean $a_t=1/t$ being the simplest, are needed. This is
+the regime of stochastic approximation (\S\thesection.5).
+
+\Para{\thesection.4. Scoping the parametrization: model selection.} The Scoper of Parametrization
+chooses among parametrizations of increasing size, and \FP's \emph{``overarching algorithm for a
+search of the optimal amount of layers''} \cite[p.~7]{FP} is a model selection procedure. A criterion
+is needed because the in-sample fit of a larger model is better by construction; in the Gaussian
+linear model the size of this optimism is exactly computable. The two results below are classical,
+and we include their short proofs.
+
+\begin{theorem}[The optimism of a Gaussian linear fit equals its dimension]\label{thm:config:aic}
+Let $Y=\mu+\varepsilon$ with $\mu\in\R^N$ arbitrary and $\varepsilon\sim\Nor(0,\sigma^2I_N)$, $\sigma^2>0$
+known, and let $Y^*$ be an independent copy of $Y$. Let $\mathbf X\in\R^{N\times k}$ have rank $k$,
+$\ell(\beta;y)=-\frac N2\log(2\pi\sigma^2)-\norm{y-\mathbf X\beta}^2/(2\sigma^2)$, and
+$\hat\beta=(\mathbf X^\top\mathbf X)^{-1}\mathbf X^\top Y$. Then
+\begin{equation}\label{eq:config:optimism}
+\E\,\ell(\hat\beta;Y)-\E\,\ell(\hat\beta;Y^*)=k .
+\end{equation}
+Consequently $\mathrm{AIC}=-2\ell(\hat\beta;Y)+2k$ satisfies
+\[\E\,\mathrm{AIC}=-2\E\,\ell(\hat\beta;Y^*)=N\log(2\pi e\sigma^2)+2\E\KL\bigl(\Nor(\mu,\sigma^2I_N)\bigm\Vert
+\Nor(\mathbf X\hat\beta,\sigma^2I_N)\bigr):\]
+AIC is an exactly unbiased estimator of the expected Kullback--Leibler risk of the fitted model, up to a
+constant common to all models, whether or not $\mu$ lies in the column space of $\mathbf X$.
+\end{theorem}
+
+\begin{proof}
+Let $\Pi_{\mathbf X}$ be the orthogonal projection onto the column space and $M_{\mathbf X}=I-\Pi_{\mathbf X}$, so
+$\mathbf X\hat\beta=\Pi_{\mathbf X}Y$. Then $\E\norm{Y-\mathbf X\hat\beta}^2=\E\norm{M_{\mathbf X}(\mu+\varepsilon)}^2=
+\norm{M_{\mathbf X}\mu}^2+\sigma^2(N-k)$, and since $Y^*-\mathbf X\hat\beta=M_{\mathbf X}\mu+\varepsilon^*-\Pi_{\mathbf X}\varepsilon$
+with independent centred $\varepsilon^*,\varepsilon$ and $\ip{M_{\mathbf X}\mu}{\Pi_{\mathbf X}\varepsilon}=0$,
+$\E\norm{Y^*-\mathbf X\hat\beta}^2=\norm{M_{\mathbf X}\mu}^2+\sigma^2N+\sigma^2k$. The difference of the
+expected log-likelihoods is $2k\sigma^2/(2\sigma^2)=k$. For fixed $\beta$,
+$-2\E\,\ell(\beta;Y^*)=N\log(2\pi\sigma^2)+N+\norm{\mu-\mathbf X\beta}^2/\sigma^2$, and
+$\norm{\mu-\mathbf X\beta}^2/(2\sigma^2)$ is the Kullback--Leibler divergence of the two normal laws;
+insert $\beta=\hat\beta$, which is independent of $Y^*$.
+\end{proof}
+
+For regular parametric models fitted by maximum likelihood and correctly specified, the optimism is
+$k+o(1)$ asymptotically, which is Akaike's justification of AIC \cite{Akaike1974}; with an estimated
+variance or a misspecified model the exact optimism differs. AIC estimates a risk; it does not
+identify a true model.
+
+\begin{proposition}[Consistency of BIC and overfitting of AIC]\label{prop:config:bic}
+For each $N$ let $V_1\subset\dots\subset V_K$ be nested subspaces of $\R^N$ of dimensions
+$p_1<\dots<p_K$, with $K$ and the $p_k$ not depending on $N$ and orthogonal projections $\Pi_k$, let $Y=\mu+\varepsilon$ with
+$\varepsilon\sim\Nor(0,\sigma^2I_N)$, $\sigma^2$ known, $\mu\in V_{k_0}$, and let
+$\mathrm{IC}_k=\norm{(I-\Pi_k)Y}^2/\sigma^2+c_Np_k$ with a penalty $c_N>0$ ($c_N=2$: AIC; $c_N=\log N$:
+BIC), $\hat k\in\argmin_k\mathrm{IC}_k$. \textup{(a)} For $k>k_0$,
+$\Prob(\mathrm{IC}_k\le\mathrm{IC}_{k_0})=\Prob(\chi^2_{p_k-p_{k_0}}\ge c_N(p_k-p_{k_0}))$; for AIC this
+is a positive number not depending on $N$, so AIC selects a too large model with probability bounded
+away from $0$ whenever $k_0<K$. \textup{(b)} If $\norm{(I-\Pi_k)\mu}^2\ge cN$ for all $k<k_0$ and $N$,
+for some $c>0$, and if $c_N\to\infty$ and $c_N/N\to0$, then $\Prob(\hat k=k_0)\to1$.
+\end{proposition}
+
+\begin{proof}
+For nested projections, $(I-\Pi_j)Y=(I-\Pi_k)Y+(\Pi_k-\Pi_j)Y$ orthogonally for $j<k$. (a) For $k>k_0$,
+$\mathrm{IC}_k-\mathrm{IC}_{k_0}=c_N(p_k-p_{k_0})-\norm{(\Pi_k-\Pi_{k_0})Y}^2/\sigma^2$, and
+$(\Pi_k-\Pi_{k_0})Y=(\Pi_k-\Pi_{k_0})\varepsilon$ because $\mu\in V_{k_0}$; its squared norm over
+$\sigma^2$ is $\chi^2_{p_k-p_{k_0}}$. (b) For $k>k_0$, Markov's inequality gives
+$\Prob(\chi^2_d\ge dc_N)\le1/c_N\to0$. For $k<k_0$, $\mathrm{IC}_k-\mathrm{IC}_{k_0}=W-c_N(p_{k_0}-p_k)$
+with $W=\norm{(\Pi_{k_0}-\Pi_k)Y}^2/\sigma^2$, a noncentral $\chi^2$ variable with $d=p_{k_0}-p_k$ degrees
+of freedom and noncentrality $\lambda_N=\norm{(I-\Pi_k)\mu}^2/\sigma^2\ge cN/\sigma^2$, hence with mean
+$d+\lambda_N$ and variance $2d+4\lambda_N$. By Chebyshev's inequality, for large $N$,
+$\Prob(W\le dc_N)\le(2d+4\lambda_N)/(\lambda_N+d-dc_N)^2\to0$, since $dc_N=o(N)$. A union bound over
+the finitely many $k\ne k_0$ completes the proof.
+\end{proof}
+
+\begin{example}[Overfitting probabilities]\label{ex:config:aicbic}
+For one superfluous parameter, AIC prefers the larger model with probability
+$\Prob(\chi^2_1>2)=0.1573$ for every $N$, and for two superfluous parameters with probability
+$\Prob(\chi^2_2>4)=e^{-2}=0.1353$. BIC, whose penalty has a Bayesian motivation \cite{Schwarz1978},
+does so with probability $\Prob(\chi^2_1>\log N)$, which is $0.0319$ for $N=100$ and $0.0024$ for
+$N=10^4$.
+\end{example}
+
+Cross-validation estimates the risk of a fitted model by refitting without the evaluated
+observations. Done literally, leave-one-out validation costs $N$ fits, a \emph{``brute-force
+approach''} in the sense of \cite[p.~8]{FP}; for least squares one fit suffices, by a classical
+identity.
+
+\begin{lemma}[Leave-one-out residuals from one fit]\label{lem:config:press}
+Let $\mathbf X\in\R^{N\times k}$ have rank $k$ and rows $x_i^\top$, let $e=Y-\mathbf X\hat\beta$ be the
+least-squares residuals and $h_{ii}=x_i^\top(\mathbf X^\top\mathbf X)^{-1}x_i$. If $h_{ii}<1$, the
+least-squares estimate $\hat\beta_{(i)}$ without the $i$-th observation is unique and
+$Y_i-x_i^\top\hat\beta_{(i)}=e_i/(1-h_{ii})$.
+\end{lemma}
+
+\begin{proof}
+Let $\mathbf A=\mathbf X^\top\mathbf X$. By the matrix determinant lemma $\det(\mathbf A-x_ix_i^\top)=
+\det(\mathbf A)(1-h_{ii})>0$, and by the Sherman--Morrison formula $(\mathbf A-x_ix_i^\top)^{-1}=
+\mathbf A^{-1}+\mathbf A^{-1}x_ix_i^\top\mathbf A^{-1}/(1-h_{ii})$. With $\hat\beta_{(i)}=(\mathbf
+A-x_ix_i^\top)^{-1}(\mathbf X^\top Y-x_iY_i)$ and $\hat Y_i=x_i^\top\hat\beta$ we get
+$x_i^\top\hat\beta_{(i)}=(\hat Y_i-h_{ii}Y_i)(1+h_{ii}/(1-h_{ii}))=(\hat Y_i-h_{ii}Y_i)/(1-h_{ii})$, and
+$Y_i-x_i^\top\hat\beta_{(i)}=(Y_i-\hat Y_i)/(1-h_{ii})$.
+\end{proof}
+
+The leave-one-out criterion $N^{-1}\sum_ie_i^2/(1-h_{ii})^2$ is asymptotically equivalent to AIC
+\cite{Stone1977}. The \emph{``CNN-Encoder construction by greedy feature-identifier selection''}
+\cite[p.~7]{FP} is forward selection: features are added one at a time, each time the one with the
+largest gain.
+
+\begin{theorem}[Greedy selection under submodularity and weak submodularity]\label{thm:config:greedy}
+Let $U$ be a finite set of candidate feature identifiers, $f\colon2^U\to\R$ nondecreasing with
+$f(\emptyset)=0$, $\Delta(x\mid S)=f(S\cup\{x\})-f(S)$, $k\in\N$ with $k\le\abs U$, and
+$\mathrm{OPT}=\max_{\abs S\le k}f(S)$. Let $S_0=\emptyset$ and $S_{j+1}=S_j\cup\{x_{j+1}\}$, where
+$x_{j+1}\in U\setminus S_j$ maximizes $\hat\Delta(\cdot\mid S_j)$, an estimate of the gain with
+$\abs{\hat\Delta(x\mid S_j)-\Delta(x\mid S_j)}\le\eta$ for all $x$ and $j<k$ \textup($\eta=0$: exact
+greedy\textup). Suppose $\gamma\in(0,1]$ satisfies, for all $j<k$ and $S\subseteq U$ with $\abs S\le k$,
+\begin{equation}\label{eq:config:ratio}
+\sum_{x\in S\setminus S_j}\Delta(x\mid S_j)\ge\gamma\bigl(f(S_j\cup S)-f(S_j)\bigr).
+\end{equation}
+Then $f(S_k)\ge(1-(1-\gamma/k)^k)\,\mathrm{OPT}-2k\eta/\gamma\ge(1-e^{-\gamma})\mathrm{OPT}-2k\eta/\gamma$.
+If $f$ is submodular, \eqref{eq:config:ratio} holds with $\gamma=1$, and exact greedy attains at least
+the fraction $1-(1-1/k)^k\ge1-1/e$ of $\mathrm{OPT}$ \cite{Nemhauser1978}.
+\end{theorem}
+
+\begin{proof}
+Let $S^*$ attain $\mathrm{OPT}$ and $\delta_j=\mathrm{OPT}-f(S_j)\ge0$ (as $\abs{S_j}\le k$). By
+monotonicity and \eqref{eq:config:ratio},
+$\delta_j\le f(S_j\cup S^*)-f(S_j)\le\gamma^{-1}\sum_{x\in S^*\setminus S_j}\Delta(x\mid S_j)\le
+(k/\gamma)\max_x\Delta(x\mid S_j)$. The choice of $x_{j+1}$ gives $\Delta(x_{j+1}\mid S_j)\ge
+\max_x\hat\Delta(x\mid S_j)-\eta\ge\max_x\Delta(x\mid S_j)-2\eta$, so $\delta_j\le(k/\gamma)(\delta_j-
+\delta_{j+1}+2\eta)$, i.e.\ $\delta_{j+1}\le(1-\gamma/k)\delta_j+2\eta$. Iterating from
+$\delta_0=\mathrm{OPT}$, $\delta_k\le(1-\gamma/k)^k\mathrm{OPT}+2\eta\sum_{i<k}(1-\gamma/k)^i\le(1-
+\gamma/k)^k\mathrm{OPT}+2k\eta/\gamma$, and $(1-\gamma/k)^k\le e^{-\gamma}$. If $f$ is submodular and
+$S\setminus S_j=\{y_1,\dots,y_r\}$, then $f(S_j\cup S)-f(S_j)=\sum_{i\le r}\Delta(y_i\mid
+S_j\cup\{y_1,\dots,y_{i-1}\})\le\sum_{i\le r}\Delta(y_i\mid S_j)$ by diminishing returns.
+\end{proof}
+
+The ratio in \eqref{eq:config:ratio} is a variant, restricted to the greedy sets, of the
+submodularity ratio of Das and Kempe, who prove the guarantee $1-e^{-\gamma}$ for forward regression
+\cite{DasKempe2011}. Mutual information between a target and conditionally independent readings is
+submodular (Section~\ref{sec:lenses}), and so is the information of Gaussian linear readings
+(Section~\ref{sec:oagsi}); the variance explained by a linear predictor is not.
+
+\begin{example}[Two feature identifiers worthless alone]\label{ex:config:suppressor}
+Let $(X_1,X_2,X_3)$ be centred Gaussian feature identifiers with unit variances,
+$\Corr(X_1,X_2)=0.9$ and $X_3$ independent of $(X_1,X_2)$, and let $Y=\sqrt{0.6}\,U+\sqrt{0.3}\,X_3+
+\sqrt{0.1}\,Z$ with $U=(X_1-X_2)/\sqrt{0.2}$ and an independent $Z\sim\Nor(0,1)$, so that $\Var
+Y=1$. For $f(S)=R^2(S)=1-\min_b\E(Y-b^\top X_S)^2$ we find $f(\{1\})=f(\{2\})=0.6\cdot0.05=0.03$,
+$f(\{3\})=0.3$, $f(\{1,2\})=0.6$, $f(\{1,3\})=f(\{2,3\})=0.33$ and $f(\{1,2,3\})=0.9$. Greedy selection
+of $k=2$ identifiers picks $X_3$ and then $X_1$, attaining $0.33$, which is $55\%$ of the optimum
+$0.6$ and less than $1-1/e=0.632$ of it; $f$ is not submodular, the gain of $X_2$ being $0.03$ at
+$\emptyset$ and $0.57$ at $\{1\}$. Condition \eqref{eq:config:ratio} holds with $\gamma=0.1$ and with
+no larger $\gamma$ (take $S=\{1,2\}$), and the guaranteed fraction $1-0.95^2=0.0975$ is respected. In
+information units, $I(Y;X_S)=-\frac12\log(1-R^2(S))$ is $0.200$ nats for the greedy set and $0.458$
+nats for the optimal one.
+\end{example}
+
+\Para{\thesection.5. The configuror as stochastic approximation.} The Walker-calibration learner and
+the configuror of \FP{} improve parameters one noisy evaluation at a time, an \emph{``iterative
+sharpening''} \cite[p.~9]{FP}. The mathematical model is stochastic approximation: a recursion whose
+increments are noisy observations of a mean field. Its convergence rests on a lemma on almost
+supermartingales.
+
+\begin{lemma}[Robbins--Siegmund]\label{lem:config:rs}
+Let $(V_n)$, $(\alpha_n)$, $(\beta_n)$, $(\zeta_n)$ be nonnegative processes adapted to a filtration
+$(\Fc_n)_{n\ge0}$, with $\E V_0<\infty$, $\sum_n\alpha_n<\infty$ and $\sum_n\beta_n<\infty$ almost
+surely, and $\E[V_{n+1}\mid\Fc_n]\le(1+\alpha_n)V_n+\beta_n-\zeta_n$ almost surely for all $n$. Then
+$V_n$ converges almost surely to a finite limit, and $\sum_n\zeta_n<\infty$ almost surely
+\cite{RobbinsSiegmund1971}.
+\end{lemma}
+
+\begin{proof}
+Let $\pi_n=\prod_{k<n}(1+\alpha_k)$, which is $\Fc_{n-1}$-measurable, $V'_n=V_n/\pi_n$,
+$\beta'_n=\beta_n/\pi_{n+1}$ and $\zeta'_n=\zeta_n/\pi_{n+1}$; then $\E[V'_{n+1}\mid\Fc_n]\le
+V'_n+\beta'_n-\zeta'_n$. Put $U_n=V'_n+\sum_{k<n}(\zeta'_k-\beta'_k)$, so that $\E[U_{n+1}\mid\Fc_n]\le
+U_n$, and for $m\in\N$ let $\tau_m=\inf\{n:\sum_{k\le n}\beta'_k>m\}$, a stopping time. Since
+$\sum_{k<n}\beta'_k\le m$ for $n\le\tau_m$, the process $X_n=U_{n\wedge\tau_m}+m$ is nonnegative; on
+$\{n<\tau_m\}\in\Fc_n$ we have $\E[X_{n+1}\mid\Fc_n]=\E[U_{n+1}\mid\Fc_n]+m\le X_n$, and on $\{\tau_m\le
+n\}$, $X_{n+1}=X_n$. Thus $X$ is a nonnegative supermartingale with $\E X_0=\E V_0+m<\infty$, which
+converges almost surely to a finite limit (Theorem~\ref{thm:prelim:doob}); hence $U_n$ converges on
+$\{\tau_m=\infty\}$. As $\pi_n\ge1$, $\sum_k\beta'_k\le\sum_k\beta_k<\infty$ a.s., so the events
+$\{\tau_m=\infty\}$, $m\in\N$, cover $\Omega$ up to a null set, and $U_n$ converges a.s.\ to a finite
+limit. Then $V'_n+\sum_{k<n}\zeta'_k=U_n+\sum_{k<n}\beta'_k$ converges; both terms on the left are
+nonnegative and the second is nondecreasing, so $\sum_k\zeta'_k<\infty$ and $V'_n$ converges. Finally
+$\pi_n\to\pi_\infty\in[1,e^{\sum_k\alpha_k}]$, so $V_n=\pi_nV'_n$ converges and
+$\sum_k\zeta_k\le\pi_\infty\sum_k\zeta'_k<\infty$.
+\end{proof}
+
+\begin{theorem}[Robbins--Monro {\cite{RobbinsMonro1951}}]\label{thm:config:rm}
+Let $(\Fc_n)_{n\ge0}$ be a filtration, $\theta_0$ an $\Fc_0$-measurable random vector in $\R^d$ with
+$\E\norm{\theta_0}^2<\infty$, $F\colon\R^d\to\R^d$ Borel, and
+\begin{equation}\label{eq:config:rm}
+\theta_{n+1}=\theta_n-a_n\bigl(F(\theta_n)+\xi_{n+1}\bigr),\qquad n\ge0,
+\end{equation}
+with deterministic $a_n\ge0$, $\sum_na_n=\infty$, $\sum_na_n^2<\infty$, and $\Fc_{n+1}$-measurable
+$\xi_{n+1}$. Assume: \textup{(i)} there is $\theta^*\in\R^d$ such that for every $\epsilon\in(0,1)$,
+$c(\epsilon)=\inf\{\ip{\theta-\theta^*}{F(\theta)}:\epsilon\le\norm{\theta-\theta^*}\le1/\epsilon\}>0$;
+\textup{(ii)} $\E[\xi_{n+1}\mid\Fc_n]=0$ and $\norm{F(\theta_n)}^2+\E[\norm{\xi_{n+1}}^2\mid\Fc_n]\le
+K(1+\norm{\theta_n-\theta^*}^2)$ almost surely, for a constant $K$. Then $\theta_n\to\theta^*$ almost
+surely. In particular this holds if $F$ is strongly monotone, $\ip{\theta-\theta^*}{F(\theta)}\ge
+\mu\norm{\theta-\theta^*}^2$ with $\mu>0$, and \textup{(ii)} holds.
+\end{theorem}
+
+\begin{proof}
+By (i), $\ip{\theta-\theta^*}{F(\theta)}>0$ for every $\theta\ne\theta^*$. Let
+$V_n=\norm{\theta_n-\theta^*}^2$. Expanding the square in \eqref{eq:config:rm} and using (ii), which
+makes all conditional expectations below finite and the conditional means of the terms linear in
+$\xi_{n+1}$ vanish,
+\begin{align*}
+\E[V_{n+1}\mid\Fc_n]&=V_n-2a_n\ip{\theta_n-\theta^*}{F(\theta_n)}+a_n^2\bigl(\norm{F(\theta_n)}^2+
+\E[\norm{\xi_{n+1}}^2\mid\Fc_n]\bigr)\\
+&\le(1+Ka_n^2)V_n+Ka_n^2-\zeta_n
+\end{align*}
+with $\zeta_n=2a_n\ip{\theta_n-\theta^*}{F(\theta_n)}\ge0$. By Lemma~\ref{lem:config:rs}, $V_n\to
+V_\infty<\infty$ and $\sum_na_n\ip{\theta_n-\theta^*}{F(\theta_n)}<\infty$ almost surely. On the event
+that $V_\infty>0$ and $1/j\le\norm{\theta_n-\theta^*}\le j$ for all large $n$ (these events, $j\in\N$,
+cover $\{V_\infty>0\}$), the summands are eventually at least $a_nc(1/j)$, and $\sum_na_n=\infty$
+contradicts the finiteness of the sum. Hence $V_\infty=0$ almost surely. Strong monotonicity gives
+$c(\epsilon)\ge\mu\epsilon^2$.
+\end{proof}
+
+\begin{proposition}[The parametric rate and the role of the gain]\label{prop:config:rmrate}
+In Theorem~\ref{thm:config:rm} assume moreover $\ip{\theta-\theta^*}{F(\theta)}\ge\mu\norm{\theta-
+\theta^*}^2$ and $\norm{F(\theta)}\le L\norm{\theta-\theta^*}$ for all $\theta$,
+$\E[\norm{\xi_{n+1}}^2\mid\Fc_n]\le\sigma^2$, and $a_n=a/n$ for $n\ge1$ \textup(the recursion
+started at $n=1$, $\E\norm{\theta_1}^2<\infty$\textup), where $2\mu a>1$. Let $n_1=\max\{\lceil2\mu
+a\rceil,\lceil2a^2L^2/(2\mu a-1)\rceil\}$. Then for all $n\ge n_1$,
+\[\E\norm{\theta_n-\theta^*}^2\le\frac Cn,\qquad C=\max\Bigl\{n_1\E\norm{\theta_{n_1}-\theta^*}^2,\
+\frac{2a^2\sigma^2}{2\mu a-1}\Bigr\}.\]
+\end{proposition}
+
+\begin{proof}
+Taking expectations in the identity of the previous proof, $e_n=\E\norm{\theta_n-\theta^*}^2$
+satisfies $e_{n+1}\le(1-2\mu a/n+a^2L^2/n^2)e_n+a^2\sigma^2/n^2$, where the factor is nonnegative for
+$n\ge n_1$. Suppose $e_n\le C/n$ for some $n\ge n_1$. As $1/(n+1)\ge1/n-1/n^2$, the bound $e_{n+1}\le
+C/(n+1)$ follows from $C(2\mu a-1-a^2L^2/n)\ge a^2\sigma^2$, which holds because
+$a^2L^2/n\le(2\mu a-1)/2$ and $C\ge2a^2\sigma^2/(2\mu a-1)$. Induction from $n_1$ completes the proof.
+\end{proof}
+
+The rate is the parametric one, and the constant is linear in the noise level $\sigma^2$, which for
+isotropic noise in dimension $d$ is $ds^2$. The running mean is the case $F(\theta)=\theta-m$,
+$\xi_{n+1}=m-X_{n+1}$, $a=1$: then $\theta_{n+1}=(X_2+\dots+X_{n+1})/n$, with mean squared error exactly
+$ds^2/n$ for coordinates of variance $s^2$, within the factor $2$ of the bound.
+
+\begin{example}[Online calibration of Value-at-Risk]\label{ex:config:var}
+Let $L_1,L_2,\ldots$ be \iid\ losses with distribution function $F_L$, $\alpha\in(0,1)$, and let the
+$\alpha$-quantile $\theta^*=\inf\{x:F_L(x)\ge\alpha\}$ be unique, i.e.\ $F_L(\theta^*+\epsilon)>\alpha$
+for all $\epsilon>0$. The recursion $\theta_{n+1}=\theta_n-a_n(\ind\{L_{n+1}\le\theta_n\}-\alpha)$ is
+\eqref{eq:config:rm} with $F(\theta)=F_L(\theta)-\alpha$ and $\xi_{n+1}=\ind\{L_{n+1}\le\theta_n\}-
+F_L(\theta_n)$, both bounded by $1$, so (ii) holds with $K=2$; (i) holds because
+$(\theta-\theta^*)(F_L(\theta)-\alpha)\ge\epsilon\min\{F_L(\theta^*+\epsilon)-\alpha,\
+\alpha-F_L(\theta^*-\epsilon)\}>0$ when $\abs{\theta-\theta^*}\ge\epsilon$. Hence $\theta_n\to
+\mathrm{VaR}_\alpha=\theta^*$ almost surely: the risk measure is calibrated online, without storing the
+losses. For standard normal losses and $\alpha=0.99$, $\theta^*=2.3263$ and the slope of the mean field
+at $\theta^*$ is $\varphi(2.3263)=0.02665$; the mean field is nearly flat, and for the linearized
+recursion the gain condition $2\mu a>1$ of Proposition~\ref{prop:config:rmrate} requires $a>18.8$.
+\end{example}
+
+\begin{remark}[Averaging, finite differences and the ODE method]\label{rem:config:sa}
+(a) For steps $a_n=an^{-\beta}$ with $\beta\in(\frac12,1)$, a mean field differentiable at $\theta^*$
+with Jacobian $\mathbf H$ whose eigenvalues have positive real parts, and noise with asymptotic
+covariance $S$, the averages $\bar\theta_n=n^{-1}\sum_{k<n}\theta_k$ satisfy $\sqrt n(\bar\theta_n-
+\theta^*)\convd\Nor(0,\mathbf H^{-1}S\mathbf H^{-\top})$ under the further conditions of
+\cite{PolyakJuditsky1992}: averaging attains the covariance of the best M-estimator without tuning
+the gain. In Example~\ref{ex:config:var}, when these conditions hold, the variance is
+$\alpha(1-\alpha)/\varphi(\theta^*)^2=13.94$, that of the empirical quantile
+\cite[Chapter~21]{vanderVaart1998}, a standard deviation of $0.037$ for $n=10^4$. (b) When only noisy
+values of a criterion $J$ are available, Kiefer and Wolfowitz replace the gradient by symmetric
+differences $(\hat J(\theta+c_n)-\hat J(\theta-c_n))/(2c_n)$; under $c_n\to0$, $\sum a_n=\infty$,
+$\sum a_nc_n<\infty$, $\sum a_n^2/c_n^2<\infty$ and regularity of $J$, the iterates converge in
+probability to the maximizer \cite{KieferWolfowitz1952}. This is the calibration variable that
+\emph{``is searched by orientation''} \cite[p.~4]{FP}: it is perturbed in both directions and the
+noisy outcomes are compared. (c) More generally, the interpolated iterates of \eqref{eq:config:rm}
+asymptotically follow the flow of $\dot\theta=-F(\theta)$ and converge to its stable equilibria
+under stability and noise conditions \cite{KushnerYin2003}.
+\end{remark}
+
+A learner that maximizes an expected return is a stochastic approximation of a zero of $-\nabla J$.
+In general $J$ is not concave, and only stationarity can be guaranteed.
+
+\begin{theorem}[Stochastic gradient ascent on a smooth objective]\label{thm:config:sga}
+Let $J\colon\R^p\to\R$ be continuously differentiable with $L$-Lipschitz gradient and
+$J^*=\sup J<\infty$. Let $\theta_0$ be $\Fc_0$-measurable with $\E J(\theta_0)>-\infty$, and
+$\theta_{n+1}=\theta_n+a_ng_{n+1}$, where $g_{n+1}$ is $\Fc_{n+1}$-measurable,
+$\E[g_{n+1}\mid\Fc_n]=\nabla J(\theta_n)$ and $\E[\norm{g_{n+1}}^2\mid\Fc_n]\le G^2$, and the
+deterministic $a_n\ge0$ satisfy $\sum a_n=\infty$, $\sum a_n^2<\infty$. Then $J(\theta_n)$ converges
+almost surely to a finite limit, $\sum_na_n\norm{\nabla J(\theta_n)}^2<\infty$ almost surely, and
+$\liminf_n\norm{\nabla J(\theta_n)}=0$ almost surely.
+\end{theorem}
+
+\begin{proof}
+Since $J(x+h)-J(x)-\ip{\nabla J(x)}h=\int_0^1\ip{\nabla J(x+th)-\nabla J(x)}h\,\dd t\ge-\frac
+L2\norm h^2$, the variables $V_n=J^*-J(\theta_n)\ge0$ satisfy $V_{n+1}\le V_n-a_n\ip{\nabla
+J(\theta_n)}{g_{n+1}}+\frac L2a_n^2\norm{g_{n+1}}^2$, hence $\E[V_{n+1}\mid\Fc_n]\le V_n-a_n\norm{\nabla
+J(\theta_n)}^2+\frac L2a_n^2G^2$. Lemma~\ref{lem:config:rs} with $\alpha_n=0$, $\beta_n=La_n^2G^2/2$,
+$\zeta_n=a_n\norm{\nabla J(\theta_n)}^2$ gives the first two claims. If $\norm{\nabla
+J(\theta_n)}\ge\epsilon$ for all large $n$ on an event of positive probability, then $\sum_na_n
+\norm{\nabla J(\theta_n)}^2=\infty$ there, a contradiction.
+\end{proof}
+
+Under further conditions $\nabla J(\theta_n)\to0$ \cite{BertsekasTsitsiklis1996}. The unbiased
+gradient estimates come from the score function.
+
+\begin{theorem}[Score-function gradients and baselines {\cite{Williams1992simple}}]\label{thm:config:score}
+Let $(\Yc,\mathcal Y,\lambda)$ be a $\sigma$-finite measure space, $\mathcal U\subseteq\R^p$ open,
+$(p_\theta)_{\theta\in\mathcal U}$ probability densities with respect to $\lambda$ such that
+$\theta\mapsto p_\theta(y)$ is continuously differentiable for every $y$, and $R\colon\Yc\to\R$
+measurable. Suppose that every point of $\mathcal U$ has a neighbourhood $\mathcal U_0$ and an
+integrable $g_0$ with $\sup_{\theta\in\mathcal U_0}(1+\abs{R(y)})(p_\theta(y)+\norm{\nabla_\theta
+p_\theta(y)})\le g_0(y)$. Put $\nabla\log p_\theta=\nabla p_\theta/p_\theta$ on $\{p_\theta>0\}$ and $0$
+elsewhere. Then:
+\begin{enumerate}
+\item[(a)] $J(\theta)=\E_\theta R$ is continuously differentiable and $\nabla J(\theta)=\int
+R\,\nabla p_\theta\,\dd\lambda=\E_\theta[R\,\nabla\log p_\theta]$;
+\item[(b)] $\E_\theta\nabla\log p_\theta=0$, so $\E_\theta[(R-b)\nabla\log p_\theta]=\nabla J(\theta)$
+for every constant baseline $b$;
+\item[(c)] if $\E_\theta[(1+R^2)\norm{\nabla\log p_\theta}^2]<\infty$ and $\E_\theta\norm{\nabla\log
+p_\theta}^2>0$, the trace of the covariance of $(R-b)\nabla\log p_\theta$ is minimized over $b\in\R$ by
+$b^*=\E_\theta[R\norm{\nabla\log p_\theta}^2]/\E_\theta\norm{\nabla\log p_\theta}^2$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(a) Fix $\theta$ in a convex neighbourhood $\mathcal U_0$ as in the hypothesis, a coordinate $i$ and
+small $h\ne0$. By the mean value theorem $\abs{R(y)}\abs{p_{\theta+he_i}(y)-p_\theta(y)}/\abs h\le
+g_0(y)$, so dominated convergence gives $\partial_iJ(\theta)=\int R\,\partial_ip_\theta\,\dd\lambda$,
+which is continuous in $\theta$ by dominated convergence again; continuous partial derivatives make $J$
+continuously differentiable. If $p_\theta(y)=0$, then $\theta$ minimizes the nonnegative differentiable
+function $\theta'\mapsto p_{\theta'}(y)$ on the open set $\mathcal U$, so $\nabla p_\theta(y)=0$; hence
+$\int R\nabla p_\theta\,\dd\lambda=\int_{\{p_\theta>0\}}R\,(\nabla p_\theta/p_\theta)\,p_\theta\,\dd\lambda$.
+(b) Apply (a) to $R\equiv1$: $\E_\theta\nabla\log p_\theta=\nabla1=0$. (c) By (b) the mean does not
+depend on $b$, and $\E_\theta\norm{(R-b)\nabla\log p_\theta}^2$ is a quadratic polynomial in $b$ with
+leading coefficient $\E_\theta\norm{\nabla\log p_\theta}^2>0$, minimized at $b^*$.
+\end{proof}
+
+\begin{corollary}[Policy gradients with a critic as baseline]\label{cor:config:reinforce}
+Let $\Sp,\Ac$ be finite, $H\in\N$, and let the initial law $\rho$, the kernel $P(\cdot\mid s,a)$ and
+the reward $r\colon\Sp\times\Ac\times\Sp\to[-\bar R,\bar R]$ not depend on $\theta$. Let
+$\pi_\theta(a\mid s)>0$ be continuously differentiable in $\theta\in\R^p$ with $\norm{\nabla_\theta\log
+\pi_\theta(a\mid s)}\le B$. Under $\pi_\theta$ let $(s_0,a_0,\dots,s_H)$ be the trajectory,
+$r_t=r(s_t,a_t,s_{t+1})$, $G_t=\sum_{u=t}^{H-1}r_u$ and $J(\theta)=\E_\theta G_0$. Then for all
+functions $b_t\colon\Sp\to\R$ \textup(a critic\textup),
+\begin{equation}\label{eq:config:pg}
+\nabla J(\theta)=\E_\theta\Bigl[\sum_{t<H}\bigl(G_t-b_t(s_t)\bigr)\nabla_\theta\log\pi_\theta(a_t\mid
+s_t)\Bigr],
+\end{equation}
+and the estimator inside the expectation with $b\equiv0$ has norm at most $H^2\bar RB$
+\textup(the REINFORCE estimator \cite{Williams1992simple}; with function approximation see
+\cite{Sutton2000}\textup).
+\end{corollary}
+
+\begin{proof}
+The trajectory has the density $\rho(s_0)\prod_{t<H}\pi_\theta(a_t\mid s_t)P(s_{t+1}\mid s_t,a_t)$
+with respect to counting measure, whose score is $\sum_{t<H}\nabla\log\pi_\theta(a_t\mid s_t)$: the
+unknown $\rho$ and $P$ drop out. Theorem~\ref{thm:config:score}(a), with domination trivial on a finite
+space, gives \eqref{eq:config:pg} with $G_0$ in place of $G_t$ and $b=0$. Let $\mathcal H_t=\sigma(s_0,
+a_0,\dots,a_{t-1},s_t)$. Then $\E_\theta[\nabla\log\pi_\theta(a_t\mid s_t)\mid\mathcal H_t]=\sum_a\nabla
+\pi_\theta(a\mid s_t)=\nabla\sum_a\pi_\theta(a\mid s_t)=0$, while $r_u$ for $u<t$ and $b_t(s_t)$ are
+$\mathcal H_t$-measurable; so $\E_\theta[r_u\nabla\log\pi_\theta(a_t\mid s_t)]=0$ for $u<t$, and likewise
+with $b_t(s_t)$. The norm bound is $\sum_t\abs{G_t}B\le H\cdot H\bar RB$.
+\end{proof}
+
+Thus the pair $(\pi_A,\pi_C)$ of Algorithm~1 of \FP{} is an actor $\pi_\theta$ and a critic $b$: the
+critic never biases the actor's gradient, whatever its quality, and enters only through the variance
+(Theorem~\ref{thm:config:score}(c)). For tabular softmax policies $\pi_\theta(a\mid s)\propto
+e^{\theta_{s,a}}$ and a finite horizon, $J$ is a polynomial in the probabilities $\pi_\theta(a\mid
+s)$, whose partial derivatives of all orders in $\theta$ are bounded polynomials in these
+probabilities; hence $\nabla J$ is globally Lipschitz, and Theorem~\ref{thm:config:sga} applies to
+stochastic policy-gradient ascent with the estimates \eqref{eq:config:pg}.
+
+\begin{example}[What a baseline buys]\label{ex:config:baseline}
+Let the action be $a\sim\Nor(\theta,1)$, the reward $R(a)=-(a-1)^2$, and $\theta=0$. Then
+$J(\theta)=-(\theta-1)^2-1$, $\nabla J(0)=2$, the score is $Z=a-\theta\sim\Nor(0,1)$, and $(R-b)Z$ has
+mean $2$ for every $b$. From $\E[R^2Z^2]=\E[(Z-1)^4Z^2]=34$ and $\E[RZ^2]=-4$, its variance is
+$30+8b+b^2$: $30$ without baseline, $18$ with the mean reward $b=\E R=-2$, and $14$ with the optimal
+$b^*=-4$, a reduction by $53\%$.
+\end{example}
+
+The Proposal names Proximal Policy Optimization for the navigator \cite[pp.~4 and~13]{FP}.
+
+\begin{definition}[Clipped surrogate {\cite{Schulman2017}}]\label{def:config:ppo}
+Let $(s_t,a_t,\hat A_t)_{t<T}$ be a batch collected under $\pi_{\theta_{\mathrm{old}}}$, with
+advantage estimates $\hat A_t$ and $\pi_{\theta_{\mathrm{old}}}(a_t\mid s_t)>0$, let
+$\varrho_t(\theta)=\pi_\theta(a_t\mid s_t)/\pi_{\theta_{\mathrm{old}}}(a_t\mid s_t)$ and
+$\epsilon\in(0,1)$. The \emph{clipped surrogate} is
+$L^{\mathrm{clip}}(\theta)=T^{-1}\sum_{t<T}\min\{\varrho_t(\theta)\hat A_t,\
+\mathrm{clip}(\varrho_t(\theta),1-\epsilon,1+\epsilon)\hat A_t\}$, and PPO performs several gradient
+steps on $L^{\mathrm{clip}}$ per batch.
+\end{definition}
+
+\begin{proposition}[What clipping does]\label{prop:config:ppo}
+Let $\theta\mapsto\pi_\theta(a\mid s)$ be continuously differentiable. \textup{(a)} On a neighbourhood
+of $\theta_{\mathrm{old}}$, $L^{\mathrm{clip}}(\theta)=T^{-1}\sum_t\varrho_t(\theta)\hat A_t$; hence
+$\nabla L^{\mathrm{clip}}(\theta_{\mathrm{old}})=T^{-1}\sum_t\hat A_t\nabla\log\pi_\theta(a_t\mid
+s_t)|_{\theta=\theta_{\mathrm{old}}}$, the empirical policy gradient of \eqref{eq:config:pg} with
+advantages in place of $G_t-b_t(s_t)$. \textup{(b)} $L^{\mathrm{clip}}(\theta)\le
+T^{-1}\sum_t\varrho_t(\theta)\hat A_t$ for all $\theta$. \textup{(c)} The $t$-th summand is constant in
+$\varrho_t$ on $[1+\epsilon,\infty)$ if $\hat A_t>0$ and on $[0,1-\epsilon]$ if $\hat A_t<0$.
+\end{proposition}
+
+\begin{proof}
+(a) Each $\varrho_t$ is continuous with $\varrho_t(\theta_{\mathrm{old}})=1\in(1-\epsilon,1+\epsilon)$,
+so near $\theta_{\mathrm{old}}$ no clipping occurs, and $\nabla\varrho_t(\theta_{\mathrm{old}})=\nabla
+\log\pi_\theta(a_t\mid s_t)|_{\theta_{\mathrm{old}}}$. (b) $\min\{x,y\}\le x$. (c) For $\hat A_t>0$ and
+$\varrho\ge1+\epsilon$ the summand is $\hat A_t\min\{\varrho,1+\epsilon\}=(1+\epsilon)\hat A_t$; for
+$\hat A_t<0$ and $\varrho\le1-\epsilon$ it is $\hat A_t\max\{\varrho,1-\epsilon\}=(1-\epsilon)\hat A_t$.
+\end{proof}
+
+So PPO starts each batch in the direction of the policy gradient and removes the incentive to move the
+likelihood ratios beyond $1\pm\epsilon$; repeated steps on the same batch make its updates biased
+stochastic approximations of $\nabla J$, and we claim no convergence theorem for them.
+
+\begin{remark}[Natural gradient]\label{rem:config:natural}
+Let $\mathcal I(\theta)=\E_\theta[\nabla\log p_\theta\nabla\log p_\theta^\top]$ be the Fisher
+information of the trajectory law; in Corollary~\ref{cor:config:reinforce} it equals
+$\sum_t\E_\theta[\nabla\log\pi_\theta(a_t\mid s_t)\nabla\log\pi_\theta(a_t\mid s_t)^\top]$, the cross terms
+vanishing by the argument of that proof. If $\mathcal I(\theta)$ is positive definite, the
+maximizer of $\ip{\nabla J(\theta)}\delta$ subject to $\delta^\top\mathcal I(\theta)\delta\le\epsilon^2$
+is $\delta^*=\epsilon\,\mathcal I^{-1}\nabla J/(\nabla J^\top\mathcal I^{-1}\nabla J)^{1/2}$, by the
+Cauchy--Schwarz inequality for $\ip uv_{\mathcal I}=u^\top\mathcal Iv$ applied to $\ip{\nabla
+J}\delta=\ip{\mathcal I^{-1}\nabla J}\delta_{\mathcal I}$. Since $\KL(p_\theta\Vert
+p_{\theta+\delta})=\frac12\delta^\top\mathcal I(\theta)\delta+o(\norm\delta^2)$ for regular families
+\cite{Amari2016}, $\mathcal I^{-1}\nabla J$ is the direction of steepest ascent in the
+Kullback--Leibler geometry of the trajectory laws, the natural policy gradient \cite{Kakade2001}.
+\end{remark}
+
+\begin{remark}[Precision of {\cite[p.~6]{FP}}]\label{rem:config:precision6}
+The Third Preliminary Algorithm is to \emph{``iterate until threshold criterion or (near) guaranteed
+eventual convergence''}. What is guaranteed is the following: almost sure convergence to the root for
+a monotone mean field (Theorem~\ref{thm:config:rm}); for gradient ascent on a smooth, nonconcave
+return, convergence of the values and $\liminf\norm{\nabla J(\theta_n)}=0$, i.e.\ approach to
+stationary points and not to optima (Theorem~\ref{thm:config:sga}); for the threshold criterion, a
+statistically valid stopping rule (Proposition~\ref{prop:config:algthird} below). For PPO we claim no
+guarantee.
+\end{remark}
+
+\Para{\thesection.6. Hyperparameter search as a bandit problem.} Each evaluation of a configuration,
+that is, training a learner under it and grading the construction \emph{``by simulation''}
+\cite[p.~12]{FP}, returns a noisy score. Deciding which configuration to evaluate next is a
+multi-armed bandit problem, and the comparison of \emph{``iterative sharpening''} with \emph{``basic
+grid-search''} \cite[p.~9]{FP} becomes the comparison of adaptive with uniform allocation.
+
+\begin{definition}[Search over finitely many configurations]\label{def:config:bandit}
+Let $\mathcal C=\{1,\dots,K\}$, $K\ge2$. For each $c$ let $(Z_{c,s})_{s\ge1}$ be \iid\ scores with values
+in $[0,1]$ and mean $J(c)$, the $K$ sequences being independent; $Z_{c,s}$ is the score of the $s$-th
+evaluation of $c$. A \emph{search policy} chooses $A_t\in\mathcal C$ as a measurable function of the
+past observations and of an independent randomization, and observes $Z_{A_t,T_{A_t}(t)}$, where
+$T_c(t)=\#\{u\le t:A_u=c\}$. With $J^*=\max_cJ(c)$ and the gaps $\Delta_c=J^*-J(c)$, the \emph{regret}
+after $n$ evaluations is $R_n=nJ^*-\E\sum_{t\le n}J(A_t)=\sum_c\Delta_c\E T_c(n)$. The policy UCB1
+evaluates each configuration once and then, at time $t>K$, a configuration
+\[A_t\in\argmax_c\Bigl(\bar Z_c(t-1)+\sqrt{2\log(t-1)/T_c(t-1)}\Bigr),\]
+where $\bar Z_c(t-1)$ is the mean of the $T_c(t-1)$ scores of $c$ observed so far
+\cite{AuerCesaBianchiFischer2002}.
+\end{definition}
+
+\begin{theorem}[Logarithmic regret of UCB1; Auer, Cesa-Bianchi and Fischer {\cite{AuerCesaBianchiFischer2002}}]\label{thm:config:ucb}
+For every $c$ with $\Delta_c>0$ and every $n\ge K$, UCB1 satisfies $\E T_c(n)\le8\log n/\Delta_c^2+1+
+\pi^2/3$; hence $R_n\le\sum_{c:\Delta_c>0}8\log n/\Delta_c+(1+\pi^2/3)\sum_c\Delta_c$.
+\end{theorem}
+
+\begin{proof}
+Let $\bar Z_{c,s}=s^{-1}\sum_{i\le s}Z_{c,i}$, so that $\bar Z_c(t-1)=\bar Z_{c,T_c(t-1)}$, let $c^*$ be
+optimal, $w(u,s)=\sqrt{2\log u/s}$, and $\ell=\lceil8\log n/\Delta_c^2\rceil$. Then $T_c(n)\le\ell+
+\sum_{t=K+1}^n\ind\{A_t=c,\ T_c(t-1)\ge\ell\}$. If $A_t=c$ and $T_c(t-1)\ge\ell$, then with $u=t-1$ the
+index of $c$ is at least that of $c^*$, so $\bar Z_{c^*,s}+w(u,s)\le\bar Z_{c,s'}+w(u,s')$ for some
+$1\le s\le u$ and $\ell\le s'\le u$. This event implies one of $\bar Z_{c^*,s}\le J^*-w(u,s)$,
+$\bar Z_{c,s'}\ge J(c)+w(u,s')$, or $J^*<J(c)+2w(u,s')$; for, if the first two fail, then $\bar
+Z_{c^*,s}+w(u,s)>J^*\ge J(c)+2w(u,s')>\bar Z_{c,s'}+w(u,s')$. The third is impossible since
+$2w(u,s')\le2\sqrt{2\log n/\ell}\le\Delta_c$ for $u<n$ and $s'\ge\ell$. By Hoeffding's inequality
+(Lemma~\ref{lem:prelim:azuma}), each of the first two has probability at most
+$e^{-2sw(u,s)^2}=u^{-4}$, resp.\ $u^{-4}$. Summing over $s,s'\le u$ and $u\ge1$ gives $\E T_c(n)\le
+\ell+\sum_{u\ge1}2u^2u^{-4}=\ell+\pi^2/3$, and $\ell\le8\log n/\Delta_c^2+1$.
+\end{proof}
+
+\begin{lemma}[UCB1 never abandons a configuration]\label{lem:config:io}
+For every sequence of scores in $[0,1]$, UCB1 evaluates every configuration infinitely often.
+\end{lemma}
+
+\begin{proof}
+Suppose the set $\mathcal B$ of configurations evaluated finitely often is nonempty, let $M$ bound their
+counts, and let no element of $\mathcal B$ be evaluated after time $t_0$. For $t>t_0$ the evaluated
+$A_t\notin\mathcal B$ has index at least $\sqrt{2\log(t-1)/M}$, the index of any $b\in\mathcal B$, and
+at most $1+\sqrt{2\log(t-1)/T_{A_t}(t-1)}$. Once $\sqrt{2\log(t-1)/M}\ge2$, this forces
+$\sqrt{2\log(t-1)/T_{A_t}(t-1)}\ge\frac12\sqrt{2\log(t-1)/M}$, i.e.\ $T_{A_t}(t-1)\le4M$. From some time
+on, every evaluation therefore goes to a configuration evaluated at most $4M$ times before, which allows
+at most $K(4M+1)$ further evaluations, a contradiction.
+\end{proof}
+
+\begin{theorem}[Lai--Robbins lower bound {\cite{LaiRobbins1985}}]\label{thm:config:lr}
+Let the scores of configuration $c$ be Bernoulli with mean $J(c)\in(0,1)$ and let
+$\mathrm{kl}(x,y)=x\log\frac xy+(1-x)\log\frac{1-x}{1-y}$. If a search policy has $R_n=o(n^\alpha)$ for
+every $\alpha>0$ and every $(J(c))_c\in(0,1)^K$, then for every instance and every $c$ with
+$\Delta_c>0$, $\liminf_n\E T_c(n)/\log n\ge1/\mathrm{kl}(J(c),J^*)$; hence $\liminf_nR_n/\log n\ge
+\sum_{c:\Delta_c>0}\Delta_c/\mathrm{kl}(J(c),J^*)$. We do not reproduce the proof.
+\end{theorem}
+
+Since $\mathrm{kl}(J(c),J^*)\ge2\Delta_c^2$ (Lemma~\ref{lem:prelim:pinsker}), the optimal constant
+$\Delta_c/\mathrm{kl}$ is at most $1/(2\Delta_c)$, and UCB1's constant $8/\Delta_c$ is larger by a
+factor of at least $16$; refined indices attain the Lai--Robbins constant, and Thompson sampling,
+which evaluates a configuration with the posterior probability that it is optimal
+\cite{Thompson1933}, has regret guarantees of the same logarithmic order
+\cite{LattimoreSzepesvari2020}; for general environments see Section~\ref{sec:oagsi}.
+
+\begin{example}[Three configurations]\label{ex:config:ucb}
+Let $J=(0.9,0.8,0.5)$ with Bernoulli scores and $n=10^4$ evaluations. The bound of
+Theorem~\ref{thm:config:ucb} is $8\log(10^4)(1/0.1+1/0.4)+(1+\pi^2/3)(0.1+0.4)=923.2$; the Lai--Robbins
+constant is $0.1/\mathrm{kl}(0.8,0.9)+0.4/\mathrm{kl}(0.5,0.9)=0.1/0.0444+0.4/0.5108=3.035$, i.e.\
+$27.95$ after multiplication by $\log(10^4)$; uniform allocation (round-robin, a grid with equal
+effort per point) has regret $10^4(0+0.1+0.4)/3=1666.7$. In $400$ independent simulated runs, UCB1
+had an average regret of $123.7$ (standard error $0.95$), spending on average $9041$, $866$ and $93$
+evaluations on the three configurations.
+\end{example}
+
+When the evaluations are allocated uniformly, the selection itself still carries a guarantee; it is
+the guarantee of grid search and of hold-out validation.
+
+\begin{theorem}[Selection by hold-out]\label{thm:config:holdout}
+Let $\mathcal C$ be finite or countable and, for each $c\in\mathcal C$, let $\hat J(c)=N^{-1}\sum_{i\le
+N}Z_{c,i}$, where, for each $c$, $Z_{c,1},\dots,Z_{c,N}$ are independent with values in $[0,1]$ and mean
+$J(c)$ \textup(no independence across $c$ is required\textup). Let $\delta\in(0,1)$.
+\begin{enumerate}
+\item[(a)] If $\abs{\mathcal C}=K$ and $\hat c\in\argmax\hat J$, then with probability at least
+$1-\delta$, $J(\hat c)\ge\max_{\mathcal C}J-\sqrt{2\log(2K/\delta)/N}$; and $\E J(\hat
+c)\ge\max_{\mathcal C}J-\sqrt{2\log(2K)/N}$.
+\item[(b)] If $\pi$ is a probability on $\mathcal C$ with $\pi(c)>0$ for all $c$, $r_c=\sqrt{\log(2/(\pi(c)
+\delta))/(2N)}$ and $\hat c\in\argmax_c(\hat J(c)-r_c)$, then with probability at least $1-\delta$,
+$J(\hat c)\ge\sup_c(J(c)-2r_c)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+By Lemma~\ref{lem:prelim:azuma} applied to the martingale of partial sums of $(Z_{c,i}-J(c))/N$, whose
+increments lie in intervals of length $1/N$, $\E e^{\lambda(\hat J(c)-J(c))}\le e^{\lambda^2/(8N)}$ for
+all $\lambda\in\R$, and $\Prob(\abs{\hat J(c)-J(c)}>t)\le2e^{-2Nt^2}$. (a) With $t=\sqrt{\log(2K/
+\delta)/(2N)}$ a union bound gives $\max_c\abs{\hat J(c)-J(c)}\le t$ with probability at least
+$1-\delta$, and then $J(\hat c)\ge\hat J(\hat c)-t\ge\hat J(c^*)-t\ge J(c^*)-2t$ for a maximizer $c^*$
+of $J$. In general $J(\hat c)\ge J(c^*)-2D$ with $D=\max_c\abs{\hat J(c)-J(c)}$, and by Jensen's
+inequality $e^{\lambda\E D}\le\sum_c\E(e^{\lambda(\hat J(c)-J(c))}+e^{-\lambda(\hat J(c)-J(c))})\le
+2Ke^{\lambda^2/(8N)}$, so $\E D\le\log(2K)/\lambda+\lambda/(8N)=\sqrt{\log(2K)/(2N)}$ for
+$\lambda=\sqrt{8N\log(2K)}$. (b) The maximum exists, because $\hat J(c)-r_c\le1-r_c$ and $r_c\to\infty$
+along any enumeration of an infinite $\mathcal C$. Since $\sum_c2e^{-2Nr_c^2}=\sum_c\pi(c)\delta=
+\delta$, with probability at least $1-\delta$ all $\abs{\hat J(c)-J(c)}\le r_c$, and then $J(\hat
+c)\ge\hat J(\hat c)-r_{\hat c}\ge\hat J(c)-r_c\ge J(c)-2r_c$ for every $c$.
+\end{proof}
+
+For $K=100$ configurations, $N=1000$ evaluations each and $\delta=0.05$ the loss of (a) is at most
+$0.129$, and in expectation at most $0.103$; for $K=2^{20}$ it is at most $0.187$. The statistical price
+of a large search space is logarithmic in $K$; its computational price, $KN$ trainings and
+evaluations, is linear.
+
+\begin{remark}[Precision of {\cite[pp.~2 and~9]{FP}}]\label{rem:config:precision9}
+(a) Uniform allocation of $n$ evaluations over $K$ configurations has regret $n\sum_c\Delta_c/K$,
+linear in $n$, whereas UCB1 has logarithmic regret (Theorem~\ref{thm:config:ucb}): this is the precise
+sense in which adaptive \emph{``iterative sharpening''} is \emph{``not shared with [\ldots] basic
+grid-search''}. (b) Adaptivity does not remove the size of the search space. If the optimal
+configuration is unique and $J^*\in(0,1)$, then $\mathrm{kl}(J(c),J^*)\le\Delta_c^2/(J^*(1-J^*))$ (the
+divergence is bounded by the $\chi^2$-divergence), so Theorem~\ref{thm:config:lr} gives
+$\liminf_nR_n/\log n\ge J^*(1-J^*)\sum_{c\ne c^*}1/\Delta_c\ge J^*(1-J^*)(K-1)$; for a grid with $q$
+levels in each of $p$ hyperparameters, $K=q^p$, and every consistent search pays a regret exponential in
+$p$ unless it exploits structure of $J$, for instance smoothness as in the Gaussian-process models
+below. (c) Optimization over all parameters does not leave \emph{``no room for human intuition in
+tweaking hyperparameters''} \cite[p.~2]{FP}: every procedure of this section has hyperparameters of
+its own (the steps $a_n$, the constant $2$ of UCB1, the confidence $\delta$ and the threshold of
+Algorithm~\ref{alg:config:third}, the kernel and $\beta_t$ of GP-UCB). What the theorems supply in
+place of intuition is the set of choices under which guarantees hold, such as $\sum_na_n=\infty$,
+$\sum_na_n^2<\infty$.
+\end{remark}
+
+For a continuum of hyperparameters, smoothness is modelled by a Gaussian-process prior, and Bayesian
+optimization evaluates where the posterior makes improvement plausible.
+
+\begin{lemma}[Gaussian conditioning]\label{lem:config:gausscond}
+Let $(U,W)$ be a Gaussian vector in $\R^{a+b}$ with means $m_U,m_W$ and covariance blocks
+$\Sigma_{UU},\Sigma_{UW},\Sigma_{WW}$, $\Sigma_{WW}$ nonsingular. Then the conditional law of $U$ given
+$W$ is $\Nor\bigl(m_U+\Sigma_{UW}\Sigma_{WW}^{-1}(W-m_W),\ \Sigma_{UU}-\Sigma_{UW}\Sigma_{WW}^{-1}
+\Sigma_{WU}\bigr)$.
+\end{lemma}
+
+\begin{proof}
+$Z=U-\Sigma_{UW}\Sigma_{WW}^{-1}W$ is jointly Gaussian with $W$ and $\Cov(Z,W)=\Sigma_{UW}-\Sigma_{UW}
+\Sigma_{WW}^{-1}\Sigma_{WW}=0$, so $Z$ and $W$ are independent. Given $W$, therefore,
+$U=Z+\Sigma_{UW}\Sigma_{WW}^{-1}W$ has the law of $Z$ shifted by $\Sigma_{UW}\Sigma_{WW}^{-1}W$, with
+mean $m_U+\Sigma_{UW}\Sigma_{WW}^{-1}(W-m_W)$ and covariance $\Cov Z=\Sigma_{UU}-\Sigma_{UW}
+\Sigma_{WW}^{-1}\Sigma_{WU}$.
+\end{proof}
+
+\begin{proposition}[Gaussian-process posterior along a sequential design]\label{prop:config:gp}
+Let $\mathcal D$ be a finite set of hyperparameter values, $f=(f(x))_{x\in\mathcal D}$ a centred Gaussian
+vector with covariance $k(x,x')$, and $Y_s=f(x_s)+\varepsilon_s$, $s\le t$, with \iid\
+$\varepsilon_s\sim\Nor(0,\sigma^2)$, $\sigma>0$, independent of $f$, where the design
+$x_s=\chi_s(Y_1,\dots,Y_{s-1})$ is chosen by measurable rules from past observations. Then given
+$Y_{1:t}$ the conditional law of $f$ is Gaussian with mean and covariance
+\[\mu_t(x)=k_t(x)^\top(\mathbf K_t+\sigma^2I_t)^{-1}Y_{1:t},\qquad k_t(x,x')=k(x,x')-k_t(x)^\top
+(\mathbf K_t+\sigma^2I_t)^{-1}k_t(x'),\]
+where $\mathbf K_t=(k(x_s,x_u))_{s,u\le t}$ and $k_t(x)=(k(x_s,x))_{s\le t}$ are evaluated at the
+realized design \textup(for fixed designs, \cite{RasmussenWilliams2006}\textup).
+\end{proposition}
+
+\begin{proof}
+For a fixed design, $(f,Y_{1:t})$ is a centred Gaussian vector with $\Cov(Y_{1:t})=\mathbf K_t+
+\sigma^2I_t$, which is nonsingular, and $\Cov(f(x),Y_{1:t})=k_t(x)^\top$; apply
+Lemma~\ref{lem:config:gausscond}. For a sequential design, $Y_s$ given $(f,Y_{1:s-1})$ is
+$\Nor(f(x_s),\sigma^2)$, so the conditional density of $Y_{1:t}$ given $f$ is $\prod_{s\le t}
+\varphi_\sigma(y_s-f(\chi_s(y_{1:s-1})))$, $\varphi_\sigma$ the $\Nor(0,\sigma^2)$ density. By Bayes'
+formula the posterior law of $f$ has, with respect to the prior law of $f$, a density proportional to
+this likelihood, which is the likelihood of the fixed design $x_s=\chi_s(y_{1:s-1})$; the posterior
+therefore coincides with the fixed-design posterior at the realized design.
+\end{proof}
+
+GP-UCB evaluates $x_t\in\argmax_x\mu_{t-1}(x)+\beta_t^{1/2}\sigma_{t-1}(x)$ with
+$\sigma_{t-1}(x)^2=k_{t-1}(x,x)$. For finite $\mathcal D$, a kernel with $k(x,x)\le1$ and
+$\beta_t=2\log(\abs{\mathcal D}t^2\pi^2/(6\delta))$, with probability at least $1-\delta$ its cumulative regret satisfies
+$\sum_{s\le T}(\max f-f(x_s))\le\sqrt{C_1T\beta_T\gamma_T}$ for all $T$, where $C_1=8/\log(1+\sigma^{-2})$
+and $\gamma_T=\max_{\abs A\le T}I(Y_A;f)=\max_{\abs A\le T}\frac12\log\det(I+\sigma^{-2}\mathbf K_A)$
+is the maximal information gain; for the squared-exponential kernel on a compact subset of $\R^d$,
+$\gamma_T=O((\log T)^{d+1})$ \cite{Srinivas2010}. The regret is sublinear, and the information gain
+$\gamma_T$ connects hyperparameter search to the information budget of Section~\ref{sec:oagsi}.
+
+\begin{example}[A three-point posterior]\label{ex:config:gp}
+Let $\mathcal D=\{0,0.001,\dots,1\}$ (a learning-rate scale), $k(x,x')=\exp(-(x-x')^2/(2\cdot0.2^2))$,
+$\sigma^2=0.01$, and let three centred scores $Y=(-0.2,0.3,0.1)$ be observed at $x=0.1,0.5,0.9$. Then
+$\mathbf K_3+\sigma^2I$ has diagonal $1.01$ and off-diagonal entries $e^{-2}=0.1353$ (neighbours) and
+$e^{-8}=0.0003$, and $(\mathbf K_3+\sigma^2I)^{-1}Y=(-0.2412,0.3218,0.0560)$. At $x=0.5$ the posterior
+mean is $0.297$ with standard deviation $0.0995$; at $x=0.7$, between two observations, it is $0.226$
+with standard deviation $0.595$. The posterior mean is maximal at $x=0.542$ (value $0.305$), but GP-UCB
+with $\beta^{1/2}=2$ evaluates next at $x=0.690$ (index $0.234+2\cdot0.593=1.420$): it explores where the
+mean is good and the uncertainty is large.
+\end{example}
+
+\Para{\thesection.7. Algorithms 1--3 of \FP{} in statistical form.} We now restate the three
+preliminary algorithms of \cite[p.~6]{FP} with every step a statistical procedure: \emph{environment
+learning} is estimation of the transition kernel from exploring starts, in which every
+state--action pair has positive probability of starting an episode \cite{SuttonBarto2018};
+\emph{navigation learning} is stochastic policy-gradient ascent with an actor $\pi_A$ and a critic
+$\pi_C$ (\S\thesection.5); \emph{generation} is the maximum-likelihood fit of a generative model to
+the observations encoded by $\CrossDL_{\Df}$, an extremum estimator (\S\thesection.2). Each box is
+followed by what it provably delivers. Configurations are compared by a \emph{reference criterion},
+the expected value of a score in $[0,1]$ common to all configurations, such as the normalized
+generation quality at the end of an episode; training returns under different loss-configurations are
+not comparable, since difference rewards telescope (Section~\ref{sec:walker}).
+
+\begin{algorithm}[htbp]
+\caption{First Preliminary Algorithm (statistical form).}\label{alg:config:first}
+\KwIn{finite $\Sp,\Ac$; exploring-start law $\nu$ with $\nu(s,a)>0$ on $\Sp\times\Ac$; budgets
+$E,n_{\max},M$; horizon $H$; softmax actor $\pi_\theta$; steps $a_n$ with $\sum_na_n=\infty$,
+$\sum_na_n^2<\infty$; encoder $\Phi$ of $\CrossDL_{\Df}$; generative family $(q_\phi)_{\phi\in\Phi_0}$}
+\emph{Environment learning} (exploring starts)\;
+\For{$e=1,\dots,E$}{draw $(s_e,a_e)\sim\nu$, then $s'_e\sim P(\cdot\mid s_e,a_e)$, and record the
+reward $r_e$\;}
+$\hat P_E(s'\mid s,a)\leftarrow N_E(s,a,s')/N_E(s,a)$, with the counts of the triples $(s_e,a_e,s'_e)$
+and pairs $(s_e,a_e)$\;
+\emph{Navigation learning} (actor $\pi_A=\pi_\theta$, critic $\pi_C=b$, initially $b\equiv0$)\;
+\For{$n=0,\dots,n_{\max}-1$}{simulate an episode $(s_t,a_t,r_t)_{t<H}$ of $\pi_{\theta_n}$ and put
+$G_t=\sum_{u=t}^{H-1}r_u$\;
+$\theta_{n+1}\leftarrow\theta_n+a_n\sum_{t<H}(G_t-b_t(s_t))\nabla_\theta\log\pi_{\theta_n}(a_t\mid s_t)$\;
+$b_t(s)\leftarrow$ average of the returns $G_t$ observed so far at time $t$ in state $s$\;}
+\emph{Generation}: run $M$ episodes of $\pi_{\theta_{n_{\max}}}$ and encode their observations,
+$Z_j=\Phi(o_j)$\;
+$\hat\phi\leftarrow$ a maximizer of $\phi\mapsto\sum_{j\le M}\log q_\phi(Z_j)$; \Return
+$(\pi_{\theta_{n_{\max}}},b,q_{\hat\phi})$ $\square$
+\end{algorithm}
+
+\begin{proposition}[What Algorithm~\ref{alg:config:first} guarantees]\label{prop:config:algfirst}
+\textup{(a)} As $E\to\infty$, $\hat P_E(s'\mid s,a)\to P(s'\mid s,a)$ almost surely for all
+$(s,a,s')$, and the probability that some pair $(s,a)$ is never explored is at most
+$\sum_{s,a}(1-\nu(s,a))^E$. \textup{(b)} If the navigation episodes are simulated in a fixed kernel
+$Q$ (the environment, or $\hat P_E$ after exploration) with rewards in $[-\bar R,\bar R]$, then, as
+$n_{\max}\to\infty$, the return $J_Q(\theta_n)$ converges and $\liminf_n\norm{\nabla J_Q(\theta_n)}=0$
+almost surely. \textup{(c)} If, given the final policy, the encoded observations $Z_j$ are \iid\ and
+$\log q_\phi(z)$ satisfies the hypotheses of Corollary~\ref{cor:config:mest}\textup{(a)} with unique
+maximizer $\phi^*$ of $\E\log q_\phi(Z_1)$, then $\hat\phi\to\phi^*$ almost surely as $M\to\infty$.
+\end{proposition}
+
+\begin{proof}
+(a) The triples $(s_e,a_e,s'_e)$ are \iid\ with law $\nu\otimes P$; by the strong law of large numbers
+$E^{-1}N_E(s,a,s')\to\nu(s,a)P(s'\mid s,a)$ and $E^{-1}N_E(s,a)\to\nu(s,a)>0$; the second claim is a
+union bound. (b) Let $\Fc_n$ be generated by the first $n$ navigation episodes. The critic used at step
+$n$ is $\Fc_n$-measurable and bounded by $H\bar R$, so by Corollary~\ref{cor:config:reinforce} the
+increment $g_{n+1}$ satisfies $\E[g_{n+1}\mid\Fc_n]=\nabla J_Q(\theta_n)$ and $\norm{g_{n+1}}\le2H^2\bar
+RB$ with $B=\sqrt2$ for softmax policies. As remarked after that corollary, $\nabla J_Q$ is globally
+Lipschitz, and Theorem~\ref{thm:config:sga} applies. (c) is Corollary~\ref{cor:config:mest}(a) applied
+conditionally on the navigation step.
+\end{proof}
+
+By the simulation lemma of Section~\ref{sec:walker}, (a) controls the difference between returns
+computed in $\hat P_E$ and in $P$; misspecification of the generative family is the subject of
+Section~\ref{sec:lenses}, where $\phi^*$ is the pseudo-true parameter.
+
+\begin{algorithm}[htbp]
+\caption{Second Preliminary Algorithm (statistical form).}\label{alg:config:second}
+\KwIn{a finite set $\mathcal C$ of $K$ configurations $c=(\Sp_c,\Ac_c,r_c)$: state and action
+specifications and loss-configurations; evaluation budget $N_{\mathrm{ev}}$; a reference criterion
+with values in $[0,1]$; the inputs of Algorithm~\ref{alg:config:first}}
+\For{$c\in\mathcal C$}{
+run Algorithm~\ref{alg:config:first} under $c$ (exploring starts over $\Sp_c\times\Ac_c$, navigation
+learning with reward $r_c$, generation), with output $(\pi_c,b_c,q_{\hat\phi_c})$\;
+grade $\pi_c$ by $N_{\mathrm{ev}}$ new independent simulated episodes with reference scores
+$Z_{c,1},\dots,Z_{c,N_{\mathrm{ev}}}$, and put $\hat J(c)\leftarrow N_{\mathrm{ev}}^{-1}\sum_iZ_{c,i}$\;
+}
+$\hat c\leftarrow$ a maximizer of $\hat J$ over $\mathcal C$; \Return $(\hat c,\pi_{\hat c},b_{\hat
+c},q_{\hat\phi_{\hat c}})$ $\square$
+\end{algorithm}
+
+\begin{proposition}[What Algorithm~\ref{alg:config:second} guarantees]\label{prop:config:algsecond}
+Let $J(c)$ be the expected reference score of the trained policy $\pi_c$. Conditionally on the trained
+policies, with probability at least $1-\delta$, $J(\hat c)\ge\max_cJ(c)-\sqrt{2\log(2K/\delta)/
+N_{\mathrm{ev}}}$, and $\E[J(\hat c)\mid\pi_c,c\in\mathcal C]\ge\max_cJ(c)-\sqrt{2\log(2K)/N_{\mathrm{ev}}}$.
+\end{proposition}
+
+\begin{proof}
+Conditionally on the trained policies, the grading episodes are new and independent, so for each $c$
+the scores $Z_{c,1},\dots,Z_{c,N_{\mathrm{ev}}}$ are independent with values in $[0,1]$ and mean
+$J(c)$. Apply Theorem~\ref{thm:config:holdout}(a).
+\end{proof}
+
+The guarantee is relative to the trained policies: the selection is as good as the best configuration
+\emph{after training}, so that the quality of navigation learning (Proposition~\ref{prop:config:algfirst})
+and that of selection enter separately. The Third Preliminary Algorithm replaces the exhaustive loop by
+a configuror: its state $s^3$ is the vector of evaluation counts and mean scores, its action $a^3$ the
+next configuration, and its reward the score.
+
+\begin{algorithm}[htbp]
+\caption{Third Preliminary Algorithm (statistical form): configuror with a threshold criterion.}\label{alg:config:third}
+\KwIn{configurations $\mathcal C=\{1,\dots,K\}$, $K\ge2$; threshold $J_{\mathrm{thr}}$; confidence
+$\delta\in(0,1)$; budget $n_{\max}\in\N\cup\{\infty\}$; the inputs of Algorithm~\ref{alg:config:first};
+$w(s)=\sqrt{\log(4Ks^2/\delta)/(2s)}$}
+\For{$t=1,2,\dots,n_{\max}$}{
+\eIf{$t\le K$}{$c_t\leftarrow t$\;}{
+\lIf{$\max_c(\bar Z_c-w(T_c))\ge J_{\mathrm{thr}}$}{\Return a maximizer $\hat c$ of
+$\bar Z_c-w(T_c)$ (threshold criterion)}
+$c_t\leftarrow$ a maximizer of $\bar Z_c+\sqrt{2\log(t-1)/T_c}$\;}
+train under $c_t$ by Algorithm~\ref{alg:config:first} and grade by one new simulated episode: score
+$Z_t\in[0,1]$\;
+$T_{c_t}\leftarrow T_{c_t}+1$, and update the mean score $\bar Z_{c_t}$\;
+}
+\Return the most frequently evaluated configuration $\square$
+\end{algorithm}
+
+\begin{proposition}[What Algorithm~\ref{alg:config:third} guarantees]\label{prop:config:algthird}
+Let the successive scores of each configuration $c$ be as in Definition~\ref{def:config:bandit}.
+\textup{(a)} With probability at least $1-\delta$, whatever the configurations: if
+Algorithm~\ref{alg:config:third} stops by the threshold criterion, then $J(\hat c)\ge J_{\mathrm{thr}}$.
+\textup{(b)} If $n_{\max}=\infty$ and $\max_cJ(c)>J_{\mathrm{thr}}$, it stops by the threshold
+criterion almost surely. \textup{(c)} If $J_{\mathrm{thr}}>1$ and $n_{\max}=n$, then each $c$ with
+$\Delta_c>0$ is evaluated on average at most $8\log n/\Delta_c^2+1+\pi^2/3$ times, and the returned
+$\hat c_n$ satisfies $\Prob(J(\hat c_n)<J^*)\le\frac Kn\sum_{c:\Delta_c>0}\bigl(8\log
+n/\Delta_c^2+1+\pi^2/3\bigr)\to0$.
+\end{proposition}
+
+\begin{proof}
+(a) On the event that $\bar Z_{c,s}-w(s)\le J(c)$ for all $c$ and all $s\ge1$, a configuration returned
+by the threshold criterion has $J(\hat c)\ge\bar Z_{\hat c}-w(T_{\hat c})\ge J_{\mathrm{thr}}$. By
+Hoeffding's inequality (Lemma~\ref{lem:prelim:azuma}), $\Prob(\bar Z_{c,s}-J(c)>w(s))\le
+e^{-2sw(s)^2}=\delta/(4Ks^2)$, and $\sum_c\sum_{s\ge1}\delta/(4Ks^2)=\delta\pi^2/24<\delta$. (b) On the
+event that the algorithm never stops, it runs UCB1, so by Lemma~\ref{lem:config:io} an optimal $c^*$ is
+evaluated infinitely often; then $\bar Z_{c^*}\to J^*$ almost surely by the strong law of large numbers
+and $w(T_{c^*})\to0$, so the criterion eventually holds, a contradiction except on a null set.
+(c) Since $\bar Z_c\le1<J_{\mathrm{thr}}$, the algorithm is UCB1 for $n$ steps, and
+Theorem~\ref{thm:config:ucb} gives the first claim. The most frequently evaluated configuration has at
+least $n/K$ evaluations; so $J(\hat c_n)<J^*$ implies $T_c(n)\ge n/K$ for some $c$ with $\Delta_c>0$,
+and Markov's inequality with a union bound gives the second claim.
+\end{proof}
+
+Proposition~\ref{prop:config:algthird}(a)--(b) are the formal content of \emph{``iterate until
+threshold criterion''}: a stopping time with a confidence statement. Compared with
+Algorithm~\ref{alg:config:second}, which spends $KN_{\mathrm{ev}}$ evaluations, the configuror spends
+only $O(\log n/\Delta_c^2)$ of them on a configuration with gap $\Delta_c$.
+
+\Para{\thesection.8. Many small networks or one big network.} The legend of Architecture~1 lists
+$r'$ and $\lambda_n$, both with the description \emph{``Consideration trade-off training multiple
+small networks versus training one big network''} \cite[p.~12]{FP}. We read $r'$ as the number $M$ of
+small networks and $\lambda_n$ as the weight given to their average against the big network, the index
+$n$ being the layer count of \FP, our $m$. The trade-off is between approximation and estimation, and
+the choice is a selection problem. If the candidates are nested classes $\mathcal F_1\subset\dots
+\subset\mathcal F_K$ fitted by empirical risk minimization on a training sample, with risk
+$\mathcal R(f)=\E\ell(f(X),Y)$ for a loss $\ell$ with values in $[0,1]$, and $Z_{k,i}=1-\ell(\hat
+f_k(X'_i),Y'_i)$ on an independent hold-out sample of size $N$, then
+Theorem~\ref{thm:config:holdout}(a) gives, conditionally on the training sample, the oracle
+inequality $\E\,\mathcal R(\hat f_{\hat k})\le\min_k\mathcal R(\hat f_k)+\sqrt{2\log(2K)/N}$, where
+$\mathcal R(\hat f_k)=\inf_{\mathcal F_k}\mathcal R+(\mathcal R(\hat f_k)-\inf_{\mathcal F_k}
+\mathcal R)$ is the approximation error of the class plus the estimation error of the fit: selection
+by hold-out adapts to the best trade-off at the price $\sqrt{2\log(2K)/N}$.
+
+\begin{proposition}[Averaging and combining predictors]\label{prop:config:combine}
+\textup{(a)} If $\hat f_1,\dots,\hat f_M$ are predictions at a point with common mean $f+b$, common
+variance $v$ and pairwise correlation $\rho\in[0,1]$, their average has bias $b$ and variance
+$v(\rho+(1-\rho)/M)$; its mean squared error $b^2+v(\rho+(1-\rho)/M)$ decreases in $M$ to $b^2+v\rho$.
+\textup{(b)} For square-integrable $Y,A,B$ with $\E(A-B)^2>0$, the risk $R(\lambda)=\E(Y-\lambda
+A-(1-\lambda)B)^2$ is minimized by $\lambda^*=\E[(Y-B)(A-B)]/\E(A-B)^2$, and
+$R(\lambda^*)=R(0)-(\E[(Y-B)(A-B)])^2/\E(A-B)^2\le\min\{R(0),R(1)\}$. With $e_A=Y-A$, $e_B=Y-B$,
+$\sigma_A^2=\E e_A^2$, $\sigma_B^2=\E e_B^2$ and $\sigma_{AB}=\E e_Ae_B$,
+$\lambda^*=(\sigma_B^2-\sigma_{AB})/(\sigma_A^2+\sigma_B^2-2\sigma_{AB})$.
+\end{proposition}
+
+\begin{proof}
+(a) The variance of the average is $M^{-2}(Mv+M(M-1)\rho v)$. (b) $R(\lambda)=\E((Y-B)-\lambda(A-B))^2$
+is a quadratic polynomial with leading coefficient $\E(A-B)^2>0$; its minimum value is at most its
+values at $\lambda=0,1$. Finally $Y-B=e_B$ and $A-B=e_B-e_A$.
+\end{proof}
+
+Part (b) is the classical optimal weight for the combination of two forecasts; in practice
+$\lambda^*$ is estimated on hold-out data, a two-step estimator in the sense of \S\thesection.3.
+
+\begin{example}[Five small networks against one big one]\label{ex:config:combine}
+Let each small network have squared bias $0.04$ and variance $0.03$, with pairwise error correlation
+$0.3$, and let the big network have squared bias $0.01$ and variance $0.05$ (risks measured against the
+regression function; independent observation noise adds the same constant to all risks and does not
+change $\lambda^*$). The average of $M=5$ small networks has risk $0.04+0.03(0.3+0.7/5)=0.0532$, below
+the big network's $0.06$. If the error cross-moment of the two predictors is $0.04$, then
+$\lambda^*=(0.06-0.04)/(0.0532+0.06-0.08)=0.602$ and the combined risk is
+$0.06-0.02^2/0.0332=0.0480$. If $(M,\lambda)$ is chosen among $K=44$ candidates ($M\in\{1,2,5,10\}$,
+$\lambda\in\{0,0.1,\dots,1\}$) by hold-out with losses in $[0,1]$, Theorem~\ref{thm:config:holdout}
+bounds the expected excess risk by $\sqrt{2\log88/N}$, which is $0.095$ for $N=10^3$ and $0.0095$ for
+$N=10^5$ hold-out points: differences of the size found here require large validation samples.
+\end{example}
+
+\Para{Variation over the count of data-nodes and high dimensionality.} \emph{Count of nodes.} For a
+fixed or arbitrary number $n$ of nodes, (R1)--(R2), the finite-sample statements of this section are
+explicit in the number of objects over which they are uniform. If each node has $K_0$ admissible
+configurations, joint selection among $K=K_0^n$ configurations costs, by
+Theorem~\ref{thm:config:holdout}, at most $\sqrt{2(n\log K_0+\log(2/\delta))/N}$, a loss growing like
+$\sqrt n$, and $K_0^n$ trainings; if the reference criterion is additive over nodes and every node is
+graded separately, $n$ separate selections with a union bound cost $\sqrt{2\log(2nK_0/\delta)/N}$ per
+node and $nK_0$ trainings: additivity turns exponential into linear search. Adaptivity does not help
+against $K_0^n$ by itself, since the Lai--Robbins bound is additive over configurations
+(Remark~\ref{rem:config:precision9}); and an encoder of depth $m$ with $q$ admissible layer
+specifications per layer gives $K=q^m$ configurations, so the UCB1 bound and the lower bound
+$J^*(1-J^*)(K-1)\log n$ are exponential in the depth, whereas the selection error of hold-out grows only
+like $\sqrt{m\log q}$. Greedy selection over $U=\bigsqcup_vU_v$ needs at most $k\sum_v\abs{U_v}$ gain
+evaluations, and its factor $1-e^{-\gamma}$ is free of $n$ and of the dimensions, which enter only
+through the accuracy $\eta$ of estimated gains (Theorem~\ref{thm:config:greedy}). With one calibration
+parameter per node, $q=n$ in Theorem~\ref{thm:config:twostep}, and independent node calibrations on
+separate samples, the correction of Corollary~\ref{cor:config:separate} is $\kappa\sum_vG_{\gamma_v}
+V_{\gamma_v}G_{\gamma_v}^\top$, a sum of $n$ terms that stays bounded only if the sensitivities
+$G_{\gamma_v}$ of the second step to the node calibrations decay; if the number of calibrated constants
+grows proportionally to the sample size, the first step is inconsistent and the theorem does not apply,
+which is the incidental-parameter problem of Section~\ref{sec:count}. Random counts (R3) enter
+conditionally: all bounds hold given an independent count $\mathsf n$, with $K$ and $N$ allowed to
+depend on it. For growing counts (R4), Theorem~\ref{thm:config:holdout} at time $t$ with confidence
+$\delta/(t(t+1))$ yields, simultaneously for all $t$ with probability at least $1-\delta$, the errors
+$\sqrt{2\log(2K_tt(t+1)/\delta)/N_t}$. For infinitely many nodes or configurations (R5),
+Theorem~\ref{thm:config:holdout}(b) handles countably many configurations through prior weights,
+at the price $\sqrt{\log(2/(\pi(c)\delta))/(2N)}$ per configuration, and Lemma~\ref{lem:config:ulln} and
+Theorem~\ref{thm:config:consistency} require only a compact metric parameter space, such as a countable
+product of compact node parameter spaces with a product metric.
+
+\emph{Dimension.} In regimes (D1)--(D2), the constant of Proposition~\ref{prop:config:rmrate} is
+linear in the noise level, which is $ds^2$ for isotropic noise in dimension $d$, and the running mean
+shows that the resulting order $ds^2/n$ cannot be improved; the score of a Gaussian policy
+$\Nor(\theta,s^2I_d)$ has second moment $d/s^2$, which enters the variance of policy-gradient estimates;
+and the sandwich, GMM and two-step variances require the inversion of estimated $p\times p$ and
+$q\times q$ matrices, which is reliable only for $p,q$ small compared with $N$
+(Section~\ref{sec:highdim}). Ridge regularization is the remedy, and
+Theorem~\ref{thm:config:tikhonov}(d) shows that some positive regularization always improves on least
+squares in mean squared error. For Bayesian optimization over $d$ hyperparameters with a
+squared-exponential kernel, the information gain is $O((\log T)^{d+1})$, so the regret stays sublinear
+but its polylogarithmic factor grows with $d$. In regime (D3), calibrating a function such as a local
+volatility surface is ill-posed (Lemma~\ref{lem:config:illposed}); Theorem~\ref{thm:config:tikhonov}(a)--(c)
+holds verbatim in Hilbert spaces, with error $\sqrt{\delta\norm w}$ under the source condition, and
+Example~\ref{ex:config:dupire} exhibits the noise amplification of order $h^{-2}$ in Dupire's
+formula. Lemma~\ref{lem:config:ulln}, Theorem~\ref{thm:config:consistency} and
+Theorem~\ref{thm:config:score} hold for data in arbitrary measurable spaces, for instance separable
+Hilbert spaces of curves, and Gaussian-process regression is regression in an infinite-dimensional
+function space that needs only the finitely many evaluated points (Proposition~\ref{prop:config:gp}).

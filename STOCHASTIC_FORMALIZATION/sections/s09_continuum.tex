@@ -59,9 +59,12 @@ regularity and by quadratic variation (\thesection.1), and \emph{stochasticity} 
 It\^o calculus (\thesection.2). The financial time series of \FP{} are price processes;
 absence of arbitrage is characterized by equivalent martingale measures and forces the
 semimartingale property (\thesection.3); the Black--Scholes--Merton market and Merton's portfolio
-problem are the basic continuum markets (\thesection.4). \emph{The statistics of the continuum}
-is infill (high-frequency) asymptotics: realized variance recovers integrated variance from one
-path (\thesection.5); \emph{databases on elementary trade} carry microstructure noise and are
+problem are the basic continuum markets, and a growing count of asset-nodes turns them into large
+financial markets with a sharp criterion for asymptotic arbitrage (\thesection.4). \emph{The
+statistics of the continuum} is infill (high-frequency) asymptotics: realized variance recovers
+integrated variance from one path, and \emph{Continuum Learning} becomes the nonparametric
+estimation of the spot variance, a function on the continuum of times (\thesection.5);
+\emph{databases on elementary trade} carry microstructure noise and are
 observed at non-synchronous times, so that \emph{synchronization in index} becomes previous-tick
 sampling, the Epps effect and the Hayashi--Yoshida estimator (\thesection.6). The \emph{portal}
 is a pair of limit theorems, from the discrete realm to the continuum (Donsker, Cox--Ross--%
@@ -312,6 +315,16 @@ measured by its quadratic variation, which is a pathwise, hence observable, func
 data, the It\^o calculus. We collect the facts used below; their proofs are classical and are not
 reproduced.
 
+\begin{definition}[Brownian motion]\label{def:continuum:bm}
+A $k$-dimensional \emph{$\Filt$-Brownian motion} is an $\Filt$-adapted process $W$ with continuous
+paths and $W_0=0$ such that for $0\le s<t$ the increment $W_t-W_s$ is independent of $\Fc_s$ and
+has the law $\Nor(0,(t-s)I_k)$.
+\end{definition}
+
+Brownian motion exists (three constructions are given in \cite[Sections~2.2--2.4]{KaratzasShreve1991}),
+and $W$ remains a Brownian motion with respect to the augmentation of its own filtration, which
+satisfies the usual conditions \cite[Section~2.7]{KaratzasShreve1991}.
+
 \begin{theorem}[It\^o calculus]\label{thm:continuum:ito}
 Let $W$ be a $k$-dimensional $\Filt$-Brownian motion on $[0,T]$.
 \begin{enumerate}
@@ -470,15 +483,19 @@ are constants), which gives the following proposition.
 \begin{proposition}[Completeness and the count of asset-nodes]\label{prop:continuum:rank}
 In a one-period finite market with $n$ risky assets, the market is complete if and only if the
 $K\times(n+1)$ matrix $\mathbf M=[\mathbf1,\tilde S^1_1,\dots,\tilde S^n_1]$ has rank $K$. In
-particular, completeness requires $n\ge K-1$; under (NA) and $\rank\mathbf M=K$ the EMM is unique,
-and a model with infinitely many states of the world can be complete only with infinitely many
-asset-nodes.
+particular, completeness requires $n\ge K-1$; under (NA) and $\rank\mathbf M=K$ the EMM is unique.
+A one-period model on a probability space with infinitely many pairwise disjoint events of
+positive probability (infinitely many states of the world) can be complete only with infinitely
+many asset-nodes.
 \end{proposition}
 
 \begin{proof}
 The set of attainable claims $\{x+\vartheta^\top(\tilde S_1-\tilde S_0)\}$ equals the column space of
-$\mathbf M$; it is $\R^K$ if and only if $\rank\mathbf M=K\le n+1$. The rest follows from
-Theorem~\ref{thm:continuum:ftap2}.
+$\mathbf M$; it is $\R^K$ if and only if $\rank\mathbf M=K\le n+1$, and uniqueness of the EMM follows
+from Theorem~\ref{thm:continuum:ftap2}. In the last statement the indicators of infinitely many
+pairwise disjoint events of positive probability are linearly independent elements of the space of
+claims, whereas the attainable claims of a model with $n$ risky assets form a linear space of
+dimension at most $n+1$.
 \end{proof}
 
 \begin{example}[A trinomial market: incompleteness and its cure by a further node]\label{ex:continuum:trinomial}
@@ -615,6 +632,31 @@ strategy and a $\Q$-martingale, then $\tilde V'_0=\E_\Q\tilde V'_T=e^{-rT}\E_\Q(
 (c).
 \end{proof}
 
+Part (b) verifies the equation for the explicit $v$; conversely, It\^o's formula and the
+self-financing condition force it, which is its derivation.
+
+\begin{proposition}[Derivation of the Black--Scholes equation]\label{prop:continuum:bsderiv}
+In the market of Definition~\ref{def:continuum:bsm} let $u\in C^{1,2}([0,T)\times(0,\infty))$, and let
+a self-financing portfolio with holdings $\Delta$ have value $V_t=u(t,S_t)$ for all $t<T$, almost
+surely. Then $\Delta_t=u_x(t,S_t)$ for $\dd t\otimes\dd\Prob$-almost every $(t,\omega)$, and $u$ solves
+$u_t+rxu_x+\frac12\sigma^2x^2u_{xx}-ru=0$ on $[0,T)\times(0,\infty)$, whatever the drift $\mu$.
+\end{proposition}
+
+\begin{proof}
+Fix $t_0<T$. On $[0,t_0]$ the discounted value $\tilde V=e^{-rt}u(t,S_t)$ has two decompositions into
+a finite-variation part and a stochastic integral: $\dd\tilde V=\Delta\tilde S((\mu-r)\dd t+\sigma\,\dd
+W)$ by the self-financing condition, and $\dd\tilde V=e^{-rt}(u_t+\mu Su_x+\frac12\sigma^2S^2u_{xx}-ru)
+\dd t+e^{-rt}u_x\sigma S\,\dd W$ by \eqref{eq:continuum:ito}. The difference of the stochastic integrals
+is a continuous local martingale of finite variation, hence zero \cite[Chapter~IV]{RevuzYor1999}; so is
+its quadratic variation $\int\sigma^2\tilde S^2(\Delta-u_x(\cdot,S))^2\dd s$, whence $\Delta=u_x(\cdot,S)$
+almost everywhere. Comparing the finite-variation parts, in which the terms $\mu Su_x$ cancel, gives
+$F(s,S_s)=0$ for $\dd s\otimes\dd\Prob$-almost every $(s,\omega)$, where
+$F=u_t+rxu_x+\frac12\sigma^2x^2u_{xx}-ru$ is continuous. If $F\ne0$ somewhere, then $F\ne0$ on a
+rectangle $[s_1,s_2]\times[x_1,x_2]\subset(0,T)\times(0,\infty)$ of positive area, and
+$\E\int_{s_1}^{s_2}\ind\{x_1\le S_s\le x_2\}\dd s>0$ because $S_s$ has a positive density on
+$(0,\infty)$; a contradiction.
+\end{proof}
+
 \begin{example}[Numbers]\label{ex:continuum:bs}
 For $S_0=K=100$, $r=0.05$, $\sigma=0.2$, $T=1$ we get $d_+=0.35$, $d_-=0.15$, the call price
 $v(0,100)=100\Phi(0.35)-100e^{-0.05}\Phi(0.15)=10.4506$, the put price (by parity)
@@ -697,7 +739,8 @@ $\pi$, $\E (X^\pi_T)^{1-\gamma}=x^{1-\gamma}\exp((1-\gamma)T(r+\pi(\mu-r)-\frac\
 value.
 \end{proof}
 
-The value function $V(t,x)=U(x)\exp((1-\gamma)(r+\theta^2/(2\gamma))(T-t))$ solves the
+The value function, $V(t,x)=U(x)\exp((1-\gamma)(r+\theta^2/(2\gamma))(T-t))$ for $\gamma\ne1$ and
+$V(t,x)=\log x+(r+\theta^2/2)(T-t)$ for $\gamma=1$, solves the
 Hamilton--Jacobi--Bellman equation $V_t+\sup_{\pi\in\R}\{(r+\pi(\mu-r))xV_x+\frac12\pi^2\sigma^2x^2
 V_{xx}\}=0$ with maximizer $\pi^*$, as a direct computation shows; the proof above is the
 martingale (duality) form of the verification argument \cite[Section~5.8]{KaratzasShreve1991},
@@ -758,6 +801,60 @@ for $n=1$, $0.0625-0.25=-0.1875$ for $n=10$ and $0.0625-2.5=-2.4375$ for $n=100$
 the continuous-time form of the estimation-error problem of high-dimensional portfolios
 (Section~\ref{sec:highdim}): the cure is shrinkage or factor structure, not higher sampling
 frequency.
+
+When the count of asset-nodes grows without bound, the question of Theorem~\ref{thm:continuum:ds}
+becomes asymptotic: can a sequence of markets offer gains that are almost riskless in the limit?
+
+\begin{proposition}[Large financial markets: asymptotic arbitrage]\label{prop:continuum:large}
+Let $W^1,W^2,\dots$ be independent Brownian motions and $B_t=e^{rt}$. Market $n$ consists of the
+asset-nodes $i\le n$ with $\dd S^i=S^i(\mu_i\,\dd t+\sum_{j\le n}\sigma_{ij}\,\dd W^j)$, constant
+coefficients, an invertible matrix $\sigma^{(n)}=(\sigma_{ij})_{i,j\le n}$ and the augmented filtration
+of $(W^1,\dots,W^n)$; its maximal Sharpe ratio is $a_n=\norm{\theta^{(n)}}$,
+$\theta^{(n)}=(\sigma^{(n)})^{-1}(\mu^{(n)}-r\mathbf1)$. A self-financing strategy with initial capital
+$0$ is \emph{$\varepsilon$-admissible} if its discounted value satisfies $\tilde V\ge-\varepsilon$ on
+$[0,T]$.
+(a) In market $n$ every $\varepsilon$-admissible strategy satisfies
+$\Prob(\tilde V_T\ge C)\le(\varepsilon/C)^{1/2}e^{a_n^2T/2}$ for all $C>0$.
+(b) There is an \emph{asymptotic arbitrage}, i.e.\ for every $\varepsilon\in(0,1)$ some market $n$
+admits an $\varepsilon$-admissible strategy with $\Prob(\tilde V_T\ge1)\ge1-\varepsilon$, if and only
+if $\sup_na_n=\infty$; for independent asset-nodes, $\sigma^{(n)}=\diag(\sigma_1,\dots,\sigma_n)$, if
+and only if $\sum_i(\mu_i-r)^2/\sigma_i^2=\infty$.
+\end{proposition}
+
+\begin{proof}
+Fix $n$, write $a=a_n$, $\theta=\theta^{(n)}$, $W=(W^1,\dots,W^n)$, and let $\Q$ be the measure of
+Proposition~\ref{prop:continuum:multiasset}(b): $\dd\Q/\dd\Prob=\exp(-\theta^\top W_T-\frac12a^2T)$,
+$W^\Q=W+\theta t$ is a $\Q$-Brownian motion and $\dd\tilde S^i=\tilde S^i(\sigma^{(n)}\dd W^\Q)_i$.
+(a) $\tilde V$ is a stochastic integral with respect to $W^\Q$ and bounded below by $-\varepsilon$,
+hence a $\Q$-supermartingale by Fatou's lemma, and $\E_\Q\tilde V_T\le0$; as $\tilde V_T\ge
+C\ind\{\tilde V_T\ge C\}-\varepsilon$, $\Q(\tilde V_T\ge C)\le\varepsilon/C$. Since
+$\E_\Q(\dd\Prob/\dd\Q)^2=\E_\Q\exp(2\theta^\top W^\Q_T-a^2T)=e^{a^2T}$, the Cauchy--Schwarz inequality
+gives $\Prob(A)\le e^{a^2T/2}\Q(A)^{1/2}$ for every event $A$.
+(b) If $\Theta=\sup_na_n<\infty$, then by (a) with $C=1$ every $\varepsilon$-admissible strategy in every
+market has $\Prob(\tilde V_T\ge1)\le\varepsilon^{1/2}e^{\Theta^2T/2}$, which is smaller than
+$1-\varepsilon$ for small $\varepsilon$. Conversely, let $A=\{\theta^\top W_T\ge-\frac12a^2T\}$. As
+$\theta^\top W_T$ is $\Nor(0,a^2T)$ under $\Prob$ and $\Nor(-a^2T,a^2T)$ under $\Q$, $\Prob(A)=1-q$ and
+$\Q(A)=q$ with $q=\Phi(-\frac12a\sqrt T)$, and the bounded claim $H=C\ind_A-\varepsilon\ind_{A^c}$ with
+$C=\varepsilon(1-q)/q$ has $\E_\Q H=0$. By Theorem~\ref{thm:continuum:ito}(e), applied under $\Q$ to
+$W^\Q$, whose augmented filtration is that of $W$, $H=\int_0^T\varphi\,\dd W^\Q$ with
+$\E_\Q\int_0^T|\varphi_u|^2\dd u<\infty$; the holdings $\Delta^i=((\sigma^{(n)})^{-\top}\varphi^\top)_i/
+\tilde S^i$ give $\sum_i\Delta^i\dd\tilde S^i=\varphi\,\dd W^\Q$, hence a discounted value
+$\E_\Q[H\mid\Fc_t]\ge-\varepsilon$ with terminal value $H$. If $\sup_na_n=\infty$ and
+$\varepsilon\in(0,1)$, choose $n$ with $q\le\varepsilon/(1+\varepsilon)$; then $C\ge1$ and
+$\Prob(\tilde V_T\ge1)\ge1-q\ge1-\varepsilon$. In the independent case
+$a_n^2=\sum_{i\le n}(\mu_i-r)^2/\sigma_i^2$.
+\end{proof}
+
+The bound (a) involves only the maximal Sharpe ratio and is uniform in the count of asset-nodes;
+(b) is the continuous-time counterpart of the arbitrage pricing theory, Theorem~\ref{thm:count:apt},
+and of the one-period Gaussian dichotomy of Section~\ref{sec:highdim}. For general sequences of
+semimartingale markets, asymptotic arbitrage is characterized through contiguity of objective and
+martingale measures \cite{Kabanov1998asymptotic}. If nodes keep arriving (regime (R4)) with Sharpe
+ratios $0.1$ and $T=1$, then $a_n=0.1\sqrt n$, and for $n=2500$ and $\varepsilon=0.01$ the claim $H$ of
+the proof pays $C=1.60$ with probability $0.9938$. A plug-in investor cannot reap this: by
+Proposition~\ref{prop:continuum:plugin} the expected excess growth $(a_n^2-n/T_{\mathrm{obs}})/(2\gamma)$
+is positive only if the average squared Sharpe ratio per node exceeds $1/T_{\mathrm{obs}}$, and
+$0.01<0.1$ for ten years of data.
 
 \Para{\thesection.5. The statistics of the continuum: realized variance and infill asymptotics.}
 We read \FP's \emph{``Specification definition 'Statistics of the continuum $\Df$'\,''}
@@ -871,12 +968,50 @@ $7.2\%$ for $m=390$ one-minute returns and $0.92\%$ for $m=23400$ one-second ret
 subsection shows why the last number is not attainable with real elementary-trade data.
 \end{example}
 
+\FP's \emph{``Continuum Learning: Learning over the continuum''} \cite[p.~17]{FP} asks to learn a
+function on the continuum of times; the basic instance is the spot variance $c(t)=|\sigma_t|^2$.
+
+\begin{proposition}[Continuum learning: the spot variance]\label{prop:continuum:spot}
+Let $X_t=X_0+\int_0^t\sigma_u\dd W_u$ with deterministic measurable $\sigma\colon[0,T]\to\R^{1\times k}$
+whose spot variance $c=|\sigma|^2$ satisfies $c\le K^2$ and $|c(t)-c(s)|\le L|t-s|^\eta$, $\eta\in(0,1]$.
+On the equidistant grid with $m$ intervals, $\Delta=T/m$, and for a window of $k\in\{1,\dots,m\}$
+increments let $j(t)=\min\{\lfloor t/\Delta\rfloor,m-k\}$ and $\hat c_m(t)=(k\Delta)^{-1}
+\sum_{i=j(t)+1}^{j(t)+k}(\Delta_iX)^2$. Then $\E(\hat c_m(t)-c(t))^2\le L^2(k\Delta)^{2\eta}+2K^4/k$ for
+every $t\in[0,T]$; for $k=\lceil m^{2\eta/(2\eta+1)}\rceil$ this is at most
+$(L^2(2T)^{2\eta}+2K^4)\,m^{-2\eta/(2\eta+1)}$, uniformly in $t$.
+\end{proposition}
+
+\begin{proof}
+The $\Delta_iX$ are independent $\Nor(0,c_i)$, $c_i=\int_{t_{i-1}}^{t_i}c\le K^2\Delta$ (proof of
+Theorem~\ref{thm:continuum:rv}(d)). The window $(t_{j(t)},t_{j(t)+k}]$ has length $k\Delta$ and its
+closure contains $t$; so $\E\hat c_m(t)$, the average of $c$ over the window, differs from $c(t)$ by at
+most $L(k\Delta)^\eta$, while $\Var\hat c_m(t)=2(k\Delta)^{-2}\sum_ic_i^2\le2K^4/k$. For the stated $k$,
+$k\le m$, $k\Delta\le2Tm^{-1/(2\eta+1)}$ and $1/k\le m^{-2\eta/(2\eta+1)}$.
+\end{proof}
+
+Learning a function over the continuum is slower than learning a number: the integrated variance
+has root mean square error of order $m^{-1/2}$ (Theorem~\ref{thm:continuum:rv}(d)), the spot variance
+of order $m^{-\eta/(2\eta+1)}$, i.e.\ $m^{-1/3}$ for Lipschitz $c$. The window $k$ is a configuration
+of the learner balancing bias and variance; for a volatility that is itself an It\^o semimartingale,
+windows $k\asymp m^{1/2}$ give the rate $m^{-1/4}$ \cite{AitSahaliaJacod2014}.
+
+\begin{example}[Intraday seasonality]\label{ex:continuum:spot}
+For $T=1$ trading day and $c(t)=\bar c\,(1+\frac12\cos2\pi t)$ we have $\eta=1$, $L=\pi\bar c$,
+$K^2=\frac32\bar c$, and the bound reads $\bar c^2(\pi^2k^2/m^2+9/(2k))$. Minimizing over integers $k$
+gives relative root mean square errors of at most $0.455$ for $m=390$ one-minute returns ($k=33$) and
+$0.116$ for $m=23400$ one-second returns ($k=500$); the exact worst cases over $t$ are $0.366$ and
+$0.095$. For the integrated variance $\bar c$ of the same day, $RV_m$ has relative root mean square
+error $(2\sum_ic_i^2)^{1/2}/\bar c=0.076$ and $0.0098$ ($\approx1.5/\sqrt m$); microstructure noise
+(\thesection.6) affects both estimators.
+\end{example}
+
 \Para{\thesection.6. Elementary trades: microstructure noise, synchronization in index and the Epps
 effect.} A database on elementary trade records transaction prices, which deviate from the
 efficient price, at irregular and node-specific times.
 
 \begin{definition}[Trade database with noise]\label{def:continuum:trades}
-For one asset-node, the database records times $0=t_0<\dots<t_m=T$ and observed log-prices
+For one asset-node, the database (the marked point process of trades of Section~\ref{sec:prelim},
+with the log-price as mark) records times $0=t_0<\dots<t_m=T$ and observed log-prices
 $Y_i=X_{t_i}+\varepsilon_i$, where $X$ is as in Definition~\ref{def:continuum:rv} and the
 \emph{microstructure noise} $(\varepsilon_i)$ is \iid, independent of $X$, with $\E\varepsilon_i=0$,
 $\E\varepsilon_i^2=\omega^2$ and $\E\varepsilon_i^4<\infty$. We write
@@ -885,7 +1020,8 @@ $RV^Y_m=\sum_{i=1}^m(Y_i-Y_{i-1})^2$ and $RV^X_m=\sum_i(\Delta_iX)^2$.
 
 \begin{proposition}[Realized variance under noise]\label{prop:continuum:noise}
 In Definition~\ref{def:continuum:trades}:
-(a) $\E[RV^Y_m\mid X]=RV^X_m+2m\omega^2$;
+(a) $\E[RV^Y_m\mid X]=RV^X_m+2m\omega^2$; in particular $\E RV^Y_m=\E IV_T+2m\omega^2$ if $b\equiv0$
+and $\E IV_T<\infty$;
 (b) if $|b|,|\sigma|\le K$ and $m\to\infty$, $|\pi|\to0$, then $RV^Y_m/(2m)\to\omega^2$ in $L^1$;
 in particular $RV^Y_m\to\infty$ in probability when $\omega>0$;
 (c) if $X=\sigma W$ with constant $\sigma$, the times are equidistant and $\varepsilon_i\sim
@@ -894,7 +1030,9 @@ in particular $RV^Y_m\to\infty$ in probability when $\omega>0$;
 
 \begin{proof}
 Write $RV^Y_m=RV^X_m+2C+E_m$ with $C=\sum_i\Delta_iX(\varepsilon_i-\varepsilon_{i-1})$ and
-$E_m=\sum_i(\varepsilon_i-\varepsilon_{i-1})^2$. (a) $\E[C\mid X]=0$ and $\E E_m=2m\omega^2$.
+$E_m=\sum_i(\varepsilon_i-\varepsilon_{i-1})^2$. (a) $\E[C\mid X]=0$ and $\E E_m=2m\omega^2$; if
+$b\equiv0$ and $\E IV_T<\infty$, the It\^o isometry (Theorem~\ref{thm:continuum:ito}(a)) gives
+$\E(\Delta_iX)^2=\E\int_{t_{i-1}}^{t_i}|\sigma_u|^2\dd u$, hence $\E RV^X_m=\E IV_T$.
 (b) Conditionally on $X$, $\Cov(\varepsilon_i-\varepsilon_{i-1},\varepsilon_j-\varepsilon_{j-1})$ is
 $2\omega^2$ for $i=j$, $-\omega^2$ for $|i-j|=1$ and $0$ otherwise, so
 $\E[C^2\mid X]\le2\omega^2RV^X_m+2\omega^2|\sum_i\Delta_iX\Delta_{i+1}X|\le4\omega^2RV^X_m$, and
@@ -1031,7 +1169,7 @@ $1-2(1-q)/(\lambda h)+(1-q^2)/(2\lambda h)+(1-q)^2/(2\lambda h)=1-(1-q)/(\lambda
 
 \begin{figure}[htbp]
 \centering
-\begin{tikzpicture}[x=3.1cm,y=1cm]
+\begin{tikzpicture}[x=3.0cm,y=1cm]
 \draw[->] (0,2.2) -- (4.3,2.2) node[right] {node $1$};
 \foreach \s in {0,1,3,4} {\draw[thick] (\s,2.05) -- (\s,2.35); \node[above] at (\s,2.35) {\small $\s$};}
 \node at (0.5,2.75) {$I_1$}; \node at (2,2.75) {$I_2$}; \node at (3.5,2.75) {$I_3$};
@@ -1043,8 +1181,8 @@ $1-2(1-q)/(\lambda h)+(1-q^2)/(2\lambda h)+(1-q)^2/(2\lambda h)=1-(1-q)/(\lambda
 \foreach \g in {0,1,2,3,4} \draw[densely dotted] (\g,0) -- (\g,2.2);
 \end{tikzpicture}
 \caption{The sampling scheme of Example~\ref{ex:continuum:hy}. The four overlapping pairs of the
-Hayashi--Yoshida estimator correspond to the cells of the common refinement (shaded); the dotted
-lines are the grid $t_k=k$ of previous-tick synchronization.}
+Hayashi--Yoshida estimator are the cells of the common refinement (shaded); the dotted lines are
+the grid $t_k=k$ of previous-tick synchronization.}
 \label{fig:continuum:hy}
 \end{figure}
 
@@ -1136,7 +1274,7 @@ $C_N\to e^{-rT}\E(S_0e^{\Lambda}-K)^+$ with $\Lambda\sim\Nor((r-\frac12\sigma^2)
 
 For the data of Example~\ref{ex:continuum:bs} the binomial prices are $C_{10}=10.2534$,
 $C_{100}=10.4306$, $C_{1000}=10.4486$ and $C_{10000}=10.4504$, against $v(0,100)=10.4506$: at the money
-the error is close to $-0.2/N$. The same portal underlies the discrete-time arbitrage theory of
+the error is close to $-2/N$ ($N(C_N-v(0,100))=-1.97$, $-1.997$, $-1.9995$, $-1.9997$). The same portal underlies the discrete-time arbitrage theory of
 \cite[Chapter~5]{FollmerSchied2016}.
 
 \begin{theorem}[The Euler--Maruyama portal; strong order $\frac12$]\label{thm:continuum:euler}
@@ -1222,7 +1360,8 @@ $\sup\norm{x-y}_\infty=1$, so $\Var f(U)\le\frac14$ (compare with the midpoint o
 For $\varepsilon=0.1$, a deterministic machine needs $N\ge\frac12\cdot2.5^d$ evaluations: $4769$ for
 $d=10$ and $3.1\times10^{39}$ for $d=100$, whereas $25$ Monte Carlo evaluations suffice in every
 dimension. For integrands with $r$ bounded derivatives Bakhvalov's theorem gives the deterministic
-rate $N^{-r/d}$ and the randomized rate $N^{-r/d-1/2}$ \cite{Novak1988deterministic}; for path
+rate $N^{-r/d}$, i.e.\ a cost of order $\varepsilon^{-d/r}$ for accuracy $\varepsilon$, and the
+randomized rate $N^{-r/d-1/2}$ \cite{Novak1988deterministic}; for path
 functionals in finance see \cite[Chapter~1]{Glasserman2004}.
 
 \begin{remark}[An analogy: ``continuum supremacy'']\label{rem:continuum:supremacy}
@@ -1238,8 +1377,8 @@ method telescopes over resolutions.
 
 \begin{theorem}[Multilevel Monte Carlo; Giles {\cite[Theorem~3.1]{Giles2008}}]\label{thm:continuum:mlmc}
 Let $P\in L^2$, let $M\ge2$ be an integer, $h_l=M^{-l}T$, and let $\hat P_l\in L^2$ ($l\ge0$) be
-approximations of $P$. Suppose there are independent estimators $\hat Y_l$, $\hat Y_l$ based on $N_l$
-samples, and constants $\alpha\ge\frac12$, $\beta>0$, $c_1,c_2,c_3>0$ such that
+approximations of $P$. Suppose there are independent estimators $\hat Y_0,\hat Y_1,\dots$, where $\hat
+Y_l$ is based on $N_l$ samples, and constants $\alpha\ge\frac12$, $\beta>0$, $c_1,c_2,c_3>0$ such that
 (i) $|\E\hat P_l-\E P|\le c_1h_l^\alpha$; (ii) $\E\hat Y_0=\E\hat P_0$ and $\E\hat Y_l=\E[\hat
 P_l-\hat P_{l-1}]$ for $l\ge1$; (iii) $\Var\hat Y_l\le c_2N_l^{-1}h_l^\beta$; (iv) the cost of $\hat
 Y_l$ is at most $c_3N_lh_l^{-1}$. Then there is $c_4>0$ such that for every $\varepsilon\in(0,e^{-1})$
@@ -1253,8 +1392,8 @@ $0<\beta<1$.
 By (ii) and independence the estimator telescopes: $\E\hat Y=\E\hat P_L$ and
 $\E(\hat Y-\E P)^2=(\E\hat P_L-\E P)^2+\sum_{l\le L}\Var\hat Y_l$. Let
 $L=\max\{0,\lceil\log(\sqrt2c_1T^\alpha\varepsilon^{-1})/(\alpha\log M)\rceil\}$. By (i) the squared
-bias is at most $c_1^2h_L^{2\alpha}\le\varepsilon^2/2$, and $M^L\le\max\{1,M(\sqrt2c_1T^\alpha/
-\varepsilon)^{1/\alpha}\}$. Put $S=\sum_{l=0}^Lh_l^{(\beta-1)/2}$ and $N_l=\lceil2\varepsilon^{-2}c_2Sh_l^{(\beta+1)/2}\rceil$.
+bias is at most $c_1^2h_L^{2\alpha}\le\varepsilon^2/2$, and $M^L$ is at most the maximum of $1$ and
+$M(\sqrt2c_1T^\alpha/\varepsilon)^{1/\alpha}$. Put $S=\sum_{l=0}^Lh_l^{(\beta-1)/2}$ and $N_l=\lceil2\varepsilon^{-2}c_2Sh_l^{(\beta+1)/2}\rceil$.
 By (iii), $\sum_l\Var\hat Y_l\le\sum_lc_2h_l^\beta/N_l\le\frac{\varepsilon^2}{2}S^{-1}\sum_lh_l^{(\beta-1)/2}=
 \frac{\varepsilon^2}2$. (This choice is optimal: for real $N_l$, minimizing $\sum_lN_lC_l$ subject to
 $\sum_lV_l/N_l\le\varepsilon^2/2$ gives $N_l\propto\sqrt{V_l/C_l}$ by the Cauchy--Schwarz inequality
@@ -1339,7 +1478,8 @@ $Z(t,u)=P(t,u)/B_t$ satisfies, almost surely for all $t\in[0,u]$,
 \begin{equation}\label{eq:continuum:hjmz}
 Z(t,u)=P(0,u)\exp\Bigl(-\int_0^tA(s,u)\dd s-\int_0^t\Sigma(s,u)\dd W_s\Bigr).
 \end{equation}
-Consequently the following are equivalent: (i) $Z(\cdot,u)$ is a local martingale for every $u$;
+Consequently the following are equivalent: (i) $Z(\cdot,u)$ is a local martingale for every $u$,
+i.e.\ $\Prob$ is a (local) martingale measure for the bond market;
 (ii) $Z(\cdot,u)$ is a martingale for every $u$; (iii) the \emph{HJM drift condition}
 \[
 \alpha(t,u)=\sigma(t,u)\int_t^u\sigma(t,v)\dd v\qquad\text{for }\dd t\otimes\dd\Prob\otimes\dd u
@@ -1391,7 +1531,11 @@ $\sigma$ in the maturity variable, It\^o's formula gives the dynamics
 $\dd\varrho_t(x)=(\partial_x\varrho_t(x)+\alpha(t,t+x))\dd t+\sigma(t,t+x)\dd W_t$, a stochastic evolution
 equation of transport type in the sense of \cite{DaPratoZabczyk2014}. With $k$ factors the drift condition
 reads $\alpha=\sum_{j\le k}\sigma_j\int\sigma_j$, and a version driven by infinitely many factors
-requires a trace-class noise as in Proposition~\ref{prop:continuum:trace}.
+requires a trace-class noise as in Proposition~\ref{prop:continuum:trace}. Trading in a continuum of
+asset-nodes requires portfolios that are measures on the set of maturities and stochastic integrals
+with respect to function-valued price processes; this theory, with equivalent martingale measures,
+a notion of approximate completeness and HJM-type conditions for jump-diffusions, is developed by Bj\"ork,
+Di~Masi, Kabanov and Runggaldier \cite{Bjork1997towards}.
 
 \begin{proposition}[A continuum of strikes; Breeden and Litzenberger \cite{Breeden1978prices}]\label{prop:continuum:bl}
 Let the law of $S_T$ under a pricing measure $\Q$ have a continuous density $q$ on $(0,\infty)$ with
@@ -1437,16 +1581,23 @@ Fubini's theorem $\int_I\E F(i)^2\dd i=0$.
 \end{proof}
 
 \begin{theorem}[Exact law of large numbers; Sun \cite{Sun2006}]\label{thm:continuum:sun}
-Let $(I,\mathcal I,\lambda)$ be an atomless probability space of nodes. There are Fubini extensions
-$(I\times\Omega,\mathcal I\boxtimes\Fc,\lambda\boxtimes\Prob)$ of the product space, on which Fubini's
-theorem holds, that carry processes $f$ whose random variables $f(i,\cdot)$ are essentially pairwise
-independent and uniformly distributed on $[0,1]$. For every $\mathcal I\boxtimes\Fc$-measurable process
-$f$ with values in a Polish space whose random variables are essentially pairwise independent,
-for $\Prob$-almost every $\omega$ the empirical distribution $\lambda\circ f(\cdot,\omega)^{-1}$ equals
-$(\lambda\boxtimes\Prob)\circ f^{-1}$.
+(a) Let $(I\times\Omega,\mathcal I\boxtimes\Fc,\lambda\boxtimes\Prob)$ be a Fubini extension of the
+product of a probability space $(I,\mathcal I,\lambda)$ of nodes and $(\Omega,\Fc,\Prob)$, i.e.\ a
+probability space extending $(I\times\Omega,\mathcal I\otimes\Fc,\lambda\otimes\Prob)$ on which
+Fubini's theorem holds for integrable functions. For every $\mathcal I\boxtimes\Fc$-measurable process
+$f$ with values in a Polish space whose random variables $f(i,\cdot)$ are essentially pairwise
+independent, for $\Prob$-almost every $\omega$ the empirical distribution $\lambda\circ
+f(\cdot,\omega)^{-1}$ of the nodes equals $(\lambda\boxtimes\Prob)\circ f^{-1}$.
+(b) There exist an atomless probability space $(I,\mathcal I,\lambda)$ of nodes, a probability space
+$(\Omega,\Fc,\Prob)$ and a Fubini extension of their product that carries an $\mathcal
+I\boxtimes\Fc$-measurable process whose random variables are essentially pairwise independent and
+uniformly distributed on $[0,1]$.
 \end{theorem}
 
-We do not reproduce the proof. Proposition~\ref{prop:continuum:nomeas} and Theorem~\ref{thm:continuum:sun}
+We do not reproduce the proofs, which are in \cite{Sun2006}; the theorem also serves the continuum
+of agents in Section~\ref{sec:count}. In (b) the space of nodes is constructed with the extension; for
+Lebesgue nodes and the usual product $\sigma$-algebra Proposition~\ref{prop:continuum:nomeas} excludes
+such processes. Proposition~\ref{prop:continuum:nomeas} and Theorem~\ref{thm:continuum:sun}
 together say that a continuum of idiosyncratic nodes, as in Aumann's economies with a continuum of
 traders \cite{Aumann1964}, is a legitimate stochastic object only on an extension of the product
 space, and that on such an extension idiosyncratic risk disappears exactly in the aggregate; the
@@ -1556,30 +1707,6 @@ information about a continuum datum is finite at every noise level and unbounded
 limit; this is the precise content we give to \emph{``Information density $\Df$ is without bound''}
 and to \emph{``Representation with $\infty$-information density''}.
 
-\begin{table}[!tbp]
-\centering
-\small
-\begin{tabular}{|>{\raggedright\arraybackslash}p{3.3cm}|p{5.2cm}|p{4.9cm}|}
-\hline
-Result & Count of data-nodes $n$ & Dimension of node data \\
-\hline
-Prop.~\ref{prop:continuum:rank}, Ex.~\ref{ex:continuum:trinomial} & \raggedright complete iff $\rank\mathbf M=K$; needs $n\ge K-1$ & \raggedright\arraybackslash $K$ states of the world \\
-Prop.~\ref{prop:continuum:multiasset} & \raggedright EMMs form $\theta_0+\ker\sigma$, of dimension $k-\rank\sigma$ & \raggedright\arraybackslash $k$ Brownian risk factors \\
-Prop.~\ref{prop:continuum:plugin} & \raggedright growth loss $n/(2\gamma T_{\mathrm{obs}})$ & \raggedright\arraybackslash not reduced by sampling frequency \\
-Thm.~\ref{thm:continuum:rv}, Cor.~\ref{cor:continuum:observer} & \raggedright per node; covariances by polarization & \raggedright\arraybackslash relative error $\sqrt{2/m}$ \\
-Prop.~\ref{prop:continuum:rc} & \raggedright $\rank RC\le\min(m,n)$; ratio $\gamma=n/m$ & \raggedright\arraybackslash Marchenko--Pastur spreading \\
-Props.~\ref{prop:continuum:hy}, \ref{prop:continuum:epps} & \raggedright $n(n-1)/2$ unbiased pairs; previous-tick bias $\to0$ as $h\to0$ & \raggedright\arraybackslash $|\E RC_h|\le|\rho|\sigma_1\sigma_2T\lambda_2h(1+\lambda_1h)$ \\
-Thm.~\ref{thm:continuum:euler}, Cor.~\ref{cor:continuum:mlmceuler} & \raggedright --- & \raggedright\arraybackslash $C_E$ linear in $d$ for product systems; cost $O(\varepsilon^{-2}(\log\varepsilon)^2)$ \\
-Thm.~\ref{thm:continuum:curse} & \raggedright --- & \raggedright\arraybackslash deterministic $N\ge\frac12(4\varepsilon)^{-d}$; Monte Carlo $\lceil1/(4\varepsilon^2)\rceil$ \\
-Thm.~\ref{thm:continuum:hjm}, Props.~\ref{prop:continuum:bl}, \ref{prop:continuum:nomeas} & \raggedright continuum of maturities, strikes, agents (R5) & \raggedright\arraybackslash forward curve in a function space (D3) \\
-Thm.~\ref{thm:continuum:throughput}, Prop.~\ref{prop:continuum:gauss} & \raggedright at most $\sum_vP_vT/(2\varsigma_v^2)$ & \raggedright\arraybackslash at most $\tr C/(2s^2)$ for $d=\infty$ \\
-\hline
-\end{tabular}
-\caption{Dependence of the results of Section~\ref{sec:continuum} on the count of data-nodes and on the
-dimension of their data.}
-\label{tab:continuum:rates}
-\end{table}
-
 \Para{\thesection.11. Manifold stochastic fluctuation processes.} \FP's \emph{``Stochastic
 processes $\rightarrow$ Manifold Stochastic Fluctuation processes for initialization modeling
 $\Df$''} \cite[p.~18]{FP} has a standard counterpart: diffusions on Riemannian manifolds.
@@ -1616,18 +1743,49 @@ sphere; the normalized surface measure, with respect to which $\Delta_{S^{d-1}}$
 and is the natural initialization law. The geometric flows that \FP{} associates with continuity
 (\emph{``Ricci Flow''}) and Perelman's entropy are treated in Section~\ref{sec:millennium}.
 
+\begin{table}[!htb]
+\centering
+\small
+\begin{tabular}{|>{\raggedright\arraybackslash}p{3.3cm}|p{5.2cm}|p{4.9cm}|}
+\hline
+Result & Count of data-nodes $n$ & Dimension of node data \\
+\hline
+Prop.~\ref{prop:continuum:rank}, Ex.~\ref{ex:continuum:trinomial} & \raggedright complete iff $\rank\mathbf M=K$; needs $n\ge K-1$ & \raggedright\arraybackslash $K$ states of the world \\
+Prop.~\ref{prop:continuum:multiasset} & \raggedright EMMs form $\theta_0+\ker\sigma$, of dimension $k-\rank\sigma$ & \raggedright\arraybackslash $k$ Brownian risk factors \\
+Prop.~\ref{prop:continuum:plugin} & \raggedright growth loss $n/(2\gamma T_{\mathrm{obs}})$ & \raggedright\arraybackslash not reduced by sampling frequency \\
+Prop.~\ref{prop:continuum:large} & \raggedright asymptotic arbitrage iff $\sup_n\norm{\theta^{(n)}}=\infty$; bound uniform in $n$ & \raggedright\arraybackslash $\Prob(\tilde V_T\ge C)\le(\varepsilon/C)^{1/2}e^{\norm{\theta^{(n)}}^2T/2}$ \\
+Thm.~\ref{thm:continuum:rv}, Cor.~\ref{cor:continuum:observer} & \raggedright per node; covariances by polarization & \raggedright\arraybackslash relative error $\sqrt{2/m}$ \\
+Prop.~\ref{prop:continuum:spot} & \raggedright per node & \raggedright\arraybackslash a function on $[0,T]$: mean square error $O(m^{-2\eta/(2\eta+1)})$ \\
+Prop.~\ref{prop:continuum:rc} & \raggedright $\rank RC\le\min(m,n)$; ratio $\gamma=n/m$ & \raggedright\arraybackslash Marchenko--Pastur spreading \\
+Props.~\ref{prop:continuum:hy}, \ref{prop:continuum:epps} & \raggedright $n(n-1)/2$ unbiased pairs; previous-tick bias $\to0$ as $h\to0$ & \raggedright\arraybackslash $|\E RC_h|\le|\rho|\sigma_1\sigma_2T\lambda_2h(1+\lambda_1h)$ \\
+Thm.~\ref{thm:continuum:euler}, Cor.~\ref{cor:continuum:mlmceuler} & \raggedright --- & \raggedright\arraybackslash $C_E$ linear in $d$ for product systems; cost $O(\varepsilon^{-2}(\log\varepsilon)^2)$ \\
+Thm.~\ref{thm:continuum:curse} & \raggedright --- & \raggedright\arraybackslash deterministic $N\ge\frac12(4\varepsilon)^{-d}$; Monte Carlo $\lceil1/(4\varepsilon^2)\rceil$ \\
+Thm.~\ref{thm:continuum:hjm}, Props.~\ref{prop:continuum:bl}, \ref{prop:continuum:nomeas} & \raggedright continuum of maturities, strikes, agents (R5) & \raggedright\arraybackslash forward curve in a function space (D3) \\
+Thm.~\ref{thm:continuum:throughput}, Prop.~\ref{prop:continuum:gauss} & \raggedright at most $\sum_vP_vT/(2\varsigma_v^2)$ & \raggedright\arraybackslash at most $\tr C/(2s^2)$ for $d=\infty$ \\
+\hline
+\end{tabular}
+\caption{Dependence of the results of Section~\ref{sec:continuum} on the count of data-nodes and on the
+dimension of their data.}
+\label{tab:continuum:rates}
+\end{table}
+
 \Para{Variation over the count of data-nodes and high dimensionality.} Table~\ref{tab:continuum:rates}
 lists the dependence of the results on the count $n$ of data-nodes and on the dimension of their data.
 In the regimes (R1), (R2) the explicit rates are the following: completeness needs $n\ge K-1$
 asset-nodes; the plug-in Merton portfolio loses $n/(2\gamma T_{\mathrm{obs}})$ of certainty-equivalent
-growth, whatever the sampling frequency; realized variance has relative error $\sqrt{2/m}$ per node; all
+growth, whatever the sampling frequency; the bound on $\varepsilon$-admissible gains of
+Proposition~\ref{prop:continuum:large}(a) depends on $n$ only through the maximal Sharpe ratio;
+realized variance has relative error $\sqrt{2/m}$ per node, the spot variance only the rate
+$m^{-\eta/(2\eta+1)}$; all
 $n(n-1)/2$ pairwise Hayashi--Yoshida covariances are unbiased, while previous-tick covariances are
 biased towards zero; the realized covariance matrix needs $m\ge n$ synchronous observations and shows
 Marchenko--Pastur spreading unless $n/m\to0$; and the information throughput of $n$ Oculars is at most
 $\sum_vP_vT/(2\varsigma_v^2)$. If the count of nodes is random or grows in time (R3), (R4) independently
 of the price and noise processes, every statement holds conditionally on the node set, and expectations
 follow by conditioning: for a Poisson number of asset-nodes with mean $\bar\nu$ the expected plug-in loss
-is $\bar\nu/(2\gamma T_{\mathrm{obs}})$. A continuum of nodes (R5) is admissible for maturities under the
+is $\bar\nu/(2\gamma T_{\mathrm{obs}})$. When asset-nodes keep arriving (R4), asymptotic arbitrage exists
+exactly when $\sup_n\norm{\theta^{(n)}}=\infty$, but a plug-in investor profits only if the average
+squared Sharpe ratio per node exceeds $1/T_{\mathrm{obs}}$. A continuum of nodes (R5) is admissible for maturities under the
 Heath--Jarrow--Morton condition, identifies the risk-neutral law for strikes, and requires a Fubini
 extension for independent agents. In the dimension (D1)--(D3), Brownian fluctuations at resolution
 $\delta$ have size $\sqrt{d\delta}$; Hilbert-valued Gaussian data require trace-class covariances and then

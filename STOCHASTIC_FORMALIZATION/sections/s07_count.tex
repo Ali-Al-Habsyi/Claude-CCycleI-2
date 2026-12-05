@@ -30,18 +30,17 @@ every result its dependence on the dimension of the node data (regimes (D1)--(D3
 
 In stochastic terms a count of data-nodes is a random variable, a point process, or an index
 tending to infinity. Accordingly, a random number of nodes contributing losses or measurements
-produces a random sum (\S\thesection.1); nodes scattered in space or arriving in time, such as the
-vehicles that ``can function as an observer'' or the learners of an IoT network, carrying data of
-arbitrary dimension, form marked Poisson and Cox processes (\S\thesection.2); a fleet of nodes whose
-losses are covered by premiums is the collective risk model of insurance mathematics, governed by
-Lundberg's inequality (\S\thesection.3); a system that ``works'' at every order is an exchangeable
-system, governed by de Finetti's theorem, and ``infer the rest'' becomes prediction under
-exchangeability (\S\thesection.4); $n$ nodes observed over $T$ periods form a panel with incidental
-node constants (\S\thesection.5); the assets of a financial time-series database form a large
-market, in which arbitrage pricing holds as $n\to\infty$ (\S\thesection.6); deployment ``on every
-usual task in data analysis'' at every node raises extremes and multiple testing (\S\thesection.7);
-and a swarm under a coordinator that broadcasts a population average is a mean-field system, with
-a continuum of nodes as its limit (\S\thesection.8). The rates are collected in \S\thesection.9.
+produces a random sum (\S\thesection.1); observing vehicles or learners scattered in space or
+arriving in time, with data of arbitrary dimension, form marked Poisson and Cox processes
+(\S\thesection.2); a fleet whose losses are covered by premiums is the collective risk model of
+insurance mathematics (\S\thesection.3); a symmetric system consistent at every order is
+exchangeable, and inferring unobserved nodes is prediction under exchangeability
+(\S\thesection.4); $n$ nodes observed over $T$ periods form a panel with incidental node constants
+(\S\thesection.5); the assets of a financial time-series database form a large market, priced by
+arbitrage as $n\to\infty$ (\S\thesection.6); a statistic deployed at every node raises extremes and
+multiple testing (\S\thesection.7); and a swarm under a coordinator that broadcasts a population
+average is a mean-field system, with a continuum of nodes as its limit (\S\thesection.8). The rates
+are collected in \S\thesection.9.
 Several observers acting jointly in one environment and the information budget of a team are
 treated in Section~\ref{sec:oagsi}, the interlink graph of the DL-StarSystem in
 Section~\ref{sec:star}, high-dimensional data at a single node in Section~\ref{sec:highdim}, and the
@@ -95,7 +94,8 @@ $\E e^{tS_{\mathsf n}}=\sum_{k\ge0}\Prob(\mathsf n=k)M(t)^k\in[0,\infty]$, where
 \begin{proof}
 Write $S_k=\sum_{v\le k}X_v$. Since $\mathsf n$ is independent of $(X_v)$, decomposing on the
 events $\{\mathsf n=k\}$ gives $\E g(S_{\mathsf n})=\sum_{k\ge0}\Prob(\mathsf n=k)\,\E g(S_k)$ for
-every measurable $g\ge0$, and for every $g$ for which the right side converges absolutely.
+every measurable $g\ge0$, and for every measurable $g$ with
+$\sum_k\Prob(\mathsf n=k)\,\E\norm{g(S_k)}<\infty$.
 (a) $\E\norm{S_{\mathsf n}}\le\sum_k\Prob(\mathsf n=k)\,k\,\E\norm{X_1}=\E\mathsf n\,\E\norm{X_1}<\infty$,
 and the same decomposition of the Bochner integral gives
 $\E S_{\mathsf n}=\sum_k\Prob(\mathsf n=k)\,km=\E\mathsf n\,m$.
@@ -122,6 +122,8 @@ Section~\ref{sec:prelim}), but \eqref{eq:count:waldvar} may fail. For \iid\ Bern
 variables $X_v$ and $\mathsf n=1$ if $X_1=1$, $\mathsf n=2$ if $X_1=0$, we get $S_{\mathsf n}=1$ with
 probability $3/4$ and $S_{\mathsf n}=0$ with probability $1/4$, so $\Var S_{\mathsf n}=3/16$, whereas
 the right side of \eqref{eq:count:waldvar} equals $\frac32\cdot\frac14+\frac14\cdot\frac14=\frac7{16}$.
+What survives is Wald's second identity $\E(S_{\mathsf n}-\mathsf n\,\E X_1)^2=\E\mathsf n\,\Var X_1$
+(Section~\ref{sec:prelim}), both sides being $\frac38$ here.
 \end{remark}
 
 \begin{proposition}[Pooling and overdispersion of node counts]\label{prop:count:pooling}
@@ -164,10 +166,9 @@ $\Var\mathsf n=\E\Var(\mathsf n\mid\Lambda)+\Var\E(\mathsf n\mid\Lambda)=\E\Lamb
 $\E\Lambda=\alpha/\beta$, $\Var\Lambda=\alpha/\beta^2$ for the Gamma law.
 \end{proof}
 
-Thus independent node portfolios merge into one of the same kind, for finitely or countably many
-nodes, and random activity levels inflate the dispersion of the count and, by
-\eqref{eq:count:waldvar}, of every aggregate. For one family of counts the law of $S_{\mathsf n}$
-is computable by a short recursion.
+Random activity levels thus inflate the dispersion of the count and, by \eqref{eq:count:waldvar},
+of every aggregate. For one family of counts the law of $S_{\mathsf n}$ is computable by a short
+recursion.
 
 \begin{definition}[The $(a,b,0)$ class]\label{def:count:ab0}
 A probability law $(p_k)_{k\in\N_0}$ on $\N_0$ with $p_0<1$ belongs to the \emph{$(a,b,0)$ class}
@@ -241,9 +242,8 @@ $\lambda\E X_1^2=2\cdot3.5$, as it must for a compound Poisson law.
 \end{example}
 
 \begin{remark}[Cost, unbounded counts and high dimension]\label{rem:count:panjercost}
-The recursion computes $g_0,\dots,g_s$ in $O(s^2)$ operations, $O(s\,j_{\max})$ if $j_{\max}$
-bounds the support of $X_1$, whatever the support of the count; direct convolution sums over all
-$k$. Heavy-tailed counts may destroy the moments in Proposition~\ref{prop:count:wald}: for the zeta
+The recursion computes $g_0,\dots,g_K$ in $O(K^2)$ operations ($O(K\,j_{\max})$ if $X_1\le
+j_{\max}$), whatever the support of the count. Heavy-tailed counts may destroy the moments in Proposition~\ref{prop:count:wald}: for the zeta
 law $\Prob(\mathsf n=k)=k^{-s}/\zeta(s)$, $k\ge1$, of Proposition~\ref{prop:millennium:zetaindep},
 $\E\mathsf n=\zeta(s-1)/\zeta(s)$ is finite iff $s>2$ and $\E\mathsf n^2=\zeta(s-2)/\zeta(s)$ iff
 $s>3$, so for $2<s\le3$ part (a) applies while $\Var S_{\mathsf n}=\infty$ if $\E X_1\ne0$.
@@ -303,8 +303,8 @@ convergence.
 (c) For simple $g=\sum_ja_j\ind_{B_j}$ with disjoint $B_j$ of finite measure, independence of the
 Poisson counts gives $\E e^{i\int g\dd\eta}=\exp(\int(e^{ig}-1)\dd\Lambda)$ and
 $\E(\int g\dd\eta)^2=\int g^2\dd\Lambda+(\int g\dd\Lambda)^2$. Choose simple $f_k$ with
-$\abs{f_k}\le\abs f$ and $f_k\to f$ pointwise; the sets where $f_k\ne0$ lie in sets
-$\{\abs f\ge c\}$ of finite measure. By (a), $\int\abs f\dd\eta<\infty$ almost surely, so
+$\abs{f_k}\le\abs f$, $f_k\to f$ pointwise and $f_k=0$ on $\{\abs f<1/k\}$ (dyadic approximations
+of $f^\pm$ multiplied by $\ind\{\abs f\ge1/k\}$); $\{\abs f\ge1/k\}$ has finite measure. By (a), $\int\abs f\dd\eta<\infty$ almost surely, so
 $\int f_k\dd\eta\to\int f\dd\eta$ almost surely by dominated convergence, and the characteristic
 functions converge by bounded convergence on the left and by dominated convergence
 ($\abs{e^{if_k}-1}\le\abs f$) on the right. Moreover
@@ -368,7 +368,7 @@ Coverage $0.95$ requires $\rho\pi r^2\ge\log20$, i.e.\ $\rho\ge0.9536$ per km$^2
 nodes are lenses placed at random in a $d$-dimensional space of settings, each resolving a ball of
 radius $1$, coverage $0.95$ requires $\rho\ge\log(20)/\omega_d$, $\omega_d=\pi^{d/2}/\Gamma(d/2+1)$:
 this is $0.95$ for $d=2$, $116.1$ for $d=20$, $1.73\cdot10^{13}$ for $d=50$ and $1.26\cdot10^{40}$
-for $d=100$, a growth faster than exponential in $d$; no ``Exascale'' count \cite[p.~16]{FP}
+for $d=100$, a growth faster than exponential in $d$; no \emph{``Exascale''} count \cite[p.~16]{FP}
 suffices for $d=100$.
 \end{example}
 
@@ -422,8 +422,8 @@ conditionally on $\xi$, it is a Poisson process with intensity $\xi$.
 
 \begin{proposition}[Overdispersion of Cox counts]\label{prop:count:cox}
 For a Cox process directed by $\xi$ and a Borel set $B$ with $\E\xi(B)^2<\infty$,
-$\E\eta(B)=\E\xi(B)$ and $\Var\eta(B)=\E\xi(B)+\Var\xi(B)$; the index of dispersion
-$\Var\eta(B)/\E\eta(B)$ exceeds $1$ unless $\xi(B)$ is almost surely constant.
+$\E\eta(B)=\E\xi(B)$ and $\Var\eta(B)=\E\xi(B)+\Var\xi(B)$; if $\E\xi(B)>0$, the index of
+dispersion $\Var\eta(B)/\E\eta(B)$ exceeds $1$ unless $\xi(B)$ is almost surely constant.
 \end{proposition}
 
 \begin{proof}
@@ -435,8 +435,8 @@ The mixed Poisson count of Proposition~\ref{prop:count:pooling}(b) is a Cox proc
 The database of trades in which, according to \FP, \emph{``Applications in financial time-series
 owe their origin''} \cite[p.~2]{FP} is a marked point process of trade times with prices and
 volumes as marks (Section~\ref{sec:prelim}); Poisson and Cox processes are its simplest models, and
-a dispersion index above one in trade counts is the elementary signature of random activity
-(Section~\ref{sec:continuum}).
+a dispersion index above one in trade counts is the elementary signature of random activity. The
+high-frequency econometrics of such data is the subject of Section~\ref{sec:continuum}.
 
 \Para{\thesection.3. Collective risk of a node portfolio: the Cram\'er--Lundberg model.} Let each
 data-node (a vehicle, a sensor, a deployed observer) be exposed to losses, and let an operator or
@@ -514,12 +514,12 @@ equals $1$ iff $\beta M_X(R)=\beta+cR$.
 \begin{remark}[The adjustment coefficient, Ville's inequality and heavy tails]\label{rem:count:lundberg}
 In the Cram\'er--Lundberg model $\kappa$ is strictly convex where finite ($\kappa''(r)=
 \beta\E[X_1^2e^{rX_1}]>0$), with $\kappa(0)=0$ and $\kappa'(0)=-\theta\beta\mu$; under the
-net-profit condition there is at most one $R>0$, $\kappa<0$ on $(0,R)$ and $\kappa>0$ beyond $R$,
-and $R$ exists if, e.g., $M_X(r)\uparrow\infty$ as $r$ increases to $\sup\{r:M_X(r)<\infty\}$
+net-profit condition there is at most one $R>0$; if it exists, $\kappa<0$ on $(0,R)$ and $\kappa>0$
+beyond $R$, and $R$ exists if, e.g., $M_X(r)\uparrow\infty$ as $r$ increases to $\sup\{r:M_X(r)<\infty\}$
 (bounded, exponential or Gamma claims). Inequality \eqref{eq:count:lundberg} is Ville's inequality
 (Lemma~\ref{lem:prelim:ville}) for $(L_k)$; in the game-theoretic language of
 Section~\ref{sec:oagsi}, ruin is the event that a capital process betting against the insurer
-multiplies its capital by $e^{Ru}$. If $M_X'(R)<\infty$, then $\psi(u)e^{Ru}\to(c-\beta\mu)/(\beta
+multiplies its initial capital by more than $e^{Ru}$. If $M_X'(R)<\infty$, then $\psi(u)e^{Ru}\to(c-\beta\mu)/(\beta
 M_X'(R)-c)$ (Cram\'er--Lundberg approximation \cite{AsmussenAlbrecher2010}). For heavy-tailed
 claims ($M_X(r)=\infty$ for all $r>0$) no adjustment coefficient exists, and if the integrated
 tail $F_I(x)=\mu^{-1}\int_0^x\Prob(X_1>y)\,\dd y$ is subexponential, then
@@ -527,9 +527,9 @@ $\psi(u)\sim\theta^{-1}(1-F_I(u))$ as $u\to\infty$ (Embrechts and Veraverbeke; s
 \cite{EmbrechtsKluppelbergMikosch1997}), a polynomial decay for Pareto claims.
 \end{remark}
 
-\begin{proposition}[Exponential claims]\label{prop:count:expclaims}
-In the renewal risk model with $X_1\sim\operatorname{Exp}$ of mean $\mu$ and $\E Y_1<0$, every
-adjustment coefficient $R$ satisfies $R\mu<1$ and
+\begin{proposition}[Exponential claims; see {\cite{AsmussenAlbrecher2010}}]\label{prop:count:expclaims}
+In the renewal risk model with $X_1\sim\operatorname{Exp}$ of mean $\mu$ and $\E Y_1<0$, there is
+exactly one adjustment coefficient $R$; it satisfies $R\mu<1$ and
 \begin{equation*}
 \psi(u)=(1-R\mu)\,e^{-Ru},\qquad u\ge0 .
 \end{equation*}
@@ -538,7 +538,12 @@ $\psi(u)=\frac{1}{1+\theta}\exp\bigl(-\frac{\theta u}{(1+\theta)\mu}\bigr)$.
 \end{proposition}
 
 \begin{proof}
-$\E e^{RX_1}<\infty$ forces $R\mu<1$. Let $K$ and $(L_k)$ be as in the proof of
+The function $h(r)=\E e^{rY_1}=\E e^{rX_1}\,\E e^{-rcE_1}$ is finite for $0\le r<1/\mu$ and
+infinite for $r\ge1/\mu$, so every adjustment coefficient satisfies $R\mu<1$. On $[0,1/\mu)$, $h$
+is strictly convex ($Y_1$ is not degenerate), $h(0)=1$, $h(r)\to\infty$ as $r\uparrow1/\mu$
+(because $\E e^{rX_1}=(1-r\mu)^{-1}$ and $\E e^{-rcE_1}\ge\E e^{-cE_1/\mu}>0$), and
+$(h(r)-1)/r\downarrow\E Y_1<0$ as $r\downarrow0$ by monotone convergence ($(e^{ry}-1)/r$ decreases
+to $y$); hence $h=1$ has exactly one root in $(0,1/\mu)$. Let $K$ and $(L_k)$ be as in the proof of
 Theorem~\ref{thm:count:lundberg} and let $D=Z_K-u>0$ be the deficit at ruin on $\{K<\infty\}$.
 First, conditionally on ruin the deficit is $\operatorname{Exp}$ with mean $\mu$: for $k\ge1$, put
 $A_{k-1}=\{Z_j\le u,\ j<k\}$ and $W=u-Z_{k-1}+cE_k$, so that $W>0$ on $A_{k-1}$,
@@ -561,7 +566,7 @@ i.e.\ $1-R\mu=1/(1+\theta)$.
 
 \begin{figure}[htbp]
 \centering
-\begin{tikzpicture}[x=2.4cm,y=1.05cm,>=Stealth]
+\begin{tikzpicture}[x=2.4cm,y=0.95cm,>=Stealth]
 \draw[->] (0,0) -- (4.75,0) node[right] {$t$};
 \draw[->] (0,-1.15) -- (0,3.55) node[above] {$U_t$};
 \draw[very thick] (0,2) -- (1,3);
@@ -594,9 +599,9 @@ Let $\mu=1$ and $\theta=0.2$. Then $R=1/6$, and Proposition~\ref{prop:count:expc
 $\psi(0)=0.8333$, $\psi(5)=0.3622$, $\psi(10)=0.1574$ and $\psi(20)=0.0297$, against the Lundberg
 bounds $1$, $0.4346$, $0.1889$ and $0.0357$. A ruin probability of $1\%$ requires the capital
 $u=6\log(100/1.2)=26.54$ (Lundberg's bound alone would demand $6\log100=27.63$). A Monte Carlo
-experiment with $8\cdot10^5$ simulated embedded random walks reproduces $\psi(10)$ as
-$0.1575\pm0.0004$. Since the infinite-horizon ruin probability does not depend on $\beta$, these
-numbers hold for every claim intensity.
+experiment with $8\cdot10^5$ embedded random walks, stopped at ruin or at $Z_k<-150$ (beyond which
+ruin has probability below $e^{-26}$), reproduces $\psi(10)$ as $0.1572\pm0.0004$. Since the infinite-horizon ruin probability does not
+depend on $\beta$, these numbers hold for every claim intensity.
 \end{example}
 
 \begin{proposition}[Pooling of node portfolios and capital per node]\label{prop:count:poolruin}
@@ -688,8 +693,8 @@ Let $(X_v)_{v\in\N}$ be random elements of a Polish space $\Xc$. The sequence is
 there is a random probability measure $\Xi$ on $\Xc$ (a random element of $\Pc(\Xc)$) such that,
 conditionally on $\Xi$, the $X_v$ are \iid\ with law $\Xi$:
 $\Prob((X_v)_{v\in\N}\in A\mid\Xi)=\Xi^{\otimes\N}(A)$ almost surely for every Borel
-$A\subseteq\Xc^\N$. The \emph{directing measure} $\Xi$ is almost surely unique, it is measurable
-with respect to the tail $\sigma$-field of $(X_v)$, and the empirical measures
+$A\subseteq\Xc^\N$. The \emph{directing measure} $\Xi$ is almost surely unique, it can be chosen
+measurable with respect to the tail $\sigma$-field of $(X_v)$, and the empirical measures
 $n^{-1}\sum_{v\le n}\delta_{X_v}$ converge weakly to $\Xi$ almost surely. We do not reproduce the
 proof.
 \end{theorem}
@@ -718,11 +723,14 @@ on them and independent of $X$. The total variation distance is at most
 $\Prob(X_I\ne X_J)\le\Prob(G^c)=1-\prod_{j<k}(1-j/n)\le\sum_{j<k}j/n=k(k-1)/(2n)$.
 \end{proof}
 
-For $n=5$ nodes and $k=2$ the bound is $0.2$; for $n=10^3$ and $k=5$ it is $0.00997$; for
+For $n=5$ nodes and $k=2$ the first bound is $0.2$; for $n=10^3$ and $k=5$ it is $0.00997$; for
 $n=10^6$ and $k=100$ it is $0.00494$. The bound contains no dimension: the approximation of a
 symmetric system of high-dimensional nodes by a superpopulation model is as good as for scalar
-nodes. Diaconis and Freedman also show that the order $k^2/n$ cannot be improved in general
-\cite{Diaconis1980finite}.
+nodes. The first bound in \eqref{eq:count:finitedf} is attained, so the order $k^2/n$ cannot be
+improved in general \cite{Diaconis1980finite}: if $(X_1,\dots,X_n)$ is a uniformly random
+permutation of $n$ distinct real numbers, then $X_1,\dots,X_k$ are distinct, whereas under the
+mixture two of the $k$ coordinates coincide with probability $1-n!/((n-k)!\,n^k)\ge
+1-e^{-k(k-1)/(2n)}$, which is at least $(1-e^{-1})\,k(k-1)/(2n)$ when $k(k-1)\le2n$.
 
 \begin{theorem}[Hewitt--Savage $0$--$1$ law \cite{HewittSavage1955}]\label{thm:count:hs}
 Let $(X_v)_{v\in\N}$ be \iid\ random elements of a measurable space and let $A$ be an event of
@@ -789,7 +797,8 @@ With the $5$ nodes of \cite[p.~16]{FP}, a sixth exchangeable node exceeds all fi
 with probability $1/6$ and lies between their minimum and maximum with probability $4/6$; with
 $19$ observed nodes the range $(X_{(1:19)},X_{(19:19)})$ covers the next node with probability
 $0.9$. No model, moment or independence is assumed, and the statement applies to any scalar score
-$s(X_v)$ of high- or infinite-dimensional node data, since $(s(X_v))_v$ is exchangeable: this is the
+$s(X_v)$ of high- or infinite-dimensional node data that has no ties, since $(s(X_v))_v$ is
+exchangeable: this is the
 principle of distribution-free (conformal) prediction. Permutation tests are treated with the
 CombPer statistics in Section~\ref{sec:obscnn}.
 \end{example}
@@ -857,7 +866,7 @@ $\Var\sum_{u<v}A_{uv}=\binom n2p(1-p)+n(n-1)(n-2)\sigma_1^2$; dividing by $\bino
 
 For $W(x,y)=(x+y)/2$ we have $p=1/2$ and $\sigma_1^2=\Var(U_1/2)=1/48$; for the $5$ nodes of the
 DL-StarSystem of \FP, \eqref{eq:count:edgevar} gives $\Var\hat e_5=0.025+0.0125=0.0375$ (a
-simulation with $10^5$ replications returns $0.0377$), and for $n=20$ it gives $0.00526$. The
+simulation with $10^5$ replications returns $0.0376$), and for $n=20$ it gives $0.00526$. The
 conditional mean $\binom n2^{-1}\sum_{u<v}W(U_u,U_v)$ of $\hat e_n$ is a U-statistic of degree $2$
 in the latent node variables (cf.\ Definition~\ref{def:obscnn:ustat}), and \eqref{eq:count:edgevar}
 exhibits the two regimes of its Hoeffding decomposition: rate $1/n$ if the projection $\bar w$ is
@@ -886,13 +895,15 @@ $n(T-1)>p$,
 
 By the Frisch--Waugh--Lovell theorem (Theorem~\ref{thm:highdim:fwl}), $\hat\beta_W$ is the least
 squares estimator of $\beta$ in the regression on $X$ and $n$ node dummies: one intercept per node
-(``multiple small networks'') with a shared slope.
+(\emph{``multiple small networks''} \cite[p.~12]{FP}) with a shared slope.
 
 \begin{theorem}[The within estimator]\label{thm:count:within}
 Let $\mathcal C=\sigma(X_v,\alpha_v:v\le n)$ and assume $A_n$ invertible almost surely.
 \begin{enumerate}
 \item[(a)] If $\E\norm{\varepsilon_v}<\infty$ and $\E[\varepsilon_v\mid\mathcal C]=0$ for all $v$
-(strict exogeneity), then $\E[\hat\beta_W\mid\mathcal C]=\beta$.
+(strict exogeneity), then $\E[\hat\beta_W\mid\mathcal C]=\beta$ (a conditional expectation in the
+generalized sense: $\E[\norm{\hat\beta_W}\mid\mathcal C]<\infty$ almost surely, while
+$\E\norm{\hat\beta_W}$ may be infinite).
 \item[(b)] If moreover $\E[\varepsilon_v\varepsilon_w^\top\mid\mathcal C]=\sigma^2I_T\ind\{v=w\}$,
 then $\Cov(\hat\beta_W\mid\mathcal C)=\sigma^2A_n^{-1}$ and $\E[\hat\sigma_W^2\mid\mathcal C]=
 \sigma^2$.
@@ -979,17 +990,23 @@ T\hat\sigma^2-\frac{T-1}{T}\sum_t\hat\sigma^2_{(t)}=\frac1n\sum_vSS_v\Bigl(1-\fr
 
 \begin{example}[Five nodes, and many nodes over few periods]\label{ex:count:ns}
 For $n=5$ nodes and $T=4$ periods, $\E\hat\sigma^2=0.75\,\sigma^2$ and $\Var\hat\sigma^2=0.075\,
-\sigma^4$ (a simulation with $2\cdot10^5$ replications returns $0.749$ and $0.0747$), while $s^2$
+\sigma^4$ (a simulation with $2\cdot10^5$ replications returns $0.750$ and $0.0748$), while $s^2$
 has variance $2\sigma^4/(n(T-1))=0.133\,\sigma^4$. The bias $-\sigma^2/T$ does not decrease with $n$,
-since every node spends one of its $T$ observations on its own mean. For $n=1000$ and $T=10$, (d)
+since every node spends one of its $T$ observations on its own mean. This is regime (D2) of
+Definition~\ref{def:prelim:nodes} with the parameter count in place of the dimension: $n+1$
+parameters for $nT$ observations, a ratio tending to $\gamma=1/T$, and $(T-1)/T=1-\gamma$ is the
+factor by which the mean squared residual of a Gaussian linear regression with $p$ regressors and
+$N$ observations underestimates $\sigma^2$ when $p/N\to\gamma$. For $n=1000$ and $T=10$, (d)
 gives a centring error of $-\sqrt{n/T}=-10$ in units of $\sigma^2$, against a standard deviation of
 about $1.34$, and the nominal $95\%$ interval $\hat\sigma^2\pm1.96\,\hat\sigma^2\sqrt{2/(nT)}$ covers
 $\sigma^2$ with probability $5.6\cdot10^{-8}$.
 \end{example}
 
 \begin{remark}[Nonlinear and dynamic panels]\label{rem:count:hahnnewey}
-In nonlinear fixed-effects models (logit, probit, Poisson, duration models) the incidental
-parameters bias the structural parameters themselves, by a term of order $1/T$; under joint
+In nonlinear fixed-effects models such as the logit and probit models the incidental parameters in
+general bias the estimators of the structural parameters themselves, by a term of order $1/T$
+(there are exceptions: in the Poisson model with multiplicative node effects the maximum
+likelihood estimator of the slope is consistent for fixed $T$ \cite{Wooldridge2010}); under joint
 asymptotics with $n/T$ tending to a positive constant the limiting normal law is not centred at the
 truth, and analytic or panel-jackknife corrections, of which
 Proposition~\ref{prop:count:neymanscott}(e) is the simplest exact instance, remove the leading bias
@@ -1025,10 +1042,13 @@ J)$; hence $\E[\alpha_v\mid Y_v]=\sigma_\alpha^2\mathbf1_T^\top\Cov(Y_v)^{-1}(Y_
 \end{proof}
 
 The factor $\lambda_T$ interpolates between the two extremes of \FP's trade-off: $\lambda_T\to1$
-(one constant per node, ``multiple small networks'') as $T\sigma_\alpha^2/\sigma^2\to\infty$, and
-$\lambda_T\to0$ (one constant for all, ``one big network'') as $\sigma_\alpha^2\to0$; shrinking
-$n\ge3$ node means towards their grand mean is the James--Stein phenomenon of
-Theorem~\ref{thm:highdim:steinjs}. If the node effects are correlated with the regressors, random
+(one constant per node, \emph{``multiple small networks''} \cite[p.~12]{FP}) as
+$T\sigma_\alpha^2/\sigma^2\to\infty$, and $\lambda_T\to0$ (one constant for all, \emph{``one big
+network''} \cite[p.~12]{FP}) as $\sigma_\alpha^2\to0$. With Gaussian errors of known variance, a
+data-driven shrinkage of the $n$ node means towards their grand mean (Lindley's form of the
+James--Stein estimator \cite{EfronMorris1973}, Section~\ref{sec:highdim}) has smaller expected
+total squared error than the node means, whatever the node effects, as soon as $n\ge4$: one node
+more than shrinkage towards a fixed point requires in Theorem~\ref{thm:highdim:steinjs}. If the node effects are correlated with the regressors, random
 effects are inconsistent while the within estimator is not; in the correlated random-effects model
 $\alpha_v=\bar X_v^\top\gamma+a_v$, generalized least squares reproduces the within estimator
 \cite{Mundlak1978pooling}, and the contrast of the two estimators gives Hausman's test
@@ -1063,8 +1083,9 @@ equally weighted portfolio the idiosyncratic variance is at most $\bar\sigma^2/n
 \item[(b)] Let $\Sigma^n=\Cov(r^n)$, with eigenvalues $\lambda_1(\Sigma^n)\ge\lambda_2(\Sigma^n)
 \ge\cdots$. Under an approximate factor structure, $\lambda_j(\Sigma^n)\ge\lambda_{\min}(\Sigma_f)
 \lambda_{\min}(B_n^\top B_n)$ for $j\le k$, and $\lambda_{k+1}(\Sigma^n)\le\bar\sigma^2$ for
-$n>k$. With pervasive factors and $\Sigma_f$ positive definite, the $k$ largest eigenvalues grow
-linearly in $n$ while the others stay bounded.
+$n>k$. With pervasive factors and $\Sigma_f$ positive definite, the $k$ largest eigenvalues grow at
+least linearly in $n$ (exactly linearly if the loadings are bounded) while the others stay
+bounded.
 \end{enumerate}
 Conversely, if exactly $k$ eigenvalues of $\Sigma^n$ diverge, the market has an approximate
 $k$-factor structure \cite{ChamberlainRothschild1983}; we do not reproduce the proof.
@@ -1079,7 +1100,7 @@ $E=\Sigma^n_\varepsilon$. The nonzero eigenvalues of $S$ are those of $\Sigma_f^
 \Sigma_f^{1/2}$, all at least $\lambda_{\min}(\Sigma_f)\lambda_{\min}(B_n^\top B_n)$.
 \end{proof}
 
-\begin{theorem}[Arbitrage pricing theory; Ross \cite{Ross1976}, Huberman \cite{Huberman1982}]\label{thm:count:apt}
+\begin{theorem}[Arbitrage pricing theory; Ross \cite{Ross1976}, Huberman \cite{Huberman1982}, Chamberlain--Rothschild \cite{ChamberlainRothschild1983}]\label{thm:count:apt}
 Consider a large market with approximate factor structure that admits no asymptotic arbitrage.
 Then there are $\lambda_0\in\R$ and $\lambda\in\R^k$ with
 \begin{equation}\label{eq:count:apt}
@@ -1161,9 +1182,10 @@ consistently by minimizing $\log V(k)+k\,g(n,T)$, where $V(k)$ is the mean squar
 $k$-factor fit, if $g(n,T)\to0$ and $\min(n,T)\,g(n,T)\to\infty$ \cite{BaiNg2002}. Without factors,
 the sample eigenvalues spread according to the Marchenko--Pastur law when $n/T\to\gamma>0$
 (Theorem~\ref{thm:highdim:mp}); factor eigenvalues separate from that bulk. In an exchangeable
-market with $r^v_t=\beta_vf_t+\varepsilon^v_t$ and \iid\ $(\beta_v,\varepsilon^v)$,
-Proposition~\ref{prop:count:commonshock} gives the limit $\E\beta_1f_t$ of cross-sectional average
-returns, a multiple of the factor.
+market with $r^v_t=\beta_vf_t+\varepsilon^v_t$, where the pairs $(\beta_v,\varepsilon^v)$ are \iid,
+square integrable, independent of the factor, and $\E\varepsilon^v_t=0$,
+Proposition~\ref{prop:count:commonshock} gives the almost sure limit $(\E\beta_1)f_t$ of
+cross-sectional average returns, a multiple of the factor.
 \end{remark}
 
 \Para{\thesection.7. Many nodes: extremes and multiplicity.} \emph{``Deployment on every usual task
@@ -1291,9 +1313,9 @@ the thresholds $qk/5=0.01,\dots,0.05$ the ordered p-values pass at $k=1$, fail a
 ($0.025>0.02$) and pass at $k=3,4$; hence $k^*=4$, and four hypotheses are rejected, including the
 one with $p=0.025$ (the step-up property). Bonferroni (threshold $0.01$), Holm's procedure and the
 Benjamini--Yekutieli procedure (level $q/H_5=0.0219$) reject one hypothesis each. A simulation with
-$n_0=3$ independent uniform null p-values gives a false discovery rate of $0.0301$, against
-$n_0q/n=0.03$ in \eqref{eq:count:bh}. The factor $H_n\approx\log n+0.5772$ equals $2.28$, $7.49$
-and $42.0$ for $n=5$, $10^3$ and $10^{18}$.
+$2\cdot10^6$ replications, $n_0=3$ independent uniform null p-values and the two other p-values held
+at $0.004$ and $0.025$, gives a false discovery rate of $0.0300$, against $n_0q/n=0.03$ in
+\eqref{eq:count:bh}.
 \end{example}
 
 \Para{\thesection.8. Growing counts: triangular arrays, mean-field interaction and a continuum of
@@ -1442,37 +1464,37 @@ observers in one environment and their pooled information are treated in Section
 
 \begin{table}[t]
 \centering\small
-\begin{tabular}{|>{\raggedright\arraybackslash}p{3.5cm}|>{\raggedright\arraybackslash}p{6.4cm}|%
->{\raggedright\arraybackslash}p{2.2cm}|>{\raggedright\arraybackslash}p{1.0cm}|}
+\begin{tabular}{|>{\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{6.4cm}|%
+>{\raggedright\arraybackslash}p{2.2cm}|>{\raggedright\arraybackslash}p{1.1cm}|}
 \hline
 Quantity & Dependence on the count $n$ & Dimension & Where\\ \hline
 Random sum & $\E S=\E\mathsf n\,\E X$; $\Var S$ as in \eqref{eq:count:waldvar} & any &
 \ref{prop:count:wald}\\
-Poisson node field & mean and variance $\propto\Lambda$; CLT rate $(\beta t)^{-1/2}$ & marks Polish &
+Poisson node field & moments $\propto\Lambda$; CLT rate $(\beta t)^{-1/2}$ & marks Polish &
 \ref{prop:count:arrivals}\\
 Coverage by lenses & $1-e^{-\rho\omega_dr^d}$ & $\rho\propto1/\omega_d$ & \ref{ex:count:coverage}\\
 Ruin of a node pool & $\psi$ free of $n$; capital per node $\propto1/n$ & scalar &
 \ref{prop:count:poolruin}\\
 Finite de Finetti & $\TV\le k(k-1)/(2n)$ & none & \ref{thm:count:finitedf}\\
 Common shocks & $\Var\bar X_n=\Cov(X_1,X_2)+O(1/n)$ & coordinates & \ref{prop:count:commonshock}\\
-Next-node prediction & coverage $(k-j)/(n+1)$, exact & scores & \ref{prop:count:predict}\\
+Next-node coverage & $(k-j)/(n+1)$, exact & scores & \ref{prop:count:predict}\\
 Edge density & $4\sigma_1^2/n$, or $2p(1-p)/n^2$ if degenerate & latent & \ref{prop:count:edgedensity}\\
 Within estimator & $\sqrt n$-consistent for fixed $T$ & $p\le n(T-1)$ & \ref{thm:count:within}\\
 Neyman--Scott & bias $-\sigma^2/T$ for every $n$ & none & \ref{prop:count:neymanscott}\\
-Factor model & idiosyncratic risk $\le\bar\sigma^2/n$; $\lambda_k\ge cn$, $\lambda_{k+1}\le\bar\sigma^2$
+Factor model & risk $\bar\sigma^2/n$; $\lambda_k\ge cn$, $\lambda_{k+1}\le\bar\sigma^2$
 & $k$ factors & \ref{prop:count:diversify}\\
-APT & at most $A/\epsilon^2$ mispriced assets, for all $n$ & $k$ factors & \ref{cor:count:mispriced}\\
+APT & $\le A/\epsilon^2$ mispriced assets, any $n$ & $k$ factors & \ref{cor:count:mispriced}\\
 Best of $n$ & $\le\sqrt{2\log n}$; $\sim\sqrt{2\log n}$ if independent & $n\to\sum_vd_v$ &
 \ref{prop:count:max}\\
-Multiple testing & Bonferroni $\alpha/n$; FDR $n_0q/n$; BY factor $H_n$ & $n\to\sum_vd_v$ &
+Multiple testing & per-test level $\alpha/n$; FDR $n_0q/n$; BY $H_n$ & $n\to\sum_vd_v$ &
 \ref{thm:count:bh}\\
-Aggregate CLT & needs $\max_vw_v/h_n\to0$; Zipf: $h_n\sim\pi/(\sqrt6\log n)$ & scalar &
+Aggregate CLT & needs $\max_vw_v/h_n\to0$; fails for Zipf & scalar &
 \ref{cor:count:granular}\\
-Propagation of chaos & $O(e^{2Lhk}/\sqrt n)$ & none & \ref{thm:count:chaos}\\
+Mean-field limit & $O(e^{2Lhk}/\sqrt n)$ & none & \ref{thm:count:chaos}\\
 \hline
-Paths, potentials & $\lfloor e\,(n-2)!\rfloor$ paths; $\Var(\hat\phi_v-\hat\phi_u)=2\sigma^2/n$ & -- &
+Paths, potentials & $\lfloor e\,(n-2)!\rfloor$ paths; precision $2\sigma^2/n$ & -- &
 \ref{sec:star}\\
-CombPer, U-statistics & $\binom{n+m-1}{m}$ orbits; variance $O(m^2/n)$ & -- & \ref{sec:obscnn}\\
+U-statistics & $\binom{n+m-1}{m}$ CombPer orbits; $O(m^2/n)$ & -- & \ref{sec:obscnn}\\
 VAR, state space & $n^2d^2$ coefficients; $\prod_v\abs{\Xc_v}$ states & $d^2$ per pair &
 \ref{sec:dynamics}\\
 All-node covariance & bulk spreads if $\sum_vd_v/N\to\gamma>0$ & total & \ref{sec:highdim}\\
@@ -1519,10 +1541,10 @@ sections; the example below quantifies \FP's \emph{``Microscale $\rightarrow$ Ex
 
 
 \begin{example}[From five nodes to the exascale]\label{ex:count:exascale}
-For the node counts named in \FP, $n=5$ (\emph{``Start rudimentarily with 5 nodes''} \cite[p.~16]{FP}) up to the
-exascale, the elementary rates of this section take the following values ($z_{0.05/n}$ is the
-one-sided Bonferroni critical value at family-wise level $0.05$, and $\E M_n$ the expected maximum
-of $n$ independent standard normal statistics):
+From $n=5$, the size of \FP's first system, up to the exascale, the elementary rates of this
+section take the following values ($z_{0.05/n}$ is the one-sided Bonferroni critical value at
+family-wise level $0.05$, and $\E M_n$ the expected maximum of $n$ independent standard normal
+statistics):
 \begin{center}
 \small
 \begin{tabular}{|c|c|c|c|c|c|}
@@ -1539,27 +1561,25 @@ Sampling errors fall like $n^{-1/2}$, by nine orders of magnitude from $n=5$ to 
 the costs of multiplicity grow like $\sqrt{\log n}$ or $\log n$ (the selection effect of the best
 node from $1.16$ to $8.82$ standard errors, the price of arbitrary dependence in false discovery
 control from $2.28$ to $42.0$); covering a $d$-dimensional space of settings
-(Example~\ref{ex:count:coverage}) needs more than $10^{18}$ nodes already for $d=100$, and the
-incidental-parameter bias of Proposition~\ref{prop:count:neymanscott} does not decrease with $n$.
+(Example~\ref{ex:count:coverage}) needs more than $10^{18}$ nodes per unit volume for $d=100$.
 \end{example}
 
 \Para{Variation over the count of data-nodes and high dimensionality.} All five regimes of the
 count have been treated. For fixed or arbitrary $n$, (R1)--(R2), the results carry explicit
-constants valid for every $n$: Wald's identities, Panjer's recursion, the ruin formula, the
-prediction probabilities $(k-j)/(n+1)$, the edge-density variance \eqref{eq:count:edgevar}, the
-Neyman--Scott moments and the false discovery rate $n_0q/n$ are exact, and Lundberg's inequality,
-the finite de Finetti bound $k(k-1)/(2n)$, the maximal inequality $\sqrt{2\log n}$, the factor
-$H_n$ under dependence and the chaos bound \eqref{eq:count:chaos} are non-asymptotic. Random counts (R3) enter through
-compound, mixed Poisson and $(a,b,0)$ laws and Poisson and Cox node fields; heavy-tailed counts
-such as the zeta law destroy second moments. Growing counts (R4) are Poisson arrivals with node
-data as marks and pooled portfolios, whose capital per node decays like $1/n$. Infinite counts
-(R5) appear as exchangeable sequences and arrays (directing measures, graphons), as large markets
-with arbitrage pricing in the limit, as triangular arrays, whose Lindeberg condition fails for
-Zipf-sized nodes, as the McKean--Vlasov limit of a swarm, and as a continuum of nodes with an exact
-law of large numbers. Not everything improves with $n$: the common-shock floor of cross-sectional
-averages, the incidental-parameter bias $-\sigma^2/T$ and the infinite-horizon ruin probability of a
-pool of identical nodes do not depend on $n$, and the selection effect of the best node grows like
-$\sqrt{2\log n}$. As to the dimension, the random-sum identities, the Poisson theory (marks in any
+constants: Wald's identities, Panjer's recursion, the ruin formula, the prediction probabilities
+$(k-j)/(n+1)$, the edge-density variance \eqref{eq:count:edgevar}, the Neyman--Scott moments and
+the false discovery rate $n_0q/n$ are exact, and Lundberg's inequality, the finite de Finetti
+bound, the maximal inequality, the factor $H_n$ and the chaos bound \eqref{eq:count:chaos} are
+non-asymptotic. Random counts (R3) enter through compound, mixed Poisson and $(a,b,0)$ laws and
+Poisson and Cox node fields; heavy-tailed counts such as the zeta law destroy second moments.
+Growing counts (R4) are Poisson arrivals with node data as marks and pooled portfolios, whose
+capital per node decays like $1/n$. Infinite counts (R5) appear as exchangeable sequences and
+arrays (directing measures, graphons), as large markets priced by arbitrage, as triangular arrays
+(whose Lindeberg condition fails for Zipf-sized nodes), as the McKean--Vlasov limit of a swarm, and
+as a continuum of nodes with an exact law of large numbers. Not everything improves with $n$: the
+common-shock floor of cross-sectional averages, the incidental-parameter bias $-\sigma^2/T$ (a
+(D2)-type effect, $\gamma=1/T$) and the infinite-horizon ruin probability of a pool of identical nodes do
+not depend on $n$, and the selection effect of the best node grows like $\sqrt{2\log n}$. As to the dimension, the random-sum identities, the Poisson theory (marks in any
 Polish space), de Finetti's theorem and its finite version, the prediction result (through scalar
 scores) and the propagation of chaos (in a separable Hilbert space) hold in the regimes
 (D1)--(D3) alike, with constants free of the dimension. The dimension enters where whole spaces or
