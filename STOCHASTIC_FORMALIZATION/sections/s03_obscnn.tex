@@ -87,7 +87,8 @@ images, $r=3$ for the Conv3D networks of \cite[p.~3]{FP} and for the passage
 \cite[p.~15]{FP}). $\mathbf T^r:=(-\pi,\pi]^r$ is the frequency torus, $\ip{h}{\lambda}=\sum_jh_j
 \lambda_j$, $\Lambda_T:=\{1,\dots,T\}^r$ is an observation window with $T^r$ sites. For a matrix $M$,
 $M^*$ is the conjugate transpose and $\norm{M}$ the operator norm; $\delta_0$ is the
-Dirac measure at $0$. For a measure $F$ on $\mathbf T^r$ with values in the Hermitian
+Dirac measure at $0\in\mathbf T^r$, while a filter $\delta_a$, $a\in\Z^r$, is the unit
+impulse at the lag $a$. For a measure $F$ on $\mathbf T^r$ with values in the Hermitian
 positive semidefinite $C\times C$ matrices we write $F(\dd\lambda)=\varphi(\lambda)\,
 \tau(\dd\lambda)$ with the finite trace measure $\tau:=\tr F$ and a measurable density
 $\varphi=\dd F/\dd\tau$ that is Hermitian positive semidefinite with $\tr\varphi=1$
@@ -138,7 +139,7 @@ $\int e^{i\ip{h}{\lambda}}F_N(\dd\lambda)=c_N(h)\Gamma_X(h)$; in particular $\tr
 F_N(\mathbf T^r)=\tr\Gamma_X(0)$, and every entry of $F_N$ has total variation at most
 $\tr\Gamma_X(0)$, since $\abs{\varphi_{jk}}\le(\varphi_{jj}\varphi_{kk})^{1/2}\le\tr
 \varphi$ for positive semidefinite $\varphi$. By the Banach--Alaoglu theorem in
-$C(\mathbf T^r)^*$ a subsequence $F_{N'}$ converges entrywise weakly-$*$ to a matrix of
+$C(\mathbf T^r)^*$, in its sequential form since $C(\mathbf T^r)$ is separable, a subsequence $F_{N'}$ converges entrywise weakly-$*$ to a matrix of
 complex measures $F$; then $\int e^{i\ip{h}{\lambda}}F(\dd\lambda)=\lim c_{N'}(h)
 \Gamma_X(h)=\Gamma_X(h)$, and $\int g\,\dd(v^*Fv)=\lim\int g\,\dd(v^*F_{N'}v)\ge0$ for
 continuous $g\ge0$, so $F$ is positive semidefinite: a spectral measure exists. If $F$
@@ -250,7 +251,9 @@ identifies the spectral density.
 \end{proof}
 
 \noindent Part (b) is the stochastic meaning of ``specificity in feature
-identification'': $K$ bounds the number of frequencies that a layer suppresses exactly.
+identification'': for $r=1$ a layer of kernel size $K$ suppresses at most $K-1$
+frequencies exactly, and for every $r$ the suppressed set is Lebesgue-null (for $r\ge2$
+it may be infinite, e.g.\ the line $\{\lambda_1=0\}$ for $h=\delta_0-\delta_{(1,0,\dots,0)}$).
 Part (c) is that of ``Down-sampling by (un)pooling'': striding folds the spectrum. In
 econometrics a layer is a distributed-lag regression.
 
@@ -479,9 +482,10 @@ $\sum_u\abs{\gamma_Y(u)}\le\sum_{a,c}\abs{h_a}\abs{h_c}\sum_u\abs{\gamma_X(u-a+c
 \end{proof}
 
 \noindent The modulus thus squares correlations up to constants; negative dependence
-becomes positive, and short memory is preserved. For Gaussian inputs the first layer adds
-nothing to the spectrum, for non-Gaussian inputs it does: this is the statistical reason
-for the nonlinearity.
+becomes positive, and short memory is preserved. For Gaussian inputs the first-order
+expected coefficients are functionals of the power spectrum; for non-Gaussian inputs they
+are not in general (Example~\ref{ex:obscnn:rademacher}), and this is one statistical
+reason for the nonlinearity.
 
 \begin{example}[The obs-CNN tree sees what the spectrum does not]\label{ex:obscnn:rademacher}
 Let $X$ be \iid\ with either $\Prob(X_0=\pm1)=\frac12$ (Rademacher) or $X_0\sim\Nor(0,1)$:
@@ -491,7 +495,8 @@ case it is $B_t:=\ind\{X_t\ne X_{t-1}\}$; as $X_t=X_{t-1}(-1)^{B_t}$, the vector
 $(X_0,B_1,\dots,B_T)$ is a bijective image of the uniformly distributed $(X_0,\dots,X_T)$,
 so the $B_t$ are \iid\ Bernoulli$(\frac12)$, with mean $\frac12$. In the Gaussian case the
 mean is $\frac12\E\abs{\Nor(0,2)}=\pi^{-1/2}=0.5642$. The second moments agree ($\frac12$,
-as Theorem~\ref{thm:obscnn:energy} requires); the expected scattering coefficients differ
+as Lemma~\ref{lem:obscnn:secondmoment} requires for two laws with the same spectrum); the
+expected scattering coefficients differ
 by $0.0642$. Figure~\ref{fig:obscnn:tree} shows the depth-two tree for the AR(1) input of
 Example~\ref{ex:obscnn:haar} with exact expected energies from
 Lemma~\ref{lem:obscnn:gausspair}: the low-pass output $Y$ has $\rho_Y(1)=\frac34$ and
@@ -560,7 +565,8 @@ pointwise, so dominated convergence applies.
 random level that no single path averages out. Summability of the autocovariances of a
 feature $U[p]X$ is not automatic, the moduli being nonlinear;
 Proposition~\ref{prop:obscnn:gaussfirst} settles it for first-order features of Gaussian
-fields, and mixing at every depth.
+fields, and strong mixing of bounded inputs settles it at every depth
+(Corollary~\ref{cor:obscnn:mixingvar} below).
 
 \begin{lemma}[Covariance inequality under strong mixing]\label{lem:obscnn:ibragimov}
 For sub-$\sigma$-algebras $\mathfrak A,\mathfrak B$ of $\Fc$ let $\alpha(\mathfrak
@@ -871,9 +877,9 @@ then $p(hz)=l/N_\circ$, so $\#H_{j/N_\circ}=j\abs G/N_\circ$ exactly, and the sa
 averaging gives (b).
 \end{proof}
 
-\noindent Exactness holds for every number of data-nodes and every dimension of the
-node data, without a model for their law; it requires the null hypothesis to be a
-symmetry in law. Permutations of time indices are not such a symmetry for serially
+\noindent Validity (a), and exactness under the condition of (b), hold for every number
+of data-nodes and every dimension of the node data, without a model for their law; they
+require the null hypothesis to be a symmetry in law. Permutations of time indices are not such a symmetry for serially
 dependent observations, which is why \S\thesection.7 uses blocks. For randomization tests
 see \cite[Ch.~15]{LehmannRomano2005}.
 
@@ -965,9 +971,13 @@ H(\Df\mid\Fc_{m-1})-H(\Df\mid\Fc_m)=\E\,\KL(p_m\Vert p_{m-1})\ge0,\label{eq:obsc
 (a) The tower property gives the martingale property, and L\'evy's upward theorem
 (Theorem~\ref{thm:prelim:levy}) the convergence. (b) $M_m$ is the orthogonal projection of
 $\Df$ onto $L^2(\Fc_m)$. As $M_m-M_{m-1}\in L^2(\Fc_m)$ and $\Df-M_m\perp L^2(\Fc_m)$,
-Pythagoras gives $R_{m-1}=R_m+\E\abs{M_m-M_{m-1}}^2$. The martingale is bounded in $L^2$
-by $\E\abs\Df^2$, hence converges in $L^2$ (Theorem~\ref{thm:prelim:doob}), to $M_\infty$ by
-(a); thus $R_m\to R_\infty$, and telescoping gives \eqref{eq:obscnn:gainsum}, where
+Pythagoras gives $R_{m-1}=R_m+\E\abs{M_m-M_{m-1}}^2$. In the same way the increments
+$M_l-M_{l-1}$, $l\ge1$, are pairwise orthogonal in $L^2$, so that
+$\E\abs{M_{m'}-M_m}^2=\sum_{l=m+1}^{m'}\E\abs{M_l-M_{l-1}}^2=R_m-R_{m'}$ for $m<m'$. As
+$(R_m)$ is nonincreasing and nonnegative, $(M_m)$ is a Cauchy sequence in $L^2$, and its
+$L^2$-limit agrees almost surely with the almost sure limit $M_\infty$ of (a) (this is
+also the $L^2$ part of Theorem~\ref{thm:prelim:levy}). Hence $R_m\to R_\infty$ by
+continuity of the norm, and telescoping gives \eqref{eq:obscnn:gainsum}, where
 $R_0\le\E\abs{\Df-\E\Df}^2=\tr\Cov(\Df)$. (c) $\Fc_{m-1}\subseteq\Fc_m$, so the infimum
 defining $R^{\ell_0}_m$ runs over a larger set. (d) The gains are nonnegative and sum to
 $R_0-R_\infty$; the depths $1,\dots,m_\varepsilon-1$ all have gain at least $\varepsilon$.
@@ -993,7 +1003,7 @@ Theorem~\ref{thm:oagsi:budget}; as rewards of a controlled Markov process they a
 analysed in Theorem~\ref{thm:walker:shaping}. Two cautions: if the root is revealed,
 $\Phi_0=X$, depth gains nothing, since the whole tree is a function of $X$ and carries no
 information about $\Df$ beyond $X$ (Lemma~\ref{lem:prelim:dpi}); depth helps only through
-lossy readouts (\S\thesection.3) or through estimators with fewer parameters
+lossy readouts (\S\S\thesection.2--\thesection.3) or through estimators with fewer parameters
 (\S\thesection.7). And $m_\varepsilon$ uses population gains; a data-driven rule stops at
 a stopping time of the filtration generated by estimated gains.
 \end{remark}
@@ -1245,8 +1255,9 @@ L)\varepsilon_t$. (c) is cited.
 \noindent Since $\partial\mathsf h_t/\partial\mathsf h_{t-j}=\Phi^j$, gradients
 back-propagated through time vanish geometrically if $\rho(\Phi)<1$ and explode,
 $\norm{\Phi^j}\ge\rho(\Phi)^j$, if $\rho(\Phi)>1$, as for the Fibonacci recursion of
-\cite[p.~10]{FP} (Remark~\ref{rem:dynamics:fibcorr}): stationarity of the data and
-stability of the recurrent encoder are the same condition. Volatility is filtered by a
+\cite[p.~10]{FP} (Remark~\ref{rem:dynamics:fibcorr}): by
+Proposition~\ref{prop:obscnn:arma}(a),(c), causal stationarity of the data and stability
+of the recurrent encoder are the same condition $\rho(\Phi)<1$. Volatility is filtered by a
 nonlinear recurrent unit.
 
 \begin{theorem}[GARCH$(1,1)$ as a recurrent volatility filter]\label{thm:obscnn:garch}
@@ -1328,8 +1339,9 @@ variance exists by part (e).
 
 \Para{\thesection.7. Learning cross-observers from dependent data.} A deployment produces
 one dependent stream to which the cross-observer is fitted, and bounds for independent
-samples do not apply; \FP{} makes the sampling interval a design variable, \emph{``e.g. 4
-seconds to 4 days''} \cite[p.~8]{FP}, and envisages \emph{``another overarching algorithm
+samples do not apply; \FP{} makes the time-interval between movements, and hence between
+successive observations, a design variable, \emph{``e.g. 4 seconds to 4 days''}
+\cite[p.~8]{FP}, and envisages \emph{``another overarching algorithm
 for a search of the optimal amount of layers with corresponding optimal layer-dimensions and
 network-propagation properties''} \cite[pp.~7--8]{FP}, that is, empirical risk minimization
 over a finite class of architectures.
@@ -1460,8 +1472,8 @@ for every $t$,
 \E I_t(\lambda)=\int_{\mathbf T}K_w(\lambda-\mu)\,F_X(\dd\mu).
 \end{equation}
 For the rectangular windows $w_W:=W^{-1/2}\ind_{\{1,\dots,W\}}$ the kernel is the Fej\'er
-kernel $K_W(\nu)=\frac{\sin^2(W\nu/2)}{2\pi W\sin^2(\nu/2)}$, and if $F_X$ has a continuous
-density $f_X$, then $\E I_t(\lambda)\to f_X(\lambda)$ uniformly in $\lambda$ as
+kernel $K_W(\nu)=\frac{\sin^2(W\nu/2)}{2\pi W\sin^2(\nu/2)}$, and if $F_X$ has a density
+$f_X$ that is continuous on the torus $\mathbf T$, then $\E I_t(\lambda)\to f_X(\lambda)$ uniformly in $\lambda$ as
 $W\to\infty$.
 \end{proposition}
 
@@ -1502,8 +1514,8 @@ $\mathrm{Gamma}(2L+1,1)$.
 \begin{example}[Spurious peaks and the pooling layer]\label{ex:obscnn:spectrogram}
 For $f\equiv1$ a spectrogram pixel exceeds three times the true spectrum with probability
 $e^{-3}=0.0498$, whatever the window length: one pixel in twenty shows a spurious peak (a
-simulation with $W=64$ and $2\cdot10^4$ windows gives $0.0487$, mean $0.991$, variance
-$0.977$). Averaging $5$ adjacent frequencies, $\Prob(\bar I>3)=\Prob(\mathrm{Gamma}(5,1)>
+simulation with $W=64$, $2\cdot10^4$ windows and the $31$ frequencies $0<j<32$ of each
+window gives the proportion $0.0501$, mean $0.999$ and variance $1.001$). Averaging $5$ adjacent frequencies, $\Prob(\bar I>3)=\Prob(\mathrm{Gamma}(5,1)>
 15)=e^{-15}\sum_{k\le4}15^k/k!=8.6\cdot10^{-4}$. The pooling allowed by
 \emph{``Up-/Down-sampling by (un)pooling''} \cite[p.~7]{FP} is, in this reading, the
 classical smoothing of the periodogram that makes spectral estimates consistent
@@ -1514,7 +1526,7 @@ classical smoothing of the periodogram that makes spectral estimates consistent
 Speech, engine noise and seismic signals are not stationary. Dahlhaus \cite{Dahlhaus1997}
 calls a triangular array $X_{t,T}$, $t\le T$, \emph{locally stationary} if
 $X_{t,T}=\int_{\mathbf T}e^{i\lambda t}A^0_{t,T}(\lambda)\,\xi(\dd\lambda)$ with an
-orthogonal-increment process $\xi$ and $\sup_{t,\lambda}\abs{A^0_{t,T}(\lambda)-
+orthogonal-increment process $\xi$ normalized by $\E\abs{\xi(\dd\lambda)}^2=\dd\lambda$ and $\sup_{t,\lambda}\abs{A^0_{t,T}(\lambda)-
 A(t/T,\lambda)}\le K/T$ for a function $A(u,\lambda)$ continuous in the rescaled time
 $u\in[0,1]$. Then $f(u,\lambda):=\abs{A(u,\lambda)}^2$ is a time-varying spectral density,
 and spectrograms with windows $W\to\infty$, $W/T\to0$ estimate $f(t/T,\cdot)$ by the
@@ -1579,8 +1591,10 @@ filter recovers them.
 
 \Para{Variation over the count of data-nodes and high dimensionality.} \emph{Count of
 data-nodes.} For fixed order $m$ the CombPer counts are polynomial in $n$: $n^m$ tuples
-and $\binom{n+m-1}m\sim\binom nm\sim n^m/m!$ orbits and combinations; they are exponential
-in $m$, and for $m=n$, as in the last line of the display of \cite[p.~6]{FP}, there are
+and $\binom{n+m-1}m\sim\binom nm\sim n^m/m!$ orbits and combinations. For fixed $n$ the
+number $n^m$ of tuples is exponential in $m$, whereas the number
+$\binom{n+m-1}m=\binom{n+m-1}{n-1}\le(m+1)^{n-1}$ of orbits grows only polynomially in
+$m$; for $m=n$, as in the last line of the display of \cite[p.~6]{FP}, there are
 $n^n$ tuples and at most $\frac124^n$ orbits (Proposition~\ref{prop:obscnn:combper}).
 In regimes R1--R2 CombPer losses improve at the rate $1/n$ with explicit constants:
 $\frac{m^2}n\sigma_1^2\le\Var U_n\le\frac mn\sigma_m^2$ (Theorem~\ref{thm:obscnn:hoeffding}), which is $O(m^2/n)$ when
@@ -1604,11 +1618,14 @@ in general. \emph{Dimension at a node.} Theorem~\ref{thm:obscnn:energy} and
 \eqref{eq:obscnn:bessel} hold for every number of channels and every lattice dimension
 $r$; there are fewer than $2C_0k^m$ expected coefficients up to depth $m$, whatever the
 number $T^r$ of sites (Proposition~\ref{prop:obscnn:count}), each estimated at the rate
-$T^{-r/2}$ with the constants of Corollary~\ref{cor:obscnn:mixingvar}. A layer has
+$T^{-r/2}$ whenever its autocovariances are summable
+(Theorem~\ref{thm:obscnn:samplemean}), with the explicit constants of
+Corollary~\ref{cor:obscnn:mixingvar} for bounded strongly mixing inputs on $\Z$. A layer has
 $C_oC_iK^r+C_o$ parameters; with many input channels, $C_i=d_v$ and $C_iK^r/T^r\to
 \gamma>0$ (regime D2), it is a high-dimensional distributed-lag regression that requires
-the methods of Section~\ref{sec:highdim}. $U$-statistics are dimension-free in all of
-D1--D3: in Example~\ref{ex:obscnn:trace} the relative variance is
+the methods of Section~\ref{sec:highdim}. In \eqref{eq:obscnn:uvar} the dimension enters
+only through the $\sigma_c^2$, and the CombPer estimator of Example~\ref{ex:obscnn:trace}
+is dimension-free in all of D1--D3: its relative variance is
 $2/((n-1)r_{\mathrm{eff}})\le2/(n-1)$, also for $d=\infty$. The Kalman filter costs
 $O(d^3)$, and its ensemble version degrades through rank deficiency and spurious
 correlations when $d/N_e$ is not small (Remark~\ref{rem:obscnn:kalmancost}), whereas

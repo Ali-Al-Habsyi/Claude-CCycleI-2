@@ -282,7 +282,8 @@ $V(\ell;\pi,\Ob',u)\ge V(\ell';\pi,\Ob',u)$ for every $u\colon\Theta\times\Ob'\t
 \end{theorem}
 
 \begin{proof}
-(i)$\Rightarrow$(ii) is Theorem~\ref{thm:lenses:garbling}, and (ii)$\Rightarrow$(iii) is trivial.
+(i)$\Rightarrow$(ii) is Theorem~\ref{thm:lenses:garbling}, whose proof uses the identity $\ell'=\ell K$
+only at the states charged by the prior, and (ii)$\Rightarrow$(iii) is trivial.
 Assume (iii) and identify $\ell$ and $\ell'$ on $\Theta$ with the row-stochastic matrices
 $P=(\ell(\theta_i,\{j\}))\in\R^{k\times m}$ and $P'=(\ell'(\theta_i,\{j\}))\in\R^{k\times m'}$. Let
 $\mathbb S$ be the set of row-stochastic $m\times m'$ matrices; it is compact and convex, hence so is
@@ -594,8 +595,8 @@ noise of density $(2b)^{-1}e^{-|x|/b}$ the same computation gives the full infor
 Poisson trade counts (Example~\ref{ex:lenses:virtual}), an exponential family with $\eta=\log\theta$ and
 $A(\eta)=e^\eta$, Proposition~\ref{prop:lenses:lanexp} gives LAN with information $A''(\eta)=\theta$ per bin in the
 natural parameter, i.e.\ $\theta\,(\dd\eta/\dd\theta)^2=1/\theta$ per bin for $\theta$; with
-$\theta=50$ trades per minute and $N=390$ one-minute bins the Cramér--Rao bound for the standard deviation of an
-unbiased estimator of $\theta$ is $(390/50)^{-1/2}=0.358$.
+$\theta=50$ trades per minute and $N=390$ one-minute bins the Cramér--Rao bound \cite[Ch.~2]{LehmannCasella1998} for
+the standard deviation of an unbiased estimator of $\theta$ is $(390/50)^{-1/2}=0.358$.
 \end{example}
 
 \begin{example}[Sharpening a time lens: volatility versus drift]\label{ex:lenses:grid}
@@ -765,7 +766,8 @@ $\psi(O)$ (the \emph{decoder}), and $O'=\varphi(\psi(O),U)$ with $\varphi$ repre
 \begin{enumerate}
 \item[(a)] (Functionality.) If $\psi$ is Bayes sufficient for $\Df$, then for every utility $\tilde u(y,a)$
 with integrable envelope, decisions based on $\psi(O)$ attain the same value as decisions based on $O$;
-no decoder is needed.
+moreover $\Prob(\Df\in\cdot\mid O)=\Prob(\Df\in\cdot\mid\psi(O))$ a.s., so the conditional expected utility of
+every action given the reading is a function of the code.
 \item[(b)] (Generation in law.) $(\psi(O),O')$ has the law of $(\psi(O),O)$; in particular $O'$ has the law
 of $O$, for every $\psi$.
 \item[(c)] (Generation jointly with the target.) $(\Df,O')$ has the law of $(\Df,O)$ if and only if
@@ -779,7 +781,8 @@ if $O$ is a.s.\ equal to a $\sigma(\psi(O))$-measurable random element.
 (a) Given a rule $\rho$ based on $O$, the rule $z\mapsto\int\kappa(z,\dd o)\rho(o,\cdot)$ based on
 $\psi(O)$ produces the same joint law of $(\Df,A)$, because under $\Df\perp O\mid\psi(O)$ the
 conditional law of $O$ given $(\Df,\psi(O))$ is $\kappa(\psi(O),\cdot)$; the reverse inequality is
-Theorem~\ref{thm:lenses:garbling}. (b) $\Prob(\psi(O)\in C,O'\in B)=\E[\ind_C(\psi(O))\kappa(\psi(O),B)]=
+Theorem~\ref{thm:lenses:garbling}. Since $\sigma(\psi(O))\subseteq\sigma(O)$, conditional independence gives
+$\Prob(\Df\in E\mid O)=\Prob(\Df\in E\mid O,\psi(O))=\Prob(\Df\in E\mid\psi(O))$ a.s.\ for every Borel $E$. (b) $\Prob(\psi(O)\in C,O'\in B)=\E[\ind_C(\psi(O))\kappa(\psi(O),B)]=
 \Prob(\psi(O)\in C,O\in B)$. (c) Let $\{C_j\}$ be a countable family of Borel sets of $\Zc$ separating
 points. By (b), $\kappa(\psi(O),\psi^{-1}(C_j))=\ind_{C_j}(\psi(O))$ a.s.\ for every $j$, so
 $\kappa(\psi(O),\psi^{-1}(\{\psi(O)\}))=1$ a.s.\ and $\psi(O')=\psi(O)$ a.s. Hence $(\Df,O')\overset{\mathrm d}
@@ -1066,8 +1069,9 @@ $\lambda=1$ the solution of Theorem~\ref{thm:lenses:ri}(c) is $q(\text{invest})=
 $P(\text{invest}\mid\text{good})=0.5228$, $P(\text{invest}\mid\text{bad})=0.0517$, information
 $I(W;A)=0.1519$ nats, expected payoff $0.2097$ and $\Phi=0.0578$. At $q=\delta_{\text{abstain}}$ one has
 $Z_q\equiv1$, and the condition of (c) for \emph{invest} reads $\frac12(e^{1/\lambda}+e^{-2/\lambda})\le1$,
-which holds exactly for $\lambda\ge\lambda_0=2.0781$: an investor facing such information costs buys no
-lens at all and never invests.
+which holds exactly for $\lambda\ge\lambda_0=1/\log\frac{1+\sqrt5}2=2.0781$; since $F$ is strictly concave in
+$q(\text{invest})$ here, $\delta_{\text{abstain}}$ is then the only maximizer, and by (b) an investor facing such
+information costs buys no lens at all and never invests.
 \end{example}
 
 The proof suggests an alternating maximization: given an attention law $r$, the best lens is the Gibbs
@@ -1088,18 +1092,29 @@ $k\leftarrow k+1$\;
 \end{algorithm}
 
 \begin{proposition}[The lens sharpener improves monotonically]\label{prop:lenses:sharpener}
-The iterates of Algorithm~\ref{alg:lenses:sharpener} satisfy $F(q^{(k)})\le\Phi(P^{(k)})\le F(q^{(k+1)})$ for
-every $k$; in particular $F(q^{(k)})$ and $\Phi(P^{(k)})$ are nondecreasing.
+(a) The iterates of Algorithm~\ref{alg:lenses:sharpener} satisfy $F(q^{(k)})\le\Phi(P^{(k)})\le F(q^{(k+1)})$ for
+every $k$; in particular $F(q^{(k)})$ and $\Phi(P^{(k)})$ are nondecreasing. (b) If $q^*$ maximizes $F$, then
+$\max F-F(q^{(k)})\le\lambda\KL(q^*\Vert q^{(0)})/(k+1)<\infty$ for every $k$; in particular $F(q^{(k)})\to\max F$.
 \end{proposition}
 
 \begin{proof}
-By the proof of Theorem~\ref{thm:lenses:ri}, $\Phi(P^{(k)})=F(q^{(k)})+\lambda\KL(q^{(k+1)}\Vert q^{(k)})\ge
+(a) By the proof of Theorem~\ref{thm:lenses:ri}, $\Phi(P^{(k)})=F(q^{(k)})+\lambda\KL(q^{(k+1)}\Vert q^{(k)})\ge
 F(q^{(k)})$, and $\Phi(P^{(k)})\le F(q^{(k+1)})$ by \eqref{eq:lenses:riupper}, since $q^{(k+1)}$ is the
-marginal of $P^{(k)}$.
+marginal of $P^{(k)}$. (b) Put $D_a(q)=\int\pi(\dd w)e^{u(w,a)/\lambda}/Z_q(w)>0$; then $q^{(k+1)}(a)=q^{(k)}(a)
+D_a(q^{(k)})$, so every $q^{(k)}$ has full support. By Theorem~\ref{thm:lenses:ri}(c), $D_a(q^*)=1$ when
+$q^*(a)>0$, so for such $a$ the Gibbs lens $P_{q^*}$ satisfies $\int\pi(\dd w)P_{q^*}(a\mid w)=q^*(a)$, the measure
+$\nu_a(\dd w)=\pi(\dd w)P_{q^*}(a\mid w)/q^*(a)$ is a probability, and $D_a(q^{(k)})=\int\nu_a(\dd w)\,
+Z_{q^*}(w)/Z_{q^{(k)}}(w)$. Jensen's inequality for the logarithm and $\sum_aP_{q^*}(a\mid w)=1$ give
+\begin{align*}
+\KL(q^*\Vert q^{(k)})-\KL(q^*\Vert q^{(k+1)})&=\sum_{a:q^*(a)>0}q^*(a)\log D_a(q^{(k)})\\
+&\ge\int\pi(\dd w)\log\frac{Z_{q^*}(w)}{Z_{q^{(k)}}(w)}=\frac{F(q^*)-F(q^{(k)})}\lambda .
+\end{align*}
+Summing over $j=0,\dots,k$ and using (a), $(k+1)\big(F(q^*)-F(q^{(k)})\big)\le\sum_{j\le k}\big(F(q^*)-F(q^{(j)})\big)
+\le\lambda\KL(q^*\Vert q^{(0)})$, which is finite because $q^{(0)}$ has full support.
 \end{proof}
 
-The values $F(q^{(k)})$ converge to $\max F$ for every initial law with full support
-\cite[Section~10.8]{CoverThomas2006}; we do not reproduce the proof. Unlike \emph{``manual initialization or
+Part (b) is the convergence of the Blahut--Arimoto algorithm \cite[Section~10.8]{CoverThomas2006}, here with an
+explicit rate. Unlike \emph{``manual initialization or
 basic grid-search''} \cite[p.~9]{FP}, each step provably improves the lens. For lenses assembled from $n$
 data-nodes the following structure governs the choice of nodes.
 
@@ -1151,11 +1166,27 @@ Since $(\log x)^+\le x$, $\E_P(\log(q_\theta/p))^+\le\E_P(q_\theta/p)\le1$, so $
 \begin{lemma}[Uniform law of large numbers]\label{lem:lenses:ulln}
 Let $\Theta$ be a compact metric space, $X,X_1,X_2,\dots$ \iid, and $f\colon\Xc\times\Theta\to\R$ measurable in
 $x$ and continuous in $\theta$ with $\E\sup_\theta|f(X,\theta)|<\infty$. Then $\theta\mapsto\E f(X,\theta)$ is
-continuous and $\sup_\theta|N^{-1}\sum_{i\le N}f(X_i,\theta)-\E f(X,\theta)|\convp0$.
+continuous and $\sup_\theta|N^{-1}\sum_{i\le N}f(X_i,\theta)-\E f(X,\theta)|\to0$ a.s., hence in probability.
 \end{lemma}
 
-This is \cite[Lemma~2.4]{NeweyMcFadden1994}; we do not reproduce the proof. The following theorem is due to
-White \cite{White1982}; its proof is the argument of Theorem~\ref{thm:config:consistency}.
+For compact $\Theta\subseteq\R^p$ this is \cite[Lemma~2.4]{NeweyMcFadden1994}; the classical proof works verbatim
+for compact metric spaces.
+
+\begin{proof}
+As $\Theta$ is separable and $f(x,\cdot)$ is continuous, suprema over open subsets of $\Theta$ are suprema over
+countable dense subsets, hence measurable. Put $M(\theta)=\E f(X,\theta)$, which is continuous by dominated
+convergence, $M_N(\theta)=N^{-1}\sum_{i\le N}f(X_i,\theta)$, and $\Delta_r(x,\theta)=\sup\{|f(x,\theta')-f(x,\theta)|:
+d(\theta',\theta)<r\}\le2\sup_{\theta'}|f(x,\theta')|$; by continuity and dominated convergence $\E\Delta_r(X,\theta)\to0$
+as $r\downarrow0$. Given $\epsilon>0$ choose radii $r_\theta$ with $\E\Delta_{r_\theta}(X,\theta)<\epsilon$ and finitely
+many balls $B(\theta_j,r_j)$, $r_j=r_{\theta_j}$, $j\le J$, covering $\Theta$. For $\theta$ in the $j$-th ball,
+$|M_N(\theta)-M(\theta)|\le|M_N(\theta_j)-M(\theta_j)|+N^{-1}\sum_{i\le N}\Delta_{r_j}(X_i,\theta_j)+\E\Delta_{r_j}(X,
+\theta_j)$. By the strong law of large numbers for the $2J$ integrable sequences $f(X_i,\theta_j)$ and
+$\Delta_{r_j}(X_i,\theta_j)$, the right side is eventually smaller than $3\epsilon$ for all $j$, a.s.; hence
+$\limsup_N\sup_\theta|M_N-M|\le3\epsilon$ a.s.\ for every $\epsilon>0$.
+\end{proof}
+
+The following theorem is due to White \cite{White1982}; its proof is the argument of
+Theorem~\ref{thm:config:consistency}.
 
 \begin{theorem}[Quasi-maximum likelihood converges to the pseudo-true parameter]\label{thm:lenses:qmle}
 Let $X_1,X_2,\dots$ be \iid\ with law $P$, $\E_P|\log p(X)|<\infty$, $\theta\mapsto\log q_\theta(x)$
@@ -1200,10 +1231,13 @@ $(1-\alpha)P\le P_\alpha$, so $P\ll P_\alpha$ with density at most $(1-\alpha)^{
 [w_\alpha f]=\E_Pf$ and $\E_{P_\alpha}[w_\alpha^2f^2]=\E_P[w_\alpha f^2]$.
 \end{proof}
 
-Mixing real and simulated data thus never inflates the variance by more than the factor
-$(1-\alpha)^{-1}$, whatever the mirage (the defensive mixtures of \cite{Hesterberg1995weighted}; for
-importance sampling in finance see \cite{Glasserman2004}), while amplification of rare features can
-reduce it drastically.
+Mixing real and simulated data thus never inflates the second moment $\E_Pf^2$ by more than the factor
+$(1-\alpha)^{-1}$, whatever the mirage; equivalently, the variance per draw is at most
+$(1-\alpha)^{-1}\Var_Pf+\alpha(1-\alpha)^{-1}(\E_Pf)^2$, i.e.\ at most $(1-\alpha)^{-1}$ times the variance of plain
+sampling when $\E_Pf=0$ (the defensive mixtures of \cite{Hesterberg1995weighted}; for importance sampling in
+finance see \cite{Glasserman2004}). No bound by a multiple of $\Var_Pf$ alone holds: for $f\equiv1$ plain sampling
+is exact, whereas $N\Var\hat\mu_N=\E_Pw_\alpha-1>0$ unless $\alpha=0$ or $Q=P$. On the other hand, amplification
+of rare features can reduce the variance drastically.
 
 \begin{example}[Amplifying a tail]\label{ex:lenses:tail}
 Let $P=\Nor(0,1)$, $A=(3,\infty)$, $p=P(A)=1.350\cdot10^{-3}$, and let the mirage be $\frac12P+\frac12\Nor(3,1)$,
@@ -1247,8 +1281,8 @@ Finally, the discrepancy between the simulated and the real world must be contro
 
 \begin{proposition}[Sim-to-real gap]\label{prop:lenses:simreal}
 (a) For laws $P,P'$ with finite first moments on a Polish metric space and every Lipschitz $f$,
-$|\E_Pf-\E_{P'}f|\le\Lip(f)\,W_1(P,P')$, where $W_1(P,P')=\inf\E\,d(X,X')$ over couplings of $P$ and $P'$. (b) If the simulator is calibrated with $\hat\theta_N\convp\theta^*$ and $\theta\mapsto\E_{Q_\theta}f$ is
-continuous, then $|\E_Pf-\E_{Q_{\hat\theta_N}}f|\le\Lip(f)\,W_1(P,Q_{\theta^*})+R_N$ with $R_N\convp0$.
+$|\E_Pf-\E_{P'}f|\le\Lip(f)\,W_1(P,P')$, where $W_1(P,P')=\inf\E\,d(X,X')$ over couplings of $P$ and $P'$. (b) If $P$ and $Q_{\theta^*}$ have finite first moments, the simulator is calibrated with $\hat\theta_N\convp
+\theta^*$, and $\theta\mapsto\E_{Q_\theta}f$ is finite and continuous, then $|\E_Pf-\E_{Q_{\hat\theta_N}}f|\le\Lip(f)\,W_1(P,Q_{\theta^*})+R_N$ with $R_N\convp0$.
 \end{proposition}
 
 \begin{proof}
@@ -1264,9 +1298,10 @@ error and a vanishing calibration error. In
 Example~\ref{ex:lenses:gaussmirage}, $W_1=\int|F_P-F_{Q}|\,\dd x=0.1394$, and the call payoffs $(x-K)^+$
 ($\Lip=1$) differ by $-0.0454$, $-0.0060$ and $+0.0121$ for $K=0,1,2$: the Gaussian mirage overvalues the
 at-the-money payoff and undervalues the out-of-the-money one, within the bound. For data of dimension
-$d\ge3$ at a node, the Wasserstein distance between the empirical measure of $N$ simulated points and its
-law decays like $N^{-1/d}$ for laws with a density \cite{Dudley1969,FournierGuillin2015}, whereas the Monte Carlo error for a
-fixed $f$ is of order $N^{-1/2}$; dimension-free comparisons of simulated and real data use the kernel
+$d\ge3$ at a node, the expected Wasserstein distance between the empirical measure of $N$ simulated points and
+its law is of order $N^{-1/d}$ for laws with a density (upper bounds under moment conditions, lower bounds because
+no measure carried by $N$ points is closer than a multiple of $N^{-1/d}$) \cite{Dudley1969,FournierGuillin2015},
+whereas the Monte Carlo error for a fixed $f$ is of order $N^{-1/2}$; dimension-free comparisons of simulated and real data use the kernel
 two-sample statistics of \cite{Gretton2012}, which formalize the \emph{inspection} arrows of the next
 paragraph.
 
@@ -1400,11 +1435,13 @@ Q_{\mathrm{upd}}((Z_t,M_t),\cdot)$; $(Z_t,M_t)$ is a time-homogeneous Markov cha
 \kappa_{\mathsf m}\big((z_{\mathsf m,t},(m_{e,t})_{e^+=\mathsf m}),\dd z_{\mathsf m,t+1}\big),
 \]
 so that the law factorizes along the directed acyclic graph with vertices $(\mathsf m,t)$, $(e,t)$ and edges
-$(e^-,t)\to(e,t)\to(e^+,t+1)$ and $(\mathsf m,t)\to(\mathsf m,t+1)$; messages of distinct arrows are
+$(e^-,t)\to(e,t)\to(e^+,t+1)$ and $(\mathsf m,t)\to(\mathsf m,t+1)$, the initial states $(Z_{\mathsf m,0})_{\mathsf m}$
+forming a single vertex unless $\nu_0$ is a product measure; messages of distinct arrows are
 conditionally independent given $Z_t$, and updates of distinct modules given $(Z_t,M_t)$.
-\item[(c)] (State-space model.) Let $A_t$ collect the navigation messages into $\mathsf R$, $O_t$ the
-messages of the arrows leaving $\mathsf R$, which are interpretation or inspection arrows with lenses
-$\ell_e$, and $Z^{\mathrm{ag}}_t=(Z_{\mathsf m,t})_{\mathsf m\ne\mathsf R}$. Then $\Prob(W_{t+1}\in\cdot\mid
+\item[(c)] (State-space model.) Assume that every arrow leaving $\mathsf R$ is an interpretation or an
+inspection arrow, with lens $\ell_e$ and encoder $\psi_e$ ($\psi_e=\mathrm{id}$ for inspection). Let $A_t$
+collect the navigation messages into $\mathsf R$, $O_t$ the messages of the arrows leaving $\mathsf R$, and
+$Z^{\mathrm{ag}}_t=(Z_{\mathsf m,t})_{\mathsf m\ne\mathsf R}$. Then $\Prob(W_{t+1}\in\cdot\mid
 \text{past},M_t)=\kappa_{\mathsf R}((W_t,A_t),\cdot)$, $\Prob(O_t\in\cdot\mid\text{past},Z_t)=\bigotimes_e\ell_e
 \delta_{\psi_e}(W_t,\cdot)$, and the agent's state evolves by kernels depending on $(Z^{\mathrm{ag}}_t,O_t)$
 and on messages generated from $Z^{\mathrm{ag}}_t$: the closed loop is a partially observed controlled
@@ -1425,8 +1462,8 @@ depends on messages only through $A_t$ and the messages leaving $\mathsf R$ are 
 \cdot)$; insert this in (b) and integrate out.
 \end{proof}
 
-Thus \emph{``framework POMDP possible''} \cite[p.~12]{FP} is confirmed by
-Theorem~\ref{thm:lenses:closedloop}(c) (belief recursions: Section~\ref{sec:walker}; the linear Gaussian case:
+Thus \emph{``framework POMDP possible''} \cite[p.~12]{FP} is made precise by
+Theorem~\ref{thm:lenses:closedloop}(c), for architectures whose arrows leaving Reality are lenses (belief recursions: Section~\ref{sec:walker}; the linear Gaussian case:
 Theorem~\ref{thm:obscnn:kalman}), and the information of an architecture is bounded by what its lenses read.
 
 \begin{proposition}[No module knows more than its lenses]\label{prop:lenses:infobound}
@@ -1572,9 +1609,9 @@ estimator $|O|^2$ of $|\theta|^2$ has bias $d/N$, and since $|O|^2=|\theta|^2+2N
 \Nor_d(0,\mathrm{Id}_d)$, $N\Var|O|^2=4|\theta|^2+2d/N\to4|\theta|^2+2\gamma$, whereas the fixed-$d$ delta method
 predicts $4|\theta|^2$ and no bias. The maximum likelihood estimator is moreover inadmissible for $d\ge3$
 (Theorem~\ref{thm:highdim:steinjs}), sample covariance matrices spread according to the Marchenko--Pastur law
-(Theorem~\ref{thm:highdim:mp}), and in logistic regression with $d/N\to\gamma$ the maximum likelihood
-estimator is biased away from zero and the likelihood-ratio statistic is not asymptotically $\chi^2$
-\cite{Sur2019modern}; see \cite[Ch.~1]{Wainwright2019} and \cite{BaiSilverstein2010}.
+(Theorem~\ref{thm:highdim:mp}), and in logistic regression with Gaussian covariates and $d/N\to\gamma$ the maximum
+likelihood estimator, where it exists, is biased away from zero and the likelihood-ratio statistic is not
+asymptotically $\chi^2$ \cite{Sur2019modern}; see \cite[Ch.~1]{Wainwright2019} and \cite{BaiSilverstein2010}.
 \end{remark}
 
 For readings in an infinite-dimensional separable Hilbert space (D3), $O=\theta+\sigma G$ with a centred
@@ -1603,6 +1640,6 @@ $p$-dimensional Gaussian shift with information $B^\top\Sigma^{-1}B$, saturating
 common noise (D1, Proposition~\ref{prop:lenses:highdim}); for $d/N\to\gamma>0$ the fixed-dimensional theory fails
 with excess risk $\gamma$ and excess variance $2\gamma$ (D2, Remark~\ref{rem:lenses:lanbreak}); in infinite dimension
 (D3) lenses are perfect or not according to the Cameron--Martin dichotomy; simulated and real data of dimension
-$d$ are compared in $W_1$ only at the rate $N^{-1/d}$ (paragraph~\thesection.8); and the insider value
+$d\ge3$ are compared in $W_1$ only at the rate $N^{-1/d}$ (paragraph~\thesection.8); and the insider value
 $I(G;X_{1:T})\le T\log m$ grows at most linearly in the horizon (Theorem~\ref{thm:lenses:insider}), whereas in a
 Brownian market it diverges as the horizon approaches the date of the known price (Example~\ref{ex:lenses:bridge}).

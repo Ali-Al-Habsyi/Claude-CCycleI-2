@@ -32,8 +32,8 @@ Microscale $\to$ Exascale''} \cite[p.~16]{FP}.
 
 These passages become the following formal objects. A node ``in higher-dimensions'' is in
 regime (D2) or (D3) of Definition~\ref{def:prelim:nodes}, measured by an effective rank, and
-several nodes stack into one of total dimension $D=\sum_vd_v$ (\thesection.1). On a
-``Financial Time Series Database'' the spectrum of the sample covariance matrix obeys the
+several nodes stack into one of total dimension $D=\sum_vd_v$ (\thesection.1). On the
+``Financial Time Series Databases'' the spectrum of the sample covariance matrix obeys the
 Marchenko--Pastur law instead of converging to the population spectrum, weak signals below a
 phase transition ``may barely
 be observable'' (\thesection.2), and the minimum-variance portfolio underestimates its risk
@@ -79,10 +79,13 @@ regimes (D1)--(D3) of Definition~\ref{def:prelim:nodes} are made precise as foll
 \begin{definition}[High-dimensional node]\label{def:highdim:node}
 (a) A \emph{high-dimensional node sequence} is a sequence of statistical experiments,
 indexed by the sample size $N\in\N$, in which the node datum takes values in
-$\R^{d_N}$ and $d_N/N\to\gamma\in[0,\infty]$. Regime (D1) is $d_N=d$ fixed; regime (D2) is
-$d_N\to\infty$, with the \emph{proportional} (or Kolmogorov) sub-regime
+$\R^{d_N}$ and $d_N/N\to\gamma\in[0,\infty]$. Regime (D1) is $d_N=d$ fixed (so $\gamma=0$);
+regime (D2) is, as in Definition~\ref{def:prelim:nodes}, $d_N\to\infty$ with
+$\gamma\in(0,\infty]$, comprising the \emph{proportional} (or Kolmogorov) sub-regime
 $\gamma\in(0,\infty)$ and the sub-regime $\gamma=\infty$ of unboundedly many more
-coordinates than observations.
+coordinates than observations. The intermediate case $d_N\to\infty$ with $\gamma=0$
+(moderately high dimension) is covered by those statements below that allow $\gamma=0$,
+such as Theorem~\ref{thm:highdim:gmv}(d).
 
 (b) A \emph{Hilbert node} (regime (D3)) is a node whose datum is a random element $X$ of
 a real separable Hilbert space $\Hc$ with $\E\norm X^2<\infty$. Its mean $m=\E X$ (a
@@ -166,8 +169,10 @@ returns of $d=30$ stocks over a trading day of $6.5$ hours give $N=78$. If the l
 a Brownian motion with zero drift and covariance matrix $\Sigma$ per trading day, the realized
 covariance matrix $\mathrm{RC}=\sum_{i\le78}\Delta X_i\Delta X_i^\top$ satisfies
 $78\,\mathrm{RC}\sim\mathrm W_{30}(78,\Sigma)$, as $\sqrt{78}\,\Delta X_i$ are \iid{}
-$\Nor_{30}(0,\Sigma)$; so \thesection.2--\thesection.3 apply to it (infill asymptotics for
-fixed $d$: Theorem~\ref{thm:continuum:rv}).
+$\Nor_{30}(0,\Sigma)$; so $\mathrm{RC}$ is the known-mean estimator $S_0$ of the rescaled
+increments, and the Wishart theory of \thesection.2--\thesection.3 applies to it with $78$
+degrees of freedom in place of $N-1$ (infill asymptotics for fixed $d$:
+Theorem~\ref{thm:continuum:rv}).
 \end{example}
 
 \Para{\thesection.2. The spectrum of the sample covariance matrix.} The sample covariance
@@ -263,9 +268,8 @@ near $[a_\gamma,b_\gamma]$, $\frac1d\tr S_N^{-1}\to\int x^{-1}\mathrm{MP}_{\gamm
 (\dd x)=1/(\sigma^2(1-\gamma))$ (direct integration): the plug-in precision matrix is
 inflated by the factor $1/(1-\gamma)$ of Corollary~\ref{cor:highdim:precision} below. For
 the database of Example~\ref{ex:highdim:nodes}(b), if the $500\times1260$ standardized returns
-are \iid{} with unit variance and a finite fourth moment, the eigenvalues of the sample
-covariance matrix asymptotically fill $[0.137,2.657]$, with condition number about $19.4$
-instead of $1$.
+are \iid{} with mean $0$, unit variance and a finite fourth moment, the eigenvalues of $S_N$
+asymptotically fill $[0.137,2.657]$, with condition number about $19.4$ instead of $1$.
 \end{remark}
 
 \begin{figure}[htbp]
@@ -314,7 +318,8 @@ eigenvalue limits for real (not necessarily Gaussian) data are due to Baik and S
 With $\gamma=0.5$ the threshold is $1+\sqrt{0.5}\approx1.707$: a spike $\ell=3$ gives
 $\hat\lambda_1\to3.75$ and squared overlap $0.7$, while $\ell=1.5$ gives the noise edge
 $2.914$ and an asymptotically orthogonal principal component: encoding the node by it
-retains asymptotically no alignment with $u_d$. A sparse signal is even harder to see.
+retains asymptotically no alignment with $u_d$. For a sparse signal in the mean, observed
+once, the detection threshold even grows with the dimension.
 
 \begin{proposition}[A needle among $d$ coordinates]\label{prop:highdim:needle}
 Let $d\ge2$, $a>0$, $X\sim\Nor_d(\theta,I_d)$, and let $P_0$ be the law of $X$ under
@@ -806,9 +811,12 @@ and the \emph{compatibility condition} holds if $\phi(S)>0$. Here $\Delta_S$ is 
 with the coordinates of $\Delta$ outside $S$ set to $0$.
 \end{definition}
 
-If the restricted eigenvalue of Bickel, Ritov and Tsybakov \cite{BickelRitovTsybakov2009},
-the infimum $\kappa^2$ of $\norm{\mathbf X\Delta}^2/(N\norm{\Delta_S}^2)$ over the same cone,
-is positive, then $\phi(S)\ge\kappa$, because $\norm{\Delta_S}_1^2\le s\norm{\Delta_S}^2$.
+Let $\kappa^2(S)$, the restricted eigenvalue constant of $S$, be the infimum of
+$\norm{\mathbf X\Delta}^2/(N\norm{\Delta_S}^2)$ over the same cone. If $\kappa(S)>0$, then
+$\phi(S)\ge\kappa(S)$, because $\norm{\Delta_S}_1^2\le s\norm{\Delta_S}^2$. The restricted
+eigenvalue condition of Bickel, Ritov and Tsybakov \cite{BickelRitovTsybakov2009} requires
+in addition the positivity of the minimum of such constants over all sets of size at most
+$s$, so it implies the compatibility condition.
 
 \begin{lemma}[The noise event]\label{lem:highdim:noise}
 In model \eqref{eq:highdim:sparse}, let $x>0$ and let $\lambda$ satisfy
@@ -1351,9 +1359,11 @@ The likelihood-ratio process $L_k=\frac{\dd P_h|_{\Fc_k}}{\dd P_0|_{\Fc_k}}=\exp
 \sum_{j\le k}(h_jx_j/\lambda_j-h_j^2/(2\lambda_j))\bigr)$ is a nonnegative
 $P_0$-martingale, and $\E_0L_k^2=e^{a_k}$, since $\E_0e^{2h_jx_j/\lambda_j-h_j^2/\lambda_j}
 =e^{h_j^2/\lambda_j}$.
-(a) If $a<\infty$, $(L_k)$ is bounded in $L^2(P_0)$, hence uniformly integrable, and by
-Doob's convergence theorem (Theorem~\ref{thm:prelim:doob}) $L_k\to L_\infty$ almost surely
-and in $L^1(P_0)$. For $A\in\Fc_k$ and $l\ge k$, $P_h(A)=\E_0[L_l\ind_A]\to\E_0[L_\infty
+(a) If $a<\infty$, $(L_k)$ is bounded in $L^2(P_0)$, so by Doob's convergence theorem
+(Theorem~\ref{thm:prelim:doob}) $L_k\to L_\infty$ almost surely; moreover, by orthogonality
+of martingale increments, $\E_0(L_l-L_k)^2=\E_0L_l^2-\E_0L_k^2=e^{a_l}-e^{a_k}\to0$ as
+$l\ge k\to\infty$, so $(L_k)$ is Cauchy in $L^2(P_0)$ and $L_k\to L_\infty$ also in $L^2(P_0)$,
+hence in $L^1(P_0)$. For $A\in\Fc_k$ and $l\ge k$, $P_h(A)=\E_0[L_l\ind_A]\to\E_0[L_\infty
 \ind_A]$, so the two measures $P_h$ and $L_\infty\cdot P_0$ agree on the $\pi$-system
 $\bigcup_k\Fc_k$, hence on $\Fc_\infty$. Under $P_0$, $\log L_k=\sum_{j\le k}(h_j/
 \sqrt{\lambda_j})\xi_j-a_k/2$ with \iid{} $\xi_j=x_j/\sqrt{\lambda_j}\sim\Nor(0,1)$; this is an
@@ -1388,7 +1398,8 @@ $\xi_j=(R_j-\mu_j)/\sigma_j$: an equivalent martingale measure.
 $\vartheta^{(k)}_j=(\mu_j/\sigma_j^2)/a_k$ for $j\le k$ (with $a_k=\sum_{j\le k}\mu_j^2/
 \sigma_j^2>0$) have gains $G_k=\sum_{j\le k}\vartheta^{(k)}_jR_j$ with $\E G_k=1$ and
 $\Var G_k=1/a_k\to0$: an asymptotic arbitrage in the mean--variance sense, with Sharpe ratio
-$\sqrt{a_k}\to\infty$.
+$\sqrt{a_k}\to\infty$. The rescaled positions $a_k^{1/4}\vartheta^{(k)}$ have gains with
+mean $a_k^{1/4}\to\infty$ and variance $a_k^{-1/2}\to0$.
 \end{enumerate}
 \end{corollary}
 
@@ -1399,14 +1410,17 @@ $\frac{\dd\Q_0}{\dd\Prob}=1/L_\infty$, and inserting $x_j=\mu_j+\sigma_j\xi_j$ g
 $-\sum_j\mu_j(\mu_j+\sigma_j\xi_j)/\sigma_j^2+a/2=-\sum_j(\mu_j/\sigma_j)\xi_j-a/2$. In (b),
 singularity is Proposition~\ref{prop:highdim:kakutani}(b), and
 $\E G_k=\sum_{j\le k}\mu_j^2/(\sigma_j^2a_k)=1$, $\Var G_k=\sum_{j\le k}\mu_j^2/(\sigma_j^2
-a_k^2)=1/a_k$.
+a_k^2)=1/a_k$, by independence of the $R_j$; multiplying the positions by $a_k^{1/4}$
+multiplies the mean by $a_k^{1/4}$ and the variance by $a_k^{1/2}$.
 \end{proof}
 
 When the $\sigma_j$ are bounded away from $0$ and $\infty$, $a<\infty$ is equivalent to
-$\sum_j\mu_j^2<\infty$, the square-summability condition on mispricings of the arbitrage
-pricing theory without factors (Theorem~\ref{thm:count:apt}, with $\lambda_0=0$ as the $R_j$
-are excess returns), here appearing as the Cameron--Martin condition of a Gaussian
-Hilbert node; for equivalent martingale measures in general see Section~\ref{sec:continuum}.
+$\sum_j\mu_j^2<\infty$. This is the analogue, for excess returns (intercept $\lambda_0=0$) and
+a market without factors, of the square-summability of mispricings in the arbitrage pricing
+theory (Theorem~\ref{thm:count:apt}, stated there for zero-cost portfolios of risky assets,
+with a free intercept $\lambda_0$); here it appears as the Cameron--Martin condition of a
+Gaussian Hilbert node. For equivalent martingale measures in general see
+Section~\ref{sec:continuum}.
 We turn to estimation at a Hilbert node.
 
 \begin{proposition}[Empirical covariance operator]\label{prop:highdim:covop}
@@ -1455,7 +1469,16 @@ estimator $\hat C_0=\frac1N\sum_{i\le N}X_i\otimes X_i$ satisfies
 \[c_1\norm C_{\mathrm{op}}\max\Bigl(\sqrt{\tfrac{\mathrm r(C)}N},\tfrac{\mathrm r(C)}N\Bigr)
 \le\E\lVert \hat C_0-C\rVert_{\mathrm{op}}\le c_2\norm C_{\mathrm{op}}\max\Bigl(\sqrt{\tfrac{\mathrm
 r(C)}N},\tfrac{\mathrm r(C)}N\Bigr).\]
-We do not reproduce the proof.
+Koltchinskii and Lounici state this, for Banach spaces, with $(\E\norm X)^2/\norm
+C_{\mathrm{op}}$ in place of $\mathrm r(C)$; in a Hilbert space the two agree up to absolute
+constants, since $\tr C/\pi\le(\E\norm X)^2\le\E\norm X^2=\tr C$. (Write
+$X=\sum_j\sqrt{\lambda_j}\,\xi_je_j$ as in Definition~\ref{def:highdim:gaussian}, with
+$\lambda_1=\norm C_{\mathrm{op}}$. If $\mathrm r(C)\ge2$: the map $(\xi_1,\dots,\xi_k)\mapsto
+(\sum_{j\le k}\lambda_j\xi_j^2)^{1/2}$ is $\lambda_1^{1/2}$-Lipschitz, so the Gaussian
+Poincar\'e inequality \cite[Chapter~3]{BoucheronLugosiMassart2013} and $k\to\infty$ give
+$\Var\norm X\le\lambda_1\le\tr C/2$, whence $(\E\norm X)^2=\tr C-\Var\norm X\ge\tr C/2$. If
+$\mathrm r(C)<2$: $(\E\norm X)^2\ge(\E|\ip X{e_1}|)^2=2\lambda_1/\pi>\tr C/\pi$.) We do not
+reproduce the proof of the theorem.
 \end{theorem}
 
 A node of any nominal dimension thus behaves like a node of dimension $\mathrm r(C)$, the
@@ -1552,7 +1575,7 @@ conditions, at an exponential computational cost.
 Let $d\ge1$, $1\le s\le d$, $\sigma>0$, $B>0$ and $\varepsilon>0$ with $B/\varepsilon\in\N$,
 let $G=\varepsilon\Z\cap[-B,B]$, $\Theta_s=\{\theta\in G^d:\norm\theta_0\le s\}$, and let
 $w$ be the uniform prior on $\Theta_s$. At times $t=1,2,\dots$ an agent chooses a lens
-reading $x_t\in[-1,1]^d$ by an arbitrary, possibly randomized, history-dependent policy
+reading (design vector) $x_t\in[-1,1]^d$ by an arbitrary, possibly randomized, history-dependent policy
 whose law does not depend on the environment, and then observes $y_t$, whose conditional law
 given the history $h_{<t}$ and $x_t$ is $p_\theta(\cdot\mid x_t)=\Nor(\ip\theta{x_t},
 \sigma^2)$ under the environment $\theta$. The mixture predictor is
@@ -1673,7 +1696,8 @@ if $D\le N-2$ almost surely. For nodes arriving (R4) as a Poisson process of rat
 with \iid{} dimensions of mean $\bar d$, a balanced window of relative length $\kappa$ is in
 the proportional regime $\gamma_\kappa=\varrho\bar d(1-\kappa)/\kappa$ of
 Theorems~\ref{thm:highdim:mp}, \ref{thm:highdim:lw}, \ref{thm:highdim:gmv}, and for
-independent assets the best window of a plug-in investor keeps $\gamma<\frac12$
+independent assets of equal variance the best window of a plug-in investor keeps
+$\gamma<\frac12$
 (Proposition~\ref{prop:highdim:arrival}). For countably many nodes (R5),
 Lemma~\ref{lem:highdim:stack}(a) yields a Hilbert node if $\sum_v\E\norm{X^v}^2<\infty$, and
 a continuum of nodes yields one in $L^2(\nu)$ (Lemma~\ref{lem:highdim:stack}(b)); the
