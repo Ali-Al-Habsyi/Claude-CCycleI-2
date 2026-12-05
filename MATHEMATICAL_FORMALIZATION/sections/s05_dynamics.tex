@@ -1,0 +1,1335 @@
+% =====================================================================
+%  Section 5 (s05_dynamics): Dynamics of the observer.
+%  Formalizes [FP] pp. 1--2, 8, 10--13, 17, 21--22, 28, 30, 32.
+% =====================================================================
+\PartTitle{DYNAMICS OF THE OBSERVER}{LINEAR SYSTEMS, MATRIX EXPONENTIALS AND CONTINUOUS-TIME MOTION}\label{sec:dynamics}
+
+\Para{Correspondence with \FP.} \FP{} tests its programme by a ``First (and quick)
+technicality check by solving mathematical problems'' \cite[p.~10]{FP}: \emph{``Sample.
+Let location equal acceleration. Express location in terms of time. [\dots] Clear example
+for utility in solution is efficiency gains for software-encoding of movement
+reinforcement-learning agent.''} The items \emph{``One''} ($x(t)=e^{tA}x_0$ for
+diagonalizable $A$), \emph{``Two''} (\emph{``Extend matrices $A'$ and $B'$ to invertible
+matrices''}), \emph{``Three''} (powers of a Jordan block) and \emph{``Four''} (the Fibonacci
+matrix and \emph{``the `Golden Ratio' [\dots] $\phi$''}) are followed by the
+\emph{``Matrix-exponentials sample computations''} with the shift $N$, \emph{``$\tilde
+A=\lambda I+N$''}, $e^{tA}$ and $e^{t\tilde A}$ \cite[pp.~10--12]{FP}. The observer moves:
+\emph{``Path-planning in obstacle circumvention feasible by incorporation of setting specific
+obstacle-type in pseudospectral control for unknown ocean currents, generalizable to air
+currents''}, \emph{``path planning for underactuated vehicle or roamer''} \cite[p.~1]{FP},
+\emph{``(Space/Ocean)craft navigation policy [\dots] may bear hints towards dynamics of
+observer over space of observables''} \cite[p.~2]{FP}, with \emph{``Time-interval between
+movements tweakable, e.g.\ 4 seconds to 4 days''} \cite[p.~8]{FP}. The observer
+remembers: \emph{``$\CrossDL=[\mathrm{CrossCNNRNN}]$''} \cite[p.~12]{FP}, with a
+\emph{``definition state history, either static past observations over time intervals, or
+past sequences of static observation within one time-frame''} \cite[p.~13]{FP}, and
+\emph{``Navigation through observables is an observable learnable by, e.g., RNN constructed
+by Chip placement''} \cite[p.~2]{FP}. A \emph{``portal, between simulation in full
+continuity [\dots] or simulation in partial discretization''} is requested
+\cite[p.~17]{FP}. We take the currents to be flows of an incompressible fluid, as in the
+official description of the Navier--Stokes problem quoted in \cite[pp.~21--22]{FP}:
+\emph{``Equation (0.2) just says that the fluid is incompressible''} \cite[p.~21]{FP}, and
+possibly periodic: \emph{``Alternatively, to rule out problems at infinity we may look for
+spatially periodic solutions''} \cite[p.~22]{FP}. The conditions (0.1)--(0.11) and the
+statements (A)--(D) of that description are the conditions
+\eqref{eq:millennium:ns1}--\eqref{eq:millennium:ns11} of Definition~\ref{def:millennium:ns}
+and Problems~\ref{prob:millennium:nsA}--\ref{prob:millennium:nsD} of
+Section~\ref{sec:millennium}; the deviations of the transcription in \FP{} that concern this
+section are recorded in Remark~\ref{rem:dynamics:ns}. Finally,
+\emph{``(Dynamical Systems) ODE I $\to$ PDE I $\to$ PDE II (Functional Analytic)''} follow
+Hutter's universal artificial intelligence in the order of script-coverage
+\cite[p.~28]{FP}.
+
+The formal objects are the following. Paragraph~\thesection.1: the exponential in a unital
+Banach algebra (matrices of any size and, for $d=\infty$, bounded operators on a Hilbert
+space) and the linear evolution it generates. Paragraph~\thesection.2: exact versions of
+the items One--Four and of the sample computations; each discrepancy with \FP{} is recorded
+in a Remark ``Correction to \FP''. Paragraph~\thesection.3: linear recurrent networks, whose
+discrete-time states, fading memory and training gradients are those of
+Section~\ref{sec:obscnn}, where recurrent cross-observation is formalized; we add Duhamel's
+formula for continuous-time networks, the two-sided bound by which the Jordan form determines
+the growth of the Jacobians, and a discrete bound on their transient growth, and read the state
+history $h_s$ as a memory window. Paragraph~\thesection.4: continuous-time
+Markov chains on data-nodes, in particular on the DL-StarSystem of order $n$
+(Definition~\ref{def:star:system}), with a continuum of nodes, growing node sets and
+products over nodes. Paragraph~\thesection.5: controlled motion $\dot x=u(x,t)+Ba(t)$ in a
+current $u$, in particular in periodic Navier--Stokes flows, whose formulation is that of
+Definition~\ref{def:millennium:ns} in Section~\ref{sec:millennium}, and in stochastic
+currents. Paragraph~\thesection.6: the Hamilton--Jacobi--Bellman equation, the discrete
+Bellman scheme as the portal to the reinforcement learning of Section~\ref{sec:walker}, and
+the pseudospectral approximation and statistical estimation of an unknown current. The time
+between movements becomes the holding time of a continuous-time chain, or the step $h$ of a
+discretization.
+
+\Para{Standing notation.} \FP{} uses $n$ for powers, for the dimension of the fluid
+domain and for the number of data-nodes. We write $k$ for powers, $m$ for the dimension of
+the space in which the observer moves (locally also for the size of a Jordan block or the
+number of states of a node), $n=\abs V$ for the number of data-nodes
+(Definition~\ref{def:prelim:nodes}) and $d=\sum_vd_v\in\N\cup\{\infty\}$ for the total
+dimension of the node data, whose state space is the Hilbert direct sum
+$\Hc_V=\bigoplus_{v\in V}\Hc_v$ with $\Hc_v=\R^{d_v}$, or $\Hc_v$ a separable Hilbert space
+if $d_v=\infty$ (for $n=\infty$, the square-summable elements of the product
+$\prod_{v\in V}\Hc_v$ of Definition~\ref{def:prelim:nodes}). In Paragraphs~\thesection.3
+and~\thesection.6, $\ell$ denotes a loss, respectively a running cost, not a lens; in
+Paragraph~\thesection.6, $V$ and $V_h$ denote value functions, not node sets. Further,
+$\abs\cdot$ is the Euclidean norm, $\norm\cdot$ an operator norm,
+$J$ an all-ones matrix from Paragraph~\thesection.4 on (before, $J$ denotes Jordan matrices;
+$J_m(\lambda)$ always denotes a Jordan block),
+$\mathbf 1$ an all-ones vector, $e_j$ a unit vector, $\mathsf U(V)$
+the uniform law on a finite set $V$, $\mathsf U_n=\mathsf U(\{1,\dots,n\})$,
+$\ln^+x=\max\{\ln x,0\}$, and $\TV(\mu,\nu)=\sup_A\abs{\mu(A)-\nu(A)}$.
+
+\Para{\thesection.1. The exponential in a Banach algebra.} The results of this paragraph
+hold verbatim for matrices of every size and for bounded operators on infinite-dimensional
+spaces; this is how the regime $d_v=\infty$ (D3) enters.
+
+\begin{definition}[Banach algebra; exponential]\label{def:dynamics:exp}
+A \emph{unital Banach algebra} is a real or complex Banach space $(\mathfrak A,\norm\cdot)$
+with an associative bilinear multiplication and a unit $I$ such that $\norm I=1$ and
+$\norm{AB}\le\norm A\norm B$. Examples are $M_d(\C)$ and $M_d(\R)$ with the operator norm of
+a norm on $\C^d$, respectively $\R^d$, and the algebra $\mathcal L(E)$ of bounded operators
+on a Banach space $E$, e.g.\ $E=\Hc_V$. The \emph{exponential} of $A\in\mathfrak A$ is
+$e^A=\sum_{k=0}^\infty A^k/k!$.
+\end{definition}
+
+\begin{lemma}\label{lem:dynamics:series}
+For $A\in\mathfrak A$ the series $e^A$ converges absolutely, $\norm{e^A}\le e^{\norm A}$,
+and $\norm{e^A-\sum_{k<K}A^k/k!}\le e^{\norm A}\norm A^K/K!$ for every $K\in\N$.
+\end{lemma}
+
+\begin{proof}
+By submultiplicativity $\norm{A^k}\le\norm A^k$, so $\sum_k\norm{A^k}/k!\le
+e^{\norm A}$, and absolutely convergent series converge in Banach spaces. Moreover
+$\sum_{k\ge K}x^k/k!=\frac{x^K}{K!}\sum_{j\ge0}\frac{K!\,x^j}{(K+j)!}\le\frac{x^K}{K!}e^x$
+for $x\ge0$, since $K!/(K+j)!\le1/j!$.
+\end{proof}
+
+\begin{proposition}\label{prop:dynamics:commuting}
+If $A,B\in\mathfrak A$ commute, then $e^{A+B}=e^Ae^B$. Consequently: (a)
+$e^{(s+t)A}=e^{sA}e^{tA}$, and $e^A$ is invertible with inverse $e^{-A}$; (b)
+$e^{SAS^{-1}}=Se^AS^{-1}$ for invertible $S$; (c) $t\mapsto e^{tA}$ is differentiable in
+norm, with $\frac{\dd}{\dd t}e^{tA}=Ae^{tA}=e^{tA}A$.
+\end{proposition}
+
+\begin{proof}
+Since $A$ and $B$ commute, the binomial formula holds for $(A+B)^k$. The double series
+$\sum_{j,l\ge0}A^jB^l/(j!\,l!)$ converges absolutely, its norms summing to at most
+$e^{\norm A+\norm B}$, and may be summed in any order: summing over $j$ and $l$ separately
+gives $e^Ae^B$, as multiplication is continuous, and summing along the diagonals $j+l=k$
+gives $\sum_k(A+B)^k/k!=e^{A+B}$. (a) follows for the pairs $sA,tA$
+and $A,-A$; (b) from $(SAS^{-1})^k=SA^kS^{-1}$ and the continuity of $X\mapsto SXS^{-1}$.
+(c) By (a), $h^{-1}(e^{(t+h)A}-e^{tA})-Ae^{tA}=h^{-1}(e^{hA}-I-hA)\,e^{tA}$, and by
+Lemma~\ref{lem:dynamics:series} with $K=2$, the norm of $h^{-1}(e^{hA}-I-hA)$ is at most
+$\frac12\abs h\norm A^2e^{\abs h\norm A}\to0$; finally $Ae^{tA}=e^{tA}A$ termwise.
+\end{proof}
+
+\begin{theorem}[Linear evolution]\label{thm:dynamics:linear}
+Let $E$ be a Banach space, $A\in\mathcal L(E)$, $\mathcal I\subseteq\R$ an interval
+containing $0$, $g\in C(\mathcal I;E)$ and $x_0\in E$. Then $\dot x=Ax+g$, $x(0)=x_0$, has
+exactly one solution $x\in C^1(\mathcal I;E)$, namely
+\begin{equation}\label{eq:dynamics:voc}
+x(t)=e^{tA}x_0+\int_0^te^{(t-s)A}g(s)\,\dd s\qquad(t\in\mathcal I).
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+If $x$ is a solution, Proposition~\ref{prop:dynamics:commuting}(c) and the product rule give
+$\frac{\dd}{\dd t}(e^{-tA}x(t))=e^{-tA}g(t)$; integrating and multiplying by $e^{tA}$ gives
+\eqref{eq:dynamics:voc}. Conversely, the right-hand side of \eqref{eq:dynamics:voc} equals
+$e^{tA}(x_0+\int_0^te^{-sA}g(s)\dd s)$, and differentiation shows that it is a solution.
+\end{proof}
+
+\begin{example}[Node-block generators; $n=\infty$, $d_v=\infty$]\label{ex:dynamics:blocks}
+If $V$ is countable and $(Ax)_v=A_vx_v$ on $\Hc_V$ with $\sup_v\norm{A_v}<\infty$, then
+$A^k=\bigoplus_vA_v^k$ and, the coordinate maps being continuous,
+$e^{tA}=\bigoplus_ve^{tA_v}$, $\norm{e^{tA}}=\sup_v\norm{e^{tA_v}}$: independent linear node
+dynamics are well posed for countably many nodes of infinite dimension, uniformly in the node
+count. Unbounded generators (e.g.\ $\bigoplus_{v\in\N}(-v)$ on $\ell^2(\N)$, or the Laplacian)
+generate semigroups for $t\ge0$ only \cite{Pazy1983,EngelNagel2000}.
+\end{example}
+
+\begin{theorem}[Jordan normal form {\cite[Chapter~3]{HornJohnson2013}}]\label{thm:dynamics:jordan}
+For every $A\in M_d(\C)$ there are an invertible $S$ and Jordan blocks
+$J_{m_i}(\lambda_i)=\lambda_iI_{m_i}+N_{m_i}$, $1\le i\le r$, $\sum_im_i=d$, where $N_m$ is
+the $m\times m$ matrix with entries $1$ at the positions $(i,i+1)$ and $0$ elsewhere, such
+that $A=S(J_{m_1}(\lambda_1)\oplus\dots\oplus J_{m_r}(\lambda_r))S^{-1}$; the blocks are
+unique up to their order. We do not reproduce the proof.
+\end{theorem}
+
+\begin{corollary}\label{cor:dynamics:jordan}
+In this situation
+$e^{tA}=S(e^{tJ_{m_1}(\lambda_1)}\oplus\dots\oplus e^{tJ_{m_r}(\lambda_r)})S^{-1}$, with
+$e^{tJ_m(\lambda)}$ as in Proposition~\ref{prop:dynamics:shift}(c) below; every entry of
+$e^{tA}$ is a linear combination of the functions $t^je^{\lambda_it}$, $0\le j<m_i$; and
+$\det e^A=e^{\tr A}$.
+\end{corollary}
+
+\begin{proof}
+Use Proposition~\ref{prop:dynamics:commuting}(b) and compute powers of block-diagonal
+matrices blockwise. With $J=\bigoplus_iJ_{m_i}(\lambda_i)$, $e^J$ is upper triangular with
+diagonal entries $e^{\lambda_i}$, each repeated $m_i$ times, so
+$\det e^A=\det e^J=e^{\tr J}=e^{\tr A}$.
+\end{proof}
+
+\Para{\thesection.2. The computations of \FP, corrected and proved.} We follow
+\cite[pp.~10--12]{FP}. Where \FP{} writes a matrix as $[[a\ b]^\top\,[c\ d]^\top]$, the
+comparison of its item Three with its later display of $A^k$ \cite[p.~10]{FP} shows that the
+bracket lists the \emph{rows} $(a\ b)$ and $(c\ d)$.
+
+\begin{proposition}[Item One]\label{prop:dynamics:one}
+Let $A=CDC^{-1}\in M_d(\C)$, where $C$ is invertible and $D=\diag(\lambda_1,\dots,\lambda_d)$,
+and put $v_j=Ce_j$ and $c=C^{-1}x_0$. Then $Av_j=\lambda_jv_j$ and
+\begin{equation}\label{eq:dynamics:one}
+e^{tA}x_0=C\diag(e^{\lambda_1t},\dots,e^{\lambda_dt})\,C^{-1}x_0
+=\sum_{j=1}^dc_j\,e^{\lambda_jt}\,v_j,\qquad c_j=e_j^\top C^{-1}x_0 .
+\end{equation}
+The same holds for $d=\infty$ if $C$ is a bounded bijection of $\ell^2(\N)$ onto a separable
+Hilbert space (so that $(v_j)$ is a Riesz basis) and $(\lambda_j)$ is bounded, the series
+converging in norm.
+\end{proposition}
+
+\begin{proof}
+$Av_j=CDe_j=\lambda_jv_j$, and $e^{tA}=Ce^{tD}C^{-1}$ by
+Proposition~\ref{prop:dynamics:commuting}(b). As $D^k$ is diagonal and
+$X\mapsto\ip{Xc}{e_j}$ is continuous, the $j$-th coordinate of $e^{tD}c$ is
+$\sum_k\frac{(t\lambda_j)^k}{k!}c_j=e^{\lambda_jt}c_j$; so $e^{tD}c=\sum_je^{\lambda_jt}c_je_j$,
+and $C$ maps this series to $\sum_jc_je^{\lambda_jt}v_j$. For $d=\infty$, $C^{-1}$ is bounded
+by the bounded inverse theorem and $\norm D=\sup_j\abs{\lambda_j}$, and the same argument
+applies in $\ell^2(\N)$.
+\end{proof}
+
+\begin{remark}[Correction to {\cite[p.~10]{FP}}]\label{rem:dynamics:one}
+\FP{} writes $c_j=C^{-1}x_0e_j$, a product of two column vectors, which is undefined; the
+coefficient is the coordinate $e_j^\top C^{-1}x_0$. With this reading (and the summation
+bound $m$ of \FP{} equal to $d$), item One is correct.
+\end{remark}
+
+\begin{proposition}[Location equals acceleration]\label{prop:dynamics:sample}
+Let $E$ be a Banach space, $K\in\mathcal L(E)$, and norm $E\times E$ by
+$\norm{(y,z)}=\max\{\norm y,\norm z\}$. A function $y\in C^2(\R;E)$ satisfies $\ddot y=Ky$
+if and only if $x=(y,\dot y)$ satisfies $\dot x=M_Kx$,
+$M_K=\begin{psmallmatrix}0&I\\K&0\end{psmallmatrix}$, and then $x(t)=e^{tM_K}x(0)$ with
+\begin{equation}\label{eq:dynamics:MK}
+e^{tM_K}=\begin{pmatrix}\mathrm C_K(t)&\mathrm S_K(t)\\ K\,\mathrm S_K(t)&\mathrm C_K(t)\end{pmatrix},
+\quad
+\mathrm C_K(t)=\sum_{k\ge0}\frac{t^{2k}K^k}{(2k)!},\quad
+\mathrm S_K(t)=\sum_{k\ge0}\frac{t^{2k+1}K^k}{(2k+1)!}.
+\end{equation}
+For $E=\R$ and $K=1$ (``location equals acceleration'' in the sense of \FP),
+$M=\begin{psmallmatrix}0&1\\1&0\end{psmallmatrix}$,
+$e^{tM}=\begin{psmallmatrix}\cosh t&\sinh t\\\sinh t&\cosh t\end{psmallmatrix}$, and the
+location in terms of time is
+\begin{equation}\label{eq:dynamics:location}
+y(t)=y(0)\cosh t+\dot y(0)\sinh t
+=\tfrac12\big(y(0)+\dot y(0)\big)e^{t}+\tfrac12\big(y(0)-\dot y(0)\big)e^{-t};
+\end{equation}
+$y^2-\dot y^2$ is constant along solutions (Figure~\ref{fig:dynamics:saddle}).
+\end{proposition}
+
+\begin{proof}
+As $\dot x=(\dot y,\ddot y)$ and $M_Kx=(\dot y,Ky)$, the equations are equivalent, and
+Theorem~\ref{thm:dynamics:linear} with $\mathcal I=\R$ gives $x(t)=e^{tM_K}x(0)$. Since
+$M_K^{2k}=\diag(K^k,K^k)$ and $M_K^{2k+1}=\begin{psmallmatrix}0&K^k\\K^{k+1}&0\end{psmallmatrix}$,
+splitting the exponential series into even and odd terms gives \eqref{eq:dynamics:MK}. For
+$K=1$, $\mathrm C_1=\cosh$, $\mathrm S_1=\sinh$; and $\frac{\dd}{\dd t}(y^2-\dot y^2)=2\dot
+y(y-\ddot y)=0$.
+\end{proof}
+
+For an observer whose data-nodes all obey this law, $E=\Hc_V$ and $K=I$; interlinks enter
+through non-diagonal $K$ (e.g.\ $K=I-\kappa L\otimes I$ with a graph Laplacian $L$), and
+$K=-\omega^2I$ gives oscillations, $\mathrm C_K(t)=\cos(\omega t)I$.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=0.7,>={Stealth[length=5pt]}]
+\draw[->] (-3.1,0) -- (3.3,0) node[right] {$y$};
+\draw[->] (0,-2.9) -- (0,3.1) node[above] {$\dot y$};
+\draw[dashed] (-2.6,-2.6) -- (2.6,2.6) node[above right] {$\dot y=y$};
+\draw[dashed] (-2.6,2.6) -- (2.6,-2.6) node[below right] {$\dot y=-y$};
+\foreach \rr/\smax/\sa in {0.5/2.35/1.2,1.0/1.65/0.8,1.5/1.2/0.6}{
+  \draw[thick] plot[domain=-\smax:\smax,smooth,samples=40,variable=\x]
+     ({\rr*cosh(\x)},{\rr*sinh(\x)});
+  \draw[thick] plot[domain=-\smax:\smax,smooth,samples=40,variable=\x]
+     ({-\rr*cosh(\x)},{-\rr*sinh(\x)});
+  \draw[thick] plot[domain=-\smax:\smax,smooth,samples=40,variable=\x]
+     ({\rr*sinh(\x)},{\rr*cosh(\x)});
+  \draw[thick] plot[domain=-\smax:\smax,smooth,samples=40,variable=\x]
+     ({-\rr*sinh(\x)},{-\rr*cosh(\x)});
+  \draw[thick,->] ({\rr*cosh(\sa-0.06)},{\rr*sinh(\sa-0.06)})
+     -- ({\rr*cosh(\sa)},{\rr*sinh(\sa)});
+  \draw[thick,->] ({-\rr*cosh(\sa-0.06)},{-\rr*sinh(\sa-0.06)})
+     -- ({-\rr*cosh(\sa)},{-\rr*sinh(\sa)});
+  \draw[thick,->] ({\rr*sinh(\sa-0.06)},{\rr*cosh(\sa-0.06)})
+     -- ({\rr*sinh(\sa)},{\rr*cosh(\sa)});
+  \draw[thick,->] ({-\rr*sinh(\sa-0.06)},{-\rr*cosh(\sa-0.06)})
+     -- ({-\rr*sinh(\sa)},{-\rr*cosh(\sa)});
+}
+\fill (0,0) circle (1.5pt);
+\end{tikzpicture}
+\caption{``Let location equal acceleration'' \cite[p.~10]{FP}: phase portrait of
+$\dot x=Mx$, $x=(y,\dot y)$. Trajectories are arcs of the hyperbolas
+$y^2-\dot y^2=\mathrm{const}$, traversed as indicated; the dashed lines are the eigenlines
+of $M$ (eigenvalues $\pm1$), and the origin is a saddle.}
+\label{fig:dynamics:saddle}
+\end{figure}
+
+\begin{remark}[Correction to {\cite[p.~10]{FP}}]\label{rem:dynamics:two}
+\FP{} writes $\ddot y-y=\ddot y+\dot y-\dot y-y=A'\dot x+B'x$ for $x=(y,\dot y)^\top$, i.e.\
+$A'=(1\ \ 1)$, $B'=(-1\ \ {-1})$, completes $A',B'$ by second rows $\alpha,\beta$ to
+invertible $\hat A,\hat B$, and solves $\dot x=\hat A^{-1}\hat Bx$. (a) From $\hat A\dot
+x+\hat Bx=0$ follows $\dot x=-\hat A^{-1}\hat Bx$. (b) The completed system has exactly the
+solutions $(y,\dot y)^\top$ of $\ddot y=y$ if and only if $-\hat A^{-1}\hat B=M$: both
+solution sets are of the form $\{e^{tC}x_0:x_0\in\R^2\}$
+(Theorem~\ref{thm:dynamics:linear}), and differentiation at $t=0$ identifies the generators.
+As $\hat B=-\hat AM$ holds in its first row ($A'M=(1\ \ 1)$), this is equivalent to
+$\beta=-\alpha M=-(\alpha_2\ \ \alpha_1)$; e.g.\ $\alpha=(1\ \ 0)$, $\beta=(0\ \ {-1})$ adds
+the kinematic identity $\dot x_1=x_2$. (c) The ``illustratory extensions'' of \FP{} are
+\[
+A=[[1\ 0]^\top\,[-1\ 1]^\top]=\begin{pmatrix}1&0\\-1&1\end{pmatrix},\qquad
+B=[[-1\ 0]^\top\,[1\ 1]^\top]=\begin{pmatrix}-1&0\\1&1\end{pmatrix}
+\]
+(or their transposes, if the brackets list columns). They contain neither $A'$ nor $B'$ as a
+row, and $\pm A^{-1}B$ equals $\pm\diag(-1,1)$, respectively
+$\pm\begin{psmallmatrix}-1&2\\0&1\end{psmallmatrix}$, never $M$; these matrices have the
+eigenvalues $\pm1$ of $M$ but differ from $M$, and along a solution of
+$\dot x=\pm\diag(-1,1)x$, for instance, $x_2=\dot x_1$ holds only if $x\equiv0$. The system of
+\FP{} therefore does not describe $(y,\dot y)$; the solution is \eqref{eq:dynamics:location}.
+\end{remark}
+
+\begin{proposition}[Item Three]\label{prop:dynamics:three}
+For $\lambda\in\C$, $J=J_2(\lambda)=\begin{psmallmatrix}\lambda&1\\0&\lambda\end{psmallmatrix}$,
+every integer $k\ge1$ and every $t\in\R$,
+\begin{equation}\label{eq:dynamics:three}
+J^k=\begin{pmatrix}\lambda^k&k\lambda^{k-1}\\0&\lambda^k\end{pmatrix},\qquad
+e^{tJ}=e^{\lambda t}\begin{pmatrix}1&t\\0&1\end{pmatrix}.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+This is the case $m=2$ of Proposition~\ref{prop:dynamics:shift}(b),(c) below:
+$J=\lambda I+N_2$, $N_2^2=0$, so $J^k=\lambda^kI+k\lambda^{k-1}N_2$ and
+$e^{tJ}=e^{\lambda t}(I+tN_2)$.
+\end{proof}
+
+\begin{remark}[Correction to {\cite[pp.~10--11]{FP}}]\label{rem:dynamics:three}
+\FP{} states $J^k=\begin{psmallmatrix}\lambda^k&(k-1)\lambda^{k-1}\\0&\lambda^k\end{psmallmatrix}$
+(item Three and the sample computations). Its induction step is correct: writing
+$J^k=\begin{psmallmatrix}\lambda^k&c_k\\0&\lambda^k\end{psmallmatrix}$, multiplication by
+$J$ gives $c_{k+1}=\lambda c_k+\lambda^k$, which every sequence
+$c_k=(k+\gamma)\lambda^{k-1}$, $\gamma\in\C$, satisfies. The base case $c_1=1$ forces
+$\gamma=0$, whereas the formula of \FP{} ($\gamma=-1$) gives $c_1=0$; it fails for $k=1$,
+and for all $k$ if $\lambda\ne0$. The display
+$e^{tA}=\begin{psmallmatrix}e^\lambda&\frac{\lambda-1}{\lambda}e^\lambda\\0&e^\lambda\end{psmallmatrix}$
+of \FP{} does not depend on $t$, and even at $t=1$ its upper-right entry differs from the
+correct value $te^{\lambda t}=e^\lambda$. It is what the uncorrected power formula
+produces: for $\lambda\ne0$,
+\[
+\sum_{k\ge0}\frac{(k-1)\lambda^{k-1}}{k!}
+=\sum_{k\ge1}\frac{\lambda^{k-1}}{(k-1)!}-\frac1\lambda\sum_{k\ge0}\frac{\lambda^k}{k!}
+=\frac{\lambda-1}{\lambda}\,e^\lambda ,
+\]
+where the term $k=0$ contributes $-\lambda^{-1}$ although $J^0=I$ has upper-right entry $0$.
+It is also undefined for $\lambda=0$, whereas $e^{tJ_2(0)}=I+tN_2$.
+\end{remark}
+
+\begin{proposition}[The matrix $\tilde A=\lambda I+N$]\label{prop:dynamics:shift}
+Let $m\ge1$, $N=N_m$ and $\lambda\in\C$. (a) For $0\le j<m$, $N^j$ has entries $1$ at the
+positions $(i,i+j)$, $1\le i\le m-j$, and $0$ elsewhere; $N^m=0$. (b) For $k\in\N_0$,
+$(\lambda I+N)^k=\sum_{j=0}^{\min\{k,m-1\}}\binom kj\lambda^{k-j}N^j$, i.e.\ the $j$-th
+superdiagonal of $(\lambda I+N)^k$ is constant equal to $\binom kj\lambda^{k-j}$ (with
+$\binom kj=0$ for $j>k$). (c) $e^{t(\lambda I+N)}=e^{\lambda t}\sum_{j=0}^{m-1}\frac{t^j}{j!}N^j$,
+i.e.\ its $j$-th superdiagonal is $e^{\lambda t}t^j/j!$. (d) The solution of
+$\dot x=(\lambda I+N)x$ is $x_i(t)=e^{\lambda t}\sum_{j=0}^{m-i}\frac{t^j}{j!}x_{i+j}(0)$.
+For $\lambda=0$ this is the kinematic chain $\dot x_1=x_2,\dots,\dot x_{m-1}=x_m$,
+$\dot x_m=0$ (location, velocity, acceleration, \dots), and (d) is Taylor's formula for
+polynomial motion.
+\end{proposition}
+
+\begin{proof}
+(a) $Ne_1=0$ and $Ne_i=e_{i-1}$ for $i\ge2$, so $N^je_i=e_{i-j}$ for $i>j$ and $N^je_i=0$
+otherwise. (b) is the binomial formula for the commuting $\lambda I$ and $N$, with (a); (c)
+follows from Proposition~\ref{prop:dynamics:commuting} and $e^{tN}=\sum_{j<m}t^jN^j/j!$;
+(d) from (c) and Theorem~\ref{thm:dynamics:linear}.
+\end{proof}
+
+\begin{remark}[Correction to {\cite[pp.~11--12]{FP}}]\label{rem:dynamics:shift}
+(a) In its display for $\tilde A$, \FP{} replaces $\lambda I$ by $\diag(A,\dots,A)$ with
+$A=J_2(\lambda)$; the two differ by entries $1$ at the positions $(2i-1,2i)$, so the identity
+holds only if $A$ is read as the $1\times1$ matrix $(\lambda)$. (b) With that reading, \FP{}
+asserts that $\tilde A^k$ has diagonal $\lambda^k$, first superdiagonal $\lambda^{k-1}$ and
+no further nonzero entries (the displayed sequence also passes from $\tilde A$ directly to
+the third power). By Proposition~\ref{prop:dynamics:shift}(b) the first superdiagonal is
+$k\lambda^{k-1}$, and the $j$-th is $\binom kj\lambda^{k-j}$, nonzero for
+$2\le j\le\min\{k,m-1\}$ if $\lambda\ne0$. (c) In the display of $e^{t\tilde A}$ (diagonal
+$e^\lambda$, first superdiagonal $\frac{\lambda-1}{\lambda}e^\lambda$), the $j$-th
+superdiagonal must be $e^{\lambda t}t^j/j!$ for every $0\le j\le m-1$.
+\end{remark}
+
+\begin{lemma}\label{lem:dynamics:stirling}
+For every integer $k\ge1$, $k!\le e\sqrt k\,(k/e)^k$.
+\end{lemma}
+
+\begin{proof}
+By concavity of $\ln$, $\frac12(\ln j+\ln(j+1))\le\int_j^{j+1}\ln x\,\dd x$; summation
+over $1\le j\le k-1$ gives $\ln k!-\frac12\ln k\le k\ln k-k+1$.
+\end{proof}
+
+\begin{proposition}[Transient growth in high dimension]\label{prop:dynamics:transient}
+Let $m\ge2$, $\lambda\in\C$ with $\mu:=-\operatorname{Re}\lambda>0$, and let $\norm\cdot$
+be the spectral norm. Then, for $t\ge0$,
+$\norm{e^{tJ_m(\lambda)}}\le e^{-\mu t}\sum_{j=0}^{m-1}\frac{t^j}{j!}$, which tends to $0$ as
+$t\to\infty$, while
+\begin{equation}\label{eq:dynamics:transient}
+\sup_{t\ge0}\norm{e^{tJ_m(\lambda)}}\ \ge\ \frac{\mu^{-(m-1)}}{e\sqrt{m-1}} .
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+$N_m$ is a partial isometry, so $\norm{N_m^j}\le1$, and the upper bound follows from
+Proposition~\ref{prop:dynamics:shift}(c). Next, $\norm X\ge\abs{X_{1m}}$ and
+$\abs{(e^{tJ_m(\lambda)})_{1m}}=e^{-\mu t}t^{m-1}/(m-1)!$; with $k=m-1$, $t=k/\mu$ and
+Lemma~\ref{lem:dynamics:stirling}, $e^{-k}(k/\mu)^k/k!\ge\mu^{-k}/(e\sqrt k)$.
+\end{proof}
+
+For $\mu<1$ a stable linear observer may thus amplify perturbations by a factor exponential
+in the dimension (regime D2) before they decay ($>8\cdot10^4$ for $\mu=\frac12$, $m=21$); the
+spectrum does not control the transients of non-normal matrices
+\cite{Trefethen2005pseudospectra}.
+
+\begin{proposition}[Item Four: the Fibonacci matrix]\label{prop:dynamics:fib}
+Let $F=\begin{psmallmatrix}1&1\\1&0\end{psmallmatrix}$, $(F_k)_{k\ge0}$ the Fibonacci
+numbers ($F_0=0$, $F_1=1$, $F_{k+1}=F_k+F_{k-1}$), $\varphi=\frac{1+\sqrt5}2$,
+$\psi=\frac{1-\sqrt5}2$. (a) $F^k=\begin{psmallmatrix}F_{k+1}&F_k\\F_k&F_{k-1}\end{psmallmatrix}$
+for $k\ge1$. (b) The eigenvalues of $F$ are $\varphi$ and $\psi=1-\varphi=-1/\varphi$, with
+eigenvectors $(\varphi,1)^\top$ and $(\psi,1)^\top$. (c) $P_\varphi=\frac1{\sqrt5}(F-\psi I)$
+and $P_\psi=-\frac1{\sqrt5}(F-\varphi I)$ are complementary idempotents
+($P_\varphi^2=P_\varphi$, $P_\psi^2=P_\psi$, $P_\varphi P_\psi=P_\psi P_\varphi=0$,
+$P_\varphi+P_\psi=I$) with $F=\varphi P_\varphi+\psi P_\psi$; hence
+$F^k=\varphi^kP_\varphi+\psi^kP_\psi$ and $F_k=(\varphi^k-\psi^k)/\sqrt5$, $k\ge0$ (Binet).
+(d) $e^{tF}=e^{\varphi t}P_\varphi+e^{\psi t}P_\psi
+=\frac1{\sqrt5}\big(e^{\varphi t}(F-\psi I)-e^{\psi t}(F-\varphi I)\big)$. (e) The solution
+of $\dot x=Fx$, $x(0)=(1,0)^\top$, is
+\begin{equation}\label{eq:dynamics:fib}
+x(t)=\frac1{\sqrt5}\Big(e^{\varphi t}\begin{pmatrix}\varphi\\1\end{pmatrix}
+-e^{\psi t}\begin{pmatrix}\psi\\1\end{pmatrix}\Big)
+=\begin{pmatrix}\sum_{k\ge0}F_{k+1}\,t^k/k!\\[2pt]\sum_{k\ge0}F_k\,t^k/k!\end{pmatrix},
+\end{equation}
+i.e.\ $x(t)=c_1e^{\varphi t}(\varphi,1)^\top+c_2e^{\psi t}(\psi,1)^\top$ with the
+time-independent constants $c_1=-c_2=1/\sqrt5$; its coordinates are the exponential
+generating functions of $(F_{k+1})_k$ and $(F_k)_k$.
+\end{proposition}
+
+\begin{proof}
+(a) By induction: $F^{k+1}=F^kF$ has rows $(F_{k+1}+F_k\ \ F_{k+1})$ and
+$(F_k+F_{k-1}\ \ F_k)$. (b) The characteristic polynomial is $\lambda^2-\lambda-1$;
+$\varphi+\psi=1$, $\varphi\psi=-1$, and $F(\varphi,1)^\top=(\varphi+1,\varphi)^\top=
+\varphi(\varphi,1)^\top$ as $\varphi^2=\varphi+1$; likewise for $\psi$. (c) By (a),
+$F^2=F+I$, i.e.\ $(F-\varphi I)(F-\psi I)=0$, whence $P_\varphi P_\psi=P_\psi P_\varphi=0$.
+As $\varphi-\psi=\sqrt5$, $P_\varphi+P_\psi=I$ and $\varphi P_\varphi+\psi P_\psi=F$; then
+$P_\varphi^2=P_\varphi(I-P_\psi)=P_\varphi$, likewise for $P_\psi$, and the formula for $F^k$
+follows by induction. The $(2,1)$ entries of $P_\varphi,P_\psi$ are $\pm1/\sqrt5$, which gives
+Binet's formula. (d) Insert (c) into the exponential series. (e) The solution is the first
+column of $e^{tF}$, and $(F-\psi I)e_1=(\varphi,1)^\top$, $(F-\varphi I)e_1=(\psi,1)^\top$;
+the series follow from $(e^{tF})_{i1}=\sum_k\frac{t^k}{k!}(F^k)_{i1}$, (a) and $F^0=I$.
+\end{proof}
+
+\begin{remark}[Correction to {\cite[p.~10]{FP}}]\label{rem:dynamics:four}
+(a) \FP{} gives the eigenvectors $(\varphi,1)^\top$, $(-\varphi,1)^\top$ with eigenvalues
+$\lambda_1=\lambda_2=\varphi$. The second eigenvalue is $\psi=-1/\varphi\approx-0.618$, and
+$(-\varphi,1)^\top$ is no eigenvector: $F(-\varphi,1)^\top=(1-\varphi,-\varphi)^\top$ is a
+multiple of $(-\varphi,1)^\top$ only if $1-\varphi=\varphi^2$, whereas
+$\varphi^2=\varphi+1$. Accordingly the second mode is $e^{\psi t}$, not $e^{-\varphi t}$.
+(b) The constants $c_1,c_2$ are fixed by $x(0)$ and independent of $t$; those of \FP{},
+e.g.\ $c_2=(e^{-\varphi t}\varphi-e^{-2\varphi t}\varphi)^{-1}$, depend on $t$ and are
+undefined at $t=0$, where the denominator vanishes. The correct values are
+$c_1=-c_2=1/\sqrt5$. (c) In the list of powers, $F^4=\begin{psmallmatrix}5&3\\3&2\end{psmallmatrix}$
+(\FP{} has upper-right entry $2$), and the last matrix listed,
+$[[F_n\ F_{n-1}]^\top\,[F_{n-1}\ F_{n-2}]^\top]$, is $F^{n-1}$.
+\end{remark}
+
+\Para{\thesection.3. Linear recurrent networks.} In \FP,
+$\CrossDL=[\mathrm{CrossCNNRNN}]$ \cite[p.~12]{FP}: the cross-observer is recurrent, and its
+state carries a history $h_s$ \cite[p.~13]{FP}. Recurrent cross-observation is formalized in
+Section~\ref{sec:obscnn}, which proves for the discrete linear recursion the solution formula
+and the fading memory of the states (Proposition~\ref{prop:obscnn:linrnn}) and the
+back-propagated gradients with their vanishing, exploding and transient regimes
+(Proposition~\ref{prop:obscnn:bptt}); we use these results without repeating their proofs.
+Here we connect them with the matrix powers and exponentials of Paragraphs~\thesection.1
+and~\thesection.2 and add three facts: Duhamel's formula for continuous-time networks and
+their sampling (Proposition~\ref{prop:dynamics:rnn}(c)), the two-sided bound by which the
+Jordan form determines the growth of the Jacobians up to constant factors
+(Proposition~\ref{prop:dynamics:gradients}(a)), and a discrete transient-growth bound of the
+same form as the continuous one of Proposition~\ref{prop:dynamics:transient}
+(Proposition~\ref{prop:dynamics:gradients}(b)). Recurrent networks and back-propagation through
+time are treated in \cite[Chapter~10]{Goodfellow2016}; the bibliography of \FP{} also lists
+real-time recurrent learning \cite{Williams1989learning} and an approximation and
+optimization theory of linear continuous-time recurrent networks \cite{Li2022approximation}
+\cite[pp.~30, 32]{FP}. We write $\mathcal L(X,E)$ for the bounded linear operators from $X$
+to $E$, $\abs\cdot$ for the norms of $E$ and $X$ and $\norm\cdot$ for operator norms, and
+$\sigma(A)$, $\rho(A)=\max\abs{\sigma(A)}$ and $\alpha(A)=\max\operatorname{Re}\sigma(A)$
+for the spectrum (the set of complex eigenvalues, also for real $A$), the spectral radius and
+the spectral abscissa of a square matrix $A$.
+
+\begin{definition}[Linear recurrent network]\label{def:dynamics:rnn}
+Let $E$ and $X$ be Banach spaces (of states and of inputs). The \emph{discrete-time linear
+recurrent network} with parameters $A\in\mathcal L(E)$ and $B\in\mathcal L(X,E)$ maps an
+initial state $z_0\in E$ and inputs $x_1,x_2,\ldots\in X$ to the states
+\begin{equation}\label{eq:dynamics:rnn}
+z_t=Az_{t-1}+Bx_t\qquad(t\in\N).
+\end{equation}
+The \emph{continuous-time linear recurrent network} with parameters $W\in\mathcal L(E)$ and
+$U\in\mathcal L(X,E)$ maps $z(0)\in E$ and an input $x\in C([0,\infty);X)$ to the solution
+$z\in C^1([0,\infty);E)$ of $\dot z=Wz+Ux$.
+\end{definition}
+
+For $E=\R^q$ and $X=\R^p$ the discrete-time network is the linear recurrent encoder of
+Proposition~\ref{prop:obscnn:linrnn}. Parts (a), (b) and, for real $W$, (d) of the next
+proposition restate results of Propositions~\ref{prop:obscnn:linrnn} and~\ref{prop:obscnn:bptt}
+in the present notation, for later reference; part (c) is new.
+
+\begin{proposition}[States, Jacobians and gradients]\label{prop:dynamics:rnn}
+(a) For $0\le s\le t$, the states of \eqref{eq:dynamics:rnn} satisfy
+\begin{equation}\label{eq:dynamics:rnnsol}
+z_t=A^{t-s}z_s+\sum_{r=s+1}^tA^{t-r}Bx_r,\qquad\text{in particular}\qquad
+z_t=A^tz_0+\sum_{r=1}^tA^{t-r}Bx_r .
+\end{equation}
+Hence the derivative of $z_t$ with respect to $z_s$, the inputs being fixed, is
+$\partial z_t/\partial z_s=A^{t-s}$, and $\partial z_t/\partial x_s=A^{t-s}B$ for $1\le s\le t$.
+(b) Let $E=\R^d$, $X=\R^{d_{\mathrm{in}}}$, $\ell\colon\R^d\to\R$ differentiable,
+$t\in\N$ and $g=\nabla\ell(z_t)$; gradients with respect to matrices refer to the inner
+product $\ip PQ_F=\tr(P^\top Q)$. Then $\nabla_{z_s}\ell(z_t)=(A^{t-s})^\top g$ for
+$0\le s\le t$, and
+\begin{equation}\label{eq:dynamics:bptt}
+\nabla_A\,\ell(z_t)=\sum_{s=1}^t(A^{t-s})^\top g\,z_{s-1}^\top,\qquad
+\nabla_B\,\ell(z_t)=\sum_{s=1}^t(A^{t-s})^\top g\,x_s^\top;
+\end{equation}
+the summand of lag $k=t-s$ has Frobenius norm at most $\norm{A^k}\abs g\abs{z_{s-1}}$,
+respectively $\norm{A^k}\abs g\abs{x_s}$, where $\norm\cdot$ is the spectral norm.
+(c) The continuous-time network has exactly one solution, given by Duhamel's formula
+\begin{equation}\label{eq:dynamics:duhamel}
+z(t)=e^{(t-s)W}z(s)+\int_s^te^{(t-r)W}Ux(r)\,\dd r\qquad(0\le s\le t);
+\end{equation}
+in particular $z(t)=e^{tW}z(0)+\int_0^te^{(t-r)W}Ux(r)\,\dd r$ and
+$\partial z(t)/\partial z(s)=e^{(t-s)W}$. For $h>0$ the samples $\zeta_k=z(kh)$ satisfy
+\eqref{eq:dynamics:rnn} with $A=e^{hW}$, $X=E$, $B=I$ and the inputs
+$\int_{(k-1)h}^{kh}e^{(kh-r)W}Ux(r)\,\dd r$. (d) If $E=\R^d$ or $E=\C^d$ and $h>0$, then
+$\sigma(e^{hW})=\{e^{h\lambda}:\lambda\in\sigma(W)\}$ and $\rho(e^{hW})=e^{h\alpha(W)}$; the
+sampled network has $\rho(A)<1$ if and only if $\alpha(W)<0$.
+\end{proposition}
+
+\begin{proof}
+(a) For matrices, the solution formula is Proposition~\ref{prop:obscnn:linrnn}(a), applied from
+time $s$ on, and $\partial z_t/\partial z_s=A^{t-s}$ is Proposition~\ref{prop:obscnn:bptt}(a);
+their proofs (induction on $t$, and the affine dependence of $z_t$ on $z_s$ and on $x_s$, with
+linear parts $A^{t-s}$ and $A^{t-s}B$) use only linearity and hold verbatim for bounded
+operators between Banach spaces. We do not repeat them. (b) The first formula is the chain
+rule with (a). The formulas \eqref{eq:dynamics:bptt} are Proposition~\ref{prop:obscnn:bptt}(a),
+applied with the horizon $t$, the losses $\ell_t=\ell$ and $\ell_u=0$ for $u<t$, so that the
+adjoints are $\bar z_s=(A^\top)^{t-s}g$ for $1\le s\le t$; the bounds on the summands follow
+from Proposition~\ref{prop:obscnn:bptt}(b) and $\norm{ab^\top}_F=\abs a\abs b$.
+(c) Theorem~\ref{thm:dynamics:linear} with
+$\mathcal I=[0,\infty)$ and the continuous forcing $Ux$ gives existence, uniqueness and the
+case $s=0$. For $s>0$, $y(\tau)=z(s+\tau)$ is the solution on $[-s,\infty)$ of
+$\dot y=Wy+Ux(s+\tau)$ with $y(0)=z(s)$, and Theorem~\ref{thm:dynamics:linear} on this
+interval gives \eqref{eq:dynamics:duhamel} after the substitutions $\tau=t-s$ and
+$r\mapsto r-s$; for the samples take $s=(k-1)h$ and $t=kh$. (d) For real $W$ this is the
+last assertion of Proposition~\ref{prop:obscnn:linrnn}(c), with $A_c=W$ and $\Delta=h$. Its
+proof, a triangularization of $W$, applies verbatim to complex $W$: by
+Corollary~\ref{cor:dynamics:jordan} and Proposition~\ref{prop:dynamics:shift}(c), $e^{hW}$ is
+similar to a block-diagonal matrix with upper triangular blocks $e^{hJ_{m_i}(\lambda_i)}$,
+$\lambda_i\in\sigma(W)$, whose diagonal entries are $e^{h\lambda_i}$, and
+$\abs{e^{h\lambda}}=e^{h\operatorname{Re}\lambda}$.
+\end{proof}
+
+The Fibonacci recursion of item Four is the network \eqref{eq:dynamics:rnn} with $E=\R^2$,
+$A=F$, $B=0$ and $z_0=e_1$: $z_t=F^te_1=(F_{t+1},F_t)^\top$
+(Proposition~\ref{prop:dynamics:fib}(a)) grows like $\varphi^t$, and $\rho(F)=\varphi>1$. The
+powers of $J_2(\lambda)$ in item Three are the Jacobians of the network with
+$A=J_2(\lambda)$. Whether the Jacobians eventually vanish or explode is decided by the spectral
+radius, unless it equals $1$; their size at moderate lags is not.
+
+\begin{proposition}[Vanishing, exploding and transiently growing gradients]\label{prop:dynamics:gradients}
+(a) Let $A\in M_d(\C)$ with $\rho=\rho(A)>0$, let $m$ be the largest size of a Jordan block
+of $A$ (Theorem~\ref{thm:dynamics:jordan}) for an eigenvalue of modulus $\rho$, and let
+$\norm\cdot$ be a norm on $M_d(\C)$ (for real $A$, also a norm on $M_d(\R)$). There are
+constants $0<c\le C<\infty$ with
+\begin{equation}\label{eq:dynamics:gelfand}
+c\,k^{m-1}\rho^k\le\norm{A^k}\le C\,k^{m-1}\rho^k\qquad(k\in\N);
+\end{equation}
+hence $\norm{A^k}^{1/k}\to\rho$ (Gelfand's formula, here for matrices), and the Jacobians $A^k=\partial z_{s+k}/\partial z_s$ of
+\eqref{eq:dynamics:rnn} vanish exponentially in the lag $k$ if $\rho<1$, explode
+exponentially if $\rho>1$, and remain bounded for $\rho=1$ if and only if $m=1$. For the
+spectral norm, $\norm{A^k}\ge\rho^k$ for all $k$, with equality for all $k$ if $A$ is normal.
+(If $\rho=0$, then $A^k=0$ for $k\ge d$.) (b) Let $m\ge2$, $\lambda\in\C$ with
+$0<\abs\lambda<1$, $\mu=\ln(1/\abs\lambda)$, and let $\norm\cdot$ be the spectral norm. Then
+$\rho(J_m(\lambda))=\abs\lambda<1$ and $\norm{J_m(\lambda)^k}\to0$ as $k\to\infty$, while
+\begin{equation}\label{eq:dynamics:transientdiscrete}
+\norm{J_m(\lambda)^{k_*}}\ \ge\ \frac{\mu^{-(m-1)}}{e\sqrt{m-1}},\qquad
+k_*=m-2+\big\lceil(m-1)/\mu\big\rceil .
+\end{equation}
+In particular, if $e\sqrt{m-1}\,\mu^{m-1}<1$, then
+$\norm{J_m(\lambda)^{k_*}}>1=\norm{J_m(\lambda)^0}$: although $\rho(J_m(\lambda))<1$, the
+norms of the powers grow before they decay.
+\end{proposition}
+
+\begin{proof}
+(a) Write $A=SJS^{-1}$ with $J=\bigoplus_iJ_{m_i}(\lambda_i)$
+(Theorem~\ref{thm:dynamics:jordan}). If $\rho=0$, all $\lambda_i$ vanish and $J^k=0$ for
+$k\ge d$ by Proposition~\ref{prop:dynamics:shift}(a). Let $\rho>0$. An eigenvector $v$ for an
+eigenvalue $\lambda$ with $\abs\lambda=\rho$ gives $A^kv=\lambda^kv\ne0$, so finitely many
+$k$ can be absorbed into $c$ and $C$; as all norms on the finite-dimensional spaces $M_d(\C)$
+and $M_d(\R)$ are equivalent, it suffices to prove \eqref{eq:dynamics:gelfand} for the
+spectral norm and large $k$. With $\kappa=\norm S\norm{S^{-1}}$,
+$\kappa^{-1}\norm{J^k}\le\norm{A^k}\le\kappa\norm{J^k}$ and
+$\norm{J^k}=\max_i\norm{J_{m_i}(\lambda_i)^k}$. By Proposition~\ref{prop:dynamics:shift}(b),
+since $\norm{N^j}\le1$ ($N^j$ is a partial isometry by
+Proposition~\ref{prop:dynamics:shift}(a)) and $\binom kj\le k^j$,
+\[
+\norm{J_{m_i}(\lambda_i)^k}\le\sum_{j=0}^{m_i-1}k^j\abs{\lambda_i}^{k-j}
+\le k^{m_i-1}\abs{\lambda_i}^k\sum_{j=0}^{m_i-1}\abs{\lambda_i}^{-j}\qquad(\lambda_i\ne0),
+\]
+and $J_{m_i}(0)^k=0$ for $k\ge m_i$. If $\abs{\lambda_i}=\rho$, then $m_i\le m$ and the right
+side is at most a constant times $k^{m-1}\rho^k$; if $0<\abs{\lambda_i}<\rho$, its ratio to
+$k^{m-1}\rho^k$ is at most a constant times $k^d(\abs{\lambda_i}/\rho)^k\to0$. This proves
+the upper bound. For the lower bound let $J_m(\lambda)$, $\abs\lambda=\rho$, be one of the
+blocks. For $k\ge m-1$, the entry $(1,m)$ of $J_m(\lambda)^k$, which is an entry of $J^k$, has
+modulus $\binom k{m-1}\rho^{k-m+1}\ge(m-1)^{-(m-1)}\rho^{1-m}k^{m-1}\rho^k$, since
+$\binom kj\ge(k/j)^j$ for $1\le j\le k$ (the case $m=1$ is trivial); and the spectral norm
+dominates the modulus of every entry. Taking $k$-th roots in \eqref{eq:dynamics:gelfand}
+gives $\norm{A^k}^{1/k}\to\rho$, and the three cases follow. The assertion on the spectral
+norm is Proposition~\ref{prop:obscnn:bptt}(b) for real $A$; its proof (the eigenvector $v$
+above, and the unitary diagonalization of normal matrices \cite[Chapter~2]{HornJohnson2013})
+applies verbatim to complex $A$. (b) $J_m(\lambda)$ is triangular with diagonal $\lambda$, and
+$\norm{J_m(\lambda)^k}\to0$ by (a). Let $j=m-1$ and $K=\lceil j/\mu\rceil$, so that
+$k_*=K+j-1\ge j$. By Proposition~\ref{prop:dynamics:shift}(b), the entry $(1,m)$ of
+$J_m(\lambda)^{k_*}$ has modulus $\binom{k_*}j\abs\lambda^{K-1}$. Each of the $j$ factors
+$k_*-i$, $0\le i<j$, of $j!\binom{k_*}j$ is at least $K\ge j/\mu$, and $\mu(K-1)<j$; hence
+this modulus exceeds $(j/\mu)^je^{-j}/j!\ge\mu^{-j}/(e\sqrt j)$, by
+Lemma~\ref{lem:dynamics:stirling}; the right side of \eqref{eq:dynamics:transientdiscrete}
+exceeds $1$ if and only if $e\sqrt{m-1}\,\mu^{m-1}<1$.
+\end{proof}
+
+For real $\lambda$ with $\frac14<\abs\lambda<1$, Proposition~\ref{prop:obscnn:bptt}(c) gives the
+complementary lower bound $(4\abs\lambda)^{m-1}/(2m-1)$ at the lag $2m-2$, which is the larger one
+for $\abs\lambda=\frac12$ and $m=21$; the bound \eqref{eq:dynamics:transientdiscrete} holds for
+all complex $\lambda$ with $0<\abs\lambda<1$, tends to infinity as $\abs\lambda\uparrow1$, and has
+the form of the continuous-time bound \eqref{eq:dynamics:transient}.
+
+By Proposition~\ref{prop:dynamics:rnn}(c), the Jacobians of a continuous-time network are
+the exponentials $e^{(t-s)W}$, and Proposition~\ref{prop:dynamics:transient} is the
+continuous counterpart of (b): for $W=J_m(\lambda)$ with $\operatorname{Re}\lambda=-\mu<0$,
+$\norm{e^{\tau W}}\to0$ as $\tau\to\infty$, while $\sup_\tau\norm{e^{\tau W}}\ge
+\mu^{-(m-1)}/(e\sqrt{m-1})$. Item Three of \FP{} is the simplest instance:
+$\norm{J_2(\lambda)^k}\ge k\abs\lambda^{k-1}$, which exceeds $3.8$ at $k=9$ for
+$\abs\lambda=0.9$; and the bound \eqref{eq:dynamics:transientdiscrete} exceeds $8\cdot10^4$
+for $\abs\lambda=e^{-1/2}$ and $m=21$ (the entry $(1,21)$ of $J_{21}(\lambda)^{50}$ even
+exceeds $10^7$). A stable linear recurrent network ($\rho(A)<1$) thus damps the terms of large
+lag in \eqref{eq:dynamics:bptt} like $k^{m-1}\rho^k$, but a non-normal $A$ may first amplify
+them by a factor that, for $\mu<1$, grows exponentially in the size $m$ of a Jordan block, and
+$m$ may be as large as the dimension of the state; a normal $A$ shows no such transients.
+
+\begin{remark}[Fading memory and the history $h_s$; memory kernels]\label{rem:dynamics:rnn}
+(a) Let $\norm{A^k}\le C\vartheta^k$ for all $k\in\N_0$, with $0<\vartheta<1$ (for $E=\R^d$
+or $E=\C^d$, every $\vartheta\in(\rho(A),1)$ is admissible by
+Proposition~\ref{prop:dynamics:gradients}(a)), and let $\abs{x_s}\le\bar x$ for all $s$. A
+network that keeps only the last $w$ inputs, the state history $h_s$ of \FP{} read as a
+memory window of length $w\in\N$, has the state $z^{(w)}_t=\sum_{s=t-w+1}^tA^{t-s}Bx_s$ (with
+$x_s:=0$ for $s\le0$). By Proposition~\ref{prop:obscnn:linrnn}(b), with $\kappa=C$ and $h=w$
+(its proof uses only \eqref{eq:dynamics:rnnsol} and holds verbatim for bounded operators),
+$\abs{z_t-z^{(w)}_t}\le C\vartheta^t\abs{z_0}+C\norm B\bar x\,\vartheta^w/(1-\vartheta)$ for all
+$t\in\N$, and a window
+$w\ge\ln\frac{C\norm B\bar x}{\varepsilon(1-\vartheta)}\big/\ln\frac1\vartheta$ makes the
+second term at most $\varepsilon$. For $A=J_m(\lambda)$, with $m$ and $\lambda$ as
+in Proposition~\ref{prop:dynamics:gradients}(b) and the spectral norm, $C\ge\sup_k\norm{A^k}$
+is at least the right side of \eqref{eq:dynamics:transientdiscrete}, and long windows are then
+necessary: for $B=I$, $z_0=0$, $t>k_*$ and the single nonzero input
+$x_{t-k_*}=\bar x\,v$, with $v$ a unit vector such that $\abs{A^{k_*}v}=\norm{A^{k_*}}$, every
+window $w\le k_*$ leaves the error $\abs{z_t-z^{(w)}_t}=\norm{A^{k_*}}\,\bar x$, at least
+$\bar x$ times the right side of \eqref{eq:dynamics:transientdiscrete}. (b) With a readout $R\in\mathcal L(E,Y)$, $Y$ a Banach space, the output of a
+continuous-time network is, by \eqref{eq:dynamics:duhamel},
+$Rz(t)=Re^{tW}z(0)+\int_0^t\mathcal K(t-r)x(r)\,\dd r$ with the memory kernel
+$\mathcal K(\tau)=Re^{\tau W}U$. For matrices, the entries of $\mathcal K$ are linear
+combinations of the functions $\tau^je^{\lambda\tau}$, $\lambda\in\sigma(W)$
+(Corollary~\ref{cor:dynamics:jordan}), and $\mathcal K$ decays exponentially if
+$\alpha(W)<0$. Linear recurrent networks thus represent the convolution functionals with such
+kernels; their approximation and optimization theory is developed in
+\cite{Li2022approximation}.
+\end{remark}
+
+\Para{\thesection.4. Continuous-time walkers on data-nodes.} The walker of
+Section~\ref{sec:walker} moves at integer times. A ``time-interval between movements'' that
+may be ``tweaked'' \cite[p.~8]{FP} leads to continuous-time Markov chains, whose transition
+matrices are matrix exponentials.
+
+\begin{definition}[Generator; continuous-time chain]\label{def:dynamics:ctmc}
+A \emph{generator} on a finite set $\Sp$ is a matrix $Q=(q_{xy})_{x,y\in\Sp}$ with
+$q_{xy}\ge0$ for $x\ne y$ and zero row sums; $c(Q)=\max_x\abs{q_{xx}}$. An $\Sp$-valued
+process $(X_t)_{t\ge0}$ is a \emph{continuous-time Markov chain with generator $Q$ and
+initial law $\rho$} if for all $0=t_0<t_1<\dots<t_k$ and $x_0,\dots,x_k\in\Sp$
+\begin{equation}\label{eq:dynamics:fdd}
+\Prob(X_{t_0}=x_0,\dots,X_{t_k}=x_k)=\rho(x_0)\prod_{i=1}^kP(t_i-t_{i-1})(x_{i-1},x_i),
+\qquad P(t)=e^{tQ}.
+\end{equation}
+\end{definition}
+
+\begin{theorem}[Kolmogorov equations; uniformization]\label{thm:dynamics:kolmogorov}
+Let $Q$ be a generator on a finite set $\Sp$ and $P(t)=e^{tQ}$. (a) For $c\ge c(Q)$, $c>0$,
+$K_c=I+Q/c$ is stochastic and $P(t)=\sum_{k\ge0}e^{-ct}\frac{(ct)^k}{k!}K_c^k$, $t\ge0$.
+(b) Each $P(t)$, $t\ge0$, is stochastic, and $P(s+t)=P(s)P(t)$ (Chapman--Kolmogorov).
+(c) $P$ is the unique $C^1$ solution on $[0,\infty)$ of the backward equation $P'=QP$,
+$P(0)=I$, and of the forward equation $P'=PQ$, $P(0)=I$; in particular
+$P(h)(x,y)=\ind\{x=y\}+hq_{xy}+o(h)$ as $h\downarrow0$. (d) If $(Y_k)_{k\ge0}$ is a Markov
+chain with initial law $\rho$ and transition matrix $K_c$, and $(\eta_t)_{t\ge0}$ a Poisson
+process of rate $c$ independent of $(Y_k)$, then $X_t=Y_{\eta_t}$ is a continuous-time Markov
+chain with generator $Q$ and initial law $\rho$.
+\end{theorem}
+
+\begin{proof}
+(a) $K_c$ has entries $q_{xy}/c\ge0$ off the diagonal, $1-\abs{q_{xx}}/c\ge0$ on it, and
+unit row sums; as $tQ=ctK_c-ctI$ with commuting terms,
+$e^{tQ}=e^{-ct}e^{ctK_c}$ (Proposition~\ref{prop:dynamics:commuting}). (b) By (a), $P(t)$ is
+a convex combination of stochastic matrices; the semigroup property is
+Proposition~\ref{prop:dynamics:commuting}(a). (c) $X\mapsto QX$ and $X\mapsto XQ$ are bounded
+operators on $\R^{\Sp\times\Sp}$ with exponentials $X\mapsto e^{tQ}X$ and $X\mapsto Xe^{tQ}$;
+apply Theorem~\ref{thm:dynamics:linear} with $g=0$, $x_0=I$, and
+Lemma~\ref{lem:dynamics:series}. (d) The increments $\eta_{t_i}-\eta_{t_{i-1}}$ are independent and Poisson distributed with
+means $c\Delta_i$, $\Delta_i=t_i-t_{i-1}$ \cite{Kingman1993}; conditioning on them and using
+the independence of $\eta$ and $Y$ and the Markov property of $Y$, the left side of
+\eqref{eq:dynamics:fdd} equals $\rho(x_0)\prod_i\sum_{j\ge0}e^{-c\Delta_i}\frac{(c\Delta_i)^j}{j!}
+K_c^j(x_{i-1},x_i)$, which is the right side by (a).
+\end{proof}
+
+If $q_{xx}\ne0$, the chain stays at $x$ for an exponential time of rate $\abs{q_{xx}}$ and then
+jumps to $y\ne x$ with probability $q_{xy}/\abs{q_{xx}}$ \cite{LevinPeres2017}. Replacing $Q$ by
+$\theta Q$ replaces $P(t)$ by $P(\theta t)$: the ``4 seconds to 4 days'' of \FP{} is the
+time scale $\theta^{-1}$.
+
+\begin{proposition}[The walk on the DL-StarSystem of order $n$]\label{prop:dynamics:star}
+Let $n\ge2$, $\kappa>0$, and let the walker jump along each arc of the complete symmetric
+digraph $\vec K_n$ (Definition~\ref{def:star:system}) at rate $\kappa$: $Q_n=\kappa(J-nI)$
+on $\{1,\dots,n\}$. Then (a) $P_t=\frac1nJ+e^{-n\kappa t}(I-\frac1nJ)$; (b) the spectrum of
+$Q_n$ is $\{0,-n\kappa\}$, $-n\kappa$ having multiplicity $n-1$, and $\mathsf U_n$ is
+stationary and reversible; (c) $\TV(P_t(x,\cdot),\mathsf U_n)=(1-\frac1n)e^{-n\kappa t}$ for
+all $x$, $t\ge0$; (d) for $0<\varepsilon<1$ the mixing time
+$t_{\mathrm{mix}}(\varepsilon)=\inf\{t:\max_x\TV(P_t(x,\cdot),\mathsf U_n)\le\varepsilon\}$ is
+$\frac1{n\kappa}\ln^+\frac{1-1/n}{\varepsilon}$.
+\end{proposition}
+
+\begin{proof}
+(a) $J^2=nJ$, hence $J^k=n^{k-1}J$ ($k\ge1$), gives $e^{sJ}=I+\frac{e^{ns}-1}nJ$, and
+$e^{tQ_n}=e^{-n\kappa t}e^{\kappa tJ}$. (b) $J$ has the eigenvalue $n$ on $\mathbf 1$ and $0$
+on $\mathbf 1^\perp$; $Q_n$ is symmetric with zero column sums. (c)
+$P_t(x,\cdot)-\mathsf U_n=e^{-n\kappa t}(\delta_x-\mathsf U_n)$ and
+$\TV(\delta_x,\mathsf U_n)=1-\frac1n$. (d) follows from (c).
+\end{proof}
+
+\begin{remark}[Rate normalization and the count of nodes]\label{rem:dynamics:normalization}
+For a fixed rate $\kappa$ per interlink the spectral gap $n\kappa$ grows with $n$ and
+$t_{\mathrm{mix}}(\varepsilon)\to0$; if each node is left at unit rate, $\kappa=1/(n-1)$, the
+gap is $\frac n{n-1}\in(1,2]$ and $t_{\mathrm{mix}}(\varepsilon)\to\ln\frac1\varepsilon$, uniformly
+bounded in $n$ (regime R2). For the five nodes with which \FP{} starts \cite[p.~16]{FP} and
+$\kappa=\frac14$: $\TV=\frac45e^{-5t/4}$ and $t_{\mathrm{mix}}(\frac14)=\frac45\ln\frac{16}5\approx0.93$.
+\end{remark}
+
+\begin{proposition}[Continuum of nodes; growing node sets]\label{prop:dynamics:continuum}
+Let $\Xc$ be a Polish space and $B_b(\Xc)$ the Banach space of bounded Borel functions with
+the supremum norm. (a) For $\mu\in\Pc(\Xc)$ let $\Pi_\mu f=\int f\,\dd\mu$ (a constant) and
+$\mathcal Q_\mu=\Pi_\mu-I$. Then $e^{t\mathcal Q_\mu}f(x)=\int f\,\dd P^\mu_t(x,\cdot)$ with
+the Markov kernel $P^\mu_t(x,\cdot)=e^{-t}\delta_x+(1-e^{-t})\mu$, and
+$\TV(P^\mu_t(x,\cdot),\mu)=e^{-t}(1-\mu(\{x\}))$; for $\mu=\mathsf U_n$, $P^\mu_{n\kappa t}$
+is the matrix $P_t$ of Proposition~\ref{prop:dynamics:star}. (b) Let $(\mu_s)_{s\ge0}\subset
+\Pc(\Xc)$ with $s\mapsto\mu_s(A)$ Borel for every Borel $A$, and $\nu_0\in\Pc(\Xc)$. Then
+$\nu_t=e^{-t}\nu_0+\int_0^te^{-(t-s)}\mu_s\,\dd s$ is the unique family in $\Pc(\Xc)$ such that,
+for every $f\in B_b(\Xc)$, $t\mapsto\nu_t(f)$ is absolutely continuous with
+$\frac{\dd}{\dd t}\nu_t(f)=\nu_t(\mathcal Q_{\mu_t}f)$ a.e.\ (the forward equation of the walker
+that jumps at rate $1$ to a point drawn from the current $\mu_t$). (c) If
+$\mu_s=\mathsf U(V_s)$ for finite node sets $V_s\subseteq V_t$ ($s\le t$) and $\nu_0(V_0)=1$,
+then ($s\mapsto\mu_s(A)$ is Borel, as $\abs{V_s}$ and $\abs{A\cap V_s}$ are nondecreasing in $s$)
+for $t\ge1$
+\begin{equation}\label{eq:dynamics:growing}
+\nu_t(V_t\setminus V_{t-1})\le1-e^{-1},\qquad
+\TV(\nu_t,\mathsf U(V_t))\ge e^{-1}-\abs{V_{t-1}}/\abs{V_t} .
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+(a) $\Pi_\mu$ is a bounded idempotent, so $e^{t\Pi_\mu}=I+(e^t-1)\Pi_\mu$ and
+$e^{t\mathcal Q_\mu}=e^{-t}I+(1-e^{-t})\Pi_\mu$. Further,
+$P^\mu_t(x,\cdot)-\mu=e^{-t}(\delta_x-\mu)$ and
+$\TV(\delta_x,\mu)=\sup_A\abs{\ind_A(x)-\mu(A)}=1-\mu(\{x\})$; for $\mu=\mathsf U_n$,
+$\Pi_\mu=\frac1nJ$. (b) As $\Pi_{\mu_t}f$ is the constant $\mu_t(f)$,
+$\nu_t(\mathcal Q_{\mu_t}f)=\mu_t(f)-\nu_t(f)$, and the scalar equation $\dot y=\mu_t(f)-y$
+has the unique absolutely continuous solution $e^{-t}\nu_0(f)+\int_0^te^{-(t-s)}\mu_s(f)\dd s$.
+(c) For $s\le t-1$, $\mu_s$ and $\nu_0$ are carried by $V_{t-1}$, so
+$\nu_t(V_t\setminus V_{t-1})\le\int_{t-1}^te^{-(t-s)}\dd s=1-e^{-1}$, while
+$\mathsf U(V_t)(V_t\setminus V_{t-1})=1-\abs{V_{t-1}}/\abs{V_t}$.
+\end{proof}
+
+Part (a), for non-atomic $\mu$, is the analogue of the walk on the DL-StarSystem for a
+continuum of nodes (regime R5); part (c) quantifies regime R4:
+if $\abs{V_t}\ge e^\beta\abs{V_{t-1}}$ with $\beta>1$, then
+$\TV(\nu_t,\mathsf U(V_t))\ge e^{-1}-e^{-\beta}>0$ for all $t\ge1$.
+
+\begin{proposition}[Euler portal between discrete and continuous walkers]\label{prop:dynamics:euler}
+Let $Q$ be a generator on a finite set, $c=c(Q)>0$, $t>0$ and $k\in\N$ with $k\ge ct$. Then
+$I+\frac tkQ$ is stochastic and
+\begin{equation}\label{eq:dynamics:euler}
+\max_x\TV\Big(\big(I+\tfrac tkQ\big)^k(x,\cdot),\,e^{tQ}(x,\cdot)\Big)
+\le\frac{c^2t^2}{k}\,e^{2ct/k}\le\frac{e^2c^2t^2}{k}.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Let $X=e^{tQ/k}$ and $Y=I+\frac tkQ=K_{k/t}$, both stochastic
+(Theorem~\ref{thm:dynamics:kolmogorov}(a), $k/t\ge c$). In the norm
+$\norm M_\infty=\max_x\sum_y\abs{M(x,y)}$ stochastic matrices have norm $1$ and
+$\norm Q_\infty=2c$. Telescoping, $X^k-Y^k=\sum_{j=0}^{k-1}X^j(X-Y)Y^{k-1-j}$, so by
+Lemma~\ref{lem:dynamics:series} $\norm{X^k-Y^k}_\infty\le k\norm{X-Y}_\infty\le
+\frac{2c^2t^2}ke^{2ct/k}$; the total variation is half the $\ell^1$ distance of the rows.
+\end{proof}
+
+The discrete-time walker $I+hQ$, $h=t/k$ (Section~\ref{sec:walker}), thus converges to the
+continuous one with global error $O(h)$: consistency and stability give convergence, an
+instance, with an explicit rate, of the Lax equivalence theorem \cite{LaxRichtmyer1956}
+(Theorem~\ref{thm:continuum:lax} of Section~\ref{sec:continuum}), and a portal in the sense
+of \FP.
+
+\begin{proposition}[Independent node chains: Kronecker sums]\label{prop:dynamics:kron}
+For generators $Q_v$ on finite sets $\Sp_v$, $v=1,\dots,n$, the Kronecker sum
+$\bigoplus_vQ_v=\sum_{v=1}^nI\otimes\dots\otimes Q_v\otimes\dots\otimes I$ is a generator on
+$\prod_v\Sp_v$, and $e^{t\bigoplus_vQ_v}=\bigotimes_ve^{tQ_v}$: started at $x=(x_v)_v$, the
+coordinates are independent with laws $e^{tQ_v}(x_v,\cdot)$.
+\end{proposition}
+
+\begin{proof}
+The off-diagonal entries of $\bigoplus_vQ_v$ are off-diagonal entries of some $Q_v$ (only
+coordinate $v$ changes) or $0$, and its row sums vanish. By the mixed-product rule
+$(A\otimes B)(C\otimes D)=AC\otimes BD$, the summands commute, and the exponential of the
+$v$-th summand is $I\otimes\dots\otimes e^{tQ_v}\otimes\dots\otimes I$; apply
+Proposition~\ref{prop:dynamics:commuting} and the mixed-product rule again.
+\end{proof}
+
+The state space has $\prod_v\abs{\Sp_v}$ elements, but the semigroup is determined by $n$
+matrices with $\sum_v\abs{\Sp_v}^2$ entries. The dependence of mixing on $n$ is sharp:
+
+\begin{theorem}[Cutoff in the number of data-nodes]\label{thm:dynamics:cutoff}
+Let $m\ge2$, $\kappa>0$, $n\ge1$, and consider $n$ independent walks on $\vec K_m$, each
+with generator $Q_m=\kappa(J-mI)$, i.e.\ the chain on $\{1,\dots,m\}^n$ with generator
+$\bigoplus_{v=1}^nQ_m$ and transition matrices $P^{(n)}_t$, and let
+$d_n(t)=\max_x\TV\big(P^{(n)}_t(x,\cdot),\mathsf U_m^{\otimes n}\big)$. For all $t\ge0$,
+\begin{equation}\label{eq:dynamics:cutoff}
+1-\frac{2\,e^{2m\kappa t}}{(1-1/m)^2\,n}\ \le\ d_n(t)\ \le\
+\frac12\Big(\exp\big(n(m-1)e^{-2m\kappa t}\big)-1\Big)^{1/2}.
+\end{equation}
+Hence, with $t_n=\frac{\ln n}{2m\kappa}$: $d_n(t_n-\frac c{2m\kappa})\ge1-8e^{-c}$ for
+$0\le c\le\ln n$, and $d_n(t_n+\frac{\ln(m-1)+c}{2m\kappa})\le\frac{\sqrt e}2e^{-c/2}$ for
+$c\ge0$. Consequently, for fixed $m$ and $0<\varepsilon<1$, the mixing time
+$t^{(n)}_{\mathrm{mix}}(\varepsilon)=\inf\{t:d_n(t)\le\varepsilon\}$ satisfies
+$t^{(n)}_{\mathrm{mix}}(\varepsilon)=t_n+O(1/\kappa)$ and
+$t^{(n)}_{\mathrm{mix}}(\varepsilon)/t_n\to1$ as $n\to\infty$ (cutoff).
+\end{theorem}
+
+\begin{proof}
+Fix $x$, $t$, and let $p=e^{-m\kappa t}$. By Propositions~\ref{prop:dynamics:star}(a)
+and~\ref{prop:dynamics:kron}, the law at time $t$ is $\mu=\bigotimes_v\mu_v$ with
+$\mu_v=(1-p)\mathsf U_m+p\,\delta_{x_v}$. \emph{Upper bound.} For $\mu\ll\nu$ on a finite set
+let $\chi^2(\mu\Vert\nu)=\sum_z\nu(z)(\mu(z)/\nu(z)-1)^2$. By Cauchy--Schwarz,
+$\TV(\mu,\nu)\le\frac12\chi^2(\mu\Vert\nu)^{1/2}$; for product measures
+\[
+1+\chi^2\Big(\textstyle\bigotimes_v\mu_v\Big\Vert\bigotimes_v\nu_v\Big)
+=\textstyle\prod_v\big(1+\chi^2(\mu_v\Vert\nu_v)\big);
+\]
+and $\chi^2(\mu_v\Vert\mathsf U_m)=m\sum_y(\mu_v(y)-\frac1m)^2=(m-1)p^2$. Hence
+$d_n(t)\le\frac12((1+(m-1)p^2)^n-1)^{1/2}$, and $1+s\le e^s$ gives the upper bound.
+\emph{Lower bound.} Let $W(z)=\#\{v:z_v=x_v\}$: binomial with parameters $n,\frac1m$ under
+$\mathsf U_m^{\otimes n}$, and $n,q$ with $q=\frac1m+p(1-\frac1m)$ under $\mu$; both
+variances are at most $\frac n4$. Let $\delta=\frac n2p(1-\frac1m)$ and
+$A=\{W\ge\frac nm+\delta\}$. Chebyshev's inequality gives
+$\mathsf U_m^{\otimes n}(A)\le\frac n{4\delta^2}$ and
+$\mu(A^c)\le\mu(\abs{W-nq}>\delta)\le\frac n{4\delta^2}$, so that
+$d_n(t)\ge\mu(A)-\mathsf U_m^{\otimes n}(A)\ge1-\frac n{2\delta^2}$, the lower bound. For the
+consequences insert the two times (then $np^2=e^c$, resp.\ $n(m-1)p^2=e^{-c}\le1$) and use
+$(1-\frac1m)^2\ge\frac14$ and $e^s-1\le es$ on $[0,1]$; as the lower bound in
+\eqref{eq:dynamics:cutoff} decreases in $t$,
+$\abs{t^{(n)}_{\mathrm{mix}}(\varepsilon)-t_n}\le\max\{\ln\frac8{1-\varepsilon},
+\ln(m-1)+(1+2\ln\frac1{2\varepsilon})^+\}/(2m\kappa)$.
+\end{proof}
+
+Abrupt convergence of this kind is the cutoff phenomenon \cite{LevinPeres2017}.
+
+\Para{\thesection.5. Motion in a current.} The observer now moves in $\R^m$ (physical space,
+or an $m$-dimensional space of observables), carried by a current and steered by a bounded
+thrust.
+
+\begin{definition}[Controlled motion in a current]\label{def:dynamics:current}
+Let $m,k\in\N$, $T>0$, $\Ac\subset\R^k$ compact, $B\in\R^{m\times k}$, and
+$u\colon\R^m\times[0,T]\to\R^m$ continuous (the \emph{current}). An \emph{admissible control}
+is a Borel map $a\colon[0,T]\to\Ac$; a \emph{trajectory} from $x_0$ under $a$ is a continuous
+$x\colon[0,T]\to\R^m$ with
+\begin{equation}\label{eq:dynamics:traj}
+x(t)=x_0+\int_0^t\big(u(x(s),s)+Ba(s)\big)\,\dd s\qquad(0\le t\le T).
+\end{equation}
+The vehicle is \emph{underactuated} if $\rank B<m$; $\abs\Ac=\max_{a\in\Ac}\abs a$.
+\end{definition}
+
+\begin{theorem}[Global Picard--Lindel\"of; Gronwall]\label{thm:dynamics:picard}
+If $\abs{u(x,t)-u(y,t)}\le L\abs{x-y}$ for all $x,y,t$, then for every $x_0$ and admissible
+$a$ there is exactly one trajectory, and trajectories $x,\tilde x$ from $x_0,\tilde x_0$
+under $a,\tilde a$ satisfy
+\begin{equation}\label{eq:dynamics:gronwall}
+\abs{x(t)-\tilde x(t)}\le e^{Lt}\Big(\abs{x_0-\tilde x_0}+\norm B\int_0^t\abs{a(s)-\tilde a(s)}\,\dd s\Big).
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+The local version is classical \cite{HirschSmaleDevaney2013,Robinson2012}. We may assume
+$L>0$ (a Lipschitz constant may be enlarged; for $L=0$ let $L\downarrow0$ in
+\eqref{eq:dynamics:gronwall}). On
+$C([0,T];\R^m)$ take the norm $\norm x_\beta=\sup_te^{-\beta t}\abs{x(t)}$, $\beta=2L$
+(equivalent to the supremum norm), and let $\Phi x$ be the right side of
+\eqref{eq:dynamics:traj}, a continuous function. As $\abs{\Phi x(t)-\Phi y(t)}\le
+L\int_0^te^{\beta s}\dd s\,\norm{x-y}_\beta\le\frac L\beta e^{\beta t}\norm{x-y}_\beta$, $\Phi$
+is a $\frac12$-contraction; Banach's fixed point theorem applies. Next,
+$\phi=\abs{x-\tilde x}$ satisfies $\phi(t)\le\alpha(t)+L\int_0^t\phi$ with the nondecreasing
+$\alpha(t)=\abs{x_0-\tilde x_0}+\norm B\int_0^t\abs{a-\tilde a}$; for $\Psi=\int_0^\cdot\phi$,
+$(e^{-Ls}\Psi(s))'\le e^{-Ls}\alpha(t)$ for $s\le t$, so $L\Psi(t)\le\alpha(t)(e^{Lt}-1)$ and
+$\phi(t)\le\alpha(t)e^{Lt}$.
+\end{proof}
+
+\begin{proposition}[Bounded currents]\label{prop:dynamics:bounded}
+If $\abs u\le U$ and $u$ is locally Lipschitz in $x$ uniformly in $t$ (for each $R$ there is
+$L_R$ with $\abs{u(x,t)-u(y,t)}\le L_R\abs{x-y}$ for $\abs x,\abs y\le R$), then for every
+$x_0$ and admissible $a$ there is exactly one trajectory, and
+$\abs{x(t)-x_0}\le(U+\norm B\abs\Ac)t$.
+\end{proposition}
+
+\begin{proof}
+Let $R=\abs{x_0}+(U+\norm B\abs\Ac)T+1$, $\pi_R$ the ($1$-Lipschitz) metric projection onto
+the closed ball $\bar B_R$, and $\tilde u(x,t)=u(\pi_R(x),t)$, globally Lipschitz. By
+\eqref{eq:dynamics:traj}, trajectories of $u$ and of $\tilde u$ satisfy
+$\abs{x(t)-x_0}\le(U+\norm B\abs\Ac)t<R-\abs{x_0}$ and stay in $B_R$, where $u=\tilde u$; so
+they coincide, and Theorem~\ref{thm:dynamics:picard} applies to $\tilde u$.
+\end{proof}
+
+For an underactuated linear vehicle $\dot x=Ax+Ba$ with \emph{unconstrained} controls
+$a\in L^\infty([0,T];\R^k)$, every state can be steered to every other in any time $T>0$ if and
+only if the Kalman matrix $(B,AB,\dots,A^{m-1}B)$ has rank $m$ \cite{Sontag1998control}
+(with values in a compact $\Ac$ the reachable sets are bounded, and this fails). For $n$
+scalar observers interlinked all to all, $A=-L_n$ with $L_n=nI-J$ (so $e^{-tL_n}$ is the
+matrix $P_t$ of Proposition~\ref{prop:dynamics:star} with $\kappa=1$), and $B=(e_v)_{v\in S}$
+for a set $S$ of $1\le k<n$ actuated nodes, the range of the Kalman matrix is, by the
+Cayley--Hamilton theorem, the smallest $L_n$-invariant subspace containing the $e_v$, $v\in
+S$, namely $\operatorname{span}(\{e_v:v\in S\}\cup\{\mathbf 1\})$, since
+$L_ne_v=ne_v-\mathbf 1$ and $L_n\mathbf 1=0$: it has dimension $k+1$, so $n-1$ of the $n$
+nodes must be actuated. No $B\in\R^{n\times k}$ with $k<n-1$ gives controllability: the left
+eigenspace $\{w:w^\top A=-nw^\top\}=\mathbf 1^\perp$ has dimension $n-1>k$, so it contains some
+$w\ne0$ with $w^\top B=0$; then $w^\top A^jB=(-n)^jw^\top B=0$ for all $j$, and the Kalman
+matrix has rank less than $n$.
+
+We now take the currents of \FP{} to be velocity fields of an incompressible viscous fluid in
+the spatially periodic setting of the official problem description \cite{Fefferman2006}, whose
+complete formulation is Definition~\ref{def:millennium:ns}. On a finite time interval
+$[0,T]$ the conditions used below read, with $\partial_j=\partial/\partial x_j$ and
+$\Delta=\sum_{j=1}^3\partial_j^2$,
+\begin{equation}\label{eq:dynamics:nsper}
+\begin{gathered}
+\partial_tu_i+\sum_{j=1}^3u_j\,\partial_ju_i=\nu\Delta u_i-\partial_ip+f_i\quad(i=1,2,3),\\
+\operatorname{div}u=\sum_{i=1}^3\partial_iu_i=0,\qquad u(x,0)=u^\circ(x),\\
+u(x+e_j,t)=u(x,t)\quad(j=1,2,3),\qquad p,u\in C^\infty(\R^3\times[0,T]),
+\end{gathered}
+\end{equation}
+for $x\in\R^3$ and $t\in[0,T]$, smoothness on $\R^3\times[0,T]$ including the boundary times
+$t=0$ and $t=T$. These are the momentum equation, incompressibility, the initial condition,
+spatial periodicity and smoothness, i.e.\ the conditions \eqref{eq:millennium:ns1},
+\eqref{eq:millennium:ns2}, \eqref{eq:millennium:ns3}, \eqref{eq:millennium:ns10} and
+\eqref{eq:millennium:ns11} of Definition~\ref{def:millennium:ns} in dimension $3$, with the
+time interval $[0,\infty)$ replaced by $[0,T]$.
+
+\begin{theorem}[Trajectories in periodic Navier--Stokes currents]\label{thm:dynamics:ns}
+Let $T>0$, $\nu>0$, and let $p$ and $u$ satisfy \eqref{eq:dynamics:nsper} for some force $f$
+and some initial field $u^\circ$. Then $U=\sup\abs u$ and $L=\sup\norm{\nabla_xu}$ over
+$\R^3\times[0,T]$ are finite, and for all $B$, $\Ac$, $x_0\in\R^3$ and admissible $a$ there
+is exactly one trajectory of \eqref{eq:dynamics:traj} on $[0,T]$; it depends on $(x_0,a)$ as
+in \eqref{eq:dynamics:gronwall}, satisfies $\abs{x(t)-x_0}\le(U+\norm B\abs\Ac)t$, and, if
+$0\in\Ac$ and $a\equiv0$, $x_0\mapsto x(t)$ commutes with the translations by $\Z^3$. (Only the
+smoothness and the spatial periodicity of $u$ enter the proof.)
+\end{theorem}
+
+\begin{proof}
+By the periodicity in \eqref{eq:dynamics:nsper}, $u$ and $\nabla_xu$ are $\Z^3$-periodic in
+$x$; continuous on the compact $[0,1]^3\times[0,T]$, they are bounded there, hence
+everywhere. The mean value inequality on segments gives $\abs{u(x,t)-u(y,t)}\le L\abs{x-y}$,
+and Theorem~\ref{thm:dynamics:picard} and \eqref{eq:dynamics:traj} give the rest; for
+$a\equiv0$ and $z\in\Z^3$, $t\mapsto x(t)+z$ is the trajectory from $x_0+z$, by periodicity
+and uniqueness.
+\end{proof}
+
+\begin{remark}[The Millennium Prize Problem; no claim]\label{rem:dynamics:millennium}
+Theorem~\ref{thm:dynamics:ns} presupposes a smooth periodic solution on $[0,T]$. Such
+solutions exist for short times: for $\nu>0$, $f\equiv0$ and every smooth divergence-free
+$\Z^3$-periodic $u^\circ$ there are $T_*\in(0,\infty]$ and smooth $p,u$ on
+$\R^3\times[0,T_*)$ whose restrictions to $\R^3\times[0,T]$ satisfy
+\eqref{eq:dynamics:nsper} for every $T<T_*$; in two space dimensions the analogous solutions
+exist for all times (established results, recalled with references in
+Theorem~\ref{thm:millennium:nsknown}(i) and~(iii) of Section~\ref{sec:millennium}; see
+\cite{Fefferman2006}). The official
+statements (A)--(D) of the problem \cite{Fefferman2006} are formulated in
+Section~\ref{sec:millennium} as Problems~\ref{prob:millennium:nsA}--%
+\ref{prob:millennium:nsD}, on the basis of Definition~\ref{def:millennium:ns}; \FP{}
+reproduces them with the deviations noted in Remark~\ref{rem:dynamics:ns}. Statement (B),
+Problem~\ref{prob:millennium:nsB}, asserts that for $\nu>0$, $f\equiv0$ and every smooth
+divergence-free $\Z^3$-periodic $u^\circ$ there are smooth $p,u$ on $\R^3\times[0,\infty)$
+whose restrictions to $\R^3\times[0,T]$ satisfy \eqref{eq:dynamics:nsper} for every $T>0$.
+Whether (B) holds is open, and so is each of (A), (C), (D). If (B) holds,
+Theorem~\ref{thm:dynamics:ns} applies on every $[0,T]$, and the trajectories of an observer in
+such a current exist and are unique for all times; we make no claim in either direction. On
+$\R^3$, a positive answer to (A) would provide smooth solutions of bounded energy, i.e.\
+satisfying \eqref{eq:millennium:ns6} and \eqref{eq:millennium:ns7}; by
+Proposition~\ref{prop:dynamics:bounded} (local Lipschitz continuity follows from smoothness),
+global trajectories on $[0,T]$ exist whenever, in addition, $u$ is bounded on
+$\R^3\times[0,T]$; we do not discuss whether this follows from \eqref{eq:millennium:ns4},
+\eqref{eq:millennium:ns6} and \eqref{eq:millennium:ns7}. No result of this section depends on
+(A)--(D).
+\end{remark}
+
+\begin{remark}[Correction to {\cite[pp.~21--22]{FP}}]\label{rem:dynamics:ns}
+(a) The momentum equation (0.1) of \FP{} has the pressure term $+\partial p/\partial x_i$;
+the official description \cite{Fefferman2006} and \eqref{eq:dynamics:nsper} have
+$-\partial p/\partial x_i$. Since $p\mapsto-p$ maps the solutions of one system onto those of
+the other, and the remaining conditions constrain $p$ only through its smoothness, nothing
+changes: each of the statements (A)--(D) has the same truth value for either sign. (b) The
+transcription of statement (B) in \FP{} lists the condition (0.4) of \FP, the decay
+condition \eqref{eq:millennium:ns4} of Definition~\ref{def:millennium:ns} on the initial
+field, among the properties required of the solution. A smooth $\Z^3$-periodic field satisfying this
+decay condition vanishes identically (Lemma~\ref{lem:millennium:periodic}):
+$\abs{u^\circ(x)}=\abs{u^\circ(x+je_1)}\le C_{0,1}(1+\abs{x+je_1})^{-1}\to0$ as
+$j\to\infty$. Whether the condition is imposed on $u^\circ=u(\cdot,0)$ (by the initial
+condition \eqref{eq:millennium:ns3}) or on every $u(\cdot,t)$, which is periodic by
+\eqref{eq:millennium:ns10}, the conclusion of (B) as transcribed therefore fails for every
+nonzero $u^\circ$. The decay condition does not occur in statement (B) of
+\cite{Fefferman2006}, which is Problem~\ref{prob:millennium:nsB}.
+\end{remark}
+
+\begin{definition}[Observer in a stochastic current]\label{def:dynamics:sde}
+Let $(W_t)$ be an $m$-dimensional Brownian motion with respect to a filtration $(\Fc_t)$ on
+$(\Omega,\Fc,\Prob)$, let $\Sigma\in\R^{m\times m}$, let $X_0$ be $\Fc_0$-measurable with
+$\E\abs{X_0}^2<\infty$, and let $u,a$ be as in Definition~\ref{def:dynamics:current}. The observer in a stochastic current solves
+\begin{equation}\label{eq:dynamics:sde}
+\dd X_t=\big(u(X_t,t)+Ba(t)\big)\,\dd t+\Sigma\,\dd W_t,\qquad0\le t\le T .
+\end{equation}
+\end{definition}
+
+If $u$ is Lipschitz in $x$ uniformly in $t$ with $\sup_t\abs{u(0,t)}<\infty$, as for the
+currents of Theorem~\ref{thm:dynamics:ns}, \eqref{eq:dynamics:sde} has a pathwise unique
+continuous adapted solution with $\E\int_0^T\abs{X_t}^2\dd t<\infty$
+\cite[Section~5.2]{Oksendal2003}.
+
+\begin{remark}[Fokker--Planck equation]\label{rem:dynamics:fp}
+Let $u$ moreover be bounded and
+$\mathcal L_t\varphi=(u(\cdot,t)+Ba(t))\cdot\nabla\varphi+\frac12\tr(\Sigma\Sigma^\top\nabla^2\varphi)$.
+For $\varphi\in C^2(\R^m)$ with bounded first and second derivatives, It\^o's formula
+\cite[Chapter~4]{Oksendal2003} and the vanishing mean of a stochastic integral with bounded
+integrand give
+\begin{equation}\label{eq:dynamics:fp}
+\E\varphi(X_t)=\E\varphi(X_0)+\int_0^t\E\big[\mathcal L_s\varphi(X_s)\big]\,\dd s ,
+\end{equation}
+i.e.\ $\rho_t=\Law(X_t)$ solves the Fokker--Planck equation
+$\partial_t\rho=-\nabla\cdot((u+Ba)\rho)+\frac12\sum_{i,j}(\Sigma\Sigma^\top)_{ij}\partial_i
+\partial_j\rho$ in the sense of distributions.
+\end{remark}
+
+For a $\Z^m$-periodic current of class $C^1$ with $\operatorname{div}u=0$, as in \eqref{eq:dynamics:nsper}, and
+$a\equiv0$, integration by parts over the unit cell, where the boundary terms cancel by
+periodicity and the second-order term integrates to zero, gives
+$\int_{[0,1]^m}\mathcal L_t\varphi\,\dd x=-\int_{[0,1]^m}(\operatorname{div}u)\varphi\,\dd x=0$
+for every $\Z^m$-periodic $\varphi\in C^2$: incompressibility makes the Lebesgue measure of
+the torus a stationary solution of the Fokker--Planck equation of the motion projected to
+$\R^m/\Z^m$.
+
+\Para{\thesection.6. Optimal navigation and the portal to discrete reinforcement learning.}
+
+\begin{assumption}\label{ass:dynamics:H}
+$\Ac\subset\R^k$ is compact, $f(x,t,a)=u(x,t)+Ba$, $u$ is bounded with
+$\abs{u(x,t)-u(y,s)}\le L_u\abs{x-y}+L_u'\abs{t-s}$; the running cost
+$\ell\colon\R^m\times\Ac\to\R$ is bounded, continuous, with $\abs{\ell(x,a)-\ell(y,a)}\le
+L_\ell\abs{x-y}$; the terminal cost $g$ is bounded with $\abs{g(x)-g(y)}\le L_g\abs{x-y}$;
+$M_f=\sup\abs f$.
+\end{assumption}
+
+Obstacles and targets of \FP{} enter through $\ell$ and $g$, e.g.\
+$\ell(x,a)=\lambda_0+\lambda_1\abs a^2+\Gamma(1-\operatorname{dist}(x,\mathsf O)/r)^+$ for an
+obstacle set $\mathsf O\subset\R^m$ (time-optimal navigation in a current is Zermelo's classical
+problem). The value function and the Hamilton--Jacobi--Bellman equation are
+\begin{gather}
+V(t,x)=\inf_a\Big\{\int_t^T\ell(x(s),a(s))\,\dd s+g(x(T))\Big\},\label{eq:dynamics:value}\\
+\begin{gathered}
+-\partial_tV+H(x,t,\nabla_xV)=0\ \text{ in }(0,T)\times\R^m,\qquad V(T,\cdot)=g,\\
+H(x,t,p)=\max_{a\in\Ac}\{-p\cdot f(x,t,a)-\ell(x,a)\},
+\end{gathered}\label{eq:dynamics:hjb}
+\end{gather}
+the infimum being over admissible controls on $[t,T]$ and $x$ the trajectory with $x(t)=x$.
+
+\begin{definition}[Viscosity solution {\cite{CrandallLions1983}}]\label{def:dynamics:viscosity}
+A bounded uniformly continuous $W$ on $[0,T]\times\R^m$ is a viscosity subsolution
+(supersolution) of \eqref{eq:dynamics:hjb} if for all $\phi\in C^1((0,T)\times\R^m)$ and all
+local maximum (minimum) points $(t_0,x_0)\in(0,T)\times\R^m$ of $W-\phi$,
+$-\partial_t\phi(t_0,x_0)+H(x_0,t_0,\nabla_x\phi(t_0,x_0))\le0$ ($\ge0$); it is a viscosity
+solution if it is both and $W(T,\cdot)=g$.
+\end{definition}
+
+Classical solutions are viscosity solutions; value functions are in general not
+differentiable (kinks appear where two optimal routes around an obstacle compete).
+
+\begin{theorem}[Crandall--Lions; Fleming--Soner]\label{thm:dynamics:hjb}
+Under Assumption~\ref{ass:dynamics:H}, $V$ is bounded and uniformly continuous, satisfies the
+dynamic programming principle, and is the unique bounded uniformly continuous viscosity
+solution of \eqref{eq:dynamics:hjb} \cite{CrandallLions1983,FlemingSoner2006}. We do not
+reproduce the proof.
+\end{theorem}
+
+\begin{definition}[Discrete Bellman scheme]\label{def:dynamics:scheme}
+Let $K\in\N$, $h=T/K$, $t_j=jh$, and
+$S^s_h[W](y)=\min_{a\in\Ac}\{h\ell(y,a)+W(y+hf(y,s,a))\}$. Put $V_h(t_K,\cdot)=g$ and
+$V_h(t_j,\cdot)=S^{t_j}_h[V_h(t_{j+1},\cdot)]$, $j=K-1,\dots,0$
+(Algorithm~\ref{alg:dynamics:bellman}).
+\end{definition}
+
+\begin{algorithm}[htbp]
+\caption{Discrete Bellman portal (formal).}\label{alg:dynamics:bellman}
+$V_h(t_K,\cdot)\leftarrow g$\;
+\For{$j=K-1,K-2,\dots,0$}{
+$V_h(t_j,x)\leftarrow\min_{a\in\Ac}\{h\,\ell(x,a)+V_h(t_{j+1},x+hf(x,t_j,a))\}$ for all $x\in\R^m$\;
+$\pi_j(x)\leftarrow$ a minimizing $a\in\Ac$ (the thrust held on $[t_j,t_{j+1})$)\;
+}
+\KwRet{$(V_h(t_j,\cdot),\pi_j)_{0\le j<K}$} $\square$
+\end{algorithm}
+
+\begin{proposition}[Properties of the scheme]\label{prop:dynamics:scheme}
+Under Assumption~\ref{ass:dynamics:H}, let $\Lambda=(TL_\ell+L_g)e^{L_uT}$ and
+$\Lambda'=\sup\abs\ell+\Lambda M_f$. (a) The minima are attained, and
+$V_h(t_j,x)=\min\{\sum_{i=j}^{K-1}h\ell(\xi_i,a_i)+g(\xi_K)\}$ over
+$(a_j,\dots,a_{K-1})\in\Ac^{K-j}$, with $\xi_j=x$, $\xi_{i+1}=\xi_i+hf(\xi_i,t_i,a_i)$: $V_h$ is
+the optimal cost, i.e.\ minus the optimal value, of a deterministic finite-horizon Markov
+decision process (Definition~\ref{def:walker:mdp}, with time adjoined to the state, the reward
+$-h\ell(\xi,a)$ of a move and, at the last move, the additional reward $-g$ of the terminal
+state) whose actions are thrusts held for a time $h$. Moreover,
+$\abs{V_h(t_i,x)-V_h(t_j,y)}\le\Lambda\abs{x-y}+\Lambda'\abs{t_i-t_j}$ for all $i,j\le K$ and
+$x,y$. (b) $S^s_h$ is monotone and commutes with the addition of constants, $S^s_h[W](y)$
+depends only on the values of $W$ on the closed ball of radius $hM_f$ about $y$, and
+$\sup\abs{V_h}\le T\sup\abs\ell+\sup\abs g$. (c) For $\phi$ of class $C^1$ near
+$(t,x)\in(0,T)\times\R^m$, $h^{-1}(\phi(s,y)-S^s_h[\phi(s+h,\cdot)](y))\to-\partial_t
+\phi(t,x)+H(x,t,\nabla_x\phi(t,x))$ as $(s,y)\to(t,x)$, $h\downarrow0$. (d)
+$V_h(t_j,x)\ge V(t_j,x)-C_1h$ for all $j,x$, where $C_1=TL_\ell M_f+(TL_\ell+L_g)c_e$ and
+$c_e=(L_uM_f+L_u')(e^{L_uT}-1)/L_u$ ($c_e=L_u'T$ if $L_u=0$).
+\end{proposition}
+
+\begin{proof}
+(a) Backward induction: if $W=V_h(t_{j+1},\cdot)$ is Lipschitz, $(y,a)\mapsto
+h\ell(y,a)+W(y+hf(y,t_j,a))$ is continuous and Lipschitz in $y$ uniformly in $a$, so its
+minimum over the compact $\Ac$ is attained; the representation is finite-stage dynamic
+programming. For fixed $(a_i)$, the map $\xi\mapsto\xi+hf(\xi,t_i,a_i)$ is
+$(1+hL_u)$-Lipschitz, so $\xi_i$ is an $e^{L_uT}$-Lipschitz function of $x$, the discrete
+cost is $\Lambda$-Lipschitz in $x$, and so is its minimum. For $i<j$, dynamic programming gives
+$V_h(t_i,x)=\min\{\sum_{l=i}^{j-1}h\ell(\xi_l,a_l)+V_h(t_j,\xi_j)\}$ with $\xi_i=x$, and
+$\abs{\xi_j-x}\le M_f(t_j-t_i)$, whence $\abs{V_h(t_i,x)-V_h(t_j,x)}\le\Lambda'(t_j-t_i)$.
+(b) is immediate. (c) By the mean value theorem and the uniform continuity of the first
+derivatives of $\phi$ near $(t,x)$,
+$\phi(s+h,y+hf)=\phi(s,y)+h\partial_t\phi(s,y)+hf\cdot\nabla_x\phi(s,y)+o(h)$ uniformly in
+$a\in\Ac$, where $f=f(y,s,a)$; so the quotient equals
+$-\partial_t\phi(s,y)+H(y,s,\nabla_x\phi(s,y))+o(1)$, and $H$ is continuous, $\Ac$ being
+compact. (d) Fix $(a_i)$, let $a(s)=a_i$ on $[t_i,t_{i+1})$ and $x(\cdot)$ the exact
+trajectory with $x(t_j)=x$. With $e_i=\abs{x(t_i)-\xi_i}$,
+$\abs{f(x(s),s,a_i)-f(\xi_i,t_i,a_i)}\le L_u(M_fh+e_i)+L_u'h$ on $[t_i,t_{i+1}]$, so
+$e_{i+1}\le(1+hL_u)e_i+(L_uM_f+L_u')h^2$, $e_j=0$, and $e_i\le c_eh$. The running costs
+differ by at most $hL_\ell(M_fh+e_i)$ per step and the terminal costs by $L_ge_K$, so the
+exact cost of $a$ is at most the discrete one plus $C_1h$; as $V(t_j,x)$ is at most the
+exact cost, (d) follows by minimization.
+\end{proof}
+
+\begin{theorem}[Convergence of the portal]\label{thm:dynamics:bs}
+Let $\bar V_h(t,x)=V_h(t_j,x)$ for $t\in[t_j,t_{j+1})$ and $\bar V_h(T,\cdot)=g$. Under
+Assumption~\ref{ass:dynamics:H}, $\bar V_h\to V$ locally uniformly on $[0,T]\times\R^m$ as
+$h=T/K\to0$.
+\end{theorem}
+
+\begin{proof}
+We follow the method of Barles and Souganidis \cite{BarlesSouganidis1991} (a monotone,
+stable and consistent scheme), with the Lipschitz bounds of
+Proposition~\ref{prop:dynamics:scheme}(a) in place of a comparison principle for
+semicontinuous functions. Let $W_h$ be affine in $t$ on each $[t_j,t_{j+1}]$, with
+$W_h(t_j,\cdot)=V_h(t_j,\cdot)$ and $V_h(t_K,\cdot)=g$. By
+Proposition~\ref{prop:dynamics:scheme}(a),(b), the $W_h$ are bounded by
+$T\sup\abs\ell+\sup\abs g$, $\Lambda$-Lipschitz in $x$ and $\Lambda'$-Lipschitz in $t$, and
+$\abs{W_h-\bar V_h}\le\Lambda'h$. By the Arzel\`a--Ascoli theorem and a diagonal argument,
+every sequence $h\to0$ has a subsequence along which $W_h\to W$ locally uniformly, with $W$
+bounded, Lipschitz, and $W(T,\cdot)=g$. We show that $W$ is a viscosity solution of
+\eqref{eq:dynamics:hjb}; then $W=V$ by Theorem~\ref{thm:dynamics:hjb}, so that the whole
+family $W_h$, and with it $\bar V_h$, converges to $V$ locally uniformly.
+
+Let $\phi\in C^1((0,T)\times\R^m)$, let $(t_0,x_0)\in(0,T)\times\R^m$ be a local maximum point
+of $W-\phi$, put $\tilde\phi(t,x)=\phi(t,x)+\abs{t-t_0}^2+\abs{x-x_0}^2$, and choose $r>0$ such
+that the closed ball $\bar B$ of radius $r$ about $(t_0,x_0)$ lies in $(0,T)\times\R^m$ and
+$W-\phi\le(W-\phi)(t_0,x_0)$ on $\bar B$. Along the subsequence, let $(\tau_h,y_h)$ maximize
+$V_h(t_j,y)-\tilde\phi(t_j,y)$ over the compact set of all $(t_j,y)\in\bar B$, $0\le j\le K$,
+and let $M_h$ be the maximum. Since $M_h\ge(W_h-\tilde\phi)(t_j,x_0)$ for a $t_j$ with
+$\abs{t_j-t_0}\le h$, and $W_h\to W$ uniformly on $\bar B$,
+$\abs{\tau_h-t_0}^2+\abs{y_h-x_0}^2\le(W-\tilde\phi)(t_0,x_0)-M_h+o(1)\le o(1)$. Hence, for small
+$h$, $\tau_h=t_j$ with $j<K$, and the points $(t_{j+1},y_h+hf(y_h,t_j,a))$, $a\in\Ac$, lie in
+$\bar B$, where $V_h(t_{j+1},\cdot)\le\tilde\phi(t_{j+1},\cdot)+M_h$; by (b),
+\[
+\tilde\phi(t_j,y_h)+M_h=V_h(t_j,y_h)=S^{t_j}_h[V_h(t_{j+1},\cdot)](y_h)\le
+S^{t_j}_h[\tilde\phi(t_j+h,\cdot)](y_h)+M_h .
+\]
+Dividing by $h$ and letting $h\to0$ along the subsequence, (c) gives
+$-\partial_t\phi(t_0,x_0)+H(x_0,t_0,\nabla_x\phi(t_0,x_0))\le0$, since $\tilde\phi$ and $\phi$
+have the same first derivatives at $(t_0,x_0)$. So $W$ is a subsolution; the supersolution
+property follows in the same way, with minima, $\phi-\abs{t-t_0}^2-\abs{x-x_0}^2$ and reversed
+inequalities.
+\end{proof}
+
+This is the portal of \FP{} between discrete reinforcement learning and continuous control:
+the Bellman recursion of a walker holding a thrust during a ``time-interval between
+movements'' $h$ converges to the viscosity solution of the HJB equation as $h\to0$.
+
+The current of \FP{} is \emph{unknown} and is to be handled \emph{pseudospectrally}. On the
+torus $\mathbb T^m=\R^m/\Z^m$ with Lebesgue measure let $\chi_k(x)=e^{2\pi\mathrm ik\cdot x}$
+($k\in\Z^m$), $\hat f(k)=\ip f{\chi_k}_{L^2}$, $\abs f_{H^s}^2=\sum_k\abs{2\pi
+k}^{2s}\abs{\hat f(k)}^2$ ($s\ge0$; $\abs f_{H^1}=\norm{\nabla f}_{L^2}$), and, for
+$N\in\N_0$, $P_Nf=\sum_{\abs k_\infty\le N}\hat f(k)\chi_k$. With $q=2N+1$ and the grid
+$G_N=\{j/q:j\in\{0,\dots,q-1\}^m\}$, the \emph{pseudospectral} (collocation) approximation is
+\[
+I_Nf=\sum_{\abs k_\infty\le N}\tilde f(k)\chi_k,\qquad
+\tilde f(k)=q^{-m}\sum_{x\in G_N}f(x)\overline{\chi_k(x)} .
+\]
+The following accuracy estimates are standard in spectral methods; we include their short
+proofs.
+
+\begin{theorem}[Spectral and pseudospectral accuracy]\label{thm:dynamics:spectral}
+Let $s\ge0$, $N\in\N_0$ and $f\in L^2(\mathbb T^m)$ with $\abs f_{H^s}<\infty$. Then
+\begin{equation}\label{eq:dynamics:trunc}
+\norm{f-P_Nf}_{L^2}\le(2\pi(N+1))^{-s}\abs f_{H^s},
+\end{equation}
+in particular $\norm{f-P_Nf}_{L^2}\le N^{-s}\abs f_{H^s}$ for $N\ge1$.
+If $s>m/2$, then $\sum_k\abs{\hat f(k)}<\infty$, $f$ has a continuous version (used in
+$I_Nf$), $I_Nf=f$ on $G_N$, and, with $Z_{m,s}=\sum_{j\in\Z^m\setminus\{0\}}\abs j_\infty^{-2s}\le2m\,3^{m-1}
+\zeta(2s-m+1)$,
+\begin{equation}\label{eq:dynamics:interp}
+\norm{f-I_Nf}_{L^2}\le(1+Z_{m,s})^{1/2}\,(2\pi(N+1))^{-s}\abs f_{H^s}.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+By Parseval, $\norm{f-P_Nf}^2=\sum_{\abs k_\infty>N}\abs{\hat f(k)}^2$, and
+$\abs{2\pi k}\ge2\pi(N+1)$ for these $k$: \eqref{eq:dynamics:trunc} follows. Let $s>m/2$. As
+$\abs{2\pi k}\ge\abs k_\infty$, Cauchy--Schwarz gives $\sum_{k\ne0}\abs{\hat f(k)}\le
+Z_{m,s}^{1/2}\abs f_{H^s}$; there are $(2r+1)^m-(2r-1)^m\le2m3^{m-1}r^{m-1}$ points $j$ with
+$\abs j_\infty=r$, which bounds $Z_{m,s}$. So the Fourier series converges uniformly. The
+discrete orthogonality $q^{-m}\sum_{x\in G_N}\chi_l(x)\overline{\chi_k(x)}=\ind\{l\equiv
+k\bmod q\}$ gives the aliasing formula $\tilde f(k)=\sum_{j\in\Z^m}\hat f(k+qj)$; since
+$\{-N,\dots,N\}$ is a complete residue system modulo $q$, the $\chi_k|_{G_N}$,
+$\abs k_\infty\le N$, form an orthonormal basis of the functions on $G_N$, and $I_Nf=f$ on
+$G_N$. By Parseval, $\norm{f-I_Nf}^2=\sum_{\abs k_\infty\le N}\abs{\sum_{j\ne0}\hat
+f(k+qj)}^2+\sum_{\abs k_\infty>N}\abs{\hat f(k)}^2$. For $\abs k_\infty\le N$ and $j\ne0$,
+$\abs{k+qj}\ge q\abs j_\infty-N\ge(N+1)\abs j_\infty$, so by Cauchy--Schwarz the $k$-th
+aliasing term is at most $(2\pi(N+1))^{-2s}Z_{m,s}\sum_{j\ne0}\abs{2\pi(k+qj)}^{2s}\abs{\hat
+f(k+qj)}^2$; as $(k,j)\mapsto k+qj$ is a bijection of $\{\abs k_\infty\le N\}\times(\Z^m
+\setminus\{0\})$ onto $\{\abs l_\infty>N\}$, summing over $k$ gives \eqref{eq:dynamics:interp}.
+\end{proof}
+
+By \eqref{eq:dynamics:interp}, the accuracy $\varepsilon\abs f_{H^s}$ is reached as soon as
+$N+1\ge c_{m,s}\,\varepsilon^{-1/s}$ with $c_{m,s}=(1+Z_{m,s})^{1/(2s)}/(2\pi)$, that is, with
+a number $q^m$ of collocation points of the order of $\varepsilon^{-m/s}$: exponential in the
+dimension $m$ unless the smoothness $s$ grows with $m$. The statistical counterpart is the
+estimation of the unknown current from noisy drift observations.
+
+\begin{theorem}[Learning an unknown current]\label{thm:dynamics:learn}
+Let $w\in L^2(\mathbb T^m)$ be real (one component of the current), $\abs w_{H^s}<\infty$,
+$s>0$. Let $(X_i,Y_i)$, $1\le i\le n_s$, be i.i.d., $X_i$ uniform on $\mathbb T^m$,
+$Y_i=w(X_i)+\varepsilon_i$ with real $\varepsilon_i$, $\E[\varepsilon_i\mid X_i]=0$, $\E\varepsilon_i^2\le\sigma^2$,
+and $\hat w_N=\sum_{\abs k_\infty\le N}\hat\theta_k\chi_k$ with
+$\hat\theta_k=\frac1{n_s}\sum_iY_i\overline{\chi_k(X_i)}$ (real, as
+$\hat\theta_{-k}=\overline{\hat\theta_k}$). Then
+\begin{equation}\label{eq:dynamics:learn}
+\E\norm{\hat w_N-w}_{L^2}^2\le\frac{(2N+1)^m\big(\norm w_{L^2}^2+\sigma^2\big)}{n_s}
++(2\pi(N+1))^{-2s}\abs w_{H^s}^2 ,
+\end{equation}
+and for $N+1=\lceil n_s^{1/(2s+m)}\rceil$,
+\[
+\E\norm{\hat w_N-w}_{L^2}^2\le\big(4^m(\norm w_{L^2}^2+\sigma^2)+(2\pi)^{-2s}\abs
+w_{H^s}^2\big)\,n_s^{-2s/(2s+m)}.
+\]
+\end{theorem}
+
+\begin{proof}
+Since $\E[\varepsilon_1\overline{\chi_k(X_1)}]=\E[\E[\varepsilon_1\mid
+X_1]\overline{\chi_k(X_1)}]=0$, $\E[Y_1\overline{\chi_k(X_1)}]=\hat w(k)$, and
+$\E\abs{\hat\theta_k-\hat w(k)}^2\le\frac1{n_s}\E Y_1^2=\frac1{n_s}(\norm
+w_{L^2}^2+\E\varepsilon_1^2)$, the cross term vanishing likewise. By Parseval,
+$\E\norm{\hat w_N-w}^2=\sum_{\abs k_\infty\le N}\E\abs{\hat\theta_k-\hat
+w(k)}^2+\norm{w-P_Nw}^2$, and \eqref{eq:dynamics:trunc} gives \eqref{eq:dynamics:learn}.
+For the choice of $N$ use $N+1\ge n_s^{1/(2s+m)}$ and
+$(2N+1)^m\le(2(N+1))^m\le4^mn_s^{m/(2s+m)}$, as $\lceil y\rceil\le2y$ for $y\ge1$.
+\end{proof}
+
+The exponent $2s/(2s+m)$ is that of the optimal rates of nonparametric regression with $s$
+derivatives in dimension $m$ \cite{Stone1982,Tsybakov2009}: to learn a current or drift on an
+$m$-dimensional space of observables with mean squared error $\varepsilon$, of the order of
+$\varepsilon^{-(2s+m)/(2s)}$ observations suffice, an order that these optimal rates show to be
+necessary in general. For the Gaussian white-noise analogue on a closed manifold the matching
+lower bound is proved in Theorem~\ref{thm:continuum:learning}(a).
+
+\Para{Variation over the count of data-nodes and high dimensionality.} (i)
+Paragraph~\thesection.1 holds in every unital Banach algebra, hence for $d_v=\infty$ (D3), and
+for countably many nodes (R5) with node-block generators $A=\bigoplus_vA_v$, uniformly in the
+node count if $\sup_v\norm{A_v}<\infty$ (Example~\ref{ex:dynamics:blocks}); dense exponentials, computed by
+matrix products \cite{Moler2003exponential}, cost $O(d^3)$ operations per product,
+$d=\sum_vd_v$, block and Kronecker structures $\sum_vO(d_v^3)$. Within a node the dimension
+matters at fixed spectrum: a Jordan block of size $m\le d_v$ amplifies transients by at least
+$\mu^{-(m-1)}/(e\sqrt{m-1})$ (Proposition~\ref{prop:dynamics:transient}); the same factor, with
+$\mu=\ln(1/\abs\lambda)$, bounds from below the transient growth of the Jacobians
+$J_m(\lambda)^k$ of a linear recurrent network whose state has dimension at least $m$
+(Proposition~\ref{prop:dynamics:gradients}(b)), whereas the spectral radius, unless it equals
+$1$, decides only whether Jacobians eventually vanish or explode. For a node-block network,
+$A=\bigoplus_vA_v$ and $B=\bigoplus_vB_v$ as in Example~\ref{ex:dynamics:blocks}, the node
+states evolve independently and $\norm{A^k}=\sup_v\norm{A_v^k}$; if $\norm{A_v^k}\le
+C\vartheta^k$ for all $v$ and $k$, with $0<\vartheta<1$, the Jacobians $A^k$ vanish
+geometrically in the lag $k$, uniformly in the nodes, and
+the memory window of Remark~\ref{rem:dynamics:rnn}(a) that gives accuracy $\varepsilon$ at
+every node depends on the nodes only through $C$, $\vartheta$, $\sup_v\norm{B_v}$ and a common
+bound on the node inputs, for every $n$ and also for countably many nodes. (ii) On $\vec K_n$ the
+gap is $n\kappa$ and $\TV=(1-\frac1n)e^{-n\kappa t}$; for $\kappa=1/(n-1)$ mixing is uniform in
+$n$ (R2); a random node count $N$ (R3), independent of the walk, enters by integrating these
+explicit expressions against its law, e.g.\ the expected distance
+$\E[(1-\frac1N)e^{-N\kappa t}]$ is at most the Laplace transform $\E[e^{-N\kappa t}]$; node sets
+growing like $e^{\beta t}$, $\beta>1$, cannot be tracked (R4); the continuum of nodes (R5) is
+the kernel $e^{-t}\delta_x+(1-e^{-t})\mu$ (Proposition~\ref{prop:dynamics:continuum}); the Euler
+portal reaches accuracy $\varepsilon$ with $k\ge\max\{ct,e^2c^2t^2/\varepsilon\}$ steps,
+$c=\kappa(n-1)$. (iii) $n$ independent nodes with $m$ states each mix in time
+$\frac{\ln n}{2m\kappa}+O(1/\kappa)$, with cutoff (Theorem~\ref{thm:dynamics:cutoff}), although
+the joint state space grows exponentially in $n$. (iv) All-to-all interlinks damp disagreement
+at rate $n\kappa$, but control requires $n-1$ inputs; for node data of dimension $d_v\equiv
+d_0$, i.e.\ $A=-L_n\otimes I_{d_0}$, the left eigenspace $\mathbf 1^\perp\otimes\R^{d_0}$ of the
+eigenvalue $-n$ shows in the same way that $d_0(n-1)$ inputs are necessary, and actuating all
+coordinates of $n-1$ nodes suffices. (v) For a fleet of $n$ observers in one current,
+\eqref{eq:dynamics:gronwall} holds in the norm $\max_v\abs{x_v}$ with the constant $e^{LT}$ for
+every $n$, also for countable fleets. The proof of Theorem~\ref{thm:dynamics:ns} uses only the
+continuity and the spatial periodicity of the current and of its spatial derivatives; its
+conclusions and their proof hold, with $3$ replaced by $m$, for every $\Z^m$-periodic current
+$u$ on $\R^m\times[0,T]$ with $u$ and $\nabla_xu$ continuous, in every dimension $m$ and
+whether or not $u$ solves the Navier--Stokes equations, whereas
+Problems~\ref{prob:millennium:nsA}--\ref{prob:millennium:nsD} concern $m=3$; for $m=2$,
+where smooth periodic solutions with $f\equiv0$ exist for all times
+(Remark~\ref{rem:dynamics:millennium}), the trajectories in such currents therefore exist and
+are unique on every $[0,T]$. An unknown
+current on an $m$-dimensional domain is approximated to accuracy $\varepsilon\abs w_{H^s}$ with of the order of $\varepsilon^{-m/s}$
+Fourier modes or collocation points, and estimated with mean squared error $\varepsilon$ from
+of the order of $\varepsilon^{-(2s+m)/(2s)}$ observations, with constants $Z_{m,s}$ and $4^m$
+(Theorems~\ref{thm:dynamics:spectral}, \ref{thm:dynamics:learn}); for an observer moving in
+the space of observables of a node, $m=d_v$: these are the curses of dimensionality of
+Section~\ref{sec:highdim}. (vi) The stochastic currents of Definition~\ref{def:dynamics:sde}
+and the identity \eqref{eq:dynamics:fp} are available in every dimension $m$. The Bellman
+portal converges in every dimension (Theorem~\ref{thm:dynamics:bs}), with constants
+$\Lambda,\Lambda',C_1$ (Proposition~\ref{prop:dynamics:scheme}) that involve $m$ only through
+the bounds and Lipschitz constants of Assumption~\ref{ass:dynamics:H}; for a jointly
+controlled fleet of $n$ observers the dimension is $nm$, and a grid of mesh $\delta$ on
+$[0,1]^{nm}$, on which $V_h$ might be tabulated, has at least $\delta^{-nm}$ points.
