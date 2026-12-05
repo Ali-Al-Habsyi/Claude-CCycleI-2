@@ -1,0 +1,1588 @@
+% =====================================================================
+%  Section 8 (s08_highdim): High-dimensional data at a node.
+%  Formal File II: stochastics and statistics, financial mathematics
+%  and econometrics.
+% =====================================================================
+\PartTitle{HIGH-DIMENSIONAL DATA AT A NODE}{COVARIANCE ESTIMATION, RANDOM MATRICES, SHRINKAGE, SPARSITY, PORTFOLIOS AND FUNCTIONAL DATA}\label{sec:highdim}
+
+\Para{Correspondence with \FP.} Among the virtual spaces of observables of \FP{} are
+data-nodes whose single observation is a vector of very large dimension:
+\emph{``Examples for virtual spaces of observables include Financial Time Series Databases
+(Large Scale Cyberspace). Neuro-image by IC-scan in higher-dimensions''} \cite[p.~1]{FP},
+and \emph{``Applications in financial time-series owe their origin in databases on
+elementary trade''} \cite[p.~2]{FP}. The abundance of coordinates is the reason for
+navigation, \emph{``Necessity of navigation through observables assumes excessive
+abundance of observables for preconceptualization by observation of one vicinity''}
+\cite[p.~2]{FP}, and only few coordinates are expected to carry the signal:
+\emph{``Feature-collection by VisionCNN captures many features that are likely entangled
+with $\Df$, captured by only a Vision-lens''} \cite[p.~5]{FP}. Signals may be weak, or
+destroyed by the encoding: \emph{``There are phenomena that, however, may barely be
+observable, or encodings that may cause information loss to great extents''}
+\cite[p.~4]{FP}. Prior knowledge enters through constants: \emph{``The essence of any form
+of application lies in their respective domain-constants, translatable to learning
+architecture. (Examples are to be found in Hubble's Law's cosmological constants for
+pre-filtering red-shift and blue-shift as utilized in the LOFAR-Sky Survey.)''}
+\cite[p.~1]{FP}, and \emph{``Delayed addition. Correctness check and efficiency
+consideration by fixing constant nature, such as constant Hubble's Law. For focus of
+learning on the unknown, comparable to temporal basis for time-series''} \cite[p.~2]{FP}.
+Finally, the scale of the data is to range over many orders of magnitude, with the
+instruction to borrow strength from what is known: \emph{``Having access to all that
+surely knows currently, infer the rest as good as possible. Features, settings, assumed.
+Microscale $\to$ Exascale''} \cite[p.~16]{FP}.
+
+These passages become the following formal objects. A node ``in higher-dimensions'' is a
+node in regime (D2) or (D3) of Definition~\ref{def:prelim:nodes}, measured by an effective
+rank; several nodes stack into one node of total dimension $D=\sum_vd_v$ (\thesection.1).
+On a ``Financial Time Series Database'' the sample covariance matrix obeys the
+Marchenko--Pastur law instead of the law of large numbers, weak signals below a phase
+transition ``may barely be observable'' (\thesection.2), and the minimum-variance portfolio
+underestimates its risk by exact dimension-driven factors (\thesection.3). To ``infer the
+rest as good as possible'' is shrinkage and empirical Bayes estimation, whose gains grow
+with the dimension and with the count of nodes (\thesection.4). The ``many features'' of
+which few are ``entangled with $\Df$'' form a sparse regression, solved by the Lasso at the price
+$\log d$ (\thesection.5); many instruments and high-dimensional nuisance are treated by
+Neyman-orthogonal estimation (\thesection.6). The ``domain-constants'' are known values of
+sub-parameters or known pre-filters (Definition~\ref{def:highdim:domainconst}); the
+``efficiency consideration'' is the variance reduction of restricted least squares, the
+``Correctness check'' the exact $\mathrm F$-test, and the ``focus of learning on the
+unknown, comparable to temporal basis for time-series'' the Frisch--Waugh--Lovell theorem,
+discovered precisely for regressions on a temporal basis (\thesection.7). In infinite
+dimension, loss of information becomes the dichotomy between equivalent and singular
+Gaussian measures, in a large market the dichotomy between a martingale measure and
+asymptotic arbitrage; this is the statistical form of the \emph{``Representation with
+$\infty$-information density''} \cite[pp.~16--17]{FP}, whose continuous-time form is in
+Section~\ref{sec:continuum} (\thesection.8). The plan towards Omni-Observant Artificial
+General Superintelligence (Section~\ref{sec:oagsi}), which starts from Hutter's
+Bayes-mixture agent, is taken up in \thesection.9. The passages formalized here contain no
+mathematical statement in need of correction.
+
+\Para{Standing notation.} We fix one data-node (Definition~\ref{def:prelim:nodes}) and
+suppress its index until several nodes are considered. Its datum is a random vector $X$ in
+$\R^d$ or a random element of a real separable Hilbert space $\Hc$; the intralink is an \iid{}
+sample $X_1,\dots,X_N$, the rows of the data matrix $\mathbf X\in\R^{N\times d}$. We write
+$\norm{A}_{\mathrm{op}}$, $\norm{A}_F$, $\norm{A}_{\mathrm{HS}}$ for the operator, Frobenius
+and Hilbert--Schmidt norms, $\lambda_1(A)\ge\lambda_2(A)\ge\cdots$ for the ordered eigenvalues
+of a symmetric matrix or compact self-adjoint operator, $\succeq$ for the Loewner order,
+$\mathbf 1$ for the vector of ones, $e_j$ for unit vectors, and $\Phi$, $\varphi$ for the
+standard normal distribution function and density. $\chi^2_k(\omega^2)$ is the law of
+$\sum_{l\le k}(Z_l+c_l)^2$ with $Z_l$ \iid{} $\Nor(0,1)$ and $\sum_lc_l^2=\omega^2$ (it
+depends on $(c_l)$ only through $\omega^2$, by rotation invariance of $(Z_l)$),
+$\chi^2_k=\chi^2_k(0)$, and $\mathrm F_{q,r}(\omega^2)$ is the law of $(U/q)/(V/r)$ for
+independent $U\sim\chi^2_q(\omega^2)$, $V\sim\chi^2_r$; $\mathrm F_{q,r}=\mathrm F_{q,r}(0)$. The \emph{sample covariance matrix}
+is $S=\frac1{N-1}\sum_{i}(X_i-\bar X)(X_i-\bar X)^\top$, and $S_0=\frac1N\sum_iX_iX_i^\top$
+if the mean is known to be $0$. The \emph{Wishart law} $\mathrm W_d(m,\Sigma)$ is the law of
+$\sum_{k\le m}Y_kY_k^\top$ for \iid{} $Y_k\sim\Nor_d(0,\Sigma)$. The letter $n$ denotes the
+count of data-nodes and $D=\sum_vd_v$ their total dimension.
+
+\Para{\thesection.1. The high-dimensional node: regimes, stacking and effective rank.} The
+regimes (D1)--(D3) of Definition~\ref{def:prelim:nodes} are made precise as follows.
+
+\begin{definition}[High-dimensional node]\label{def:highdim:node}
+(a) A \emph{high-dimensional node sequence} is a sequence of statistical experiments,
+indexed by the sample size $N\in\N$, in which the node datum takes values in
+$\R^{d_N}$ and $d_N/N\to\gamma\in[0,\infty]$. Regime (D1) is $d_N=d$ fixed; regime (D2) is
+$d_N\to\infty$, with the \emph{proportional} (or Kolmogorov) sub-regime
+$\gamma\in(0,\infty)$ and the sub-regime $\gamma=\infty$ of unboundedly many more
+coordinates than observations.
+
+(b) A \emph{Hilbert node} (regime (D3)) is a node whose datum is a random element $X$ of
+a real separable Hilbert space $\Hc$ with $\E\norm X^2<\infty$. Its mean $m=\E X$ (a
+Bochner integral) and its covariance operator $C$, defined by
+$\ip{Ch}{k}=\E[\ip{X-m}{h}\ip{X-m}{k}]$, exist; $C$ is self-adjoint, positive and trace
+class, with $\tr C=\E\norm{X-m}^2$.
+
+(c) The \emph{effective rank} of a nonzero positive semidefinite matrix, or of a nonzero
+positive trace-class operator, $C$ is $\mathrm r(C)=\tr C/\norm C_{\mathrm{op}}\in[1,\infty)$.
+\end{definition}
+
+In (b), $\tr C=\sum_j\E\ip{X-m}{e_j}^2=\E\norm{X-m}^2$ for an orthonormal basis $(e_j)$.
+For $C=I_d$, $\mathrm r(C)=d$, while eigenvalues $\lambda_j(C)=j^{-2}$ give $\mathrm
+r(C)=\pi^2/6\approx1.645$: an infinite-dimensional node may be statistically
+low-dimensional.
+
+\begin{lemma}[Stacking of nodes]\label{lem:highdim:stack}
+Let $V$ be a finite or countable set of nodes, let node $v$ carry a random element $X^v$ of
+a real separable Hilbert space $\Hc_v$ (possibly $\Hc_v=\R^{d_v}$), and assume
+$\sum_{v\in V}\E\norm{X^v}^2<\infty$. Let $\Hc=\bigoplus_{v\in V}\Hc_v$ be the Hilbert
+direct sum. Then $X=(X^v)_{v\in V}$ is a random element of $\Hc$ with
+$\E\norm X^2=\sum_v\E\norm{X^v}^2$; its covariance operator $C$ has the blocks
+$C_{uv}=\E[(X^u-m^u)\otimes(X^v-m^v)]$, where $(x\otimes y)h=\ip yh\,x$, and
+\[\tr C=\sum_{v\in V}\tr C_{vv},\qquad \norm C_{\mathrm{op}}\ge\sup_{v\in V}\norm{C_{vv}}_{\mathrm{op}},\]
+with equality in the second relation if the nodes are pairwise uncorrelated
+($C_{uv}=0$ for $u\ne v$). In particular, $n$ uncorrelated nodes with $C_{vv}=I_{d_v}$ form
+a node of effective rank $D=\sum_{v}d_v$.
+\end{lemma}
+
+\begin{proof}
+As $\E\sum_v\norm{X^v}^2<\infty$, the sum is finite almost surely, so (after modification on
+a null set) $X\in\Hc$; each $\ip Xh=\sum_v\ip{X^v}{h^v}$ is a pointwise limit of random
+variables, and the Borel $\sigma$-algebra of the separable space $\Hc$ is generated by such
+functionals. Monotone convergence gives $\E\norm X^2=\sum_v\E\norm{X^v}^2$ and $\tr C=
+\E\norm{X-m}^2=\sum_v\tr C_{vv}$. For $h$ supported on one node $v$,
+$\ip{Ch}{h}=\ip{C_{vv}h^v}{h^v}$; and for uncorrelated nodes $C=\bigoplus_vC_{vv}$.
+\end{proof}
+
+\begin{lemma}[Concentration of norms and distances]\label{lem:highdim:shell}
+Let $X\sim\Nor_d(0,\Sigma)$ with $\Sigma\ne0$. Then $\E\norm X^2=\tr\Sigma$,
+$\Var\norm X^2=2\tr(\Sigma^2)\le2\norm\Sigma_{\mathrm{op}}\tr\Sigma$, and for every
+$\varepsilon>0$
+\[\Prob\Bigl(\Bigl|\frac{\norm X^2}{\tr\Sigma}-1\Bigr|>\varepsilon\Bigr)\le\frac{2}{\varepsilon^2\,\mathrm r(\Sigma)}.\]
+The same bound holds for $\norm{X-X'}^2/(2\tr\Sigma)$ if $X'$ is an independent copy of $X$.
+\end{lemma}
+
+\begin{proof}
+Write $\Sigma=O\Lambda O^\top$ with $O$ orthogonal and $\Lambda=\diag(\lambda_j)$. Then
+$\norm X^2$ has the law of $\sum_j\lambda_jZ_j^2$ with $Z_j$ \iid{} $\Nor(0,1)$, so its mean
+is $\sum_j\lambda_j=\tr\Sigma$ and its variance $\sum_j\lambda_j^2\Var(Z_1^2)=2\tr(\Sigma^2)
+\le2\lambda_1\tr\Sigma$. Chebyshev's inequality gives the bound
+$2\tr(\Sigma^2)/(\varepsilon\tr\Sigma)^2\le2/(\varepsilon^2\mathrm r(\Sigma))$. Finally
+$X-X'\sim\Nor_d(0,2\Sigma)$ and $\mathrm r(2\Sigma)=\mathrm r(\Sigma)$.
+\end{proof}
+
+Thus, when $\mathrm r(\Sigma)$ is large, all data points lie close to the sphere of radius
+$(\tr\Sigma)^{1/2}$ and are nearly equidistant: local methods see no neighbours
+(\thesection.8), and plug-in methods based on $S$ fail (\thesection.2, \thesection.3).
+
+\begin{example}[Three nodes of \FP{} in numbers]\label{ex:highdim:nodes}
+(a) \emph{IC-scan.} A volumetric scan with $256^3=16\,777\,216$ voxels, recorded for $N=200$
+subjects, gives $d/N\approx8.39\cdot10^4$ (regime (D2) with $d\gg N$); as a field on
+$[0,1]^3$ it is a Hilbert node in $L^2([0,1]^3)$ (D3). (b) \emph{Financial Time Series
+Database.} Daily returns of $d=500$ stocks over five years of $252$ trading days give
+$N=1260$ and $\gamma\approx0.397$. (c) \emph{Database on elementary trade.} Five-minute
+returns of $d=30$ stocks over a trading day of $6.5$ hours give $N=78$. If the log-prices are
+a Brownian motion with zero drift and daily covariance matrix $\Sigma$, the realized
+covariance matrix $\mathrm{RC}=\sum_{i\le78}\Delta X_i\Delta X_i^\top$ satisfies
+$78\,\mathrm{RC}\sim\mathrm W_{30}(78,\Sigma)$, as $\sqrt{78}\,\Delta X_i$ are \iid{}
+$\Nor_{30}(0,\Sigma)$; so \thesection.2--\thesection.3 apply to it (infill asymptotics for
+fixed $d$: Theorem~\ref{thm:continuum:rv}).
+\end{example}
+
+\Para{\thesection.2. The spectrum of the sample covariance matrix.} The sample covariance
+matrix is the first statistic computed on a Financial Time Series Database. We first record
+its exact Gaussian distribution theory, then its high-dimensional spectral behaviour.
+
+\begin{lemma}[Gaussian projections]\label{lem:highdim:gaussproj}
+Let $\xi\sim\Nor_m(\mu,\sigma^2I_m)$, $\sigma>0$, and let $P_1,\dots,P_k$ be orthogonal
+projections in $\R^m$ with $P_iP_j=0$ for $i\ne j$ and ranks $r_1,\dots,r_k$. Then
+$P_1\xi,\dots,P_k\xi$ are independent and $\norm{P_i\xi}^2/\sigma^2\sim
+\chi^2_{r_i}(\norm{P_i\mu}^2/\sigma^2)$. If $O$ is an orthogonal $m\times m$ matrix, then
+$O\xi\sim\Nor_m(O\mu,\sigma^2I_m)$.
+\end{lemma}
+
+\begin{proof}
+The vector $(P_1\xi,\dots,P_k\xi)$ is a linear image of $\xi$, hence jointly Gaussian, and
+$\Cov(P_i\xi,P_j\xi)=\sigma^2P_iP_j^\top=\sigma^2P_iP_j=0$ for $i\ne j$; uncorrelated blocks
+of a Gaussian vector are independent. If $u_1,\dots,u_{r_i}$ is an orthonormal basis of the
+range of $P_i$, then $\norm{P_i\xi}^2=\sum_{l\le r_i}\ip{u_l}\xi^2$, where the
+$\ip{u_l}\xi$ are independent $\Nor(\ip{u_l}\mu,\sigma^2)$ and
+$\sum_l\ip{u_l}\mu^2=\norm{P_i\mu}^2$. Finally $\Cov(O\xi)=\sigma^2OO^\top=\sigma^2I_m$.
+\end{proof}
+
+\begin{lemma}[Wishart representation]\label{lem:highdim:wishart}
+Let $X_1,\dots,X_N$ be \iid{} $\Nor_d(\mu,\Sigma)$, $N\ge2$. Then $\bar X$ and $S$ are
+independent, $\bar X\sim\Nor_d(\mu,\Sigma/N)$, and $(N-1)S\sim\mathrm W_d(N-1,\Sigma)$.
+\end{lemma}
+
+\begin{proof}
+Write $\mathbf X=\mathbf 1\mu^\top+\mathbf Z\Sigma^{1/2}$ with $\mathbf Z\in\R^{N\times d}$
+having \iid{} standard normal entries. Let $H$ be an orthogonal $N\times N$ matrix whose
+last row is $N^{-1/2}\mathbf 1^\top$. The columns of $\mathbf Z$ are independent
+$\Nor_N(0,I_N)$, so by Lemma~\ref{lem:highdim:gaussproj} the matrix $\mathbf Z'=H\mathbf Z$
+again has \iid{} standard normal entries. As $H\mathbf 1=\sqrt N e_N$, the rows of
+$\mathbf Y=H\mathbf X$ are $Y_k=\Sigma^{1/2}Z'_k$ for $k<N$, \iid{} $\Nor_d(0,\Sigma)$, and
+$Y_N=\sqrt N\bar X$, independent of them. Since
+$\sum_i(X_i-\bar X)(X_i-\bar X)^\top=\mathbf X^\top\mathbf X-N\bar X\bar X^\top
+=\mathbf Y^\top\mathbf Y-Y_NY_N^\top=\sum_{k<N}Y_kY_k^\top$, the claims follow.
+\end{proof}
+
+\begin{proposition}[Unbiased trace, spread spectrum]\label{prop:highdim:frob}
+Let $X_1,\dots,X_N$ be \iid{} $\Nor_d(\mu,\Sigma)$, $N\ge2$, and $\Sigma=(\sigma_{ij})$.
+\begin{enumerate}
+\item[(a)] $\E S=\Sigma$; in particular $\E\tr S=\tr\Sigma$: the mean of the eigenvalues of
+$S$ is unbiased for the mean of the eigenvalues of $\Sigma$.
+\item[(b)] $\Var S_{ij}=(\sigma_{ij}^2+\sigma_{ii}\sigma_{jj})/(N-1)$ and
+\[\E\norm{S-\Sigma}_F^2=\frac{\tr(\Sigma^2)+(\tr\Sigma)^2}{N-1}.\]
+\item[(c)] If $\Sigma=\sigma^2I_d$, then
+$\E\bigl[\frac1d\sum_{i\le d}(\lambda_i(S)-\sigma^2)^2\bigr]=\sigma^4\frac{d+1}{N-1}$. In the
+proportional regime $d/N\to\gamma$ this tends to $\gamma\sigma^4>0$, although every entry
+of $S$ is a consistent estimator.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+By Lemma~\ref{lem:highdim:wishart}, $S=\frac1{N-1}\sum_{k<N}Y_kY_k^\top$ with $Y_k$ \iid{}
+$\Nor_d(0,\Sigma)$, which gives (a). For $y=(y_1,\dots,y_d)\sim\Nor_d(0,\Sigma)$, four
+differentiations of $\E e^{t^\top y}=e^{t^\top\Sigma t/2}$ at $t=0$ give Isserlis' formula
+$\E[y_iy_jy_ky_l]=\sigma_{ij}\sigma_{kl}+\sigma_{ik}\sigma_{jl}+\sigma_{il}\sigma_{jk}$,
+so $\Var(y_iy_j)=\sigma_{ii}\sigma_{jj}+2\sigma_{ij}^2-\sigma_{ij}^2$, and $S_{ij}$ is an
+average of $N-1$ independent copies of $y_iy_j$. Summing over $i,j$ and using
+$\sum_{ij}\sigma_{ij}^2=\tr(\Sigma^2)$, $\sum_{ij}\sigma_{ii}\sigma_{jj}=(\tr\Sigma)^2$ gives
+(b). For (c), $S-\sigma^2I_d$ is symmetric with eigenvalues $\lambda_i(S)-\sigma^2$, so
+$\norm{S-\sigma^2I_d}_F^2=\sum_i(\lambda_i(S)-\sigma^2)^2$, and (b) gives
+$(d\sigma^4+d^2\sigma^4)/(N-1)$; the entries are consistent because $\Var S_{ij}\to0$.
+\end{proof}
+
+The limit $\gamma\sigma^4$ in (c) is the variance of the Marchenko--Pastur law below,
+whose mean is $\sigma^2$: the eigenvalues spread around the single population eigenvalue.
+
+\begin{theorem}[Marchenko and Pastur \cite{MarchenkoPastur1967}; see {\cite[Chapter~3]{BaiSilverstein2010}}]\label{thm:highdim:mp}
+Let $(x_{ij})_{i,j\in\N}$ be \iid{} real random variables with $\E x_{11}=0$ and
+$\E x_{11}^2=\sigma^2\in(0,\infty)$. For $N\in\N$ let $d=d_N$ with $d_N/N\to\gamma\in
+(0,\infty)$, let $\mathbf X_N=(x_{ij})_{i\le N,\,j\le d_N}$, $S_N=\frac1N\mathbf X_N^\top
+\mathbf X_N$, and let $F_N=\frac1{d_N}\sum_{j\le d_N}\delta_{\lambda_j(S_N)}$ be the
+empirical spectral distribution. Then, almost surely, $F_N$ converges weakly to the
+Marchenko--Pastur law $\mathrm{MP}_{\gamma,\sigma^2}$, which has on $(0,\infty)$ the density
+\[p_{\gamma,\sigma^2}(x)=\frac{\sqrt{(b_\gamma-x)(x-a_\gamma)}}{2\pi\sigma^2\gamma x}\,
+\ind_{[a_\gamma,b_\gamma]}(x),\qquad a_\gamma=\sigma^2(1-\sqrt\gamma)^2,\quad
+b_\gamma=\sigma^2(1+\sqrt\gamma)^2,\]
+and, if $\gamma>1$, an atom of mass $1-1/\gamma$ at $0$. We do not reproduce the proof.
+\end{theorem}
+
+\begin{remark}[Reading of Theorem~\ref{thm:highdim:mp}]\label{rem:highdim:mp}
+(a) Centring by $\bar X$ and the divisor $N-1$ do not change the limit: $(N-1)S$ differs from
+$NS_0$ by a matrix of rank one, and by eigenvalue interlacing the spectral distribution
+functions of two symmetric $d\times d$ matrices differing by a matrix of rank $k$ differ by
+at most $k/d$ in supremum norm. (b) If moreover $\E x_{11}^4<\infty$, then
+$\lambda_1(S_N)\to b_\gamma$ and, for $\gamma<1$, $\lambda_{d}(S_N)\to a_\gamma$ almost surely
+\cite[Chapter~5]{BaiSilverstein2010}; then, for $\gamma<1$, the condition number of $S_N$ tends to
+$((1+\sqrt\gamma)/(1-\sqrt\gamma))^2$, and, $x\mapsto x^{-1}$ being bounded and continuous
+near $[a_\gamma,b_\gamma]$, $\frac1d\tr S_N^{-1}\to\int x^{-1}\mathrm{MP}_{\gamma,\sigma^2}
+(\dd x)=1/(\sigma^2(1-\gamma))$ (direct integration): the plug-in precision matrix is
+inflated by the factor $1/(1-\gamma)$ of Corollary~\ref{cor:highdim:precision} below. For
+the database of Example~\ref{ex:highdim:nodes}(b), the eigenvalues of the sample covariance
+matrix of $500$ uncorrelated unit-variance returns fill $[0.137,2.657]$, with condition
+number about $19.4$ instead of $1$.
+\end{remark}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=3.6cm,y=2.7cm]
+\draw[->] (0,0) -- (3.15,0) node[below] {$x$};
+\draw[->] (0,0) -- (0,1.3) node[left] {$p_{\gamma,1}(x)$};
+\foreach \t in {0,1,2,3} \draw (\t,0) -- (\t,-0.03) node[below] {\small $\t$};
+\foreach \t in {0.5,1} \draw (0,\t) -- (-0.03,\t) node[left] {\small $\t$};
+\draw[thick,domain=0.46755:1.73245,samples=160]
+  plot (\x,{sqrt(max(0,(1.73245-\x)*(\x-0.46755)))/(2*pi*0.1*\x)});
+\draw[thick,dashed,domain=0.25:2.25,samples=160]
+  plot (\x,{sqrt(max(0,(2.25-\x)*(\x-0.25)))/(2*pi*0.25*\x)});
+\draw[thick,dotted,domain=0.08579:2.91421,samples=200]
+  plot (\x,{sqrt(max(0,(2.91421-\x)*(\x-0.08579)))/(2*pi*0.5*\x)});
+\draw[thick] (2.05,1.18) -- (2.25,1.18) node[right] {\small $\gamma=0.1$};
+\draw[thick,dashed] (2.05,1.04) -- (2.25,1.04) node[right] {\small $\gamma=0.25$};
+\draw[thick,dotted] (2.05,0.90) -- (2.25,0.90) node[right] {\small $\gamma=0.5$};
+\end{tikzpicture}
+\caption{Marchenko--Pastur densities $p_{\gamma,1}$ (Theorem~\ref{thm:highdim:mp}) for
+$\gamma=d/N\in\{0.1,0.25,0.5\}$. The population covariance is $I_d$, so every population
+eigenvalue equals $1$; the sample eigenvalues spread over
+$[(1-\sqrt\gamma)^2,(1+\sqrt\gamma)^2]$.}
+\label{fig:highdim:mp}
+\end{figure}
+
+A weak signal in one direction is invisible in this spread unless it exceeds a threshold:
+this is the precise form of ``phenomena that \dots\ may barely be observable''.
+
+\begin{theorem}[Spiked covariance: the Baik--Ben~Arous--P\'ech\'e transition]\label{thm:highdim:bbp}
+Let $X_1,\dots,X_N$ be \iid{} $\Nor_d(0,\Sigma_d)$ with $\Sigma_d=I_d+(\ell-1)u_du_d^\top$,
+$\norm{u_d}=1$ and a fixed spike $\ell>1$, and let $d/N\to\gamma\in(0,1)$. Let
+$\hat\lambda_1=\lambda_1(S_0)$ and let $\hat u$ be a corresponding unit eigenvector. If
+$\ell>1+\sqrt\gamma$, then in probability
+\[\hat\lambda_1\to\ell\Bigl(1+\frac{\gamma}{\ell-1}\Bigr),\qquad
+\ip{\hat u}{u_d}^2\to\frac{1-\gamma/(\ell-1)^2}{1+\gamma/(\ell-1)};\]
+if $\ell<1+\sqrt\gamma$, then $\hat\lambda_1\to(1+\sqrt\gamma)^2$ and
+$\ip{\hat u}{u_d}^2\to0$ in probability. The eigenvalue transition was discovered for
+complex Gaussian data by Baik, Ben~Arous and P\'ech\'e \cite{BBP2005}; the real Gaussian
+case, with the eigenvector limits, is due to Paul \cite{Paul2007}, and general finite-rank
+perturbations are treated in \cite{BenaychGeorgesNadakuditi2011}. We do not reproduce the
+proofs.
+\end{theorem}
+
+With $\gamma=0.5$ the threshold is $1+\sqrt{0.5}\approx1.707$: a spike $\ell=3$ gives
+$\hat\lambda_1\to3.75$ and squared overlap $0.7$, while $\ell=1.5$ gives the noise edge
+$2.914$ and an asymptotically orthogonal principal component: encoding the node by it loses
+all information on $u_d$. A sparse signal is even harder to see.
+
+\begin{proposition}[A needle among $d$ coordinates]\label{prop:highdim:needle}
+Let $d\ge2$, $a>0$, $X\sim\Nor_d(\theta,I_d)$, and let $P_0$ be the law of $X$ under
+$H_0\colon\theta=0$ and $P_1$ its law under the alternative $H_1$ in which $\theta=a\,e_J$
+for a coordinate $J$ uniform on $\{1,\dots,d\}$ and independent of the noise.
+\begin{enumerate}
+\item[(a)] Every test $\phi\colon\R^d\to[0,1]$ satisfies
+$\E_0\phi+\E_1(1-\phi)\ge1-\frac12\sqrt{(e^{a^2}-1)/d}$. Hence, if
+$a^2\le\log(1+4\varepsilon^2d)$, every test has a sum of error probabilities of at least
+$1-\varepsilon$; and if $a^2\le(1-\eta)\log d$ for a fixed $\eta\in(0,1)$, the smallest sum
+of errors tends to $1$ as $d\to\infty$.
+\item[(b)] For $\alpha\in(0,1)$ the maximum test $\phi^\ast=\ind\{\max_jX_j>t\}$ with
+$t=\sqrt{2\log(d/\alpha)}$ has $\E_0\phi^\ast\le\alpha$ and $\E_1(1-\phi^\ast)\le\Phi(t-a)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) The likelihood ratio is $L=\frac{\dd P_1}{\dd P_0}(X)=\frac1d\sum_{j\le d}
+e^{aX_j-a^2/2}$. Under $P_0$, $\E_0e^{aX_j+aX_k-a^2}$ equals $e^{a^2}$ for $j=k$ and $1$
+for $j\ne k$, so $\E_0L^2=1+(e^{a^2}-1)/d$. For every test,
+$\E_1\phi-\E_0\phi=\E_0[(L-1)\phi]\le\E_0(L-1)_+=\TV(P_0,P_1)$, and by the Cauchy--Schwarz
+inequality $\TV(P_0,P_1)=\frac12\E_0|L-1|\le\frac12(\E_0L^2-1)^{1/2}$. Hence
+$\E_0\phi+\E_1(1-\phi)=1-(\E_1\phi-\E_0\phi)\ge1-\frac12\sqrt{(e^{a^2}-1)/d}$. If
+$a^2\le\log(1+4\varepsilon^2d)$ the bound is at least $1-\varepsilon$; if
+$a^2\le(1-\eta)\log d$, then $(e^{a^2}-1)/d\le d^{-\eta}\to0$.
+(b) The Chernoff bound $\Prob(Z>t)\le\inf_{s>0}e^{-st+s^2/2}=e^{-t^2/2}$ and a union bound
+give $\E_0\phi^\ast\le de^{-t^2/2}=\alpha$; under $P_1$, $\max_jX_j\ge X_J\sim\Nor(a,1)$, so
+$\E_1(1-\phi^\ast)\le\Phi(t-a)$.
+\end{proof}
+
+With $\alpha=1/\log d$ in (b), both errors vanish if $a\ge(1+\eta)\sqrt{2\log d}$, $\eta>0$.
+For $d=10^6$ and $\varepsilon=0.1$, needles with $a\le3.25$ are undetectable from one reading
+($\sqrt{2\log10^6}\approx5.26$); $N$ readings multiply $a$ by $\sqrt N$. The extremes of many
+nodes, rather than many coordinates, are treated in Section~\ref{sec:count}. The spread of
+the spectrum also makes $S$ a poor estimator of $\Sigma$ when $d/N$ is not small; the
+simplest remedy shrinks $S$ towards a multiple of the identity.
+
+\begin{theorem}[Optimal linear shrinkage; Ledoit and Wolf \cite{LedoitWolf2004}]\label{thm:highdim:lw}
+Let $\hat\Sigma$ be a random symmetric $d\times d$ matrix with $\E\hat\Sigma=\Sigma$ and
+$\E\lVert \hat\Sigma\rVert_F^2<\infty$, let $\mu=\tr\Sigma/d$, $\alpha^2=\norm{\Sigma-\mu
+I_d}_F^2$, $\beta^2=\E\lVert \hat\Sigma-\Sigma\rVert_F^2$, and for $\rho\in\R$ let
+$\Sigma_\rho=\rho\mu I_d+(1-\rho)\hat\Sigma$. Then
+\[\E\norm{\Sigma_\rho-\Sigma}_F^2=\rho^2(\alpha^2+\beta^2)-2\rho\beta^2+\beta^2 .\]
+If $\alpha^2+\beta^2>0$, the risk is minimized by $\rho^\ast=\beta^2/(\alpha^2+\beta^2)\in
+[0,1]$, the minimal risk is $\alpha^2\beta^2/(\alpha^2+\beta^2)\le\min(\alpha^2,\beta^2)$,
+and the inequality is strict whenever $\alpha^2>0$ and $\beta^2>0$. For Gaussian data and
+$\hat\Sigma=S$, $\beta^2=(\tr\Sigma^2+(\tr\Sigma)^2)/(N-1)$ and $\alpha^2=\tr\Sigma^2-
+(\tr\Sigma)^2/d$; if $d/N\to\gamma\in(0,\infty)$, $\frac1d\tr\Sigma\to\bar\mu$ and
+$\frac1d\tr\Sigma^2-(\frac1d\tr\Sigma)^2\to v_\Sigma$ with $\gamma\bar\mu^2+v_\Sigma>0$,
+then $\rho^\ast\to\gamma\bar\mu^2/(\gamma\bar\mu^2+v_\Sigma)$.
+\end{theorem}
+
+\begin{proof}
+Write $\Sigma_\rho-\Sigma=\rho(\mu I_d-\hat\Sigma)+(\hat\Sigma-\Sigma)$. Since
+$\E\hat\Sigma=\Sigma$, $\E\ip{\mu I_d-\Sigma}{\hat\Sigma-\Sigma}_F=0$, hence
+$\E\lVert \mu I_d-\hat\Sigma\rVert_F^2=\alpha^2+\beta^2$ and
+$\E\ip{\mu I_d-\hat\Sigma}{\hat\Sigma-\Sigma}_F=-\beta^2$; expanding the square gives the
+risk formula, a quadratic in $\rho$ with minimizer $\rho^\ast$ and minimum
+$\beta^2-\beta^4/(\alpha^2+\beta^2)=\alpha^2\beta^2/(\alpha^2+\beta^2)$. Both ratios
+$\alpha^2/(\alpha^2+\beta^2)$ and $\beta^2/(\alpha^2+\beta^2)$ lie in $[0,1]$, and in
+$(0,1)$ if $\alpha^2,\beta^2>0$. The Gaussian value of $\beta^2$ is
+Proposition~\ref{prop:highdim:frob}(b), and $\alpha^2=\tr\Sigma^2-2\mu\tr\Sigma+\mu^2d$. For
+the limit, $\frac1d\beta^2=\frac{\frac1d\tr\Sigma^2}{N-1}+\frac{d}{N-1}(\frac1d\tr\Sigma)^2
+\to\gamma\bar\mu^2$ (the first term tends to $0$ since $\frac1d\tr\Sigma^2$ converges) and
+$\frac1d\alpha^2\to v_\Sigma$.
+\end{proof}
+
+Theorem~\ref{thm:highdim:lw} is the oracle step of \cite{LedoitWolf2004}, where estimators
+of $\mu$, $\alpha^2$, $\beta^2$ are constructed and shown to attain the oracle risk
+asymptotically (in the norm $d^{-1/2}\norm\cdot_F$); the eigenvalues of $\Sigma_\rho$ are at
+least $\rho\mu>0$, so it is invertible even when $d>N$. For example, with $d=200$, $N=100$ and $100$ population eigenvalues equal to $1$ and
+$100$ equal to $3$, one has $\mu=2$, $\alpha^2=200$, $\beta^2=161000/99\approx1626.3$,
+$\rho^\ast\approx0.890$ (asymptotic value $8/9$), and the risks of $S$, of $2I_d$ and of
+$\Sigma_{\rho^\ast}$ are $1626.3$, $200$ and $178.1$.
+
+\Para{\thesection.3. Minimum-variance portfolios in high dimension.} A Financial Time
+Series Database serves to allocate capital; in high dimension the plug-in minimum-variance
+portfolio underestimates its own risk by exact, distribution-free factors.
+
+\begin{definition}[Global minimum-variance portfolio]\label{def:highdim:gmv}
+Let $R\in\R^d$, $d\ge2$, be the vector of one-period returns of $d$ assets (the coordinates
+of a financial node), with covariance matrix $\Sigma\succ0$. A (fully invested) portfolio
+is a vector $\mathbf w\in\R^d$ with $\mathbf 1^\top\mathbf w=1$, short positions allowed;
+its variance is $\mathbf w^\top\Sigma\mathbf w$. The \emph{global minimum-variance (GMV)
+problem} is to minimize $\mathbf w^\top\Sigma\mathbf w$ subject to $\mathbf 1^\top\mathbf w=1$
+\cite{Markowitz1952}.
+\end{definition}
+
+\begin{lemma}\label{lem:highdim:gmv}
+The GMV problem has the unique solution $\mathbf w^\ast=\Sigma^{-1}\mathbf 1/(\mathbf
+1^\top\Sigma^{-1}\mathbf 1)$, and the minimal variance is $\sigma^2_{\min}=1/(\mathbf
+1^\top\Sigma^{-1}\mathbf 1)$.
+\end{lemma}
+
+\begin{proof}
+For $\mathbf 1^\top\mathbf w=1$ the Cauchy--Schwarz inequality gives
+$1=\ip{\Sigma^{-1/2}\mathbf 1}{\Sigma^{1/2}\mathbf w}^2\le(\mathbf 1^\top\Sigma^{-1}\mathbf
+1)(\mathbf w^\top\Sigma\mathbf w)$, with equality if and only if $\Sigma^{1/2}\mathbf w$ is a
+multiple of $\Sigma^{-1/2}\mathbf 1$, i.e.\ $\mathbf w=c\,\Sigma^{-1}\mathbf 1$; the
+constraint fixes $c=1/(\mathbf 1^\top\Sigma^{-1}\mathbf 1)$.
+\end{proof}
+
+The plug-in portfolio replaces $\Sigma$ by $S$; its analysis rests on the Wishart law.
+
+\begin{lemma}[Inverse moments of the Wishart law]\label{lem:highdim:wishartinv}
+Let $W\sim\mathrm W_d(m,\Sigma)$ with $\Sigma\succ0$ and $m\ge d$.
+\begin{enumerate}
+\item[(a)] $W$ is invertible almost surely.
+\item[(b)] For every fixed $a\in\R^d\setminus\{0\}$,
+$a^\top\Sigma^{-1}a\,/\,a^\top W^{-1}a\sim\chi^2_{m-d+1}$.
+\item[(c)] If $m>d+1$, then $\E W^{-1}=\Sigma^{-1}/(m-d-1)$.
+\item[(d)] If $\Sigma=I_d$ and $m>d+3$, then
+$\E\tr(W^{-2})=\frac{d(m-1)}{(m-d)(m-d-1)(m-d-3)}$ and
+$\Var\tr(W^{-1})\le\frac{2d^2}{(m-d-1)^2(m-d-3)}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Write $W=\Sigma^{1/2}W_0\Sigma^{1/2}$ with $W_0=\mathbf Z^\top\mathbf Z$, where $\mathbf
+Z\in\R^{m\times d}$ has \iid{} standard normal entries. For an orthogonal $O\in\R^{d\times
+d}$ the rows of $\mathbf ZO^\top$ are \iid{} $\Nor_d(0,I_d)$ (Lemma~\ref{lem:highdim:gaussproj}),
+so $OW_0O^\top$ has the law of $W_0$.
+(a) Given its first $j-1$ columns, the $j$-th column of $\mathbf Z$ is $\Nor_m(0,I_m)$ and
+falls into their span, of dimension at most $j-1<m$, with probability $0$. Hence $\mathbf Z$
+has rank $d$ and $W_0\succ0$ almost surely.
+For (b)--(d) write $\mathbf Z=[z,\mathbf Z_2]$ with first column $z\in\R^m$, let $P_2$ be
+the orthogonal projection onto the column space of $\mathbf Z_2$ (of dimension $d-1$
+almost surely), and let
+\[\hat b=(\mathbf Z_2^\top\mathbf Z_2)^{-1}\mathbf Z_2^\top z,\qquad \mathcal R=z^\top(I_m-P_2)z,\]
+the coefficient vector and the residual sum of squares of the least-squares regression of
+$z$ on $\mathbf Z_2$. Block inversion of $W_0=\bigl(\begin{smallmatrix}z^\top z& z^\top\mathbf
+Z_2\\ \mathbf Z_2^\top z&\mathbf Z_2^\top\mathbf Z_2\end{smallmatrix}\bigr)$, whose Schur
+complement is $z^\top z-z^\top\mathbf Z_2(\mathbf Z_2^\top\mathbf Z_2)^{-1}\mathbf
+Z_2^\top z=\mathcal R$, gives
+\begin{equation}\label{eq:highdim:firstcol}
+W_0^{-1}e_1=\mathcal R^{-1}\begin{pmatrix}1\\-\hat b\end{pmatrix}.
+\end{equation}
+Conditionally on $\mathbf Z_2$, $z\sim\Nor_m(0,I_m)$; by Lemma~\ref{lem:highdim:gaussproj},
+$\mathcal R=\norm{(I_m-P_2)z}^2\sim\chi^2_{m-d+1}$, and $\mathcal R$ is independent of
+$P_2z$, hence of $\hat b=(\mathbf Z_2^\top\mathbf Z_2)^{-1}\mathbf Z_2^\top P_2z$. Since this
+conditional law of $\mathcal R$ does not depend on $\mathbf Z_2$, $\mathcal R$ is independent of
+$(\mathbf Z_2,\hat b)$; moreover, conditionally on $\mathbf Z_2$,
+$\hat b\sim\Nor_{d-1}(0,(\mathbf Z_2^\top\mathbf Z_2)^{-1})$.
+(b) Let $\tilde a=\Sigma^{-1/2}a$ and choose $O$ orthogonal with $O\tilde a=\norm{\tilde a}e_1$.
+Then $a^\top W^{-1}a=\tilde a^\top W_0^{-1}\tilde a=\norm{\tilde a}^2e_1^\top(OW_0O^\top)^{-1}e_1$,
+which has the law of $\norm{\tilde a}^2(W_0^{-1})_{11}=\norm{\tilde a}^2/\mathcal R$ by
+\eqref{eq:highdim:firstcol}; and $a^\top\Sigma^{-1}a=\norm{\tilde a}^2$.
+(c) Let first $\Sigma=I_d$. By (b) and exchangeability of the coordinates, every diagonal
+entry of $W_0^{-1}$ has the law of $1/\mathcal R$, and $\E[1/\chi^2_k]=
+\int_0^\infty x^{k/2-2}e^{-x/2}\dd x/(2^{k/2}\Gamma(k/2))=1/(k-2)$ for $k>2$; with
+$k=m-d+1$ this is $1/(m-d-1)$. As $W_0^{-1}\succ0$, $|(W_0^{-1})_{ij}|\le\frac12((W_0^{-1})_{ii}
++(W_0^{-1})_{jj})$ is integrable, and the reflection $O=I_d-2e_ie_i^\top$ changes the sign of
+the entries $(i,j)$, $j\ne i$, without changing the law of $W_0^{-1}$; hence
+$\E(W_0^{-1})_{ij}=0$ for $i\ne j$ and $\E W_0^{-1}=I_d/(m-d-1)$. In general
+$\E W^{-1}=\Sigma^{-1/2}\E(W_0^{-1})\Sigma^{-1/2}=\Sigma^{-1}/(m-d-1)$.
+(d) By \eqref{eq:highdim:firstcol}, $(W_0^{-2})_{11}=\norm{W_0^{-1}e_1}^2=(1+\lVert \hat
+b\rVert^2)/\mathcal R^2$. By the independence of $\mathcal R$ and $\hat b$, the integral
+$\E[(\chi^2_k)^{-2}]=1/((k-2)(k-4))$ for $k>4$ (computed as in (c)), and (c) applied to
+$\mathbf Z_2^\top\mathbf Z_2\sim\mathrm W_{d-1}(m,I_{d-1})$ (note $m>d$),
+\[\E(W_0^{-2})_{11}=\E\Bigl[\frac1{\mathcal R^2}\Bigr]\Bigl(1+\E\tr(\mathbf Z_2^\top\mathbf
+Z_2)^{-1}\Bigr)=\frac{1}{(m-d-1)(m-d-3)}\Bigl(1+\frac{d-1}{m-d}\Bigr).\]
+Multiplying by $d$ (exchangeability) gives $\E\tr(W_0^{-2})$. Finally, by the Cauchy--Schwarz inequality
+$(\tr W_0^{-1})^2\le d\sum_i(W_0^{-1})_{ii}^2$, so $\E(\tr W_0^{-1})^2\le d^2\E[\mathcal
+R^{-2}]=d^2/((m-d-1)(m-d-3))$, and subtracting $(\E\tr W_0^{-1})^2=d^2/(m-d-1)^2$ gives the
+variance bound.
+\end{proof}
+
+These facts are classical in multivariate analysis (cf.\ \cite[Chapter~7]{Anderson2003});
+the regression representation \eqref{eq:highdim:firstcol} yields them, and the following
+theorem, with elementary means.
+
+\begin{corollary}[Bias of the plug-in precision matrix]\label{cor:highdim:precision}
+For \iid{} $\Nor_d(\mu,\Sigma)$ data with $N>d+2$, $\E S^{-1}=\frac{N-1}{N-d-2}\Sigma^{-1}$.
+Hence $\frac{N-d-2}{N-1}S^{-1}$ is unbiased for $\Sigma^{-1}$, and in the proportional
+regime the plug-in precision matrix is biased upwards by the factor $1/(1-\gamma)$.
+\end{corollary}
+
+\begin{proof}
+By Lemma~\ref{lem:highdim:wishart}, $S=W/(N-1)$ with $W\sim\mathrm W_d(N-1,\Sigma)$; apply
+Lemma~\ref{lem:highdim:wishartinv}(c) with $m=N-1$.
+\end{proof}
+
+\begin{theorem}[Estimation risk of the plug-in minimum-variance portfolio]\label{thm:highdim:gmv}
+Let $R_1,\dots,R_N$ be \iid{} $\Nor_d(\mu_R,\Sigma)$ with $\Sigma\succ0$, $d\ge2$ and
+$N\ge d+1$; let $\hat{\mathbf w}=S^{-1}\mathbf 1/(\mathbf 1^\top S^{-1}\mathbf 1)$ be the
+plug-in GMV portfolio, $V_{\mathrm{in}}=\hat{\mathbf w}^\top S\hat{\mathbf w}$ its in-sample
+variance, and $V_{\mathrm{out}}=\hat{\mathbf w}^\top\Sigma\hat{\mathbf w}$ its true
+variance, i.e.\ the conditional variance, given the data, of the return
+$\hat{\mathbf w}^\top R_{N+1}$ of a new independent period.
+\begin{enumerate}
+\item[(a)] $(N-1)V_{\mathrm{in}}/\sigma^2_{\min}\sim\chi^2_{N-d}$; in particular
+$\E V_{\mathrm{in}}=\sigma^2_{\min}\,\frac{N-d}{N-1}$.
+\item[(b)] $V_{\mathrm{out}}/\sigma^2_{\min}$ has the law of $1+\lVert \hat b\rVert^2$, where
+$\hat b$ is the least-squares coefficient vector of the regression of
+$z\sim\Nor_{N-1}(0,I_{N-1})$ on an independent $(N-1)\times(d-1)$ matrix with \iid{}
+standard normal entries; if $N\ge d+2$, then $\E V_{\mathrm{out}}=\sigma^2_{\min}\,
+\frac{N-2}{N-d-1}$.
+\item[(c)] $V_{\mathrm{in}}$ and $V_{\mathrm{out}}$ are independent.
+\item[(d)] If $N\to\infty$ and $d=d_N\ge2$ with $d/N\to\gamma\in[0,1)$, then, for any
+sequence $\Sigma=\Sigma_N\succ0$,
+\[\frac{V_{\mathrm{in}}}{\sigma^2_{\min}}\convp1-\gamma,\qquad
+\frac{V_{\mathrm{out}}}{\sigma^2_{\min}}\convp\frac1{1-\gamma},\qquad
+\frac{V_{\mathrm{in}}}{V_{\mathrm{out}}}\convp(1-\gamma)^2 .\]
+\end{enumerate}
+The laws in (a)--(c) depend neither on $\Sigma$ nor on $\mu_R$.
+\end{theorem}
+
+\begin{proof}
+By Lemma~\ref{lem:highdim:wishart}, $S=W/(N-1)$ with $W=\Sigma^{1/2}W_0\Sigma^{1/2}$,
+$W_0=\mathbf Z^\top\mathbf Z\sim\mathrm W_d(N-1,I_d)$, and the scale of $S$ does not affect
+$\hat{\mathbf w}$. With $a=\Sigma^{-1/2}\mathbf 1$, so that $\sigma^2_{\min}=1/\norm a^2$,
+we have $W^{-1}\mathbf 1=\Sigma^{-1/2}W_0^{-1}a$, hence
+\[V_{\mathrm{in}}=\frac{1}{\mathbf 1^\top S^{-1}\mathbf 1}=\frac{1}{(N-1)\,a^\top
+W_0^{-1}a},\qquad V_{\mathrm{out}}=\frac{\mathbf 1^\top W^{-1}\Sigma W^{-1}\mathbf
+1}{(\mathbf 1^\top W^{-1}\mathbf 1)^2}=\frac{a^\top W_0^{-2}a}{(a^\top W_0^{-1}a)^2}.\]
+By orthogonal invariance (proof of Lemma~\ref{lem:highdim:wishartinv}) the pair
+$(a^\top W_0^{-1}a,\,a^\top W_0^{-2}a)$ has the law of
+$\norm a^2((W_0^{-1})_{11},(W_0^{-2})_{11})$, and by \eqref{eq:highdim:firstcol} this is
+$\norm a^2(\mathcal R^{-1},(1+\lVert \hat b\rVert^2)\mathcal R^{-2})$, with $m=N-1$. Hence, jointly
+in law,
+\[\frac{(N-1)V_{\mathrm{in}}}{\sigma^2_{\min}}=\mathcal R,\qquad
+\frac{V_{\mathrm{out}}}{\sigma^2_{\min}}=1+\lVert \hat b\rVert^2 .\]
+(a) $\mathcal R\sim\chi^2_{m-d+1}=\chi^2_{N-d}$. (b) The representation is the claim; given
+$\mathbf Z_2$, $\hat b\sim\Nor_{d-1}(0,(\mathbf Z_2^\top\mathbf Z_2)^{-1})$, so
+$\E\lVert \hat b\rVert^2=\E\tr(\mathbf Z_2^\top\mathbf Z_2)^{-1}=(d-1)/(N-1-d)$ by
+Lemma~\ref{lem:highdim:wishartinv}(c) for $\mathrm W_{d-1}(N-1,I_{d-1})$, and
+$1+\frac{d-1}{N-d-1}=\frac{N-2}{N-d-1}$. (c) $\mathcal R$ is independent of
+$(\mathbf Z_2,\hat b)$ (proof of Lemma~\ref{lem:highdim:wishartinv}).
+(d) $\mathcal R/(N-1)$ has mean $(N-d)/(N-1)\to1-\gamma$ and variance
+$2(N-d)/(N-1)^2\to0$. For $\lVert \hat b\rVert^2$, the conditional mean given $\mathbf Z_2$ is
+$\tr W_2^{-1}$ and the conditional variance is $2\tr W_2^{-2}$, where $W_2=\mathbf
+Z_2^\top\mathbf Z_2\sim\mathrm W_{d-1}(N-1,I_{d-1})$ (a centred Gaussian vector with
+covariance $A$ has squared norm of variance $2\tr A^2$). Hence, by
+Lemma~\ref{lem:highdim:wishartinv}(d) with $(d-1,N-1)$ in place of $(d,m)$, for
+$N>d+3$,
+\begin{multline*}
+\Var\lVert \hat b\rVert^2=2\E\tr W_2^{-2}+\Var\tr W_2^{-1}\\
+\le\frac{2(d-1)(N-2)}{(N-d)(N-d-1)(N-d-3)}+\frac{2(d-1)^2}{(N-d-1)^2(N-d-3)},
+\end{multline*}
+which is $O(1/N)$ when $d/N\to\gamma<1$. Since $\E\lVert \hat b\rVert^2=(d-1)/(N-d-1)\to
+\gamma/(1-\gamma)$, $\lVert \hat b\rVert^2\to\gamma/(1-\gamma)$ in $L^2$, and $1+\gamma/(1-\gamma)
+=1/(1-\gamma)$. The ratio follows by the continuous mapping theorem.
+\end{proof}
+
+The exact laws (a)--(c) are classical consequences of Wishart distribution theory, and (d)
+is the risk underestimation of plug-in Markowitz portfolios in the proportional regime; the
+proof through \eqref{eq:highdim:firstcol} shows that the plug-in portfolio is a regression
+in disguise: its in-sample variance is a residual sum of squares, its excess out-of-sample
+variance the squared norm of regression coefficients.
+
+\begin{example}[Risk underestimation in a Financial Time Series Database]\label{ex:highdim:gmv}
+For $d=250$, $N=500$: $\E V_{\mathrm{in}}/\sigma^2_{\min}=250/499\approx0.501$ and
+$\E V_{\mathrm{out}}/\sigma^2_{\min}=498/249=2$; the believed risk is half the minimum, the
+true risk twice it. For the database of
+Example~\ref{ex:highdim:nodes}(b) the factors are $760/1259\approx0.604$ and $1258/759
+\approx1.657$, with ratio $\approx0.364\approx(1-\gamma)^2$. For the realized covariance
+matrix of Example~\ref{ex:highdim:nodes}(c), Lemma~\ref{lem:highdim:wishartinv}(c) gives
+$\E\,\mathrm{RC}^{-1}=\frac{78}{47}\Sigma^{-1}\approx1.66\,\Sigma^{-1}$.
+\end{example}
+
+\begin{example}[More observed assets can hurt a plug-in investor]\label{ex:highdim:moreassets}
+Let $\Sigma=I_d$, so that $\sigma^2_{\min}=1/d$ decreases with the number of assets, and
+$N=101$. By Theorem~\ref{thm:highdim:gmv}(b), $\E V_{\mathrm{out}}=\frac{99}{d(100-d)}$,
+minimal at $d=50$ with value $0.0396$ (oracle $0.02$); for $d=90$ it is $0.11$ (oracle
+$0.0111$): $40$ more assets lower the attainable variance by $44\%$ but nearly triple the
+expected variance of the plug-in portfolio.
+\end{example}
+
+\begin{remark}[Bayes agents, plug-in agents and remedies]\label{rem:highdim:bayesmono}
+A Bayesian investor who observes and may trade $d'>d$ assets can ignore $d'-d$ of them, so
+its Bayes value is nondecreasing in the set of assets (cf.\ Theorem~\ref{thm:lenses:garbling});
+the plug-in rule lacks this monotonicity (Example~\ref{ex:highdim:moreassets}). The agents of
+the plan towards OAGSI (Section~\ref{sec:oagsi}) are Bayes-mixture agents in the sense of
+Hutter; simplified agents must regularize their use of high-dimensional readings. For portfolios, the shrinkage estimator of
+Theorem~\ref{thm:highdim:lw} works even for $d\ge N$, and a factor structure
+$\Sigma=BB^\top+\Sigma_u$ with $K$ factors and diagonal $\Sigma_u$, as behind the arbitrage
+pricing theory (Theorem~\ref{thm:count:apt}), reduces the number of covariance parameters
+from $d(d+1)/2$ to $dK+d+K(K+1)/2$ (for $d=500$, $K=3$: from $125\,250$ to $2\,006$); see
+\cite{FanLiaoMincheva2013} for estimators and rates as $d,N$ grow.
+\end{remark}
+
+\Para{\thesection.4. Shrinkage and empirical Bayes: ``infer the rest as good as possible''.}
+Stein's discovery is that, from dimension three on, estimating each coordinate of a
+Gaussian mean by its own observation is inadmissible: borrowing strength across coordinates
+-- or across nodes -- is always profitable.
+
+\begin{lemma}[Stein's identity \cite{Stein1981}]\label{lem:highdim:stein}
+(a) Let $Z\sim\Nor(\theta,1)$ and let $g\colon\R\to\R$ be absolutely continuous on compact
+intervals, with derivative $g'$ satisfying $\E|g'(Z)|<\infty$. Then $\E|(Z-\theta)g(Z)|<\infty$
+and $\E[(Z-\theta)g(Z)]=\E g'(Z)$.
+(b) Let $X\sim\Nor_d(\theta,I_d)$ and let $g=(g_1,\dots,g_d)\colon\R^d\to\R^d$ be Borel with
+$\E\norm{g(X)}^2<\infty$, such that for each $i$ and Lebesgue-almost every $x_{-i}\in
+\R^{d-1}$ the map $t\mapsto g_i(x_{-i},t)$ is absolutely continuous on compact intervals,
+with derivative $\partial_ig_i$ satisfying $\E|\partial_ig_i(X)|<\infty$. Then
+$\E\ip{X-\theta}{g(X)}=\E\operatorname{div}g(X)$, where $\operatorname{div}g=\sum_i\partial_ig_i$.
+\end{lemma}
+
+\begin{proof}
+(a) Let $\theta=0$ and let $\varphi$ be the standard normal density, so that
+$\varphi(z)=\int_z^\infty y\varphi(y)\dd y$ for $z\ge0$ and
+$\varphi(z)=-\int_{-\infty}^zy\varphi(y)\dd y$ for $z<0$. By Tonelli's theorem,
+$\int_0^\infty y\varphi(y)|g(y)-g(0)|\dd y\le\int_0^\infty y\varphi(y)\int_0^y|g'(z)|\dd
+z\,\dd y=\int_0^\infty|g'(z)|\varphi(z)\dd z$, and similarly on $(-\infty,0)$; hence
+$\E|Z(g(Z)-g(0))|\le\E|g'(Z)|<\infty$, and the same computation without absolute values
+(Fubini) gives $\E[Z(g(Z)-g(0))]=\E g'(Z)$. Since $\E Z=0$ and $\E|Z|<\infty$, the claim
+follows.
+(b) The coordinate $X_i$ is independent of $X_{-i}$. By Fubini's theorem,
+$\E[|\partial_ig_i(x_{-i},X_i)|]<\infty$ for almost every $x_{-i}$, and (a) gives
+$\E[(X_i-\theta_i)g_i(x_{-i},X_i)]=\E[\partial_ig_i(x_{-i},X_i)]$ for such $x_{-i}$.
+Integrating over the law of $X_{-i}$ (the left side is integrable because
+$\E|(X_i-\theta_i)g_i(X)|\le(\E g_i(X)^2)^{1/2}$) and summing over $i$ proves (b).
+\end{proof}
+
+\begin{theorem}[James and Stein \cite{JamesStein1961}]\label{thm:highdim:steinjs}
+Let $X\sim\Nor_d(\theta,I_d)$ with $d\ge3$, and let
+$\hat\theta_{\mathrm{JS}}=\bigl(1-\frac{d-2}{\norm X^2}\bigr)X$. Then $\E_\theta\norm
+X^{-2}<\infty$ and, for every $\theta\in\R^d$,
+\[\E_\theta\lVert \hat\theta_{\mathrm{JS}}-\theta\rVert^2=d-(d-2)^2\,\E_\theta\norm X^{-2}
+\ \le\ d-\frac{(d-2)^2}{d+\norm\theta^2}\ <\ d=\E_\theta\norm{X-\theta}^2 .\]
+At $\theta=0$ the risk equals $2$. Consequently the maximum-likelihood estimator $X$ is
+inadmissible under quadratic loss whenever $d\ge3$.
+\end{theorem}
+
+\begin{proof}
+Since the Gaussian density is bounded by $(2\pi)^{-d/2}$, we have
+$\E_\theta\norm X^{-2}\le(2\pi)^{-d/2}\int_{\norm x\le1}\norm x^{-2}\dd x+1$, which is
+finite for $d\ge3$ (in polar coordinates the integral is a multiple of
+$\int_0^1r^{d-3}\dd r$). Let $g(x)=-(d-2)x/\norm x^2$. For $x_{-i}\ne0$, which holds for
+almost every $x_{-i}$, the map $t\mapsto g_i(x_{-i},t)$ is smooth, and
+\[\partial_ig_i(x)=-(d-2)\frac{\norm x^2-2x_i^2}{\norm x^4},\qquad
+\operatorname{div}g(x)=-\frac{(d-2)^2}{\norm x^2},\qquad\norm{g(x)}^2=\frac{(d-2)^2}{\norm
+x^2};\]
+$|\partial_ig_i|\le(d-2)/\norm x^2$ is integrable. By Lemma~\ref{lem:highdim:stein},
+\begin{align*}
+\E\norm{X+g(X)-\theta}^2&=d+2\E\ip{X-\theta}{g(X)}+\E\norm{g(X)}^2\\
+&=d-2(d-2)^2\E\norm X^{-2}+(d-2)^2\E\norm X^{-2}.
+\end{align*}
+Jensen's inequality for the convex function $x\mapsto1/x$ and $\E\norm X^2=d+\norm\theta^2$
+give the first bound. At $\theta=0$, $\norm X^2\sim\chi^2_d$ and $\E[1/\chi^2_d]=1/(d-2)$
+(proof of Lemma~\ref{lem:highdim:wishartinv}), so the risk is $d-(d-2)=2$.
+\end{proof}
+
+The same computation applies to shrinkage towards any point, and to shrinkage across nodes.
+
+\begin{proposition}[Shrinkage towards a domain constant and across nodes]\label{prop:highdim:lindley}
+(a) Let $X\sim\Nor_d(\theta,I_d)$, $d\ge3$, and let $c\in\R^d$ be a known constant. The
+estimator $\hat\theta_c=c+\bigl(1-\frac{d-2}{\norm{X-c}^2}\bigr)(X-c)$ has risk
+$d-(d-2)^2\E_\theta\norm{X-c}^{-2}<d$, equal to $2$ if $\theta=c$.
+(b) Let $n\ge4$ data-nodes carry one parameter each, observed as $X=(X_1,\dots,X_n)\sim
+\Nor_n(\theta,I_n)$; let $\bar X=\frac1n\sum_vX_v$ and $P=I_n-\frac1n\mathbf 1\mathbf
+1^\top$. The estimator $\hat\theta_{\mathrm L}=\bar X\mathbf 1+\bigl(1-\frac{n-3}{\norm{PX}^2}
+\bigr)PX$, which shrinks every node towards the average of all nodes, has risk
+$n-(n-3)^2\E_\theta\norm{PX}^{-2}<n$, and its risk equals $3$ whenever all node parameters
+are equal.
+\end{proposition}
+
+\begin{proof}
+(a) Apply Theorem~\ref{thm:highdim:steinjs} to $X-c\sim\Nor_d(\theta-c,I_d)$.
+(b) $\norm{PX}^2\sim\chi^2_{n-1}(\norm{P\theta}^2)$ by Lemma~\ref{lem:highdim:gaussproj},
+and $\E\norm{PX}^{-2}<\infty$ as in the proof of Theorem~\ref{thm:highdim:steinjs},
+because $PX$ has a bounded density on the $(n-1)$-dimensional range of $P$ and $n-1\ge3$.
+Let $g(x)=-(n-3)Px/\norm{Px}^2$. The set $\{Px=0\}$ is the diagonal $\R\mathbf 1$, and for
+every $x_{-i}$ with not all coordinates equal (almost every $x_{-i}$, as $n\ge3$) the map
+$t\mapsto g_i(x_{-i},t)$ is smooth. Using $\partial_i(Px)_j=P_{ji}$ and
+$\partial_i\norm{Px}^2=2(Px)_i$,
+\[\partial_ig_i(x)=-(n-3)\frac{P_{ii}\norm{Px}^2-2(Px)_i^2}{\norm{Px}^4},\qquad
+\operatorname{div}g(x)=-\frac{(n-3)((n-1)-2)}{\norm{Px}^2},\]
+since $\tr P=n-1$; thus $\operatorname{div}g=-(n-3)^2/\norm{Px}^2$, the bound
+$|\partial_ig_i|\le3(n-3)/\norm{Px}^2$ is integrable, and $\norm{g}^2=(n-3)^2/\norm{Px}^2$. Lemma~\ref{lem:highdim:stein} gives the risk as in the
+proof of Theorem~\ref{thm:highdim:steinjs}. If all node parameters are equal, $P\theta=0$,
+$\norm{PX}^2\sim\chi^2_{n-1}$ and $\E\norm{PX}^{-2}=1/(n-3)$, so the risk is $3$.
+\end{proof}
+
+Part (a) is a ``focus of learning on the unknown'': only the deviation $\theta-c$ from the
+domain constant is learned, at risk $2$ instead of $d$ when the constant is right. The gain
+of pooling grows with the count of data-nodes: for $n$ homogeneous nodes the risk falls from
+$n$ to $3$, a relative risk of $0.3$ for $n=10$ and $0.003$ for $n=1000$. The
+empirical Bayes reading \cite{EfronMorris1973} explains why: the dimension serves to learn
+the prior, a domain constant of the coordinates.
+
+\begin{proposition}[Empirical Bayes: the price of an unknown prior is dimension-free]\label{prop:highdim:eb}
+Let $\theta\sim\Nor_d(0,\tau^2I_d)$, $X\mid\theta\sim\Nor_d(\theta,I_d)$, $d\ge3$, and
+$B=1/(1+\tau^2)$.
+\begin{enumerate}
+\item[(a)] The posterior mean is $\E[\theta\mid X]=(1-B)X$, and its Bayes risk is
+$\E\norm{\theta-(1-B)X}^2=d(1-B)=d\tau^2/(1+\tau^2)$.
+\item[(b)] Marginally $X\sim\Nor_d(0,(1+\tau^2)I_d)$, and $(d-2)/\norm X^2$ is an
+unbiased estimator of $B$; $\hat\theta_{\mathrm{JS}}$ is the posterior mean with $B$
+replaced by this estimator.
+\item[(c)] The Bayes risk of $\hat\theta_{\mathrm{JS}}$ is $d(1-B)+2B$. Hence the excess
+Bayes risk caused by not knowing $\tau^2$ equals $2B\le2$ for every $d$, and the ratio of
+the Bayes risks of $\hat\theta_{\mathrm{JS}}$ and of the posterior mean is
+$1+2/(d\tau^2)\to1$ as $d\to\infty$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) $(\theta,X)$ is jointly Gaussian with $\Cov(\theta,X)=\tau^2I_d$ and
+$\Var X=(1+\tau^2)I_d$; hence $\E[\theta\mid X]=\frac{\tau^2}{1+\tau^2}X$ and
+$\Var(\theta\mid X)=\frac{\tau^2}{1+\tau^2}I_d$, whose trace is the Bayes risk.
+(b) $\norm X^2\sim(1+\tau^2)\chi^2_d$ and $\E[1/\chi^2_d]=1/(d-2)$.
+(c) Averaging the risk of Theorem~\ref{thm:highdim:steinjs} over the prior,
+$\E\lVert \hat\theta_{\mathrm{JS}}-\theta\rVert^2=d-(d-2)^2\E\norm X^{-2}=d-(d-2)B=d(1-B)+2B$.
+\end{proof}
+
+For $d=10$ and $\tau^2=1$ the Bayes risks of $X$, $\hat\theta_{\mathrm{JS}}$ and the
+posterior mean are $10$, $6$ and $5$; for $d=1000$ they are $1000$, $501$ and $500$. In the
+language of \FP{}, coordinates (or nodes) that ``surely'' share a common law allow one to
+``infer the rest as good as possible'', the unknown constant $\tau^2$ being learned at a
+price that does not grow with $d$. The positive part $(1-(d-2)/\norm X^2)_+X$ improves
+$\hat\theta_{\mathrm{JS}}$ further \cite[Chapter~5]{LehmannCasella1998}.
+
+\Para{\thesection.5. Sparsity: many features, few entangled with $\Df$.} We model ``many
+features that are likely entangled with $\Df$'' as a linear regression of a target
+$Y\in\R^N$ (readings of $\Df$) on $d$ features, $d$ possibly much larger than $N$, of which
+only $s$ have a nonzero coefficient:
+\begin{equation}\label{eq:highdim:sparse}
+Y=\mathbf X\beta^\ast+\varepsilon,\qquad \varepsilon\sim\Nor_N(0,\sigma^2I_N),\qquad
+S^\ast=\supp\beta^\ast,\quad s=|S^\ast|,
+\end{equation}
+with a fixed (or conditioned-upon) design $\mathbf X\in\R^{N\times d}$ whose columns
+satisfy $\max_j\norm{\mathbf X_j}^2/N\le1$. The \emph{Lasso} \cite{Tibshirani1996} is any
+minimizer
+\[\hat\beta\in\argmin_{\beta\in\R^d}\Bigl\{\frac1{2N}\norm{Y-\mathbf X\beta}^2+\lambda\norm
+\beta_1\Bigr\},\qquad\lambda>0;\]
+minimizers exist because the objective is continuous, convex and coercive. Best-subset
+selection, its combinatorial counterpart, is NP-hard in general \cite{Natarajan1995}; the
+$\ell_1$-penalty is its convex surrogate.
+
+\begin{definition}[Compatibility condition]\label{def:highdim:compat}
+For $S\subseteq\{1,\dots,d\}$ with $|S|=s\ge1$, the \emph{compatibility constant} is
+\[\phi^2(S)=\inf\Bigl\{\frac{s\,\norm{\mathbf X\Delta}^2}{N\,\norm{\Delta_S}_1^2}:\
+\Delta\in\R^d,\ \norm{\Delta_{S^c}}_1\le3\norm{\Delta_S}_1,\ \Delta_S\ne0\Bigr\},\]
+and the \emph{compatibility condition} holds if $\phi(S)>0$. Here $\Delta_S$ is the vector
+with the coordinates of $\Delta$ outside $S$ set to $0$.
+\end{definition}
+
+If the restricted eigenvalue of Bickel, Ritov and Tsybakov \cite{BickelRitovTsybakov2009},
+the infimum $\kappa^2$ of $\norm{\mathbf X\Delta}^2/(N\norm{\Delta_S}^2)$ over the same cone,
+is positive, then $\phi(S)\ge\kappa$, because $\norm{\Delta_S}_1^2\le s\norm{\Delta_S}^2$.
+
+\begin{lemma}[The noise event]\label{lem:highdim:noise}
+In model \eqref{eq:highdim:sparse}, let $x>0$ and let $\lambda$ satisfy
+$\lambda^2N\ge8\sigma^2(\log(2d)+x)$. Then the event $\mathcal T=\{\norm{\mathbf
+X^\top\varepsilon}_\infty/N\le\lambda/2\}$ has probability at least $1-e^{-x}$.
+\end{lemma}
+
+\begin{proof}
+$\mathbf X_j^\top\varepsilon/N\sim\Nor(0,\sigma^2\norm{\mathbf X_j}^2/N^2)$ has standard
+deviation at most $\sigma/\sqrt N$. By the Chernoff bound $\Prob(|Z|>u)\le2e^{-u^2/2}$ with
+$u=\lambda\sqrt N/(2\sigma)\ge\sqrt{2(\log(2d)+x)}$, each coordinate exceeds $\lambda/2$ in
+absolute value with probability at most $2e^{-\log(2d)-x}=e^{-x}/d$; a union bound over the
+$d$ coordinates completes the proof.
+\end{proof}
+
+\begin{theorem}[Oracle inequality for the Lasso]\label{thm:highdim:lasso}
+In model \eqref{eq:highdim:sparse}, assume the compatibility condition for $S^\ast$ with
+constant $\phi=\phi(S^\ast)>0$. On the event $\mathcal T$ of Lemma~\ref{lem:highdim:noise},
+every Lasso solution satisfies
+\[\frac1N\lVert \mathbf X(\hat\beta-\beta^\ast)\rVert^2\le\frac{9\lambda^2s}{\phi^2},\qquad
+\lVert \hat\beta-\beta^\ast\rVert_1\le\frac{4\lambda s}{\phi^2}.\]
+Consequently, with $\lambda=2\sigma\sqrt{2(\log(2d)+x)/N}$, with probability at least
+$1-e^{-x}$,
+\[\frac1N\lVert \mathbf X(\hat\beta-\beta^\ast)\rVert^2\le\frac{72\,\sigma^2s\,(\log(2d)+x)}
+{N\phi^2}.\]
+This is the oracle inequality of Bickel, Ritov and Tsybakov \cite{BickelRitovTsybakov2009},
+in the form of B\"uhlmann and van de Geer \cite[Chapter~6]{BuhlmannVanDeGeer2011}.
+\end{theorem}
+
+\begin{proof}
+Let $\Delta=\hat\beta-\beta^\ast$ and $S=S^\ast$. Comparing the objective at $\hat\beta$
+and at $\beta^\ast$ and inserting $Y=\mathbf X\beta^\ast+\varepsilon$ gives the basic
+inequality
+\[\frac1{2N}\norm{\mathbf X\Delta}^2\le\frac1N\varepsilon^\top\mathbf X\Delta+\lambda\bigl(
+\norm{\beta^\ast}_1-\lVert \hat\beta\rVert_1\bigr).\]
+On $\mathcal T$, $\frac1N|\varepsilon^\top\mathbf X\Delta|\le\frac1N\norm{\mathbf X^\top
+\varepsilon}_\infty\norm\Delta_1\le\frac\lambda2(\norm{\Delta_S}_1+\norm{\Delta_{S^c}}_1)$.
+Since $\beta^\ast_{S^c}=0$, $\lVert \hat\beta\rVert_1\ge\norm{\beta^\ast}_1-\norm{\Delta_S}_1+
+\norm{\Delta_{S^c}}_1$. Combining and multiplying by $2$,
+\begin{equation}\label{eq:highdim:cone}
+\frac1N\norm{\mathbf X\Delta}^2+\lambda\norm{\Delta_{S^c}}_1\le3\lambda\norm{\Delta_S}_1 .
+\end{equation}
+If $\Delta_S=0$, then \eqref{eq:highdim:cone} forces $\Delta=0$. Otherwise $\Delta$ lies in
+the cone of Definition~\ref{def:highdim:compat}, so $\norm{\Delta_S}_1\le\sqrt s\,\norm{\mathbf
+X\Delta}/(\sqrt N\phi)$, and \eqref{eq:highdim:cone} gives $u^2\le3\lambda\sqrt s\,u/\phi$
+for $u=\norm{\mathbf X\Delta}/\sqrt N$, i.e.\ $u^2\le9\lambda^2s/\phi^2$. Adding
+$\lambda\norm{\Delta_S}_1$ to both sides of \eqref{eq:highdim:cone},
+$u^2+\lambda\norm\Delta_1\le4\lambda\norm{\Delta_S}_1\le4\lambda\sqrt s\,u/\phi\le
+u^2+4\lambda^2s/\phi^2$, where the last step is $(u-2\lambda\sqrt s/\phi)^2\ge0$; hence
+$\norm\Delta_1\le4\lambda s/\phi^2$. The final bound follows from
+Lemma~\ref{lem:highdim:noise} and $9\cdot4\cdot2=72$.
+\end{proof}
+
+\begin{example}[Microscale $\to$ Exascale at a VisionCNN node]\label{ex:highdim:lasso}
+Let $d=10^6$ features, $s=10$ of them entangled with $\Df$, $\sigma=1$, $\phi^2=1/2$ and
+$x=\log20$ (probability $0.95$). For $N=10^5$, $\lambda\approx0.0374$ guarantees a mean
+squared prediction error at most $0.253$ and an $\ell_1$-error at most $3.00$; for $N=10^6$,
+$0.0253$ and $0.947$. The bound depends on $d$ only through $\log(2d)+x$: since
+$(A+x)/(B+x)\le A/B$ for $A\ge B>0$, $x\ge0$, growing from $d=10^3$ to $d'=10^{18}$ features
+multiplies the sample size needed for a fixed bound by at most $\log(2\cdot10^{18})/\log(2
+\cdot10^3)\approx42.14/7.60\approx5.54$, whereas least squares needs $N\ge d$.
+\end{example}
+
+\begin{remark}[Random designs, selection, and vector autoregressions on $n$ nodes]\label{rem:highdim:var}
+(a) For random designs with \iid{} Gaussian rows, restricted eigenvalue and compatibility
+conditions hold with high probability once $N$ is of order $s\log d$
+\cite[Chapter~7]{Wainwright2019}. (b) Recovery of the support $S^\ast$, i.e.\ feature
+identification, requires stronger, irrepresentability-type conditions and a minimal signal
+strength; for neighbourhood selection in Gaussian graphical models see
+\cite{MeinshausenBuhlmann2006}. (c) A vector autoregression $Z_t=AZ_{t-1}+\eta_t$ on the
+stacked data of $n$ nodes of total dimension $D$ has $D^2$ coefficients. Basu and
+Michailidis \cite{BasuMichailidis2015} show that restricted eigenvalue conditions hold with
+high probability for stable Gaussian vector autoregressions, with constants governed by the
+extreme eigenvalues of the spectral density, and obtain Lasso error bounds of order
+$\sqrt{k\log D/T}$ for $k$ nonzero coefficients and $T$ time points, up to such constants;
+the count of nodes enters only logarithmically. Linear dynamics are the subject of
+Section~\ref{sec:dynamics}, Granger networks that of Section~\ref{sec:star}.
+\end{remark}
+
+\Para{\thesection.6. Econometrics with high-dimensional covariates and instruments.}  A typical
+econometric question concerns one coefficient -- the ``entanglement'' of one feature with
+$\Df$ -- in the presence of many instruments or of high-dimensional controls.
+
+\begin{proposition}[Many instruments: the probability limit of two-stage least squares]\label{prop:highdim:manyiv}
+Let $y=x\beta+u$ and $x=\mathbf Z\pi+v$, where $\mathbf Z\in\R^{N\times K}$ is a fixed
+matrix of $K<N$ instruments of rank $K$, $\pi\in\R^K$, and $(u_i,v_i)_{i\le N}$ are \iid{}
+bivariate normal with mean $0$, $\Var v_i=\sigma_v^2>0$, $\Var u_i=\sigma_u^2$,
+$\Cov(u_i,v_i)=\sigma_{uv}$. Let $P_{\mathbf Z}$ be the projection onto the column space of
+$\mathbf Z$ and $\hat\beta_{\mathrm{2SLS}}=x^\top P_{\mathbf Z}y/x^\top P_{\mathbf Z}x$,
+$\hat\beta_{\mathrm{OLS}}=x^\top y/x^\top x$. Let $N\to\infty$ with $K=K_N$,
+$K/N\to\alpha_{\mathrm{iv}}\in[0,1)$ and $\pi^\top\mathbf Z^\top\mathbf Z\pi/N\to\mu^2\in
+[0,\infty)$, where $\mu^2+\alpha_{\mathrm{iv}}\sigma_v^2>0$. Then
+\[\hat\beta_{\mathrm{2SLS}}\convp\beta+\frac{\alpha_{\mathrm{iv}}\,\sigma_{uv}}{\mu^2+
+\alpha_{\mathrm{iv}}\sigma_v^2},\qquad
+\hat\beta_{\mathrm{OLS}}\convp\beta+\frac{\sigma_{uv}}{\mu^2+\sigma_v^2}.\]
+In particular, two-stage least squares is inconsistent under endogeneity
+($\sigma_{uv}\ne0$) whenever $\alpha_{\mathrm{iv}}>0$, and with irrelevant instruments
+($\mu^2=0$) its limit coincides with that of ordinary least squares.
+\end{proposition}
+
+\begin{proof}
+Write $u=(\sigma_{uv}/\sigma_v^2)v+e$, where $e\sim\Nor_N(0,\sigma_e^2I_N)$,
+$\sigma_e^2=\sigma_u^2-\sigma_{uv}^2/\sigma_v^2$, is independent of $v$. By
+Lemma~\ref{lem:highdim:gaussproj}, $v^\top P_{\mathbf Z}v\sim\sigma_v^2\chi^2_K$, so
+$v^\top P_{\mathbf Z}v/N$ has mean $\sigma_v^2K/N\to\alpha_{\mathrm{iv}}\sigma_v^2$ and
+variance $2\sigma_v^4K/N^2\to0$. The variable $\pi^\top\mathbf Z^\top v/N$ is
+$\Nor(0,\sigma_v^2\pi^\top\mathbf Z^\top\mathbf Z\pi/N^2)$ with variance tending to $0$,
+and likewise $\pi^\top\mathbf Z^\top u/N\convp0$. Conditionally on $v$,
+$v^\top P_{\mathbf Z}e/N\sim\Nor(0,\sigma_e^2v^\top P_{\mathbf Z}v/N^2)$, so, by the
+conditional Chebyshev inequality and dominated convergence, $v^\top P_{\mathbf Z}e/N\convp
+0$. Since $P_{\mathbf Z}\mathbf Z\pi=\mathbf Z\pi$,
+\[\frac{x^\top P_{\mathbf Z}x}N=\frac{\pi^\top\mathbf Z^\top\mathbf Z\pi}N+\frac{2\pi^\top
+\mathbf Z^\top v}N+\frac{v^\top P_{\mathbf Z}v}N\convp\mu^2+\alpha_{\mathrm{iv}}\sigma_v^2,\]
+\[\frac{x^\top P_{\mathbf Z}u}N=\frac{\pi^\top\mathbf Z^\top u}N+\frac{\sigma_{uv}}{\sigma_v^2}
+\frac{v^\top P_{\mathbf Z}v}N+\frac{v^\top P_{\mathbf Z}e}N\convp\alpha_{\mathrm{iv}}
+\sigma_{uv},\]
+and $\hat\beta_{\mathrm{2SLS}}-\beta$ is the ratio. The same argument with $P_{\mathbf Z}$
+replaced by $I_N$ (for which $v^\top v/N\convp\sigma_v^2$ and $v^\top u/N\convp\sigma_{uv}$
+by the law of large numbers) gives the limit of $\hat\beta_{\mathrm{OLS}}$.
+\end{proof}
+
+This is the simplest instance of the many-instrument asymptotics of Bekker
+\cite{Bekker1994}, who shows that limited-information maximum likelihood remains consistent.
+With $K=200$, $N=1000$, $\mu^2=0.5$, $\sigma_v^2=1$, $\sigma_{uv}=0.5$, the asymptotic bias
+of two-stage least squares is $0.1/0.7\approx0.143$ (ordinary least squares: $0.333$); with
+$K=20$, $0.019$. For fixed $K$ and $\pi_N=O(N^{-1/2})$ (weak instruments) two-stage least squares
+has a nondegenerate random limit \cite{StaigerStock1997}; Belloni et al.\
+\cite{Belloni2012} select among many instruments by the Lasso under approximate sparsity.
+
+\begin{definition}[Partially linear model at a high-dimensional node]\label{def:highdim:plm}
+Let $W=(Y,D,X)$ take values in $\R\times\R\times\Xc$, with $\Xc$ a Polish space (e.g.\
+$\R^p$ with $p$ large, or a Hilbert space), and let
+\[Y=\theta_0D+g_0(X)+U,\qquad D=m_0(X)+V,\qquad \E[U\mid X,D]=0,\quad\E[V\mid X]=0,\]
+with $\E Y^2,\E D^2<\infty$ and $\E V^2>0$. The \emph{nuisance} is $\eta_0=(\ell_0,m_0)$ with
+$\ell_0(X)=\E[Y\mid X]=\theta_0m_0(X)+g_0(X)$, and the \emph{orthogonal score} is
+\[\psi(W;\theta,\eta)=\bigl(Y-\ell(X)-\theta(D-m(X))\bigr)\bigl(D-m(X)\bigr),\qquad
+\eta=(\ell,m)\in L^2(P_X)^2 .\]
+\end{definition}
+
+The coefficient $\theta_0$ is the ``entanglement'' of the feature $D$ with the target after
+the high-dimensional confounding through $X$ has been removed; the estimating equation
+$\E\psi(W;\theta,\eta_0)=0$ is the partialling-out of Robinson \cite{Robinson1988}, i.e.\ a
+nonparametric Frisch--Waugh--Lovell step (Theorem~\ref{thm:highdim:fwl}).
+
+\begin{proposition}[Neyman orthogonality]\label{prop:highdim:orth}
+In the model of Definition~\ref{def:highdim:plm} assume $\E U^2<\infty$. For every direction
+$\delta=(\delta_\ell,\delta_m)\in L^2(P_X)^2$ and $r\in\R$,
+\[\E\psi(W;\theta_0,\eta_0+r\delta)=r^2\,\E\bigl[(\delta_\ell(X)-\theta_0\delta_m(X))\,
+\delta_m(X)\bigr];\]
+in particular $\E\psi(W;\theta_0,\eta_0)=0$ and $\frac{\dd}{\dd r}\E\psi(W;\theta_0,\eta_0+
+r\delta)|_{r=0}=0$. By contrast, the naive score $\tilde\psi(W;\theta,g)=(Y-\theta D-g(X))D$
+satisfies $\E\tilde\psi(W;\theta_0,g_0+r\delta_g)=-r\,\E[\delta_g(X)m_0(X)]$, whose
+derivative at $r=0$ is nonzero unless $\delta_g\perp m_0$ in $L^2(P_X)$.
+\end{proposition}
+
+\begin{proof}
+With $\rho=\delta_\ell-\theta_0\delta_m$ we have $D-m_0(X)-r\delta_m(X)=V-r\delta_m(X)$ and
+$Y-\ell_0(X)-r\delta_\ell(X)-\theta_0(D-m_0(X)-r\delta_m(X))=U-r\rho(X)$, so
+\[\psi(W;\theta_0,\eta_0+r\delta)=UV-r\bigl(U\delta_m(X)+\rho(X)V\bigr)+r^2\rho(X)\delta_m(X).\]
+All terms are integrable by the Cauchy--Schwarz inequality. $\E[UV]=\E[V\,\E[U\mid X,D]]=0$,
+$\E[U\delta_m(X)]=0$ because $\E[U\mid X]=0$, and $\E[\rho(X)V]=\E[\rho(X)\E[V\mid X]]=0$.
+For the naive score, $Y-\theta_0D-g_0(X)-r\delta_g(X)=U-r\delta_g(X)$, and
+$\E[(U-r\delta_g(X))D]=-r\E[\delta_g(X)(m_0(X)+V)]=-r\E[\delta_g(X)m_0(X)]$.
+\end{proof}
+
+Orthogonality makes the estimator insensitive to first-order errors of the nuisance
+estimates, which in high dimension converge slower than $N^{-1/2}$; only their product
+matters.
+
+\begin{theorem}[Debiased estimation with sample splitting]\label{thm:highdim:dml}
+In the model of Definition~\ref{def:highdim:plm}, let $W_1,\dots,W_N$ be \iid{} copies of
+$W$, and let $\hat\eta=(\hat\ell,\hat m)$ be estimators of $\eta_0$ computed from an
+auxiliary sample independent of $W_1,\dots,W_N$, with $\sigma$-algebra $\mathfrak A$. Let
+\[\hat\theta=\frac{\sum_{i\le N}(D_i-\hat m(X_i))(Y_i-\hat\ell(X_i))}{\sum_{i\le
+N}(D_i-\hat m(X_i))^2}.\]
+Write $\lVert\cdot\rVert=\lVert\cdot\rVert_{L^2(P_X)}$ and assume: (i) $\E[U^2\mid X]\le
+\bar c$ and $\E[V^2\mid X]\le\bar c$ almost surely, and $\E[U^2V^2]<\infty$; (ii)
+$\lVert\hat m-m_0\rVert\convp0$ and $\lVert\hat\ell-\ell_0\rVert\convp0$; (iii)
+$\sqrt N\,\lVert\hat m-m_0\rVert\,(\lVert\hat\ell-\ell_0\rVert+\lVert\hat m-m_0\rVert)
+\convp0$. Then
+\[\sqrt N(\hat\theta-\theta_0)\convd\Nor\Bigl(0,\frac{\E[U^2V^2]}{(\E V^2)^2}\Bigr).\]
+\end{theorem}
+
+\begin{proof}
+Let $\delta_m=\hat m-m_0$, $\delta_\ell=\hat\ell-\ell_0$ and $\rho=\delta_\ell-\theta_0
+\delta_m$; these are $\mathfrak A$-measurable and independent of the sample. As in the proof of Proposition~\ref{prop:highdim:orth}, $D_i-\hat m(X_i)=V_i-
+\delta_m(X_i)$ and $Y_i-\hat\ell(X_i)-\theta_0(D_i-\hat m(X_i))=U_i-\rho(X_i)$, so
+\[\sqrt N(\hat\theta-\theta_0)=\frac{A_1-A_2-A_3+A_4}{\frac1N\sum_i(V_i-\delta_m(X_i))^2},\]
+with $A_1=N^{-1/2}\sum_iU_iV_i$, $A_2=N^{-1/2}\sum_i\rho(X_i)V_i$,
+$A_3=N^{-1/2}\sum_i\delta_m(X_i)U_i$ and $A_4=N^{-1/2}\sum_i\delta_m(X_i)\rho(X_i)$. By the
+central limit theorem, $A_1\convd\Nor(0,\E[U^2V^2])$, since $\E[UV]=0$. Conditionally on
+$\mathfrak A$, the summands of $A_2$ are \iid{} with mean $\E[\rho(X)\E[V\mid X]]=0$ and
+variance at most $\bar c\norm\rho^2$, so $\Prob(|A_2|>\varepsilon\mid\mathfrak A)\le\min(1,
+\bar c\norm\rho^2/\varepsilon^2)$, and dominated convergence with $\norm\rho\le
+\norm{\delta_\ell}+|\theta_0|\norm{\delta_m}\convp0$ gives $A_2\convp0$; likewise
+$A_3\convp0$, as $\E[U\mid X]=0$. For $A_4$, $\E[|A_4|\mid\mathfrak A]\le\sqrt N\norm{\delta_m}
+\norm\rho\convp0$ by (iii), and the conditional Markov inequality gives $A_4\convp0$. In the
+denominator, $\frac1N\sum_iV_i^2\to\E V^2$ almost surely, the cross term
+$\frac2N\sum_iV_i\delta_m(X_i)$ has conditional mean $0$ and conditional variance at most
+$4\bar c\norm{\delta_m}^2/N$, and $\frac1N\sum_i\delta_m(X_i)^2$ has conditional mean
+$\norm{\delta_m}^2\convp0$; Slutsky's lemma concludes.
+\end{proof}
+
+Cross-fitting, which exchanges the roles of the folds and pools the scores
+(Algorithm~\ref{alg:highdim:dml}), recovers the full sample; Chernozhukov et al.\
+\cite{Chernozhukov2018} establish its $\sqrt N$-asymptotic normality for general
+Neyman-orthogonal scores. For $X\in\R^p$ and approximately sparse linear nuisance functions,
+Lasso estimates have $L^2(P_X)$-errors of order $\sqrt{s\log p/N}$ under conditions that
+transfer Theorem~\ref{thm:highdim:lasso} to the population norm \cite{Belloni2012,
+Chernozhukov2018}; condition (iii) then reads $s\log p=o(\sqrt N)$, while a naive score
+would carry a bias of the order of the nuisance error itself.
+
+\begin{algorithm}[htbp]
+\caption{Debiased estimation of one entanglement coefficient at a high-dimensional node
+(two-fold cross-fitting).}\label{alg:highdim:dml}
+Split the sample $W_1,\dots,W_{2N}$ into two folds $I_1,I_2$ of size $N$\;
+\For{$k\in\{1,2\}$}{
+$(\hat\ell^{(k)},\hat m^{(k)})\leftarrow$ nuisance estimates from the fold $I_{3-k}$
+(e.g.\ Lasso, Theorem~\ref{thm:highdim:lasso})\;
+$\hat V_i\leftarrow D_i-\hat m^{(k)}(X_i)$, $\hat R_i\leftarrow Y_i-\hat\ell^{(k)}(X_i)$ for
+$i\in I_k$\;}
+$\hat\theta\leftarrow\sum_{i\le2N}\hat V_i\hat R_i\big/\sum_{i\le2N}\hat V_i^2$\;
+$\hat s^2\leftarrow\frac1{2N}\sum_i\hat V_i^2(\hat R_i-\hat\theta\hat V_i)^2\big/
+\bigl(\frac1{2N}\sum_i\hat V_i^2\bigr)^2$\;
+Report $\hat\theta\pm1.96\,\hat s/\sqrt{2N}$. $\square$
+\end{algorithm}
+
+\Para{\thesection.7. Domain constants: restriction, pre-filtering, partialling-out and the
+correctness check.} We formalize the ``domain-constants, translatable to learning
+architecture'', the ``efficiency consideration by fixing constant nature'', the
+``Correctness check'' and the ``focus of learning on the unknown''.
+
+\begin{definition}[Domain constant]\label{def:highdim:domainconst}
+Let $\{P_\vartheta:\vartheta\in\Theta\}$ be a statistical model for the data of a node, with
+data space $\Xc$ and true parameter $\vartheta_0$.
+\begin{enumerate}
+\item[(a)] A \emph{domain constant of restriction type} is a pair $(\kappa,c)$ of a
+measurable map $\kappa\colon\Theta\to\mathcal K$ into a Polish space and a point
+$c\in\mathcal K$, together with the hypothesis $H_c\colon\kappa(\vartheta_0)=c$. The
+learner that uses it works in the \emph{restricted model}
+$\{P_\vartheta:\vartheta\in\Theta_c\}$, $\Theta_c=\kappa^{-1}(c)$.
+\item[(b)] A \emph{domain constant of pre-filter type} is a family of measurable maps
+$T_c\colon\Xc\to\Xc'$, $c\in\mathcal K$, such that under $H_c$ the law of $T_c(X)$ under
+$P_\vartheta$ depends on $\vartheta\in\Theta_c$ only through a reduced parameter
+$\eta(\vartheta)$; learning then uses the pre-filtered data $T_c(X)$ only (``focus of
+learning on the unknown'' $\eta$).
+\item[(c)] The \emph{correctness check} of a domain constant is a statistical test of $H_c$
+against its negation.
+\end{enumerate}
+\end{definition}
+
+In the Gaussian linear model $Y=\mathbf X_1\beta_1+\mathbf X_2\beta_2+\varepsilon$ with a
+known value $c$ of $\beta_1$, the restriction type is $\kappa(\beta,\sigma^2)=\beta_1$, and
+the pre-filter $T_c(Y)=Y-\mathbf X_1c=\mathbf X_2\beta_2+\varepsilon$ has a law depending
+only on $\eta=(\beta_2,\sigma^2)$ under $H_c$; general linear restrictions $R\beta=c$ follow.
+
+\begin{example}[Hubble's law as a node with two domain constants]\label{ex:highdim:hubble}
+Let a node record pairs $(D_i,v_i)$, $i\le N$, of distances and line-of-sight velocities of
+galaxies, modelled as the regression through the origin
+\begin{equation}\label{eq:highdim:hubble}
+v_i=H_0D_i+u_i,\qquad u_i\ \iid\ \Nor(0,\sigma^2),
+\end{equation}
+where $u_i$ collects peculiar velocity and measurement error. The absence of an intercept is
+a restriction-type domain constant. If $H_0$ is known, the pre-filter
+$T_{H_0}(D,v)=(D,v-H_0D)$ removes the expansion and leaves the peculiar motion $u_i$, whose
+sign classifies residual blue-shift ($u_i<0$) and red-shift relative to the Hubble flow; the
+observed velocity itself is a blue-shift with probability $\Phi(-H_0D_i/\sigma)$, which for
+the illustrative values $H_0=70\,\mathrm{km\,s^{-1}\,Mpc^{-1}}$, $\sigma=300\,
+\mathrm{km\,s^{-1}}$ is $0.408$, $0.122$ and $0.0098$ at $D_i=1$, $5$ and $10\,\mathrm{Mpc}$.
+For the design $D=(10,20,30,40,50)\,\mathrm{Mpc}$ the estimator through the origin,
+$\hat H_0=\sum_iD_iv_i/\sum_iD_i^2$, has standard deviation $300/\sqrt{5500}\approx4.05$,
+the slope of a regression with intercept $300/\sqrt{1000}\approx9.49$: the first domain
+constant reduces the standard error by the factor $\sqrt{5.5}\approx2.35$. (The constant of
+Hubble's law is the Hubble constant, distinct from the cosmological constant $\Lambda$; the
+law is linear only at small cosmological distances. We make no claim about the data
+processing of any survey.)
+\end{example}
+
+\begin{proposition}[Restricted least squares: the efficiency gain and the price of a wrong
+constant]\label{prop:highdim:rls}
+Let $Y=\mathbf X\beta+\varepsilon$ with $\mathbf X\in\R^{N\times p}$ of rank $p$, $\E
+\varepsilon=0$, $\Var\varepsilon=\sigma^2I_N$, and let $R\in\R^{q\times p}$ have rank $q$,
+$c\in\R^q$. Let $M=\mathbf X^\top\mathbf X$, $B=RM^{-1}R^\top$, $G=M^{-1}R^\top B^{-1}$,
+$\hat\beta=M^{-1}\mathbf X^\top Y$, and
+\[\hat\beta_R=\hat\beta-G(R\hat\beta-c).\]
+\begin{enumerate}
+\item[(a)] $\hat\beta_R$ is the unique minimizer of $\norm{Y-\mathbf Xb}^2$ subject to
+$Rb=c$, and the residual sum of squares $\lVert Y-\mathbf X\hat\beta_R\rVert^2$ equals
+$\lVert Y-\mathbf X\hat\beta\rVert^2+(R\hat\beta-c)^\top B^{-1}(R\hat\beta-c)$.
+\item[(b)] $\E\hat\beta_R=\beta-G\delta$ with $\delta=R\beta-c$; $\hat\beta_R$ is unbiased
+if and only if the constant is correct, $\delta=0$.
+\item[(c)] $\Var\hat\beta-\Var\hat\beta_R=\sigma^2GBG^\top\succeq0$, a matrix of rank $q$.
+\item[(d)] The mean squared error matrices satisfy
+$\mathrm{MSE}(\hat\beta)-\mathrm{MSE}(\hat\beta_R)=G(\sigma^2B-\delta\delta^\top)G^\top$,
+which is positive semidefinite if and only if $\omega^2:=\delta^\top B^{-1}\delta/\sigma^2\le1$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) For every $b$, orthogonality of the least-squares residual to the columns of $\mathbf X$
+gives $\norm{Y-\mathbf Xb}^2=\lVert Y-\mathbf X\hat\beta\rVert^2+(b-\hat\beta)^\top M(b-\hat\beta)$.
+The strictly convex quadratic $(b-\hat\beta)^\top M(b-\hat\beta)$ has a unique minimizer on
+the affine space $\{Rb=c\}$, characterized by $M(b-\hat\beta)=R^\top\nu$ for a multiplier
+$\nu$; then $b=\hat\beta+M^{-1}R^\top\nu$ and $Rb=c$ forces $\nu=-B^{-1}(R\hat\beta-c)$, i.e.\
+$b=\hat\beta_R$. Inserting, $(\hat\beta_R-\hat\beta)^\top M(\hat\beta_R-\hat\beta)=
+(R\hat\beta-c)^\top B^{-1}RM^{-1}R^\top B^{-1}(R\hat\beta-c)=(R\hat\beta-c)^\top B^{-1}
+(R\hat\beta-c)$.
+(b) $\E\hat\beta=\beta$ and $\E(R\hat\beta-c)=\delta$. The matrix $G$ has rank $q$ (a product
+of the invertible $M^{-1}$, $B^{-1}$ and the injective $R^\top$), so $G\delta=0$ only for
+$\delta=0$.
+(c) $\hat\beta_R=(I-GR)\hat\beta+Gc$ and $\Var\hat\beta=\sigma^2M^{-1}$. With
+$K=M^{-1}R^\top B^{-1}RM^{-1}=GBG^\top$ one checks $GRM^{-1}=M^{-1}R^\top G^\top=K$ and
+$GRM^{-1}R^\top G^\top=GBG^\top=K$, hence $\Var\hat\beta_R=\sigma^2(I-GR)M^{-1}(I-GR)^\top=
+\sigma^2(M^{-1}-K)$, and $\rank K=q$.
+(d) $\mathrm{MSE}(\hat\beta_R)=\sigma^2(M^{-1}-K)+G\delta\delta^\top G^\top$ and
+$\mathrm{MSE}(\hat\beta)=\sigma^2M^{-1}$. As $G^\top\colon\R^p\to\R^q$ is onto,
+$G(\sigma^2B-\delta\delta^\top)G^\top\succeq0$ if and only if $\sigma^2B-\delta\delta^\top
+\succeq0$. If $\delta^\top B^{-1}\delta\le\sigma^2$, then for all $w$, $(w^\top\delta)^2\le
+(w^\top Bw)(\delta^\top B^{-1}\delta)\le\sigma^2w^\top Bw$; conversely, $w=B^{-1}\delta$ gives
+$\sigma^2\delta^\top B^{-1}\delta-(\delta^\top B^{-1}\delta)^2\ge0$.
+\end{proof}
+
+This mean-squared-error criterion for restrictions is classical in econometrics; the number
+$\omega^2$ reappears as the noncentrality of the correctness check, so the same quantity
+decides whether fixing the constant helps and how likely the check detects a wrong one.
+
+\begin{theorem}[Frisch--Waugh--Lovell \cite{Frisch1933partial,Lovell1963seasonal}]\label{thm:highdim:fwl}
+Let $Y\in\R^N$ and $\mathbf X=[\mathbf X_1,\mathbf X_2]\in\R^{N\times(p_1+p_2)}$ of full
+column rank, let $P_1=\mathbf X_1(\mathbf X_1^\top\mathbf X_1)^{-1}\mathbf X_1^\top$ and
+$M_1=I_N-P_1$, and let $\hat\beta=(\hat\beta_1,\hat\beta_2)$ be the least-squares
+coefficients of $Y$ on $\mathbf X$.
+\begin{enumerate}
+\item[(a)] $\hat\beta_2=(\mathbf X_2^\top M_1\mathbf X_2)^{-1}\mathbf X_2^\top M_1Y$: the
+coefficient of the full regression equals the coefficient of the regression of the
+residualized target $M_1Y$ on the residualized features $M_1\mathbf X_2$.
+\item[(b)] The residual vectors coincide: $Y-\mathbf X\hat\beta=M_1Y-M_1\mathbf X_2\hat\beta_2$.
+\item[(c)] If $\E\varepsilon=0$ and $\Var\varepsilon=\sigma^2I_N$ in $Y=\mathbf X\beta+
+\varepsilon$, then $\Var\hat\beta_2=\sigma^2(\mathbf X_2^\top M_1\mathbf X_2)^{-1}\succeq
+\sigma^2(\mathbf X_2^\top\mathbf X_2)^{-1}$; the right-hand side is the variance of the
+estimator that uses the pre-filter $Y-\mathbf X_1\beta_1$ with $\beta_1$ known.
+\item[(d)] (Penalized version.) For every $\lambda\ge0$, a pair $(b_1,b_2)$ minimizes
+\[\tfrac1{2N}\norm{Y-\mathbf X_1b_1-\mathbf X_2b_2}^2+\lambda\norm{b_2}_1\]
+if and only if $b_2$ minimizes $\frac1{2N}\norm{M_1Y-M_1\mathbf X_2b_2}^2+\lambda
+\norm{b_2}_1$ and $b_1=(\mathbf X_1^\top\mathbf X_1)^{-1}\mathbf X_1^\top(Y-\mathbf
+X_2b_2)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For fixed $b_2$, minimizing $\norm{Y-\mathbf X_2b_2-\mathbf X_1b_1}^2$ over $b_1$ is the
+least-squares regression of $r=Y-\mathbf X_2b_2$ on $\mathbf X_1$; the minimum is
+$\norm{M_1r}^2=\norm{M_1Y-M_1\mathbf X_2b_2}^2$, attained exactly at $b_1=(\mathbf
+X_1^\top\mathbf X_1)^{-1}\mathbf X_1^\top r$. Hence the joint objective, minimized over $b_1$,
+is the profile objective in $b_2$ of (d), which proves (d). For $\lambda=0$ the profile
+objective is a least-squares problem in $b_2$ whose design $M_1\mathbf X_2$ has full column
+rank (if $M_1\mathbf X_2a=0$ then $\mathbf X_2a$ lies in the column space of $\mathbf X_1$,
+so $a=0$ by the rank of $\mathbf X$); its unique minimizer is the formula (a), and the
+residual of the full regression is $M_1r=M_1Y-M_1\mathbf X_2\hat\beta_2$, which is (b).
+(c) $\hat\beta_2=AY$ with $A=(\mathbf X_2^\top M_1\mathbf X_2)^{-1}\mathbf X_2^\top M_1$ and
+$AA^\top=(\mathbf X_2^\top M_1\mathbf X_2)^{-1}$, as $M_1$ is a symmetric idempotent. Since
+$\mathbf X_2^\top\mathbf X_2-\mathbf X_2^\top M_1\mathbf X_2=\mathbf X_2^\top P_1\mathbf
+X_2\succeq0$ and matrix inversion reverses the Loewner order on positive definite matrices,
+the inequality follows; regressing $Y-\mathbf X_1\beta_1=\mathbf X_2\beta_2+\varepsilon$ on
+$\mathbf X_2$ gives variance $\sigma^2(\mathbf X_2^\top\mathbf X_2)^{-1}$.
+\end{proof}
+
+Frisch and Waugh found (a) for regressions on a linear time trend, Lovell for seasonal
+dummies: with $\mathbf X_1=[\mathbf 1,(t)_{t\le N}]$ or a seasonal basis, the coefficient of
+the features of interest is the same whether the temporal basis is included or removed
+beforehand. This is \FP's ``focus of learning on the unknown, comparable to temporal basis
+for time-series'': nuisance directions are projected out and learning proceeds on
+residualized data, also for penalized learners (d). Part (c) is the ``efficiency
+consideration'' of knowing $\beta_1$, a case of Proposition~\ref{prop:highdim:rls}(c). When
+every node carries its own constant, the nuisance part grows with the count of nodes and is
+removed exactly.
+
+\begin{corollary}[Node-specific constants: the within estimator]\label{cor:highdim:within}
+Let $Y_{vt}=\alpha_v+x_{vt}^\top\beta+\varepsilon_{vt}$ for nodes $v\le n$ and periods $t\le
+T$, $T\ge2$, with fixed $x_{vt}\in\R^p$, $\E\varepsilon=0$, $\Var\varepsilon=\sigma^2I_{nT}$, and
+let $Q=\sum_{v,t}(x_{vt}-\bar x_v)(x_{vt}-\bar x_v)^\top$ be invertible, $\bar x_v=\frac1T
+\sum_tx_{vt}$. Then the least-squares coefficient of $\beta$ in the regression on node dummies
+and $x$ is the within estimator $\hat\beta_{\mathrm W}=Q^{-1}\sum_{v,t}(x_{vt}-\bar x_v)
+(Y_{vt}-\bar Y_v)$, unbiased with variance $\sigma^2Q^{-1}$ for every count $n$ of nodes,
+and the residual sum of squares satisfies $\E\,\mathrm{RSS}=\sigma^2(nT-n-p)$; thus
+$\E[\mathrm{RSS}/(nT)]\to\sigma^2(T-1)/T$ as $n\to\infty$ with $T$, $p$ fixed, the
+incidental-parameter problem of Neyman and Scott (Proposition~\ref{prop:count:neymanscott}).
+\end{corollary}
+
+\begin{proof}
+Let $\mathbf X_1$ be the $nT\times n$ matrix of node dummies and $\mathbf X_2$ the matrix with
+rows $x_{vt}^\top$. $M_1$ subtracts node means, so $\mathbf X_2^\top M_1\mathbf X_2$ is the
+assumed invertible matrix; hence $[\mathbf X_1,\mathbf X_2]$ has full column rank, and
+Theorem~\ref{thm:highdim:fwl}(a),(c) give the formula and the variance, unbiasedness
+following from $M_1\mathbf X_1=0$. The residual vector is $M\varepsilon$ for the projection
+$M$ onto the orthogonal complement of the column space of $[\mathbf X_1,\mathbf X_2]$, of
+rank $nT-n-p$, and $\E\,\varepsilon^\top M\varepsilon=\sigma^2\tr M$.
+\end{proof}
+
+
+\begin{theorem}[The correctness check: exact $\mathrm F$-test of domain constants]\label{thm:highdim:ftest}
+In Proposition~\ref{prop:highdim:rls} assume $\varepsilon\sim\Nor_N(0,\sigma^2I_N)$ and
+$N>p$. Let $\mathrm{RSS}=\lVert Y-\mathbf X\hat\beta\rVert^2$, $\mathrm{RSS}_R=\lVert Y-\mathbf
+X\hat\beta_R\rVert^2$ and
+\[F=\frac{(\mathrm{RSS}_R-\mathrm{RSS})/q}{\mathrm{RSS}/(N-p)} .\]
+Then $\mathrm{RSS}/\sigma^2\sim\chi^2_{N-p}$ independently of $\hat\beta$,
+$(\mathrm{RSS}_R-\mathrm{RSS})/\sigma^2\sim\chi^2_q(\omega^2)$ with
+$\omega^2=\delta^\top B^{-1}\delta/\sigma^2$, and $F\sim\mathrm F_{q,N-p}(\omega^2)$. The
+test that rejects $H_c\colon R\beta=c$ when $F$ exceeds the $(1-\alpha)$-quantile of
+$\mathrm F_{q,N-p}$ has exact level $\alpha$, and its power is a nondecreasing function of
+$\omega^2$.
+\end{theorem}
+
+\begin{proof}
+Let $P_{\mathbf X}$ be the projection onto the column space of $\mathbf X$. Then
+$\mathrm{RSS}=\norm{(I-P_{\mathbf X})\varepsilon}^2$ and $\hat\beta-\beta=M^{-1}\mathbf
+X^\top P_{\mathbf X}\varepsilon$; Lemma~\ref{lem:highdim:gaussproj} gives
+$\mathrm{RSS}/\sigma^2\sim\chi^2_{N-p}$ and the independence. By
+Proposition~\ref{prop:highdim:rls}(a), $\mathrm{RSS}_R-\mathrm{RSS}=(R\hat\beta-c)^\top
+B^{-1}(R\hat\beta-c)$, a function of $\hat\beta$, and $R\hat\beta-c\sim\Nor_q(\delta,
+\sigma^2B)$; with $\zeta=\sigma^{-1}B^{-1/2}(R\hat\beta-c)\sim\Nor_q(\sigma^{-1}B^{-1/2}\delta,
+I_q)$ we get $(\mathrm{RSS}_R-\mathrm{RSS})/\sigma^2=\norm\zeta^2\sim\chi^2_q(\omega^2)$.
+The law of $F$ follows, and under $H_c$ ($\omega^2=0$) the level is exact. For the power, write
+$\chi^2_q(\omega^2)$ as the law of $(Z_1+\omega)^2+\sum_{l=2}^qZ_l^2$; since
+$\frac{\dd}{\dd a}\Prob(|Z_1+a|>t)=\varphi(t-a)-\varphi(t+a)\ge0$ for $a,t\ge0$, the numerator
+of $F$ is stochastically nondecreasing in $\omega$, and it is independent of the denominator.
+\end{proof}
+
+\begin{example}[Checking a fixed Hubble constant]\label{ex:highdim:hubbletest}
+In Example~\ref{ex:highdim:hubble} ($N=5$, $p=1$, $q=1$, $\sigma=300$), suppose the constant
+$c=70$ is imposed while $H_0=75$. Then $\omega^2=5^2\cdot5500/300^2\approx1.53>1$, so by
+Proposition~\ref{prop:highdim:rls}(d) the wrong constant increases the mean squared error,
+while the $5\%$ $\mathrm F$-test ($\mathrm F_{1,4}$-quantile $7.71$) detects the error only
+with probability about $0.16$. With the design replicated ten times ($N=50$),
+$\omega^2\approx15.3$ and the power is about $0.97$.
+\end{example}
+
+Domain constants also cure a classical bias. Distances in \eqref{eq:highdim:hubble} are
+themselves measured with error, and least squares then underestimates $H_0$.
+
+\begin{proposition}[Errors in variables: attenuation, known error variance, instruments]\label{prop:highdim:eiv}
+Let $(D_i^\ast,w_i,u_i,Z_i)_{i\in\N}$ be \iid{}, with $w_i$ and $u_i$ centred with variances
+$\sigma_w^2$ and $\sigma_u^2$, mutually independent and independent of $(D_i^\ast,Z_i)$,
+and $0<\E D_1^{\ast2}<\infty$, $\E Z_1^2<\infty$. Observed are $D_i=D_i^\ast+w_i$ and
+$v_i=H_0D_i^\ast+u_i$. Then, almost surely as $N\to\infty$:
+\begin{enumerate}
+\item[(a)] $\hat H_0=\sum_iD_iv_i/\sum_iD_i^2\to H_0\,\E D^{\ast2}/(\E D^{\ast2}+\sigma_w^2)$;
+\item[(b)] if $\Var D^\ast>0$, the slope of the regression of $v$ on $D$ with an intercept
+tends to $H_0\Var D^\ast/(\Var D^\ast+\sigma_w^2)$;
+\item[(c)] if $\sigma_w^2$ is known (a domain constant), then
+$\sum_iD_iv_i/(\sum_iD_i^2-N\sigma_w^2)\to H_0$;
+\item[(d)] if $\E[Z_1D_1^\ast]\ne0$, the instrumental-variable estimator
+$\sum_iZ_iv_i/\sum_iZ_iD_i\to H_0$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+By the strong law of large numbers and independence, $\frac1N\sum_iD_iv_i\to\E[(D^\ast+w)
+(H_0D^\ast+u)]=H_0\E D^{\ast2}$ and $\frac1N\sum_iD_i^2\to\E D^{\ast2}+\sigma_w^2$, which
+gives (a) and (c). For (b), the sample covariance of $(D_i,v_i)$ tends to $\Cov(D^\ast+w,
+H_0D^\ast+u)=H_0\Var D^\ast$ and the sample variance of $D_i$ to $\Var D^\ast+\sigma_w^2$.
+For (d), $\frac1N\sum_iZ_iv_i\to H_0\E[ZD^\ast]$ and $\frac1N\sum_iZ_iD_i\to\E[ZD^\ast]
+\ne0$; all products are integrable by the Cauchy--Schwarz inequality.
+\end{proof}
+
+With $D^\ast$ uniform on $\{10,\dots,50\}\,\mathrm{Mpc}$ in steps of $10$ ($\E
+D^{\ast2}=1100$, $\Var D^\ast=200$), $\sigma_w=10\,\mathrm{Mpc}$ and $H_0=70$, the estimator
+through the origin tends to $70\cdot1100/1200\approx64.2$ and the slope with intercept to
+$70\cdot200/300\approx46.7$: the domain constant of a zero intercept also mitigates the
+attenuation.
+The instrument in (d) may be a second, independent distance indicator; for measurement error
+and instrumental variables see \cite{Wooldridge2010}.
+
+\Para{\thesection.8. Infinite-dimensional nodes.} An IC-scan regarded as a field, a forward
+curve, or a database of countably many assets is a Hilbert node (regime (D3)).
+
+\begin{definition}[Gaussian measure on a Hilbert space]\label{def:highdim:gaussian}
+A Borel probability measure $\mu$ on a real separable Hilbert space $\Hc$ is
+\emph{Gaussian} if, for every $h\in\Hc$, the law of $x\mapsto\ip xh$ under $\mu$ is a
+(possibly degenerate) normal law on $\R$. Its mean $m$ and covariance operator $C$ exist,
+$C$ is positive, self-adjoint and trace class, and we write $\mu=\Nor(m,C)$. If
+$(\lambda_j,e_j)_{j\ge1}$ are the eigenpairs of $C$, a random element $X\sim\Nor(m,C)$ has
+the Karhunen--Lo\`eve expansion $X=m+\sum_j\sqrt{\lambda_j}\,\xi_je_j$ with \iid{}
+$\xi_j\sim\Nor(0,1)$, the series converging almost surely and in $L^2$. The
+\emph{Cameron--Martin space} of $\mu$ is $C^{1/2}\Hc$ with the norm
+$\norm h_{C}=\norm{C^{-1/2}h}$, where $C^{-1/2}$ denotes the inverse of $C^{1/2}$ on its
+range. See \cite[Chapter~2]{DaPratoZabczyk2014}, \cite{Bogachev1998}, and for functional
+data \cite{HsingEubank2015}.
+\end{definition}
+
+\begin{theorem}[Cameron--Martin; Feldman--H\'ajek]\label{thm:highdim:fh}
+(a) For $h\in\Hc$, the Gaussian measures $\Nor(m+h,C)$ and $\Nor(m,C)$ are equivalent if
+$h\in C^{1/2}\Hc$ and mutually singular otherwise \cite{CameronMartin1944}. (b) Any two
+Gaussian measures on $\Hc$ are either equivalent or mutually singular; equivalence holds if
+and only if their Cameron--Martin spaces coincide as sets with equivalent norms, the
+difference of the means lies in this space, and a Hilbert--Schmidt condition on the
+covariance operators holds \cite{Feldman1958,Hajek1958}. See
+\cite[Chapter~2]{DaPratoZabczyk2014} and \cite{Bogachev1998}. We do not reproduce the
+proofs.
+\end{theorem}
+
+For the diagonal case, which contains the financial application below, a short martingale
+proof is available.
+
+\begin{proposition}[Equivalence or singularity in the Gaussian sequence model]\label{prop:highdim:kakutani}
+Let $\lambda_j>0$ and $h_j\in\R$ for $j\in\N$, and let $P_0=\bigotimes_j\Nor(0,\lambda_j)$
+and $P_h=\bigotimes_j\Nor(h_j,\lambda_j)$ on $\R^\N$ with the product $\sigma$-algebra
+$\Fc_\infty$ and the filtration $\Fc_k=\sigma(x_1,\dots,x_k)$. Let
+$a_k=\sum_{j\le k}h_j^2/\lambda_j$ and $a=\lim_ka_k\in[0,\infty]$.
+\begin{enumerate}
+\item[(a)] If $a<\infty$, then $P_h\sim P_0$ and $\frac{\dd P_h}{\dd P_0}=\exp\bigl(\sum_j
+(h_jx_j/\lambda_j-h_j^2/(2\lambda_j))\bigr)$, the series converging $P_0$-almost surely and
+in $L^2(P_0)$.
+\item[(b)] If $a=\infty$, then $P_h\perp P_0$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+The likelihood-ratio process $L_k=\frac{\dd P_h|_{\Fc_k}}{\dd P_0|_{\Fc_k}}=\exp\bigl(
+\sum_{j\le k}(h_jx_j/\lambda_j-h_j^2/(2\lambda_j))\bigr)$ is a nonnegative
+$P_0$-martingale, and $\E_0L_k^2=e^{a_k}$, since $\E_0e^{2h_jx_j/\lambda_j-h_j^2/\lambda_j}
+=e^{h_j^2/\lambda_j}$.
+(a) If $a<\infty$, $(L_k)$ is bounded in $L^2(P_0)$, hence uniformly integrable, and by
+Doob's convergence theorem (Theorem~\ref{thm:prelim:doob}) $L_k\to L_\infty$ almost surely
+and in $L^1(P_0)$. For $A\in\Fc_k$ and $l\ge k$, $P_h(A)=\E_0[L_l\ind_A]\to\E_0[L_\infty
+\ind_A]$, so the two measures $P_h$ and $L_\infty\cdot P_0$ agree on the $\pi$-system
+$\bigcup_k\Fc_k$, hence on $\Fc_\infty$. Under $P_0$, $\log L_k=\sum_{j\le k}(h_j/
+\sqrt{\lambda_j})\xi_j-a_k/2$ with \iid{} $\xi_j=x_j/\sqrt{\lambda_j}\sim\Nor(0,1)$; this is an
+$L^2$-bounded martingale plus a convergent sequence, so $\log L_\infty$ is finite almost
+surely, $L_\infty>0$, and $P_0\ll P_h$.
+(b) The Hellinger affinity of $\Nor(0,\lambda)$ and $\Nor(h,\lambda)$ is
+$\int\sqrt{\varphi_{0,\lambda}\varphi_{h,\lambda}}=e^{-h^2/(8\lambda)}$, so the restrictions to
+$\Fc_k$ have affinity $\varrho_k=e^{-a_k/8}\to0$. Since $\int\min(p,q)\le\int\sqrt{pq}$,
+the set $A_k=\{L_k<1\}\in\Fc_k$ satisfies $P_0(A_k)-P_h(A_k)=\TV(P_0|_{\Fc_k},P_h|_{\Fc_k})\ge
+1-\varrho_k$, so $P_0(A_k)\ge1-\varrho_k$ and $P_h(A_k)\le\varrho_k$. Choose $k_i\uparrow\infty$
+with $\sum_i\varrho_{k_i}<\infty$ and let $A=\limsup_iA_{k_i}$. By the Borel--Cantelli lemma
+$P_h(A)=0$, while $P_0(A)\ge\limsup_iP_0(A_{k_i})=1$.
+\end{proof}
+
+Proposition~\ref{prop:highdim:kakutani} is a case of Kakutani's dichotomy for infinite
+product measures \cite{Kakutani1948equivalence}. It gives a statistical meaning to
+``$\infty$-information density'': if $a=\infty$, one observation of the whole field
+distinguishes the hypotheses with certainty, although at every finite resolution $\Fc_k$ the
+minimal sum of error probabilities is positive. A large market shows the same dichotomy.
+
+\begin{corollary}[A large Gaussian market: martingale measure or asymptotic arbitrage]\label{cor:highdim:largemarket}
+Consider a one-period market with countably many assets whose discounted excess returns
+$R_j$, $j\in\N$, are independent $\Nor(\mu_j,\sigma_j^2)$ under $\Prob$, $\sigma_j>0$, and let
+$\Q_0$ be the law under which the $R_j$ are independent $\Nor(0,\sigma_j^2)$, so that
+$\E^{\Q_0}R_j=0$ for all $j$. Let $a=\sum_j\mu_j^2/\sigma_j^2$, the squared maximal Sharpe
+ratio of the market.
+\begin{enumerate}
+\item[(a)] If $a<\infty$, then $\Q_0\sim\Prob$ on $\sigma(R_j:j\in\N)$, with
+$\frac{\dd\Q_0}{\dd\Prob}=\exp\bigl(-\sum_j(\mu_j/\sigma_j)\xi_j-a/2\bigr)$,
+$\xi_j=(R_j-\mu_j)/\sigma_j$: an equivalent martingale measure.
+\item[(b)] If $a=\infty$, then $\Q_0\perp\Prob$, and the finite portfolios
+$\vartheta^{(k)}_j=(\mu_j/\sigma_j^2)/a_k$ for $j\le k$ (with $a_k=\sum_{j\le k}\mu_j^2/
+\sigma_j^2>0$) have gains $G_k=\sum_{j\le k}\vartheta^{(k)}_jR_j$ with $\E G_k=1$ and
+$\Var G_k=1/a_k\to0$: an asymptotic arbitrage in the mean--variance sense, with Sharpe ratio
+$\sqrt{a_k}\to\infty$.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+Under $\Prob$ the vector $(R_j)$ has law $P_h$ of Proposition~\ref{prop:highdim:kakutani}
+with $h_j=\mu_j$, $\lambda_j=\sigma_j^2$, and $\Q_0$ corresponds to $P_0$. In (a),
+$\frac{\dd\Q_0}{\dd\Prob}=1/L_\infty$, and inserting $x_j=\mu_j+\sigma_j\xi_j$ gives
+$-\sum_j\mu_j(\mu_j+\sigma_j\xi_j)/\sigma_j^2+a/2=-\sum_j(\mu_j/\sigma_j)\xi_j-a/2$. In (b),
+singularity is Proposition~\ref{prop:highdim:kakutani}(b), and
+$\E G_k=\sum_{j\le k}\mu_j^2/(\sigma_j^2a_k)=1$, $\Var G_k=\sum_{j\le k}\mu_j^2/(\sigma_j^2
+a_k^2)=1/a_k$.
+\end{proof}
+
+When the $\sigma_j$ are bounded away from $0$ and $\infty$, $a<\infty$ is the
+square-summability condition on mispricings of the arbitrage pricing theory without factors
+(Theorem~\ref{thm:count:apt}), here appearing as the Cameron--Martin condition of a Gaussian
+Hilbert node; for equivalent martingale measures in general see Section~\ref{sec:continuum}.
+We turn to estimation at a Hilbert node.
+
+\begin{proposition}[Empirical covariance operator]\label{prop:highdim:covop}
+Let $X$ be a random element of $\Hc$ with $\E\norm X^4<\infty$, mean $m$ and covariance
+operator $C$, and let $X_1,\dots,X_N$ be \iid{} copies. With $x\otimes y\colon h\mapsto
+\ip yhx$:
+\begin{enumerate}
+\item[(a)] if $m$ is known, $\hat C_0=\frac1N\sum_i(X_i-m)\otimes(X_i-m)$ satisfies
+$\E\lVert \hat C_0-C\rVert_{\mathrm{HS}}^2=\bigl(\E\norm{X-m}^4-\norm C_{\mathrm{HS}}^2\bigr)/N\le
+\E\norm{X-m}^4/N$;
+\item[(b)] $\hat C=\frac1N\sum_i(X_i-\bar X)\otimes(X_i-\bar X)$ satisfies
+$\E\lVert \hat C-C\rVert_{\mathrm{HS}}^2\le\bigl(N^{-1/2}+\sqrt3\,N^{-1}\bigr)^2\E\norm{X-m}^4$.
+\end{enumerate}
+For Gaussian $X$, $\E\norm{X-m}^4=(\tr C)^2+2\norm C_{\mathrm{HS}}^2$, and (a) reads
+$((\tr C)^2+\norm C_{\mathrm{HS}}^2)/N$, the Hilbert-space form of
+Proposition~\ref{prop:highdim:frob}(b).
+\end{proposition}
+
+\begin{proof}
+Let $m=0$. The Hilbert--Schmidt operators form a Hilbert space with
+$\ip{x\otimes x}{y\otimes y}_{\mathrm{HS}}=\ip xy^2$, so $\norm{x\otimes x}_{\mathrm{HS}}=\norm
+x^2$, and $\E[X\otimes X]=C$ as a Bochner integral. (a) $\hat C_0-C$ is the average of the
+\iid{} centred Hilbert--Schmidt-valued elements $X_i\otimes X_i-C$, so
+$\E\lVert \hat C_0-C\rVert_{\mathrm{HS}}^2=\frac1N\E\norm{X\otimes X-C}_{\mathrm{HS}}^2=\frac1N
+(\E\norm X^4-2\E\ip{X\otimes X}{C}_{\mathrm{HS}}+\norm C_{\mathrm{HS}}^2)$, and
+$\E\ip{X\otimes X}C_{\mathrm{HS}}=\norm C_{\mathrm{HS}}^2$.
+(b) $\hat C=\hat C_0-\bar X\otimes\bar X$, so by Minkowski's inequality
+$(\E\lVert \hat C-C\rVert_{\mathrm{HS}}^2)^{1/2}\le(\E\norm X^4/N)^{1/2}+(\E\norm{\bar X}^4)^{1/2}$.
+Expanding $\norm{\sum_iX_i}^4=\sum_{i,j,k,l}\ip{X_i}{X_j}\ip{X_k}{X_l}$, only the index
+patterns $i=j=k=l$, $i=j\ne k=l$, $i=k\ne j=l$ and $i=l\ne j=k$ have nonzero expectation, so
+\[\E\norm{\bar X}^4=N^{-4}\bigl(N\E\norm X^4+N(N-1)(\E\norm X^2)^2+2N(N-1)\norm
+C_{\mathrm{HS}}^2\bigr)\le3\E\norm X^4/N^2,\]
+using $\norm C_{\mathrm{HS}}\le\tr C=\E\norm X^2\le(\E\norm X^4)^{1/2}$. For Gaussian $X$,
+the Karhunen--Lo\`eve expansion gives $\E\norm X^4=\E(\sum_j\lambda_j\xi_j^2)^2=(\sum_j
+\lambda_j)^2+2\sum_j\lambda_j^2$.
+\end{proof}
+
+The bound involves no dimension, only the fourth moment of the norm; with $\Sigma=I_d$ in
+the proportional regime, $\E\norm X^4\approx d^2$, in accordance with
+Theorem~\ref{thm:highdim:mp}. The sharp operator-norm statement uses the effective rank.
+
+\begin{theorem}[Koltchinskii and Lounici \cite{KoltchinskiiLounici2017}]\label{thm:highdim:kolo}
+There are absolute constants $c_1,c_2>0$ such that, for every centred Gaussian random element
+$X$ of a separable Hilbert space with covariance operator $C\ne0$ and every $N\ge1$, the
+estimator $\hat C_0=\frac1N\sum_{i\le N}X_i\otimes X_i$ satisfies
+\[c_1\norm C_{\mathrm{op}}\max\Bigl(\sqrt{\tfrac{\mathrm r(C)}N},\tfrac{\mathrm r(C)}N\Bigr)
+\le\E\lVert \hat C_0-C\rVert_{\mathrm{op}}\le c_2\norm C_{\mathrm{op}}\max\Bigl(\sqrt{\tfrac{\mathrm
+r(C)}N},\tfrac{\mathrm r(C)}N\Bigr).\]
+We do not reproduce the proof.
+\end{theorem}
+
+A node of any nominal dimension thus behaves like a node of dimension $\mathrm r(C)$, the
+proportional regime being $\mathrm r(C)\asymp N$. Consistency transfers to the functional
+principal components \cite{RamsaySilverman2005,HsingEubank2015}.
+
+\begin{corollary}[Functional principal components are root-$N$ consistent]\label{cor:highdim:fpca}
+In Proposition~\ref{prop:highdim:covop}(b) let $\kappa_N=(N^{-1/2}+\sqrt3N^{-1})^2
+\E\norm{X-m}^4$. Then $\E|\lambda_j(\hat C)-\lambda_j(C)|^2\le\kappa_N$ for every $j$. If
+$\lambda_j(C)$ is a simple eigenvalue with unit eigenvector $e_j$ and distance
+$\delta_j>0$ to the rest of the spectrum of $C$ (the point $0$ included if $\dim\Hc=\infty$),
+and $\hat e_j$ is a unit eigenvector of $\hat C$ for $\lambda_j(\hat C)$ with
+$\ip{\hat e_j}{e_j}\ge0$, then $\lVert \hat e_j-e_j\rVert\le2\sqrt2\lVert \hat C-C\rVert_{\mathrm{op}}/
+\delta_j$ whenever $\lVert \hat C-C\rVert_{\mathrm{op}}\le\delta_j/2$, and $\E\lVert \hat e_j-
+e_j\rVert^2\le16\kappa_N/\delta_j^2$.
+\end{corollary}
+
+\begin{proof}
+Let $E=\hat C-C$, so $\E\norm E_{\mathrm{op}}^2\le\E\norm E_{\mathrm{HS}}^2\le\kappa_N$. By the
+min--max principle $\lambda_j(A)=\max_{\dim L=j}\min_{x\in L,\norm x=1}\ip{Ax}x$ for positive
+compact self-adjoint $A$; as $\ip{\hat Cx}x\le\ip{Cx}x+\norm E_{\mathrm{op}}$ for unit $x$,
+$\lambda_j(\hat C)\le\lambda_j(C)+\norm E_{\mathrm{op}}$, and symmetrically. Next let
+$\hat\lambda=\lambda_j(\hat C)$ and let $\Pi$ be the projection onto $e_j^\perp$, which
+commutes with $C$. From $(C-\hat\lambda)\hat e_j=-E\hat e_j$ we get $(C-\hat\lambda)\Pi\hat
+e_j=-\Pi E\hat e_j$; the restriction of $C$ to $e_j^\perp$ is self-adjoint with spectrum at
+distance at least $\delta_j-|\hat\lambda-\lambda_j(C)|\ge\delta_j/2$ from $\hat\lambda$, so
+$\lVert \Pi\hat e_j\rVert\le2\norm E_{\mathrm{op}}/\delta_j$, and $\lVert \hat e_j-e_j\rVert^2=
+2-2(1-\lVert \Pi\hat e_j\rVert^2)^{1/2}\le2\lVert \Pi\hat e_j\rVert^2$. On the complement of
+$\{\norm E_{\mathrm{op}}\le\delta_j/2\}$, which has probability at most $4\E\norm
+E_{\mathrm{op}}^2/\delta_j^2$, we use $\lVert \hat e_j-e_j\rVert^2\le2$.
+\end{proof}
+
+The eigenvector bound is a version of the $\sin\theta$ theorem of Davis and Kahan
+\cite{DavisKahan1970}; see \cite{YuWangSamworth2015} for statistical variants.
+
+Regression on a functional covariate, by contrast, is an ill-posed inverse problem: the
+normal equation $C\,b=\E[XY]$ must be inverted with a compact $C$, whose inverse is
+unbounded.
+
+\begin{proposition}[Functional linear regression: spectral cut-off]\label{prop:highdim:flr}
+Let $X$ be a centred Gaussian random element of $\Hc$ whose covariance operator has known
+eigenpairs $(\lambda_j,e_j)$ with $\lambda_j=c_1j^{-a}$, $a>1$; let $Y=\ip bX+\varepsilon$
+with $\varepsilon\sim\Nor(0,\sigma^2)$ independent of $X$ and $b=\sum_jb_je_j$,
+$|b_j|\le c_2j^{-r}$, $r>1/2$. From \iid{} copies $(X_i,Y_i)_{i\le N}$ let
+$\hat g_j=\frac1N\sum_i\ip{X_i}{e_j}Y_i$ and $\hat b^{(J)}=\sum_{j\le J}(\hat g_j/\lambda_j)
+e_j$. Then $\E\hat g_j=\lambda_jb_j$, $\Var\hat g_j=\lambda_j(\lambda_jb_j^2+\norm{C^{1/2}
+b}^2+\sigma^2)/N$, and
+\[\E\lVert \hat b^{(J)}-b\rVert^2\le\frac{(2\norm{C^{1/2}b}^2+\sigma^2)J^{a+1}}{c_1N}+
+\frac{c_2^2J^{1-2r}}{2r-1}.\]
+With $J=\lceil N^{1/(a+2r)}\rceil$ the risk is $O(N^{-(2r-1)/(a+2r)})$.
+\end{proposition}
+
+\begin{proof}
+Let $\xi_j=\ip X{e_j}$; these are independent $\Nor(0,\lambda_j)$ and $\ip bX=\sum_kb_k\xi_k$
+in $L^2$. Hence $\E[\xi_jY]=\lambda_jb_j$, and, using $\E\xi_j^4=3\lambda_j^2$ and
+$\E\xi_j^2\xi_k^2=\lambda_j\lambda_k$ for $k\ne j$,
+$\E[\xi_j^2Y^2]=\sum_kb_k^2\E[\xi_j^2\xi_k^2]+\sigma^2\lambda_j=\lambda_j(2\lambda_jb_j^2+
+\norm{C^{1/2}b}^2+\sigma^2)$, which gives the variance. The coordinates of $\hat b^{(J)}$
+therefore have mean squared errors $\Var(\hat g_j)/\lambda_j^2\le(2\norm{C^{1/2}b}^2+
+\sigma^2)/(N\lambda_j)$ for $j\le J$, because $\lambda_jb_j^2\le\norm{C^{1/2}b}^2$, and the
+squared bias is $\sum_{j>J}b_j^2$. Finally $\sum_{j\le J}\lambda_j^{-1}\le J^{a+1}/c_1$ and
+$\sum_{j>J}j^{-2r}\le\int_J^\infty x^{-2r}\dd x=J^{1-2r}/(2r-1)$. With $J=\lceil
+N^{1/(a+2r)}\rceil\le2N^{1/(a+2r)}$, both terms are $O(N^{-(2r-1)/(a+2r)})$.
+\end{proof}
+
+Proposition~\ref{prop:highdim:flr} assumes the eigenbasis known; Hall and Horowitz
+\cite{HallHorowitz2007} show, for estimated eigenfunctions and under their conditions, that
+the rate $N^{-(2r-1)/(a+2r)}$ is attained and minimax optimal. For $a=r=2$ it is $N^{-1/2}$
+instead of $N^{-1}$; the smoother the covariate, the harder the inversion. Without linear
+structure the dimension enters the exponent itself.
+
+\begin{theorem}[Stone \cite{Stone1982}]\label{thm:highdim:stone}
+Under the regularity conditions of \cite{Stone1982} (in particular: covariates with a density
+bounded away from $0$ and $\infty$ on a compact subset of $\R^d$, and a regression function
+with $p$ derivatives satisfying a Lipschitz--H\"older condition of total order $p$), the
+optimal rate of convergence of estimators of the regression function in $L^q$-norm,
+$0<q<\infty$, is $N^{-p/(2p+d)}$. We do not reproduce the proof.
+\end{theorem}
+
+For $p=2$, accuracy $0.1$ at the rate $N^{-2/(4+d)}$ needs, ignoring constants,
+$N\approx10^{(4+d)/2}$: about $316$ for $d=1$, $10^7$ for $d=10$, $10^{52}$ for $d=100$; an
+``Exascale'' sample of $10^{18}$ suffices only up to $d=32$ (cf.\
+Lemma~\ref{lem:highdim:shell}).
+
+\Para{\thesection.9. High-dimensional lens readings in the plan towards OAGSI.} The plan of
+\FP{} towards OAGSI starts from Hutter's universal agent, a Bayes-mixture agent over a class
+of environments (Section~\ref{sec:oagsi}). For sparse environments, such a mixture pays for
+the dimension of the lens readings only logarithmically and without compatibility
+conditions, at an exponential computational cost.
+
+\begin{proposition}[A sparse Bayes mixture at a high-dimensional node]\label{prop:highdim:sparsemix}
+Let $d\ge1$, $1\le s\le d$, $\sigma>0$, $B>0$ and $\varepsilon>0$ with $B/\varepsilon\in\N$,
+let $G=\varepsilon\Z\cap[-B,B]$, $\Theta_s=\{\theta\in G^d:\norm\theta_0\le s\}$, and let
+$w$ be the uniform prior on $\Theta_s$. At times $t=1,2,\dots$ an agent chooses a lens
+reading $x_t\in[-1,1]^d$ by an arbitrary, possibly randomized, history-dependent policy
+whose law does not depend on the environment, and then observes $y_t$, whose conditional law
+given the history $h_{<t}$ and $x_t$ is $p_\theta(\cdot\mid x_t)=\Nor(\ip\theta{x_t},
+\sigma^2)$ under the environment $\theta$. The mixture predictor is
+$\xi(\cdot\mid h_{<t},x_t)=\sum_{\theta\in\Theta_s}w_t(\theta)p_\theta(\cdot\mid x_t)$ with
+posterior weights $w_t(\theta)\propto w(\theta)\prod_{u<t}p_\theta(y_u\mid x_u)$. Then for
+every $\theta^\ast\in[-B,B]^d$ with $\norm{\theta^\ast}_0\le s$ and every $T\in\N$,
+\[\sum_{t\le T}\E_{\theta^\ast}\KL\bigl(p_{\theta^\ast}(\cdot\mid x_t)\,\big\Vert\,\xi(\cdot
+\mid h_{<t},x_t)\bigr)\le s\log\frac{ed}{s}+s\log\frac{2B}{\varepsilon}+\frac{Ts^2
+\varepsilon^2}{8\sigma^2}.\]
+\end{proposition}
+
+\begin{proof}
+Let $\xi_T=\sum_\theta w(\theta)\prod_{t\le T}p_\theta(y_t\mid x_t)$. Since
+$w_t(\theta)=w(\theta)\prod_{u<t}p_\theta(y_u\mid x_u)/\xi_{t-1}$, we have
+$\xi(y_t\mid h_{<t},x_t)=\xi_t/\xi_{t-1}$ and $\prod_{t\le T}\xi(y_t\mid h_{<t},x_t)=\xi_T$.
+Under $\theta^\ast$ the conditional law of $y_t$ given $(h_{<t},x_t)$ is
+$p_{\theta^\ast}(\cdot\mid x_t)$, so the conditional expectation of
+$\log(p_{\theta^\ast}(y_t\mid x_t)/\xi(y_t\mid h_{<t},x_t))$ is the $t$-th Kullback--Leibler
+divergence (the logarithms are integrable, the densities being Gaussian and finite mixtures
+of Gaussians), and by the tower property the left side equals
+$\E_{\theta^\ast}\log(\prod_tp_{\theta^\ast}(y_t\mid x_t)/\xi_T)$; the policy factors cancel
+because they do not depend on the environment. Let $\theta'\in\Theta_s$ be obtained by
+rounding each coordinate of $\theta^\ast$ to a nearest point of $G$; then
+$\supp\theta'\subseteq\supp\theta^\ast$ and $|\theta^\ast_j-\theta'_j|\le\varepsilon/2$.
+Since $\xi_T\ge w(\theta')\prod_tp_{\theta'}(y_t\mid x_t)$,
+\[\E_{\theta^\ast}\log\frac{\prod_tp_{\theta^\ast}(y_t\mid x_t)}{\xi_T}\le\sum_{t\le T}
+\E_{\theta^\ast}\log\frac{p_{\theta^\ast}(y_t\mid x_t)}{p_{\theta'}(y_t\mid x_t)}+
+\log\frac1{w(\theta')}.\]
+The $t$-th term is $\E\,\ip{\theta^\ast-\theta'}{x_t}^2/(2\sigma^2)\le(s\varepsilon/2)^2/
+(2\sigma^2)$, because $\theta^\ast-\theta'$ has at most $s$ nonzero coordinates, each at most
+$\varepsilon/2$, and $\norm{x_t}_\infty\le1$. Finally $G\setminus\{0\}$ has $2B/\varepsilon$
+points, so $|\Theta_s|=\sum_{k\le s}\binom dk(2B/\varepsilon)^k\le(2B/\varepsilon)^s
+\sum_{k\le s}\binom dk$ (as $2B/\varepsilon\ge2$), and $\sum_{k\le s}\binom dk\le
+(d/s)^s\sum_{k\le s}\binom dk(s/d)^k\le(d/s)^s(1+s/d)^d\le(ed/s)^s$.
+\end{proof}
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{|>{\raggedright\arraybackslash}p{4.1cm}|>{\raggedright\arraybackslash}p{5.3cm}|>{\raggedright\arraybackslash}p{4.1cm}|}
+\hline
+Result & Dependence on the dimension & Dependence on the node count \\
+\hline
+Spectrum of $S$, spikes (Theorems~\ref{thm:highdim:mp}, \ref{thm:highdim:bbp}) & support
+$[(1-\sqrt\gamma)^2,(1+\sqrt\gamma)^2]\sigma^2$; spike visible iff $\ell>1+\sqrt\gamma$ & $\gamma=D/N$,
+$D=\sum_vd_v$ \\
+\hline
+Needle (Proposition~\ref{prop:highdim:needle}) & undetectable if $a^2\le(1-\eta)\log d$ &
+$\log D$ \\
+\hline
+Shrinkage (Theorem~\ref{thm:highdim:lw}) & $\rho^\ast\to\gamma\bar\mu^2/(\gamma\bar\mu^2+
+v_\Sigma)$ & through $\gamma=D/N$ \\
+\hline
+GMV portfolio (Theorem~\ref{thm:highdim:gmv}) & factors $\frac{N-d}{N-1}$ (in sample),
+$\frac{N-2}{N-d-1}$ (out of sample) & $d=$ number of asset nodes \\
+\hline
+James--Stein, Lindley, empirical Bayes (\thesection.4) & risk $2$ instead of $d$ at the
+target; excess Bayes risk $2B$ & risk $3$ instead of $n$ for homogeneous nodes \\
+\hline
+Lasso (Theorem~\ref{thm:highdim:lasso}) & $72\sigma^2s(\log(2d)+x)/(N\phi^2)$ & $\log D$;
+VAR on $n$ nodes: $\log D^2$ \\
+\hline
+Instruments, debiasing (\thesection.6) & bias $\alpha_{\mathrm{iv}}\sigma_{uv}/(\mu^2+
+\alpha_{\mathrm{iv}}\sigma_v^2)$; $\sqrt N$-rate if $s\log p=o(\sqrt N)$ & controls and
+instruments from all nodes: $p=D$ \\
+\hline
+Domain constants (\thesection.7) & variance gain $\sigma^2GBG^\top$; test
+$\mathrm F_{q,N-p}(\omega^2)$ & $n$ node constants: $\mathrm{RSS}/(nT-n-p)$ \\
+\hline
+Hilbert node (\thesection.8) & $\E\norm X^4/N$, free of $d$; rate $N^{-(2r-1)/(a+2r)}$ &
+$\sum_v\tr C_{vv}<\infty$ required \\
+\hline
+Sparse mixture (Proposition~\ref{prop:highdim:sparsemix}) & $s\log(ed/s)+\frac s2\log T$ &
+$\log D$ \\
+\hline
+\end{tabular}
+\caption{Dependence of the results of Section~\ref{sec:highdim} on the dimension $d$ (or
+$D=\sum_vd_v$), the sample size $N$ and the count $n$ of data-nodes.}
+\label{tab:highdim:summary}
+\end{table}
+
+With $\varepsilon=2B/\sqrt T$ (when $\sqrt T/2\in\N$) the bound becomes
+$s\log(ed/s)+\frac s2\log T+s^2B^2/(2\sigma^2)$: $\frac s2\log T$ is the
+Rissanen--Clarke--Barron price of $s$ parameters \cite{Rissanen1986stochastic,
+Clarke1990information}, and $s\log(ed/s)$ the price of not knowing which $s$ of the $d$
+coordinates are entangled with the target. For an ``Exascale'' node with $d=10^{18}$,
+$s=10$, $T=10^6$, $B=\sigma=1$, the terms are $401.4$, $69.1$ and $50$: $520.5$ nats in
+total, $5.2\cdot10^{-4}$ nats per prediction. The bound holds uniformly over lens-selection
+policies, i.e.\ over all ways of \emph{``knowing where to look over all things that can be
+seen''} \cite[p.~2]{FP}; it specializes the dominance bound of
+Theorem~\ref{thm:oagsi:dominance}, and by Theorem~\ref{thm:oagsi:budget} no lens policy
+extracts more than $H(w)=\log|\Theta_s|$ nats about $\theta$.
+
+\begin{remark}[Statistics versus computation at a high-dimensional node]\label{rem:highdim:computation}
+The mixture of Proposition~\ref{prop:highdim:sparsemix} needs no compatibility condition,
+because it controls predictive divergences rather than parameter errors; but it sums over
+$|\Theta_s|\ge\binom ds$ environments, and sparse least squares is NP-hard in general
+\cite{Natarajan1995}. The Lasso attains the rate $s\log d/N$ in polynomial time under
+compatibility (Theorem~\ref{thm:highdim:lasso}). This is a finite-dimensional shadow of the
+incomputability of Hutter's universal mixture (Section~\ref{sec:oagsi}): in the plan
+towards OAGSI, this section supplies computable surrogates -- shrinkage, sparsity,
+orthogonalization, domain constants -- for an ideal Bayes-mixture agent, with their price.
+\end{remark}
+
+\Para{Variation over the count of data-nodes and high dimensionality.} All results of this
+section are explicit in the dimension; for several nodes the relevant dimension is the total
+dimension $D=\sum_vd_v$ of the stacked node (Lemma~\ref{lem:highdim:stack}), see
+Table~\ref{tab:highdim:summary}. For fixed or arbitrary $n$ (R1, R2) the formulas hold with
+$D$ in place of $d$, or with $n$ in place of $d$ when each node carries one parameter
+(Proposition~\ref{prop:highdim:lindley}(b), Corollary~\ref{cor:highdim:within}). For a random count $\mathsf n$ independent of the data
+(R3), all exact statements hold conditionally on $\mathsf n$ and average out, e.g.\
+$\E[V_{\mathrm{out}}/\sigma^2_{\min}]=\E[(N-2)/(N-D-1)]$ if $D\le N-2$ almost surely. If
+nodes arrive (R4) as a Poisson process of rate $\varrho$, with \iid{} dimensions of mean
+$\bar d$, while one observation accrues per unit of time, then $D_t/N_t\to\varrho\bar d$
+almost surely: a growing node system lives in the proportional regime $\gamma=\varrho\bar d$
+(balanced sub-panel) of Theorems~\ref{thm:highdim:mp}, \ref{thm:highdim:lw},
+\ref{thm:highdim:gmv}. For countably many nodes (R5), Lemma~\ref{lem:highdim:stack} yields a Hilbert
+node if $\sum_v\E\norm{X^v}^2<\infty$, and Proposition~\ref{prop:highdim:covop},
+Corollary~\ref{cor:highdim:fpca} and Theorem~\ref{thm:highdim:kolo} apply with
+$\E\norm X^4=\E(\sum_v\norm{X^v}^2)^2$; Corollary~\ref{cor:highdim:largemarket} is the
+financial instance with one asset per node. The dimension regimes are distinguished by the
+effective rank: bounded (D1, or D3 with fast spectral decay), of order $N$, or larger. In
+short, plug-in procedures deteriorate by exact factors such as $(1-\gamma)^{-1}$, while
+procedures that use what ``surely knows'' -- shrinkage targets, sparsity, orthogonal scores,
+domain constants and Bayes mixtures -- pay for the dimension only through $\log D$ or not at
+all.

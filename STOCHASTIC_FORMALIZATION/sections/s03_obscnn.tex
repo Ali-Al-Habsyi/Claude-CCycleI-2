@@ -1,0 +1,1573 @@
+% =====================================================================
+%  Section 3 (s03_obscnn): Cross-observation as statistical feature
+%  extraction.  Filters of stochastic processes, symmetric statistics
+%  and recurrent state-space models.
+% =====================================================================
+\PartTitle{CROSS-OBSERVATION AS STATISTICAL FEATURE EXTRACTION}{FILTERS OF STOCHASTIC PROCESSES, SYMMETRIC STATISTICS AND RECURRENT STATE-SPACE MODELS}\label{sec:obscnn}
+
+\Para{Correspondence with \FP.} The cross-observing component $\CrossDL$ of \FP{} turns
+observations into features, features into losses, and sequences of observations into
+states. On losses \FP{} writes: \emph{``The problem of reward-specification reads as
+$\CrossDL_{\Df}(\Dd_{\mathrm{data}})\xrightarrow{L'}(L_{(i_1,\dots,i_n)})_{\mathrm{Combper}(i_1,\dots,i_n)}$.
+For momentary convenient simplicity, consider the problem
+$\CrossDL_{\Df}\xrightarrow{L}(L_{ij})_{i,j\in\{1,\dots,n\}}$. The function $L$ is
+defined and results in $(L_{ij})_{i,j\in\{1n\dots,n\}}$ with magnitudes depending on
+input $\CrossDL_{\Df}(\Dd_{\mathrm{data}})$. The component $\CrossDL_{\Df}$ depends on
+finding good representations of $\Df$''} \cite[p.~5]{FP}. On features: \emph{``Consider
+the testing for a learner by reinforcement. State start $s_0$: observation $\Dd$.
+Proceed, e.g., as follows''} \cite[p.~6]{FP},
+\begin{align*}
+\Dd&\overset{\text{obs-CNN}}{\longmapsto}(\Dd_1,\Dd_2,\dots,\Dd_k)\\
+&\overset{\text{obs.-CNN}}{\longmapsto}(\Dd_{11},\dots,\Dd_{1k},\dots,\Dd_{k1},\dots,\Dd_{kk})\\
+&\ \ \dots\\
+&\overset{\text{obs.-CNN}}{\longmapsto}\text{``CombPer''}\big((\Dd_{i_1,\dots,i_n})_{i_1,\dots,i_n\in\{1,\dots n\}}\big)\\
+&\overset{L}{\longmapsto}\text{``CombPer''}\big((L_{i_1,\dots,i_n})_{i_1,\dots,i_n\in\{1,\dots n\}}\big),
+\end{align*}
+followed by \emph{``Note that $\Dd$ is indexable to an order that is exponential to the
+amount of applications of obs-CNN to observation $\Dd$''} \cite[p.~7]{FP} and by the
+states $s_0=(\Dd_{m_i})_{i=1}^r$, $s_1=(\Dd_{l_i})_{i=1}^r,\dots$ with rewards $\hat
+r_i=L_{s_i}-L_{s_{i-1}}$, $\tilde r_i=-\hat r_i$ \cite[p.~7]{FP}. On layers:
+\emph{``Feature-identification by CNN-Encoding with gradual addition of convolutional
+layers of dimension $C_i\times C_o\times K\times K$, where $K$ defines the kernel size for
+specificity in feature identification, $C_i$ is the input-channel size (depends on
+vision capturer via depth/color-encoding etc.) and $C_o$ is defined by the out-channel
+size (sets the count of features to be considered in loss-determination and environment
+generation)''} and \emph{``Up-/Down-sampling by (un)pooling capturable through
+specification $K$ and $C_o$''} \cite[p.~7]{FP}; \emph{``A brute-force approach such as
+taken in the above algorithm can however come with excessive computational cost''}
+\cite[p.~8]{FP}; among the hyperparameters, \emph{``($\Dd$-dependent) obs.\
+CNN$_{\Df}$ (single convolutional layer)''} and \emph{``n (Iteration count application
+convolutional layers)''} \cite[p.~12]{FP}. On depth: \emph{``The extent of
+preconceptualization in vision is measured by the scope of multi-channel
+CNN-application, therefore continue the procedure of data-point-entanglement until
+pre-defined threshold reached''} \cite[p.~7]{FP}. On memory: \emph{``$\CrossDL$ =
+[CrossCNNRNN]''} \cite[p.~12]{FP}; \emph{``For (online) deployment and assembly of Conv3D
+Network, attach Conv3D Network to RNN-Network as, e.g., specified in [DLB], Figure
+10.4.2''} \cite[p.~3]{FP}; \emph{``Feature-collection with considered history of feature
+observation for capture of feature-movement''} \cite[p.~7]{FP}; \emph{``$h_s$ (definition
+state history, either static past observations over time intervals, or past sequences
+of static observation within one time-frame, corresponds to definition s)''} and
+\emph{``RNNoptimization (hyperparameters in [Cross- DL$^s_{\Df}$] for optimization
+optimal CNN-RNN for s. [\dots] Definition reards, for example by specification of
+loss-configuration between current state and subsequent state, one example
+specification is the difference in Loss)''} \cite[p.~13]{FP}. On modalities: \emph{``Feature-Collection in sound may be
+processed by CNN by sound-representation in audiogram''} \cite[p.~5]{FP} and
+\emph{``The storage of data by vision is highly general; consider the encoding of sound
+in audiospectograms, and the encoding of temperature via InfraRed lenses''}
+\cite[p.~7]{FP}.
+
+In this section an observation is a realization of a stationary random field; a
+convolutional layer is a multichannel linear filter acting on spectral measures
+(Theorem~\ref{thm:obscnn:filter}); the display of \cite[p.~6]{FP} is the obs-CNN tree
+(Definition~\ref{def:obscnn:tree}, Proposition~\ref{prop:obscnn:count},
+Theorem~\ref{thm:obscnn:energy}), whose expected coefficients are estimated from one
+path (Theorem~\ref{thm:obscnn:samplemean}); ``CombPer'' reduces loss tensors to
+$U$-statistics over data-nodes (Definition~\ref{def:obscnn:ustat},
+Theorems~\ref{thm:obscnn:hoeffding} and~\ref{thm:obscnn:perm}); the threshold is a
+stopping rule along a martingale (Theorem~\ref{thm:obscnn:filtration});
+$\CrossDL=[\mathrm{CrossCNNRNN}]$ and $h_s$ become state-space models and their filters
+(Theorems~\ref{thm:obscnn:kalman} and~\ref{thm:obscnn:garch}); training on one stream is
+learning from $\beta$-mixing data (Theorem~\ref{thm:obscnn:erm}); audiograms and infrared
+lenses are spectrograms and blur-plus-noise lenses
+(Propositions~\ref{prop:obscnn:stft}--\ref{prop:obscnn:wiener}). Lenses are compared in
+Section~\ref{sec:lenses}, and the rewards $\hat r_i,\tilde r_i$ of a controlled Markov
+process are treated in Section~\ref{sec:walker}; here they enter only through the Bayes
+risks $L_s$ of feature sets.
+
+\Para{Conventions.} \FP{} uses the letter $n$ both for the number of applications of
+obs-CNN and for the size of the index alphabet; we separate these roles. The number of
+data-nodes is $n$, as in Definition~\ref{def:prelim:nodes}; $m$ is the order of a loss
+tensor or the depth of a tree; $k$ is the number of filters in a filter bank, so that
+the last line of the display is the case $k=m=n$; $[n]:=\{1,\dots,n\}$. The letter $r$
+denotes the dimension of an index lattice $\Z^r$ ($r=1$ for time series, $r=2$ for
+images, $r=3$ for the Conv3D networks of \cite[p.~3]{FP} and for the passage
+\emph{``Evolve from simple environments to complex environments, e.g.\ 2D $\to$ 3D''}
+\cite[p.~15]{FP}). $\mathbf T^r:=(-\pi,\pi]^r$ is the frequency torus, $\ip{h}{\lambda}=\sum_jh_j
+\lambda_j$, $\Lambda_T:=\{1,\dots,T\}^r$ is an observation window with $T^r$ sites. For a matrix $M$,
+$M^*$ is the conjugate transpose and $\norm{M}$ the operator norm; $\delta_0$ is the
+Dirac measure at $0$. For a measure $F$ on $\mathbf T^r$ with values in the Hermitian
+positive semidefinite $C\times C$ matrices we write $F(\dd\lambda)=\varphi(\lambda)\,
+\tau(\dd\lambda)$ with the finite trace measure $\tau:=\tr F$ and a measurable density
+$\varphi=\dd F/\dd\tau$ that is Hermitian positive semidefinite with $\tr\varphi=1$
+$\tau$-almost everywhere,
+and for a bounded measurable $M\colon\mathbf T^r\to\C^{C'\times C}$ we let $MFM^*$ be
+the measure $M(\lambda)\varphi(\lambda)M(\lambda)^*\tau(\dd\lambda)$.
+
+\Para{\thesection.1. Stationary random fields and convolutional layers.} Images are
+indexed by $\Z^2$, videos and stacks of slices by $\Z^3$, sensor streams by $\Z$. An
+observation $\Dd$ in the sense of \cite[p.~6]{FP} is modelled as a random field on $\Z^r$
+observed on a window, and ``the same kind of scene everywhere'' as stationarity.
+
+\begin{definition}[Stationary random fields; spectral measures]\label{def:obscnn:stationary}
+Let $r,C\in\N$. A random field $X=(X_t)_{t\in\Z^r}$ with values in $\C^C$ is
+\emph{weakly stationary} if $\E\abs{X_t}^2<\infty$ and if $\E X_t=\mu$ and
+$\Gamma_X(h):=\E[(X_{t+h}-\mu)(X_t-\mu)^*]$ do not depend on $t$; $\Gamma_X\colon
+\Z^r\to\C^{C\times C}$ is the \emph{autocovariance function} ($\gamma_X$ if $C=1$). It
+is \emph{strictly stationary} if the shifts $\theta_s$, $(\theta_sx)_t:=x_{t+s}$, leave
+its law on $(\C^C)^{\Z^r}$ invariant. A finite Borel measure $F$ on $\mathbf T^r$ with
+values in the Hermitian positive semidefinite matrices is a \emph{spectral measure} of
+$X$ if $\Gamma_X(h)=\int_{\mathbf T^r}e^{i\ip{h}{\lambda}}F(\dd\lambda)$ for all
+$h\in\Z^r$; a Lebesgue density of $F$ is a \emph{spectral density}.
+\end{definition}
+
+\noindent A strictly stationary field with $\E\abs{X_0}^2<\infty$ is weakly stationary.
+
+\begin{theorem}[Herglotz; Cram\'er]\label{thm:obscnn:herglotz}
+\textup{(a)} Every weakly stationary $\C^C$-valued field on $\Z^r$ has exactly one
+spectral measure $F_X$. \textup{(b)} If $\sum_h\norm{\Gamma_X(h)}<\infty$, then $F_X$
+has the continuous spectral density
+\begin{equation}\label{eq:obscnn:specdens}
+f_X(\lambda)=(2\pi)^{-r}\sum_{h\in\Z^r}\Gamma_X(h)\,e^{-i\ip{h}{\lambda}},
+\end{equation}
+which is Hermitian positive semidefinite for every $\lambda\in\mathbf T^r$.
+\end{theorem}
+
+\begin{proof}
+For $r=1$ the theorem is Herglotz's theorem and its multivariate extension
+\cite[Chs.~4 and~11]{BrockwellDavis1991}; we give the argument for general $r$. Let
+$\Lambda_N=\{1,\dots,N\}^r$ and $c_N(h):=\prod_{j=1}^r(1-\abs{h_j}/N)_+$. For $v\in\C^C$
+and $\lambda\in\mathbf T^r$, positive semidefiniteness of covariances gives
+$0\le\Var(\sum_{s\in\Lambda_N}e^{-i\ip{s}{\lambda}}v^*X_s)=\sum_{s,t\in\Lambda_N}
+e^{-i\ip{s-t}{\lambda}}v^*\Gamma_X(s-t)v$, hence
+$f_N(\lambda):=(2\pi N)^{-r}\sum_{s,t\in\Lambda_N}\Gamma_X(s-t)e^{-i\ip{s-t}{\lambda}}=
+(2\pi)^{-r}\sum_hc_N(h)\Gamma_X(h)e^{-i\ip{h}{\lambda}}$ is positive semidefinite. By
+orthogonality of the characters, $F_N(\dd\lambda):=f_N(\lambda)\dd\lambda$ satisfies
+$\int e^{i\ip{h}{\lambda}}F_N(\dd\lambda)=c_N(h)\Gamma_X(h)$; in particular $\tr
+F_N(\mathbf T^r)=\tr\Gamma_X(0)$, and every entry of $F_N$ has total variation at most
+$\tr\Gamma_X(0)$, since $\abs{\varphi_{jk}}\le(\varphi_{jj}\varphi_{kk})^{1/2}\le\tr
+\varphi$ for positive semidefinite $\varphi$. By the Banach--Alaoglu theorem in
+$C(\mathbf T^r)^*$ a subsequence $F_{N'}$ converges entrywise weakly-$*$ to a matrix of
+complex measures $F$; then $\int e^{i\ip{h}{\lambda}}F(\dd\lambda)=\lim c_{N'}(h)
+\Gamma_X(h)=\Gamma_X(h)$, and $\int g\,\dd(v^*Fv)=\lim\int g\,\dd(v^*F_{N'}v)\ge0$ for
+continuous $g\ge0$, so $F$ is positive semidefinite: a spectral measure exists. If $F$
+and $F'$ are spectral measures, every entry of $F-F'$ annihilates all trigonometric
+polynomials, which are uniformly dense in $C(\mathbf T^r)$ by the Stone--Weierstrass
+theorem, hence vanishes by the uniqueness part of the Riesz representation theorem.
+(b) The series \eqref{eq:obscnn:specdens} converges absolutely and uniformly, so
+$f_X$ is continuous, $f_N\to f_X$ uniformly (the weights $c_N(h)\uparrow1$ and the
+series is absolutely summable), $f_X\succeq0$, and term-by-term integration gives
+$\int e^{i\ip{h}{\lambda}}f_X(\lambda)\dd\lambda=\Gamma_X(h)$; by (a), $F_X=f_X\dd\lambda$.
+\end{proof}
+
+\begin{theorem}[Linear filters of stationary fields]\label{thm:obscnn:filter}
+Let $X$ be a weakly stationary $\C^{C_i}$-valued field on $\Z^r$ with mean $\mu$ and
+spectral measure $F_X$; let $H=(H_a)_{a\in\Z^r}$, $H_a\in\C^{C_o\times C_i}$, satisfy
+$\sum_a\norm{H_a}<\infty$; let $b\in\C^{C_o}$ and $\hat H(\lambda):=\sum_aH_a
+e^{-i\ip{a}{\lambda}}$. \textup{(a)} For every $t$ the series $Y_t:=b+\sum_aH_aX_{t-a}$
+converges absolutely almost surely and in $L^2$, to the same limit. \textup{(b)} $Y$ is
+weakly stationary with mean $b+\hat H(0)\mu$, autocovariance $\Gamma_Y(h)=\sum_{a,c}
+H_a\Gamma_X(h-a+c)H_c^*$, spectral measure
+\begin{equation}\label{eq:obscnn:filterspec}
+F_Y=\hat HF_X\hat H^*,
+\end{equation}
+and cross-covariance $\Gamma_{YX}(h):=\E[(Y_{t+h}-\E Y_{t+h})(X_t-\mu)^*]=\int e^{i
+\ip{h}{\lambda}}\hat H(\lambda)F_X(\dd\lambda)$. \textup{(c)} If $F_X$ has a spectral
+density $f_X$, then $f_Y=\hat Hf_X\hat H^*$; for $C_i=C_o=1$,
+$f_Y(\lambda)=\abs{\hat h(\lambda)}^2f_X(\lambda)$. \textup{(d)} If $X$ is strictly
+stationary, then the pair $(X,Y)$ is jointly strictly stationary.
+\end{theorem}
+
+\begin{proof}
+(a) The second moment $\kappa^2:=\E\abs{X_t}^2=\tr\Gamma_X(0)+\abs{\mu}^2$ does not
+depend on $t$. Hence $\E\sum_a\norm{H_a}\abs{X_{t-a}}\le\kappa\sum_a\norm{H_a}$ is
+finite, and the series converges absolutely almost surely. For finite $A\subset\Z^r$,
+$\norm{\sum_{a\in A}H_aX_{t-a}}_{L^2}\le\kappa\sum_{a\in A}\norm{H_a}$, so the partial
+sums along any exhaustion of $\Z^r$ form a Cauchy sequence in $L^2$. An $L^2$-limit and an almost sure limit agree
+almost surely. (b) The mean follows from $L^1$-convergence. The centred field
+$Y_t-\E Y_t=\sum_aH_a(X_{t-a}-\mu)$ is an $L^2$-limit, and covariances are continuous in
+$L^2$; hence $\Gamma_Y(h)=\sum_{a,c}H_a\Gamma_X(h-a+c)H_c^*$, the double series
+converging absolutely because $\norm{\Gamma_X(h)}\le\norm{\Gamma_X(0)}$ by the
+Cauchy--Schwarz inequality. Write $F_X=\varphi\,\tau$ as in the Conventions, so that
+$\norm\varphi\le\tr\varphi=1$ $\tau$-a.e. Inserting
+$\Gamma_X(h-a+c)=\int e^{i\ip{h}{\lambda}}e^{-i\ip{a}{\lambda}}e^{i\ip{c}{\lambda}}
+\varphi(\lambda)\tau(\dd\lambda)$ and exchanging summation and integration (dominated
+by $\tau(\mathbf T^r)(\sum_a\norm{H_a})^2$) gives
+$\Gamma_Y(h)=\int e^{i\ip{h}{\lambda}}\hat H(\lambda)\varphi(\lambda)\hat
+H(\lambda)^*\tau(\dd\lambda)$, because $\sum_cH_c^*e^{i\ip{c}{\lambda}}=\hat
+H(\lambda)^*$. The measure $\hat HF_X\hat H^*$ is finite and positive semidefinite, so
+by Theorem~\ref{thm:obscnn:herglotz}(a) it is the spectral measure of $Y$. The
+cross-covariance is computed in the same way. (c) is immediate from (b). (d) Let $D$ be
+the set of $x\in(\C^{C_i})^{\Z^r}$ for which $\sum_a\norm{H_a}\abs{x_{t-a}}<\infty$ for
+all $t$, and let $\Phi(x)_t:=b+\sum_aH_ax_{t-a}$ on $D$ and $\Phi:=0$ off $D$. Then $D$ is
+a shift-invariant Borel set with $\Prob(X\in D)=1$, $\Phi$ is Borel and $\Phi\circ
+\theta_s=\theta_s\circ\Phi$; hence $(\theta_sX,\theta_sY)=(\theta_sX,\Phi(\theta_sX))$
+has the law of $(X,\Phi(X))=(X,Y)$.
+\end{proof}
+
+\noindent Thus a layer multiplies the spectrum by its \emph{power gain} $\abs{\hat h}^2$
+and mixes the $C_i$ input channels frequency by frequency through $\hat H(\lambda)\in
+\C^{C_o\times C_i}$.
+
+\begin{proposition}[Convolutional layers of dimension $C_i\times C_o\times K\times K$]\label{prop:obscnn:layer}
+Call a pair $(H,b)$ as in Theorem~\ref{thm:obscnn:filter} with $H_a=0$ for
+$a\notin\{0,\dots,K-1\}^r$ a \emph{convolutional layer} with kernel size $K$.
+\textup{(a)} The real convolutional layers form a real vector space of dimension
+$C_oC_iK^r+C_o$, that is $C_oC_iK^2+C_o$ in the case $r=2$ of \cite[p.~7]{FP} and
+$C_oC_iK^3+C_o$ for Conv3D; the bias $b$ affects only the mean of the output.
+\textup{(b)} If $C_i=C_o=1$ and $H\ne0$, the zero set of the transfer function $\hat h$
+in $\mathbf T^r$ is a Lebesgue null set, and for $r=1$ it has at most $K-1$ points.
+Consequently the output of a convolutional layer has positive spectral density almost
+everywhere on the set where the input has; no layer with finitely many coefficients
+annihilates a frequency band. \textup{(c)} \emph{Down-sampling.} If $Y$ is weakly
+stationary on $\Z^r$ with spectral density $f_Y$, extended $2\pi$-periodically in each
+coordinate, and $s\in\N$, then $Y^{\downarrow s}_t:=Y_{st}$ is weakly stationary with
+spectral density
+\begin{equation}\label{eq:obscnn:alias}
+f_{Y^{\downarrow s}}(\lambda)=s^{-r}\sum_{j\in\{0,\dots,s-1\}^r}f_Y\Big(\frac{\lambda+2\pi j}{s}\Big),
+\end{equation}
+that is, the $s^r$ frequencies $(\lambda+2\pi j)/s$ of $Y$ are folded onto the frequency
+$\lambda$ of $Y^{\downarrow s}$ \textup{(}aliasing\textup{)}.
+\end{proposition}
+
+\begin{proof}
+(a) A layer is determined by the $C_oC_iK^r$ real entries of $H_a$, $a\in\{0,\dots,
+K-1\}^r$, and the $C_o$ entries of $b$; the rest is Theorem~\ref{thm:obscnn:filter}(b).
+(b) For $r=1$, $\hat h(\lambda)=e^{-i(K-1)\lambda}P(e^{i\lambda})$ with the nonzero
+polynomial $P(z)=\sum_{a=0}^{K-1}h_az^{K-1-a}$ of degree at most $K-1$, which has at most
+$K-1$ roots. For $r\ge2$ write $\hat h(\lambda)=\sum_{a_1=0}^{K-1}e^{-ia_1\lambda_1}
+c_{a_1}(\lambda')$, $\lambda'=(\lambda_2,\dots,\lambda_r)$, where the $c_{a_1}$ are
+trigonometric polynomials in $r-1$ variables and some $c_{a_1^\circ}$ is not identically
+zero. By induction the zero set of $c_{a_1^\circ}$ is null; for every other $\lambda'$
+the function $\lambda_1\mapsto\hat h(\lambda_1,\lambda')$ is a nonzero trigonometric
+polynomial with finitely many zeros. By Fubini's theorem the zero set of $\hat h$ is
+null. The consequence follows from $f_Y=\abs{\hat h}^2f_X$. (c) By
+Theorem~\ref{thm:obscnn:herglotz}, $\Gamma_{Y^{\downarrow s}}(h)=\Gamma_Y(sh)=
+\int_{\mathbf T^r}e^{i\ip{h}{s\lambda}}f_Y(\lambda)\dd\lambda$. Decompose $\mathbf T^r$
+into the $s^r$ cells on which $\lambda\mapsto s\lambda$ (reduced modulo $2\pi$) is a
+bijection onto $\mathbf T^r$ with inverse branches $\omega\mapsto(\omega+2\pi j)/s$
+modulo $2\pi$, $j\in\{0,\dots,s-1\}^r$, and Jacobian $s^{-r}$; the change of variables
+$\omega=s\lambda$ on each cell and the periodicity of $f_Y$ give
+$\Gamma_{Y^{\downarrow s}}(h)=\int_{\mathbf T^r}e^{i\ip{h}{\omega}}\,
+s^{-r}\sum_jf_Y((\omega+2\pi j)/s)\,\dd\omega$, and Theorem~\ref{thm:obscnn:herglotz}(a)
+identifies the spectral density.
+\end{proof}
+
+\noindent Part (b) is the stochastic meaning of ``specificity in feature
+identification'': $K$ bounds the number of frequencies that a layer suppresses exactly.
+Part (c) is that of ``Down-sampling by (un)pooling'': striding folds the spectrum. In
+econometrics a layer is a distributed-lag regression.
+
+\begin{proposition}[Identification of a convolutional layer from second moments]\label{prop:obscnn:ident}
+Let $r=C_i=C_o=1$, let $X$ be real, centred and weakly stationary with spectral measure
+$F_X$, let $\varepsilon$ be real, centred and weakly stationary with
+$\Cov(\varepsilon_s,X_t)=0$ for all $s,t$, and let $Y_t=\sum_{a=0}^{K-1}h_aX_{t-a}+
+\varepsilon_t$ with $h\in\R^K$. Put $\Gamma_K:=(\gamma_X(j-a))_{j,a=0}^{K-1}$ and
+$g:=(\Cov(Y_t,X_{t-j}))_{j=0}^{K-1}$. Then $\Gamma_Kh=g$, and the following are
+equivalent: \textup{(i)} $\Gamma_K$ is nonsingular; \textup{(ii)} $F_X$ is not
+concentrated on a set of at most $K-1$ points; \textup{(iii)} $h$ is identified by the
+second moments of $(X,Y)$, namely $h=\Gamma_K^{-1}g$. If they fail, there is $c\ne0$
+such that the coefficient vectors $h$ and $h+c$ generate the same joint law of
+$(X,Y)$, so that $h$ is not identified even by the law of the data.
+\end{proposition}
+
+\begin{proof}
+$\Cov(Y_t,X_{t-j})=\sum_ah_a\gamma_X(j-a)$ gives $\Gamma_Kh=g$. For real $c\in\R^K$,
+$\Var(\sum_ac_aX_{t-a})=c^\top\Gamma_Kc=\int_{\mathbf T}\abs{\hat c(\lambda)}^2F_X(\dd
+\lambda)$ with $\hat c(\lambda)=\sum_ac_ae^{-ia\lambda}$. If $\Gamma_Kc=0$ with $c\ne0$,
+then $F_X$ is concentrated on the zero set of $\hat c$, which has at most $K-1$ points
+(Proposition~\ref{prop:obscnn:layer}(b)). Conversely, let $F_X$ be concentrated on a set
+$S$ of at most $K-1$ points. As $\gamma_X$ is real and even, $F_X$ is invariant under
+$\lambda\mapsto-\lambda$ by uniqueness, hence concentrated on the symmetric set
+$S\cap(-S)=\{\lambda_1,\dots,\lambda_J\}$, $J\le K-1$; then
+$P(z):=\prod_l(z-e^{i\lambda_l})$ has real coefficients
+$c_0,\dots,c_J$; padding with zeros, $\hat c(\lambda)=P(e^{-i\lambda})$ vanishes on the
+symmetric set, so $c^\top\Gamma_Kc=0$ and $\Gamma_K$ is singular. Thus (i)$\iff$(ii); and
+(i)$\Rightarrow$(iii) by $h=\Gamma_K^{-1}g$. If (i) fails, take $c\ne0$ with
+$\Gamma_Kc=0$; then $\sum_ac_aX_{t-a}=0$ almost surely for every $t$, so the model with
+$h+c$ produces the same $Y$ almost surely, hence the same law of $(X,Y)$, and (iii) fails.
+\end{proof}
+
+\noindent Thus $\Gamma_K^{-1}g$ is the population least-squares coefficient of a finite
+distributed-lag model, and (ii) excludes exact multicollinearity of the lagged
+regressors: a layer can be learned only from inputs that excite at least $K$
+frequencies.
+
+\begin{example}[An autoregression through the Haar layer]\label{ex:obscnn:haar}
+Let $X$ be the Gaussian AR(1) process $X_t=\frac12X_{t-1}+e_t$, $e_t$ \iid\ $\Nor(0,1)$,
+with $\gamma_X(h)=\frac43 2^{-\abs h}$ and $f_X(\lambda)=(2\pi)^{-1}(\frac54-\cos\lambda)^{-1}$.
+The \emph{Haar bank} $h_{\mathrm{lo}}=\frac12(\delta_0+\delta_1)$,
+$h_{\mathrm{hi}}=\frac12(\delta_0-\delta_1)$ is a layer of dimension $1\times2\times2$ with
+$\abs{\hat h_{\mathrm{lo}}}^2=\cos^2\frac\lambda2$ and $\abs{\hat h_{\mathrm{hi}}}^2=
+\sin^2\frac\lambda2$; by Theorem~\ref{thm:obscnn:filter} the two outputs have variances
+$\frac14(2\gamma_X(0)\pm2\gamma_X(1))$, i.e.\ $1$ and $\frac13$, which add up to
+$\gamma_X(0)=\frac43$. Down-sampling by $s=2$ gives $X_{2t}=\frac14X_{2t-2}+(e_{2t}+
+\frac12e_{2t-1})$, an AR(1) with coefficient $\frac14$, innovation variance $\frac54$ and
+variance $\frac54/(1-\frac1{16})=\frac43$, in accordance with \eqref{eq:obscnn:alias}. As
+$F_X$ has a positive density, every layer fed with $X$ is identified
+(Proposition~\ref{prop:obscnn:ident}); fed with $X_t=\cos(\frac\pi2t+U)$, $U$ uniform, whose
+spectral measure sits on $\{\pm\frac\pi2\}$, a layer with $K=3$ is not, since
+$X_t+X_{t-2}=0$.
+\end{example}
+
+\Para{\thesection.2. The obs-CNN tree as a stochastic scattering cascade.} One application
+of obs-CNN \cite[p.~6]{FP} maps a signal to $k$ signals by a linear filter bank followed by
+a pointwise nonlinearity. We take the modulus, as in Mallat's scattering transform
+\cite{Mallat2012}, whose expected coefficients for stationary processes are studied in
+\cite{Bruna2015intermittent}; the modulus keeps second moments and makes the energy
+bookkeeping exact.
+
+\begin{definition}[The obs-CNN tree]\label{def:obscnn:tree}
+Let $h_1,\dots,h_k\in\ell^1(\Z^r)$ be a \emph{filter bank} with transfer functions $\hat
+h_j(\lambda)=\sum_ah_j(a)e^{-i\ip{a}{\lambda}}$. For a strictly stationary complex field
+$X$ on $\Z^r$ with $\E\abs{X_0}^2<\infty$ put $U[j]X:=\abs{h_j*X}$ (pointwise modulus,
+$(h_j*X)_t=\sum_ah_j(a)X_{t-a}$), and for a \emph{path} $p=(j_1,\dots,j_m)\in[k]^m$ of
+length $\abs p=m$ put $U[p]:=U[j_m]\circ\dots\circ U[j_1]$, $U[\emptyset]:=\mathrm{id}$.
+With $[k]^{\le m}:=\bigsqcup_{l=0}^m[k]^l$ and $[k]^{<\infty}:=\bigsqcup_{l\ge0}[k]^l$,
+the \emph{obs-CNN tree} of $X$ is the family of random fields $(U[p]X)_{p\in[k]^{<\infty}}$,
+its \emph{depth-$m$ layer} is $W_mX:=(U[p]X)_{p\in[k]^m}$, and its \emph{depth-$m$
+truncation} is $(U[p]X)_{p\in[k]^{\le m}}$. For a further \emph{readout filter}
+$\phi\in\ell^1(\Z^r)$ the \emph{readouts} are $S[p]X:=\phi*U[p]X$, and the
+\emph{expected scattering coefficients} are $\bar SX(p):=\E[U[p]X_0]$, $p\ne\emptyset$.
+In the notation of \FP, $\Dd_{i_1\cdots i_m}=U[(i_1,\dots,i_m)]\Dd$; thus $\Dd_i=U[i]\Dd$
+and $\Dd_{ij}=U[j]\Dd_i$. Multichannel fields are treated channel by channel.
+\end{definition}
+
+\begin{lemma}[Stationarity along the tree]\label{lem:obscnn:treestat}
+In the situation of Definition~\ref{def:obscnn:tree} all convolutions converge absolutely
+almost surely and in $L^2$; the family $(U[p]X)_{p\in[k]^{<\infty}}$ is jointly strictly
+stationary, and $\E\abs{U[p]X_0}^2\le\prod_{l=1}^m\norm{h_{j_l}}_{\ell^1}^2\,\E
+\abs{X_0}^2$ for $p=(j_1,\dots,j_m)$.
+\end{lemma}
+
+\begin{proof}
+Induction on $\abs p$ with Theorem~\ref{thm:obscnn:filter}(a),(d),
+$\norm{(h*Z)_0}_{L^2}\le\norm h_{\ell^1}\norm{Z_0}_{L^2}$, and the fact that the modulus
+preserves $L^2$-norms; the family is the image of $X$ under a Borel map commuting with the
+shifts, as in the proof of Theorem~\ref{thm:obscnn:filter}(d).
+\end{proof}
+
+\begin{proposition}[Exponential indexability]\label{prop:obscnn:count}
+\textup{(a)} $\abs{[k]^m}=k^m$, and $\abs{[k]^{\le m}}=\sum_{l=0}^mk^l=
+\frac{k^{m+1}-1}{k-1}$ for $k\ge2$ \textup{(}$=m+1$ for $k=1$\textup{)}. \textup{(b)} For
+$k\ge2$, $k^m\le\abs{[k]^{\le m}}<\frac k{k-1}k^m\le2k^m$: the number of features grows
+exponentially in the number $m$ of applications of obs-CNN, as asserted in
+\cite[p.~7]{FP}, and for $k=1$ only linearly. \textup{(c)} If the root has $C_0$
+channels and is observed on $\Lambda_N$, and if every application is followed by
+down-sampling with stride $s$ in each of the $r$ directions \textup{(}$s^m$ dividing
+$N$\textup{)}, the depth-$l$ layer consists of $C_0k^l(N/s^l)^r$ random variables and the
+depth-$m$ truncation of $C_0N^r\sum_{l=0}^m(k/s^r)^l$; this total is bounded in $m$ if
+$k<s^r$, linear in $m$ if $k=s^r$, and exponential in $m$ if $k>s^r$.
+\end{proposition}
+
+\begin{proof}
+Paths of length $l$ are words of length $l$ over $[k]$; the geometric sum gives (a), and
+$\sum_{l\le m}k^l<k^m\sum_{j\ge0}k^{-j}=\frac k{k-1}k^m$ gives (b). In (c) each of the
+$C_0k^l$ channels of depth $l$ lives on a window with $(N/s^l)^r$ sites; sum the
+geometric series with ratio $k/s^r$.
+\end{proof}
+
+\noindent In the last line of the display of \cite[p.~6]{FP} the depth equals the number
+of filters, $m=k=n$, and the layer has $n^n$ paths; Proposition~\ref{prop:obscnn:combper}
+below counts how many of them ``CombPer'' identifies.
+
+\begin{lemma}[Second moments behind a filter]\label{lem:obscnn:secondmoment}
+If $Y$ is a scalar weakly stationary field with mean $\mu_Y$ and spectral measure $F_Y$,
+and $h\in\ell^1(\Z^r)$, then $\E\abs{(h*Y)_0}^2=\int_{\mathbf T^r}\abs{\hat
+h}^2\,\dd G_Y$ with the \emph{second-moment spectral measure} $G_Y:=F_Y+
+\abs{\mu_Y}^2\delta_0$; in particular $G_Y(\mathbf T^r)=\E\abs{Y_0}^2$.
+\end{lemma}
+
+\begin{proof}
+By Theorem~\ref{thm:obscnn:filter}(b), $h*Y$ has mean $\hat h(0)\mu_Y$ and variance
+$\int\abs{\hat h}^2\dd F_Y$, and $\E\abs{Z}^2=\abs{\E Z}^2+\Var Z$.
+\end{proof}
+
+\begin{theorem}[Expected energy along the obs-CNN tree]\label{thm:obscnn:energy}
+Let $X$ be strictly stationary with $\E\abs{X_0}^2<\infty$. \textup{(a)} If
+$A\le\sum_{j=1}^k\abs{\hat h_j(\lambda)}^2\le B$ for all $\lambda\in\mathbf T^r$, then for
+every $m\ge0$
+\begin{equation}\label{eq:obscnn:frame}
+A^m\,\E\abs{X_0}^2\le\sum_{p\in[k]^m}\E\abs{U[p]X_0}^2\le B^m\,\E\abs{X_0}^2 .
+\end{equation}
+Under the \emph{tight-frame condition} $\sum_j\abs{\hat h_j}^2\equiv1$ every layer carries
+the expected energy of the root, $\sum_{\abs p=m}\E\abs{U[p]X_0}^2=\E\abs{X_0}^2$, and the
+depth-$m$ truncation carries $(m+1)\E\abs{X_0}^2$. \textup{(b)} If $\phi,\psi_1,\dots,
+\psi_k\in\ell^1(\Z^r)$ satisfy $\abs{\hat\phi}^2+\sum_j\abs{\hat\psi_j}^2\equiv1$, and
+$U[j]:=\abs{\psi_j*\cdot}$, $S[p]:=\phi*U[p]$, then for every $m\ge1$
+\begin{equation}\label{eq:obscnn:readout}
+\E\abs{X_0}^2=\sum_{\abs p<m}\E\abs{S[p]X_0}^2+e_m,\qquad e_m:=\sum_{\abs p=m}\E\abs{U[p]X_0}^2;
+\end{equation}
+$e_m$ is nonincreasing, and $\sum_{p\in[k]^{<\infty}}\E\abs{S[p]X_0}^2=\E\abs{X_0}^2-
+\lim_me_m$. \textup{(c)} If in \textup{(b)} moreover $\hat\phi(0)=1$, then $\hat\psi_j(0)=0$
+for all $j$, $\E[S[p]X_0]=\E[U[p]X_0]$, $\E\abs{S[p]X_0}^2\ge\abs{\E U[p]X_0}^2$, and the
+expected scattering coefficients satisfy the Bessel-type inequality
+\begin{equation}\label{eq:obscnn:bessel}
+\abs{\E X_0}^2+\sum_{p\in[k]^{<\infty}\setminus\{\emptyset\}}\bar SX(p)^2\le\E\abs{X_0}^2 .
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+(a) Let $Z:=U[q]X$ for a path $q$; it is strictly stationary by
+Lemma~\ref{lem:obscnn:treestat}. By Lemma~\ref{lem:obscnn:secondmoment} and since the
+modulus preserves second moments, $\sum_j\E\abs{U[(q,j)]X_0}^2=\sum_j\E\abs{(h_j*Z)_0}^2=
+\int\sum_j\abs{\hat h_j}^2\dd G_Z\in[A,B]\cdot G_Z(\mathbf T^r)=[A,B]\cdot\E
+\abs{U[q]X_0}^2$. Summing over $\abs q=m$ and inducting on $m$ gives
+\eqref{eq:obscnn:frame}; the tight case is $A=B=1$. (b) In the same way,
+$\E\abs{Z_0}^2=\int(\abs{\hat\phi}^2+\sum_j\abs{\hat\psi_j}^2)\dd G_Z=\E\abs{(\phi*Z)_0}^2+
+\sum_j\E\abs{U[(q,j)]X_0}^2$; summing over $\abs q=l$ gives $e_l=\sum_{\abs q=l}
+\E\abs{S[q]X_0}^2+e_{l+1}$, and summing over $l<m$, with $e_0=\E\abs{X_0}^2$, gives
+\eqref{eq:obscnn:readout}. (c) $\abs{\hat\phi(0)}^2=1$ forces $\hat\psi_j(0)=0$. By
+Theorem~\ref{thm:obscnn:filter}(b), $\E(\phi*Z)_0=\hat\phi(0)\E Z_0=\E Z_0$ and
+$\E\abs{(\phi*Z)_0}^2=\abs{\E Z_0}^2+\int\abs{\hat\phi}^2\dd F_Z\ge\abs{\E Z_0}^2$. Apply
+this to $Z=U[p]X$ and sum, using (b).
+\end{proof}
+
+\noindent The Haar bank of Example~\ref{ex:obscnn:haar} is tight and, with
+$\phi=h_{\mathrm{lo}}$ and $\psi_1=h_{\mathrm{hi}}$, satisfies (b) and (c); on $\Z^2$ the four
+products of Haar filters form a tight layer of dimension $1\times4\times2\times2$.
+Stochastically, the obs-CNN tree is an \emph{energy-preserving lens}: it redistributes
+expected second moments among paths, and the expected coefficients are square-summable
+over the exponentially many paths. Energy conservation, translation invariance and
+stability to deformations of wavelet scattering on $L^2(\R^d)$ are due to Mallat
+\cite{Mallat2012}, and expected scattering moments of stationary and self-similar
+processes are analysed in \cite{Bruna2015intermittent}; we do not reproduce these
+results.
+
+\begin{lemma}[Absolute moments of a Gaussian pair]\label{lem:obscnn:gausspair}
+Let $(U,V)$ be a centred Gaussian vector in $\R^2$ with variances $\sigma_U^2,\sigma_V^2>0$
+and correlation $\rho$. Then $\E\abs U=\sigma_U\sqrt{2/\pi}$ and
+\begin{equation}\label{eq:obscnn:gausspair}
+\E\abs{UV}=\frac2\pi\sigma_U\sigma_V\big(\sqrt{1-\rho^2}+\rho\arcsin\rho\big),\qquad
+\Cov(\abs U,\abs V)=\frac2\pi\sigma_U\sigma_V\,g(\rho),
+\end{equation}
+where $g(\rho):=\sqrt{1-\rho^2}+\rho\arcsin\rho-1=\int_0^{\rho}\arcsin u\,\dd u$ is even
+and satisfies $\frac12\rho^2\le g(\rho)\le\frac\pi4\rho^2$.
+\end{lemma}
+
+\begin{proof}
+We may take $\sigma_U=\sigma_V=1$. Let $G_1,G_2$ be independent standard normal, $U=G_1$,
+$V=\rho G_1+\sqrt{1-\rho^2}G_2$, and write $(G_1,G_2)=R(\cos\Theta,\sin\Theta)$ with
+$R^2\sim\chi^2_2$ independent of $\Theta$ uniform on $[0,2\pi)$. With
+$\beta:=\arccos\rho\in[0,\pi]$ we have $V=R\cos(\Theta-\beta)$, so
+$\E\abs{UV}=\E R^2\cdot\frac1{2\pi}\int_0^{2\pi}\abs{\cos\vartheta\cos(\vartheta-\beta)}
+\dd\vartheta$. Since $\cos\vartheta\cos(\vartheta-\beta)=\frac12(\cos(2\vartheta-\beta)+
+\rho)$, the integral equals $\frac12\int_0^{2\pi}\abs{\cos\psi+\rho}\dd\psi=
+\int_0^{\pi}\abs{\cos\psi+\cos\beta}\dd\psi=2\sin\beta+(\pi-2\beta)\cos\beta$, as
+$\cos\psi+\cos\beta\ge0$ exactly for $\psi\le\pi-\beta$. With $\E R^2=2$,
+$\sin\beta=\sqrt{1-\rho^2}$ and $\pi-2\beta=2\arcsin\rho$ we obtain
+\eqref{eq:obscnn:gausspair}, and $\E\abs U=2(2\pi)^{-1/2}\int_0^\infty xe^{-x^2/2}\,\dd x=
+\sqrt{2/\pi}$. Differentiating, $g'(\rho)=\arcsin
+\rho$ and $g(0)=0$; $g$ is even because $\arcsin$ is odd; and $u\le\arcsin u\le\frac\pi2u$
+on $[0,1]$ gives the bounds.
+\end{proof}
+
+\begin{proposition}[First-order features of Gaussian fields]\label{prop:obscnn:gaussfirst}
+Let $X$ be a real centred Gaussian strictly stationary field on $\Z^r$ with spectral
+measure $F_X$, let $h\in\ell^1(\Z^r)$ be real, $Y:=h*X$ with $\gamma_Y(0)>0$, and
+$\rho_Y:=\gamma_Y/\gamma_Y(0)$. Then $\bar SX(h)=\E\abs{Y_0}=\sqrt{2/\pi}\,(\int\abs{\hat
+h}^2\dd F_X)^{1/2}$ is a function of the power spectrum, and the feature $\abs Y$ has the
+nonnegative autocovariance $\gamma_{\abs Y}(u)=\frac2\pi\gamma_Y(0)\,g(\rho_Y(u))\le
+\frac12\abs{\gamma_Y(u)}\abs{\rho_Y(u)}$. In particular $\sum_u\abs{\gamma_X(u)}<\infty$
+implies $\sum_u\gamma_{\abs Y}(u)\le\frac12\norm h_{\ell^1}^2\sum_u\abs{\gamma_X(u)}
+<\infty$.
+\end{proposition}
+
+\begin{proof}
+$Y$ is a centred Gaussian stationary field with $\gamma_Y(0)=\int\abs{\hat h}^2\dd F_X$
+(Theorem~\ref{thm:obscnn:filter}); apply Lemma~\ref{lem:obscnn:gausspair} to
+$(Y_u,Y_0)$, together with $g(\rho)\le\frac\pi4\rho^2$ and
+$\gamma_Y(0)\rho_Y(u)^2=\abs{\gamma_Y(u)}\abs{\rho_Y(u)}\le\abs{\gamma_Y(u)}$. Finally
+$\sum_u\abs{\gamma_Y(u)}\le\sum_{a,c}\abs{h_a}\abs{h_c}\sum_u\abs{\gamma_X(u-a+c)}=
+\norm h_{\ell^1}^2\sum_u\abs{\gamma_X(u)}$.
+\end{proof}
+
+\noindent The modulus thus squares correlations up to constants; negative dependence
+becomes positive, and short memory is preserved. For Gaussian inputs the first layer adds
+nothing to the spectrum, for non-Gaussian inputs it does: this is the statistical reason
+for the nonlinearity.
+
+\begin{example}[The obs-CNN tree sees what the spectrum does not]\label{ex:obscnn:rademacher}
+Let $X$ be \iid\ with either $\Prob(X_0=\pm1)=\frac12$ (Rademacher) or $X_0\sim\Nor(0,1)$:
+two white noises with spectral density $(2\pi)^{-1}$, which no functional of the spectrum
+separates. The Haar high-pass feature is $\frac12\abs{X_t-X_{t-1}}$. In the Rademacher
+case it is $B_t:=\ind\{X_t\ne X_{t-1}\}$; as $X_t=X_{t-1}(-1)^{B_t}$, the vector
+$(X_0,B_1,\dots,B_T)$ is a bijective image of the uniformly distributed $(X_0,\dots,X_T)$,
+so the $B_t$ are \iid\ Bernoulli$(\frac12)$, with mean $\frac12$. In the Gaussian case the
+mean is $\frac12\E\abs{\Nor(0,2)}=\pi^{-1/2}=0.5642$. The second moments agree ($\frac12$,
+as Theorem~\ref{thm:obscnn:energy} requires); the expected scattering coefficients differ
+by $0.0642$. Figure~\ref{fig:obscnn:tree} shows the depth-two tree for the AR(1) input of
+Example~\ref{ex:obscnn:haar} with exact expected energies from
+Lemma~\ref{lem:obscnn:gausspair}: the low-pass output $Y$ has $\rho_Y(1)=\frac34$ and
+$\E\abs{Y_0}\abs{Y_{-1}}=0.8260$, so its children have energies $\frac12(1\pm0.8260)$,
+i.e.\ $0.9130$ and $0.0870$; the high-pass output (variance $\frac13$, $\rho(1)=-\frac14$)
+passes $0.2761$ and $0.0572$ to its children. Every layer carries $\frac43$.
+\end{example}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1.0cm,y=1.0cm,
+  nd/.style={draw,rounded corners=2pt,inner sep=2.5pt,font=\small,align=center},
+  ar/.style={-{Stealth[length=4pt]}}]
+\node[nd] (r) at (0,3.0) {$\Dd$\\[-1pt]$\tfrac43$};
+\node[nd] (a1) at (-3.6,1.6) {$\Dd_{\mathrm{lo}}$\\[-1pt]$1$};
+\node[nd] (a2) at (3.6,1.6) {$\Dd_{\mathrm{hi}}$\\[-1pt]$\tfrac13$};
+\node[nd] (b11) at (-5.4,0) {$\Dd_{\mathrm{lo}\,\mathrm{lo}}$\\[-1pt]$0.9130$};
+\node[nd] (b12) at (-1.8,0) {$\Dd_{\mathrm{lo}\,\mathrm{hi}}$\\[-1pt]$0.0870$};
+\node[nd] (b21) at (1.8,0) {$\Dd_{\mathrm{hi}\,\mathrm{lo}}$\\[-1pt]$0.2761$};
+\node[nd] (b22) at (5.4,0) {$\Dd_{\mathrm{hi}\,\mathrm{hi}}$\\[-1pt]$0.0572$};
+\draw[ar] (r) -- node[above left,font=\footnotesize]{$\abs{h_{\mathrm{lo}}*\cdot}$} (a1);
+\draw[ar] (r) -- node[above right,font=\footnotesize]{$\abs{h_{\mathrm{hi}}*\cdot}$} (a2);
+\draw[ar] (a1) -- (b11); \draw[ar] (a1) -- (b12);
+\draw[ar] (a2) -- (b21); \draw[ar] (a2) -- (b22);
+\node[anchor=west,font=\footnotesize] at (6.55,3.0) {$\tfrac43$};
+\node[anchor=west,font=\footnotesize] at (6.55,1.6) {$\tfrac43$};
+\node[anchor=west,font=\footnotesize] at (6.55,0) {$\tfrac43$};
+\end{tikzpicture}
+\caption{The obs-CNN tree of \cite[p.~6]{FP} with the Haar bank, $k=2$, to depth $2$, for
+the Gaussian AR(1) input $X_t=\frac12X_{t-1}+e_t$. Each box shows the node $\Dd_p=U[p]\Dd$
+and its expected energy $\E\abs{U[p]X_0}^2$ (exact, by
+Lemma~\ref{lem:obscnn:gausspair}); the right column shows the layer sums, which are
+conserved (Theorem~\ref{thm:obscnn:energy}).}
+\label{fig:obscnn:tree}
+\end{figure}
+
+\Para{\thesection.3. Estimating expected scattering coefficients from one long path.}
+One deployment produces one long realization, not many independent ones, so the expected
+coefficients $\bar SX(p)$ must be estimated by averages along a single path.
+
+\begin{theorem}[Sample means of stationary features]\label{thm:obscnn:samplemean}
+Let $Z=(Z_t)_{t\in\Z^r}$ be real and weakly stationary with mean $\vartheta$,
+autocovariance $\gamma_Z$ and spectral measure $F_Z$, and let $\hat\vartheta_T:=T^{-r}
+\sum_{t\in\Lambda_T}Z_t$. \textup{(a)} $\E\hat\vartheta_T=\vartheta$ and
+\begin{equation}\label{eq:obscnn:varmean}
+\Var\hat\vartheta_T=T^{-r}\sum_{h\in\Z^r}\prod_{j=1}^r\Big(1-\frac{\abs{h_j}}T\Big)_+\gamma_Z(h)
+\le T^{-r}\sum_{h\in\Z^r}\abs{\gamma_Z(h)} .
+\end{equation}
+\textup{(b)} If $\sum_h\abs{\gamma_Z(h)}<\infty$, then $T^r\Var\hat\vartheta_T\to
+\sum_h\gamma_Z(h)=(2\pi)^rf_Z(0)$, the \emph{long-run variance}. \textup{(c)} In general
+$\Var\hat\vartheta_T\to F_Z(\{0\})$; hence $\hat\vartheta_T\to\vartheta$ in $L^2$ if and
+only if $F_Z$ has no atom at the zero frequency.
+\end{theorem}
+
+\begin{proof}
+(a) Unbiasedness is linearity. $\Var\sum_{t\in\Lambda_T}Z_t=\sum_{s,t\in\Lambda_T}
+\gamma_Z(s-t)$, and the number of pairs with $s-t=h$ is $\prod_j(T-\abs{h_j})_+$; the
+weights are at most $1$. (b) Dominated convergence for series, and
+\eqref{eq:obscnn:specdens} at $\lambda=0$. (c) By Theorem~\ref{thm:obscnn:herglotz},
+$\Var\hat\vartheta_T=\int_{\mathbf T^r}\prod_{j=1}^r\abs{T^{-1}\sum_{t=1}^Te^{it\lambda_j}}^2
+F_Z(\dd\lambda)$; the integrand is bounded by $1$ and converges to $\ind\{\lambda=0\}$
+pointwise, so dominated convergence applies.
+\end{proof}
+
+\noindent Part (c) is the $L^2$ ergodic theorem: an atom of $F_Z$ at frequency zero is a
+random level that no single path averages out. Summability of the autocovariances of a
+feature $U[p]X$ is not automatic, the moduli being nonlinear;
+Proposition~\ref{prop:obscnn:gaussfirst} settles it for first-order features of Gaussian
+fields, and mixing at every depth.
+
+\begin{lemma}[Covariance inequality under strong mixing]\label{lem:obscnn:ibragimov}
+For sub-$\sigma$-algebras $\mathfrak A,\mathfrak B$ of $\Fc$ let $\alpha(\mathfrak
+A,\mathfrak B):=\sup\{\abs{\Prob(A\cap B)-\Prob(A)\Prob(B)}:A\in\mathfrak A,B\in\mathfrak
+B\}$. If $\xi\in L^\infty(\mathfrak A)$ and $\eta\in L^\infty(\mathfrak B)$ are real, then
+$\abs{\Cov(\xi,\eta)}\le4\,\alpha(\mathfrak A,\mathfrak B)\norm\xi_\infty\norm\eta_\infty$.
+\end{lemma}
+
+\begin{proof}
+$\Cov(\xi,\eta)=\E[\xi(\E[\eta\mid\mathfrak A]-\E\eta)]$, so $\abs{\Cov(\xi,\eta)}\le
+\norm\xi_\infty\E[u(\E[\eta\mid\mathfrak A]-\E\eta)]=\norm\xi_\infty\Cov(u,\eta)$ with
+the $\mathfrak A$-measurable $u:=\mathrm{sgn}(\E[\eta\mid\mathfrak A]-\E\eta)\in\{-1,1\}$
+(with $\mathrm{sgn}\,0:=1$). In the same way $\Cov(u,\eta)=\E[\eta(\E[u\mid\mathfrak
+B]-\E u)]\le\norm\eta_\infty\Cov(u,v)$ with $\mathfrak B$-measurable $v\in\{-1,1\}$.
+Writing $u=2\ind_{A}-1$, $v=2\ind_{B}-1$ with $A\in\mathfrak A$, $B\in\mathfrak B$ gives
+$\Cov(u,v)=4(\Prob(A\cap B)-\Prob(A)\Prob(B))\le4\alpha(\mathfrak A,\mathfrak B)$.
+\end{proof}
+
+\noindent This inequality is due to Ibragimov; for the strong mixing conditions and
+their basic properties see the survey \cite{Bradley2005}.
+
+\begin{corollary}[An explicit $O(1/T)$ bound for obs-CNN features]\label{cor:obscnn:mixingvar}
+Let $r=1$, let $X$ be real, strictly stationary and bounded, $\abs{X_t}\le b$, with
+strong mixing coefficients $\alpha_X(j):=\alpha(\sigma(X_s:s\le0),\sigma(X_s:s\ge j))$,
+and let the filters be causal of length $K$, $h_j(a)=0$ for $a\notin\{0,\dots,K-1\}$. For
+$p=(j_1,\dots,j_m)$ put $b_p:=b\prod_l\norm{h_{j_l}}_{\ell^1}$ and $Z:=U[p]X$. Then
+$\abs{Z_t}\le b_p$, $\abs{\gamma_Z(h)}\le4b_p^2\,\alpha_X(\abs h-m(K-1))$ for
+$\abs h>m(K-1)$, and
+\begin{equation}\label{eq:obscnn:mixingvar}
+T\,\Var\Big(\frac1T\sum_{t=1}^TU[p]X_t\Big)\le b_p^2\Big(2m(K-1)+1+8\sum_{j\ge1}\alpha_X(j)\Big).
+\end{equation}
+If $X$ is $M$-dependent, the right-hand side may be replaced by
+$(2M+2m(K-1)+1)\Var(Z_0)$.
+\end{corollary}
+
+\begin{proof}
+By induction on $m$, $Z_t$ is a measurable function of $X_{t-m(K-1)},\dots,X_t$ and
+$\abs{Z_t}\le b_p$. For $h>m(K-1)$, $Z_0$ is $\sigma(X_s:s\le0)$-measurable and $Z_h$ is
+$\sigma(X_s:s\ge h-m(K-1))$-measurable, so Lemma~\ref{lem:obscnn:ibragimov} and
+stationarity give the bound on $\gamma_Z(h)$; for $\abs h\le m(K-1)$ use
+$\abs{\gamma_Z(h)}\le\Var Z_0\le b_p^2$. Sum over $h$ and apply
+Theorem~\ref{thm:obscnn:samplemean}(a). Under $M$-dependence $\gamma_Z(h)=0$ for
+$\abs h>M+m(K-1)$.
+\end{proof}
+
+\noindent Bounded inputs are the rule for the ``pixel-value-set'' \cite[p.~8]{FP} of a
+vision device. Central limit theorems for sample means of dependent stationary sequences
+and kernel (HAC) estimators of the long-run variance are standard in econometrics
+\cite[Ch.~6]{Hayashi2000}, and for linear processes see \cite[Ch.~7]{BrockwellDavis1991};
+under their conditions $\sqrt T(\hat\vartheta_T-\bar SX(p))\convd\Nor(0,\sum_h
+\gamma_Z(h))$.
+
+\begin{proposition}[Discrimination of laws by expected scattering coefficients]\label{prop:obscnn:discrim}
+Let $\Df$ take values in $[J]$ with prior $(\pi_j)$, and given $\Df=j$ let $X$ have a
+strictly stationary law $P_j$ on $\R^{\Z}$ with $\E_j\abs{X_0}^2<\infty$. Fix a path $p$,
+let $Z=U[p]X$ have mean $\bar S_j$ and $\sum_h\abs{\gamma_{Z,j}(h)}\le v_j$ under
+$P_j$, and suppose $\delta:=\min_{i\ne j}\abs{\bar S_i-\bar S_j}>0$. Then the
+nearest-coefficient rule $\hat\jmath_T:=\argmin_j\abs{\hat\vartheta_T-\bar S_j}$, with
+$\hat\vartheta_T=T^{-1}\sum_{t\le T}Z_t$, satisfies $\Prob(\hat\jmath_T\ne\Df)\le
+4(\delta^2T)^{-1}\sum_j\pi_jv_j$.
+\end{proposition}
+
+\begin{proof}
+On $\{\Df=j\}$ an error requires $\abs{\hat\vartheta_T-\bar S_j}\ge\delta/2$; apply
+Chebyshev's inequality with Theorem~\ref{thm:obscnn:samplemean}(a) under $P_j$ and average
+over $j$.
+\end{proof}
+
+\begin{example}[Estimation and discrimination with explicit numbers]\label{ex:obscnn:estimation}
+For the AR(1) input of Example~\ref{ex:obscnn:haar} the high-pass feature
+$Z_t=\frac12\abs{X_t-X_{t-1}}$ has mean $\sqrt{2/\pi}\,3^{-1/2}=0.4607$ and variance
+$\frac13-\frac2{3\pi}=0.1211$; since $X_t-X_{t-1}$ has lag-$h$ correlation $-2^{-h-1}$,
+Lemma~\ref{lem:obscnn:gausspair} gives $\gamma_Z(1)=0.0067$, $\gamma_Z(2)=0.0017,\dots$, the
+long-run variance is $0.1389$, and the standard error of $\hat\vartheta_T$ is $0.0037$ for
+$T=10^4$ (Monte Carlo with $4000$ paths of length $2000$: mean $0.4605$, $T\Var=0.136$).
+For the white noises of Example~\ref{ex:obscnn:rademacher}, $v_1=\frac14$ (Rademacher) and
+$v_2=\frac12-\frac1\pi+\frac2\pi g(\frac12)=0.2631$ (Gaussian; $\gamma_Z(1)=0.0407$ and
+$\gamma_Z(h)=0$ for $h\ge2$), and $\delta=\pi^{-1/2}-\frac12=0.0642$; with
+$\pi_1=\pi_2=\frac12$ and $T=10^4$, Proposition~\ref{prop:obscnn:discrim} bounds the
+probability of misclassification by $0.0249$, although the two laws have the same
+spectrum.
+\end{example}
+
+\Para{\thesection.4. CombPer: symmetric statistics over data-nodes.} We read ``CombPer''
+(``Combper'' on p.~5 of \FP) as the passage between \emph{permutations} and
+\emph{combinations} of index tuples: a loss tensor indexed by tuples of data-nodes is
+reduced to its values on combinations by averaging over permutations. In statistics this
+is the construction of $U$-statistics \cite{Hoeffding1948}.
+
+\begin{definition}[CombPer loss tensors and their $U$-statistics]\label{def:obscnn:ustat}
+Let $n\ge m\ge1$ and let the data-nodes $v\in[n]$ carry random elements $X^v$ of a
+common Polish space $\Xc$ (Definition~\ref{def:prelim:nodes}; heterogeneous nodes are
+first mapped into a common space). \textup{(i)} The symmetric group $\mathfrak S_m$ acts
+on $[n]^m$ by permuting positions, $\sigma\cdot(i_1,\dots,i_m):=(i_{\sigma^{-1}(1)},\dots,
+i_{\sigma^{-1}(m)})$, and $\mathfrak S_n$ acts by relabelling nodes, $\pi\cdot
+i:=(\pi(i_1),\dots,\pi(i_m))$; the two actions commute. An $\mathfrak S_m$-orbit is a
+\emph{combination with repetition}; an orbit of injective tuples is a
+\emph{combination}. \textup{(ii)} A measurable \emph{kernel} $\ell\colon\Xc^m\to\R$
+defines the \emph{CombPer loss tensor} $L=(L_i)_{i\in[n]^m}$, $L_i:=\ell(X^{i_1},\dots,
+X^{i_m})$, the loss of a joint cross-observation of the node tuple $i$; its
+\emph{symmetrization} is $(\mathrm{Sym}\,L)_i:=\frac1{m!}\sum_{\sigma\in\mathfrak
+S_m}L_{\sigma\cdot i}=\ell^{\mathrm{sym}}(X^{i_1},\dots,X^{i_m})$ with
+$\ell^{\mathrm{sym}}(x_1,\dots,x_m):=\frac1{m!}\sum_\sigma\ell(x_{\sigma(1)},\dots,
+x_{\sigma(m)})$. \textup{(iii)} The \emph{$U$-statistic} of the loss tensor is
+\begin{equation}\label{eq:obscnn:ustat}
+U_n(\ell):=\binom nm^{-1}\sum_{1\le i_1<\dots<i_m\le n}\ell^{\mathrm{sym}}(X^{i_1},\dots,X^{i_m})
+=\frac1{(n)_m}\sum_{i\in[n]^m\ \mathrm{injective}}L_i,
+\end{equation}
+with $(n)_m:=n(n-1)\cdots(n-m+1)$, and its \emph{$V$-statistic} is
+$V_n(\ell):=n^{-m}\sum_{i\in[n]^m}L_i$. The problem $(L_{ij})_{i,j\in[n]}$ of
+``momentary convenient simplicity'' \cite[p.~5]{FP} is the case $m=2$, and
+$\mathrm{Combper}(i_1,\dots,i_n)$ is the case $m=n$, where $U_n(\ell)=
+\ell^{\mathrm{sym}}(X^1,\dots,X^n)$ is the fully symmetrized loss.
+\end{definition}
+
+\noindent The two expressions in \eqref{eq:obscnn:ustat} agree because every $m$-subset
+of $[n]$ is the range of exactly $m!$ injective tuples, over which $\ell$ averages to
+$\ell^{\mathrm{sym}}$.
+
+\begin{proposition}[CombPer counts]\label{prop:obscnn:combper}
+\textup{(a)} Two tuples in $[n]^m$ lie in the same $\mathfrak S_m$-orbit if and only if
+they have the same multiplicity vector $\alpha\in\N_0^n$, $\alpha_v:=\#\{a:i_a=v\}$; there
+are $\binom{n+m-1}m$ orbits, and the orbit with multiplicity vector $\alpha$ has
+$m!/(\alpha_1!\cdots\alpha_n!)$ elements. \textup{(b)} There are $(n)_m$ injective tuples
+and $\binom nm$ combinations. \textup{(c)} For fixed $m$ and $n\to\infty$,
+$\binom{n+m-1}m\sim\binom nm\sim n^m/m!$, and the proportion of non-injective tuples
+satisfies $1-(n)_m/n^m\le\binom m2/n$. \textup{(d)} For $m=n$ there are $n^n$ tuples but
+only $\binom{2n-1}n\le\frac124^n$ combinations with repetition.
+\end{proposition}
+
+\begin{proof}
+(a) A permutation of positions preserves multiplicities; conversely, tuples with equal
+multiplicities differ by a permutation of positions. Coding $\alpha$ as the word with
+$\alpha_1$ stars, a bar, $\alpha_2$ stars, \dots, a bar, $\alpha_n$ stars is a bijection
+onto the words of length $n+m-1$ with $m$ stars. The stabilizer of a tuple consists of
+the permutations within the level sets $\{a:i_a=v\}$ and has $\prod_v\alpha_v!$ elements;
+apply the orbit--stabilizer theorem. (b) is elementary. (c) Both binomial coefficients
+are products of $m$ factors $n+O(1)$ divided by $m!$, and $(n)_m/n^m=\prod_{j<m}(1-j/n)
+\ge1-\sum_{j<m}j/n$. (d) $\binom{2n-1}n=\frac12\binom{2n}n\le\frac12\sum_j\binom{2n}j$.
+\end{proof}
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{|c|c|c|c|c|}
+\hline
+$m$ & $n^m$ (tuples) & $(n)_m$ (injective) & $\binom{n+m-1}m$ (orbits) & $\binom nm$ (combinations)\\
+\hline
+1 & 5 & 5 & 5 & 5\\
+2 & 25 & 20 & 15 & 10\\
+3 & 125 & 60 & 35 & 10\\
+4 & 625 & 120 & 70 & 5\\
+5 & 3125 & 120 & 126 & 1\\
+\hline
+\end{tabular}
+\caption{The counts of Proposition~\ref{prop:obscnn:combper} for $n=5$ data-nodes, the
+order with which the DL-StarSystem is started in \cite[p.~16]{FP} (orbits verified by
+exhaustive enumeration). A degree-$m$ $U$-statistic averages over the last column.}
+\label{tab:obscnn:counts}
+\end{table}
+
+\begin{theorem}[Moments of $U$-statistics; Hoeffding]\label{thm:obscnn:hoeffding}
+Let $X^1,\dots,X^n$ be \iid\ with law $P$, let $\ell$ be symmetric with
+$\E\ell(X^1,\dots,X^m)^2<\infty$, and $\theta:=\E\ell(X^1,\dots,X^m)$. For $0\le c\le m$
+put $\ell_c(x_1,\dots,x_c):=\E\ell(x_1,\dots,x_c,X^{c+1},\dots,X^m)$ and
+$\sigma_c^2:=\Var\ell_c(X^1,\dots,X^c)$ \textup{(}$\sigma_0^2=0$\textup{)}.
+\textup{(a)} $\E U_n=\theta$; this holds for exchangeable $(X^1,\dots,X^n)$ as soon as
+$\E\abs{\ell(X^1,\dots,X^m)}<\infty$. \textup{(b)}
+\begin{equation}\label{eq:obscnn:uvar}
+\Var U_n=\binom nm^{-1}\sum_{c=1}^m\binom mc\binom{n-m}{m-c}\sigma_c^2 .
+\end{equation}
+\textup{(c)} \textup{(}Hoeffding decomposition\textup{)} There are symmetric functions
+$h^{(c)}$ of $c$ arguments, $1\le c\le m$, with $\int h^{(c)}(x_1,\dots,x_c)P(\dd x_c)=0$,
+such that $U_n=\theta+\sum_{c=1}^m\binom mcU_n(h^{(c)})$ with uncorrelated summands,
+$\Var U_n(h^{(c)})=\delta_c^2/\binom nc$ where $\delta_c^2:=\E h^{(c)}(X^1,\dots,X^c)^2$,
+and $\sigma_c^2=\sum_{j=1}^c\binom cj\delta_j^2$. \textup{(d)}
+$\frac{m^2}n\sigma_1^2\le\Var U_n\le\frac mn\sigma_m^2$, and $n\Var U_n\to m^2\sigma_1^2$.
+\textup{(e)} If $\sigma_1^2>0$, then $\sqrt n(U_n-\theta)\convd\Nor(0,m^2\sigma_1^2)$.
+\end{theorem}
+
+\begin{proof}
+(a) Each $(X^{i_1},\dots,X^{i_m})$ with $i$ injective has the law of $(X^1,\dots,X^m)$.
+(b) $\Var U_n=\binom nm^{-2}\sum_{S,S'}\Cov(\ell(X_S),\ell(X_{S'}))$ over $m$-subsets
+$S,S'$ of $[n]$, $X_S:=(X^v)_{v\in S}$. If $\abs{S\cap S'}=c$, conditioning on $X_{S\cap
+S'}$ and using independence gives $\E[\ell(X_S)\ell(X_{S'})]=\E\ell_c(X_{S\cap S'})^2$,
+so the covariance is $\sigma_c^2$; the number of ordered pairs with $\abs{S\cap S'}=c$ is
+$\binom nm\binom mc\binom{n-m}{m-c}$. (c) For $A\subseteq[m]$ define $h_A(x_A):=
+\sum_{B\subseteq A}(-1)^{\abs A-\abs B}\ell_{\abs B}(x_B)$; by symmetry $h_A$ depends only
+on $\abs A$ and the arguments, and we write $h^{(c)}:=h_{[c]}$. M\"obius inversion on the
+lattice of subsets gives $\ell_{\abs A}(x_A)=\sum_{B\subseteq A}h_B(x_B)$. For $a\in A$,
+integrating $x_a$ against $P$ turns $\ell_{\abs B}(x_B)$ into $\ell_{\abs
+B-1}(x_{B\setminus\{a\}})$ if $a\in B$ and leaves it unchanged otherwise; the terms for
+$B$ and $B\setminus\{a\}$ then cancel in pairs, so $\int h_A\,\dd P(x_a)=0$. Consequently
+$\E[h_A(X_A)h_{A'}(X_{A'})]=0$ for $A\ne A'$ (integrate first in a coordinate of the
+symmetric difference). Inserting $\ell(X_S)=\sum_{B\subseteq S}h^{(\abs B)}(X_B)$, with
+$h^{(0)}:=\theta$, into \eqref{eq:obscnn:ustat}, each $c$-subset $B$ of $[n]$ lies in
+$\binom{n-c}{m-c}$ sets $S$, and $\binom{n-c}{m-c}/\binom nm=\binom mc/\binom nc$; this is the
+decomposition, and since by the same argument the $h^{(\abs B)}(X_B)$ for distinct subsets
+$B$ of $[n]$ are orthogonal, the variances follow.
+Finally $\ell_c(X_{[c]})-\theta=\sum_{\emptyset\ne B\subseteq[c]}h_B(X_B)$ yields
+$\sigma_c^2=\sum_j\binom cj\delta_j^2$. (d) Since $\binom cj/c=\binom{c-1}{j-1}/j$ is
+nondecreasing in $c$, so is $\sigma_c^2/c$; hence $c\sigma_1^2\le\sigma_c^2\le\frac cm
+\sigma_m^2$. The weights $w_c:=\binom mc\binom{n-m}{m-c}/\binom nm$ in
+\eqref{eq:obscnn:uvar} are the hypergeometric probabilities of the overlap of two random
+$m$-subsets, with mean $\sum_cc\,w_c=m^2/n$; this gives both bounds. By (c), $n\Var U_n=
+\sum_c\binom mc^2\delta_c^2\,n/\binom nc\to m^2\delta_1^2=m^2\sigma_1^2$. (e) is
+Hoeffding's theorem \cite{Hoeffding1948}; see \cite[Ch.~5]{Serfling1980} and
+\cite[Ch.~12]{vanderVaart1998}. We do not reproduce the proof.
+\end{proof}
+
+\begin{proposition}[$V$-statistics]\label{prop:obscnn:vstat}
+Let $X^1,\dots,X^n$ be \iid, and suppose that the maximum $M$ of
+$\E\abs{\ell(X^{\iota(1)},\dots,X^{\iota(m)})}$ over all maps $\iota\colon[m]\to[m]$ is
+finite. Then $\E\abs{V_n(\ell)-U_n(\ell)}\le m(m-1)M/n$.
+\end{proposition}
+
+\begin{proof}
+$V_n-U_n=((n)_m/n^m-1)U_n+n^{-m}\sum_{i\ \text{non-injective}}L_i$. Every
+$(X^{i_1},\dots,X^{i_m})$ has the law of some $(X^{\iota(1)},\dots,X^{\iota(m)})$, so
+$\E\abs{L_i}\le M$ and $\E\abs{U_n}\le M$; the proportion of non-injective tuples is
+$1-(n)_m/n^m\le\binom m2/n$ by Proposition~\ref{prop:obscnn:combper}(c).
+\end{proof}
+
+\noindent The diagonal entries $L_{(v,\dots,v)}$ of a loss tensor (a node compared with
+itself) therefore affect the reduced loss only at order $m^2/n$; for the problem
+$(L_{ij})$ of \cite[p.~5]{FP} with $L_{ii}=0$ one has exactly $V_n=\frac{n-1}nU_n$.
+
+\begin{proposition}[CombPer averaging is conditioning on the unlabelled configuration]\label{prop:obscnn:exch}
+Let $(X^1,\dots,X^n)$ be exchangeable, $\E\abs{\ell(X^1,\dots,X^m)}<\infty$, and let
+$\mathcal E_n$ be the $\sigma$-algebra of events $\{(X^1,\dots,X^n)\in C\}$ with $C$ a
+Borel set invariant under all permutations of the $n$ coordinates. Then
+\begin{equation}\label{eq:obscnn:ucond}
+U_n(\ell)=\E\big[\ell(X^1,\dots,X^m)\,\big|\,\mathcal E_n\big]\quad\text{a.s.}
+\end{equation}
+Hence $\Var U_n\le\Var\ell(X^1,\dots,X^m)$ if $\E\ell(X^1,\dots,X^m)^2<\infty$, and for an
+infinite exchangeable sequence
+$(U_n)_{n\ge m}$ is a reversed martingale with respect to the decreasing $\sigma$-algebras
+$\mathcal E_n'$ of events invariant under permutations of the first $n$ coordinates; it
+converges almost surely and in $L^1$ to $\E[\ell(X^1,\dots,X^m)\mid\mathcal
+E'_\infty]$, $\mathcal E'_\infty:=\bigcap_n\mathcal E'_n$.
+\end{proposition}
+
+\begin{proof}
+$U_n$ is a symmetric function of $(X^1,\dots,X^n)$, hence $\mathcal E_n$-measurable. Let
+$A=\{(X^1,\dots,X^n)\in C\}\in\mathcal E_n$. For injective $i\in[n]^m$ choose $\pi\in
+\mathfrak S_n$ with $\pi(a)=i_a$ for $a\le m$; by exchangeability
+$(X^{\pi(1)},\dots,X^{\pi(n)})$ has the law of $(X^1,\dots,X^n)$, and since $C$ is
+symmetric, $\E[\ell(X^{i_1},\dots,X^{i_m})\ind_A]=\E[\ell(X^1,\dots,X^m)\ind_A]$. Averaging
+over injective $i$ gives $\E[U_n\ind_A]=\E[\ell(X^1,\dots,X^m)\ind_A]$, which is
+\eqref{eq:obscnn:ucond}. The variance bound is the conditional Jensen inequality. The same
+argument with $\mathcal E'_n$ gives $U_n=\E[\ell(X^1,\dots,X^m)\mid\mathcal E'_n]$, a
+reversed martingale; its convergence is L\'evy's downward theorem
+\cite[Ch.~14]{Williams1991}.
+\end{proof}
+
+\noindent By de Finetti's theorem (Theorem~\ref{thm:count:definetti}) an infinite
+exchangeable node sequence is conditionally \iid\ given $\mathcal E'_\infty$ with a random
+directing law $\Xi$, and $U_n\to\int\ell\,\dd\Xi^{\otimes m}$ \cite{Aldous1985}; for \iid\
+nodes $\mathcal E'_\infty$ is trivial \cite{HewittSavage1955} and $U_n\to\theta$ almost
+surely \cite[Ch.~5]{Serfling1980}. The CombPer reduction is thus the
+Rao--Blackwellization of the loss of one node tuple with respect to the unlabelled
+configuration of the nodes.
+
+\begin{proposition}[Symmetrization never hurts under exchangeability]\label{prop:obscnn:symm}
+Let $(\Df,X^1,\dots,X^n)$ be such that $(\Df,X^{\pi(1)},\dots,X^{\pi(n)})$ has the law of
+$(\Df,X^1,\dots,X^n)$ for every $\pi\in\mathfrak S_n$; let $\Ac\subseteq\R^q$ be convex,
+$\ell_0\colon\Yc\times\Ac\to[0,\infty)$ measurable and convex in its second argument, and
+$f\colon\Xc^n\to\Ac$ measurable with $\E\ell_0(\Df,f(X))<\infty$. Then the symmetrized
+predictor $f^{\mathrm{sym}}(x):=\frac1{n!}\sum_{\pi\in\mathfrak S_n}f(x^{\pi(1)},\dots,
+x^{\pi(n)})$ satisfies $\E\ell_0(\Df,f^{\mathrm{sym}}(X))\le\E\ell_0(\Df,f(X))$. In
+particular, if $\Yc=\R^q$ and $\E\abs\Df^2<\infty$, then $\E[\Df\mid X^1,\dots,X^n]$ is
+almost surely equal to a permutation-invariant function of the node data.
+\end{proposition}
+
+\begin{proof}
+By convexity, $\ell_0(\Df,f^{\mathrm{sym}}(X))\le\frac1{n!}\sum_\pi\ell_0(\Df,
+f(X^{\pi(1)},\dots,X^{\pi(n)}))$, and each summand has the expectation of $\ell_0(\Df,f(X))$
+by the invariance in law. For the last claim take $f(X)=\E[\Df\mid X]$ and squared loss:
+$f^{\mathrm{sym}}(X)$ is square-integrable, $\sigma(X)$-measurable and has at most the
+minimal risk, hence equals $\E[\Df\mid X]$ almost surely.
+\end{proof}
+
+\noindent This is the statistical content of ``CombPer'' as an architectural principle:
+if node labels carry no information about the encounter, a cross-observer may be
+restricted without loss to permutation-invariant functions of the node data, which
+reduces the distinct inputs of an order-$m$ tensor from $n^m$ to $\binom{n+m-1}m$.
+
+\begin{theorem}[Permutation tests]\label{thm:obscnn:perm}
+Let a finite group $G$ act measurably on a measurable space $\Zc$, let $Z$ be a random
+element of $\Zc$ with $gZ\overset{\mathrm d}=Z$ for all $g\in G$ \textup{(}the null
+hypothesis; for $G=\mathfrak S_n$ acting on node labels it is exchangeability of the
+node data\textup{)}, let $T\colon\Zc\to\R$ be measurable and $p(z):=\abs G^{-1}\#\{g\in
+G:T(gz)\ge T(z)\}$. \textup{(a)} $\Prob(p(Z)\le u)\le u$ for every $u\in[0,1]$.
+\textup{(b)} If for almost every $z$ the values $T(gz)$, $g\in G$, take exactly $N_\circ$
+distinct values, each attained by $\abs G/N_\circ$ group elements, then
+$\Prob(p(Z)\le j/N_\circ)=j/N_\circ$ for $j=0,\dots,N_\circ$: the test that rejects when
+$p(Z)\le\alpha$ has level exactly $\lfloor\alpha N_\circ\rfloor/N_\circ$.
+\end{theorem}
+
+\begin{proof}
+Fix $z$. Since $g\mapsto gh$ is a bijection of $G$, $p(hz)=\abs G^{-1}\#\{g:T(gz)\ge
+T(hz)\}$ for every $h\in G$. Let $H_u:=\{h:p(hz)\le u\}$; if $H_u\ne\emptyset$, pick
+$h_\circ\in H_u$ minimizing $T(hz)$ over $H_u$. Every $h\in H_u$ satisfies $T(hz)\ge
+T(h_\circ z)$, so $\#H_u\le\#\{g:T(gz)\ge T(h_\circ z)\}=\abs Gp(h_\circ z)\le u\abs G$.
+Since $hZ\overset{\mathrm d}=Z$ for each $h$,
+$\Prob(p(Z)\le u)=\abs G^{-1}\sum_h\Prob(p(hZ)\le u)=\E[\#H_u(Z)]/\abs G\le u$, which is
+(a). Under the hypothesis of (b), if $T(hz)$ is the $l$-th largest of the $N_\circ$ values,
+then $p(hz)=l/N_\circ$, so $\#H_{j/N_\circ}=j\abs G/N_\circ$ exactly, and the same
+averaging gives (b).
+\end{proof}
+
+\noindent Exactness holds for every number of data-nodes and every dimension of the
+node data, without a model for their law; it requires the null hypothesis to be a
+symmetry in law. Permutations of time indices are not such a symmetry for serially
+dependent observations, which is why \S\thesection.7 uses blocks. For randomization tests
+see \cite[Ch.~15]{LehmannRomano2005}.
+
+\begin{example}[Five data-nodes, a tensor of order two]\label{ex:obscnn:five}
+Let $n=5$ nodes $D_1,\dots,D_5$ carry observations $x=(1,3,4,6,11)$ (say, returns at five
+markets) and let $\ell(x,y)=\frac12(x-y)^2$. Of the $25$ tuples, $15$ are CombPer orbits
+and $10$ are combinations (Table~\ref{tab:obscnn:counts}); the values $L_{ij}$, $i<j$,
+namely $2,\,4.5,\,12.5,\,50,\,0.5,\,4.5,\,32,\,2,\,24.5,\,12.5$, sum to $145$, so
+$U_5=14.5$, the sample variance with divisor $n-1$, and $V_5=\frac45U_5=11.6$. For \iid\
+$\Nor(\mu,\sigma^2)$ nodes, $\ell_1(x)=\frac12((x-\mu)^2+\sigma^2)$,
+$\sigma_1^2=\frac12\sigma^4$, $\sigma_2^2=2\sigma^4$, and \eqref{eq:obscnn:uvar} gives
+$\Var U_n=\frac2{n(n-1)}((n-2)\sigma^4+2\sigma^4)=\frac{2\sigma^4}{n-1}$, i.e.\
+$0.5\sigma^4$ for $n=5$, between the bounds $0.4\sigma^4$ and $0.8\sigma^4$ of
+Theorem~\ref{thm:obscnn:hoeffding}(d) (Monte Carlo with $4\cdot10^5$ replications:
+$0.4995$). To test whether $\{D_4,D_5\}$ differs from $\{D_1,D_2,D_3\}$, take
+$T=\bar x_{\{4,5\}}-\bar x_{\{1,2,3\}}=5.83$; under exchangeability the $10$ splits are
+equally likely, $T$ increases with the sum of the two selected values, the observed sum
+$17$ is the largest of $4,5,7,7,9,10,12,14,15,17$, and $p=\frac1{10}$, the smallest
+attainable value.
+\end{example}
+
+\begin{example}[High-dimensional nodes: dimension-free CombPer estimation]\label{ex:obscnn:trace}
+Let the nodes carry \iid\ Gaussian vectors $X^v\sim\Nor_d(\mu,\Sigma)$, or Gaussian
+elements of a separable Hilbert space with trace-class covariance $\Sigma$ (regime D3), and
+$\ell(x,y)=\frac12\norm{x-y}^2$. Then $U_n=\tr\hat\Sigma$ for the sample covariance with
+divisor $n-1$, $\theta=\tr\Sigma$, $\ell_1(x)=\frac12(\norm{x-\mu}^2+\tr\Sigma)$,
+$\sigma_1^2=\frac12\tr(\Sigma^2)$ and $\sigma_2^2=2\tr(\Sigma^2)$, since a Gaussian quadratic
+form $\sum_j\lambda_j\xi_j^2$ has variance $2\sum_j\lambda_j^2$. By \eqref{eq:obscnn:uvar},
+$\Var U_n=2\tr(\Sigma^2)/(n-1)$: the relative variance $2/((n-1)\,r_{\mathrm{eff}})$, with
+the effective rank $r_{\mathrm{eff}}:=(\tr\Sigma)^2/\tr(\Sigma^2)\in[1,d]$, never exceeds
+$2/(n-1)$, whatever the dimension. For $d=200$, $\Sigma=\diag(1,\frac12,\dots,\frac1{200})$
+and $n=10$: $\tr\Sigma=5.878$, $\tr\Sigma^2=1.640$, $r_{\mathrm{eff}}=21.07$ and
+$\Var U_{10}=0.364$ (Monte Carlo with $2\cdot10^4$ replications: $0.362$).
+\end{example}
+
+\Para{\thesection.5. The feature filtration and the depth of cross-observation.} The
+instruction \emph{``continue the procedure of data-point-entanglement until
+pre-defined threshold reached''} \cite[p.~7]{FP}, with the iteration count $n$ of
+convolutional layers as a hyperparameter \cite[p.~12]{FP}, asks for a rule that stops
+adding features. Its stochastic form is a filtration indexed by depth.
+
+\begin{definition}[Feature filtration]\label{def:obscnn:filtration}
+Let $\Phi_0,\Phi_1,\dots$ be random elements of Polish spaces, the features revealed in
+the order $m=0,1,\dots$, and let $\Fc_m:=\sigma(\Phi_0,\dots,\Phi_m)$,
+$\Fc_\infty:=\sigma(\bigcup_m\Fc_m)$. Canonical instances are the readouts of the obs-CNN
+tree by depth, $\Phi_m:=(S[p]X_t)_{\abs p=m,\,t\in\Lambda_T}$; the outputs of an encoder
+whose convolutional layers are added one at a time \cite[p.~7]{FP}; and the data of
+data-nodes revealed one at a time, $\Phi_m:=X^{v_m}$ (regimes R4 and R5 of
+Definition~\ref{def:prelim:nodes}). For an integrable target $\Df$ with values in
+$\R^q$ put $M_m:=\E[\Df\mid\Fc_m]$ and $R_m:=\E\abs{\Df-M_m}^2$; for a measurable loss
+$\ell_0\colon\Yc\times\Ac\to[0,\infty]$ with Polish action space $\Ac$, let
+$R^{\ell_0}_m:=\inf\{\E\ell_0(\Df,a):a\ \text{an $\Fc_m$-measurable $\Ac$-valued random
+element}\}$ be the Bayes risk at depth $m$.
+\end{definition}
+
+\begin{theorem}[The martingale of feature-based predictions]\label{thm:obscnn:filtration}
+\textup{(a)} $(M_m)$ is an $(\Fc_m)$-martingale, and $M_m\to M_\infty:=\E[\Df\mid
+\Fc_\infty]$ almost surely and in $L^1$. \textup{(b)} If $\E\abs\Df^2<\infty$, the
+convergence holds in $L^2$, $M_m$ minimizes the squared error among
+$\Fc_m$-measurable predictors, $R_{m-1}-R_m=\E\abs{M_m-M_{m-1}}^2$, $R_m\downarrow
+R_\infty:=\E\abs{\Df-M_\infty}^2$, and
+\begin{equation}\label{eq:obscnn:gainsum}
+\sum_{m\ge1}\E\abs{M_m-M_{m-1}}^2=R_0-R_\infty\le\tr\Cov(\Df).
+\end{equation}
+\textup{(c)} For every loss $\ell_0$, $m\mapsto R^{\ell_0}_m$ is nonincreasing.
+\textup{(d)} If $\E\abs\Df^2<\infty$ and $\varepsilon>0$, at most $(R_0-R_\infty)/
+\varepsilon$ depths $m\ge1$ have expected gain $R_{m-1}-R_m\ge\varepsilon$; in particular
+the threshold depth $m_\varepsilon:=\inf\{m\ge1:R_{m-1}-R_m<\varepsilon\}$ satisfies
+$m_\varepsilon\le(R_0-R_\infty)/\varepsilon+1$. \textup{(e)} If $\Df$ takes values in a
+finite set $\Yc$, $\Ac$ is the simplex of probability vectors on $\Yc$ and
+$\ell_0(y,a)=-\log a(y)$, then the Bayes act at depth $m$ is the posterior
+$p_m:=\Prob(\Df\in\cdot\mid\Fc_m)$, $R^{\ell_0}_m=H(\Df\mid\Fc_m):=\E H(p_m)$, and
+\begin{gather}
+H(\Df\mid\Fc_{m-1})-H(\Df\mid\Fc_m)=\E\,\KL(p_m\Vert p_{m-1})\ge0,\label{eq:obscnn:entropygain}\\
+\sum_{m\ge1}\E\,\KL(p_m\Vert p_{m-1})=H(\Df\mid\Fc_0)-H(\Df\mid\Fc_\infty)\le\log\abs\Yc.\notag
+\end{gather}
+\end{theorem}
+
+\begin{proof}
+(a) The tower property gives the martingale property, and L\'evy's upward theorem
+(Theorem~\ref{thm:prelim:levy}) the convergence. (b) $M_m$ is the orthogonal projection of
+$\Df$ onto $L^2(\Fc_m)$. As $M_m-M_{m-1}\in L^2(\Fc_m)$ and $\Df-M_m\perp L^2(\Fc_m)$,
+Pythagoras gives $R_{m-1}=R_m+\E\abs{M_m-M_{m-1}}^2$. The martingale is bounded in $L^2$
+by $\E\abs\Df^2$, hence converges in $L^2$ (Theorem~\ref{thm:prelim:doob}), to $M_\infty$ by
+(a); thus $R_m\to R_\infty$, and telescoping gives \eqref{eq:obscnn:gainsum}, where
+$R_0\le\E\abs{\Df-\E\Df}^2=\tr\Cov(\Df)$. (c) $\Fc_{m-1}\subseteq\Fc_m$, so the infimum
+defining $R^{\ell_0}_m$ runs over a larger set. (d) The gains are nonnegative and sum to
+$R_0-R_\infty$; the depths $1,\dots,m_\varepsilon-1$ all have gain at least $\varepsilon$.
+(e) For $\Fc_m$-measurable $a$, $\E[-\log a(\Df)\mid\Fc_m]=-\sum_yp_m(y)\log a(y)=H(p_m)+
+\KL(p_m\Vert a)\ge H(p_m)$ (Gibbs' inequality), with equality for $a=p_m$. Since
+$p_{m-1}=\E[p_m\mid\Fc_{m-1}]$ and $\log p_{m-1}(y)$ is $\Fc_{m-1}$-measurable,
+$\E\sum_yp_{m-1}(y)\log p_{m-1}(y)=\E\sum_yp_m(y)\log p_{m-1}(y)$ (note that $p_m(y)=0$
+almost surely on $\{p_{m-1}(y)=0\}$), which gives the identity in
+\eqref{eq:obscnn:entropygain}. By (a) $p_m\to p_\infty$ almost surely, and $H$ is bounded
+and continuous on the simplex, so $H(\Df\mid\Fc_m)\to H(\Df\mid\Fc_\infty)$; telescoping
+and $0\le H\le\log\abs\Yc$ give the sum.
+\end{proof}
+
+\begin{remark}[The rewards of \FP{} along the filtration]\label{rem:obscnn:rewards}
+For nested feature sets $s_0\subseteq s_1\subseteq\dots$ with Bayes risks $L_s$, the
+rewards of \cite[p.~7]{FP} satisfy $\hat r_i=L_{s_i}-L_{s_{i-1}}\le0\le\tilde r_i=-\hat r_i$
+by part (c), and $\sum_{i\le I}\tilde r_i=L_{s_0}-L_{s_I}\le L_{s_0}-L_\infty$. Under the
+logarithmic loss $\tilde r_i$ is the expected information gain
+\eqref{eq:obscnn:entropygain}, the conditional mutual information of $\Df$ and the new
+features given the old ones (Lemma~\ref{lem:prelim:chainrule}), and the total reward is at
+most $\log\abs\Yc$, the mechanism behind the information budget of
+Theorem~\ref{thm:oagsi:budget}; as rewards of a controlled Markov process they are
+analysed in Theorem~\ref{thm:walker:shaping}. Two cautions: if the root is revealed,
+$\Phi_0=X$, depth gains nothing, since the whole tree is a function of $X$ and carries no
+information about $\Df$ beyond $X$ (Lemma~\ref{lem:prelim:dpi}); depth helps only through
+lossy readouts (\S\thesection.3) or through estimators with fewer parameters
+(\S\thesection.7). And $m_\varepsilon$ uses population gains; a data-driven rule stops at
+a stopping time of the filtration generated by estimated gains.
+\end{remark}
+
+\begin{example}[Depth saturates when deeper features are noisier]\label{ex:obscnn:depth}
+Let $\Df\sim\Nor(0,1)$ and $\Phi_m=\Df+\xi_m$ with independent $\xi_m\sim\Nor(0,2^m)$, so
+that each additional depth halves the signal-to-noise ratio. Gaussian conjugacy gives
+$R_m=(1+\sum_{l=0}^m2^{-l})^{-1}$: $R_0=0.5$, $R_1=0.4$, $R_2=0.3636$, $R_3=0.3478$,
+$R_4=0.3404$, \dots, $R_\infty=\frac13$. The gains are $0.1$, $0.0364$, $0.0158$, $0.0074$,
+\dots; for $\varepsilon=0.01$ the threshold depth is $m_\varepsilon=4$, whereas
+Theorem~\ref{thm:obscnn:filtration}(d) guarantees $m_\varepsilon\le\lfloor(0.5-\frac13)/0.01
+\rfloor+1=17$ without any knowledge of the noise structure.
+\end{example}
+
+\Para{\thesection.6. Recurrent encoders as state-space models.} With
+$\CrossDL=[\mathrm{CrossCNNRNN}]$ \cite[p.~12]{FP} the cross-observer carries a hidden
+state $\mathsf h_t=\Psi(\mathsf h_{t-1},o_t)$; the Conv3D network attached to it
+\cite[p.~3]{FP}, with causal temporal kernels of size $K_\tau$, sees the finite history
+$(o_{t-K_\tau+1},\dots,o_t)$, the state history $h_s$ of \cite[p.~13]{FP}. We read [DLB]
+as \cite{Goodfellow2016}, whose Chapter~10 treats recurrent networks. Statistically, a
+recurrent encoder is a \emph{filter}: the optimal hidden state is the conditional law of a
+hidden Markov state given the past observations, which is finite-dimensional and exactly
+computable in the linear Gaussian and the finite-state cases.
+
+\begin{lemma}[Gaussian conditioning]\label{lem:obscnn:gausscond}
+Let $(U,V)$ be jointly Gaussian in $\R^{d_1}\times\R^{d_2}$ with means $\mu_U,\mu_V$ and
+covariance blocks $\Sigma_{UU},\Sigma_{UV},\Sigma_{VV}$, and let $\Sigma_{VV}^+$ be the
+Moore--Penrose inverse. Then $W:=U-\mu_U-\Sigma_{UV}\Sigma_{VV}^+(V-\mu_V)$ is independent
+of $V$ with law $\Nor(0,\Sigma_{UU}-\Sigma_{UV}\Sigma_{VV}^+\Sigma_{VU})$; hence the
+conditional law of $U$ given $V$ is $\Nor(\mu_U+\Sigma_{UV}\Sigma_{VV}^+(V-\mu_V),
+\Sigma_{UU}-\Sigma_{UV}\Sigma_{VV}^+\Sigma_{VU})$.
+\end{lemma}
+
+\begin{proof}
+If $\Sigma_{VV}x=0$, then $x^\top(V-\mu_V)=0$ almost surely and $\Sigma_{UV}x=
+\Cov(U,x^\top V)=0$; so $\ker\Sigma_{VV}\subseteq\ker\Sigma_{UV}$, and since
+$I-\Sigma_{VV}^+\Sigma_{VV}$ is the orthogonal projection onto $\ker\Sigma_{VV}$,
+$\Sigma_{UV}\Sigma_{VV}^+\Sigma_{VV}=\Sigma_{UV}$. Hence $\Cov(W,V)=0$; as $(W,V)$ is
+jointly Gaussian, $W$ and $V$ are independent, and $\Cov W=\Sigma_{UU}-\Sigma_{UV}
+\Sigma_{VV}^+\Sigma_{VU}$ by $\Sigma_{VV}^+\Sigma_{VV}\Sigma_{VV}^+=\Sigma_{VV}^+$. The
+conditional law follows from $U=\mu_U+\Sigma_{UV}\Sigma_{VV}^+(V-\mu_V)+W$.
+\end{proof}
+
+\begin{definition}[Linear Gaussian state-space model]\label{def:obscnn:ssm}
+Let $Z_0\sim\Nor_d(m_0,P_0)$, $\eta_t\sim\Nor_d(0,Q_t)$ and $\varepsilon_t\sim
+\Nor_q(0,R_t)$, $t\ge1$, be independent, and let $A_t\in\R^{d\times d}$, $C_t\in
+\R^{q\times d}$ be deterministic. The \emph{state} $Z_t$ and the \emph{observation} $Y_t$
+are given by $Z_t=A_tZ_{t-1}+\eta_t$ and $Y_t=C_tZ_t+\varepsilon_t$, $t\ge1$. For $d$
+large this is the model of a scene of $d$ pixel intensities moving by the linear dynamics
+$A_t$ and seen through the noisy lens $C_t$.
+\end{definition}
+
+\begin{theorem}[The Kalman filter]\label{thm:obscnn:kalman}
+In the model of Definition~\ref{def:obscnn:ssm} let $R_t$ be positive definite. Put
+$\hat Z_{0|0}:=m_0$, $P_{0|0}:=P_0$, and for $t\ge1$
+\begin{align}
+\hat Z_{t|t-1}&:=A_t\hat Z_{t-1|t-1}, & P_{t|t-1}&:=A_tP_{t-1|t-1}A_t^\top+Q_t,\label{eq:obscnn:kfpred}\\
+\nu_t&:=Y_t-C_t\hat Z_{t|t-1}, & F_t&:=C_tP_{t|t-1}C_t^\top+R_t,\qquad K_t:=P_{t|t-1}C_t^\top F_t^{-1},\label{eq:obscnn:kfinnov}\\
+\hat Z_{t|t}&:=\hat Z_{t|t-1}+K_t\nu_t, & P_{t|t}&:=(I-K_tC_t)P_{t|t-1}.\label{eq:obscnn:kfupd}
+\end{align}
+Then for every $t\ge1$: \textup{(a)} the conditional laws of $Z_t$ given $Y_{1:t-1}$ and
+given $Y_{1:t}$ are $\Nor(\hat Z_{t|t-1},P_{t|t-1})$ and $\Nor(\hat Z_{t|t},P_{t|t})$; the
+covariances are deterministic and obey the Riccati recursion
+\begin{equation}\label{eq:obscnn:riccati}
+P_{t+1|t}=A_{t+1}\big(P_{t|t-1}-P_{t|t-1}C_t^\top(C_tP_{t|t-1}C_t^\top+R_t)^{-1}C_tP_{t|t-1}\big)A_{t+1}^\top+Q_{t+1};
+\end{equation}
+\textup{(b)} the innovations $\nu_1,\nu_2,\dots$ are independent, $\nu_t\sim\Nor_q(0,F_t)$,
+and $\sigma(Y_{1:t})=\sigma(\nu_{1:t})$; \textup{(c)} the log-likelihood of $Y_{1:T}$ is the
+prediction-error decomposition
+\begin{equation}\label{eq:obscnn:predlik}
+\log p(Y_{1:T})=-\frac12\sum_{t=1}^T\Big(q\log(2\pi)+\log\det F_t+\nu_t^\top F_t^{-1}\nu_t\Big);
+\end{equation}
+\textup{(d)} \textup{(}predictive sufficiency\textup{)} for every $h\ge1$ the conditional law
+of $(Z_{t+1:t+h},Y_{t+1:t+h})$ given $Y_{1:t}$ is a measurable function of the
+$d$-dimensional statistic $\hat Z_{t|t}$ alone.
+\end{theorem}
+
+\begin{proof}
+All $Z_t,Y_t$ are affine functions of the independent Gaussian vectors $Z_0,\eta_s,
+\varepsilon_s$. We prove by induction that $e_{t-1}:=Z_{t-1}-\hat Z_{t-1|t-1}$ is
+independent of $Y_{1:t-1}$ with law $\Nor(0,P_{t-1|t-1})$, where $\hat Z_{t-1|t-1}$ is an
+affine function of $Y_{1:t-1}$; for $t-1=0$ this is the hypothesis on $Z_0$. Since
+$\eta_t$ is independent of $\sigma(Z_0,\eta_{1:t-1},\varepsilon_{1:t-1})$, which contains
+$e_{t-1}$ and $Y_{1:t-1}$, the pair $(e_{t-1},\eta_t)$ is independent of $Y_{1:t-1}$, and
+so is $e'_t:=Z_t-\hat Z_{t|t-1}=A_te_{t-1}+\eta_t\sim\Nor(0,P_{t|t-1})$. Next
+$\nu_t=C_te'_t+\varepsilon_t$ with $\varepsilon_t$ independent of $(e'_t,Y_{1:t-1})$;
+hence $(e'_t,\nu_t)$ is a centred Gaussian vector independent of $Y_{1:t-1}$, with
+$\Cov(e'_t,\nu_t)=P_{t|t-1}C_t^\top$ and $\Cov\nu_t=F_t\succeq R_t\succ0$. By
+Lemma~\ref{lem:obscnn:gausscond}, $e_t:=e'_t-K_t\nu_t\sim\Nor(0,P_{t|t-1}-P_{t|t-1}C_t^\top
+F_t^{-1}C_tP_{t|t-1})=\Nor(0,P_{t|t})$ is independent of $\nu_t$; as $(e_t,\nu_t)$, a
+function of $(e'_t,\nu_t)$, is independent of $Y_{1:t-1}$, $e_t$ is independent of
+$(\nu_t,Y_{1:t-1})$. Since
+$\sigma(Y_{1:t})=\sigma(Y_{1:t-1},\nu_t)$ and $Z_t=\hat Z_{t|t}+e_t$, the induction step
+and the two conditional laws in (a) follow; \eqref{eq:obscnn:riccati} is
+\eqref{eq:obscnn:kfpred} at time $t+1$ with $P_{t|t}$ inserted. (b) $\nu_t$ is independent
+of $Y_{1:t-1}$, of which $\nu_{1:t-1}$ is a function, and $Y_t=\nu_t+C_t\hat
+Z_{t|t-1}$. (c) The map $y_{1:T}\mapsto\nu_{1:T}$ is affine and block lower-triangular
+with identity diagonal blocks, so its Jacobian is $1$, and $\nu_{1:T}$ has the product
+density $\prod_t\Nor(0,F_t)$. (d) $(Z_{t+1:t+h},Y_{t+1:t+h})=G(\hat Z_{t|t}+e_t,W)$ for a
+linear map $G$ and $W:=(\eta_{t+1:t+h},\varepsilon_{t+1:t+h})$; the pair $(e_t,W)$ is
+independent of $Y_{1:t}$ with a law that does not depend on the data, so the conditional
+law is the image of $\Nor(\hat Z_{t|t},P_{t|t})\otimes\Law(W)$ under $G$.
+\end{proof}
+
+\noindent In the reading of \FP, $\hat Z_{t|t}=(I-K_tC_t)A_t\hat Z_{t-1|t-1}+K_tY_t$ is a
+linear recurrent layer whose weights are computed by the Riccati recursion, and part (d)
+says that this $d$-dimensional state is all a recurrent encoder needs to remember.
+``RNNoptimization'' becomes maximization of \eqref{eq:obscnn:predlik}, an extremum
+estimator (Theorem~\ref{thm:config:consistency}; \cite[Ch.~7]{DurbinKoopman2012},
+\cite[Ch.~13]{Hamilton1994}). The filter goes back to \cite{Kalman1960}; for continuous
+time see Section~\ref{sec:continuum}.
+
+\begin{example}[Local level model, exponential smoothing and the value of history]\label{ex:obscnn:locallevel}
+Let $d=q=1$, $Z_t=Z_{t-1}+\eta_t$, $Y_t=Z_t+\varepsilon_t$, $Q=1$, $R=2$: a price level or a
+position moving as a random walk, observed with noise. The Riccati map
+$g(P)=\frac{2P}{P+2}+1$ maps $[0,\infty)$ into $[1,3)$ and is a contraction on $[1,\infty)$
+with constant $(\frac R{Q+R})^2=\frac49$, so $P_{t|t-1}\to\bar P=2$, the positive root of
+$\bar P^2=Q\bar P+QR$, at the asymptotic rate $g'(\bar P)=\frac14$. The steady-state gain is
+$\bar K=\bar P/(\bar P+R)=\frac12$, the filtered variance $1$, and the filter is the
+exponentially weighted moving average $\hat Z_t=\frac12Y_t+\frac12\hat Z_{t-1}$, a
+recurrent unit whose optimality for this model is classical \cite{Muth1960optimal}. The
+innovations give the invertible MA(1) reduced form $\Delta Y_t=\nu_t-\frac12\nu_{t-1}$,
+$\Var\nu_t=\bar P+R=4$, with autocovariances $5$ and $-2$, those of $\Delta Y_t=\eta_t+
+\varepsilon_t-\varepsilon_{t-1}$. History is valuable: if the state is unknown at the
+start of a window of the last $L$ observations (diffuse initialization, $P_{1|1}=R$), the
+filtered variance at its end, i.e.\ the error of the best estimator based on a state
+history $h_s$ of length $L$, is $2$, $1.2$, $1.0476$, $1.0118$, $1.0029$ for
+$L=1,\dots,5$, decreasing to the steady-state value $1$, which the recurrent state attains
+with a single number.
+\end{example}
+
+\begin{remark}[Cost and failure of the filter in high dimension]\label{rem:obscnn:kalmancost}
+One step of \eqref{eq:obscnn:kfpred}--\eqref{eq:obscnn:kfupd} costs
+$O(d^3+d^2q+dq^2+q^3)$ operations and $O(d^2)$ memory, prohibitive for $d\ge10^6$ pixel
+intensities. The ensemble Kalman filter \cite{Evensen1994sequential} replaces
+$P_{t|t-1}$ by the sample covariance of $N_e\ll d$ simulated states; its rank is at most
+$N_e-1$, which confines the update to an $(N_e-1)$-dimensional subspace, and the sample
+correlation of two independent Gaussian coordinates has variance $1/(N_e-1)$, so that
+spurious correlations of order $N_e^{-1/2}$ appear everywhere: the regime
+$d/N\to\gamma>0$ of Section~\ref{sec:highdim} (Theorem~\ref{thm:highdim:mp}). Remedies are
+banding and tapering \cite{Bickel2008regularized} and structure: for stationary scenes the
+Fourier basis diagonalizes the covariances and the filter costs $O(d\log d)$
+(Proposition~\ref{prop:obscnn:wiener}).
+\end{remark}
+
+\begin{proposition}[Forward recursion of a hidden Markov model]\label{prop:obscnn:hmm}
+Let $(Z_t)_{t\ge0}$ be a Markov chain on $[M]$ with initial law $\pi_0$ and transition
+matrix $\Pi$, and let $Y_1,Y_2,\dots$ take values in a measurable space with a
+$\sigma$-finite measure $\lambda$ such that, given $(Z_t)$, the $Y_t$ are independent
+with $\lambda$-densities $g_{Z_t}$. Then the filter $\pi_t(z):=\Prob(Z_t=z\mid Y_{1:t})$
+satisfies, almost surely,
+\begin{equation}\label{eq:obscnn:hmm}
+\pi_t(z)=\frac{g_z(Y_t)\,(\pi_{t-1}\Pi)(z)}{c_t},\qquad c_t:=\sum_{z'}g_{z'}(Y_t)(\pi_{t-1}\Pi)(z')>0,
+\end{equation}
+and $Y_{1:T}$ has the $\lambda^{\otimes T}$-density $p(y_{1:T})=\prod_{t=1}^Tc_t(y_{1:t})$,
+$c_t$ being the conditional density of $Y_t$ given $Y_{1:t-1}$.
+\end{proposition}
+
+\begin{proof}
+$(Z_{0:t},Y_{1:t})$ has the density $\pi_0(z_0)\prod_{s=1}^t\Pi_{z_{s-1}z_s}g_{z_s}(y_s)$
+with respect to counting measure times $\lambda^{\otimes t}$. Let $\alpha_t(z):=
+\sum_{z_{0:t-1}}$ of this density with $z_t=z$; splitting off the sum over $z_{t-1}$ gives
+$\alpha_t(z)=g_z(y_t)\sum_{z'}\alpha_{t-1}(z')\Pi_{z'z}$. By Bayes' formula for densities
+$\pi_t(z)=\alpha_t(z)/\sum_{z'}\alpha_t(z')$, the denominator being the density of
+$Y_{1:t}$, which is positive almost surely; dividing numerator and denominator by
+$\sum_{z'}\alpha_{t-1}(z')$ gives \eqref{eq:obscnn:hmm}, and the density of $Y_{1:T}$ is
+the product of the ratios $c_t=\sum\alpha_t/\sum\alpha_{t-1}$.
+\end{proof}
+
+\begin{example}[A two-regime market]\label{ex:obscnn:regime}
+In Hamilton's regime-switching model \cite{Hamilton1989new} (see also
+\cite[Ch.~22]{Hamilton1994}) daily returns in per cent are $\Nor(1,1)$ in a calm regime
+$z=1$ and $\Nor(-1,4)$ in a turbulent regime $z=2$, with $\Pi=\begin{pmatrix}0.95&0.05\\
+0.10&0.90\end{pmatrix}$ and the stationary $\pi_0=(\frac23,\frac13)$. After $Y_1=-2$:
+$g_1(-2)=0.00443$, $g_2(-2)=0.17603$, $c_1=0.06163$, $\pi_1=(0.048,0.952)$. After
+$Y_2=0.5$: $\pi_1\Pi=(0.141,0.859)$, $g=(0.35207,0.15057)$, $\pi_2=(0.277,0.723)$, and
+$p(Y_1,Y_2)=0.01103$. The filter is a recurrent network with a probability-valued state.
+\end{example}
+
+\begin{remark}[Nonlinear filtering]\label{rem:obscnn:nonlinear}
+For a Markov state with kernel $\kappa_t$ on a Polish space and observation densities
+$g_t(z,y)$ the same computation gives $\pi_t(\dd z)\propto g_t(z,Y_t)\,
+(\pi_{t-1}\kappa_t)(\dd z)$; its theory, the continuous-time equations and particle
+approximations are developed in \cite{BainCrisan2009}. Proposition~\ref{prop:obscnn:hmm}
+and Theorem~\ref{thm:obscnn:kalman} are the cases of an exact recurrent network with a
+finite-dimensional state.
+\end{remark}
+
+\begin{proposition}[ARMA processes as linear recurrent networks]\label{prop:obscnn:arma}
+Let $\varphi(z)=1-\varphi_1z-\dots-\varphi_pz^p$, $\vartheta(z)=1+\vartheta_1z+\dots+
+\vartheta_qz^q$, let $(\varepsilon_t)_{t\in\Z}$ be white noise with variance $\sigma^2$,
+$s:=\max(p,q+1)$, $\varphi_j:=0$ for $j>p$, $\vartheta_0:=1$, $\vartheta_j:=0$ for $j>q$,
+and let $\Phi\in\R^{s\times s}$ be the companion matrix with first row
+$(\varphi_1,\dots,\varphi_s)$, ones on the subdiagonal and zeros elsewhere.
+\textup{(a)} The nonzero eigenvalues of $\Phi$ are exactly the reciprocals of the zeros of
+$\varphi$; hence the spectral radius satisfies $\rho(\Phi)<1$ if and only if
+$\varphi(z)\ne0$ for $\abs z\le1$. \textup{(b)} If $\rho(\Phi)<1$, the recurrent network
+$\mathsf h_t=\Phi\mathsf h_{t-1}+e_1\varepsilon_t$, $X_t=(\vartheta_0,\dots,
+\vartheta_{s-1})\mathsf h_t$, has the unique weakly stationary solution $\mathsf
+h_t=\sum_{j\ge0}\Phi^je_1\varepsilon_{t-j}$, and $X$ solves the ARMA equations
+$\varphi(\mathsf L)X_t=\vartheta(\mathsf L)\varepsilon_t$ with the causal representation
+$X_t=\sum_j\psi_j\varepsilon_{t-j}$, $\psi_j=(\vartheta_0,\dots,\vartheta_{s-1})\Phi^je_1$,
+$\abs{\psi_j}\le C\varrho^j$ for every $\varrho\in(\rho(\Phi),1)$. \textup{(c)} If
+$\varphi$ and $\vartheta$ have no common zeros, a causal weakly stationary solution of the
+ARMA equations exists if and only if $\varphi(z)\ne0$ for $\abs z\le1$
+\cite[Ch.~3]{BrockwellDavis1991}.
+\end{proposition}
+
+\begin{proof}
+(a) If $\Phi v=\lambda v$ with $v\ne0$, rows $2,\dots,s$ give $v_{i-1}=\lambda v_i$, so
+$v=v_s(\lambda^{s-1},\dots,\lambda,1)^\top$ with $v_s\ne0$, and row $1$ gives
+$\sum_j\varphi_j\lambda^{s-j}=\lambda^s$, i.e.\ $\varphi(1/\lambda)=0$ if $\lambda\ne0$.
+Conversely, for a zero $z$ of $\varphi$ (necessarily $z\ne0$) the vector $v$ with
+$\lambda=1/z$ is an eigenvector. (b) By Gelfand's formula $\norm{\Phi^j}\le C\varrho^j$,
+so the series converges in $L^2$ and almost surely and solves the recursion; if $\mathsf
+h$ and $\mathsf h'$ are weakly stationary solutions, $\mathsf h_t-\mathsf h'_t=
+\Phi^J(\mathsf h_{t-J}-\mathsf h'_{t-J})\to0$ in $L^2$. Rows $2,\dots,s$ of the recursion
+show $\mathsf h_t=(\xi_t,\dots,\xi_{t-s+1})$ with $\xi_t:=e_1^\top\mathsf h_t$, and row $1$
+gives $\varphi(\mathsf L)\xi_t=\varepsilon_t$; then $X_t=\vartheta(\mathsf L)\xi_t$ and
+$\varphi(\mathsf L)X_t=\vartheta(\mathsf L)\varphi(\mathsf L)\xi_t=\vartheta(\mathsf
+L)\varepsilon_t$. (c) is cited.
+\end{proof}
+
+\noindent Since $\partial\mathsf h_t/\partial\mathsf h_{t-j}=\Phi^j$, gradients
+back-propagated through time vanish geometrically if $\rho(\Phi)<1$ and explode,
+$\norm{\Phi^j}\ge\rho(\Phi)^j$, if $\rho(\Phi)>1$, as for the Fibonacci recursion of
+\cite[p.~10]{FP} (Remark~\ref{rem:dynamics:fibcorr}): stationarity of the data and
+stability of the recurrent encoder are the same condition. Volatility is filtered by a
+nonlinear recurrent unit.
+
+\begin{theorem}[GARCH$(1,1)$ as a recurrent volatility filter]\label{thm:obscnn:garch}
+Let $(z_t)_{t\in\Z}$ be \iid\ real with $\E z_0=0$, $\E z_0^2=1$, $\kappa:=\E
+z_0^4\in[1,\infty]$, let $\omega>0$, $\alpha>0$, $\beta\ge0$, $\Fc_t:=\sigma(z_s:s\le t)$
+and $A_t:=\beta+\alpha z_t^2$. A \emph{GARCH$(1,1)$ process} is a pair of real processes
+$(\varepsilon_t,\sigma_t)_{t\in\Z}$ with $\sigma_t\ge0$ $\Fc_{t-1}$-measurable,
+$\varepsilon_t=\sigma_tz_t$ and $\sigma_t^2=\omega+\alpha\varepsilon_{t-1}^2+\beta
+\sigma_{t-1}^2$ for all $t$ \cite{Engle1982,Bollerslev1986}.
+\textup{(a)} If $\alpha+\beta<1$, then $\sigma_t^2:=\omega\big(1+\sum_{j\ge1}\prod_{i=1}^j
+A_{t-i}\big)$ is finite almost surely and defines a strictly stationary GARCH$(1,1)$
+process with $\E\varepsilon_t^2=\E\sigma_t^2=\bar\sigma^2:=\omega/(1-\alpha-\beta)$;
+$(\varepsilon_t)$ is an $(\Fc_t)$-martingale difference sequence, hence a weakly stationary
+white noise, and it is the only GARCH$(1,1)$ process with $\sup_t\E\sigma_t^2<\infty$.
+\textup{(b)} If $\alpha+\beta\ge1$, every GARCH$(1,1)$ process has $\E\varepsilon_t^2=
+\E\sigma_t^2=\infty$ for all $t$. Hence a weakly stationary GARCH$(1,1)$ process exists if
+and only if $\alpha+\beta<1$, and then its variance is $\omega/(1-\alpha-\beta)$.
+\textup{(c)} If $\mu_4:=\E A_0^2=(\alpha+\beta)^2+(\kappa-1)\alpha^2<1$, the process of
+\textup{(a)} has finite fourth moments and kurtosis
+\begin{equation}\label{eq:obscnn:kurt}
+\frac{\E\varepsilon_t^4}{(\E\varepsilon_t^2)^2}=\frac{\kappa\,(1-(\alpha+\beta)^2)}{1-(\alpha+\beta)^2-(\kappa-1)\alpha^2}\ \ge\ \kappa .
+\end{equation}
+\textup{(d)} For the process of \textup{(a)} and $h\ge1$, $\E[\sigma_{t+h}^2\mid\Fc_t]=
+\bar\sigma^2+(\alpha+\beta)^{h-1}(\sigma_{t+1}^2-\bar\sigma^2)$; and if
+$\tilde\sigma^2_{t_0}\ge0$ is arbitrary and $\tilde\sigma^2_{t+1}:=\omega+\alpha
+\varepsilon_t^2+\beta\tilde\sigma_t^2$ for $t\ge t_0$, then $\tilde\sigma^2_t-\sigma_t^2=
+\beta^{t-t_0}(\tilde\sigma^2_{t_0}-\sigma^2_{t_0})$. \textup{(e)} \textup{(}Nelson\textup{)}
+A strictly stationary GARCH$(1,1)$ process exists if and only if $\E\log A_0<0$
+\cite{Nelson1990}; since $\E\log A_0\le\log(\alpha+\beta)$ by Jensen's inequality, this is
+weaker than $\alpha+\beta<1$.
+\end{theorem}
+
+\begin{proof}
+(a) By independence $\E\prod_{i=1}^jA_{t-i}=(\alpha+\beta)^j$, so by monotone convergence
+$\E\sigma_t^2=\omega\sum_{j\ge0}(\alpha+\beta)^j=\bar\sigma^2<\infty$. Splitting off the
+factor $A_{t-1}$ gives $\sigma_t^2=\omega+A_{t-1}\sigma_{t-1}^2=\omega+\alpha
+\varepsilon_{t-1}^2+\beta\sigma_{t-1}^2$. $\sigma_t^2$ is a measurable function of
+$(z_{t-1},z_{t-2},\dots)$, so it is $\Fc_{t-1}$-measurable and the pair
+$(\varepsilon_t,\sigma_t)$ is a stationary functional of the \iid\ sequence $(z_t)$. As
+$\sigma_t$ and $z_t$ are independent, $\E\varepsilon_t^2=\E\sigma_t^2$ and
+$\E[\varepsilon_t\mid\Fc_{t-1}]=\sigma_t\E z_t=0$; for $s<t$, $\E[\varepsilon_s
+\varepsilon_t]=\E[\varepsilon_s\E[\varepsilon_t\mid\Fc_{t-1}]]=0$. If $(\varepsilon',
+\sigma')$ is a GARCH$(1,1)$ process with $c:=\sup_t\E\sigma_t'^2<\infty$, iterating
+$\sigma'^2_{s+1}=\omega+A_s\sigma'^2_s$ gives $\sigma'^2_t=\omega(1+\sum_{j=1}^{J-1}
+\prod_{i=1}^jA_{t-i})+\prod_{i=1}^JA_{t-i}\,\sigma'^2_{t-J}$, and the remainder has
+expectation $(\alpha+\beta)^J\E\sigma'^2_{t-J}\le(\alpha+\beta)^Jc\to0$; hence
+$\sigma'^2_t=\sigma_t^2$ almost surely. (b) For any GARCH$(1,1)$ process put
+$c_t:=\E\sigma_t^2\in[0,\infty]$. Independence of $\sigma_t$ and $z_t$ gives
+$\E\varepsilon_t^2=c_t$ and $c_{t+1}=\omega+(\alpha+\beta)c_t$ in $[0,\infty]$; iterating,
+$c_t\ge\omega\sum_{j=0}^{J-1}(\alpha+\beta)^j\ge\omega J$ for every $J$ when
+$\alpha+\beta\ge1$. A weakly stationary GARCH process has $\sup_t\E\sigma_t^2<\infty$, so
+$\alpha+\beta<1$ and (a) applies. (c) By Minkowski's inequality and independence,
+$\norm{\sigma_t^2}_{L^2}\le\omega(1+\sum_j\mu_4^{j/2})<\infty$. Squaring
+$\sigma_{t+1}^2=\omega+A_t\sigma_t^2$ and using independence of $A_t$ and $\sigma_t^2$ and
+stationarity, $\E\sigma^4=\omega^2+2\omega(\alpha+\beta)\bar\sigma^2+\mu_4\E\sigma^4$,
+whence $\E\sigma^4=\omega^2(1+\alpha+\beta)/((1-\alpha-\beta)(1-\mu_4))$, and
+$\E\varepsilon^4=\kappa\E\sigma^4$ gives \eqref{eq:obscnn:kurt}; the inequality holds
+because the denominator is at most $1-(\alpha+\beta)^2$. (d) For $s\ge t+1$,
+$\E[\sigma_{s+1}^2\mid\Fc_t]=\omega+\E[\E[A_s\mid\Fc_{s-1}]\sigma_s^2\mid\Fc_t]=
+\omega+(\alpha+\beta)\E[\sigma_s^2\mid\Fc_t]$, a linear recursion with fixed point
+$\bar\sigma^2$ started at the $\Fc_t$-measurable $\sigma_{t+1}^2$. Both $\tilde\sigma^2$
+and $\sigma^2$ satisfy $x_{t+1}=\omega+\alpha\varepsilon_t^2+\beta x_t$ with the same
+observed returns, so their difference is multiplied by $\beta$ at each step. (e) is
+Nelson's theorem; we do not reproduce the proof.
+\end{proof}
+
+\begin{example}[A volatility filter with explicit numbers]\label{ex:obscnn:garch}
+Take $\omega=0.05$, $\alpha=0.10$, $\beta=0.85$ for daily returns in per cent and
+Gaussian $z_t$ ($\kappa=3$). Then $\bar\sigma^2=1$, i.e.\ a volatility of $1\%$ daily and
+$\sqrt{252}\cdot1\%=15.9\%$ annualized; $\mu_4=0.9025+0.02=0.9225<1$, and the kurtosis is
+$3\cdot0.0975/0.0775=3.774$, heavier-tailed than the normal innovations (a simulation of
+$2\cdot10^6$ steps gives variance $0.997$ and kurtosis $3.74$). Forecasts revert to
+$\bar\sigma^2$ with half-life $\log\frac12/\log0.95=13.5$ days, and the filter forgets its
+initialization like $0.85^t$. For the integrated parameters $(\alpha,\beta)=(0.06,0.94)$
+and any $\omega>0$, part (b) excludes a finite variance, whereas
+$\E\log(0.94+0.06z_0^2)\approx-0.0032<0$: a strictly stationary solution with infinite
+variance exists by part (e).
+\end{example}
+
+\Para{\thesection.7. Learning cross-observers from dependent data.} A deployment produces
+one dependent stream to which the cross-observer is fitted, and bounds for independent
+samples do not apply; \FP{} makes the sampling interval a design variable, \emph{``e.g. 4
+seconds to 4 days''} \cite[p.~8]{FP}.
+
+\begin{definition}[Absolute regularity]\label{def:obscnn:beta}
+For random elements $U,V$ of Polish spaces let $\beta(U,V):=\TV(\Law(U,V),\Law(U)\otimes
+\Law(V))$. For a strictly stationary sequence $Z=(Z_t)_{t\in\Z}$ in a Polish space let
+$\beta_Z(a):=\beta((Z_s)_{s\le0},(Z_s)_{s\ge a})$, $a\in\N$; $Z$ is \emph{$\beta$-mixing}
+\textup{(}absolutely regular\textup{)} if $\beta_Z(a)\to0$.
+\end{definition}
+
+\noindent This agrees with the classical definition through partitions \cite{Bradley2005}.
+Since $\Law(f(U),g(V))$ and $\Law(f(U))\otimes\Law(g(V))$ are the images of $\Law(U,V)$
+and $\Law(U)\otimes\Law(V)$ under $f\times g$, and total variation does not increase under
+a common measurable map, $\beta(f(U),g(V))\le\beta(U,V)$; in particular $\beta_Z$ is
+nonincreasing. Evaluating the two measures on rectangles gives
+$\alpha(\sigma(U),\sigma(V))\le\beta(U,V)$, so $\beta$-mixing implies the strong mixing
+used in Corollary~\ref{cor:obscnn:mixingvar}. An $M$-dependent sequence has $\beta_Z(a)=0$
+for $a>M$, and under regularity conditions on the law of $z_t$ stationary GARCH$(1,1)$
+processes are $\beta$-mixing with geometrically decaying coefficients
+\cite{Carrasco2002mixing}.
+
+\begin{lemma}[Blocking]\label{lem:obscnn:blocking}
+Let $W_1,\dots,W_\mu$ be random elements of Polish spaces with $\beta((W_1,\dots,
+W_{l-1}),W_l)\le b$ for $l=2,\dots,\mu$, and let $\tilde W_1,\dots,\tilde W_\mu$ be
+independent with $\tilde W_l\overset{\mathrm d}=W_l$. Then
+$\TV(\Law(W_1,\dots,W_\mu),\Law(\tilde W_1,\dots,\tilde W_\mu))\le(\mu-1)b$; in
+particular $\abs{\E g(W_{1:\mu})-\E g(\tilde W_{1:\mu})}\le(\mu-1)b$ for every measurable
+$g$ with values in $[0,1]$.
+\end{lemma}
+
+\begin{proof}
+Let $P_l:=\Law(W_1,\dots,W_l)$ and $\tilde P_l:=\bigotimes_{i\le l}\Law(W_i)$. By
+definition $\TV(P_l,P_{l-1}\otimes\Law(W_l))\le b$. For probability measures $P,P',\nu$
+and a measurable set $C$ of the product, $\abs{(P\otimes\nu)(C)-(P'\otimes\nu)(C)}=
+\abs{\int(P-P')(C^y)\,\nu(\dd y)}\le\TV(P,P')$, $C^y$ denoting the section; hence
+$\TV(P_{l-1}\otimes\Law(W_l),\tilde P_l)\le\TV(P_{l-1},\tilde P_{l-1})$, and the triangle
+inequality gives $\TV(P_l,\tilde P_l)\le b+\TV(P_{l-1},\tilde P_{l-1})$. Induction from
+$P_1=\tilde P_1$ gives the bound, and $\int g\,\dd(P-Q)=\int_0^1(P-Q)(g>s)\,\dd s$ gives
+the last statement.
+\end{proof}
+
+\begin{theorem}[Empirical risk minimization on a $\beta$-mixing stream]\label{thm:obscnn:erm}
+Let $Z$ be strictly stationary and $\beta$-mixing in a Polish space $\Zc$, let $\mathfrak
+F$ be a finite class of predictors with measurable losses $\ell_f\colon\Zc\to[0,1]$,
+$R(f):=\E\ell_f(Z_0)$, $\hat R_T(f):=T^{-1}\sum_{t=1}^T\ell_f(Z_t)$, and let $\hat f$
+minimize $\hat R_T$ over $\mathfrak F$. If $T=2a\mu$ with $a,\mu\in\N$, then for every
+$\varepsilon>0$
+\begin{equation}\label{eq:obscnn:erm}
+\Prob\Big(\max_{f\in\mathfrak F}\abs{\hat R_T(f)-R(f)}>\varepsilon\Big)\le4\abs{\mathfrak F}
+e^{-2\mu\varepsilon^2}+2(\mu-1)\beta_Z(a),
+\end{equation}
+and for $\delta>\delta_\circ:=2(\mu-1)\beta_Z(a)$, with probability at least $1-\delta$,
+\begin{equation}\label{eq:obscnn:ermrisk}
+R(\hat f)\le\min_{f\in\mathfrak F}R(f)+2\Big(\frac{\log(4\abs{\mathfrak F}/(\delta-\delta_\circ))}{2\mu}\Big)^{1/2}.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Cut $\{1,\dots,T\}$ into consecutive blocks $I_1,\dots,I_{2\mu}$ of length $a$, put
+$B_l(f):=a^{-1}\sum_{t\in I_l}\ell_f(Z_t)\in[0,1]$, and let $\hat R^{\mathrm o}(f)$ and
+$\hat R^{\mathrm e}(f)$ be the averages of $B_l(f)$ over the $\mu$ odd and the $\mu$ even
+indices $l$. Then $\hat R_T=\frac12(\hat R^{\mathrm o}+\hat R^{\mathrm e})$, so the event in
+\eqref{eq:obscnn:erm} implies $\max_f\abs{\hat R^{\mathrm o}(f)-R(f)}>\varepsilon$ or the
+same for $\hat R^{\mathrm e}$. Consider the odd blocks $W_i:=(Z_t)_{t\in I_{2i-1}}$; the
+blocks $W_1,\dots,W_{i-1}$ are functions of $(Z_s)_{s\le(2i-3)a}$ and $W_i$ of
+$(Z_s)_{s\ge(2i-2)a+1}$, so by stationarity and monotonicity
+$\beta((W_1,\dots,W_{i-1}),W_i)\le\beta_Z(a)$. By Lemma~\ref{lem:obscnn:blocking} the
+probability of the event for the odd blocks exceeds the probability of the same event for
+independent copies $\tilde W_i$ by at most $(\mu-1)\beta_Z(a)$. For independent blocks
+the $B_l(f)$ are \iid\ in $[0,1]$ with mean $R(f)$, and Hoeffding's inequality
+\cite[Theorem~2]{Hoeffding1963} and the union bound give $2\abs{\mathfrak
+F}e^{-2\mu\varepsilon^2}$. The even blocks are treated in the same way. For
+\eqref{eq:obscnn:ermrisk} choose $\varepsilon$ with $4\abs{\mathfrak
+F}e^{-2\mu\varepsilon^2}=\delta-\delta_\circ$ and use $R(\hat f)\le\hat R_T(\hat f)+
+\varepsilon\le\hat R_T(f^*)+\varepsilon\le R(f^*)+2\varepsilon$ for a minimizer $f^*$ of
+$R$.
+\end{proof}
+
+\noindent Blocking arguments of this kind are developed for empirical processes of
+$\beta$-mixing sequences in \cite{Yu1994}, and bounds through algorithmic stability in
+\cite{MohriRostamizadeh2010}. The effective sample size is the number $\mu=T/(2a)$ of
+blocks. If
+$\beta_Z(a)\le C_\circ\varrho^a$ and $a:=\lceil2\log T/\log(1/\varrho)\rceil$, then
+$\delta_\circ\le C_\circ/T$ and the excess risk is of order $(\log\abs{\mathfrak F}\,\log
+T/T)^{1/2}$; predictors from $p$ lags are covered, as $Z_t:=(Y_{t-p},\dots,Y_t)$ has
+$\beta_Z(a)\le\beta_Y(a-p)$. Taking every $a$-th observation (a longer sampling interval)
+gives nearly independent data but discards a fraction $1-1/a$ of the stream, which
+blocking avoids. The brute-force search over architectures, which \emph{``can however
+come with excessive computational cost''} \cite[p.~8]{FP}, is statistically cheap: with
+$c\ge2$ layer types at each of at most $m$ layers, $\log\abs{\mathfrak F}\le\log(2c^m)$ is
+linear in $m$; the cost is computational, not statistical.
+
+\begin{example}[Dependence costs a factor of about six]\label{ex:obscnn:erm}
+Let $T=10^5$, $\abs{\mathfrak F}=1000$, $\delta=0.05$ and $\beta_Z(a)\le2^{-a}$. With
+$a=20$ and $\mu=2500$ blocks, $\delta_\circ\le2\cdot2499\cdot2^{-20}=0.0048$, and
+\eqref{eq:obscnn:ermrisk} bounds the excess risk by $0.095$; with $a=30$ it is $0.116$.
+For $10^5$ independent observations Hoeffding's inequality would give
+$2(\log(2000/0.05)/(2\cdot10^5))^{1/2}=0.015$, a factor $6.6$ smaller.
+\end{example}
+
+\Para{\thesection.8. Multimodal lenses: spectrograms and thermal images.} \FP{} processes
+sound \emph{``by sound-representation in audiogram''} \cite[p.~5]{FP} and considers
+\emph{``the encoding of sound in audiospectograms, and the encoding of temperature via
+InfraRed lenses''} \cite[p.~7]{FP}: lenses (Definition~\ref{def:lenses:lens}) given by a
+time--frequency representation and by a blur followed by noise.
+
+\begin{definition}[Short-time Fourier lens]\label{def:obscnn:stft}
+Let $w\in\ell^1(\Z)$ be real with $\sum_uw(u)^2=1$ (a \emph{window}) and let $X$ be a real
+centred weakly stationary sequence. The \emph{short-time Fourier transform} at time $t$
+and frequency $\lambda\in\mathbf T$ is $J_t(\lambda):=\sum_sw(s-t)X_se^{-i\lambda s}$, and
+the \emph{spectrogram} (audiogram) is $I_t(\lambda):=\abs{J_t(\lambda)}^2/(2\pi)$. With
+the modulated filters $h_\lambda(u):=w(-u)e^{i\lambda u}$ one has $(h_\lambda*X)_t=
+e^{i\lambda t}J_t(\lambda)$, so that $I_t(\lambda)=(U[\lambda]X_t)^2/(2\pi)$: on a grid of
+frequencies the spectrogram is the squared first layer of an obs-CNN tree with a Gabor
+filter bank (Definition~\ref{def:obscnn:tree}).
+\end{definition}
+
+\begin{proposition}[The expected spectrogram is a smoothed spectrum]\label{prop:obscnn:stft}
+In the situation of Definition~\ref{def:obscnn:stft}, with $\hat w(\nu):=\sum_uw(u)
+e^{-iu\nu}$ and $K_w(\nu):=\abs{\hat w(\nu)}^2/(2\pi)$, one has $\int_{\mathbf T}K_w=1$ and,
+for every $t$,
+\begin{equation}\label{eq:obscnn:expspec}
+\E I_t(\lambda)=\int_{\mathbf T}K_w(\lambda-\mu)\,F_X(\dd\mu).
+\end{equation}
+For the rectangular windows $w_W:=W^{-1/2}\ind_{\{1,\dots,W\}}$ the kernel is the Fej\'er
+kernel $K_W(\nu)=\frac{\sin^2(W\nu/2)}{2\pi W\sin^2(\nu/2)}$, and if $F_X$ has a continuous
+density $f_X$, then $\E I_t(\lambda)\to f_X(\lambda)$ uniformly in $\lambda$ as
+$W\to\infty$.
+\end{proposition}
+
+\begin{proof}
+$\E\abs{J_t(\lambda)}^2=\sum_{s,s'}w(s-t)w(s'-t)\gamma_X(s-s')e^{-i\lambda(s-s')}$, and
+inserting $\gamma_X(s-s')=\int e^{i\mu(s-s')}F_X(\dd\mu)$ (absolute convergence, as
+$w\in\ell^1$) gives $\int\abs{\sum_sw(s-t)e^{-is(\lambda-\mu)}}^2F_X(\dd\mu)=
+\int\abs{\hat w(\lambda-\mu)}^2F_X(\dd\mu)$. Parseval's identity gives
+$\int_{\mathbf T}\abs{\hat w}^2=2\pi\sum_uw(u)^2=2\pi$. For $w_W$, summing the geometric
+series gives the Fej\'er kernel; it is nonnegative with integral $1$, and
+$K_W(\nu)\le(2\pi W\sin^2(\eta/2))^{-1}$ for $\eta\le\abs\nu\le\pi$, so
+$\abs{(K_W*f_X)(\lambda)-f_X(\lambda)}\le\sup_{\abs\nu<\eta}\abs{f_X(\lambda-\nu)-
+f_X(\lambda)}+2\norm{f_X}_\infty(2\pi W\sin^2(\eta/2))^{-1}\cdot2\pi$, which tends to $0$
+uniformly by letting first $W\to\infty$ and then $\eta\to0$.
+\end{proof}
+
+\begin{proposition}[Fluctuations of the spectrogram; pooling]\label{prop:obscnn:pooling}
+Let $X$ be \iid\ $\Nor(0,\sigma^2)$, $f\equiv\sigma^2/(2\pi)$ its spectral density, $w=w_W$,
+and $\lambda_j:=2\pi j/W$. For a fixed window position the variables $I(\lambda_j)$,
+$0<j<W/2$, are independent with law $f\cdot\mathrm{Exp}(1)$; in particular $\E
+I(\lambda_j)=f$ but $\Var I(\lambda_j)=f^2$ does not decrease with $W$. The pooled
+statistic $\bar I:=(2L+1)^{-1}\sum_{\abs{j-j_0}\le L}I(\lambda_j)$, for $L<j_0<W/2-L$, has
+law $\frac f{2L+1}\mathrm{Gamma}(2L+1,1)$, mean $f$ and variance $f^2/(2L+1)$.
+\end{proposition}
+
+\begin{proof}
+For $0<j,k<W/2$ the trigonometric sums satisfy $\sum_{s=1}^W\cos(s\lambda_j)
+\cos(s\lambda_k)=\sum_{s=1}^W\sin(s\lambda_j)\sin(s\lambda_k)=\frac W2\ind\{j=k\}$ and
+$\sum_{s=1}^W\cos(s\lambda_j)\sin(s\lambda_k)=0$, because $\sum_{s=1}^We^{2\pi isl/W}=0$
+for integers $l\not\equiv0\pmod W$. Hence the real and imaginary parts of
+$J(\lambda_j)=W^{-1/2}\sum_sX_se^{-is\lambda_j}$, $0<j<W/2$, are independent
+$\Nor(0,\sigma^2/2)$, $\abs{J(\lambda_j)}^2\sim\frac{\sigma^2}2\chi^2_2=\sigma^2\,
+\mathrm{Exp}(1)$, and $I(\lambda_j)=\abs{J(\lambda_j)}^2/(2\pi)\sim f\,\mathrm{Exp}(1)$
+independently in $j$; a sum of $2L+1$ independent $\mathrm{Exp}(1)$ variables is
+$\mathrm{Gamma}(2L+1,1)$.
+\end{proof}
+
+\begin{example}[Spurious peaks and the pooling layer]\label{ex:obscnn:spectrogram}
+For $f\equiv1$ a spectrogram pixel exceeds three times the true spectrum with probability
+$e^{-3}=0.0498$, whatever the window length: one pixel in twenty shows a spurious peak (a
+simulation with $W=64$ and $2\cdot10^4$ windows gives $0.0487$, mean $0.991$, variance
+$0.977$). Averaging $5$ adjacent frequencies, $\Prob(\bar I>3)=\Prob(\mathrm{Gamma}(5,1)>
+15)=e^{-15}\sum_{k\le4}15^k/k!=8.6\cdot10^{-4}$. The pooling allowed by
+\emph{``Up-/Down-sampling by (un)pooling''} \cite[p.~7]{FP} is, in this reading, the
+classical smoothing of the periodogram that makes spectral estimates consistent
+\cite[Ch.~10]{BrockwellDavis1991}.
+\end{example}
+
+\begin{remark}[Locally stationary sound]\label{rem:obscnn:dahlhaus}
+Speech, engine noise and seismic signals are not stationary. Dahlhaus \cite{Dahlhaus1997}
+calls a triangular array $X_{t,T}$, $t\le T$, \emph{locally stationary} if
+$X_{t,T}=\int_{\mathbf T}e^{i\lambda t}A^0_{t,T}(\lambda)\,\xi(\dd\lambda)$ with an
+orthogonal-increment process $\xi$ and $\sup_{t,\lambda}\abs{A^0_{t,T}(\lambda)-
+A(t/T,\lambda)}\le K/T$ for a function $A(u,\lambda)$ continuous in the rescaled time
+$u\in[0,1]$. Then $f(u,\lambda):=\abs{A(u,\lambda)}^2$ is a time-varying spectral density,
+and spectrograms with windows $W\to\infty$, $W/T\to0$ estimate $f(t/T,\cdot)$ by the
+mechanism of Proposition~\ref{prop:obscnn:stft}, with biases from spectral smoothing and
+from time variation; for evolutionary spectra see \cite{Priestley1981}. The window length
+of the audiogram is a bias--variance parameter.
+\end{remark}
+
+\begin{proposition}[The thermal lens: blur, noise and the Wiener filter]\label{prop:obscnn:wiener}
+Let $G:=\Z_N^r$ ($d:=N^r$ sites), let the temperature field $\Theta$ be real, centred,
+Gaussian and stationary on $G$, $\Cov(\Theta(g),\Theta(g'))=c(g-g')$, let
+$\kappa\colon G\to\R$ be the blur of the infrared lens, and let $Y:=\kappa\circledast
+\Theta+\varepsilon$ with white Gaussian noise $\varepsilon$ of variance $\sigma^2>0$
+independent of $\Theta$, where $(\kappa\circledast x)(g):=\sum_{a\in G}\kappa(a)x(g-a)$.
+Put $f_\Theta(\xi):=\sum_gc(g)e^{-2\pi i\ip g\xi/N}\ge0$ and $\hat\kappa(\xi):=\sum_g
+\kappa(g)e^{-2\pi i\ip g\xi/N}$, $\xi\in G$. \textup{(a)} $\E[\Theta\mid Y]=
+\mathsf w\circledast Y$ with $\hat{\mathsf w}=\overline{\hat\kappa}f_\Theta/(\abs{\hat
+\kappa}^2f_\Theta+\sigma^2)$. \textup{(b)} The conditional covariance of $\Theta$ given $Y$
+is stationary with Fourier coefficients $f_\Theta\sigma^2/(\abs{\hat\kappa}^2f_\Theta+
+\sigma^2)$, and the Bayes risk per site is
+\begin{equation}\label{eq:obscnn:wienerrisk}
+\frac1d\E\norm{\Theta-\E[\Theta\mid Y]}^2=\frac1d\sum_{\xi\in G}\frac{f_\Theta(\xi)\,
+\sigma^2}{\abs{\hat\kappa(\xi)}^2f_\Theta(\xi)+\sigma^2},
+\end{equation}
+nonincreasing in each $\abs{\hat\kappa(\xi)}$. \textup{(c)} If $\kappa'=\beta\circledast
+\kappa$ with $\beta$ real and $\abs{\hat\beta}\le1$, the lens $Y':=\kappa'\circledast\Theta+
+\varepsilon'$, with $\varepsilon'$ distributed as $\varepsilon$, is a garbling of $Y$
+(Definition~\ref{def:lenses:blackwell}); hence every decision maker weakly prefers the
+sharper lens $Y$ (Theorem~\ref{thm:lenses:garbling}).
+\end{proposition}
+
+\begin{proof}
+Let $\mathcal U$ be the unitary discrete Fourier transform on $\C^G$. By the convolution
+theorem on the finite abelian group $G$, convolution by $\kappa$ is the matrix
+$\mathbf K=\mathcal U^*\diag(\hat\kappa)\mathcal U$, the covariance matrix of $\Theta$ is
+$\mathbf C=\mathcal U^*\diag(f_\Theta)\mathcal U$ (so $f_\Theta\ge0$), and $\mathbf
+K^\top=\mathbf K^*=\mathcal U^*\diag(\overline{\hat\kappa})\mathcal U$ since $\kappa$ is
+real. Lemma~\ref{lem:obscnn:gausscond} with $U=\Theta$, $V=Y$ gives $\E[\Theta\mid Y]=
+\mathbf C\mathbf K^\top(\mathbf K\mathbf C\mathbf K^\top+\sigma^2I)^{-1}Y$ and the
+conditional covariance $\mathbf C-\mathbf C\mathbf K^\top(\mathbf K\mathbf C\mathbf K^\top+
+\sigma^2I)^{-1}\mathbf K\mathbf C$; all matrices are diagonal in the Fourier basis, which
+gives (a) and the Fourier coefficients in (b), and the risk is the normalized trace of the
+conditional covariance. Monotonicity is that of $x\mapsto f\sigma^2/(xf+\sigma^2)$. (c) Let
+$\varepsilon''$ be centred Gaussian, stationary, independent of $(\Theta,\varepsilon)$, with
+Fourier coefficients $\sigma^2(1-\abs{\hat\beta}^2)\ge0$ (even, as $\beta$ is real). Then
+$\beta\circledast Y+\varepsilon''=\kappa'\circledast\Theta+(\beta\circledast\varepsilon+
+\varepsilon'')$, and the noise in brackets is Gaussian, independent of $\Theta$, with Fourier
+coefficients $\sigma^2\abs{\hat\beta}^2+\sigma^2(1-\abs{\hat\beta}^2)=\sigma^2$, i.e.\
+white with variance $\sigma^2$. So $(\Theta,Y')$ has the law of $(\Theta,\beta\circledast
+Y+\varepsilon'')$, and $Y'$ arises from $Y$ through the Markov kernel $y\mapsto
+\Law(\beta\circledast y+\varepsilon'')$.
+\end{proof}
+
+\noindent By the fast Fourier transform, (a) costs $O(d\log d)$ operations against
+$O(d^3)$ in general (Remark~\ref{rem:obscnn:kalmancost}). For a white temperature field
+($f_\Theta\equiv1$) on $\Z_{64}$, $\sigma^2=0.1$ and the blur $\kappa=\frac12(\delta_0+
+\delta_1)$, with $\abs{\hat\kappa(\xi)}^2=\cos^2(\pi\xi/N)$, the risk
+\eqref{eq:obscnn:wienerrisk} per site is $0.0909$ without blur, $0.3015$ with the blur
+(limit $(0.1/1.1)^{1/2}=0.30151$ as $N\to\infty$) and $0.4430$ with the blur applied
+twice, a garbling by (c): frequencies near $\xi=N/2$ are erased by the lens, and no
+filter recovers them.
+
+\Para{Variation over the count of data-nodes and high dimensionality.} \emph{Count of
+data-nodes.} For fixed order $m$ the CombPer counts are polynomial in $n$: $n^m$ tuples
+and $\binom{n+m-1}m\sim\binom nm\sim n^m/m!$ orbits and combinations; they are exponential
+in $m$, and for $m=n$, as in the last line of the display of \cite[p.~6]{FP}, there are
+$n^n$ tuples and at most $\frac124^n$ orbits (Proposition~\ref{prop:obscnn:combper}).
+CombPer losses improve at the rate $1/n$, uniformly: $\frac{m^2}n\sigma_1^2\le\Var U_n\le
+\frac mn\sigma_m^2$ (Theorem~\ref{thm:obscnn:hoeffding}), which is $O(m^2/n)$ when
+$\sigma_c^2$ grows at most linearly in $c$, and $V$-statistics differ by $O(m^2/n)$
+(Proposition~\ref{prop:obscnn:vstat}); permutation tests are valid for every $n$, the
+smallest attainable $p$-value being the proportion of group elements at which the
+statistic attains its maximum ($\frac1{10}$ for two against three of five nodes). In
+regime R3 a node
+count $\mathsf n$ independent of the node data leaves $U_{\mathsf n}$ conditionally
+unbiased on $\{\mathsf n\ge m\}$, with $\E[(U_{\mathsf n}-\theta)^2\mid\mathsf n\ge m]\le
+m\sigma_m^2\E[\mathsf n^{-1}\mid\mathsf n\ge m]$; in R4 the $U$-statistics of arriving
+nodes form a reversed martingale and converge almost surely, and in R5 the limit is
+$\int\ell\,\dd\Xi^{\otimes m}$ (Proposition~\ref{prop:obscnn:exch}); for a continuum of
+nodes with a node distribution $\nu$ the reduction becomes $\int\ell(X^{v_1},\dots,X^{v_m})\,
+\nu^{\otimes m}(\dd v)$, with the laws of large numbers of Section~\ref{sec:count}. A
+joint state-space model of $n$ nodes has state dimension $\sum_vd_v$ and Kalman cost
+$O((\sum_vd_v)^3)$ per step, and an unrestricted linear recursion for the vectorized
+conditional covariance of $n$ assets, the multivariate analogue of GARCH$(1,1)$, has
+$N_\ast+2N_\ast^2$ coefficients, $N_\ast=n(n+1)/2$: $465$ for $n=5$ and of order $n^4/2$
+in general. \emph{Dimension at a node.} Theorem~\ref{thm:obscnn:energy} and
+\eqref{eq:obscnn:bessel} hold for every number of channels and every lattice dimension
+$r$; there are fewer than $2C_0k^m$ expected coefficients up to depth $m$, whatever the
+number $T^r$ of sites (Proposition~\ref{prop:obscnn:count}), each estimated at the rate
+$T^{-r/2}$ with the constants of Corollary~\ref{cor:obscnn:mixingvar}. A layer has
+$C_oC_iK^r+C_o$ parameters; with many input channels, $C_i=d_v$, it is a
+high-dimensional distributed-lag regression that requires the methods of
+Section~\ref{sec:highdim}. $U$-statistics are dimension-free: in
+Example~\ref{ex:obscnn:trace} the relative variance is $2/((n-1)r_{\mathrm{eff}})\le
+2/(n-1)$, also for $d=\infty$. The Kalman filter costs $O(d^3)$ and degrades through rank
+deficiency and spurious correlations (Remark~\ref{rem:obscnn:kalmancost}), whereas
+stationary scenes cost $O(d\log d)$ (Proposition~\ref{prop:obscnn:wiener}); the proofs of
+Lemma~\ref{lem:obscnn:gausscond} and Theorem~\ref{thm:obscnn:kalman} use only covariances
+and independence and carry over, with operators in place of matrices, to states in a
+separable Hilbert space (regime D3) with bounded $A_t$, trace-class $P_0,Q_t$ and
+finite-dimensional observations. In Theorem~\ref{thm:obscnn:erm} the dimension enters
+only through $\log\abs{\mathfrak F}$, linear in the depth of the searched architectures,
+and pooling $2L+1$ spectrogram cells divides their variance by $2L+1$
+(Proposition~\ref{prop:obscnn:pooling}).

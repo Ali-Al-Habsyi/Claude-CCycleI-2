@@ -1,0 +1,1315 @@
+% =====================================================================
+%  Section 1 (tag: prelim) -- sections/s01_prelim.tex
+%  STOCHASTIC PRELIMINARIES [PROBABILITY, FILTRATIONS, MARTINGALES,
+%  INFORMATION AND THE DATA-NODE SYSTEM]
+% =====================================================================
+\PartTitle{STOCHASTIC PRELIMINARIES}{PROBABILITY, FILTRATIONS, MARTINGALES, INFORMATION AND THE DATA-NODE SYSTEM}\label{sec:prelim}
+
+\Para{Correspondence with \FP.} The proposal \cite{FP} describes itself as a \emph{``Project
+Progress-Essay, Research Proposal. (Formalize later)''}, states that its \emph{``Outline of
+Continuous Pursuit gains from modern commentary''}, and names as its aim \emph{``a grand
+theorizer, a grand observer''} \cite[p.~1]{FP}. This paper carries out the deferred formalization
+in probability, statistics, financial mathematics and econometrics, and the present section fixes
+its language. First, the loop \emph{``The device subsequently observes, learns, observes, learns,
+.\ .\ .\ ., until reached terminal criterion.''} \cite[p.~5]{FP} becomes an interaction law
+constructed by the theorem of Ionescu-Tulcea (Corollary~\ref{cor:prelim:interaction}) together with a
+stopping time of the filtration of histories (Definition~\ref{def:prelim:filtration}); the
+statements that \emph{``histories may be used since chronology bears more importance to
+functionality''} and \emph{``It is the evolution in its entirety that must be defined.''}
+\cite[p.~8]{FP} become the notions of filtration, adaptedness and the law of a whole process
+(Theorem~\ref{thm:prelim:kolmogorov}). Second, \emph{``Deployment of algorithms are dependent on
+synchronization in index, by synchronization in time-indices and by synchronization in
+location-indices''}, with \emph{``Time-delay poses no obstacle to synchronization over indices that
+include a time-index.''} and \emph{``for synchronization over indices other than time does one need
+a sense of order over the indices more than enumeration''} \cite[p.~8]{FP}, becomes a theory of
+registrations and sampling maps (Definition~\ref{def:prelim:sync}) with an identification theorem
+(Proposition~\ref{prop:prelim:sync}). Third, \emph{``Examples for virtual spaces of observables include
+Financial Time Series Databases (Large Scale Cyberspace).''} \cite[p.~1]{FP} and \emph{``Applications
+in financial time-series owe their origin in databases on elementary trade.''} \cite[p.~2]{FP} become
+data-node systems whose nodes are assets and marked point processes of trades
+(Definition~\ref{def:prelim:trades}). Fourth, \emph{``Start rudimentarily with 5 nodes.''}
+\cite[p.~16]{FP}, \emph{``Neuro-image by IC-scan in higher-dimensions.''} \cite[p.~1]{FP} and
+\emph{``Information density $\Df$ is without bound.''} \cite[p.~17]{FP} become the regimes (R1)--(R5)
+of the count of data-nodes and (D1)--(D3) of the dimension at a node
+(Definition~\ref{def:prelim:nodes}), and \emph{``the agent's necessity follows the unobservability of
+one dataspace in its completion''} \cite[p.~8]{FP} becomes the $\sigma$-algebra $\Fc_S$ of an observer
+with access to a set $S$ of nodes (Lemma~\ref{lem:prelim:nodesets}). Fifth, the martingale,
+information-theoretic and concentration tools on which later sections rest are proved or precisely
+cited, with the dependence on the number of nodes and on the dimension made explicit.
+Remark~\ref{rem:prelim:principle} states the principle of formalization,
+Table~\ref{tab:prelim:dictionary} applies it to the whole proposal, and Remark~\ref{rem:prelim:scope}
+lists the passages without mathematical content.
+
+\Para{\thesection.1. The principle of formalization and standing conventions.}
+
+\begin{remark}[Principle of formalization]\label{rem:prelim:principle}
+Every notion of \FP{} that carries mathematical content is assigned a formal object of probability
+theory, statistics, financial mathematics or econometrics (a probability space, a random element of a
+Polish space, a Markov kernel, a filtration, a stopping time, a statistical experiment, a stochastic
+process, a controlled Markov process, an estimator, a market model, or a precisely stated problem);
+deterministic mathematics enters only as a tool. (i) Each assertion of \FP{} with mathematical content
+is proved, attributed to the literature with a precise reference, recorded as an open problem, or
+labelled as an analogy; an incorrect assertion is replaced by a correct statement with proof and a
+remark ``Correction to \FP''. (ii) No statement of this paper claims a solution of, or progress on,
+an open problem; the Millennium Prize Problems listed in \FP{} remain open, except the Poincar\'e
+conjecture, proved by Perelman \cite{Perelman2002,Perelman2003} (Section~\ref{sec:millennium}). (iii)
+The count $n$ of data-nodes and the dimensions $d_v$ are explicit parameters of every result, whose
+behaviour in the regimes of Definition~\ref{def:prelim:nodes} is stated. (iv) The objects of this
+section are fixed once and for all; Table~\ref{tab:prelim:dictionary} records where later sections
+specialize them.
+\end{remark}
+
+\begin{notation}[Standing conventions]\label{not:prelim:conventions}
+Random elements live on a probability space $(\Omega,\Fc,\Prob)$. A \emph{Polish space} is a
+separable completely metrizable space with its Borel $\sigma$-algebra $\Bor(\Xc)$; a \emph{standard
+Borel space} is a measurable space isomorphic to a Borel subset of a Polish space. Countable products
+and disjoint unions of Polish spaces are Polish, and so are $\R^d$, separable Hilbert spaces $\Hc$,
+$C([0,T];\R^d)$ and the Skorokhod space $D([0,T];\R^d)$; standard Borel spaces of equal cardinality
+are isomorphic (Kuratowski, \cite{Kechris1995classical}). $\Pc(\Xc)$ carries the weak topology
+($\mu_k\to\mu$ iff $\int f\dd\mu_k\to\int f\dd\mu$ for bounded continuous $f$); it is Polish when
+$\Xc$ is, with Borel $\sigma$-algebra generated by the maps $\mu\mapsto\mu(A)$
+\cite{Billingsley1999,Kechris1995classical}. Logarithms are natural, $\log_2$ is binary, and
+(in)equalities between random variables hold almost surely.
+\end{notation}
+
+\Para{\thesection.2. Markov kernels, conditional laws and disintegration.} Every arrow of the
+architecture of \FP{} (interpretation, representation, navigation, inspection, correction
+\cite[p.~3]{FP}) and every \emph{``interlink''} between data-nodes \cite[p.~16]{FP} maps an input to an
+output with an input-dependent uncertainty, and \FP{} notes that \emph{``Stochasticity in $p(a|s)$
+stems from device imperfection or action stochasticity, although determinism in $p(a|s)$ is no
+obstacle.''} \cite[p.~8]{FP}. The formal object is the Markov kernel.
+
+\begin{definition}[Markov kernel; composition]\label{def:prelim:kernel}
+Let $(\Xc,\mathcal A)$, $(\Yc,\mathcal B)$, $(\Zc,\mathcal C)$ be measurable spaces. A \emph{Markov
+kernel} $K\colon\Xc\to\Pc(\Yc)$ is a map $K\colon\Xc\times\mathcal B\to[0,1]$ such that $K(x,\cdot)$ is
+a probability measure for every $x$ and $x\mapsto K(x,B)$ is measurable for every $B$. We write
+$Kf(x)=\int f(y)\,K(x,\dd y)$, and for $\mu\in\Pc(\Xc)$: (a) the \emph{output law} $\mu
+K(B)=\int\mu(\dd x)K(x,B)$; (b) the \emph{joint law} $\mu\otimes K$ with $(\mu\otimes K)(A\times
+B)=\int_A\mu(\dd x)K(x,B)$; (c) for $L\colon\Xc\to\Pc(\Yc)$ and $K\colon\Yc\to\Pc(\Zc)$ the
+\emph{composition} ``first $L$, then $K$'', $(LK)(x,\dd z)=\int L(x,\dd y)K(y,\dd z)$; (d) for a
+measurable map $f$ the \emph{deterministic kernel} $\delta_f(x,\cdot)=\delta_{f(x)}$. Statistically $K$
+is the experiment $(K(x,\cdot))_{x\in\Xc}$; econometrically $K(x,\cdot)$ is the conditional law of an
+outcome given covariates $x$; in a market it is the law of next period's prices given today's state.
+\end{definition}
+
+\begin{lemma}[Calculus of kernels]\label{lem:prelim:kernels}
+(a) For measurable $f\colon\Xc\times\Yc\to[0,\infty]$, $x\mapsto\int f(x,y)K(x,\dd y)$ is measurable.
+(b) $\mu\otimes K$ is a unique probability measure with marginals $\mu$ and $\mu K$, and $\int
+f\,\dd(\mu\otimes K)=\int\mu(\dd x)\int f(x,y)K(x,\dd y)$ for measurable $f\ge0$. (c) $LK$ and $\delta_f$
+are Markov kernels, $(LK)M=L(KM)$ for every Markov kernel $M$ from $\Zc$, $\mu(LK)=(\mu L)K$, and
+$(K\delta_g)(x,\cdot)=K(x,\cdot)\circ g^{-1}$ for measurable $g$.
+\end{lemma}
+
+\begin{proof}
+(a) The class of $D\in\mathcal A\otimes\mathcal B$ for which $x\mapsto K(x,D_x)$ is measurable,
+$D_x=\{y:(x,y)\in D\}$, contains the $\pi$-system of rectangles ($K(x,(A\times B)_x)=\ind_A(x)K(x,B)$)
+and is closed under proper differences and increasing unions; by Dynkin's $\pi$--$\lambda$ theorem it is
+$\mathcal A\otimes\mathcal B$. Linearity and monotone convergence extend this to $f\ge0$. (b) By (a),
+$D\mapsto\int\mu(\dd x)K(x,D_x)$ is defined, countably additive by monotone convergence, and has the
+prescribed values on rectangles, which determine it. (c) Measurability of $(LK)(\cdot,C)$ follows from
+(a) applied to $(x,y)\mapsto K(y,C)$; the identity $\int g\,\dd(LK)(x,\cdot)=\int L(x,\dd y)\int
+g(z)K(y,\dd z)$, valid for indicators and hence for $g\ge0$, applied to $g=M(\cdot,E)$ gives
+associativity, and integration against $\mu$ gives $\mu(LK)=(\mu L)K$.
+\end{proof}
+
+\begin{theorem}[Regular conditional laws; disintegration; {\cite[Chapter~6]{Kallenberg2002}}]\label{thm:prelim:disint}
+Let $\xi$ be a random element of a measurable space $\Xc$ and $\eta$ one of a standard Borel space
+$\Yc$. There is a Markov kernel $K\colon\Xc\to\Pc(\Yc)$, unique up to a $\Law(\xi)$-null set, with
+$\Prob(\eta\in B\mid\xi)=K(\xi,B)$ a.s.\ for all $B$; equivalently every $\pi\in\Pc(\Xc\times\Yc)$ with
+first marginal $\mu$ is $\mu\otimes K$ for some $K$. For a sub-$\sigma$-algebra $\Gc$ there is a
+$\Gc$-measurable kernel version of $\Prob(\eta\in\cdot\mid\Gc)$. We do not reproduce the proof.
+\end{theorem}
+
+We write $\Prob_{\eta\mid\xi=x}=K(x,\cdot)$ (a regular conditional law). Conversely, every kernel is
+the law of a structural equation with an independent disturbance.
+
+\begin{proposition}[Structural representation of a kernel]\label{prop:prelim:structural}
+Let $\Yc$ be standard Borel and $K\colon\Xc\to\Pc(\Yc)$ a Markov kernel. There is a measurable
+$g\colon\Xc\times(0,1)\to\Yc$ with $K(x,\cdot)=\Law(g(x,U))$ for all $x$, $U$ uniform on $(0,1)$; if
+$U$ is independent of a random element $\xi$ of $\Xc$, then $\Law(\xi,g(\xi,U))=\Law(\xi)\otimes K$.
+For $\Yc=\R$ one may take the conditional quantile function $g(x,u)=\inf\{y:K(x,(-\infty,y])\ge u\}$.
+\end{proposition}
+
+\begin{proof}
+For $\Yc=\R$ let $F(x,y)=K(x,(-\infty,y])$. For $u\in(0,1)$ the set $\{y:F(x,y)\ge u\}$ is nonempty,
+bounded below and closed (right-continuity), so $g(x,u)\in\R$ and $g(x,u)\le y\iff u\le F(x,y)$. Hence
+$\{g\le y\}=\{(x,u):u\le F(x,y)\}$ is measurable and $\Prob(g(x,U)\le y)=F(x,y)$. In general, transport
+$K$ to $\R$ by a Borel isomorphism $\varphi$ of $\Yc$ onto a Borel set $B\subseteq\R$, take the quantile
+representation $g'$ there, and put $g=\varphi^{-1}\circ g'$ on $\{g'\in B\}$ and $g=y_0$ elsewhere;
+$\Prob(g'(x,U)\in B)=1$. The last claim follows from Fubini's theorem:
+$\Prob(\xi\in A,g(\xi,U)\in C)=\int_AK(x,C)\Law(\xi)(\dd x)$.
+\end{proof}
+
+In econometric terms $\eta=g(\xi,U)$ is a nonseparable structural equation, and the device
+imperfection of \FP{} is the disturbance $U$. The structural function is not identified by the
+kernel: $g(x,T(u))$ represents the same kernel for every Lebesgue-measure-preserving map $T$ of
+$(0,1)$, and only a normalization such as monotonicity in $u$ pins it down; questions of this kind
+recur in Sections~\ref{sec:walker} and~\ref{sec:dynamics}.
+
+\begin{proposition}[Chapman--Kolmogorov]\label{prop:prelim:ck}
+Let $\Sp$ be standard Borel and $(X_t)_{t\in\N_0}$ an $\Filt$-adapted process in $\Sp$ that is Markov
+with transition kernels $P_{s,t}$, $s\le t$: $\Prob(X_t\in B\mid\Fc_s)=P_{s,t}(X_s,B)$ a.s. Then for
+$s\le t\le u$
+\begin{equation}\label{eq:prelim:ck}
+P_{s,u}(X_s,\cdot)=(P_{s,t}P_{t,u})(X_s,\cdot)\qquad\text{a.s.}
+\end{equation}
+Conversely, for one-step kernels $P_1,P_2,\dots$ the kernels $P_{s,t}=P_{s+1}\cdots P_t$ satisfy
+$P_{s,u}=P_{s,t}P_{t,u}$ identically, and $P^{s+t}=P^sP^t$ in the homogeneous case.
+\end{proposition}
+
+\begin{proof}
+The Markov property extends to $\E[f(X_t)\mid\Fc_s]=\int f\,\dd P_{s,t}(X_s,\cdot)$ for bounded
+measurable $f$. By the tower property with $f=P_{t,u}(\cdot,B)$, $\Prob(X_u\in
+B\mid\Fc_s)=\E[P_{t,u}(X_t,B)\mid\Fc_s]=(P_{s,t}P_{t,u})(X_s,B)$. Both sides of \eqref{eq:prelim:ck}
+are probability measures agreeing a.s.\ on each set of a countable generating $\pi$-system, hence a.s.\
+everywhere. The converse is Lemma~\ref{lem:prelim:kernels}(c).
+\end{proof}
+
+\begin{example}[A two-regime market and a two-link inquiry]\label{ex:prelim:regime}
+(a) Let $\Sp=\{1,2\}$ be a ``calm'' and a ``turbulent'' regime, the hidden state of the
+regime-switching models of econometrics \cite{Hamilton1994}, with transition matrix $P$ of rows
+$(0.9,0.1)$ and $(0.2,0.8)$. By \eqref{eq:prelim:ck} the two-period kernel $P^2$ has rows $(0.83,0.17)$
+and $(0.34,0.66)$; the stationary law is $(\frac23,\frac13)$, the mean sojourn times are $10$ and $5$ periods, and the rows of
+$P^{10}$ are $(0.676,0.324)$ and $(0.648,0.352)$. (b) Let $K_1(x,\cdot)=\Nor(0.6x,0.64)$ and
+$K_2(y,\cdot)=\Nor(0.6y,0.64)$ be two links of an inquiry $D_1\to D_2\to D_5$ \cite[p.~16]{FP}. By
+Proposition~\ref{prop:prelim:structural}, $y=0.6x+0.8U_1$ and $z=0.6y+0.8U_2$ with independent standard
+normal $U_i$, so $(K_1K_2)(x,\cdot)=\Nor(0.36x,0.8704)$; with input $\Nor(0,1)$ every output is
+$\Nor(0,1)$ and the input--output correlation is $0.36=0.6^2$. Section~\ref{sec:star} studies such
+compositions along all inquiry paths of a DL-StarSystem.
+\end{example}
+
+\Para{\thesection.3. Filtrations, stopping times and the terminal criterion.} That
+\emph{``chronology bears more importance to functionality''} \cite[p.~8]{FP} means that decisions at
+time $t$ may use the history up to $t$ only. The formal objects are filtrations and stopping times.
+
+\begin{definition}[Filtration; adapted and predictable processes; stopping times]\label{def:prelim:filtration}
+Let $\mathbb T=\N_0$ (discrete time), or $\mathbb T=[0,T]$ or $[0,\infty)$ (continuous time). (a) A
+\emph{filtration} $\Filt=(\Fc_t)_{t\in\mathbb T}$ is an increasing family of sub-$\sigma$-algebras of
+$\Fc$; $\Fc_\infty=\sigma(\bigcup_t\Fc_t)$; the \emph{natural filtration} (history) of a process $X$ is
+$\Fc^X_t=\sigma(X_s:s\le t)$. (b) A process $X$ is \emph{adapted} if $X_t$ is $\Fc_t$-measurable for
+all $t$; in discrete time it is \emph{predictable} if $X_0$ is $\Fc_0$- and $X_t$ is
+$\Fc_{t-1}$-measurable ($t\ge1$); in continuous time the predictable $\sigma$-algebra on
+$\Omega\times\mathbb T$ is generated by the adapted left-continuous processes, and $X$ is
+\emph{progressively measurable} if $(\omega,s)\mapsto X_s(\omega)$ is $\Fc_t\otimes\Bor([0,t])$-measurable
+on $\Omega\times[0,t]$ for all $t$. (c) A \emph{stopping time} is a map $\tau\colon\Omega\to\mathbb
+T\cup\{\infty\}$ with $\{\tau\le t\}\in\Fc_t$ for all $t$, and $\Fc_\tau=\{A\in\Fc_\infty:A\cap\{\tau\le
+t\}\in\Fc_t\ \forall t\}$. (d) In continuous time $\Filt$ satisfies the \emph{usual conditions} if
+$\Fc_t=\bigcap_{s>t}\Fc_s$ for all $t$ and $\Fc_0$ contains the $\Prob$-null sets; a process is
+\emph{\cadlag} if its paths are right-continuous with left limits. In discrete time $\tau$ is a
+stopping time if and only if $\{\tau=t\}\in\Fc_t$ for all $t$.
+\end{definition}
+
+\begin{lemma}[Elementary properties]\label{lem:prelim:stopping}
+In discrete time let $\sigma,\tau$ be stopping times and $X$ an adapted process in $(E,\mathcal E)$.
+(a) $\Fc_\tau$ is a $\sigma$-algebra and $\tau$ is $\Fc_\tau$-measurable. (b) If $\sigma\le\tau$, then
+$\Fc_\sigma\subseteq\Fc_\tau$. (c) $\sigma\wedge\tau$ and $\sigma\vee\tau$ are stopping times. (d)
+$\{X_\tau\in B,\tau<\infty\}\in\Fc_\tau$ for $B\in\mathcal E$.
+\end{lemma}
+
+\begin{proof}
+(a) $A^c\cap\{\tau\le t\}=\{\tau\le t\}\setminus(A\cap\{\tau\le t\})$ and countable unions are clear;
+$\{\tau\le s\}\cap\{\tau\le t\}=\{\tau\le s\wedge t\}\in\Fc_t$. (b) $A\cap\{\tau\le t\}=(A\cap\{\sigma\le
+t\})\cap\{\tau\le t\}$. (c) $\{\sigma\wedge\tau\le t\}=\{\sigma\le t\}\cup\{\tau\le t\}$ and
+$\{\sigma\vee\tau\le t\}=\{\sigma\le t\}\cap\{\tau\le t\}$. (d) $\{X_\tau\in B,\tau<\infty\}\cap\{\tau\le
+t\}=\bigcup_{s\le t}\{X_s\in B,\tau=s\}\in\Fc_t$.
+\end{proof}
+
+\begin{proposition}[Terminal criteria are stopping times]\label{prop:prelim:hitting}
+In discrete time let $C=(C_t)$ be an adapted $\{0,1\}$-valued process, $C_t=1$ meaning that a
+\emph{terminal criterion} is met at time $t$. Then $\tau_C=\inf\{t:C_t=1\}$ ($\inf\emptyset=\infty$) is a
+stopping time, and every stopping time is of this form. In particular the first hitting time
+$\inf\{t:X_t\in B_t\}$ of target sets $B_t\in\mathcal E$ by an adapted process is a stopping time. A
+last-exit time $\lambda=\sup\{t\le N:X_t\in B\}$ is in general not a stopping time.
+\end{proposition}
+
+\begin{proof}
+$\{\tau_C\le t\}=\bigcup_{s\le t}\{C_s=1\}\in\Fc_t$; conversely $\tau=\tau_C$ for $C_t=\ind_{\{\tau\le
+t\}}$; hitting times are the case $C_t=\ind_{B_t}(X_t)$. For the last claim let $X_0=0$, let
+$X_1,X_2$ be independent and uniform on $\{0,1\}$, $\Fc_t=\sigma(X_0,\dots,X_t)$, $B=\{1\}$, $N=2$ and
+$\sup\emptyset=0$; then $\{\lambda=1\}=\{X_1=1,X_2=0\}$ has conditional probability
+$\frac12\ind_{\{X_1=1\}}$ given $\Fc_1$, which is not an indicator, so $\{\lambda=1\}\notin\Fc_1$.
+\end{proof}
+
+The \emph{``terminal criterion''} of \cite[p.~5]{FP} is thus a stopping time of the filtration
+generated by the device's actions and observations: in statistics the stopping rule of a sequential
+test \cite{Wald1945}, in finance the first passage of a price through a barrier (a stop-loss order, the
+knock-out time of a barrier option) or the exercise time of an American option, in econometrics a
+data-dependent sample size. Non-anticipation has a measurable value:
+
+\begin{example}[The value of anticipation]\label{ex:prelim:prophet}
+Let $X_1,X_2$ be independent and uniform on $[0,1]$, $\Fc_1=\sigma(X_1)$, $\Fc_2=\sigma(X_1,X_2)$.
+Stopping at the larger observation is not a stopping rule and yields $\E\max(X_1,X_2)=\frac23$. For a
+stopping time $\tau\in\{1,2\}$, $\{\tau=1\}=\{X_1\in B\}$ for a Borel set $B$, and by independence $\E
+X_\tau=\E[X_1\ind_B(X_1)+\frac12\ind_{B^c}(X_1)]\le\E\max(X_1,\frac12)=\frac58$, with equality for
+$B=[\frac12,1]$. The gap $\frac1{24}$ is the value of anticipating the future; in a market it is the value
+of insider information, which Sections~\ref{sec:lenses} and~\ref{sec:oagsi} measure by mutual
+information.
+\end{example}
+
+\begin{remark}[Continuous time]\label{rem:prelim:ctime}
+For a right-continuous adapted process and an open set $G$, $\tau_G=\inf\{t:X_t\in G\}$ satisfies
+$\{\tau_G<t\}\in\Fc_t$ and is a stopping time if $\Filt$ is right-continuous; for continuous $X$ and
+closed $F$, $\tau_F$ is a stopping time \cite[Chapter~1]{KaratzasShreve1991}. Under the usual
+conditions martingales have \cadlag{} modifications, and the results of \thesection.4 hold for
+right-continuous (super)martingales on $[0,\infty)$ \cite[Chapter~1]{KaratzasShreve1991},
+\cite[Chapter~II]{RevuzYor1999}. Continuous-time filtrations in this paper satisfy the usual
+conditions and processes are \cadlag.
+\end{remark}
+
+\Para{\thesection.4. Martingales, optional stopping and likelihood ratios.} The martingale is the
+formal object behind a fair game, a discounted price under a pricing measure, and the forecast errors
+of a time series.
+
+\begin{definition}[Martingales]\label{def:prelim:martingale}
+An adapted real process $M$ with $\E|M_t|<\infty$ is a \emph{martingale} if $\E[M_t\mid\Fc_s]=M_s$ for
+$s\le t$, a \emph{supermartingale} if $\E[M_t\mid\Fc_s]\le M_s$, a \emph{submartingale} if
+$\E[M_t\mid\Fc_s]\ge M_s$. An integrable process with values in $\R^d$ or in a separable Hilbert space
+$\Hc$ is a martingale if every $\ip h M$ is. In discrete time $D_t=M_t-M_{t-1}$ are the
+\emph{martingale differences} (innovations).
+\end{definition}
+
+Discounted prices are martingales under a pricing measure, as anticipated by Samuelson
+\cite{Samuelson1965} and made precise by the fundamental theorem of asset pricing
+(Theorem~\ref{thm:continuum:ftap}); a time series splits into a predictable part and innovations:
+
+\begin{proposition}[Doob decomposition]\label{prop:prelim:doobdec}
+An adapted integrable process $X$ in discrete time has a unique decomposition $X_t=X_0+M_t+A_t$ with
+$M$ a martingale, $A$ predictable and $M_0=A_0=0$, namely
+\begin{equation}\label{eq:prelim:doobdec}
+A_t=\sum_{k=1}^t\E[X_k-X_{k-1}\mid\Fc_{k-1}],\qquad M_t=\sum_{k=1}^t\bigl(X_k-\E[X_k\mid\Fc_{k-1}]\bigr).
+\end{equation}
+$X$ is a sub- (super-)martingale if and only if $A$ is nondecreasing (nonincreasing). For a
+square-integrable martingale $M$, $M_t^2-\langle M\rangle_t$ is a martingale, where $\langle
+M\rangle_t=\sum_{k\le t}\E[(M_k-M_{k-1})^2\mid\Fc_{k-1}]$ is the cumulated conditional variance.
+\end{proposition}
+
+\begin{proof}
+\eqref{eq:prelim:doobdec} has the stated properties. If $X_0+M'+A'$ is another decomposition, $N=M-M'=A'-A$
+is a predictable martingale with $N_0=0$, so $N_t=\E[N_t\mid\Fc_{t-1}]=N_{t-1}=\dots=0$. The increments
+$A_t-A_{t-1}=\E[X_t-X_{t-1}\mid\Fc_{t-1}]$ have the sign that defines sub- and supermartingales. The last
+claim is the decomposition of $M^2$, as $\E[M_k^2-M_{k-1}^2\mid\Fc_{k-1}]=\E[(M_k-M_{k-1})^2\mid\Fc_{k-1}]$.
+\end{proof}
+
+For an autoregression $X_t=\phi X_{t-1}+\varepsilon_t$ with i.i.d.\ centred innovations of variance
+$s^2$, independent of the past, $A_t=(\phi-1)\sum_{k\le t}X_{k-1}$ cumulates the predicted changes,
+$M_t=\sum_{k\le t}\varepsilon_k$ the forecast errors, and $\langle M\rangle_t=ts^2$; conditional
+variances that depend on the past, as in the GARCH filters of Section~\ref{sec:obscnn}, make $\langle
+M\rangle$ random. For a log-price with i.i.d.\ $\Nor(\mu,\sigma^2)$ daily increments, $\mu=0.0004$ and
+$\sigma=0.01$, the predictable part after $T=250$ days is $A_T=0.1$ while the martingale part has
+standard deviation $\sigma\sqrt T\approx0.158$: the drift has $t$-statistic $\mu\sqrt T/\sigma\approx0.63$,
+which is why expected returns are estimated imprecisely from one price path.
+
+\begin{proposition}[Martingale transforms; discounted gains]\label{prop:prelim:transform}
+If $M$ is a martingale and $H$ is predictable with $H_k(M_k-M_{k-1})$ integrable (e.g.\ $H$ bounded),
+then $(H\cdot M)_t=\sum_{k\le t}H_k(M_k-M_{k-1})$ is a martingale null at $0$; if $M$ is a
+supermartingale and $H\ge0$ is bounded and predictable, $H\cdot M$ is a supermartingale.
+\end{proposition}
+
+\begin{proof}
+$\E[H_k(M_k-M_{k-1})\mid\Fc_{k-1}]=H_k\E[M_k-M_{k-1}\mid\Fc_{k-1}]$, which is $0$, resp.\ $\le0$.
+\end{proof}
+
+If $\tilde S=S/S^0$ is a $\Q$-martingale for some $\Q\sim\Prob$ and $\vartheta$ is a bounded
+predictable strategy, the discounted value $V_t=V_0+(\vartheta\cdot\tilde S)_t$ of the self-financing
+portfolio is a $\Q$-martingale, so $V_0=0$ and $V_T\ge0$ force $V_T=0$: there is no arbitrage with
+bounded strategies, the elementary half of Theorem~\ref{thm:continuum:ftap}.
+
+\begin{theorem}[Optional stopping]\label{thm:prelim:optional}
+Let $M$ be a martingale (resp.\ supermartingale) in discrete time.
+(a) If $\sigma\le\tau\le N$ are bounded stopping times, $M_\tau$ is integrable and
+$\E[M_\tau\mid\Fc_\sigma]=M_\sigma$ (resp.\ $\le M_\sigma$); in particular $\E M_\tau=\E M_0$ (resp.\ $\le$).
+(b) If $\E\tau<\infty$ and $\E[|M_k-M_{k-1}|\mid\Fc_{k-1}]\le c$ for all $k$ and a constant $c$, then
+$\E M_\tau=\E M_0$ (resp.\ $\le$).
+(c) If $M$ is a uniformly integrable martingale, $M_\infty=\lim_tM_t$ exists a.s.\ and in $L^1$, and
+$\E[M_\tau\mid\Fc_\sigma]=M_\sigma$ for all stopping times $\sigma\le\tau$, with $M_\tau=M_\infty$ on
+$\{\tau=\infty\}$ \cite[Chapter~14]{Williams1991}.
+\end{theorem}
+
+\begin{proof}
+(a) $|M_\tau|\le\sum_{k\le N}|M_k|$, and $M_\sigma$ is $\Fc_\sigma$-measurable
+(Lemma~\ref{lem:prelim:stopping}(d)). For $A\in\Fc_\sigma$ the process
+$H_k=\ind_A\ind_{\{\sigma<k\le\tau\}}$ is predictable, since $A\cap\{\sigma\le k-1\}$ and $\{\tau\le k-1\}$
+lie in $\Fc_{k-1}$, and $(H\cdot M)_N=\ind_A(M_\tau-M_\sigma)$; Proposition~\ref{prop:prelim:transform}
+gives $\E[\ind_A(M_\tau-M_\sigma)]=0$ (resp.\ $\le0$). (b) Let
+$Y=\sum_{k\ge1}\ind_{\{\tau\ge k\}}|M_k-M_{k-1}|$. As $\{\tau\ge k\}\in\Fc_{k-1}$, $\E Y\le
+c\sum_k\Prob(\tau\ge k)=c\E\tau<\infty$. Thus $\tau<\infty$ a.s., $M_{\tau\wedge n}\to M_\tau$ with
+$|M_{\tau\wedge n}|\le|M_0|+Y$, and (a) with dominated convergence gives the claim. (c) is cited.
+\end{proof}
+
+\begin{corollary}[Wald's identities]\label{cor:prelim:wald}
+Let $X_1,X_2,\dots$ be identically distributed and integrable with mean $\mu$, adapted, with $X_k$
+independent of $\Fc_{k-1}$; let $S_t=\sum_{k\le t}X_k$ and $\tau$ a stopping time with $\E\tau<\infty$.
+Then (i) $\E S_\tau=\mu\E\tau$ \cite{Wald1944cumulative}; (ii) if $\sigma^2=\Var X_1<\infty$, then
+$\E(S_\tau-\mu\tau)^2=\sigma^2\E\tau$.
+\end{corollary}
+
+\begin{proof}
+(i) $M_t=S_t-\mu t$ is a martingale with $\E[|M_k-M_{k-1}|\mid\Fc_{k-1}]=\E|X_1-\mu|$; apply
+Theorem~\ref{thm:prelim:optional}(b). (ii) $\E[M_k^2-M_{k-1}^2\mid\Fc_{k-1}]=\sigma^2$, so
+$M_t^2-\sigma^2t$ is a martingale and $\E M_{\tau\wedge n}^2=\sigma^2\E(\tau\wedge n)$. For $m<n$,
+Theorem~\ref{thm:prelim:optional}(a) gives $\E[M_{\tau\wedge n}\mid\Fc_{\tau\wedge m}]=M_{\tau\wedge m}$,
+hence $\E(M_{\tau\wedge n}-M_{\tau\wedge m})^2=\sigma^2\E(\tau\wedge n-\tau\wedge m)\to0$. So $M_{\tau\wedge
+n}\to M_\tau$ in $L^2$ and $\E M_\tau^2=\sigma^2\E\tau$.
+\end{proof}
+
+\begin{example}[A profit target as terminal criterion]\label{ex:prelim:target}
+A position gains one tick per trade with probability $0.6$ and loses one with probability $0.4$,
+independently; the trader stops at a profit of three ticks, $\tau=\inf\{t:S_t=3\}$; $\mu=0.2$,
+$\sigma^2=0.96$. By Theorem~\ref{thm:prelim:optional}(a), $\E S_{\tau\wedge n}=0.2\,\E(\tau\wedge n)$ and
+$S_{\tau\wedge n}\le3$, so $\E\tau\le15$ and $S_\tau=3$ a.s.; Corollary~\ref{cor:prelim:wald} gives $\E\tau=15$
+and $\E(3-0.2\tau)^2=14.4$, hence $\E\tau^2=585$ and $\Var\tau=360=3\sigma^2/\mu^3$. In the fair game
+($p=\frac12$) the identity $3=0\cdot\E\tau$ is impossible, so $\E\tau=\infty$. The average gain per trade
+at the terminal time, $3/\tau$, has expectation $\E[3/\tau]\approx0.4525$, more than twice $\mu$:
+estimators evaluated at a data-dependent terminal time are biased, although the likelihood is not
+(Proposition~\ref{prop:prelim:policyfree}).
+\end{example}
+
+\begin{theorem}[Doob's martingale convergence theorem; {\cite{Doob1953}, \cite[Chapter~11]{Williams1991}}]\label{thm:prelim:doob}
+Let $X$ be a supermartingale. For $a<b$ the number $U_N[a,b]$ of upcrossings of $[a,b]$ by
+$X_0,\dots,X_N$ satisfies $(b-a)\E U_N[a,b]\le\E(X_N-a)^-$ (Doob's upcrossing inequality). If
+$\sup_t\E|X_t|<\infty$, which holds for nonnegative supermartingales, then $X_\infty=\lim_tX_t$ exists
+and is finite a.s., with $\E|X_\infty|\le\sup_t\E|X_t|$; the same holds for submartingales and
+martingales, and for right-continuous processes in continuous time
+\cite[Chapter~1]{KaratzasShreve1991}. We do not reproduce the proof.
+\end{theorem}
+
+A family $\mathcal C$ of integrable random variables is \emph{uniformly integrable} if
+\[\lim_{K\to\infty}\,\sup_{\zeta\in\mathcal C}\,\E\bigl[|\zeta|;|\zeta|>K\bigr]=0;\]
+families bounded in $L^p$ for some $p>1$, and the family of all conditional expectations of a fixed
+$\zeta\in L^1$, are uniformly integrable \cite[Chapter~13]{Williams1991}.
+
+\begin{theorem}[L\'evy's upward theorem; {\cite[Chapter~14]{Williams1991}}]\label{thm:prelim:levy}
+For $\zeta\in L^1$ and a filtration in discrete time, $M_t=\E[\zeta\mid\Fc_t]$ is a uniformly integrable
+martingale and $M_t\to\E[\zeta\mid\Fc_\infty]$ a.s.\ and in $L^1$ (in $L^2$ if $\zeta\in L^2$,
+\cite[Chapter~12]{Williams1991}). A martingale is uniformly integrable if and only if it is of this
+form. In particular $\Prob(A\mid\Fc_t)\to\ind_A$ a.s.\ for $A\in\Fc_\infty$. We do not reproduce the proof.
+\end{theorem}
+
+\begin{lemma}[Maximal inequalities]\label{lem:prelim:doobmax}
+For a nonnegative submartingale $X$ and $c>0$, $c\Prob(\max_{t\le N}X_t\ge c)\le\E[X_N;\max_{t\le
+N}X_t\ge c]$, and $\E\max_{t\le N}X_t^p\le(\frac p{p-1})^p\E X_N^p$ for $p>1$
+\cite[Chapter~14]{Williams1991}.
+\end{lemma}
+
+\begin{proof}
+With $\rho=\inf\{t:X_t\ge c\}$, $\{\rho=k\}\in\Fc_k$ and $X_k\ge c$ there, so $\E[X_N;\rho=k]\ge\E[X_k;\rho=k]\ge
+c\Prob(\rho=k)$; sum over $k\le N$. The $L^p$ bound is cited.
+\end{proof}
+
+\begin{lemma}[Ville's inequality]\label{lem:prelim:ville}
+Let $M=(M_t)_{t\in\N_0}$ be a nonnegative supermartingale and $c>0$. Then
+\[\Prob\Bigl(\sup_{t\ge0}M_t\ge c\Bigm|\Fc_0\Bigr)\le\min\Bigl(1,\frac{M_0}c\Bigr)\quad\text{a.s.},\]
+and in particular $\Prob(\sup_tM_t\ge c)\le M_0/c$ if $M_0$ is a constant \cite{Ville1939}. The same holds for right-continuous nonnegative supermartingales on $[0,\infty)$.
+\end{lemma}
+
+\begin{proof}
+Let $0<c'<c$, $A\in\Fc_0$ and $\rho=\inf\{t:M_t>c'\}$. By Theorem~\ref{thm:prelim:optional}(a) for
+$0\le\rho\wedge n$, and as $M\ge0$ and $M_\rho>c'$ on $\{\rho\le n\}$, $c'\Prob(A\cap\{\rho\le
+n\})\le\E[\ind_AM_{\rho\wedge n}]\le\E[\ind_AM_0]$. Let $n\to\infty$; since $\{\sup_tM_t\ge
+c\}\subseteq\{\rho<\infty\}$, letting $c'\uparrow c$ gives $\Prob(A\cap\{\sup_tM_t\ge
+c\})\le\E[\ind_AM_0]/c$ for all $A\in\Fc_0$. In continuous time, right-continuity gives
+$\sup_tM_t=\sup_{t\in D}M_t$ over the dyadic rationals $D$; apply the discrete result with $c'<c$ to the
+finite sets $D_m=\{k2^{-m}:k\le m2^m\}\uparrow D$, let $m\to\infty$ along $\{\max_{D_m}M>c'\}$, then
+$c'\uparrow c$.
+\end{proof}
+
+The likelihood ratio of two laws observed along a filtration is the basic nonnegative martingale: it
+is the statistic of a sequential test and the wealth of a bettor.
+
+\begin{proposition}[The likelihood-ratio martingale]\label{prop:prelim:lr}
+Let $\Prob,\Q$ be probability measures on $(\Omega,\Fc)$ with a filtration in discrete time such that
+$\Q|_{\Fc_t}\ll\Prob|_{\Fc_t}$ for all $t$, and $Z_t=\dd\Q|_{\Fc_t}/\dd\Prob|_{\Fc_t}$. Then (a) $Z$ is a
+nonnegative $\Prob$-martingale with $\E_{\Prob}Z_t=1$, converging $\Prob$-a.s.\ to $Z_\infty\in[0,\infty)$;
+(b) $\Prob(\sup_tZ_t\ge c)\le1/c$ for $c>0$; (c) $\Q(Z_t=0\text{ for some }t)=0$; (d) for
+$A\in\Fc_\infty$, $\Q(A)=\E_{\Prob}[Z_\infty;A]+\Q(A\cap\{Z_\infty=\infty\})$ with
+$Z_\infty=\limsup_tZ_t$, so that $\Q\ll\Prob$ on $\Fc_\infty$ iff $\E_{\Prob}Z_\infty=1$, and
+$\Q\perp\Prob$ on $\Fc_\infty$ iff $Z_\infty=0$ $\Prob$-a.s.\ \cite[Chapter~4]{Durrett2019}.
+\end{proposition}
+
+\begin{proof}
+(a) For $A\in\Fc_t$, $\E_{\Prob}[Z_{t+1}\ind_A]=\Q(A)=\E_{\Prob}[Z_t\ind_A]$; convergence is
+Theorem~\ref{thm:prelim:doob}. (b) By the conditional form of Lemma~\ref{lem:prelim:ville},
+$\Prob(\sup_tZ_t\ge c)\le\E_{\Prob}Z_0/c=1/c$. (c) $\Q(Z_t=0)=\E_{\Prob}[Z_t;Z_t=0]=0$ for each $t$. (d) is
+cited.
+\end{proof}
+
+\begin{remark}[Sequential tests and bettors]\label{rem:prelim:lr}
+The test of $\Prob$ against $\Q$ that rejects as soon as $Z_t\ge1/\alpha$ has level $\alpha$ under every
+terminal criterion, by (b): a data-dependent terminal criterion does not invalidate it. If in round $t$
+of a sequence of horse races the odds are fair under $\Prob$ given the past, and a bettor stakes the
+whole wealth in proportion to the conditional forecast of $\Q$, the wealth is multiplied by the
+conditional likelihood ratio, $W_t=W_0Z_t$; under $\Prob$ the chance of ever multiplying the wealth by
+$c$ is at most $1/c$. Sections~\ref{sec:lenses} and~\ref{sec:oagsi} build on this identity.
+\end{remark}
+
+\begin{example}[Detecting a biased source]\label{ex:prelim:bernoulli}
+Under $\Prob$ and $\Q$ let the readings $X_t\in\{0,1\}$ be i.i.d.\ Bernoulli with parameters $\frac12$ and
+$0.6$, and $S_t=X_1+\dots+X_t$; then $Z_t=1.2^{S_t}0.8^{t-S_t}$. (i) $\Prob(\sup_tZ_t\ge20)\le0.05$. (ii)
+Under $\Prob$, $t^{-1}\log Z_t\to-\frac12\log\frac{25}{24}\approx-0.0204$, so $Z_\infty=0$ and
+$\Q\perp\Prob$ on $\Fc_\infty$. (iii) Under $\Q$, $\log Z_t-\kappa t$ with
+$\kappa=0.6\log1.2+0.4\log0.8\approx0.020136$ is a martingale with bounded increments, and the bettor's
+wealth doubles roughly every $\log2/\kappa\approx34.4$ rounds. For $\tau=\inf\{t:Z_t\ge20\}$,
+Theorem~\ref{thm:prelim:optional}(a) and $\log Z_{\tau\wedge n}<\log20+\log1.2$ give
+$\E_{\Q}\tau\le(\log24)/\kappa\le157.9$, and then Theorem~\ref{thm:prelim:optional}(b) with $\log
+Z_\tau\ge\log20$ gives $\E_{\Q}\tau\ge(\log20)/\kappa\ge148.7$: about $150$ readings are needed to reject
+the fair source at level $5\%$.
+\end{example}
+
+\Para{\thesection.5. The law of the observe--learn loop.} The demand that \emph{``the evolution in its
+entirety''} be defined \cite[p.~8]{FP} is met by two theorems that construct the law of a whole process
+from its conditional laws (the dynamic view) or from its finite-dimensional laws (the static view).
+
+\begin{theorem}[Ionescu-Tulcea; {\cite{IonescuTulcea1949}, \cite[Chapter~6]{Kallenberg2002}}]\label{thm:prelim:ionescu}
+Let $(E_k,\mathcal E_k)$, $k\in\N_0$, be measurable spaces, $\mu_0\in\Pc(E_0)$, and $K_k$ a Markov
+kernel from $E_0\times\dots\times E_{k-1}$ to $E_k$ ($k\ge1$). There is a unique probability measure
+$\Prob$ on $\prod_kE_k$ with the product $\sigma$-algebra such that for all $k$ and $A_j\in\mathcal E_j$
+\begin{equation}\label{eq:prelim:it}
+\Prob\Bigl(A_0\times\dots\times A_k\times\prod_{j>k}E_j\Bigr)=\int_{A_0}\mu_0(\dd x_0)\int_{A_1}K_1(x_0,\dd x_1)\cdots\int_{A_k}K_k(x_0,\dots,x_{k-1},\dd x_k).
+\end{equation}
+The coordinates satisfy $\Prob(\xi_k\in\cdot\mid\xi_0,\dots,\xi_{k-1})=K_k(\xi_0,\dots,\xi_{k-1},\cdot)$.
+No topological assumption is needed. We do not reproduce the proof.
+\end{theorem}
+
+\begin{theorem}[Kolmogorov's extension theorem; {\cite[Chapter~6]{Kallenberg2002}}]\label{thm:prelim:kolmogorov}
+Let $I$ be an arbitrary index set and $(\Xc_i)_{i\in I}$ standard Borel spaces, and let
+$\mu_J\in\Pc(\prod_{i\in J}\Xc_i)$, $J\subseteq I$ finite, be consistent: $\mu_J\circ\pi_{JJ'}^{-1}=\mu_{J'}$
+for $J'\subseteq J$, $\pi_{JJ'}$ the coordinate projection. There is a unique probability measure on
+$\prod_{i\in I}\Xc_i$ with the product $\sigma$-algebra whose finite-dimensional marginals are the
+$\mu_J$. We do not reproduce the proof.
+\end{theorem}
+
+Theorem~\ref{thm:prelim:kolmogorov} defines the law of a data-node system with any set of node--index
+pairs; for uncountable index sets, events depending on uncountably many coordinates (path continuity)
+are not product-measurable, which is why the continuous-time sections use path spaces.
+Theorem~\ref{thm:prelim:ionescu} defines the law of the observe--learn loop.
+
+\begin{definition}[Policies, environments, terminal criteria]\label{def:prelim:interaction}
+Let $\Ac$ (actions) and $\mathcal E$ (percepts) be standard Borel and $\mathsf H_t=(\Ac\times\mathcal
+E)^t$ ($\mathsf H_0$ a point). A \emph{policy} is a sequence of Markov kernels $\pi_t\colon\mathsf
+H_{t-1}\to\Pc(\Ac)$, an \emph{environment} a sequence of Markov kernels $\nu_t\colon\mathsf
+H_{t-1}\times\Ac\to\Pc(\mathcal E)$. On $\mathsf H_\infty=(\Ac\times\mathcal E)^{\N}$ with coordinates
+$(A_t,E_t)$ and $H_t=(A_1,E_1,\dots,A_t,E_t)$, the \emph{history filtration} is $\mathfrak
+H_t=\sigma(H_t)$, and a \emph{terminal criterion} is a stopping time of $(\mathfrak H_t)$.
+\end{definition}
+
+An action is a pair of a lens and a motion in Sections~\ref{sec:lenses} and~\ref{sec:oagsi}
+(Definition~\ref{def:oagsi:env}), a portfolio in a market, a design point in a sequential experiment.
+
+\begin{corollary}[The interaction law]\label{cor:prelim:interaction}
+For every policy $\pi$ and environment $\nu$ there is a unique probability measure $\Prob^{\pi,\nu}$ on
+$\mathsf H_\infty$ such that for all $t\ge1$
+\begin{equation}\label{eq:prelim:interaction}
+\Prob^{\pi,\nu}(A_t\in\cdot\mid\mathfrak H_{t-1})=\pi_t(H_{t-1},\cdot),\qquad
+\Prob^{\pi,\nu}\bigl(E_t\in\cdot\mid\sigma(H_{t-1},A_t)\bigr)=\nu_t(H_{t-1},A_t,\cdot).
+\end{equation}
+If $\Ac,\mathcal E$ are countable, $\Prob^{\pi,\nu}(H_t=h_t)=\prod_{k=1}^t\pi_k(a_k\mid h_{k-1})\,\nu_k(e_k\mid
+h_{k-1},a_k)$. For a terminal criterion $\tau$, the terminated record $H_\tau$ is an $\mathfrak
+H_\tau$-measurable random element of the standard Borel space $\bigsqcup_{t\in\N_0}\mathsf H_t$ on
+$\{\tau<\infty\}$.
+\end{corollary}
+
+\begin{proof}
+Apply Theorem~\ref{thm:prelim:ionescu} with $E_0=\mathsf H_0$, $E_{2k-1}=\Ac$, $E_{2k}=\mathcal E$,
+$K_{2k-1}=\pi_k$, $K_{2k}=\nu_k$. Any measure with the conditional laws \eqref{eq:prelim:interaction}
+gives the cylinder sets the values \eqref{eq:prelim:it} (Lemma~\ref{lem:prelim:kernels}(b)), which
+determine it; for countable spaces \eqref{eq:prelim:it} with singletons is the product formula. Finally
+$\{H_\tau\in C,\tau<\infty\}\cap\{\tau\le t\}=\bigcup_{s\le t}\{H_s\in C\cap\mathsf H_s,\tau=s\}\in\mathfrak H_t$.
+\end{proof}
+
+The policy, and with it every adaptive choice of lenses and every terminal criterion, cancels from the
+likelihood of the environment; this is the likelihood principle for the observe--learn loop.
+
+\begin{proposition}[The policy cancels from likelihood ratios and posteriors]\label{prop:prelim:policyfree}
+Let $\Ac,\mathcal E$ be countable, $\pi$ a policy, and $\nu,\nu'$ environments such that $\nu'_t(e\mid
+h,a)>0$ implies $\nu_t(e\mid h,a)>0$. (a) $\Prob^{\pi,\nu'}|_{\mathfrak H_t}\ll\Prob^{\pi,\nu}|_{\mathfrak
+H_t}$ with density $Z_t=\prod_{k\le t}\nu'_k(E_k\mid H_{k-1},A_k)/\nu_k(E_k\mid H_{k-1},A_k)$, which does
+not involve $\pi$; $Z$ is a nonnegative $\Prob^{\pi,\nu}$-martingale, and
+$\Prob^{\pi,\nu}(\sup_tZ_t\ge1/\alpha)\le\alpha$ for every policy $\pi$ and $\alpha\in(0,1)$. (b) If
+$\Mc$ is a countable class of environments with prior weights $w(\nu)>0$ and the pair (environment,
+history) has the law $w(\nu)\Prob^{\pi,\nu}$, then for every history $h_t$ of positive probability
+\[w(\nu\mid h_t)=\frac{w(\nu)\prod_{k\le t}\nu_k(e_k\mid h_{k-1},a_k)}{\sum_{\nu''\in\Mc}w(\nu'')\prod_{k\le
+t}\nu''_k(e_k\mid h_{k-1},a_k)},\]
+which does not depend on $\pi$.
+\end{proposition}
+
+\begin{proof}
+(a) If $\Prob^{\pi,\nu}(H_t=h_t)=0$, some factor $\pi_k(a_k\mid h_{k-1})$ or $\nu_k(e_k\mid h_{k-1},a_k)$
+vanishes, and then so does the corresponding factor of $\Prob^{\pi,\nu'}(H_t=h_t)$; otherwise the
+factors of $\pi$ cancel in the ratio of the two product formulas. The rest is
+Proposition~\ref{prop:prelim:lr}. (b) In Bayes' formula
+$w(\nu\mid h_t)\propto w(\nu)\Prob^{\pi,\nu}(H_t=h_t)$ the positive factor $\prod_k\pi_k(a_k\mid h_{k-1})$ is
+common to all $\nu$.
+\end{proof}
+
+Thus Bayesian learning about the environment and likelihood-ratio tests remain valid under adaptive
+lens choice and data-dependent stopping (an adaptive design and a stopping rule are ignorable for
+likelihood-based inference), whereas frequentist properties of estimators at a terminal time are not
+(Example~\ref{ex:prelim:target}).
+
+\Para{\thesection.6. Information: divergences, chain rules, data processing and codes.} The proposal
+speaks of \emph{``encodings that may cause information loss to great extents''} \cite[p.~4]{FP} and of
+\emph{``Information throughput''} \cite[p.~17]{FP}. The statistical measures of information are these.
+
+\begin{definition}[Divergences, entropy, mutual information]\label{def:prelim:info}
+Let $\mu,\nu$ be probability measures, $\lambda$ a $\sigma$-finite measure dominating both,
+$p=\dd\mu/\dd\lambda$, $q=\dd\nu/\dd\lambda$. The \emph{total variation distance} is
+$\TV(\mu,\nu)=\sup_A|\mu(A)-\nu(A)|$; the \emph{Hellinger affinity} is $\mathrm{Aff}(\mu,\nu)=\int\sqrt{pq}\,\dd\lambda$
+and $\mathrm{Hel}^2(\mu,\nu)=\frac12\int(\sqrt p-\sqrt q)^2\dd\lambda=1-\mathrm{Aff}(\mu,\nu)$; the
+\emph{Kullback--Leibler divergence} is $\KL(\mu\Vert\nu)=\int\log\frac{\dd\mu}{\dd\nu}\dd\mu$ if $\mu\ll\nu$
+and $\infty$ otherwise \cite{KullbackLeibler1951}, and $\KL_{\Gc}(\mu\Vert\nu)=\KL(\mu|_{\Gc}\Vert\nu|_{\Gc})$
+for a sub-$\sigma$-algebra $\Gc$. For a random variable $X$ in a countable set with mass function $p_X$,
+$H(X)=-\sum_xp_X(x)\log p_X(x)$ is its \emph{entropy} \cite{Shannon1948mathematical}; for random elements
+$X,Y$, $I(X;Y)=\KL(\Law(X,Y)\Vert\Law(X)\otimes\Law(Y))$ is their \emph{mutual information}. These
+quantities do not depend on $\lambda$; if $\mu\ll\nu$ with density $f$, then $\int(\log
+f)^-\dd\mu=\int f(\log f)^-\dd\nu\le e^{-1}$, so $\KL(\mu\Vert\nu)=\int f\log f\,\dd\nu\in[0,\infty]$ is
+well defined.
+\end{definition}
+
+\begin{lemma}[Elementary relations]\label{lem:prelim:basicinfo}
+(a) $\KL(\mu\Vert\nu)\ge0$, with equality iff $\mu=\nu$. (b) $\TV(\mu,\nu)=\frac12\int|p-q|\dd\lambda=
+\mu(A^*)-\nu(A^*)$, $A^*=\{p>q\}$. (c) $\mathrm{Hel}^2\le\TV\le\mathrm{Hel}\sqrt{2-\mathrm{Hel}^2}\le\sqrt2\,\mathrm{Hel}$.
+\end{lemma}
+
+\begin{proof}
+(a) $\varphi(z)=z\log z$ is strictly convex and bounded below, so Jensen's inequality gives $\int\varphi(f)\dd\nu\ge
+\varphi(1)=0$, with equality iff $f=1$ $\nu$-a.e. (b) $\mu(A)-\nu(A)=\int_A(p-q)\le\int_{A^*}(p-q)$, and
+$\nu(A)-\mu(A)\le\int_{(A^*)^c}(q-p)=\int_{A^*}(p-q)$. (c) $(\sqrt p-\sqrt q)^2\le|p-q|$ gives the first
+inequality; Cauchy--Schwarz gives $(\int|p-q|)^2\le\int(\sqrt p-\sqrt q)^2\int(\sqrt p+\sqrt
+q)^2=2\mathrm{Hel}^2(4-2\mathrm{Hel}^2)$, the second.
+\end{proof}
+
+The next lemma is a martingale theorem for divergences: divergences computed from finer information
+increase to the divergence computed from all information.
+
+\begin{lemma}[Martingale continuity of the Kullback--Leibler divergence]\label{lem:prelim:klmart}
+Let $\mu,\nu$ be probability measures on $(\Xc,\mathcal A)$. (a) If $\Gc\subseteq\Gc'\subseteq\mathcal
+A$, then $\KL_{\Gc}(\mu\Vert\nu)\le\KL_{\Gc'}(\mu\Vert\nu)$. (b) If $\Gc_1\subseteq\Gc_2\subseteq\cdots$ and
+$\Gc_\infty=\sigma(\bigcup_k\Gc_k)$, then $\KL_{\Gc_k}(\mu\Vert\nu)\uparrow\KL_{\Gc_\infty}(\mu\Vert\nu)$. (c) If
+$\Xc$ is standard Borel, then
+\[\KL(\mu\Vert\nu)=\sup_{\mathcal P}\sum_{C\in\mathcal P}\mu(C)\log\frac{\mu(C)}{\nu(C)},\]
+the supremum over finite measurable partitions, and for Markov kernels $K,L$ from a measurable space
+$\mathcal T$ to $\Xc$ the map $s\mapsto\KL(K(s,\cdot)\Vert L(s,\cdot))$ is measurable.
+\end{lemma}
+
+\begin{proof}
+(a) Let $\mu|_{\Gc'}\ll\nu|_{\Gc'}$ with density $f$ (otherwise the right side is infinite). Then
+$\E_\nu[f\mid\Gc]=\dd\mu|_{\Gc}/\dd\nu|_{\Gc}$, and the conditional Jensen inequality
+$\varphi(\E_\nu[f\mid\Gc])\le\E_\nu[\varphi(f)\mid\Gc]$ gives the claim. (b) The sequence is nondecreasing and
+bounded by $\KL_{\Gc_\infty}$. If $\mu|_{\Gc_\infty}\ll\nu|_{\Gc_\infty}$ with density $f$, then
+$f_k=\E_\nu[f\mid\Gc_k]\to f$ $\nu$-a.s.\ by Theorem~\ref{thm:prelim:levy}, and Fatou's lemma ($\varphi$ is
+continuous and bounded below) gives $\KL_{\Gc_\infty}\le\liminf_k\KL_{\Gc_k}$. Otherwise $\nu(B)=0<\mu(B)=m$
+for some $B\in\Gc_\infty$. The sets approximable in $(\mu+\nu)$-measure by sets of the algebra
+$\bigcup_k\Gc_k$ form a $\sigma$-algebra, hence all of $\Gc_\infty$; so for $\varepsilon\in(0,m/2)$ some
+$A\in\Gc_k$ has $\nu(A)<\varepsilon$ and $\mu(A)>m/2$, and (a) with $\sigma(A)\subseteq\Gc_k$ gives
+$\KL_{\Gc_k}\ge\mu(A)\log\frac{\mu(A)}{\nu(A)}+\mu(A^c)\log\mu(A^c)\ge\frac m2\log\frac m{2\varepsilon}-e^{-1}\to\infty$.
+(c) Let $B_1,B_2,\dots$ generate $\Bor(\Xc)$ and $\Gc_k=\sigma(B_1,\dots,B_k)$, with atoms forming a
+partition $\mathcal P_k$. By (a) every partition sum is at most $\KL$, and by (b) the sums over $\mathcal
+P_k$ increase to $\KL$; for kernels they are measurable in $s$.
+\end{proof}
+
+For random elements $X,Y,Z$ of standard Borel spaces the \emph{conditional mutual information} is
+\begin{equation}\label{eq:prelim:cmi}
+I(X;Z\mid Y)=\int\KL\bigl(\Prob_{(X,Z)\mid Y=y}\bigm\Vert\Prob_{X\mid Y=y}\otimes\Prob_{Z\mid Y=y}\bigr)\Prob_Y(\dd y),
+\end{equation}
+which is well defined by Lemma~\ref{lem:prelim:klmart}(c) and independent of the versions of the
+conditional laws.
+
+\begin{lemma}[Chain rules]\label{lem:prelim:chainrule}
+Let $\Xc,\Yc$ be standard Borel and $\pi=\pi_1\otimes K$, $\rho=\rho_1\otimes L$ in $\Pc(\Xc\times\Yc)$
+(Theorem~\ref{thm:prelim:disint}). (a) $\KL(\pi\Vert\rho)=\KL(\pi_1\Vert\rho_1)+\int\KL(K(x,\cdot)\Vert
+L(x,\cdot))\,\pi_1(\dd x)$. (b) For random elements $X,Y,Z$ of standard Borel spaces,
+$I(X;(Y,Z))=I(X;Y)+I(X;Z\mid Y)$. (c) For $\mu_v,\nu_v$ on standard Borel spaces, $v\in V$ finite or
+countable, $\KL(\bigotimes_v\mu_v\Vert\bigotimes_v\nu_v)=\sum_v\KL(\mu_v\Vert\nu_v)$.
+\end{lemma}
+
+\begin{proof}
+(a) The integrand is measurable by Lemma~\ref{lem:prelim:klmart}(c). Let first $\pi\ll\rho$, $f=\dd\pi/\dd\rho$
+and $f_1(x)=\int f(x,y)L(x,\dd y)$. Then $\pi_1(A)=\int_Af_1\dd\rho_1$, so $f_1=\dd\pi_1/\dd\rho_1$, and
+$G=\{0<f_1<\infty\}$ has $\pi_1(G)=1$. Put $g=f/f_1$ on $G\times\Yc$ and $g=1$ elsewhere. For measurable
+$A,B$, $\int_A\pi_1(\dd x)\int_Bg(x,y)L(x,\dd y)=\pi((A\cap G)\times B)=\int_A\pi_1(\dd x)K(x,B)$; by a
+countable generating $\pi$-system, $K(x,\cdot)=g(x,\cdot)L(x,\cdot)$ for $\pi_1$-a.e.\ $x$. So $\log f=\log
+f_1+\log g$ $\pi$-a.e., all negative parts are integrable (Definition~\ref{def:prelim:info}), and
+integrating against $\pi=\pi_1\otimes K$ gives (a). If $\pi\not\ll\rho$ and $\pi_1\ll\rho_1$ (otherwise
+both sides are infinite) and the integral were finite, then $K(x,\cdot)\ll L(x,\cdot)$ for $\pi_1$-a.e.\
+$x$; for $\rho(D)=0$ we would get $L(x,D_x)=0$ $\rho_1$-a.e., hence $\pi_1$-a.e., hence $K(x,D_x)=0$
+$\pi_1$-a.e.\ and $\pi(D)=0$, a contradiction. (b) Let $X'\sim\Prob_X$ be independent of $(Y,Z)$. Since
+$\int_C\Prob_Y(\dd y)\int\Prob_{X\mid y}(\dd x)\Prob_{Z\mid x,y}(B_x)=\Prob((X,Z)\in B,Y\in C)$ for all $B,C$,
+for $\Prob_Y$-a.e.\ $y$ the kernel $x\mapsto\Prob_{Z\mid x,y}$ disintegrates $\Prob_{(X,Z)\mid y}$. By (a),
+conditioning first on $Y$ and then on $X$,
+\begin{multline*}
+I(X;(Y,Z))=\KL(\Law(Y,X,Z)\Vert\Law(Y,X',Z))\\
+=\int\Bigl[\KL(\Prob_{X\mid y}\Vert\Prob_X)+\int\KL(\Prob_{Z\mid x,y}\Vert\Prob_{Z\mid y})\,\Prob_{X\mid
+y}(\dd x)\Bigr]\Prob_Y(\dd y),
+\end{multline*}
+and the same two applications of (a) identify the two integrals as $I(X;Y)$ and $I(X;Z\mid Y)$. (c)
+For finite $V$ use (a) inductively; for countable $V$ apply Lemma~\ref{lem:prelim:klmart}(b) to the
+$\sigma$-algebras of the first $k$ coordinates.
+\end{proof}
+
+\begin{lemma}[Data-processing inequalities]\label{lem:prelim:dpi}
+(a) For a Markov kernel $K\colon\Xc\to\Pc(\Yc)$, $\TV(\mu K,\nu K)\le\TV(\mu,\nu)$ and
+$\mathrm{Hel}(\mu K,\nu K)\le\mathrm{Hel}(\mu,\nu)$, and $\KL(\mu K\Vert\nu K)\le\KL(\mu\Vert\nu)$ if $\Xc,\Yc$ are
+standard Borel; in particular these quantities do not increase under measurable maps or restriction to
+sub-$\sigma$-algebras. (b) If $X\to Y\to Z$ is a Markov chain of random elements of standard Borel
+spaces ($X$ and $Z$ conditionally independent given $Y$), then $I(X;Z)\le I(X;Y)$; in particular
+$I(X;f(Y))\le I(X;Y)$.
+\end{lemma}
+
+\begin{proof}
+(a) $\mu K(B)-\nu K(B)=\int K(x,B)(\mu-\nu)(\dd x)\le\int_{A^*}(p-q)=\TV(\mu,\nu)$. For Hellinger let
+$\lambda=\frac12(\mu+\nu)$ and $(\xi,\eta)\sim\lambda\otimes K$; $\mu K$ and $\nu K$ have the densities
+$\tilde p(\eta)=\E[p(\xi)\mid\eta]$, $\tilde q(\eta)=\E[q(\xi)\mid\eta]$ with respect to $\Law(\eta)$, and the
+conditional Cauchy--Schwarz inequality $\E[\sqrt{p(\xi)q(\xi)}\mid\eta]\le\sqrt{\tilde p\tilde q}$ gives
+$\mathrm{Aff}(\mu K,\nu K)\ge\mathrm{Aff}(\mu,\nu)$. For $\KL$, Lemma~\ref{lem:prelim:chainrule}(a) applied to
+$\mu\otimes K$, $\nu\otimes K$ conditioning on the first coordinate gives $\KL(\mu\Vert\nu)$, and
+conditioning on the second (Theorem~\ref{thm:prelim:disint}) gives at least $\KL(\mu K\Vert\nu K)$. (b)
+By Lemma~\ref{lem:prelim:chainrule}(b) twice, $I(X;Y)+I(X;Z\mid Y)=I(X;(Y,Z))=I(X;Z)+I(X;Y\mid Z)$, and
+$I(X;Z\mid Y)=0$ by conditional independence; hence $I(X;Y)=I(X;Z)+I(X;Y\mid Z)\ge I(X;Z)$.
+\end{proof}
+
+\begin{lemma}[Pinsker's inequality]\label{lem:prelim:pinsker}
+$\TV(\mu,\nu)\le\sqrt{\KL(\mu\Vert\nu)/2}$ \cite{Pinsker1964}, \cite[Chapter~11]{CoverThomas2006}.
+\end{lemma}
+
+\begin{proof}
+With $a=\mu(A^*)$, $b=\nu(A^*)$ we have $\TV=a-b$, and Lemma~\ref{lem:prelim:klmart}(a) gives $\KL\ge
+k(a,b)=a\log\frac ab+(1-a)\log\frac{1-a}{1-b}$. For fixed $a$, $g(b)=k(a,b)-2(a-b)^2$ satisfies $g(a)=0$ and
+$g'(b)=(b-a)(\frac1{b(1-b)}-4)$, which has the sign of $b-a$ since $b(1-b)\le\frac14$; so $g\ge0$ (and
+$k=\infty$ if $b\in\{0,1\}\neq a$).
+\end{proof}
+
+\begin{proposition}[Information over many nodes]\label{prop:prelim:tensor}
+For $n$ nodes with laws $\mu_v,\nu_v$ on standard Borel spaces,
+\begin{gather*}
+\KL\Bigl(\bigotimes_v\mu_v\Bigm\Vert\bigotimes_v\nu_v\Bigr)=\sum_v\KL(\mu_v\Vert\nu_v),\qquad
+\mathrm{Aff}\Bigl(\bigotimes_v\mu_v,\bigotimes_v\nu_v\Bigr)=\prod_v\mathrm{Aff}(\mu_v,\nu_v),\\
+\TV\Bigl(\bigotimes_v\mu_v,\bigotimes_v\nu_v\Bigr)\le\sum_v\TV(\mu_v,\nu_v).
+\end{gather*}
+Moreover, for Gaussian laws on $\R^d$,
+\begin{gather*}
+\KL\bigl(\Nor(a,\sigma^2I_d)\bigm\Vert\Nor(b,\sigma^2I_d)\bigr)=\frac{\norm{a-b}^2}{2\sigma^2},\\
+\mathrm{Aff}\bigl(\Nor(a,\sigma^2I_d),\Nor(b,\sigma^2I_d)\bigr)=e^{-\norm{a-b}^2/(8\sigma^2)}.
+\end{gather*}
+\end{proposition}
+
+\begin{proof}
+The first identity is Lemma~\ref{lem:prelim:chainrule}(c), the second is Fubini's theorem for product
+densities, and the third follows by induction from $\TV(\mu_1\otimes\mu_2,\nu_1\otimes\nu_2)\le
+\TV(\mu_1\otimes\mu_2,\nu_1\otimes\mu_2)+\TV(\nu_1\otimes\mu_2,\nu_1\otimes\nu_2)$ and
+$\TV(\mu_1\otimes\mu_2,\nu_1\otimes\mu_2)=\frac12\int|p_1-q_1|p_2=\TV(\mu_1,\nu_1)$. For the Gaussian laws the
+log-density ratio $(\norm{x-b}^2-\norm{x-a}^2)/(2\sigma^2)$ has mean $\norm{a-b}^2/(2\sigma^2)$ under
+$\Nor(a,\sigma^2I_d)$, and $\norm{x-a}^2+\norm{x-b}^2=2\norm{x-\frac{a+b}2}^2+\frac12\norm{a-b}^2$.
+\end{proof}
+
+\begin{example}[Discriminating two states of a node system]\label{ex:prelim:gaussnodes}
+Let $n$ nodes carry $N_v=50$ i.i.d.\ observations $\Nor(\theta_v,I_{100})$ each, and shift every coordinate
+of $\theta$ by $0.01$, so $\norm{\theta_v-\theta'_v}^2=0.01$. For $n=5$: $\KL=5\cdot50\cdot0.01/2=1.25$ and
+$\mathrm{Aff}=e^{-0.3125}\approx0.732$, so Lemmas~\ref{lem:prelim:basicinfo} and~\ref{lem:prelim:pinsker} give
+$0.268\le\TV\le0.682$; the exact value from the sufficient statistic in the direction of the shift is
+$2\Phi(\sqrt{2.5}/2)-1\approx0.571$. For $n=500$ the affinity is $e^{-31.25}\approx2.7\cdot10^{-14}$ and
+$\TV\ge1-2.7\cdot10^{-14}$: information grows linearly in $n$ and, through $\norm{\theta_v-\theta'_v}^2$, in
+the dimension.
+\end{example}
+
+In regime (D3) the same computation yields a dichotomy, the statistical content of an information
+density \emph{``without bound''} \cite[p.~17]{FP}.
+
+\begin{proposition}[Kakutani's dichotomy for Gaussian sequences]\label{prop:prelim:kakutani}
+Let $\Prob=\bigotimes_{j\ge1}\Nor(\theta_j,\sigma_j^2)$ and $\Q=\bigotimes_{j\ge1}\Nor(0,\sigma_j^2)$ on $\R^{\N}$,
+$\sigma_j>0$. If $s=\sum_j\theta_j^2/\sigma_j^2<\infty$, then $\Prob$ and $\Q$ are equivalent and
+$\KL(\Prob\Vert\Q)=\KL(\Q\Vert\Prob)=s/2$; if $s=\infty$, then $\Prob\perp\Q$ (for general product measures see
+\cite{Kakutani1948equivalence}).
+\end{proposition}
+
+\begin{proof}
+On the $\sigma$-algebras $\Gc_k$ of the first $k$ coordinates both divergences equal $\frac12\sum_{j\le
+k}\theta_j^2/\sigma_j^2$ (Proposition~\ref{prop:prelim:tensor}), and Lemma~\ref{lem:prelim:klmart}(b) gives the
+limit; finite divergences in both directions give equivalence. If $s=\infty$,
+Lemma~\ref{lem:prelim:dpi}(a) gives $\mathrm{Aff}(\Prob,\Q)\le\exp(-\sum_{j\le k}\theta_j^2/(8\sigma_j^2))\to0$, so
+the densities with respect to $\Prob+\Q$ satisfy $pq=0$ a.e.\ and $\{p>0\}$ separates $\Prob$ from $\Q$.
+\end{proof}
+
+For instance, let a node carry the $\ell^2$-valued observation $\theta+\varepsilon$ with independent
+$\varepsilon_j\sim\Nor(0,j^{-2})$. The shift $\theta_j=j^{-2}$ gives $s=\sum_jj^{-2}$, $\KL=\pi^2/12\approx0.822$,
+and by Lemma~\ref{lem:prelim:pinsker} the two error probabilities of every test sum to at least
+$1-\sqrt{\pi^2/24}\approx0.359$. The shift $\theta_j=j^{-3/2}\in\ell^2$ gives $s=\sum_jj^{-1}=\infty$: the whole
+observation detects it without error, although the first $k$ coordinates carry only the information
+$\frac12\sum_{j\le k}j^{-1}\approx\frac12\log k$. Section~\ref{sec:highdim} treats general Gaussian measures.
+Finally, codes and priors are the same objects.
+
+\begin{theorem}[Kraft--McMillan inequality]\label{thm:prelim:kraft}
+Let $\mathcal X$ be countable, $D\ge2$ an integer and $\ell\colon\mathcal X\to\N$. (a) There is a prefix-free
+injective code $c\colon\mathcal X\to\{0,\dots,D-1\}^*$ with lengths $|c(x)|=\ell(x)$ if and only if
+$\sum_xD^{-\ell(x)}\le1$ \cite{Kraft1949device}. (b) The lengths of every uniquely decodable $D$-ary code
+satisfy $\sum_xD^{-\ell(x)}\le1$ \cite{McMillan1956}.
+\end{theorem}
+
+\begin{proof}
+(a) Necessity: let $U_1,U_2,\dots$ be i.i.d.\ uniform on $\{0,\dots,D-1\}$ and
+$E_x=\{(U_1,\dots,U_{\ell(x)})=c(x)\}$, so $\Prob(E_x)=D^{-\ell(x)}$. If $\omega\in E_x\cap E_{x'}$ with
+$\ell(x)\le\ell(x')$, then $c(x)$ is a prefix of $c(x')$, so $x=x'$; the $E_x$ are disjoint and
+$\sum_xD^{-\ell(x)}\le1$. Sufficiency: only finitely many $x$ have a given length, so enumerate $\mathcal
+X=\{x_1,x_2,\dots\}$ with $\ell_1\le\ell_2\le\cdots$ and put $a_i=\sum_{j<i}D^{-\ell_j}\le1-D^{-\ell_i}$. As
+$\ell_j\le\ell_i$ for $j<i$, $a_i=k_iD^{-\ell_i}$ with an integer $0\le k_i<D^{\ell_i}$; let $c(x_i)$ be the
+$\ell_i$-digit $D$-ary expansion of $k_i$. A word $w$ is a prefix of $w'$ only if the $D$-adic interval
+$[0.w',0.w'+D^{-|w'|})$ lies in $[0.w,0.w+D^{-|w|})$; the intervals $[a_i,a_i+D^{-\ell_i})$ of the codewords are
+disjoint, so the code is injective and prefix-free. (b) is cited; we do not reproduce the proof
+\cite[Chapter~5]{CoverThomas2006}.
+\end{proof}
+
+A prefix code thus defines the subprobability $w(x)=D^{-\ell(x)}$, and a probability $w$ defines the
+prefix code lengths $\lceil-\log_Dw(x)\rceil$; by Lemma~\ref{lem:prelim:basicinfo}(a) and
+Theorem~\ref{thm:prelim:kraft}(b), every uniquely decodable code of a random variable $X$ has $\E\ell(X)\ge
+H(X)/\log D$ \cite[Chapter~5]{CoverThomas2006}.
+
+\begin{example}[A universal prior on the count of data-nodes]\label{ex:prelim:elias}
+Elias's $\gamma$-code \cite{Elias1975universal} writes $n\in\N$ as $\lfloor\log_2n\rfloor$ zeros followed by the
+binary expansion of $n$ ($1\mapsto1$, $2\mapsto010$, $5\mapsto00101$); the leading zeros announce the length,
+so the code is prefix-free with $\ell(n)=2\lfloor\log_2n\rfloor+1$ and Kraft sum
+$\sum_{k\ge0}2^k2^{-(2k+1)}=1$. Hence $w(n)=2^{-\ell(n)}$ is a probability on node counts with
+$w(1)=\frac12$, $w(5)=\frac1{32}$, $w(n)\ge1/(2n^2)$ and entropy $\sum_k(2k+1)2^{-k-1}=3$ bits. As a prior for an
+unknown count (regimes (R2)--(R4)) it charges $2\lfloor\log_2n\rfloor+1$ bits for the count $n$; this enters
+the information budget of Section~\ref{sec:oagsi} and the union bounds of
+Proposition~\ref{prop:prelim:manynodes}.
+\end{example}
+
+\Para{\thesection.7. Concentration for martingales and for many nodes.} Estimates at many data-nodes
+must be controlled simultaneously, and estimates from high-dimensional data without a loss that grows
+with the dimension.
+
+\begin{lemma}[Hoeffding's lemma]\label{lem:prelim:hoeffding}
+If $a\le0\le b$, $a<b$, then $(be^{\lambda a}-ae^{\lambda b})/(b-a)\le e^{\lambda^2(b-a)^2/8}$ for all $\lambda\in\R$.
+Hence $\E e^{\lambda X}\le e^{\lambda^2(b-a)^2/8}$ if $a\le X\le b$ a.s.\ and $\E X=0$ \cite{Hoeffding1963}.
+\end{lemma}
+
+\begin{proof}
+With $p=-a/(b-a)\in[0,1]$ and $u=\lambda(b-a)$ the left side is $(1-p)e^{\lambda a}+pe^{\lambda b}=e^{\phi(u)}$,
+$\phi(u)=-pu+\log(1-p+pe^u)$. Then $\phi(0)=\phi'(0)=0$ and $\phi''=\vartheta(1-\vartheta)\le\frac14$ with
+$\vartheta=pe^u/(1-p+pe^u)$, so $\phi(u)\le u^2/8$. For $X$, use $e^{\lambda x}\le\frac{b-x}{b-a}e^{\lambda
+a}+\frac{x-a}{b-a}e^{\lambda b}$ on $[a,b]$ and $\E X=0$.
+\end{proof}
+
+\begin{lemma}[Azuma--Hoeffding inequality]\label{lem:prelim:azuma}
+Let $(M_k)_{k=0}^n$ be a martingale, $M_0$ constant, $D_k=M_k-M_{k-1}$, and $c_1,\dots,c_n\ge0$ constants
+with $c^2=\sum_kc_k^2>0$. Consider (H1): $A_k\le D_k\le A_k+c_k$ a.s.\ for $\Fc_{k-1}$-measurable $A_k$;
+(H2): $\E[e^{\lambda D_k}\mid\Fc_{k-1}]\le e^{\lambda^2c_k^2/8}$ a.s.\ for all $\lambda\in\R$ and $k$. Then
+(H1) implies (H2), and under (H2), for $t\ge0$,
+\begin{equation}\label{eq:prelim:azuma}
+\Prob(M_n-M_0\ge t)\le e^{-2t^2/c^2},\qquad\Prob(M_n-M_0\le-t)\le e^{-2t^2/c^2}
+\end{equation}
+\cite{Hoeffding1963,Azuma1967weighted}.
+\end{lemma}
+
+\begin{proof}
+(H1)$\Rightarrow$(H2): if $c_k>0$, convexity gives $e^{\lambda D_k}\le\frac{A_k+c_k-D_k}{c_k}e^{\lambda
+A_k}+\frac{D_k-A_k}{c_k}e^{\lambda(A_k+c_k)}$; conditioning, with $\E[D_k\mid\Fc_{k-1}]=0\in[A_k,A_k+c_k]$,
+yields the expression of Lemma~\ref{lem:prelim:hoeffding} with $a=A_k$, $b=A_k+c_k$. If $c_k=0$, $D_k=A_k$ is
+$\Fc_{k-1}$-measurable and centred, hence $0$. Under (H2) and for $\lambda>0$, the tower property gives
+$\E e^{\lambda(M_n-M_0)}\le e^{\lambda^2c_n^2/8}\E e^{\lambda(M_{n-1}-M_0)}\le\dots\le e^{\lambda^2c^2/8}$, and
+Markov's inequality with $\lambda=4t/c^2$ gives the first bound; apply it to $-M$ for the second.
+\end{proof}
+
+\begin{lemma}[McDiarmid's bounded-differences inequality]\label{lem:prelim:mcdiarmid}
+Let $X_1,\dots,X_n$ be independent random elements of measurable spaces $E_i$ and
+$f\colon\prod_iE_i\to\R$ measurable with $|f(x)-f(x')|\le c_i$ whenever $x,x'$ differ only in the $i$-th
+coordinate. Then $f(X)$ is bounded and $\Prob(f(X)-\E f(X)\ge t)\le e^{-2t^2/\sum_ic_i^2}$, and likewise for
+$\le-t$ \cite{McDiarmid1989}.
+\end{lemma}
+
+\begin{proof}
+$|f(x)-f(y)|\le\sum_ic_i$, so $f$ is bounded. Let $\Fc_k=\sigma(X_1,\dots,X_k)$ and $M_k=\E[f(X)\mid\Fc_k]$. By independence
+and Fubini, $M_k=g_k(X_1,\dots,X_k)$ with $g_k(x_{1:k})=\int f(x_{1:k},y_{k+1:n})\bigotimes_{i>k}\Law(X_i)(\dd
+y_i)$, and $\E[e^{\lambda(M_k-M_{k-1})}\mid\Fc_{k-1}]=h_k(X_{1:k-1})$ with
+$h_k(x_{1:k-1})=\int\exp(\lambda(g_k(x_{1:k-1},y)-g_{k-1}(x_{1:k-1})))\Law(X_k)(\dd y)$. For fixed $x_{1:k-1}$,
+$y\mapsto g_k(x_{1:k-1},y)$ has oscillation at most $c_k$ and $\Law(X_k)$-mean $g_{k-1}(x_{1:k-1})$; so
+Lemma~\ref{lem:prelim:hoeffding} gives $h_k\le e^{\lambda^2c_k^2/8}$ everywhere, which is (H2), and
+Lemma~\ref{lem:prelim:azuma} applies.
+\end{proof}
+
+\begin{theorem}[Bernstein's inequality; {\cite[Chapter~2]{BoucheronLugosiMassart2013}}]\label{thm:prelim:bernstein}
+If $X_1,\dots,X_n$ are independent with $\E X_i=0$, $X_i\le b$ a.s.\ and $v=\sum_i\E X_i^2$, then
+$\Prob(\sum_iX_i\ge t)\le\exp(-t^2/(2(v+bt/3)))$ for $t>0$. We do not reproduce the proof.
+\end{theorem}
+
+Bernstein's inequality is sharper than Lemma~\ref{lem:prelim:azuma} when $v$ is small compared with the
+squared range, as for indicators of rare trades, defaults or detections.
+
+\begin{proposition}[Simultaneous control of many nodes]\label{prop:prelim:manynodes}
+At node $v\in V$ let $X^v_1,\dots,X^v_{N_v}$ be i.i.d.\ in $[a_v,b_v]$ with mean $\mu_v$ and sample mean
+$\bar X_v$; the dependence across nodes is arbitrary; let $\delta\in(0,1)$. (a) If $|V|=n$, then with
+probability at least $1-\delta$, $|\bar X_v-\mu_v|\le(b_v-a_v)\sqrt{\log(2n/\delta)/(2N_v)}$ for all $v$.
+(b) If $V$ is countable and $\sum_vw(v)\le1$ (e.g.\ $w=2^{-\ell}$ for a prefix code $\ell$ of the nodes,
+Theorem~\ref{thm:prelim:kraft}), then with probability at least $1-\delta$, $|\bar X_v-\mu_v|\le
+(b_v-a_v)\sqrt{\log(2/(\delta w(v)))/(2N_v)}$ for all $v$; for Elias's prior on $V=\N$ the radius is at
+most $(b_v-a_v)\sqrt{\log(4v^2/\delta)/(2N_v)}$. (c) If the count is an $\N$-valued random variable $\mathsf n$
+independent of the data, (a) holds for $V=\{1,\dots,\mathsf n\}$ with $n$ replaced by $\mathsf n$.
+\end{proposition}
+
+\begin{proof}
+Lemma~\ref{lem:prelim:azuma} for $M_k=\sum_{i\le k}(X^v_i-\mu_v)/N_v$ (differences in intervals of length
+$(b_v-a_v)/N_v$) gives $\Prob(|\bar X_v-\mu_v|\ge t)\le2e^{-2N_vt^2/(b_v-a_v)^2}$. The radii make this at most
+$\delta/n$, resp.\ $\delta w(v)$, and the union bound gives (a) and (b); for Elias's prior
+$2/(\delta w(v))=2^{2\lfloor\log_2v\rfloor+2}/\delta\le4v^2/\delta$. (c) Conditionally on $\{\mathsf n=k\}$ the
+failure probability is at most $\delta$ by independence and (a); average over $k$.
+\end{proof}
+
+\begin{proposition}[Dimension-free concentration of node means]\label{prop:prelim:hilbert}
+Let $X_1,\dots,X_N$ be i.i.d.\ in a separable Hilbert space $\Hc$ (any dimension, including (D3)) with
+$\norm{X_i}\le B$, mean $m$ and sample mean $\bar X$. Then $\E\norm{\bar X-m}^2\le B^2/N$ and
+$\Prob(\norm{\bar X-m}\ge B/\sqrt N+t)\le e^{-Nt^2/(2B^2)}$ for $t\ge0$.
+\end{proposition}
+
+\begin{proof}
+For $i\ne j$, $\E\ip{X_i-m}{X_j-m}=0$ by independence (expand in an orthonormal basis), so
+$\E\norm{\bar X-m}^2=N^{-1}(\E\norm{X_1}^2-\norm m^2)\le B^2/N$. The map $(x_i)\mapsto\norm{N^{-1}\sum_ix_i-m}$
+has bounded differences $2B/N$, so Lemma~\ref{lem:prelim:mcdiarmid} applies with $\sum_ic_i^2=4B^2/N$, and
+$\E\norm{\bar X-m}\le B/\sqrt N$.
+\end{proof}
+
+\begin{example}[The price of many nodes and of dimension]\label{ex:prelim:radii}
+With $N=1000$ observations in $[0,1]$ per node and $\delta=0.05$, Proposition~\ref{prop:prelim:manynodes}(a)
+gives the simultaneous radius $\approx0.0515$ for $n=5$ nodes and $\approx0.0936$ for $n=10^6$: a
+$2\cdot10^5$-fold increase of the count less than doubles the radius. With Elias's prior, node
+$v=10^6$ of a countable system receives $\approx0.124$. For data in the unit ball of a Hilbert space of any
+dimension, Proposition~\ref{prop:prelim:hilbert} gives $\norm{\bar X-m}<N^{-1/2}+\sqrt{2\log20/N}\approx0.109$
+with probability $0.95$, whereas coordinatewise union bounds in $\R^d$ deteriorate like $\sqrt{\log d}$;
+covariance estimation, which is not dimension-free, is the subject of Section~\ref{sec:highdim}.
+\end{example}
+
+\Para{\thesection.8. The data-node system.} The \emph{``intralink-vertex''} whose links \emph{``are the
+datasets''} \cite[p.~16]{FP}, the observers distributed over settings, and the financial databases of
+\FP{} are instances of one object: a family of stochastic processes on heterogeneous index sets
+together with their joint law.
+
+\begin{definition}[Data-node system; regimes of the node count and of the dimension]\label{def:prelim:nodes}
+A \emph{data-node system} consists of: (i) a \emph{node set} $V$, finite or countable, with \emph{node
+count} $n=|V|\in\N\cup\{\infty\}$, or, for a continuum of nodes, a $\sigma$-finite atomless measure space
+$(V,\mathcal V,\lambda)$; (ii) for each $v\in V$ a measurable \emph{index space} $\mathbb I_v$, typically
+a subset of $\mathbb T\times\mathbb L$ for a time set $\mathbb T$ and a Polish space $\mathbb L$ of
+locations (pixels, sensors, maturities, venues), or $\{1,\dots,N_v\}$ for a sample; (iii) a Polish
+\emph{data space} $\Xc_v$, typically $\R^{d_v}$ or a separable Hilbert space ($d_v=\infty$); (iv) a
+\emph{data process} $X^v=(X^v_i)_{i\in\mathbb I_v}$ of random elements of $\Xc_v$; (v) the joint law of
+$(X^v)_{v\in V}$ on $\prod_v\Xc_v^{\mathbb I_v}$ (Theorem~\ref{thm:prelim:kolmogorov}), the law of $X^v$
+being the \emph{intralink} of $v$; (vi) \emph{interlinks}: for countable index spaces, Markov kernels
+$K_{uv}$ that are versions of the conditional law of $X^v$ given $X^u$ (Theorem~\ref{thm:prelim:disint}).
+For a countable set $S$ of \emph{accessible} nodes, $\Fc_S=\sigma(X^v_i:v\in S,i\in\mathbb I_v)$ is the
+\emph{observed $\sigma$-algebra}; for $\mathbb I_v\subseteq\mathbb T\times\mathbb L$, the \emph{history of
+$v$} is $\Fc^v_t=\sigma(X^v_{(s,l)}:(s,l)\in\mathbb I_v,s\le t)$. The \emph{regimes of the node count}
+are: (R1) $n\in\N$ fixed and known; (R2) $n\in\N$ arbitrary, with bounds explicit or uniform in $n$; (R3)
+a random count, an $\N_0$-valued random variable $\mathsf n$ with accessible nodes $\{1,\dots,\mathsf
+n\}$, or a point process of nodes whose atoms are the nodes; (R4) a growing count, with random arrival
+times $\alpha_v\in[0,\infty]$, node sets $V_t=\{v:\alpha_v\le t\}$ and counting process $n_t=|V_t|$; (R5)
+infinitely many nodes, countably many or a continuum with $(v,\omega)\mapsto X^v(\omega)$ being
+$\mathcal V\otimes\Fc$-measurable, or in the framework of Fubini extensions of Section~\ref{sec:count}.
+The \emph{regimes of the dimension} at a node with $N_v$ observations are: (D1) $d_v=d$ fixed; (D2)
+$d_v\to\infty$ with $d_v/N_v\to\gamma_v\in(0,\infty]$; (D3) $d_v=\infty$, $\Xc_v$ an infinite-dimensional
+separable Hilbert space or a path space such as $C([0,T])$ or $D([0,T])$.
+\end{definition}
+
+The nodes may be $m=n$ assets with random trade times as index sets and price--volume data
+(\thesection.9), or $2d_v$-dimensional order-book data (D2); $n$ firms or countries observed over $T$
+periods (Section~\ref{sec:count}); the lenses of \FP{} at different locations, with pixel--time index
+sets and $d_v$ pixels (D2, D3); a yield curve, which is one node in regime (D3) or a continuum of nodes
+indexed by maturity in regime (R5) (Section~\ref{sec:continuum}); the number of listed firms, trades or
+insurance claims is random (R3), and listings make it grow (R4).
+
+\begin{lemma}[Information of node sets]\label{lem:prelim:nodesets}
+(a) $S\subseteq S'$ implies $\Fc_S\subseteq\Fc_{S'}$, and $\Fc_{S\cup S'}=\Fc_S\vee\Fc_{S'}$. (b) For $Y\in L^2$
+and $S\subseteq S'$, $\E(Y-\E[Y\mid\Fc_{S'}])^2\le\E(Y-\E[Y\mid\Fc_S])^2$: adding nodes does not increase the
+Bayes risk under squared loss. (c) If $S_1\subseteq S_2\subseteq\cdots$ and $S=\bigcup_kS_k$, then
+$\sigma(\bigcup_k\Fc_{S_k})=\Fc_S$, and $\E[Y\mid\Fc_{S_k}]\to\E[Y\mid\Fc_S]$ a.s.\ and in $L^1$ for $Y\in L^1$
+(in $L^2$ for $Y\in L^2$). (d) For an arbitrary node set $V$ with countable index spaces, every
+$A\in\Fc_V=\sigma(X^v_i:v\in V,i\in\mathbb I_v)$ lies in $\Fc_S$ for a countable $S\subseteq V$, and for
+$Y\in L^1$ there is a countable $S$ with $\E[Y\mid\Fc_V]=\E[Y\mid\Fc_S]$ a.s.
+\end{lemma}
+
+\begin{proof}
+(a) is immediate. (b) $\E[Y\mid\Fc_{S'}]$ is the orthogonal projection of $Y$ onto $L^2(\Fc_{S'})$, which
+contains $\E[Y\mid\Fc_S]$. (c) $\bigcup_k\Fc_{S_k}$ contains the generators of $\Fc_S$; apply
+Theorem~\ref{thm:prelim:levy}. (d) $\bigcup_{S\text{ countable}}\Fc_S$ contains the generators and is
+closed under complements and countable unions, so it equals $\Fc_V$. The events
+$\{\E[Y\mid\Fc_V]<q\}$, $q$ rational, lie in some $\Fc_{S_q}$; for $S=\bigcup_qS_q$, $\E[Y\mid\Fc_V]$ is
+$\Fc_S$-measurable, so $\E[Y\mid\Fc_S]=\E[\E[Y\mid\Fc_V]\mid\Fc_S]=\E[Y\mid\Fc_V]$.
+\end{proof}
+
+Thus the forecasts of an observer who gains access to more and more nodes converge to the forecast
+based on all nodes, in any order of access, and a continuum of nodes is countable for each single
+forecast. In regime (R4) observation of a node begins at its arrival:
+
+\begin{proposition}[The filtration of a growing node set]\label{prop:prelim:growing}
+Let $V$ be countable, $X^v=(X^v_t)_{t\in\mathbb T}$ data processes, $\alpha_v$ arrival times, $\partial$ a
+cemetery point, $Y^v_t=X^v_t$ if $\alpha_v\le t$ and $Y^v_t=\partial$ otherwise, and
+$\Gc_t=\sigma(Y^v_s:v\in V,s\le t)$. (a) $\Gfilt=(\Gc_t)$ is a filtration, each $\alpha_v$ is a
+$\Gfilt$-stopping time, and $n_t$ is $\Gfilt$-adapted. (b) If $(\alpha_v)_v$ is independent of $(X^v)_v$, then
+$\E[f((X^v_t)_{v\in S})\mid\alpha_v\le t\ \forall v\in S]=\E f((X^v_t)_{v\in S})$ for finite $S$ and bounded
+measurable $f$ (when the event has positive probability): arrived nodes are representative.
+\end{proposition}
+
+\begin{proof}
+(a) $\{\alpha_v\le t\}=\{Y^v_t\ne\partial\}\in\Gc_t$ and $n_t=\sum_v\ind_{\{Y^v_t\ne\partial\}}$. (b) By
+independence the expectation of $f((X^v_t)_{v\in S})\ind_{\{\alpha_v\le t\,\forall v\in S\}}$ factorizes.
+\end{proof}
+
+Without independence the arrived nodes are a selected sample: if fund returns are i.i.d.\ standard normal
+and a fund enters a database only if its return is positive, the mean return of the arrived funds is
+$\sqrt{2/\pi}\approx0.798$ (survivorship bias); see \cite{Heckman1979sample} for the econometrics of
+selection.
+
+\begin{definition}[Synchronization in index]\label{def:prelim:sync}
+Let $\mathbb I$ be a measurable space, the \emph{common index}. (a) A \emph{registration} of node $v$ is
+a measurable (possibly random) map $\varsigma_v\colon\mathbb I_v\to\mathbb I$, e.g.\ time stamps in a common
+clock or coordinates in a common frame. (b) Nodes $u,v$ are \emph{synchronized at} $j$ if
+$j\in\varsigma_u(\mathbb I_u)\cap\varsigma_v(\mathbb I_v)$. (c) A \emph{sampling scheme} on a grid $\mathbb
+I_0\subseteq\mathbb I$ is a family of measurable maps $\rho_v\colon\mathbb I_0\to\mathbb I_v\cup\{\partial\}$,
+with \emph{synchronized data} $\tilde X^v_j=X^v_{\rho_v(j)}$; examples are the identity (common index), a
+known delay $\rho_v(t)=t-\delta_v$, the \emph{previous-index} map assigning to $j$ the $i$ with the largest
+registration $\varsigma_v(i)\le j$ (it requires a total order on $\mathbb I$), and the nearest-index map
+(it requires a metric).
+\end{definition}
+
+\begin{proposition}[Identification under synchronization]\label{prop:prelim:sync}
+Let $V=\{1,\dots,n\}$, $\Xc_v$ Polish, $\mathbb I$ countable, and let the latent states
+$\xi_j=(\xi^1_j,\dots,\xi^n_j)$, $j\in\mathbb I$, be i.i.d.\ with law $\Pi\in\Pc(\prod_v\Xc_v)$. Node $v$ is
+observed at the indices $J_v\subseteq\mathbb I$, so the data are $\mathsf D=((\xi^v_j)_{j\in J_v})_{v\in V}$.
+Let $S_j=\{v:j\in J_v\}$, $\mathcal S=\{S_j:j\in\mathbb I\}\setminus\{\emptyset\}$, and $\Pi_S$ the marginal of
+$\Pi$ on $\prod_{v\in S}\Xc_v$. (a) $\Law_\Pi(\mathsf D)$ is the product of the laws $\Pi_{S_j}$ over $j$ with
+$S_j\ne\emptyset$. (b) $\Pi$ and $\Pi'$ induce the same law of $\mathsf D$ if and only if $\Pi_S=\Pi'_S$ for all
+$S\in\mathcal S$; this set of $\Pi'$ is the identified set. (c) If no two nodes are ever synchronized and
+every node is observed, the identified set is the \emph{Fr\'echet class} of all couplings of the node
+laws $\Pi_{\{1\}},\dots,\Pi_{\{n\}}$; if some index synchronizes all nodes, $\Pi$ is identified.
+\end{proposition}
+
+\begin{proof}
+(a) The blocks $(\xi^v_j)_{v\in S_j}$ are functions of the independent $\xi_j$, with laws $\Pi_{S_j}$. (b)
+``If'' follows from (a); conversely, for $S=S_j\in\mathcal S$ the $j$-th block is a coordinate projection
+of $\mathsf D$ with law $\Pi_S$ under $\Pi$ and $\Pi'_S$ under $\Pi'$. (c) is the case
+$\mathcal S=\{\{1\},\dots,\{n\}\}$, respectively $V\in\mathcal S$.
+\end{proof}
+
+\begin{example}[Unsynchronized databases of two prices]\label{ex:prelim:lognormal}
+Let the node laws be those of $e^{Z}$ and $e^{sZ}$, $Z\sim\Nor(0,1)$, $s>0$, recorded in databases without
+common time stamps. Every coupling is consistent with the data, and as the correlation is affine on the
+convex Fr\'echet class, the consistent correlations form an interval. It contains the correlations of the
+comonotone coupling $(e^Z,e^{sZ})$ and the countermonotone coupling $(e^Z,e^{-sZ})$,
+\[\rho_{\max}=\frac{e^{s}-1}{\sqrt{(e-1)(e^{s^2}-1)}},\qquad\rho_{\min}=\frac{e^{-s}-1}{\sqrt{(e-1)(e^{s^2}-1)}},\]
+and by the Fr\'echet--Hoeffding bounds \cite{Nelsen2006} (Section~\ref{sec:star}) it equals
+$[\rho_{\min},\rho_{\max}]$: for $s=1$ it is $[-e^{-1},1]$, for $s=2$ it is $\approx[-0.090,0.666]$, so not even
+the sign is identified. A common time stamp identifies $\Pi$ and hence the correlation.
+\end{example}
+
+\begin{remark}[Delays, order and enumeration]\label{rem:prelim:delay}
+(a) A known delay is an invertible sampling map, and the synchronized data generate the same
+$\sigma$-algebra as the original ones: this is \emph{``Time-delay poses no obstacle to synchronization
+over indices that include a time-index''} \cite[p.~8]{FP}. An unknown delay is a parameter, identified
+only under further assumptions. (b) Previous-index sampling needs an order and nearest-index sampling a
+metric; an enumeration $\mathbb I\cong\N$ provides neither, and the identified set of
+Proposition~\ref{prop:prelim:sync} is invariant under relabelling, which formalizes \emph{``for
+synchronization over indices other than time does one need a sense of order over the indices more than
+enumeration''} \cite[p.~8]{FP}. (c) For dependent series the conclusion changes: if node $1$ is observed at
+even and node $2$ at odd times of a jointly stationary Gaussian process, the cross-covariances at odd lags
+are identified, while those at even lags, including the contemporaneous one, do not enter the law of the
+data and are only bounded by positive definiteness.
+\end{remark}
+
+\Para{\thesection.9. Databases on elementary trade.} Financial time series derive from
+\emph{``databases on elementary trade''} \cite[p.~2]{FP}: the elementary trade is the record of one
+transaction, and daily closes, bars, returns on a grid and realized variances are measurable functionals of
+the sequence of records \cite{Hasbrouck2007empirical,Engle2000econometrics}.
+
+\begin{definition}[Trade record; marked point process of trades]\label{def:prelim:trades}
+A \emph{trade record} of an asset is a sequence $(T_k,P_k,Q_k)_{k\ge1}$ of random variables with
+$0<T_1<T_2<\cdots\to\infty$ (trade times), prices $P_k>0$ and volumes $Q_k>0$, a random element of the
+Polish space $([0,\infty]\times(0,\infty)^2)^{\N}$; $\Xi=\sum_k\delta_{(T_k,(P_k,Q_k))}$ is the associated
+\emph{marked point process} \cite{DaleyVereJones2003}, $N_t=\sum_k\ind_{\{T_k\le t\}}$ its counting process,
+and $A_t=t-T_{N_t}$ ($T_0=0$) the \emph{age} of the last trade. On a grid $\tau_0<\dots<\tau_m$ the
+\emph{previous-tick sample} is $(P_{N_{\tau_j}})_j$. For a set $S$ of assets the \emph{refresh times} are
+$r_0=\max_{v\in S}T^v_1$ and $r_j=\max_{v\in S}T^v_{N^v_{r_{j-1}}+1}$, the first time by which all assets have
+traded again, with the \emph{refresh-time sample} $(P^v_{N^v_{r_j}})_{v,j}$; the \emph{volume-weighted
+average price} over $[a,b)$ is $\sum_{a\le T_k<b}P_kQ_k/\sum_{a\le T_k<b}Q_k$.
+\end{definition}
+
+\begin{lemma}[Measurability of sampling]\label{lem:prelim:tradesmeas}
+$N_t$, $A_t$, previous-tick samples, refresh times, refresh-time samples and volume-weighted average prices
+are measurable functions of the trade records.
+\end{lemma}
+
+\begin{proof}
+$N_t=\sum_k\ind_{\{T_k\le t\}}$, $P_{N_t}=\sum_k\ind_{\{N_t=k\}}P_k$ and $A_t=\sum_{k\ge0}\ind_{\{N_t=k\}}(t-T_k)$
+are countable sums of measurable functions; $N^v_r$ at a measurable random time $r$ is
+$\sum_k\ind_{\{T^v_k\le r\}}$, so $r_j$ arises from $r_{j-1}$ through
+$T^v_{N^v_{r_{j-1}}+1}=\sum_k\ind_{\{N^v_{r_{j-1}}=k\}}T^v_{k+1}$ and a finite maximum.
+\end{proof}
+
+\begin{example}[A toy database]\label{ex:prelim:toy}
+Asset 1 trades at $0.4,1.1,1.3,2.7$ at prices $100.0,100.2,100.1,100.4$ with volumes $200,100,300,100$, asset 2
+at $0.9,2.2,2.4$ at prices $50.0,49.9,50.1$; the records end at time $3$. On the grid $1,2,3$ the previous-tick
+prices are $(100.0,100.1,100.4)$ and $(50.0,50.0,50.1)$, with ages $0.7$ and $1.1$ at time $2$. The refresh
+times are $0.9$, $2.2$, $2.7$, with samples $(100.0,50.0)$, $(100.1,49.9)$, $(100.4,50.1)$ and synchronized
+log-returns $(0.00100,-0.00200)$ and $(0.00299,0.00400)$; the volume-weighted average price of asset 1 over
+$[1,3)$ is $50090/500=100.18$.
+\end{example}
+
+\begin{proposition}[Staleness of previous-tick prices under Poisson trading]\label{prop:prelim:stale}
+Let $N$ be a Poisson process with rate $\lambda>0$, independent of the efficient log-price $X_t=X_0+\sigma
+W_t$ ($W$ a Brownian motion, $\sigma>0$), and fix $t>0$. (a) $\Prob(A_t>a)=e^{-\lambda a}$ for $0\le a<t$
+and $A_t\le t$, so $A_t$ has the law of $\min(E,t)$, $E\sim\mathrm{Exp}(\lambda)$, and $\E
+A_t=(1-e^{-\lambda t})/\lambda$. (b) The staleness error $e_t=X_t-X_{t-A_t}$ satisfies $\Law(e_t\mid
+A_t)=\Nor(0,\sigma^2A_t)$, $\E e_t=0$ and $\E e_t^2=\sigma^2(1-e^{-\lambda t})/\lambda$.
+\end{proposition}
+
+\begin{proof}
+(a) $\{A_t>a\}=\{N_t-N_{t-a}=0\}$ for $a<t$, and $\E A_t=\int_0^t\Prob(A_t>a)\dd a$. (b) $A_t$ is a
+function of $N$, independent of $W$, and $X_t-X_{t-a}\sim\Nor(0,\sigma^2a)$ for fixed $a$; Fubini's theorem
+gives the mixture representation and the moments.
+\end{proof}
+
+\begin{example}[Liquid and illiquid nodes]\label{ex:prelim:stale}
+A daily volatility of $1.5\%$ over $23\,400$ trading seconds gives $\sigma^2\approx9.62\cdot10^{-9}$ per second.
+At the end of the day ($1-e^{-\lambda t}=1$ to many digits), an asset trading at rate $\lambda=0.1$ per second
+has mean age $10$ seconds and root-mean-square staleness error $\approx3.1$ basis points, an asset trading
+once per ten minutes has mean age $600$ seconds and error $\approx24$ basis points. Unequal trading
+intensities across the nodes of a database thus obstruct synchronization in index; the resulting
+attenuation of correlations (the Epps effect) and estimators that avoid it (Hayashi--Yoshida) are treated
+in Section~\ref{sec:continuum}.
+\end{example}
+
+\begin{remark}[Transaction time as a clock]\label{rem:prelim:clock}
+$(P_k)_{k\in\N}$ is the price in transaction time, and $N$ is a random clock from calendar to transaction
+time; a common index for several assets is a choice of clock (calendar, refresh or business time).
+Brownian motion run with a random clock yields variance mixtures of normal laws, as in
+Proposition~\ref{prop:prelim:stale}(b), hence heavy-tailed calendar-time returns
+\cite{Clark1973subordinated}; every continuous local martingale is a Brownian motion run with the clock of
+its quadratic variation (Dambis--Dubins--Schwarz, \cite[Chapter~V]{RevuzYor1999}); durations between trades
+are modelled in \cite{Engle1998autoregressive}.
+\end{remark}
+
+\Para{\thesection.10. Dictionary between \FP{} and the formal objects.}
+Table~\ref{tab:prelim:dictionary} lists the notions of \FP{} with mathematical content, the pages on
+which they occur, the stochastic, statistical, financial or econometric objects that replace them, and the
+sections that study these objects; quotations are verbatim.
+
+\begin{table}[p]
+\small\setlength{\tabcolsep}{3pt}
+\caption{Dictionary between the notions of \FP{} and their formal counterparts; ``p.''\ refers to the
+pages of \cite{FP} and ``\S'' to the sections of this paper.}\label{tab:prelim:dictionary}
+\begin{center}
+\begin{tabular}{|>{\raggedright\arraybackslash}p{4.3cm}|>{\raggedright\arraybackslash}p{1.0cm}|%
+>{\raggedright\arraybackslash}p{7.3cm}|>{\raggedright\arraybackslash}p{1.2cm}|}
+\hline
+\textbf{Notion of \FP} & \textbf{p.} & \textbf{Formal object} & \textbf{\S}\\
+\hline
+Reality & 2 & probability space carrying a world-state process; the true environment &
+\ref{sec:lenses}, \ref{sec:oagsi}\\
+\hline
+Vision, lens, oculary; \emph{``The sense of 'lens' is highly general''} & 4--5 & Markov kernel from world
+states to observations, a statistical experiment (Def.~\ref{def:lenses:lens}) & \ref{sec:lenses}\\
+\hline
+Lens sharpening; \emph{``RL-lens-sharpener-route''} & 8--9 & Blackwell order and garbling
+(Def.~\ref{def:lenses:blackwell}); Fisher information; rational inattention & \ref{sec:lenses},
+\ref{sec:config}\\
+\hline
+Interpretation, representation, navigation, inspection, correction & 3 & typed Markov kernels of the
+architecture (Def.~\ref{def:lenses:architecture}) & \ref{sec:lenses}\\
+\hline
+\emph{``knowing where to look over all things that can be seen''} & 2 & lens choice as part of the
+action; information gain; Bayesian optimal design & \ref{sec:lenses}, \ref{sec:oagsi}\\
+\hline
+$\CrossDL$; \emph{``$\CrossDL=[\mathrm{CrossCNNRNN}]$''} & 4--5, 12 & feature maps; filters of stationary
+processes; state-space filters (Thm.~\ref{thm:obscnn:kalman}) & \ref{sec:obscnn}\\
+\hline
+$\WalkerDRL$ & 4, 8, 12 & controlled Markov process (Def.~\ref{def:walker:mdp}); dynamic discrete choice
+(Def.~\ref{def:walker:ddc}) & \ref{sec:walker}\\
+\hline
+Learner-calibration DRL & 2 & first-step estimation; two-step M-estimation
+(Thm.~\ref{thm:config:twostep}) & \ref{sec:config}\\
+\hline
+Scoper of Parametrization DRL & 2 & model selection over nested parametric classes & \ref{sec:config}\\
+\hline
+Walker-calibration DRL & 2 & estimation of transition kernels; stochastic approximation
+(Thm.~\ref{thm:config:rm}) & \ref{sec:walker}, \ref{sec:config}\\
+\hline
+DGN; \emph{``Reality $\leftrightarrows$ DGN''} & 2 & generative model; simulation-based estimation &
+\ref{sec:lenses}, \ref{sec:config}\\
+\hline
+$\Df$, \emph{``the encounter of interest''} & 4 & random element of a Polish space $\Yc$ with a loss $L$ &
+\ref{sec:lenses}, \ref{sec:oagsi}\\
+\hline
+Stage 1 and Stage 2 deployment & 4 & sufficient representation (Def.~\ref{def:lenses:sufficient}), then
+estimation & \ref{sec:lenses}\\
+\hline
+Feature-collection and identification & 5 & feature $\sigma$-algebras and filtrations; greedy selection
+under submodularity & \ref{sec:obscnn}, \ref{sec:config}\\
+\hline
+obs-CNN tree; \emph{``D is indexable to an order that is exponential to the amount of applications of
+obs-CNN''} & 6--7 & cascade of filter banks with modulus on $[k]^m$ (Def.~\ref{def:obscnn:tree},
+Prop.~\ref{prop:obscnn:count}) & \ref{sec:obscnn}\\
+\hline
+\end{tabular}
+\end{center}
+\end{table}
+
+\begin{table}[p]
+\small\setlength{\tabcolsep}{3pt}
+\caption*{\textbf{Table~\ref{tab:prelim:dictionary} (continued).}}
+\begin{center}
+\begin{tabular}{|>{\raggedright\arraybackslash}p{4.3cm}|>{\raggedright\arraybackslash}p{1.0cm}|%
+>{\raggedright\arraybackslash}p{7.3cm}|>{\raggedright\arraybackslash}p{1.2cm}|}
+\hline
+\textbf{Notion of \FP} & \textbf{p.} & \textbf{Formal object} & \textbf{\S}\\
+\hline
+\emph{``CombPer''} & 5--6 & symmetric group acting on $[n]^m$; U-statistics (Def.~\ref{def:obscnn:ustat}) &
+\ref{sec:obscnn}\\
+\hline
+Reward specification, loss-configuration, $\hat r_i=L_{s_i}-L_{s_{i-1}}$, $\tilde r_i=-\hat r_i$ & 5, 7 & potential-based rewards
+(Thm.~\ref{thm:walker:shaping}); identification up to potentials (Thm.~\ref{thm:walker:identification}) &
+\ref{sec:walker}\\
+\hline
+$p(a|s)$ \emph{``to be computed by explorative simulation (e.g.\ by MC)''} & 8 & transition kernel and its
+maximum likelihood estimator & \ref{sec:walker}\\
+\hline
+\emph{``a detected circularity in random traversal''} & 7 & first repetition time; coverage; Good--Turing
+missing mass & \ref{sec:walker}\\
+\hline
+\emph{``Hypersymplectic illustration One''} & 10 & polytope of occupation measures
+(Thm.~\ref{thm:walker:occupation}) & \ref{sec:walker}\\
+\hline
+Matrix exponentials, Jordan blocks, Fibonacci matrix, \emph{``Let location equal acceleration''} & 10--12 &
+linear SDE and VAR (Thm.~\ref{thm:dynamics:voc}); explosive AR(2) (Rem.~\ref{rem:dynamics:fibcorr});
+Markov generators (Thm.~\ref{thm:dynamics:embedding}) & \ref{sec:dynamics}\\
+\hline
+\emph{``pseudospectral control for unknown ocean currents''} & 1 & diffusion with unknown drift;
+Fokker--Planck and Feynman--Kac & \ref{sec:dynamics}\\
+\hline
+\emph{``Financial Time Series Databases (Large Scale Cyberspace)''} & 1 & data-node system with assets as
+nodes (Def.~\ref{def:prelim:nodes}); multivariate time series, panels & \ref{sec:prelim},
+\ref{sec:dynamics}, \ref{sec:count}\\
+\hline
+\emph{``databases on elementary trade''} & 2 & marked point process of trades
+(Def.~\ref{def:prelim:trades}); realized variance (Thm.~\ref{thm:continuum:rv}) & \ref{sec:prelim},
+\ref{sec:continuum}\\
+\hline
+\emph{``synchronization in index''}; \emph{``Time-delay poses no obstacle''} & 8 & registrations and
+sampling maps (Def.~\ref{def:prelim:sync}); identification (Prop.~\ref{prop:prelim:sync}) &
+\ref{sec:prelim}, \ref{sec:continuum}\\
+\hline
+\emph{``histories may be used since chronology bears more importance to functionality''} & 8 & filtrations;
+adapted and predictable processes (Def.~\ref{def:prelim:filtration}) & \ref{sec:prelim}\\
+\hline
+\emph{``until reached terminal criterion''} & 5 & interaction law (Cor.~\ref{cor:prelim:interaction}) and
+a stopping time & \ref{sec:prelim}, \ref{sec:oagsi}\\
+\hline
+\emph{``virtuality/reality synchronization''}; \emph{``simulated mirages''} & 1, 14 & coupling of simulated
+and real laws; misspecification and the Kullback--Leibler projection & \ref{sec:lenses}\\
+\hline
+\emph{``domain-constants''} (Hubble's law); \emph{``fixing constant nature''} & 1--2 & known
+sub-parameters; restricted least squares (Def.~\ref{def:highdim:domainconst}, Thm.~\ref{thm:highdim:fwl}) &
+\ref{sec:highdim}\\
+\hline
+\emph{``Neuro-image by IC-scan in higher-dimensions''} & 1 & regimes (D2), (D3); random matrices
+(Thm.~\ref{thm:highdim:mp}), shrinkage, sparsity & \ref{sec:highdim}\\
+\hline
+\end{tabular}
+\end{center}
+\end{table}
+
+\begin{table}[p]
+\small\setlength{\tabcolsep}{3pt}
+\caption*{\textbf{Table~\ref{tab:prelim:dictionary} (continued).}}
+\begin{center}
+\begin{tabular}{|>{\raggedright\arraybackslash}p{4.3cm}|>{\raggedright\arraybackslash}p{1.0cm}|%
+>{\raggedright\arraybackslash}p{7.3cm}|>{\raggedright\arraybackslash}p{1.2cm}|}
+\hline
+\textbf{Notion of \FP} & \textbf{p.} & \textbf{Formal object} & \textbf{\S}\\
+\hline
+Scale One; \emph{``relations that exist over large distances in space''} & 5 & long-range dependence;
+fractional Gaussian noise & \ref{sec:star}\\
+\hline
+DL-StarSystem of order $n$; Starlink order $n$ & 16 & complete symmetric digraph of nodes and kernels
+(Def.~\ref{def:star:system}) & \ref{sec:star}\\
+\hline
+Intralink; interlink & 16 & law of a node; kernel $K_{uv}$ between nodes; copula & \ref{sec:prelim},
+\ref{sec:star}\\
+\hline
+\emph{``learning links of links''}; inquiry paths & 16 & compositions of kernels along paths
+(Prop.~\ref{prop:star:paths}); no-arbitrage on cycles (Thm.~\ref{thm:star:noarb}) & \ref{sec:star}\\
+\hline
+\emph{``Start rudimentarily with 5 nodes''}; \emph{``Generalization to higher orders''} & 16 & regimes
+(R1)--(R5) of the count of data-nodes & \ref{sec:prelim}, \ref{sec:count}\\
+\hline
+Multiple observers, swarm, \emph{``static central control coordinator''} & 13--14 & many-node systems; a
+team as one agent; markets of many traders & \ref{sec:count}, \ref{sec:oagsi}\\
+\hline
+\emph{``Microscale $\to$ Exascale''} & 16 & scaling regimes $n\to\infty$, $d\to\infty$ & \ref{sec:count},
+\ref{sec:highdim}\\
+\hline
+\emph{``guarantees monetary flow''} & 1 & growth-optimal betting; value of information
+(Thm.~\ref{thm:lenses:kelly}) & \ref{sec:lenses}, \ref{sec:oagsi}\\
+\hline
+$\Df$ as a continuum; \emph{``Information density $\Df$ is without bound''} & 17, 19 & random element of a
+path space or Hilbert space (D3); Kakutani's dichotomy (Prop.~\ref{prop:prelim:kakutani}) &
+\ref{sec:prelim}, \ref{sec:continuum}\\
+\hline
+$\epsilon$--$\delta$ continuity; \emph{``The statistics of the continuum''} & 17 & path regularity of
+Brownian motion; infill asymptotics; realized variance & \ref{sec:continuum}\\
+\hline
+Portal discrete/continuum; \emph{``Continuum computing''}; \emph{``Mathematical Machine''};
+\emph{``Mathematical Ocular''} & 16--17 & discretization; Monte Carlo and multilevel Monte Carlo
+(Thm.~\ref{thm:continuum:mlmc}); continuous-time filtering & \ref{sec:continuum}\\
+\hline
+\emph{``Manifold Stochastic Fluctuation processes''} & 18 & diffusions on manifolds &
+\ref{sec:continuum}\\
+\hline
+Millennium curriculum; \emph{``Sub-problems that serve to solve the final problem''} & 18--26 & precise
+statements (Def.~\ref{def:millennium:ns}, Def.~\ref{def:millennium:np}) and surrounding probability; the
+problems remain open & \ref{sec:millennium}\\
+\hline
+OAGSI; \emph{``Last problem. Project Objective.''} & 26 & Bayes-optimal lens-and-action policy for a
+mixture (Def.~\ref{def:oagsi:mixture}); omni-observance (Def.~\ref{def:oagsi:omni}) & \ref{sec:oagsi}\\
+\hline
+\emph{``Momentary Order of Script-Coverage''}, from \emph{``Artificial General Super Intelligence I (Marcus
+Hutters)''} & 28 & the plan as a chain with prerequisites; scheduling, optimal stopping
+(Def.~\ref{def:plan:plan}, Table~\ref{tab:plan:coverage}) & \ref{sec:plan}\\
+\hline
+\end{tabular}
+\end{center}
+\end{table}
+
+\Para{\thesection.11. Passages without mathematical content.}
+
+\begin{remark}[What is not formalized]\label{rem:prelim:scope}
+Passages of \FP{} that concern hardware, software or organization only are not formalized: the lists of
+engines, computers and devices of the \emph{``First Practical Detail''} \cite[p.~12]{FP}; the items
+\emph{``Script Writing''} and \emph{``Manually crafted virtual space deployed machine in assembly
+CNN-RNN-DMARL or CNN-RNN-DRL, using any text-editor or code-editor''} of the \emph{``First Stages of
+development''} \cite[p.~15]{FP}; logistical items such as \emph{``Acquire necessary devices''}
+\cite[p.~15]{FP}; web addresses, repositories and file names, such as \emph{``Script Access See .tex-file
+ScriptAccess.tex.''} \cite[p.~28]{FP}. Names of software products and trained systems enter only as names
+of the objects of Table~\ref{tab:prelim:dictionary}, and the remaining stages of development
+\cite[p.~15]{FP} only through the statistical questions they raise: the transfer of policies between
+platforms (Section~\ref{sec:walker}) and the discrepancy between simulated and real laws
+(Section~\ref{sec:lenses}).
+\end{remark}
+
+\Para{Variation over the count of data-nodes and high dimensionality.} \emph{Node count.} For independent
+nodes (R1)--(R2), divergences add and Hellinger affinities multiply (Proposition~\ref{prop:prelim:tensor}),
+so the information about a common perturbation grows linearly in $n$ ($\KL=1.25$ for $5$ and $125$ for
+$500$ nodes in Example~\ref{ex:prelim:gaussnodes}), while simultaneous estimation over $n$ nodes costs only
+the factor $\sqrt{\log(2n/\delta)}$ (Proposition~\ref{prop:prelim:manynodes}; radius $0.0515$ for $n=5$ and
+$0.0936$ for $n=10^6$ at $N=1000$). For a random count (R3), Wald's identities
+(Corollary~\ref{cor:prelim:wald}) give $\E\sum_{v\le\mathsf n}X_v=\E\mathsf n\,\E X_1$ when $\mathsf n$ is a
+stopping time of the node-by-node revelation with $\E\mathsf n<\infty$, and the simultaneous bounds hold with
+$\mathsf n$ in place of $n$; a prefix code of the nodes, such as Elias's code with $2\lfloor\log_2n\rfloor+1$
+bits, is both a prior on the count and a weighting for union bounds over countably many nodes, at the
+price $\sqrt{\log(4v^2/\delta)}$ for node $v$ (Example~\ref{ex:prelim:elias}). For a growing count (R4) the
+observer's filtration is that of Proposition~\ref{prop:prelim:growing}, arrival times are stopping times,
+independent arrivals are ignorable and selective ones are not. For infinitely many nodes (R5), forecasts
+converge along any exhausting sequence of node sets, and a continuum of nodes is countable for each
+forecast (Lemma~\ref{lem:prelim:nodesets}). The identified set of the joint law of $n$ nodes ranges from the
+Fr\'echet class (no synchronization) to a single law (full synchronization)
+(Proposition~\ref{prop:prelim:sync}). \emph{Dimension.} In (D1)--(D2) the Gaussian divergence
+$\norm{\theta_v-\theta'_v}^2/(2\sigma^2)$ grows with the dimension through the squared norm of the
+perturbation; in (D3) Kakutani's dichotomy (Proposition~\ref{prop:prelim:kakutani}) separates perturbations
+detectable with certainty from the others, the formal meaning of an information density without bound.
+Means of bounded node data concentrate at the dimension-free rate $B/\sqrt N+B\sqrt{2\log(1/\delta)/N}$
+(Proposition~\ref{prop:prelim:hilbert}), whereas coordinatewise control costs $\sqrt{\log d}$; the
+dimension-dependent theory of covariance estimation is in Section~\ref{sec:highdim}.
