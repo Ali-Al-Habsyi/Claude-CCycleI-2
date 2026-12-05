@@ -59,15 +59,15 @@ returns telescope and whose effect on optimal behaviour is that of potential-bas
 envelope, the device of American option pricing (Theorem~\ref{thm:walker:snell}). Seen from outside, by
 an econometrician who observes states and movements but not the walker's idiosyncratic shocks, the
 walker is a dynamic discrete choice model in the sense of Rust (Definition~\ref{def:walker:ddc},
-Theorem~\ref{thm:walker:ddc}), and its rewards are identified only up to exactly the potential terms of
-the loss-configuration (Theorem~\ref{thm:walker:identification}). The transition kernel $p(a|s)$
+Theorem~\ref{thm:walker:ddc}), and its rewards are identified only up to the discounted potential terms
+of potential-based shaping (Theorem~\ref{thm:walker:identification}). The transition kernel $p(a|s)$
 \emph{``computed by explorative simulation''} is a maximum likelihood estimator with an explicit sample
 complexity (\S\thesection.6); \emph{``a detected circularity''} is a first repetition time, which is not
 a valid completion criterion, and is replaced by the Good--Turing estimator of the missing mass
 (\S\thesection.7); the POMDP and the \emph{``state-space mixtures''} are the belief MDP of a Bayesian
 learner (\S\thesection.8), whose experimentation is governed by Gittins indices and may stop learning
-(\S\thesection.9); the hypersimplex of durations is a section of the polytope of occupation measures
-(Theorem~\ref{thm:walker:occupation}); and the transfer between platforms is the Lucas critique
+(\S\thesection.9); the durations of the hypersimplex illustration are occupation measures, which form a
+polytope (Theorem~\ref{thm:walker:occupation}); and the transfer between platforms is the Lucas critique
 (\S\thesection.11). The configuror that chooses rewards and the policy-gradient learners (PPO) are
 treated in Section~\ref{sec:config}, the lenses in Section~\ref{sec:lenses}, the features $\Dd_{m_i}$
 and their losses $L_s$ in Section~\ref{sec:obscnn}, and the universal agent built on top of the walker
@@ -75,7 +75,7 @@ in Section~\ref{sec:oagsi}.
 
 \Para{Standing conventions.} Standard Borel spaces and Markov kernels are as in
 Definition~\ref{def:prelim:kernel}, filtrations and stopping times as in
-Definition~\ref{def:prelim:filtration}. For a finite or countable set $E$, $B(E)$ is the Banach space of
+Definition~\ref{def:prelim:filtration}. For a nonempty set $E$, $B(E)$ is the Banach space of
 bounded real functions on $E$ with the norm $\lVert f\rVert_\infty=\sup_E\lvert f\rvert$; inequalities between
 functions hold pointwise, and constants are constant functions. A kernel on a countable set acts on
 functions by $(Pf)(s)=\sum_{s'}P(s'\mid s)f(s')$. For two laws $p,q$ on a countable set,
@@ -120,7 +120,7 @@ Definition~\ref{def:prelim:nodes} it is a measurable function of $\prod_v\Xc_v$ 
 position. (ii) \emph{``determinism in $p(a|s)$ is no obstacle''} \cite[p.~8]{FP}: a deterministic walker is the special
 case $P(\cdot\mid s,a)=\delta_{F(s,a)}$ for a Borel map $F$. (iii) \emph{``actions only allow transition
 between states that are distanced in index by 1''} \cite[p.~7]{FP}: if the states carry an index
-$\iota\colon\Sp\to\Z$, the walker is \emph{skip-free}, $P(\{s':\lvert \iota(s')-\iota(s)\rvert\le1\}\mid
+$\mathsf i\colon\Sp\to\Z$, the walker is \emph{skip-free}, $P(\{s':\lvert \mathsf i(s')-\mathsf i(s)\rvert\le1\}\mid
 s,a)=1$. (iv) The \emph{on-policy} learners of \FP{} (PPO, SARSA) estimate a policy from data generated
 by the policy itself; their statistical theory is that of stochastic approximation
 (Section~\ref{sec:config}). (v) \emph{``Rewards are derived from Algorithm (3) installed observer''}
@@ -128,9 +128,8 @@ by the policy itself; their statistical theory is that of stochastic approximati
 (Section~\ref{sec:config}) whose identifiability is decided in \S\thesection.5 below.
 \end{remark}
 
-The recursive structure of the problem is captured by a contraction, and the following sufficient
-condition, due to Blackwell \cite{Blackwell1965}, is the standard tool of recursive economics
-\cite[Chapter~3]{StokeyLucas1989}.
+The following sufficient condition of Blackwell \cite{Blackwell1965} is the standard contraction
+argument of recursive economics \cite[Chapter~3]{StokeyLucas1989}.
 
 \begin{theorem}[Blackwell's sufficient conditions]\label{thm:walker:blackwell}
 Let $E$ be a nonempty set and $\mathcal T\colon B(E)\to B(E)$ a map that is (i) \emph{monotone}, $f\le
@@ -181,13 +180,14 @@ $h_n$ the action has law $\pi_n(\cdot\mid h_n)$ and then $s_{n+1}\sim P(\cdot\mi
 Thus $M$ is a bounded-increment supermartingale and $\E^\pi_sM_n\le M_0=W(s)$. As $n\to\infty$,
 $\E^\pi_s\sum_{t<n}\gamma^tr\to V^\pi(s)$ by dominated convergence and $\gamma^n\E^\pi_sW(s_n)\to0$, so
 $V^\pi(s)\le W(s)$.
-(c) $T^fW=TW=W$, so $W$ is the fixed point of $T^f$, which is $V^f$ by (a). With (b), $V^*=W=V^f$; a
-greedy $f$ exists because $\Ac$ is finite. The rate is Theorem~\ref{thm:walker:blackwell}.
+(c) $T^fW=TW=W$, so $W=V^f$ by (a), and $V^*=W=V^f$ by (b); a greedy $f$ exists as $\Ac$ is finite,
+and the rate is Theorem~\ref{thm:walker:blackwell}.
 \end{proof}
 
-For Borel state and action spaces the Bellman equation holds for lower semianalytic value functions,
-and optimal or $\varepsilon$-optimal stationary policies exist under measurable-selection, compactness
-and continuity conditions \cite[Chapters~8 and~9]{BertsekasShreve1978}; the discounted theory for
+For Borel state and action spaces and bounded rewards the optimal value function is lower semianalytic
+and satisfies the Bellman equation, $\varepsilon$-optimal universally measurable policies exist, and
+optimal stationary ones exist under compactness and semicontinuity conditions
+\cite[Chapters~8 and~9]{BertsekasShreve1978}; the discounted theory for
 countable state spaces is \cite[Chapter~6]{Puterman1994}. The contraction modulus is the discount factor,
 and the discount factor is set by \FP's \emph{``Time-interval between movements''} \cite[p.~8]{FP}.
 
@@ -199,7 +199,7 @@ horizon is $(1-\gamma)^{-1}$ steps, and value iteration from $V=0$ reaches relat
 the extreme intervals of \cite[p.~8]{FP} give: for $\Delta=4$ days, $\gamma=e^{-1}=0.3679$, an
 effective horizon of $1.582$ steps ($6.33$ days) and $k=7$ sweeps; for $\Delta=4$ seconds,
 $\gamma=e^{-1/86400}=0.99998843$, an effective horizon of $86400.5$ steps ($4.00$ days) and $k=596831$
-sweeps. The calendar horizon stays near $1/\rho=4$ days, but the number of decision epochs, and with it
+sweeps. The calendar horizon stays of the order of $1/\rho=4$ days, but the number of decision epochs, and with it
 the computational and statistical cost per unit of calendar time, grows like $1/\Delta$: the ratio
 $86400$ between the two intervals of \FP{} is the ratio of the contraction gaps $1-\gamma$ up to a factor
 $1.58$.
@@ -207,10 +207,10 @@ $1.58$.
 
 \begin{remark}[Time-intervals and generators]\label{rem:walker:ctmc}
 If the environment is a continuous-time Markov chain with generator $Q_a$ under a held action $a$, the
-transition kernel for the interval $\Delta$ is $P_\Delta(\cdot\mid\cdot,a)=e^{\Delta Q_a}$. Kernels
-estimated at different intervals are then constrained to be powers of one another, and a kernel
-estimated at one interval must be embeddable; the embedding problem and the estimation of generators are
-treated in Section~\ref{sec:dynamics} (Theorem~\ref{thm:dynamics:embedding}).
+kernel for the interval $\Delta$ is $P_\Delta(\cdot\mid\cdot,a)=e^{\Delta Q_a}$; the kernels at different
+intervals are tied by $P_{\Delta+\Delta'}=P_\Delta P_{\Delta'}$, and each is embeddable (an estimate need
+not be). Embedding and generator estimation are treated in Section~\ref{sec:dynamics}
+(Theorem~\ref{thm:dynamics:embedding}).
 \end{remark}
 
 \Para{\thesection.2. Loss-configuration rewards.} The states $s_i=(\Dd_{m_i})_{i=1}^r$ of \FP{} carry
@@ -303,8 +303,8 @@ r},V^\pi_{\tilde r})=(-V^\pi_{\tilde r},V^\pi_{\tilde r})$ on the anti-diagonal,
 optimal, and every scalarization $w_1\hat r+w_2\tilde r=(w_2-w_1)\tilde r$ rewards loss reduction
 ($w_2>w_1$), loss increase ($w_2<w_1$) or nothing. \FP's \emph{``For positive $r$, seek optimal
 loss-configuration''} \cite[p.~7]{FP} must therefore break the symmetry; $\tilde r$ is the component that
-is positive exactly on loss-reducing transitions. The search over configurations is the model-selection
-problem of the configuror (Section~\ref{sec:config}).
+is positive exactly on loss-reducing transitions. Choosing among configurations is model selection by the
+configuror (Section~\ref{sec:config}).
 \end{remark}
 
 \begin{example}[A walker with a local trap]\label{ex:walker:five}
@@ -404,7 +404,7 @@ process $Z$ is the Snell envelope of the discounted payoff under the equivalent 
 \begin{example}[A settle decision with numbers: the binomial American put]\label{ex:walker:american}
 Let $S_0=100$, $S_{t+1}=S_t\cdot1.2$ or $S_t\cdot0.8$, gross interest $1.05$ per period, $T=2$, and the
 put payoff $(100-S_t)^+$. The martingale measure gives the up-move probability
-$q=(1.05-0.8)/(1.2-0.8)=0.625$. Writing the Snell envelope in time-$t$ money, the terminal payoffs are
+$q=(1.05-0.8)/(1.2-0.8)=0.625$. In time-$t$ money, the terminal payoffs are
 $0,4,36$ at $S_2=144,96,64$. At $S_1=120$ the continuation value is $(0.625\cdot0+0.375\cdot4)/1.05=1.4286$
 and exercise pays $0$; at $S_1=80$ the continuation value is $(0.625\cdot4+0.375\cdot36)/1.05=15.2381$ and
 exercise pays $20$, so the holder settles there. At $t=0$ the value is
@@ -524,7 +524,7 @@ V)(x_n)$, so
 with equality if $a_n$ is a maximizer. Hence $\E[M_n\mid\mathcal H_0]\le W(x_0,\varepsilon_0)$, with
 equality for the greedy policy. By (CI) every $\varepsilon_t$ has the law of $\varepsilon_0$, so
 $\E\sum_t\beta^t\lvert u(x_t,a_t)+\varepsilon_t(a_t)\rvert\le(\max\lvert u\rvert+\E\sum_a\lvert \varepsilon_0(a)\rvert)/(1-\beta)$
-and $\beta^n\E\lvert W(x_n,\varepsilon_n)\rvert\to0$; conditional dominated convergence gives
+and $\sum_n\beta^n\E\lvert W(x_n,\varepsilon_n)\rvert<\infty$; conditional dominated convergence gives
 $\E[\sum_t\beta^t(u(x_t,a_t)+\varepsilon_t(a_t))\mid\mathcal H_0]\le W(x_0,\varepsilon_0)$, with equality for the
 greedy policy,
 and conditioning on $x_0$, which is independent of $\varepsilon_0$, gives $J(x_0)\le\bar V(x_0)$ with the
@@ -586,7 +586,7 @@ $u'-u=(v'-\beta P_a\bar V')-(v-\beta P_a\bar V)=D-\beta P_aD$, which is (a) with
 P_a\Phi-\Phi)_a$ is injective: $\beta P_{a}\Phi=\Phi$ for one $a$ gives $\lVert \Phi\rVert_\infty\le\beta
 \lVert\Phi\rVert_\infty$, so $\Phi=0$; hence the dimension is $\lvert \Xc\rvert$, and a known $u_{a_0}$ forces $\Phi=\beta
 P_{a_0}\Phi$, i.e.\ $\Phi=0$. For the formula, $v(x,a_0)=u(x,a_0)+\beta(P_{a_0}\bar V)(x)$ and
-Theorem~\ref{thm:walker:ddc}(d) give $\bar V=u_{a_0}+\beta P_{a_0}\bar V-\sigma\log p_{a_0}+\sigma\gamma_{\mathrm
+Theorem~\ref{thm:walker:ddc}(d), with $a_0$ in place of $0$, give $\bar V=u_{a_0}+\beta P_{a_0}\bar V-\sigma\log p_{a_0}+\sigma\gamma_{\mathrm
 E}$, which is the first identity; then $u(x,a)=v(x,a)-\beta(P_a\bar V)(x)$ with $v(x,a)=v(x,a_0)+\sigma\log
 (p(a\mid x)/p(a_0\mid x))$.
 (d) With $V\equiv\sigma\gamma_{\mathrm E}$ the exponents are $(u^{\beta'}(x,a)+\beta'\sigma\gamma_{\mathrm
@@ -648,14 +648,14 @@ $\{(x,a,x'):P_\theta(x'\mid x,a)>0\}$ independent of $\theta$, and let the model
 $(p_\theta,P_\theta)=(p_{\theta_0},P_{\theta_0})$ implies $\theta=\theta_0$. Then every maximizer
 $\hat\theta_N$ of $\ell_N$ is consistent. If moreover $\theta_0$ is interior, $\theta\mapsto(u_\theta,
 P_\theta)$ is $C^2$ near $\theta_0$ and the Fisher information $\mathcal I(\theta_0)$ of the conditional
-likelihood of one observation $Z_i$ given $x_{i0}$ is nonsingular, then $\sqrt N(\hat\theta_N-\theta_0)\convd\Nor(0,\mathcal I(\theta_0)^{-1})$.
+likelihood of one observation $Z_i$ given $x_{i0}$, averaged over the initial law, is nonsingular, then $\sqrt N(\hat\theta_N-\theta_0)\convd\Nor(0,\mathcal I(\theta_0)^{-1})$.
 \end{proposition}
 
 These are the consistency and asymptotic normality theorems of maximum likelihood for a parametric
 family of laws on the finite set of possible observations $Z_i$ \cite[Theorems~5.7 and~5.39]
 {vanderVaart1998}, \cite[Sections~2 and~3]{NeweyMcFadden1994}; we do not reproduce the proof. By
-Theorem~\ref{thm:walker:identification}, identification requires a normalization of $u_\theta$, e.g.\
-$u_\theta(\cdot,0)\equiv0$, and a fixed $\beta$. The two-step estimator of Hotz and Miller
+Theorem~\ref{thm:walker:identification}, this requires a normalization, e.g.\ $u_\theta(\cdot,0)\equiv0$,
+and a fixed $\beta$. The two-step estimator of Hotz and Miller
 \cite{HotzMiller1993} avoids the inner fixed point.
 
 \begin{proposition}[The CCP two-step estimator]\label{prop:walker:ccp}
@@ -692,7 +692,8 @@ $(\tilde z(x,a)-\tilde z(x,a'))^\top(\theta_1-\theta_0)=0$ for all $x,a,a'$, and
 
 With frequency estimates $(\hat p,\hat P)$, which converge almost surely, the pseudo-likelihood
 $\Lambda_N/N$ converges pointwise, and concavity turns pointwise into uniform convergence on compacts;
-consistency follows from the theorem for concave criteria \cite[Section~2]{NeweyMcFadden1994}. The
+under the conditions of (c), with $\theta_0$ interior to a convex $\Theta$, consistency follows from the
+theorem for concave criteria \cite[Section~2]{NeweyMcFadden1994}. The
 asymptotic variance must account for the estimated first step; this is the two-step M-estimation of
 Section~\ref{sec:config} (Theorem~\ref{thm:config:twostep}).
 
@@ -707,13 +708,13 @@ $p(1\mid2)=0.5806$; the log-odds $\log(p(1\mid x)/p(0\mid x))=(-1.3252,\,0.3252)
 Theorem~\ref{thm:walker:ddc}(d) asserts, and the formula of
 Theorem~\ref{thm:walker:identification}(c) with the known $u_0=(1,0)$ returns $u_1=(0.5,-0.5)$. The
 potential $\Phi=(2,-1)$ gives $u'=u+\beta P^1_a\Phi-\Phi$ with $u'(1,\cdot)=(0.53,-1.86)$, $u'(2,\cdot)=(0.37,
-1.76)$: a quite different payoff, with $\bar V'=\bar V-\Phi$ and the same CCPs. The static payoff $\log p$
+1.76)$: a different payoff with $\bar V'=\bar V-\Phi$ and the same CCPs. The static payoff $\log p$
 with $\beta'=0$ also reproduces them (Theorem~\ref{thm:walker:identification}(d)). For the losses
 $L=(0.2,1.0)$, $\tilde u(1,\cdot)=(-0.08,-0.64)$, $\tilde u(2,\cdot)=(0.08,0.64)$ and
 $u^L(1,\cdot)=(-0.028,-0.084)$, $u^L(2,\cdot)=(-0.092,-0.036)$ both give $p(1\mid1)=0.4846$, $p(1\mid2)=
 0.5154$, while $\Phi_0=(0.4857,0.7143)\ne\Phi_1=(0.6156,0.5844)$, so $\tilde u$ is not behaviourally void
-(Corollary~\ref{cor:walker:fprewards}). The rows for a second platform in Table~\ref{tab:walker:ddc} are
-explained in Example~\ref{ex:walker:lucas}.
+(Corollary~\ref{cor:walker:fprewards}). Table~\ref{tab:walker:ddc} also lists a second platform
+(Example~\ref{ex:walker:lucas}).
 \end{example}
 
 \begin{table}[htbp]
@@ -828,11 +829,12 @@ simulated transitions in all. The bound is crude, but the quadratic dependence o
 quantitative content of \FP's remark that offline learning \emph{``will take much time before convergence
 due to space's breadth''} \cite[p.~4]{FP}. Model-free learners avoid estimating $P$: Q-learning converges
 almost surely to $Q^*$ in a finite MDP if every pair is updated infinitely often with step sizes
-$\alpha_t(s,a)\in[0,1]$, $\sum_t\alpha_t(s,a)=\infty$, $\sum_t\alpha_t(s,a)^2<\infty$
+$\alpha_t(s,a)\in[0,1)$, $\sum_t\alpha_t(s,a)=\infty$, $\sum_t\alpha_t(s,a)^2<\infty$
 \cite{WatkinsDayan1992}, and SARSA(0), the case $\lambda=0$ of the on-policy SARSA($\lambda$) named by
-\FP, converges to $Q^*$ under exploration that is greedy in the limit and explores infinitely often
-\cite{Singh2000}. Both are Robbins--Monro procedures (Theorem~\ref{thm:config:rm}) for the fixed point
-of the contraction of Theorem~\ref{thm:walker:bellman}.
+\FP, converges to $Q^*$ under such step sizes and exploration that is greedy in the limit and explores
+infinitely often \cite{Singh2000}. Both are stochastic approximation schemes of Robbins--Monro type for
+the fixed point of the contraction of Theorem~\ref{thm:walker:bellman}, but asynchronous and contracting
+in the supremum norm, so that Theorem~\ref{thm:config:rm} does not cover them.
 
 \Para{\thesection.7. When is exploration complete? Circularity, coverage and the missing mass.} The
 observe--learn loop of \FP{} runs \emph{``until reached terminal criterion''} \cite[p.~5]{FP}; a terminal
@@ -897,8 +899,8 @@ at most $e\sqrt Me^{-M}$ (Proposition~\ref{prop:walker:circ}); for the skip-free
 comes after fewer than $3$ steps on average while coverage of a cycle needs $M(M-1)/2$ steps
 (Proposition~\ref{prop:walker:nn}). A circularity carries information about the multiplicity of visits,
 and a valid criterion must use that information quantitatively; this is done by the missing mass
-below. The companion phrase \emph{``circularities allowed and encouraged''} is correct
-(Theorem~\ref{thm:walker:shaping}(a)).
+below. The companion phrase \emph{``circularities allowed and encouraged''} is compatible with
+Theorem~\ref{thm:walker:shaping}(a): closed walks are neutral for the undiscounted objective.
 \end{remark}
 
 Let now $X_1,X_2,\dots$ be independent with an unknown law $q$ on a countable set $\Sp$ of unknown, possibly
@@ -946,10 +948,11 @@ constants, are due to McAllester and Schapire \cite{McAllesterSchapire2000}, and
 missing mass to McAllester and Ortiz \cite{McAllesterOrtiz2003} (see also \cite{BerendKontorovich2013});
 since $\E U_N\le\E G_N$ by (b), these results turn $G_N$ into an upper confidence bound for $U_N$. A terminal
 criterion that rests only on what is proved here is the hold-out certificate (d), used at checkpoints
-$N_1<N_2<\cdots$ fixed in advance with levels $\delta_j>0$, $\sum_j\delta_j\le\delta$: stop at the first $j$
-with $B_j/K+\sqrt{\ln(1/\delta_j)/(2K)}\le\epsilon$. By (d) and a union bound over $j$, the missing mass at
-the stopping checkpoint exceeds $\epsilon$ with probability at most $\delta$, whatever the cardinality of
-$\Sp$. The number of states itself can be bounded from below by Chao's argument \cite{Chao1984}.
+$N^{(1)}<N^{(2)}<\cdots$ fixed in advance with levels $\delta_j>0$, $\sum_j\delta_j\le\delta$: with $B_j$ the
+count of (d) for the $K$ draws after $N^{(j)}$, stop at the first $j$ with
+$B_j/K+\sqrt{\ln(1/\delta_j)/(2K)}\le\epsilon$. By (d) and a union bound over $j$, the missing mass
+$U_{N^{(j)}}$ at the stopping checkpoint exceeds $\epsilon$ with probability at most $\delta$, whatever the
+cardinality of $\Sp$. The number of states itself can be bounded from below by Chao's argument \cite{Chao1984}.
 
 \begin{proposition}[Chao's lower bound for the unseen states]\label{prop:walker:chao}
 Let $\Sp$ be finite, $N\ge2$, $f_0$ the number of states of the support of $q$ that are unseen after $N$
@@ -967,18 +970,19 @@ that is $(\E N_1/N)^2\le\E f_0\cdot2\E N_2/(N(N-1))$, with equality when $q(s)(1
 proportional to $(1-q(s))^{N/2}$, in particular for uniform $q$.
 \end{proof}
 
-The plug-in version $\hat f_0=\frac{N-1}N\frac{N_1^2}{2N_2}$ is the Chao1 estimator.
+The plug-in version $\hat f_0=\frac{N-1}N\frac{N_1^2}{2N_2}$ is a version of the Chao1 estimator
+\cite{Chao1984}.
 
 \begin{example}[Exploring $100$ states]\label{ex:walker:explore}
 Let $M=100$. Under uniform exploring starts, $\E R=13.21$ (bounds $8.5$ and $14.53$), $\E C=100H_{100}=518.74$,
 and $\Prob(R>M)=100!/100^{100}=9.33\cdot10^{-43}$: a detected circularity is almost never a completed
-exploration. For the skip-free walk on the cycle, the first revisit comes after $3-2^{-98}$ steps on
-average and coverage after $4950$ steps. After $N=300$ uniform
+exploration. On the cycle, the skip-free walk first revisits after $3-2^{-98}$ steps on average and covers
+after $4950$. After $N=300$ uniform
 draws, $\E U_N=0.99^{300}=0.04904$ and $\E G_N=0.99^{299}=0.04954$; the bias $0.000495$ is below both
 $2\E N_2/(N(N-1))=0.000500$ and $1/N=0.0033$. With $\delta=0.05$ the deviation term of
 Theorem~\ref{thm:walker:goodturing}(c) is $\sqrt{2\ln20/300}=0.141$, while a hold-out of $K=1000$ draws
 certifies $U_N$ to within $\sqrt{\ln20/2000}=0.039$. Chao's bound with $\E N_1=14.86$ and $\E N_2=22.44$
-gives $4.904$ unseen states, which equals $\E f_0=100\cdot0.99^{300}$, as it must for a uniform law.
+gives $4.904$ unseen states, which equals $\E f_0=100\cdot0.99^{300}$, as it must for uniform $q$.
 \end{example}
 
 \Para{\thesection.8. The partially observed walker and the Bayesian learner.} \emph{``[WalkerDRL]
@@ -993,19 +997,19 @@ $\pi_t(a\mid I_t)$ depending on $I_t=(a_0,o_1,\dots,a_{t-1},o_t)$ only. The \emp
 \Prob(s_t=s\mid I_t)$, an element of the simplex $\Delta(\Sp)$ of mixtures of states.
 
 \begin{theorem}[The belief MDP]\label{thm:walker:belief}
-Let $\sigma(b,a,o)=\sum_{s'}\ell(o\mid s',a)\sum_sb(s)P(s'\mid s,a)$ and, for $\sigma(b,a,o)>0$,
-$\Phi(b,a,o)(s')=\ell(o\mid s',a)\sum_sb(s)P(s'\mid s,a)/\sigma(b,a,o)$; let $\rho(b,a)=\sum_sb(s)r(s,a)$.
+Let $\varpi(b,a,o)=\sum_{s'}\ell(o\mid s',a)\sum_sb(s)P(s'\mid s,a)$ and, for $\varpi(b,a,o)>0$,
+$\Upsilon(b,a,o)(s')=\ell(o\mid s',a)\sum_sb(s)P(s'\mid s,a)/\varpi(b,a,o)$; let $\rho(b,a)=\sum_sb(s)r(s,a)$.
 For every observable policy:
 \begin{enumerate}
-\item[(a)] $\Prob(o_{t+1}=o\mid I_t,a_t)=\sigma(b_t,a_t,o)$ and $b_{t+1}=\Phi(b_t,a_t,o_{t+1})$ almost surely; the
+\item[(a)] $\Prob(o_{t+1}=o\mid I_t,a_t)=\varpi(b_t,a_t,o)$ and $b_{t+1}=\Upsilon(b_t,a_t,o_{t+1})$ almost surely; the
 recursion does not involve the policy.
 \item[(b)] $\E\sum_t\gamma^tr(s_t,a_t)=\E\sum_t\gamma^t\rho(b_t,a_t)$; the POMDP is the MDP on $\Delta(\Sp)$ with
-kernel $\sum_o\sigma(b,a,o)\delta_{\Phi(b,a,o)}$ and reward $\rho$.
+kernel $\sum_o\varpi(b,a,o)\delta_{\Upsilon(b,a,o)}$ and reward $\rho$.
 \item[(c)] For a horizon $T$, let $V_0=0$ and
 \[
-V_k(b)=\max_a\Big\{\rho(b,a)+\gamma\sum_o\sigma(b,a,o)V_{k-1}(\Phi(b,a,o))\Big\}
+V_k(b)=\max_a\Big\{\rho(b,a)+\gamma\sum_o\varpi(b,a,o)V_{k-1}(\Upsilon(b,a,o))\Big\}
 \]
-(terms with $\sigma=0$ omitted). Then $V_T(b_0)$ is the optimal value of the horizon-$T$ problem, attained by choosing at time $t$ a maximizer for $V_{T-t}$ at $b_t$, and every $V_k$ is convex
+(terms with $\varpi=0$ omitted). Then $V_T(b_0)$ is the optimal value of the horizon-$T$ problem, attained by choosing at time $t$ a maximizer for $V_{T-t}$ at $b_t$, and every $V_k$ is convex
 on $\Delta(\Sp)$.
 \end{enumerate}
 \end{theorem}
@@ -1013,10 +1017,10 @@ on $\Delta(\Sp)$.
 \begin{proof}
 (a) As the policy sees only $I_t$ (and independent randomization), $\Prob(s_t=s,a_t=a\mid I_t)=b_t(s)
 \pi_t(a\mid I_t)$; hence $\Prob(s_{t+1}=s',o_{t+1}=o\mid I_t,a_t=a)=\sum_sb_t(s)P(s'\mid s,a)\ell(o\mid s',a)$.
-Summing over $s'$ gives $\sigma$, and dividing gives Bayes' formula $\Phi$. (b) By the same conditional
+Summing over $s'$ gives $\varpi$, and dividing gives Bayes' formula $\Upsilon$. (b) By the same conditional
 independence, $\E[r(s_t,a_t)\mid I_t,a_t]=\rho(b_t,a_t)$; sum with Fubini's theorem. (c) Since $\Ac$ and
 $\Ob$ are finite, $I_t$ and $b_t$ take finitely many values. By (a), $\E[V(b_{t+1})\mid I_t,a_t]=\sum_o
-\sigma(b_t,a_t,o)V(\Phi(b_t,a_t,o))$, so $M_t=\sum_{u<t}\gamma^u\rho(b_u,a_u)+\gamma^tV_{T-t}(b_t)$ is a
+\varpi(b_t,a_t,o)V(\Upsilon(b_t,a_t,o))$, so $M_t=\sum_{u<t}\gamma^u\rho(b_u,a_u)+\gamma^tV_{T-t}(b_t)$ is a
 supermartingale for every policy and a martingale for the greedy one, as in
 Theorem~\ref{thm:walker:bellman}(b); with (b) this gives optimality. For convexity, if $V$ is convex on
 $\Delta(\Sp)$, its perspective $\tilde V(y)=(\sum_sy_s)V(y/\sum_sy_s)$, $\tilde V(0)=0$, is convex on $\R^{\Sp}_+$:
@@ -1025,7 +1029,7 @@ for $y_i\ne0$ with sums $t_i$ and $\tau=\lambda t_1+(1-\lambda)t_2$,
 \tilde V(\lambda y_1+(1-\lambda)y_2)=\tau V\Big(\frac{\lambda t_1}\tau\frac{y_1}{t_1}+\frac{(1-\lambda)t_2}\tau
 \frac{y_2}{t_2}\Big)\le\lambda\tilde V(y_1)+(1-\lambda)\tilde V(y_2).
 \]
-Now $\sigma(b,a,o)V(\Phi(b,a,o))=\tilde V(M_{a,o}b)$ with the linear map $(M_{a,o}b)(s')=\ell(o\mid s',a)
+Now $\varpi(b,a,o)V(\Upsilon(b,a,o))=\tilde V(M_{a,o}b)$ with the linear map $(M_{a,o}b)(s')=\ell(o\mid s',a)
 \sum_sb(s)P(s'\mid s,a)$, $\rho$ is linear in $b$, and sums and maxima preserve convexity; induct on $k$.
 \end{proof}
 
@@ -1041,13 +1045,13 @@ looks once and then settles on a location, and is paid $1$ if it is the right on
 reports a detection with probability $0.8$ if the target is there and $0.1$ otherwise; the lens at
 location~$2$ has detection and false-alarm probabilities $0.6$ and $0.05$. By
 Theorem~\ref{thm:walker:belief}(a), looking at $i$ and settling on the more probable location under the
-posterior yields $f_i(b)=\sum_o\sigma(b,i,o)\max_j\Phi(b,i,o)(j)=\sum_o\max_j\Prob(s=j,o_1=o)$:
+posterior yields $f_i(b)=\sum_o\varpi(b,i,o)\max_j\Upsilon(b,i,o)(j)=\sum_o\max_j\Prob(s=j,o_1=o)$:
 \begin{align*}
 f_1(b)&=\max\{0.8b,\,0.1(1-b)\}+\max\{0.2b,\,0.9(1-b)\},\\
 f_2(b)&=\max\{0.05b,\,0.6(1-b)\}+\max\{0.95b,\,0.4(1-b)\},
 \end{align*}
 convex and piecewise linear in $b$, as in Theorem~\ref{thm:walker:belief}(c). At $b=0.5$ a detection at
-location~$1$, of probability $\sigma=0.45$, raises the belief to $0.889$, and its absence lowers it to
+location~$1$, of probability $\varpi=0.45$, raises the belief to $0.889$, and its absence lowers it to
 $0.182$; $f_1(0.5)=0.85$ and $f_2(0.5)=0.775$, against $0.5$ without looking. Where to look depends on the
 belief: $f_1>f_2$ exactly on $(\frac19,\frac23)$ and $f_2>f_1$ exactly on $(\frac23,\frac{12}{13})$. At
 $b=0.2$, looking at the less likely location~$1$ is worth $f_1(0.2)-0.8=0.08$, while looking at the likely
@@ -1118,7 +1122,8 @@ $r(\vartheta,\text{safe})=\lambda$, and the lens that shows the Bernoulli outcom
 nothing after a safe one. By Theorem~\ref{thm:walker:belief}(a),(b) it is an MDP whose state is the
 posterior $\pi_t=\Prob(\vartheta=\theta_H\mid I_t)$, which takes countably many values;
 Theorem~\ref{thm:walker:bellman} gives its optimal value $W$, and its optimal stationary policies are the
-greedy ones. Resting on the safe source forever is feasible, so $W\ge
+greedy ones: a stationary $g$ with $V^g=W$ satisfies $W=r_g+\gamma P_gW$, so $g(\cdot\mid\pi')$ charges
+only maximizers in $(TW)(\pi')$. Resting on the safe source forever is feasible, so $W\ge
 \lambda/(1-\beta)$. For any policy and posterior $\pi'$, conditioning on $\vartheta$ bounds the expected
 reward per period by $\max\{\vartheta,\lambda\}$, so $W(\pi')\le(\pi'\theta_H+(1-\pi')\lambda)/(1-\beta)$. The
 posterior after one risky inspection has mean $\pi$, and the bound is affine in $\pi'$, so the value of
@@ -1240,7 +1245,7 @@ atom: $\pi_\mu$ is deterministic. Finally $f$ is recovered from $\supp\mu^f_\nu$
 The minimization in (c) is the dual linear program: its feasible points are the functions that dominate
 one-step rewards plus discounted continuation, and $V^*$ is the smallest of them; for stopping problems
 this is the Snell envelope as the smallest dominating supermartingale (Theorem~\ref{thm:walker:snell}(a)),
-which is also the form of the superhedging price of an American claim \cite[Chapter~6]{FollmerSchied2016};
+which is also the form of the superhedging price of an American claim \cite[Chapters~6 and~7]{FollmerSchied2016};
 the analogy between the two linear programs is one of form, and is not used below.
 
 \begin{definition}[Hypersimplex; durations]\label{def:walker:hypersimplex}
@@ -1252,10 +1257,10 @@ hypersimplex} $c\,\Delta(k,m)$ is the set of duration vectors with $0\le d_i\le 
 
 \FP's new state $s*$ is such a duration vector, and Theorem~\ref{thm:walker:occupation} identifies the
 durations that a walker can realize in expectation: the projections $(x^\pi_\nu(\varsigma_i))_{i\le m}$ of
-the polytope $\mathcal Q_\nu$. Bounding durations by caps, \FP's \emph{``restricted to those with sum
-bounded by constant L''} \cite[p.~10]{FP}, intersects this polytope with a cube, whose sections of constant total are
-scaled hypersimplices, and the \emph{``direction of shrinkage, direction of expansion''} are directions
-within it. The walker with capped durations is a constrained MDP \cite{Altman1999}.
+the polytope $\mathcal Q_\nu$. Bounding the durations by a cap, and their sum by a constant as in \FP's
+\emph{``restricted to those with sum bounded by constant L''} \cite[p.~10]{FP}, intersects this set with a
+cube and a half-space; the sections of the cube of constant total are the scaled hypersimplices, and the
+\emph{``direction of shrinkage, direction of expansion''} are directions within them. The walker with capped durations is a constrained MDP \cite{Altman1999}.
 
 \begin{proposition}[Capped durations need little randomization]\label{prop:walker:capped}
 Let $\nu(s)>0$ for all $s$, caps $c_s\in(0,1]$ for $s\in s'\subseteq\Sp$, and suppose that $\mathcal
@@ -1322,21 +1327,21 @@ has the same law on both.
 
 \begin{proof}
 (a) Summing the joint law of $(w_u,o_u,a_u)_{u\le t}$ and $(w_{t+1},o_{t+1})$ over the world states, the
-policy factors $\pi_u(a_u\mid h_u)$ depend only on the observable history and factor out of the sum; what
-remains is a product of policy-free terms, which defines $q^{\mathfrak p}_u$ recursively as the ratio of the
-policy-free sums at times $u+1$ and $u$ (and $0$ where the denominator vanishes). (b) (i) implies (ii)
+factors $\pi_u(a_u\mid h_u)$, which depend only on the observable history, factor out; the remaining
+policy-free sums define $q^{\mathfrak p}_u$ as the ratio of the sums at times $u+1$ and $u$ ($0$ where the
+denominator vanishes). (b) (i) implies (ii)
 trivially. (ii) implies (iii): $\kappa^{\mathfrak p}(o\mid h_t,a_t)$ is the ratio of the
 $\Prob^{\pi^{\mathrm u},\mathfrak p}$-probabilities of $(h_t,a_t,o)$ and of $(h_t,a_t)$. (iii) implies (i): by (a),
-whether $(h_t,a_t)$ has positive probability does not depend on the policy as long as the policy charges
-the actions in $h_t$, and $\pi^{\mathrm u}$ charges all actions; so if the laws of $h_t$ coincide under
-$\pi$, so do those of $(h_t,a_t)$, and then, by (a) and (iii), those of $h_{t+1}$. By induction all finite
-segments have the same law, hence so does the process.
+whether $(h_t,a_t)$ has positive probability is the same for all policies that charge the actions in
+$h_t$, and $\pi^{\mathrm u}$ charges all actions; so if the laws of $h_t$ coincide under $\pi$, so do those
+of $(h_t,a_t)$, and then, by (a) and (iii), those of $h_{t+1}$. By induction all finite segments, hence
+the processes, have the same law.
 \end{proof}
 
-\FP's reconstructibility \emph{``if given the required sensors''} \cite[p.~1]{FP} therefore holds exactly when the sensors
-make the platforms observationally equivalent. When they do not, a reduced-form policy does not transfer,
-and the structural route is to estimate $(u,\beta,\sigma)$ on one platform and to re-solve the model on the
-other. Identification decides whether this works.
+\FP's reconstructibility \emph{``if given the required sensors''} \cite[p.~1]{FP} holds exactly when the sensors make the
+platforms observationally equivalent. Otherwise reduced-form policies do not transfer, and the
+structural route estimates $(u,\beta,\sigma)$ on one platform and re-solves the model on the other;
+identification decides whether this works.
 
 \begin{proposition}[The Lucas critique and counterfactual identification]\label{prop:walker:lucas}
 Fix $\Xc,\Ac,\beta,\sigma$ and the Gumbel shock law; let the platforms have kernels $P^1,P^2$ on $\Xc$ and
@@ -1351,10 +1356,10 @@ identified from $(p(u,P^1),P^1)$.
 \end{proposition}
 
 \begin{proof}
-(a) $u'=u+(\beta P^2_a\Phi-\Phi)+\beta(P^1_a-P^2_a)\Phi$, and the bracket is a potential term for $P^2$, which does
-not change the CCPs on platform $2$ by Theorem~\ref{thm:walker:identification}(a). The equivalence is
+(a) $u'=u+(\beta P^2_a\Phi-\Phi)+\beta(P^1_a-P^2_a)\Phi$, and the bracket, a potential term for $P^2$, does
+not change the CCPs on platform $2$ (Theorem~\ref{thm:walker:identification}(a)). The equivalence is
 Theorem~\ref{thm:walker:identification}(a),(b) on platform $2$. (b) is
-Theorem~\ref{thm:walker:identification}(c) followed by Theorem~\ref{thm:walker:ddc} with the kernel $P^2$.
+Theorem~\ref{thm:walker:identification}(c), then Theorem~\ref{thm:walker:ddc} with $P^2$.
 \end{proof}
 
 \begin{example}[A change of platform]\label{ex:walker:lucas}
@@ -1363,47 +1368,44 @@ $P^2_0=\big(\begin{smallmatrix}0.6&0.4\\0.4&0.6\end{smallmatrix}\big)$, $P^2_1=P
 \FP's \emph{``unknown ocean currents''} \cite[p.~1]{FP}. With the same structural payoff $u$ the CCPs become
 $p(1\mid1)=0.3038$, $p(1\mid2)=0.4575$ (Table~\ref{tab:walker:ddc}, row 4): the reduced form estimated on
 platform $1$ ($0.2100$, $0.5806$) mispredicts behaviour on platform $2$, while the structural model, with
-the known $u_0=(1,0)$, predicts it exactly (Proposition~\ref{prop:walker:lucas}(b)). The payoff $u'$, which
-is indistinguishable from $u$ on platform $1$, predicts $0.1239$ and $0.7223$ on platform $2$ (row 5): the
+the known $u_0=(1,0)$, predicts it exactly (Proposition~\ref{prop:walker:lucas}(b)). The payoff $u'$,
+indistinguishable from $u$ on platform $1$, predicts $0.1239$ and $0.7223$ on platform $2$ (row 5): the
 counterfactual is not identified unless the normalization is true (Proposition~\ref{prop:walker:lucas}(a)).
 \end{example}
 
 \Para{Variation over the count of data-nodes and high dimensionality.} When the walker inspects the nodes
 of a data-node system (Definition~\ref{def:prelim:nodes}) and node $v$ contributes a state component in a
 set of size $k_v$, the state space is $\prod_v\Xc_v$ with $\lvert \Sp\rvert=\prod_vk_v$, i.e.\ $k^n$ for $k_v=k$:
-exponential in the node count. The results of this section depend on $n$ and on the dimensions $d_v$ as
-follows. (i) The contraction moduli $\gamma$ and $\beta$ of Theorems~\ref{thm:walker:blackwell},
+exponential in the node count. The results depend on $n$ and on the dimensions $d_v$ as follows. (i) The contraction moduli $\gamma$ and $\beta$ of Theorems~\ref{thm:walker:blackwell},
 \ref{thm:walker:bellman} and \ref{thm:walker:ddc} do not depend on $n$ or $d_v$, and the Borel theory
-applies to countable products of Polish spaces and to separable Hilbert spaces, which are Polish; this
-covers (R5) with countably many nodes, or with a continuum of nodes whose joint state is an element of a
-separable Hilbert space, and (D3); what grows
-is the cost of one sweep, $\lvert \Sp\rvert^2\lvert \Ac\rvert$ operations for a finite model, and the number of sweeps, which
-grows like $1/\Delta$ in the time-interval between movements (Example~\ref{ex:walker:interval}). (ii) The
-transition kernel needs $\lvert \Sp\rvert\lvert \Ac\rvert N$ simulated transitions with $N\propto\lvert \Sp\rvert$
+applies to countable products of Polish spaces and to separable Hilbert spaces, hence to (R5) with
+countably many nodes or with a continuum of nodes whose joint state lies in a separable Hilbert space,
+and to (D3); what grows is the cost of a sweep, $\lvert \Sp\rvert^2\lvert \Ac\rvert$ operations for a finite model,
+and the number of sweeps, like $1/\Delta$ in the time-interval between movements
+(Example~\ref{ex:walker:interval}). (ii) The
+transition kernel needs $\lvert \Sp\rvert\lvert \Ac\rvert N$ simulated transitions with $N$ of order $\lvert \Sp\rvert$
 (Corollary~\ref{cor:walker:samplecomplexity}), of order $k^{2n}\lvert \Ac\rvert$; with \FP's \emph{``Start
 rudimentarily with 5 nodes''} \cite[p.~16]{FP}, $k=4$ levels per node and $\lvert \Ac\rvert=5$ (inspect one
 node), $\lvert \Sp\rvert=1024$ and the kernel has $\lvert \Sp\rvert^2\lvert \Ac\rvert=5\,242\,880$ entries. If the next state of each
 node depends only on the action and on at most $q$ nodes, a dynamic Bayesian network as in
-Section~\ref{sec:lenses}, the kernel has $nk^q\lvert \Ac\rvert(k-1)$ free parameters, linear in $n$: $1200$ for $q=2$
+Section~\ref{sec:lenses}, the kernel has at most $nk^q\lvert \Ac\rvert(k-1)$ free parameters, linear in $n$: $1200$ for $q=2$
 in the example, instead of $\lvert \Sp\rvert\lvert \Ac\rvert(\lvert \Sp\rvert-1)=5\,237\,760$. (iii) Exploration of $M=k^n$ states
 reaches its first circularity after $\Theta(k^{n/2})$ steps and coverage after about $nk^n\ln k$ steps
 (Proposition~\ref{prop:walker:circ}; $\E R=40.78$ and $\E C=7689.4$ for $M=1024$), while the Good--Turing
 estimator, its bias bound, its deviation bound and the hold-out certificate of
-Theorem~\ref{thm:walker:goodturing} do not depend on $\lvert \Sp\rvert$ at all, hence neither on $n$ nor on the
-dimensions: this is what makes the missing mass the right completion criterion for large node systems
-(R2), for a random number of nodes (R3), whose state space is the disjoint union
-$\bigsqcup_m\prod_{v\le m}\Xc_v$, and for growing node sets (R4), whose new nodes simply enlarge the unknown
-support. (iv) The payoffs are unidentified along a space of potentials of dimension $\lvert \Xc\rvert$
-(Theorem~\ref{thm:walker:identification}(c)), which grows like $k^n$, so that one normalization per state
-is needed, and the counterfactual warnings of Proposition~\ref{prop:walker:lucas} apply at every node. (v)
-With continuous readings $\Xc_v=\R^{d_v}$, CCPs and transition densities are functions of $D=\sum_vd_v$
-variables, and nonparametric estimation of a function of smoothness $s$ has the minimax rate
-$N^{-s/(2s+D)}$ \cite{Stone1982}, slower than any fixed power of $N$ once $D$ is large (D2); readings with
-$d_v=\infty$ (D3) must first be reduced to finitely many coordinates. CCP-based structural estimation in
-high dimension must therefore use sparsity or low-dimensional structure together with orthogonalized moments
+Theorem~\ref{thm:walker:goodturing} do not depend on $\lvert \Sp\rvert$, $n$ or the dimensions: this is what makes the missing mass the right completion criterion for large node systems
+(R2) and for a random number of nodes (R3), whose state space is the disjoint union
+$\bigsqcup_m\prod_{v\le m}\Xc_v$; for growing node sets (R4) the certificate (d) remains valid, as its proof
+only needs hold-out draws that are, given the past, independent with the current exploration law. (iv) The payoffs are unidentified along a space of potentials of dimension $\lvert \Xc\rvert=k^n$
+(Theorem~\ref{thm:walker:identification}(c)), so one normalization per state is needed, and the counterfactual warnings of Proposition~\ref{prop:walker:lucas} apply at every node. (v)
+With continuous readings $\Xc_v=\R^{d_v}$, the CCPs $p(a\mid x)=\E[\ind_{\{a_t=a\}}\mid x_t=x]$ are regression
+functions of $D=\sum_vd_v$ variables, and the optimal rate of nonparametric regression for smoothness $s$
+is $N^{-s/(2s+D)}$ \cite{Stone1982}, slower than any prescribed power of $N$ once $D$ is large enough (D2);
+readings with $d_v=\infty$ (D3) must be reduced to finitely many coordinates. CCP-based structural
+estimation in high dimension therefore relies on sparsity or low-dimensional structure and orthogonalized moments
 (Section~\ref{sec:highdim}, Theorem~\ref{thm:highdim:lasso}; \cite{Chernozhukov2018}). (vi) The belief MDP
 lives on a simplex of dimension $\lvert \Sp\rvert-1=k^n-1$, and for infinite-dimensional nodes on a space of laws;
 the information that any lens-choosing walker can extract is bounded by the budget of
 Section~\ref{sec:oagsi} (Theorem~\ref{thm:oagsi:budget}). (vii) The occupation-measure program has
-$\lvert \Sp\rvert\lvert \Ac\rvert$ variables and $\lvert \Sp\rvert$ equality constraints, and capped durations at $\lvert s'\rvert$ nodes
+$\lvert \Sp\rvert\lvert \Ac\rvert$ variables and $\lvert \Sp\rvert$ equality constraints, and caps on $\lvert s'\rvert$ states
 require at most $\lvert s'\rvert$ randomizations whatever $n$ is (Proposition~\ref{prop:walker:capped}).
