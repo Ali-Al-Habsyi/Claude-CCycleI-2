@@ -26,14 +26,15 @@ past sequences of static observation within one time-frame''} \cite[p.~13]{FP}, 
 \emph{``Navigation through observables is an observable learnable by, e.g., RNN constructed
 by Chip placement''} \cite[p.~2]{FP}. A \emph{``portal, between simulation in full
 continuity [\dots] or simulation in partial discretization''} is requested
-\cite[p.~17]{FP}. The currents are flows of an incompressible fluid, \emph{``Equation (0.2)
-just says that the fluid is incompressible''} \cite[p.~21]{FP}, possibly periodic:
-\emph{``Alternatively, to rule out problems at infinity we may look for spatially periodic
-solutions''} \cite[p.~22]{FP}. These passages belong to the official description of the
-Navier--Stokes problem quoted in \cite[pp.~21--22]{FP}, whose conditions (0.1)--(0.11) and
-statements (A)--(D) are the conditions \eqref{eq:millennium:ns1}--\eqref{eq:millennium:ns11}
-of Definition~\ref{def:millennium:ns} and Problems~\ref{prob:millennium:nsA}--%
-\ref{prob:millennium:nsD} of Section~\ref{sec:millennium}. Finally,
+\cite[p.~17]{FP}. We take the currents to be flows of an incompressible fluid, as in the
+official description of the Navier--Stokes problem quoted in \cite[pp.~21--22]{FP}:
+\emph{``Equation (0.2) just says that the fluid is incompressible''} \cite[p.~21]{FP}, and
+possibly periodic: \emph{``Alternatively, to rule out problems at infinity we may look for
+spatially periodic solutions''} \cite[p.~22]{FP}. The conditions (0.1)--(0.11) and the
+statements (A)--(D) of that description are the conditions
+\eqref{eq:millennium:ns1}--\eqref{eq:millennium:ns11} of Definition~\ref{def:millennium:ns}
+and Problems~\ref{prob:millennium:nsA}--\ref{prob:millennium:nsD} of
+Section~\ref{sec:millennium}. Finally,
 \emph{``(Dynamical Systems) ODE I $\to$ PDE I $\to$ PDE II (Functional Analytic)''} follow
 Hutter's universal artificial intelligence in the order of script-coverage
 \cite[p.~28]{FP}.
@@ -66,7 +67,8 @@ number of states of a node), $n=\abs V$ for the number of data-nodes
 dimension of the node data, whose state space is the Hilbert direct sum
 $\Hc_V=\bigoplus_{v\in V}\Hc_v$ with $\Hc_v=\R^{d_v}$, or $\Hc_v$ a separable Hilbert space
 if $d_v=\infty$. Further, $\abs\cdot$ is the Euclidean norm, $\norm\cdot$ an operator norm,
-$J$ an all-ones matrix from Paragraph~\thesection.4 on (before, $J$ denotes Jordan matrices),
+$J$ an all-ones matrix from Paragraph~\thesection.4 on (before, $J$ denotes Jordan matrices;
+$J_m(\lambda)$ always denotes a Jordan block),
 $\mathbf 1$ an all-ones vector, $e_j$ a unit vector, $\mathsf U(V)$
 the uniform law on a finite set $V$, $\mathsf U_n=\mathsf U(\{1,\dots,n\})$,
 $\ln^+x=\max\{\ln x,0\}$, and $\TV(\mu,\nu)=\sup_A\abs{\mu(A)-\nu(A)}$.
@@ -441,10 +443,13 @@ $[[F_n\ F_{n-1}]^\top\,[F_{n-1}\ F_{n-2}]^\top]$, is $F^{n-1}$.
 
 \Para{\thesection.3. Linear recurrent networks.} In \FP,
 $\CrossDL=[\mathrm{CrossCNNRNN}]$ \cite[p.~12]{FP}: the cross-observer is recurrent, and its
-state carries a history $h_s$ \cite[p.~13]{FP}; recurrent cross-observation is formalized in
-Section~\ref{sec:obscnn}. In the linear case the states, their Jacobians and the gradients
-used in training are given explicitly by the matrix powers and exponentials of
-Paragraphs~\thesection.1 and~\thesection.2. Recurrent networks and back-propagation through
+state carries a history $h_s$ \cite[p.~13]{FP}. Recurrent cross-observation is formalized in
+Section~\ref{sec:obscnn}, which also treats the discrete linear recursion, its fading memory
+and back-propagation through time in the notation of cross-observation. Here we connect these
+objects with the matrix powers and exponentials of Paragraphs~\thesection.1
+and~\thesection.2: in the linear case the states, their Jacobians and the gradients used in
+training are given explicitly by them, in discrete and in continuous time, and the Jordan form
+determines the growth of the Jacobians up to constant factors. Recurrent networks and back-propagation through
 time are treated in \cite[Chapter~10]{Goodfellow2016}; the bibliography of \FP{} also lists
 real-time recurrent learning \cite{Williams1989learning} and an approximation and
 optimization theory of linear continuous-time recurrent networks \cite{Li2022approximation}
@@ -526,8 +531,8 @@ The Fibonacci recursion of item Four is the network \eqref{eq:dynamics:rnn} with
 $A=F$, $B=0$ and $z_0=e_1$: $z_t=F^te_1=(F_{t+1},F_t)^\top$
 (Proposition~\ref{prop:dynamics:fib}(a)) grows like $\varphi^t$, and $\rho(F)=\varphi>1$. The
 powers of $J_2(\lambda)$ in item Three are the Jacobians of the network with
-$A=J_2(\lambda)$. Whether Jacobians vanish or explode is decided by the spectral radius; their
-size at moderate lags is not.
+$A=J_2(\lambda)$. Whether the Jacobians eventually vanish or explode is decided by the spectral
+radius, unless it equals $1$; their size at moderate lags is not.
 
 \begin{proposition}[Vanishing, exploding and transiently growing gradients]\label{prop:dynamics:gradients}
 (a) Let $A\in M_d(\C)$ with $\rho=\rho(A)>0$, let $m$ be the largest size of a Jordan block
@@ -599,26 +604,25 @@ lag in \eqref{eq:dynamics:bptt} like $k^{m-1}\rho^k$, but a non-normal $A$ may f
 them by a factor that, for $\mu<1$, grows exponentially in the size $m$ of a Jordan block, and
 $m$ may be as large as the dimension of the state; a normal $A$ shows no such transients.
 
-\begin{remark}[Nonlinear networks; fading memory and the history $h_s$]\label{rem:dynamics:rnn}
-(a) Let $z_t=\sigma(Az_{t-1}+Bx_t)$ on $\R^d$, with $\sigma\in C^1(\R)$ applied coordinatewise
-and $\abs{\sigma'}\le\gamma$ (e.g.\ $\sigma=\tanh$, $\gamma=1$). By the chain rule,
-$\partial z_t/\partial z_s=D_tAD_{t-1}A\cdots D_{s+1}A$ with
-$D_r=\diag(\sigma'(Az_{r-1}+Bx_r))$, so that $\norm{\partial z_t/\partial z_s}\le(\gamma\norm
-A)^{t-s}$ in the spectral norm: if $\gamma\norm A<1$, the gradients vanish geometrically in
-the lag. (b) In the linear case let $\norm{A^k}\le C\rho^k$ for all $k\in\N_0$, with
-$\rho<1$ (for $E=\R^d$, every $\rho\in(\rho(A),1)$ is admissible by
-Proposition~\ref{prop:dynamics:gradients}(a)), and let $\abs{x_s}\le X_\infty$ for all $s$. A
+\begin{remark}[Fading memory and the history $h_s$; memory kernels]\label{rem:dynamics:rnn}
+(a) Let $\norm{A^k}\le C\vartheta^k$ for all $k\in\N_0$, with $\vartheta<1$ (for $E=\R^d$
+or $E=\C^d$, every $\vartheta\in(\rho(A),1)$ is admissible by
+Proposition~\ref{prop:dynamics:gradients}(a)), and let $\abs{x_s}\le\bar x$ for all $s$. A
 network that keeps only the last $h$ inputs, the state history $h_s$ of \FP{} read as a
-memory window, has the state $z^{(h)}_t=\sum_{s=t-h+1}^tA^{t-s}Bx_s$, and by
+memory window of length $h$, has the state $z^{(h)}_t=\sum_{s=t-h+1}^tA^{t-s}Bx_s$, and by
 \eqref{eq:dynamics:rnnsol}, for $t\ge h$,
 \[
 \abs{z_t-z^{(h)}_t}=\Big|A^tz_0+\sum_{s=1}^{t-h}A^{t-s}Bx_s\Big|
-\le C\rho^t\abs{z_0}+\frac{C\norm BX_\infty\,\rho^h}{1-\rho}.
+\le C\vartheta^t\abs{z_0}+\frac{C\norm B\bar x\,\vartheta^h}{1-\vartheta}.
 \]
-A window $h\ge\ln\frac{C\norm BX_\infty}{\varepsilon(1-\rho)}\big/\ln\frac1\rho$ makes the
-second term at most $\varepsilon$. For $A=J_m(\lambda)$, with $m$ and $\lambda$ as in
-Proposition~\ref{prop:dynamics:gradients}(b), $C\ge\sup_k\norm{A^k}$ is at least the right side
-of \eqref{eq:dynamics:transientdiscrete}: non-normal dynamics require longer windows. (c) With a readout $R\in\mathcal L(E,Y)$, $Y$ a Banach space, the output of a
+A window $h\ge\ln\frac{C\norm B\bar x}{\varepsilon(1-\vartheta)}\big/\ln\frac1\vartheta$
+makes the second term at most $\varepsilon$. For $A=J_m(\lambda)$, with $m$ and $\lambda$ as
+in Proposition~\ref{prop:dynamics:gradients}(b) and the spectral norm, $C\ge\sup_k\norm{A^k}$
+is at least the right side of \eqref{eq:dynamics:transientdiscrete}, and long windows are then
+necessary: for $B=I$, $z_0=0$, $t>k_*$ and the single nonzero input
+$x_{t-k_*}=\bar x\,v$, with $v$ a unit vector such that $\abs{A^{k_*}v}=\norm{A^{k_*}}$, every
+window $h\le k_*$ leaves the error $\abs{z_t-z^{(h)}_t}=\norm{A^{k_*}}\,\bar x$, at least
+$\bar x$ times the right side of \eqref{eq:dynamics:transientdiscrete}. (b) With a readout $R\in\mathcal L(E,Y)$, $Y$ a Banach space, the output of a
 continuous-time network is, by \eqref{eq:dynamics:duhamel},
 $Rz(t)=Re^{tW}z(0)+\int_0^t\mathcal K(t-r)x(r)\,\dd r$ with the memory kernel
 $\mathcal K(\tau)=Re^{\tau W}U$. For matrices, the entries of $\mathcal K$ are linear
@@ -898,8 +902,8 @@ eigenspace $\{w:w^\top A=-nw^\top\}=\mathbf 1^\perp$ has dimension $n-1>k$, so i
 $w\ne0$ with $w^\top B=0$; then $w^\top A^jB=(-n)^jw^\top B=0$ for all $j$, and the Kalman
 matrix has rank less than $n$.
 
-We now take the currents of \FP: velocity fields of an incompressible viscous fluid in the
-spatially periodic setting of the official problem description \cite{Fefferman2006}, whose
+We now take the currents of \FP{} to be velocity fields of an incompressible viscous fluid in
+the spatially periodic setting of the official problem description \cite{Fefferman2006}, whose
 complete formulation is Definition~\ref{def:millennium:ns}. On a finite time interval
 $[0,T]$ the conditions used below read, with $\partial_j=\partial/\partial x_j$ and
 $\Delta=\sum_{j=1}^3\partial_j^2$,
@@ -1249,14 +1253,14 @@ matters at fixed spectrum: a Jordan block of size $m\le d_v$ amplifies transient
 $\mu^{-(m-1)}/(e\sqrt{m-1})$ (Proposition~\ref{prop:dynamics:transient}); the same factor, with
 $\mu=\ln(1/\abs\lambda)$, bounds from below the transient growth of the Jacobians
 $J_m(\lambda)^k$ of a linear recurrent network whose state has dimension at least $m$
-(Proposition~\ref{prop:dynamics:gradients}(b)), whereas the spectral radius decides only
-whether they eventually vanish or explode. For a node-block network, $A=\bigoplus_vA_v$ and
-$B=\bigoplus_vB_v$ as in Example~\ref{ex:dynamics:blocks}, the node states evolve
-independently and $\norm{A^k}=\sup_v\norm{A_v^k}$; if $\norm{A_v^k}\le C\rho^k$ for all $v$ and
-$k$, with $\rho<1$, the gradients vanish geometrically, and the memory window of
-Remark~\ref{rem:dynamics:rnn}(b) that gives accuracy $\varepsilon$ at every node depends on the
-nodes only through $C$, $\rho$, $\sup_v\norm{B_v}$ and the bound on the inputs, for every $n$
-and also for countably many nodes. (ii) On $\vec K_n$ the
+(Proposition~\ref{prop:dynamics:gradients}(b)), whereas the spectral radius, unless it equals
+$1$, decides only whether Jacobians eventually vanish or explode. For a node-block network,
+$A=\bigoplus_vA_v$ and $B=\bigoplus_vB_v$ as in Example~\ref{ex:dynamics:blocks}, the node
+states evolve independently and $\norm{A^k}=\sup_v\norm{A_v^k}$; if $\norm{A_v^k}\le
+C\vartheta^k$ for all $v$ and $k$, with $\vartheta<1$, the gradients vanish geometrically, and
+the memory window of Remark~\ref{rem:dynamics:rnn}(a) that gives accuracy $\varepsilon$ at
+every node depends on the nodes only through $C$, $\vartheta$, $\sup_v\norm{B_v}$ and a common
+bound on the node inputs, for every $n$ and also for countably many nodes. (ii) On $\vec K_n$ the
 gap is $n\kappa$ and $\TV=(1-\frac1n)e^{-n\kappa t}$; for $\kappa=1/(n-1)$ mixing is uniform in
 $n$ (R2); a random node count $N$ (R3), independent of the walk, enters by integrating these
 explicit expressions against its law, e.g.\ the expected distance
@@ -1272,12 +1276,13 @@ d_0$, i.e.\ $A=-L_n\otimes I_{d_0}$, the left eigenspace $\mathbf 1^\perp\otimes
 eigenvalue $-n$ shows in the same way that $d_0(n-1)$ inputs are necessary, and actuating all
 coordinates of $n-1$ nodes suffices. (v) For a fleet of $n$ observers in one current,
 \eqref{eq:dynamics:gronwall} holds in the norm $\max_v\abs{x_v}$ with the constant $e^{LT}$ for
-every $n$, also for countable fleets. Theorem~\ref{thm:dynamics:ns} uses only the smoothness
-and the spatial periodicity of the current; its statement and proof hold verbatim for smooth
-$\Z^m$-periodic fields on $\R^m\times[0,T]$ in every dimension $m$, whereas the official
-problem (Definition~\ref{def:millennium:ns}) concerns $m=3$. An unknown current on an
-$m$-dimensional domain is
-approximated to accuracy $\varepsilon\abs w_{H^s}$ with of the order of $\varepsilon^{-m/s}$
+every $n$, also for countable fleets. The proof of Theorem~\ref{thm:dynamics:ns} uses only the
+continuity and the spatial periodicity of the current and of its spatial derivatives; its
+conclusions and their proof hold, with $3$ replaced by $m$, for every $\Z^m$-periodic current
+$u$ on $\R^m\times[0,T]$ with $u$ and $\nabla_xu$ continuous, in every dimension $m$ and
+whether or not $u$ solves the Navier--Stokes equations, whereas
+Problems~\ref{prob:millennium:nsA}--\ref{prob:millennium:nsD} concern $m=3$. An unknown
+current on an $m$-dimensional domain is approximated to accuracy $\varepsilon\abs w_{H^s}$ with of the order of $\varepsilon^{-m/s}$
 Fourier modes or collocation points, and estimated with mean squared error $\varepsilon$ from
 of the order of $\varepsilon^{-(2s+m)/(2s)}$ observations, with constants $Z_{m,s}$ and $4^m$
 (Theorems~\ref{thm:dynamics:spectral}, \ref{thm:dynamics:learn}); for an observer moving in
