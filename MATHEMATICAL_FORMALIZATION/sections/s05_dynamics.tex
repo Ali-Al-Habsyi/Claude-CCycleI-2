@@ -34,7 +34,8 @@ spatially periodic solutions''} \cite[p.~22]{FP}. The conditions (0.1)--(0.11) a
 statements (A)--(D) of that description are the conditions
 \eqref{eq:millennium:ns1}--\eqref{eq:millennium:ns11} of Definition~\ref{def:millennium:ns}
 and Problems~\ref{prob:millennium:nsA}--\ref{prob:millennium:nsD} of
-Section~\ref{sec:millennium}. Finally,
+Section~\ref{sec:millennium}; the deviations of the transcription in \FP{} that concern this
+section are recorded in Remark~\ref{rem:dynamics:ns}. Finally,
 \emph{``(Dynamical Systems) ODE I $\to$ PDE I $\to$ PDE II (Functional Analytic)''} follow
 Hutter's universal artificial intelligence in the order of script-coverage
 \cite[p.~28]{FP}.
@@ -454,9 +455,10 @@ time are treated in \cite[Chapter~10]{Goodfellow2016}; the bibliography of \FP{}
 real-time recurrent learning \cite{Williams1989learning} and an approximation and
 optimization theory of linear continuous-time recurrent networks \cite{Li2022approximation}
 \cite[pp.~30, 32]{FP}. We write $\mathcal L(X,E)$ for the bounded linear operators from $X$
-to $E$, and $\sigma(A)$, $\rho(A)=\max\abs{\sigma(A)}$ and
-$\alpha(A)=\max\operatorname{Re}\sigma(A)$ for the spectrum, the spectral radius and the
-spectral abscissa of a square matrix $A$.
+to $E$, $\abs\cdot$ for the norms of $E$ and $X$ and $\norm\cdot$ for operator norms, and
+$\sigma(A)$, $\rho(A)=\max\abs{\sigma(A)}$ and $\alpha(A)=\max\operatorname{Re}\sigma(A)$
+for the spectrum (the set of complex eigenvalues, also for real $A$), the spectral radius and
+the spectral abscissa of a square matrix $A$.
 
 \begin{definition}[Linear recurrent network]\label{def:dynamics:rnn}
 Let $E$ and $X$ be Banach spaces (of states and of inputs). The \emph{discrete-time linear
@@ -542,7 +544,7 @@ constants $0<c\le C<\infty$ with
 \begin{equation}\label{eq:dynamics:gelfand}
 c\,k^{m-1}\rho^k\le\norm{A^k}\le C\,k^{m-1}\rho^k\qquad(k\in\N);
 \end{equation}
-hence $\norm{A^k}^{1/k}\to\rho$, and the Jacobians $A^k=\partial z_{s+k}/\partial z_s$ of
+hence $\norm{A^k}^{1/k}\to\rho$ (Gelfand's formula, here for matrices), and the Jacobians $A^k=\partial z_{s+k}/\partial z_s$ of
 \eqref{eq:dynamics:rnn} vanish exponentially in the lag $k$ if $\rho<1$, explode
 exponentially if $\rho>1$, and remain bounded for $\rho=1$ if and only if $m=1$. For the
 spectral norm, $\norm{A^k}\ge\rho^k$ for all $k$, with equality for all $k$ if $A$ is normal.
@@ -553,6 +555,9 @@ $\rho(J_m(\lambda))=\abs\lambda<1$ and $\norm{J_m(\lambda)^k}\to0$ as $k\to\inft
 \norm{J_m(\lambda)^{k_*}}\ \ge\ \frac{\mu^{-(m-1)}}{e\sqrt{m-1}},\qquad
 k_*=m-2+\big\lceil(m-1)/\mu\big\rceil .
 \end{equation}
+In particular, if $e\sqrt{m-1}\,\mu^{m-1}<1$, then
+$\norm{J_m(\lambda)^{k_*}}>1=\norm{J_m(\lambda)^0}$: although $\rho(J_m(\lambda))<1$, the
+norms of the powers grow before they decay.
 \end{proposition}
 
 \begin{proof}
@@ -588,7 +593,8 @@ $k_*=K+j-1\ge j$. By Proposition~\ref{prop:dynamics:shift}(b), the entry $(1,m)$
 $J_m(\lambda)^{k_*}$ has modulus $\binom{k_*}j\abs\lambda^{K-1}$. Each of the $j$ factors
 $k_*-i$, $0\le i<j$, of $j!\binom{k_*}j$ is at least $K\ge j/\mu$, and $\mu(K-1)<j$; hence
 this modulus exceeds $(j/\mu)^je^{-j}/j!\ge\mu^{-j}/(e\sqrt j)$, by
-Lemma~\ref{lem:dynamics:stirling}.
+Lemma~\ref{lem:dynamics:stirling}; the right side of \eqref{eq:dynamics:transientdiscrete}
+exceeds $1$ if and only if $e\sqrt{m-1}\,\mu^{m-1}<1$.
 \end{proof}
 
 By Proposition~\ref{prop:dynamics:rnn}(c), the Jacobians of a continuous-time network are
@@ -605,23 +611,23 @@ them by a factor that, for $\mu<1$, grows exponentially in the size $m$ of a Jor
 $m$ may be as large as the dimension of the state; a normal $A$ shows no such transients.
 
 \begin{remark}[Fading memory and the history $h_s$; memory kernels]\label{rem:dynamics:rnn}
-(a) Let $\norm{A^k}\le C\vartheta^k$ for all $k\in\N_0$, with $\vartheta<1$ (for $E=\R^d$
+(a) Let $\norm{A^k}\le C\vartheta^k$ for all $k\in\N_0$, with $0<\vartheta<1$ (for $E=\R^d$
 or $E=\C^d$, every $\vartheta\in(\rho(A),1)$ is admissible by
 Proposition~\ref{prop:dynamics:gradients}(a)), and let $\abs{x_s}\le\bar x$ for all $s$. A
-network that keeps only the last $h$ inputs, the state history $h_s$ of \FP{} read as a
-memory window of length $h$, has the state $z^{(h)}_t=\sum_{s=t-h+1}^tA^{t-s}Bx_s$, and by
-\eqref{eq:dynamics:rnnsol}, for $t\ge h$,
+network that keeps only the last $w$ inputs, the state history $h_s$ of \FP{} read as a
+memory window of length $w\in\N$, has the state $z^{(w)}_t=\sum_{s=t-w+1}^tA^{t-s}Bx_s$, and by
+\eqref{eq:dynamics:rnnsol}, for $t\ge w$,
 \[
-\abs{z_t-z^{(h)}_t}=\Big|A^tz_0+\sum_{s=1}^{t-h}A^{t-s}Bx_s\Big|
-\le C\vartheta^t\abs{z_0}+\frac{C\norm B\bar x\,\vartheta^h}{1-\vartheta}.
+\abs{z_t-z^{(w)}_t}=\Big|A^tz_0+\sum_{s=1}^{t-w}A^{t-s}Bx_s\Big|
+\le C\vartheta^t\abs{z_0}+\frac{C\norm B\bar x\,\vartheta^w}{1-\vartheta}.
 \]
-A window $h\ge\ln\frac{C\norm B\bar x}{\varepsilon(1-\vartheta)}\big/\ln\frac1\vartheta$
+A window $w\ge\ln\frac{C\norm B\bar x}{\varepsilon(1-\vartheta)}\big/\ln\frac1\vartheta$
 makes the second term at most $\varepsilon$. For $A=J_m(\lambda)$, with $m$ and $\lambda$ as
 in Proposition~\ref{prop:dynamics:gradients}(b) and the spectral norm, $C\ge\sup_k\norm{A^k}$
 is at least the right side of \eqref{eq:dynamics:transientdiscrete}, and long windows are then
 necessary: for $B=I$, $z_0=0$, $t>k_*$ and the single nonzero input
 $x_{t-k_*}=\bar x\,v$, with $v$ a unit vector such that $\abs{A^{k_*}v}=\norm{A^{k_*}}$, every
-window $h\le k_*$ leaves the error $\abs{z_t-z^{(h)}_t}=\norm{A^{k_*}}\,\bar x$, at least
+window $w\le k_*$ leaves the error $\abs{z_t-z^{(w)}_t}=\norm{A^{k_*}}\,\bar x$, at least
 $\bar x$ times the right side of \eqref{eq:dynamics:transientdiscrete}. (b) With a readout $R\in\mathcal L(E,Y)$, $Y$ a Banach space, the output of a
 continuous-time network is, by \eqref{eq:dynamics:duhamel},
 $Rz(t)=Re^{tW}z(0)+\int_0^t\mathcal K(t-r)x(r)\,\dd r$ with the memory kernel
@@ -926,8 +932,8 @@ Let $T>0$, $\nu>0$, and let $p$ and $u$ satisfy \eqref{eq:dynamics:nsper} for so
 and some initial field $u^\circ$. Then $U=\sup\abs u$ and $L=\sup\norm{\nabla_xu}$ over
 $\R^3\times[0,T]$ are finite, and for all $B$, $\Ac$, $x_0\in\R^3$ and admissible $a$ there
 is exactly one trajectory of \eqref{eq:dynamics:traj} on $[0,T]$; it depends on $(x_0,a)$ as
-in \eqref{eq:dynamics:gronwall}, satisfies $\abs{x(t)-x_0}\le(U+\norm B\abs\Ac)t$, and, for
-$a\equiv0$, $x_0\mapsto x(t)$ commutes with the translations by $\Z^3$. (Only the
+in \eqref{eq:dynamics:gronwall}, satisfies $\abs{x(t)-x_0}\le(U+\norm B\abs\Ac)t$, and, if
+$0\in\Ac$ and $a\equiv0$, $x_0\mapsto x(t)$ commutes with the translations by $\Z^3$. (Only the
 smoothness and the spatial periodicity of $u$ enter the proof.)
 \end{theorem}
 
@@ -941,11 +947,17 @@ and uniqueness.
 \end{proof}
 
 \begin{remark}[The Millennium Prize Problem; no claim]\label{rem:dynamics:millennium}
-Theorem~\ref{thm:dynamics:ns} presupposes a smooth periodic solution on $[0,T]$. The official
+Theorem~\ref{thm:dynamics:ns} presupposes a smooth periodic solution on $[0,T]$. Such
+solutions exist for short times: for $\nu>0$, $f\equiv0$ and every smooth divergence-free
+$\Z^3$-periodic $u^\circ$ there are $T_*\in(0,\infty]$ and smooth $p,u$ on
+$\R^3\times[0,T_*)$ whose restrictions to $\R^3\times[0,T]$ satisfy
+\eqref{eq:dynamics:nsper} for every $T<T_*$; in two space dimensions the analogous solutions
+exist for all times (established results, recalled with references in
+Section~\ref{sec:millennium}; see \cite{Fefferman2006}). The official
 statements (A)--(D) of the problem \cite{Fefferman2006} are formulated in
 Section~\ref{sec:millennium} as Problems~\ref{prob:millennium:nsA}--%
 \ref{prob:millennium:nsD}, on the basis of Definition~\ref{def:millennium:ns}; \FP{}
-reproduces them with the defect noted in Remark~\ref{rem:dynamics:ns}(b). Statement (B),
+reproduces them with the deviations noted in Remark~\ref{rem:dynamics:ns}. Statement (B),
 Problem~\ref{prob:millennium:nsB}, asserts that for $\nu>0$, $f\equiv0$ and every smooth
 divergence-free $\Z^3$-periodic $u^\circ$ there are smooth $p,u$ on $\R^3\times[0,\infty)$
 whose restrictions to $\R^3\times[0,T]$ satisfy \eqref{eq:dynamics:nsper} for every $T>0$.
@@ -1257,7 +1269,8 @@ $J_m(\lambda)^k$ of a linear recurrent network whose state has dimension at leas
 $1$, decides only whether Jacobians eventually vanish or explode. For a node-block network,
 $A=\bigoplus_vA_v$ and $B=\bigoplus_vB_v$ as in Example~\ref{ex:dynamics:blocks}, the node
 states evolve independently and $\norm{A^k}=\sup_v\norm{A_v^k}$; if $\norm{A_v^k}\le
-C\vartheta^k$ for all $v$ and $k$, with $\vartheta<1$, the gradients vanish geometrically, and
+C\vartheta^k$ for all $v$ and $k$, with $0<\vartheta<1$, the Jacobians $A^k$ vanish
+geometrically in the lag $k$, uniformly in the nodes, and
 the memory window of Remark~\ref{rem:dynamics:rnn}(a) that gives accuracy $\varepsilon$ at
 every node depends on the nodes only through $C$, $\vartheta$, $\sup_v\norm{B_v}$ and a common
 bound on the node inputs, for every $n$ and also for countably many nodes. (ii) On $\vec K_n$ the
@@ -1281,7 +1294,10 @@ continuity and the spatial periodicity of the current and of its spatial derivat
 conclusions and their proof hold, with $3$ replaced by $m$, for every $\Z^m$-periodic current
 $u$ on $\R^m\times[0,T]$ with $u$ and $\nabla_xu$ continuous, in every dimension $m$ and
 whether or not $u$ solves the Navier--Stokes equations, whereas
-Problems~\ref{prob:millennium:nsA}--\ref{prob:millennium:nsD} concern $m=3$. An unknown
+Problems~\ref{prob:millennium:nsA}--\ref{prob:millennium:nsD} concern $m=3$; for $m=2$,
+where smooth periodic solutions with $f\equiv0$ exist for all times
+(Remark~\ref{rem:dynamics:millennium}), the trajectories in such currents therefore exist and
+are unique on every $[0,T]$. An unknown
 current on an $m$-dimensional domain is approximated to accuracy $\varepsilon\abs w_{H^s}$ with of the order of $\varepsilon^{-m/s}$
 Fourier modes or collocation points, and estimated with mean squared error $\varepsilon$ from
 of the order of $\varepsilon^{-(2s+m)/(2s)}$ observations, with constants $Z_{m,s}$ and $4^m$

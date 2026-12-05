@@ -77,7 +77,7 @@ object of the satellite of \FP, is its entanglement with $\Df$ conditionally on
 the near observations, which can be positive although its marginal
 entanglement vanishes (Remark~\ref{rem:star:satellite}), all in
 \S\,\thesection.4. A network of devices is a DL-StarSystem whose order is the
-number of devices, and its traversal is a walker on the node set
+number of devices, and its traversals are trajectories of a walker on the node set
 (Remark~\ref{rem:star:iot}).
 Consistency of bidirectional interlinks is flatness of a connection
 (\S\,\thesection.6), and the discrete Hodge decomposition on the clique complex
@@ -187,11 +187,13 @@ $v$ on those of device $u$ is the interlink $K_{uv}$. If only some ordered
 pairs of devices are connected, the connections form a sub-digraph
 $\mathcal G=(V_n,E_{\mathcal G})$ of $\vec K_n$, and $\mathcal G=\vec K_n$ when
 every device can address every other. A \emph{traversal} of the network is a
-walker in the sense of Section~\ref{sec:walker}: the finite deterministic MDP
+trajectory of a walker in the sense of Section~\ref{sec:walker}, that is, of
+the finite deterministic MDP
 (Definition~\ref{def:walker:mdp}) with states $\Sp=V_n$, actions
 $\Ac=V_n\cup\{a_\circ\}$, motion map given by $F(v,a_\circ)=v$, by
 $F(v,w)=w$ if $(v,w)\in E_{\mathcal G}$, and by $F(v,w)=v$ otherwise, and any
-bounded reward and discount factor; thus $a_\circ$ is a rest action, and the
+bounded reward and discount factor (with a horizon if the discount factor is
+$1$); thus $a_\circ$ is a rest action, and the
 transition digraph is $\mathcal G$ with a loop at every vertex. On arrival at
 $D_v$ the walker reads the data of $D_v$: the world state is the pair $(v,x)$
 of the location and the realized node data $x\in\Xc_V$, and the walker
@@ -199,14 +201,15 @@ observes through the deterministic lens $(v,x)\mapsto\delta_{x_v}$
 (Definition~\ref{def:lenses:lens}), whose observation space is the disjoint
 union of the spaces $\Xc_v$. A traversal through $v_0,\dots,v_m$ thus collects
 $(X_{v_0},\dots,X_{v_m})$ jointly with the target, which is the situation of
-Remark~\ref{rem:star:satellite}; the lens $v\mapsto P_v$, which draws a fresh
-record of $D_v$, would give observations that are independent of $\Df$ given
-the location. The trajectories without rests are the walks in
+Remark~\ref{rem:star:satellite}; the lens $(v,x)\mapsto P_v$, which draws a
+fresh record of $D_v$, would give observations that are conditionally
+independent of $\Df$ given the location. The trajectories without rests are the walks in
 $\mathcal G$, so for $\mathcal G=\vec K_n$ Propositions~\ref{prop:star:paths}
-and~\ref{prop:star:walks} count the traversals: from a given device there are
-$(n-1)^m$ traversals with $m$ moves, $\frac{(n-1)^m-(-1)^m}n$ of them ending at
-a given other device, and $T_n$ traversals without repetition between two given
-devices, $T_n=\lfloor e\,(n-2)!\rfloor$ for $n\ge3$. A traversal of physical
+and~\ref{prop:star:walks} count the traversals without rests: from a given
+device there are $(n-1)^m$ of them with $m$ moves,
+$\frac{(n-1)^m-(-1)^m}n$ of which end at a given other device, and between two
+given devices there are $T_n$ traversals that visit no device twice,
+$T_n=\lfloor e\,(n-2)!\rfloor$ for $n\ge3$. A traversal of physical
 space is the same
 object with $V_n$ replaced by a finite set of locations, $E_{\mathcal G}$ by the
 admissible moves between them (for instance between neighbouring cells of a
@@ -1075,19 +1078,22 @@ Theorem~\ref{thm:star:dobrushin}. The setting is that of \S\,\thesection.2.
 \begin{definition}[Data-entanglement]\label{def:star:entangle}
 The \emph{entanglement} of a set $S\subseteq V_n$ of data-nodes with the target
 is the mutual information $I(\Df;X_S)\in[0,\infty]$, and for disjoint
-$N,F\subseteq V_n$ the \emph{entanglement of $F$ given $N$} is the conditional
-mutual information $I(\Df;X_F\mid X_N)$ (Section~\ref{sec:prelim}). Let
+$\mathsf N,\mathsf F\subseteq V_n$ (\emph{near} and \emph{far} nodes) the
+\emph{entanglement of $\mathsf F$ given $\mathsf N$} is the conditional
+mutual information $I(\Df;X_{\mathsf F}\mid X_{\mathsf N})$
+(Section~\ref{sec:prelim}). Let
 $\mathfrak d\colon V_n\to[0,\infty)$ assign to every node a \emph{distance}
 from the target: temporal (a time lag), physical (a distance in space) or
-virtual (for instance, when the target is the data of a node $D_t$, the length
-$\min_\gamma\omega(\gamma)$ of a shortest inquiry path from the node to $D_t$
-in Proposition~\ref{prop:star:shortest}). The
+virtual (for instance, when the target is the data of a node $D_t$ and
+$n<\infty$, the length $\min_\gamma\omega(\gamma)$ of a shortest inquiry path
+from the node to $D_t$ in Proposition~\ref{prop:star:shortest}, provided all
+these lengths are finite). The
 \emph{entanglement profile} is
-$\epsilon(r)=\sup\{I(\Df;X_v):\mathfrak d(v)\ge r\}$, $r\ge0$, with
+$\mathfrak e(r)=\sup\{I(\Df;X_v):\mathfrak d(v)\ge r\}$, $r\ge0$, with
 $\sup\emptyset=0$. Entanglement is \emph{localized near $\Df$} if
-$\epsilon(r)\to0$ as $r\to\infty$; it decays \emph{geometrically} if
-$\epsilon(r)\le Ce^{-\kappa r}$ for some $C,\kappa>0$ and all $r$, and
-\emph{polynomially of order $\beta>0$} if $cr^{-\beta}\le\epsilon(r)\le
+$\mathfrak e(r)\to0$ as $r\to\infty$; it decays \emph{geometrically} if
+$\mathfrak e(r)\le Ce^{-\kappa r}$ for some $C,\kappa>0$ and all $r$, and
+\emph{polynomially of order $\beta>0$} if $cr^{-\beta}\le\mathfrak e(r)\le
 Cr^{-\beta}$ for some $0<c\le C$ and all sufficiently large $r$.
 \end{definition}
 
@@ -1291,9 +1297,14 @@ the $C_{ij}$ are the correlations.
 
 Equality holds in (a) for the erasure interlinks of
 Example~\ref{ex:star:erasure}, so that the geometric rate cannot be improved in
-general. Part (b) is not a consequence of (a): for Gaussian interlinks on the
-whole space $\eta_{\TV}=1$, and the certificate $\eta_{\KL}\le\eta_{\TV}$ is
-void; the decay in (b) is a property of the Gaussian joint law. Its prefactor
+general. Part (b) is not a consequence of (a): a Gaussian interlink
+$K(x,\cdot)=\mathcal N(Ax,\sigma^2I)$ on the whole space, with $A\neq0$ and
+$\sigma>0$, has $\eta_{\TV}(K)=1$ and even $\eta_{\KL}(K)=1$. Indeed, if
+$a-a'$ is a right singular vector of $A$ for a singular value $s>0$, then
+$\mu=\mathcal N(a,\tau^2I)$ and $\nu=\mathcal N(a',\tau^2I)$ satisfy
+$\KL(\mu K\Vert\nu K)/\KL(\mu\Vert\nu)=s^2\tau^2/(s^2\tau^2+\sigma^2)$, which
+tends to $1$ as $\tau\to\infty$. The decay in (b) is thus a property of the
+Gaussian joint law, not of the interlinks alone. Its prefactor
 is linear in the smallest dimension $k$ along the chain, the target included: a
 chain through a node of dimension one transmits at most one canonical
 correlation.
@@ -1338,58 +1349,70 @@ relations.
 \end{example}
 
 \begin{remark}[The value of a distant observation]\label{rem:star:satellite}
-Let $N$ (near) and $F$ (far) be disjoint sets of data-nodes. By the chain rule
-(Lemma~\ref{lem:prelim:chainrule}(c)),
+Let $\mathsf N$ (near) and $\mathsf F$ (far) be disjoint sets of data-nodes. By
+the chain rule (Lemma~\ref{lem:prelim:chainrule}(c)),
 \begin{equation}\label{eq:star:farnear}
-I(\Df;X_N,X_F)=I(\Df;X_N)+I(\Df;X_F\mid X_N),
+I(\Df;X_{\mathsf N},X_{\mathsf F})=I(\Df;X_{\mathsf N})
++I(\Df;X_{\mathsf F}\mid X_{\mathsf N}),
 \end{equation}
 so the information that distant observations add to the near ones is their
-entanglement given $N$; it vanishes if and only if $\Df$ and $X_F$ are
-conditionally independent given $X_N$, and then
-$\mathcal R^*(N\cup F)=\mathcal R^*(N)$ for every loss
+entanglement given $\mathsf N$; it vanishes if and only if $\Df$ and
+$X_{\mathsf F}$ are conditionally independent given $X_{\mathsf N}$, and then
+$\mathcal R^*(\mathsf N\cup\mathsf F)=\mathcal R^*(\mathsf N)$ for every loss
 (Proposition~\ref{prop:star:monotone}(b)). It is the counterpart, with the
 target in place of the environment and averaged over the near data, of the
-information gain $\IG_t$ of Section~\ref{sec:oagsi}. Neither $I(\Df;X_F)$ nor
-$I(\Df;X_F\mid X_N)$ bounds the other.
-(i) In Example~\ref{ex:star:xor} with $N=\{1\}$ and $F=\{2\}$,
-$I(\Df;X_2)=0$, whereas $I(\Df;X_2\mid X_1)=\ln2$ by \eqref{eq:star:farnear}.
-All of $D_1,\dots,D_4$ have zero marginal entanglement, so a screening of the
-nodes by $I(\Df;X_v)$ cannot distinguish the relevant $D_1,D_2$ from the
-irrelevant $D_3,D_4$.
+information gain $\IG_t$ of Section~\ref{sec:oagsi}. Neither
+$I(\Df;X_{\mathsf F})$ nor $I(\Df;X_{\mathsf F}\mid X_{\mathsf N})$ bounds the
+other.
+(i) In Example~\ref{ex:star:xor} with $\mathsf N=\{1\}$ and
+$\mathsf F=\{2\}$, $I(\Df;X_2)=0$, whereas $I(\Df;X_2\mid X_1)=\ln2$ by
+\eqref{eq:star:farnear}. All of $D_1,\dots,D_4$ have zero marginal
+entanglement, so a screening of the nodes by $I(\Df;X_v)$ cannot distinguish
+the relevant $D_1,D_2$ from the irrelevant $D_3,D_4$.
 (ii) A Gaussian instance is a remote disturbance. Let $\Df$, $W$ and $Z$ be
-independent standard normal; the near node observes $X_N=\Df+W$, contaminated
-by $W$, and the far node $X_F=W+\sigma Z$, $\sigma>0$, a noisy observation of
-the disturbance alone. Then $I(\Df;X_F)=0$ and $I(\Df;X_N)=\frac12\ln2$, and
+independent standard normal; the near node observes $X_{\mathsf N}=\Df+W$,
+contaminated by $W$, and the far node $X_{\mathsf F}=W+\sigma Z$, $\sigma>0$, a
+noisy observation of the disturbance alone. Then $I(\Df;X_{\mathsf F})=0$ and
+$I(\Df;X_{\mathsf N})=\frac12\ln2$, and
 Proposition~\ref{prop:star:gaussmi}(b), applied with the covariance matrices
-$\big(\begin{smallmatrix}2&1\\1&1+\sigma^2\end{smallmatrix}\big)$ of
-$(X_N,X_F)$ and $\big(\begin{smallmatrix}1&1&0\\1&2&1\\0&1&1+\sigma^2
-\end{smallmatrix}\big)$ of $(\Df,X_N,X_F)$, whose determinants are
-$1+2\sigma^2$ and $\sigma^2$, gives
-$I(\Df;X_N,X_F)=\frac12\ln\frac{1+2\sigma^2}{\sigma^2}$; hence
 \[
-I(\Df;X_F\mid X_N)=\frac12\ln\frac{1+2\sigma^2}{2\sigma^2}>0,
+\begin{pmatrix}2&1\\1&1+\sigma^2\end{pmatrix}\ \text{of }
+(X_{\mathsf N},X_{\mathsf F})\qquad\text{and}\qquad
+\begin{pmatrix}1&1&0\\1&2&1\\0&1&1+\sigma^2\end{pmatrix}\ \text{of }
+(\Df,X_{\mathsf N},X_{\mathsf F}),
+\]
+whose determinants are $1+2\sigma^2$ and $\sigma^2$, gives
+$I(\Df;X_{\mathsf N},X_{\mathsf F})=\frac12\ln\frac{1+2\sigma^2}{\sigma^2}$;
+hence
+\[
+I(\Df;X_{\mathsf F}\mid X_{\mathsf N})=\frac12\ln\frac{1+2\sigma^2}{2\sigma^2}>0,
 \]
 and Proposition~\ref{prop:star:gaussmi}(d) shows that the Bayes risk for the
-squared loss drops from $\mathcal R^*(N)=\frac12$ to
-$\mathcal R^*(N\cup F)=\sigma^2/(1+2\sigma^2)$.
+squared loss drops from $\mathcal R^*(\mathsf N)=\frac12$ to
+$\mathcal R^*(\mathsf N\cup\mathsf F)=\sigma^2/(1+2\sigma^2)$.
 (iii) Conversely, for the Gauss--Markov chain of
-Proposition~\ref{prop:star:gaussmi}(c)(i) with $\Df=X_0$, $N=\{1\}$ and
-$F=\{r\}$, $r\ge2$, we have $I(\Df;X_r)>0$ but $I(\Df;X_r\mid X_1)=0$ by the
-Markov property: data that are entangled with $\Df$ only through near data are
-worthless once the near data are known. This is the regime of
-\emph{``small-scale, conventional learning''}.
+Proposition~\ref{prop:star:gaussmi}(c)(i) with $\Df=X_0$, $\mathsf N=\{1\}$
+and $\mathsf F=\{r\}$, $r\ge2$, we have $I(\Df;X_r)>0$ but
+$I(\Df;X_r\mid X_1)=0$ by the Markov property: data that are entangled with
+$\Df$ only through near data are worthless once the near data are known. We
+read this as the regime of \emph{``small-scale, conventional learning''}
+\cite[p.~5]{FP}.
 
 In this reading, the satellite of \FP{} is a device with direct access to
 distant nodes. By Corollary~\ref{cor:star:decay}, entanglement transmitted
 through a chain of interlinks whose contraction coefficients (or Gaussian
 canonical correlations) are bounded by a constant smaller than $1$ decays
-geometrically in the number of links, so entanglement that persists over large
-distances, as in Example~\ref{ex:star:longrange}, is not transmitted in this
-way, and a device that is to capture it must observe the distant data
-themselves. Whether a device that traverses an area \emph{``to mine for
-data-entanglement''} should visit a distant node, given what it has observed,
-is decided by $I(\Df;X_F\mid X_N)$, a functional of the joint law of target,
-near and far data that the marginal entanglement profile does not determine.
+geometrically in the number of links. Entanglement that decays only
+polynomially in the distance, as in Example~\ref{ex:star:longrange}, therefore
+cannot be transmitted by such chains if their number of links grows linearly
+with the distance and the entanglement of their first nodes is bounded; a
+device that is to capture it must observe the distant data themselves. For a
+device that traverses an area \emph{``to mine for data-entanglement''}, the
+value of visiting distant nodes after the near ones have been observed is
+measured, on average over the near data, by
+$I(\Df;X_{\mathsf F}\mid X_{\mathsf N})$, a functional of the joint law of
+target, near and far data that the marginal entanglement profile does not
+determine.
 \end{remark}
 
 \Para{\thesection.5. Statistical selection of an inquiry path.} When the
@@ -2056,8 +2079,9 @@ nodes, $n(n-1)^k$ links of order $k$, $\binom n{j+1}$ relations among $j+1$
 nodes and $\binom{n-1}2$ independent circulations
 (Propositions~\ref{prop:star:paths}, \ref{prop:star:walks}
 and~\ref{prop:star:line}, Theorem~\ref{thm:star:hodge},
-Table~\ref{tab:star:counts}); the same numbers count the traversals of a
-network of $n$ devices by a walker on $V_n$ (Remark~\ref{rem:star:iot}).
+Table~\ref{tab:star:counts}); the path and walk counts are also the numbers
+of traversals without rests of a network of $n$ devices by a walker on $V_n$
+(Remark~\ref{rem:star:iot}).
 Structured computations stay polynomial: best
 certified paths cost $O(n^2)$ per source and $O(n^3)$ for all pairs
 (Proposition~\ref{prop:star:shortest}), the Hodge projections are explicit
