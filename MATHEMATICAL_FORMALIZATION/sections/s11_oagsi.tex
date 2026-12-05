@@ -163,7 +163,8 @@ $(\Ac\times\mathcal E)^\N$ with
 \nu(e_{1:t}\Vert a_{1:t})\qquad(t\in\N);
 \end{equation}
 these finite-dimensional laws are consistent, and $\Prob^\pi_\nu$ exists and is
-unique by Theorem~\ref{thm:prelim:ionescu}.
+unique by Corollary~\ref{cor:prelim:interaction}, the case of
+Theorem~\ref{thm:prelim:ionescu} for agent and environment.
 \item[(c)] A \emph{discount} is a sequence $\gamma_t\ge0$ with
 $\Gamma_t=\sum_{k\ge t}\gamma_k\in(0,\infty)$ for all $t$. The \emph{value} of $\pi$
 in the environment $\nu$ after $h_{<t}$ is
@@ -176,7 +177,8 @@ $k\ge t$ in \eqref{eq:oagsi:interaction}; $V^*_\nu=\sup_\pi V^\pi_\nu$.
 \begin{definition}[Bayes mixture, universal prior, AIXI]\label{def:oagsi:mixture}
 (a) Let $\Mc$ be a countable set of chronological semimeasures and $w\colon
 \Mc\to(0,1]$ a \emph{prior} with $\sum_{\nu}w_\nu\le1$. The \emph{Bayes mixture} is
-$\xi(e_{1:t}\Vert a_{1:t})=\sum_{\nu\in\Mc}w_\nu\,\nu(e_{1:t}\Vert a_{1:t})$. It is
+$\xi(e_{1:t}\Vert a_{1:t})=\sum_{\nu\in\Mc}w_\nu\,\nu(e_{1:t}\Vert a_{1:t})$, the mixture of
+Corollary~\ref{cor:prelim:entropy} for chronological semimeasures. It is
 a chronological semimeasure, a measure if all $\nu\in\Mc$ are measures and
 $\sum_\nu w_\nu=1$, and it satisfies the \emph{dominance} inequality
 \begin{equation}\label{eq:oagsi:dominance}
@@ -222,12 +224,12 @@ $k\in\N_0$.
 \begin{proof}
 Choose for every $\nu$ a shortest program $p_\nu$ as in
 Definition~\ref{def:oagsi:mixture}(b). Since $U(p_\nu)$ is an index of $\nu$, distinct
-$\nu$ have distinct $p_\nu$, and these lie in the prefix-free domain of $U$. The
-cylinders $[p]=\{x\in\{0,1\}^\N:x_{1:\ell(p)}=p\}$ of a prefix-free set of words $p$
-are pairwise disjoint and have probability $2^{-\ell(p)}$ under the fair coin
-measure, so $\sum_\nu2^{-\ell(p_\nu)}\le1$. There are $2^k$ binary words of length
-$k$. (Kraft--McMillan in general: Section~\ref{sec:prelim}, \cite{McMillan1956},
-\cite[Ch.~5]{CoverThomas2006}.)
+$\nu$ have distinct $p_\nu$, and these lie in the prefix-free domain of $U$, which is
+infinite and therefore does not contain the empty word. Thus $\nu\mapsto p_\nu$ is a
+prefix-free, hence uniquely decodable, binary code, and the first claim is the
+Kraft--McMillan inequality, Theorem~\ref{thm:prelim:kraft}(a) with $D=2$
+\cite{McMillan1956}, \cite[Ch.~5]{CoverThomas2006}; we do not repeat its proof. The
+second claim holds because there are $2^k$ binary words of length $k$.
 \end{proof}
 
 \begin{proposition}[Expectimax is dynamic programming on the history tree]
@@ -254,7 +256,12 @@ contribute zero. In the innermost operation $\max_{a_m}\sum_{e_m}$ the factor
 $\prod_{k<m}\nu(e_k\mid h_{<k}a_k)$ and the partial sum $r_t+\dots+r_{m-1}$ do not
 depend on $(a_m,e_m)$, and $\sum_{e_m}\nu(e_m\mid h_{<m}a_m)=1$; so it produces
 $\prod_{k<m}\nu(e_k\mid h_{<k}a_k)\,(r_t+\dots+r_{m-1}+W(h_{<m}))$. Repeating this
-for $k=m-1,\dots,t+1$ yields (i). (ii) Let
+for $k=m-1,\dots,t+1$ yields (i). (ii) This is the finite-horizon dynamic programming
+principle, Proposition~\ref{prop:walker:finitehorizon}, for the finite MDP whose states
+are the histories extending $h_{<t}$, with transition probabilities $\nu(e\mid h_{<k}a)$
+from $h_{<k}$ to $h_{<k}ae$, rewards $r(e)$ and horizon $m-t+1$ (histories of
+probability zero enter \eqref{eq:oagsi:bellman} with weight zero). In the present
+notation, and with equality for all maximizing policies, the argument reads as follows. Let
 $U^\pi(h_{<k})=\E^\pi_\nu[\sum_{j=k}^mr_j\mid h_{<k}]$, so $U^\pi(h_{1:m})=0$ and,
 by \eqref{eq:oagsi:interaction},
 $U^\pi(h_{<k})=\sum_a\pi(a\mid h_{<k})\sum_e\nu(e\mid h_{<k}a)(r(e)+
@@ -297,9 +304,12 @@ criterion, and the behaviour of AIXI depends strongly on the choice of $U$
 too little \cite{Orseau2010,Orseau2013}; no policy is strongly asymptotically
 optimal in the class of all computable deterministic environments, while weakly
 asymptotically optimal (non-computable) policies exist for suitable discounts
-\cite{LattimoreHutter2011}. (v) Thompson sampling is asymptotically optimal in mean
-in every countable class of environments, for the discounts considered in
-\cite{Leike2016}. (vi) Knowledge-seeking
+\cite{LattimoreHutter2011}. (v) In the setting of this subsection, with finite sets
+of actions and of percepts, Thompson sampling is asymptotically optimal in mean in
+every countable class of environments with a prior of positive weights, for summable
+discounts as in Definition~\ref{def:oagsi:aixi}(c) that satisfy the assumptions of
+\cite{Leike2016}; geometric discounts $\gamma_t=\gamma^t$, $\gamma\in(0,1)$, are among
+them. (vi) Knowledge-seeking
 agents, whose utility is the information gained about the environment, learn to
 predict the consequences of actions they do not take \cite{Orseau2013KSA}; this is
 the phenomenon that omni-observance (Definition~\ref{def:oagsi:omni}) makes
@@ -397,7 +407,8 @@ is the gap that the rest of the section addresses.
 
 \begin{remark}[Merging of the entire future]\label{rem:oagsi:bd}
 If $\xi$ is a measure, then $\Prob^\pi_\mu\le w_\mu^{-1}\Prob^\pi_\xi$, and the theorem
-of Blackwell and Dubins \cite{BlackwellDubins1962} gives
+of Blackwell and Dubins \cite{BlackwellDubins1962}, recalled in
+Section~\ref{sec:prelim}, gives
 $\sup_B|\Prob^\pi_\mu(B\mid h_{1:t})-\Prob^\pi_\xi(B\mid h_{1:t})|\to0$
 $\Prob^\pi_\mu$-a.s., the supremum being over all events $B$ of the infinite future.
 This is again a statement along the actions chosen by $\pi$.
@@ -448,7 +459,8 @@ $\mathcal H_\infty=(\Ac\times\mathcal E)^\N$ is given by
 Theorem~\ref{thm:prelim:ionescu} applied to the kernels
 $\pi_1,\nu_1,\pi_2,\nu_2,\dots$; the coordinates are $a_t=(\lambda_t,m_t)$ and
 $e_t=(o_t,r_t)$, and $\Fc_t=\sigma(a_1,e_1,\dots,a_t,e_t)$, $\Fc_0$ trivial,
-$\Fc_\infty=\sigma(\bigcup_t\Fc_t)$.
+$\Fc_\infty=\sigma(\bigcup_t\Fc_t)$; this is the interaction law of
+Corollary~\ref{cor:prelim:interaction}.
 \item[(g)] \emph{Class and prior.} A countable set $\Mc$ of environments and a prior
 $w$ with $w_\nu>0$ and $\sum_\nu w_\nu=1$. The \emph{Bayesian law} $\Prob^\pi$ on
 $\Mc\times\mathcal H_\infty$ is $\Prob^\pi(\{\nu\}\times B)=w_\nu\Prob^\pi_\nu(B)$;
@@ -573,8 +585,9 @@ $w_\mu\Prob^\pi_\mu(w_t(\mu)=0)=\Prob^\pi(\tilde\nu=\mu,w_t(\mu)=0)=
 By (i), statements that hold $\Prob^\pi_\xi$-a.s.\ hold $\Prob^\pi_\mu$-a.s.\ for every
 $\mu\in\Mc$; in particular they do not depend on the versions chosen in (ii)--(iii).
 This is the absolute continuity $\Prob^\pi_\mu\le\Prob^\pi_\xi/w_\mu$ through which
-Bayesian statements are transferred to the true environment, as in Doob's
-consistency theorem \cite{Doob1949,GhosalVanDerVaart2017}. Hutter's setting of
+Bayesian statements are transferred to the true environment, as in the proof of Doob's
+consistency theorem (Theorem~\ref{thm:prelim:doobconsistency};
+\cite{Doob1949,GhosalVanDerVaart2017}). Hutter's setting of
 \thesection.1 with $\sum_\nu w_\nu=1$ is the case of one node, one lens,
 $\Ob_\lambda=\Ob$ and $\mathcal U=\Ac$; there $w_t(\nu)=w(\nu\mid h_{<t})$ and
 $\xi_t(e\mid a)=\xi(e\mid h_{<t}a)$ are versions, by \eqref{eq:oagsi:interaction} and
@@ -656,10 +669,11 @@ omni-observant and asymptotically optimal in mean.
 \end{definition}
 
 \begin{remark}[Comments on Definition~\ref{def:oagsi:omni}]\label{rem:oagsi:omnidef}
-(i) $\IG_t(a)$ is measurable in $(h_{<t},a)$ (Section~\ref{sec:prelim}), and by
-Lemma~\ref{lem:prelim:chainrule}(a) it is the mutual information between the
-environment, drawn from the posterior, and the percept of $a$. As $\xi_t(\cdot\mid
-a)\ge w_t(\nu)\nu_t(\cdot\mid h_{<t},a)$, $\IG_t(a)\le H(w_t)$; and $\IG_t(a)=0$ iff all
+(i) $\IG_t(a)$ is measurable in $(h_{<t},a)$ by Lemma~\ref{lem:prelim:measurable}, and
+by Corollary~\ref{cor:prelim:entropy}, applied with the prior $w_t$, it is the mutual
+information between the environment, drawn from the posterior, and the percept of $a$,
+and $\IG_t(a)\le H(w_t)$, as $\xi_t(\cdot\mid a)\ge w_t(\nu)\nu_t(\cdot\mid h_{<t},a)$;
+and $\IG_t(a)=0$ iff all
 $\nu$ with $w_t(\nu)>0$ predict the same law for $a$: a lens is informative exactly when
 the surviving hypotheses disagree about what it will show. (ii) If, in a static class, $\nu_{\lambda'}=\nu_\lambda G$ for all $\nu$ with one
 kernel $G$ (a garbling, Definition~\ref{def:lenses:blackwell}), then
@@ -781,8 +795,10 @@ $(1+\delta)K(\mu)\ln2$ in place of $K(\mu)\ln2$.
 $Z_\delta>0$ as all terms are positive, and $Z_\delta=\sum_k\#\{\kappa=k\}
 2^{-(1+\delta)k}\le\sum_k2^{-\delta k}=(1-2^{-\delta})^{-1}$; if $\kappa=K$, then
 $Z_\delta\le\sum_\nu2^{-K(\nu)}\le1$ by Lemma~\ref{lem:oagsi:kraft}. Since
-$\ln(1/w^\delta_\nu)=(1+\delta)\kappa(\nu)\ln2+\ln Z_\delta$, $H(w^\delta)=\ln
-Z_\delta+(1+\delta)(\ln2)Z_\delta^{-1}\sum_\nu2^{-(1+\delta)\kappa(\nu)}\kappa(\nu)$, and
+$\ln(1/w^\delta_\nu)=(1+\delta)\kappa(\nu)\ln2+\ln Z_\delta$,
+\[H(w^\delta)=\ln Z_\delta+\frac{(1+\delta)\ln2}{Z_\delta}\sum_\nu2^{-(1+\delta)\kappa(\nu)}
+\kappa(\nu),\]
+and
 \[\sum_\nu2^{-(1+\delta)\kappa(\nu)}\kappa(\nu)\le\sum_{k\ge0}k\,2^k\,2^{-(1+\delta)k}
 =\sum_{k\ge0}k\,2^{-\delta k}=\frac{2^\delta}{(2^\delta-1)^2}\]
 by $\sum_kkr^k=r/(1-r)^2$. Dominance is \eqref{eq:oagsi:dominance} for $w^\delta$, and
@@ -831,13 +847,12 @@ $\Prob^\pi_\mu$, $\mu\in\Mc$.
 \end{theorem}
 
 \begin{proof}
-Under $\Prob^\pi$ the pair $(\tilde\nu,h_{1:T})$ has the marginal $w$ on $\Mc$ and the
-disintegration $\nu\mapsto\Prob^\pi_\nu|_{\Fc_T}$, while the product of its marginals
-has the marginal $w$ and the disintegration $\nu\mapsto\Prob^\pi_\xi|_{\Fc_T}$;
-Lemma~\ref{lem:prelim:chainrule}(a) gives the second equality. By
-Lemma~\ref{lem:oagsi:bayes}(i), $\dd\Prob^\pi_\nu|_{\Fc_T}/\dd\Prob^\pi_\xi|_{\Fc_T}\le
-w_\nu^{-1}$, so each divergence is at most $\ln(1/w_\nu)$ and the sum is at most $H(w)$.
-For the first equality, Proposition~\ref{prop:oagsi:merging} with $\mu=\nu$ gives
+Under $\Prob^\pi$ the unknown environment $\tilde\nu$ has the law $w$, and given
+$\tilde\nu=\nu$ the history $h_{1:T}$, a random element of the Polish space $\mathcal
+H_T$, has the law $\Prob^\pi_\nu|_{\Fc_T}$, whose $w$-mixture is
+$\Prob^\pi_\xi|_{\Fc_T}$. So the second equality and the bound by $H(w)$ are
+Corollary~\ref{cor:prelim:entropy}, applied with $\Theta=\Mc$; we do not repeat its
+proof. For the first equality, Proposition~\ref{prop:oagsi:merging} with $\mu=\nu$ gives
 $\KL(\Prob^\pi_\nu|_{\Fc_T}\Vert\Prob^\pi_\xi|_{\Fc_T})=\sum_{t\le T}\E^\pi_\nu f^\nu_t$
 with $f^\nu_t=\KL(\nu_t(\cdot\mid h_{<t},a_t)\Vert\xi_t(\cdot\mid a_t))$. The policy
 contributes nothing because the action kernels $\pi_t(\cdot\mid h_{<t})$ are the same
@@ -1186,8 +1201,10 @@ $\varnothing_\lambda\in\Ob_\lambda$. A state of reality $\theta=(n,\vartheta_1,\
 $\nu^\theta_\lambda=P^{(v)}_{\vartheta_v,\lambda}$ for $\lambda\in\Lambda^{(v)}$, $v\le
 n$, and $\nu^\theta_\lambda=\delta_{\varnothing_\lambda}$ for $v>n$ (a random count,
 regime (R3); nodes are discovered by looking). The prior is
-$w(\theta)=\pi_{\mathsf n}(n)\prod_{v\le n}|G_v|^{-1}$ for a law $\pi_{\mathsf n}$ on $\N$,
-e.g.\ the \emph{zeta prior} $\pi_{\mathsf n}(n)=n^{-s}/\zeta(s)$, $s>1$; states with
+$w(\theta)=\pi_{\mathsf n}(n)\prod_{v\le n}|G_v|^{-1}$ for a law $\pi_{\mathsf n}$ on $\N$
+(the count-and-grid prior of Proposition~\ref{prop:count:grid}, with grids of arbitrary
+sizes), e.g.\ the \emph{zeta prior} $\pi_{\mathsf n}(n)=n^{-s}/\zeta(s)$, $s>1$, of
+Proposition~\ref{prop:count:zeta}; states with
 $\pi_{\mathsf n}(n)=0$ are removed from $\Theta$, so that $w>0$ as required in
 Definition~\ref{def:oagsi:env}(g) (for a fixed count $n_0$, $\pi_{\mathsf n}=\delta_{n_0}$
 and only states with $n=n_0$ remain).
@@ -1217,12 +1234,14 @@ $\Prob^\pi_{\theta_0}$-a.s.
 
 \begin{proof}
 (a) Since $\ln(1/w(\theta))=\ln(1/\pi_{\mathsf n}(n))+\sum_{v\le n}\ln|G_v|$ and, given
-$n$, the parameters are uniform on $\prod_{v\le n}G_v$,
+$n$, the parameters are uniform on $\prod_{v\le n}G_v$, the chain rule for discrete
+entropy gives
 $H(w)=\sum_n\pi_{\mathsf n}(n)\big(\ln(1/\pi_{\mathsf n}(n))+\sum_{v\le n}\ln|G_v|\big)$,
-and $\ln|G_v|\le d_v\ln(C/\varepsilon)$. (b) $\ln(1/\pi_{\mathsf n}(n))=s\ln n+\ln
-\zeta(s)$ and $\sum_nn^{-s}\ln n=-\zeta'(s)$ for $s>1$ (termwise differentiation of a
-locally uniformly convergent Dirichlet series); and $\E\mathsf n=\sum_nn^{1-s}/\zeta(s)=
-\zeta(s-1)/\zeta(s)$ for $s>2$. (c) follows from Theorem~\ref{thm:oagsi:budget},
+as in Proposition~\ref{prop:count:grid} (where $|G_v|=q^{d_v}$), and
+$\ln|G_v|\le d_v\ln(C/\varepsilon)$. (b) The formula for $H(\pi_{\mathsf n})$ and
+$\E\mathsf n=\zeta(s-1)/\zeta(s)$ for $s>2$ are Proposition~\ref{prop:count:zeta}(i)
+and~(iii); we do not repeat the proofs. If $d_v\le d$, then $\E\sum_{v\le\mathsf
+n}d_v\le d\,\E\mathsf n$. (c) follows from Theorem~\ref{thm:oagsi:budget},
 Corollary~\ref{cor:oagsi:completion} and Corollary~\ref{cor:oagsi:identify}, the class
 being static and countable.
 \end{proof}
@@ -1233,7 +1252,7 @@ n\max_{v\le n}d_v\ln(C/\varepsilon)$ is at most linear in $n$ for bounded $d_v$;
 random count (R3) with the zeta prior costs a constant ($H(\pi_{\mathsf n})\approx0.68$
 nats for $s=3$) plus a term linear in the expected count; the tail of the count must
 be light: if $1<s\le2$ and $|G_v|\ge2$ for all $v$, then $H(w)\ge\ln2\cdot\E\mathsf n=
-\infty$ by Theorem~\ref{thm:oagsi:quant}(a); arrival times (R4) do not enter; for infinitely many nodes present at once
+\infty$ by Theorem~\ref{thm:oagsi:quant}(a) and Proposition~\ref{prop:count:zeta}(iii); arrival times (R4) do not enter; for infinitely many nodes present at once
 (R5)(a), the product of the uniform grid laws is non-atomic as soon as infinitely many
 $|G_v|\ge2$, so it is not a countable prior, and the entropies $\sum_{v\le
 n}\ln|G_v|$ of its restrictions to the first $n$ nodes tend to infinity
@@ -1247,9 +1266,11 @@ $\frac d2\ln N$ is the growth rate of the divergence between a smooth $d$-parame
 \cite{Clarke1990information}, which cannot be improved for almost all parameters
 \cite{Rissanen1986stochastic}. For $d_v\gg N_v$ (D2) the bottleneck is the resolution
 attainable from $N_v$ samples (Section~\ref{sec:highdim}), not the budget. (iii) For a
-compact parameter set in a function space (D3), $\ln|G_v|$ is a metric entropy, e.g.\ of
-order $\varepsilon^{-k/\alpha}$ for the unit ball of $C^\alpha([0,1]^k)$ in the supremum
-norm \cite{KolmogorovTikhomirov1959}: the price becomes polynomial in the resolution.
+compact parameter set in a function space (D3), $\ln|G_v|$ is a metric entropy
+(Definition~\ref{def:continuum:entropy}), e.g.\ of order $\varepsilon^{-k/\alpha}$ for the
+unit ball of $C^\alpha([0,1]^k)$, $0<\alpha\le1$, in the supremum norm: information exponent
+$k/\alpha$ (Theorem~\ref{thm:continuum:kt} with $m=k$, $s=\alpha$); the price becomes
+polynomial in the resolution.
 \end{remark}
 
 \Para{\thesection.9. OAGSI policies for static worlds.} An OAGSI policy must keep all
@@ -1499,9 +1520,12 @@ problem description of Jaffe and Witten \cite{JaffeWitten2006} the sentence
 noncommuting operators acting on a Hilbert space, and classical notions such as `the
 trajectory of a particle' do not apply''} \cite[p.~23]{FP}. The sentence is Jaffe and
 Witten's, not \FP's; the Yang--Mills problem itself is stated in
-Section~\ref{sec:millennium}, and only the elementary quantum mechanics behind the
+Section~\ref{sec:millennium} (Problem~\ref{prob:millennium:ym}), and only the
+elementary quantum mechanics behind the
 sentence is used here. Let $\mathrm{Herm}(d)$ be the real space of self-adjoint $d\times d$ matrices ($\dim_\R=d^2$)
-and $\mathcal D_d=\{\varrho\in\mathrm{Herm}(d):\varrho\ge0,\ \tr\varrho=1\}$ the states.
+and $\mathcal D_d=\{\varrho\in\mathrm{Herm}(d):\varrho\ge0,\ \tr\varrho=1\}$ the states
+(a notation local to this paragraph, unrelated to the data sets $\Dd_v$ of
+Definition~\ref{def:prelim:nodes}).
 A \emph{quantum lens} with finite outcome set $J$ is a positive operator valued measure
 $(E_j)_{j\in J}$, $E_j\ge0$, $\sum_jE_j=I$; in the state $\varrho$ it shows $j$ with
 probability $\tr(\varrho E_j)$, a lens in the sense of Definition~\ref{def:lenses:lens}
@@ -1534,7 +1558,9 @@ $\frac14|\tr(\varrho[A,B])|^2=(\operatorname{Im}\langle A_0,B_0\rangle_\varrho)^
 
 The same computation with $\langle X\psi,Y\psi\rangle$, $\psi\in\mathcal S(\R)$ a unit
 vector, $Q=x$ and $P=-i\hbar\,\dd/\dd x$, gives Heisenberg's
-$\Var_\psi(Q)\Var_\psi(P)\ge\hbar^2/4$ \cite[Ch.~2]{NielsenChuang2010}.
+$\Var_\psi(Q)\Var_\psi(P)\ge\hbar^2/4$ \cite[Ch.~2]{NielsenChuang2010}. The next two
+propositions are classical facts of quantum measurement theory; we include their short
+proofs in the language of lenses.
 
 \begin{proposition}[No joint sharp lens for non-commuting observables]
 \label{prop:oagsi:joint}
@@ -1634,7 +1660,13 @@ the joint action is chosen from the joint history. (We read ``static'' in
 A \emph{decentralized profile} (autonomous observers) consists of policies
 $\pi^i_t(\dd a^i\mid h^i_{<t})$ on the private histories with independent
 randomizations, $\boldsymbol\pi_t(\cdot\mid\boldsymbol h_{<t})=\bigotimes_{i\in\mathcal
-I}\pi^i_t(\cdot\mid h^i_{<t})$.
+I}\pi^i_t(\cdot\mid h^i_{<t})$. These are the central and the decentralized
+coordinators of Corollary~\ref{cor:prelim:multi} for the observers $i\in\mathcal I$, with
+action spaces $\Ac^i$ and percept spaces $\bigsqcup_{\lambda\in\Lambda^i}\Ob_\lambda\times
+[0,1]$, $\Lambda^i=\bigcup_t\Lambda^i_t$, once the joint percept $(\boldsymbol o,r)$ is
+identified with the family $((o^i,r))_{i\in\mathcal I}$ of individual percepts with a
+common reward component; by Corollary~\ref{cor:prelim:multi}(a), every coordinator and
+every joint environment have a unique interaction law $\Prob^{\boldsymbol\pi}_\nu$.
 \end{itemize}
 \end{definition}
 
@@ -1670,18 +1702,18 @@ over disjoint unions, $\prod_i\bigsqcup_{v\in V^i_t}\Lambda^{i,(v)}=
 is Definition~\ref{def:oagsi:env}(b) for $\boldsymbol\Lambda_t$. The percept space is
 $\bigsqcup_{\boldsymbol\lambda}\Ob_{\boldsymbol\lambda}\times[0,1]$, and
 Definition~\ref{def:oagsi:env}(e)--(g) are
-Definition~\ref{def:oagsi:team}(c),(d). For a decentralized profile the projections
-$\boldsymbol h_{<t}\mapsto h^i_{<t}$ are measurable, so
-$\boldsymbol h_{<t}\mapsto\prod_i\pi^i_t(C_i\mid h^i_{<t})$ is measurable for every
-measurable rectangle $\prod_iC_i$; the rectangles form a $\pi$-system generating the
-Borel sets of $\boldsymbol{\Ac}$, and the sets $C$ for which
-$\boldsymbol h_{<t}\mapsto\boldsymbol\pi_t(C\mid\boldsymbol h_{<t})$ is measurable form a
-$\lambda$-system, so $\boldsymbol\pi_t$ is a Markov kernel, carried by
-$\boldsymbol{\Ac}_t$. Finally $|\prod_i\Ac|=|\Ac|^{|\mathcal I|}$.
+Definition~\ref{def:oagsi:team}(c),(d). For a decentralized profile, $\boldsymbol\pi_t$
+is a Markov kernel by Corollary~\ref{cor:prelim:multi}(b), with the identification of
+percepts of Definition~\ref{def:oagsi:team}(d); we do not repeat the proof. It is carried
+by $\boldsymbol{\Ac}_t$, as $\boldsymbol\pi_t(\boldsymbol{\Ac}_t\mid\boldsymbol
+h_{<t})=\prod_i\pi^i_t(\Ac^i_t\mid h^i_{<t})=1$. Finally
+$|\prod_i\Ac|=|\Ac|^{|\mathcal I|}$.
 \end{proof}
 
 Decentralization can only lower the optimal value, the decentralized profiles being
-among the central coordinators; the information-theoretic results hold for both. If
+among the central coordinators (Corollary~\ref{cor:prelim:multi}(c)), and the example
+that follows that corollary shows that the loss can be strict; the
+information-theoretic results below hold for both. If
 the rewards differ, or the percepts are private, the team problem is no longer a
 single-agent problem, and we record the basic facts.
 
@@ -1817,20 +1849,19 @@ $(|\mathcal I|+1)^{|\Ac|}$ values \cite[Ch.~11]{CoverThomas2006}, and coordinato
 acting through it are the natural objects as $|\mathcal I|\to\infty$. When the
 observers have individual states and individual rewards and interact only through
 the empirical distribution of their states, the limit $|\mathcal I|\to\infty$ is the
-subject of the theory of mean-field games of Lasry and Lions \cite{Lasry2007mean} and
-of Huang, Malham\'e and Caines \cite{Huang2006large}: a representative player solves
-a control problem against a flow of population distributions that, in equilibrium, is
-reproduced by the players' optimal behaviour, i.e.\ a backward
-Hamilton--Jacobi--Bellman equation is coupled with a forward Kolmogorov
-(Fokker--Planck) equation; with a common reward and a central coordinator the limit
-is instead the control of McKean--Vlasov dynamics (mean-field control). This is the
-game-theoretic analogue of the exchangeable node models of Section~\ref{sec:count} and
-of the McKean--Vlasov limits treated there for interacting node-learners and for a
-swarm under a fixed common feedback; we use none of these results. (ii) The
+subject of the theory of mean-field games, and with a common reward and a central
+coordinator it is the optimal control of McKean--Vlasov dynamics (mean-field control);
+both are described, with references, in Remark~\ref{rem:count:observers}. If the states
+of the observers move in $\R^d$ under bounded Lipschitz pairwise interactions and a fixed
+common Lipschitz feedback, the swarm is a mean-field particle system, and the expected
+cost of each observer is within $O(|\mathcal I|^{-1/2})$ of the mean-field cost
+(Proposition~\ref{prop:count:swarm}). These limits are the counterparts, for
+interacting observers, of the exchangeable node models of Section~\ref{sec:count}; we
+use none of these results here. (ii) The
 agents over the input and the output data-spaces of \cite[p.~8]{FP} form a team
 $\mathcal I=\{\mathrm{in},\mathrm{out}\}$ whose lenses are attached to input and to
 output data-nodes: two walkers whose observations are indexed by synchronized index
-structures in the sense of Section~\ref{sec:lenses}, so that the joint percept pairs
+structures (Definition~\ref{def:lenses:index}), so that the joint percept pairs
 input and output observations with the same (time or location) index, and the joint
 environment is a coupling of what the two walkers see. By
 Corollary~\ref{cor:oagsi:pooled}(a) pooling them never loses information, and by
@@ -1844,8 +1875,8 @@ problems; we do not know their answers and claim nothing about them.
 \begin{problem}[Existence and computability]\label{prob:oagsi:existence}
 Let $\Ac$ and $\mathcal E$ be finite, $\Mc$ a countable class of environments with a
 prior $w$, $H(w)<\infty$, and $\gamma_t=\gamma^t$ a geometric discount, $\gamma\in(0,1)$
-(for which asymptotically optimal policies in mean exist in every countable class
-\cite{Leike2016}). Does an OAGSI policy for $(\Mc,w,\gamma)$ always exist? If not,
+(for which Thompson sampling is asymptotically optimal in mean in every countable
+class \cite{Leike2016}; Remark~\ref{rem:oagsi:known}(v)). Does an OAGSI policy for $(\Mc,w,\gamma)$ always exist? If not,
 characterize the classes for which it does (e.g.\ by recoverability or ergodicity), and
 the discounts for which the answer changes. For which effectively
 given classes (computable static worlds, computable finite-state environments) do
@@ -1858,9 +1889,11 @@ containing all computable deterministic environments.
 A natural candidate for Problem~\ref{prob:oagsi:existence} interleaves
 \emph{threshold exploration}, i.e.\ playing an action of (nearly) maximal information
 gain whenever $S_t=\sup_{a\in\Ac_t}\IG_t(a)$ exceeds a threshold $\eta_t\to0$, with an
-asymptotically optimal policy, for instance Thompson sampling, which is asymptotically
-optimal in mean in every countable class, for the discounts considered in
-\cite{Leike2016}.
+asymptotically optimal policy, for instance Thompson sampling, which, for finite sets
+of actions and of percepts as in Problem~\ref{prob:oagsi:existence}, is asymptotically
+optimal in mean in every countable class of environments, for the summable discounts
+admitted in \cite{Leike2016}, the geometric ones included
+(Remark~\ref{rem:oagsi:known}(v)).
 Proposition~\ref{prop:oagsi:threshold} proves what threshold exploration achieves by
 itself; Example~\ref{ex:oagsi:threshold} and Remark~\ref{rem:oagsi:missing} show what
 is missing.
@@ -2088,9 +2121,10 @@ observers show that the factor $|\mathcal I|$ cannot be removed
 (Example~\ref{ex:oagsi:pooled}). What grows exponentially is the joint action set, of
 size $|\Ac|^{|\mathcal I|}$, so that persistent randomization of a team needs
 $c\le|\Ac|^{-|\mathcal I|}$. For exchangeable swarms the limit $|\mathcal I|\to\infty$
-is, by the analogy of Remark~\ref{rem:oagsi:meanfield}, a mean-field limit; it is
-treated for a fixed common feedback in Section~\ref{sec:count}, and as a game it is not
-treated in this paper. Whether a traveler confined to a sub-collection of lenses can
+is a mean-field limit (Remark~\ref{rem:oagsi:meanfield}); for observers whose states move
+in $\R^d$ under a fixed common Lipschitz feedback it is treated in Section~\ref{sec:count},
+with expected costs within $O(|\mathcal I|^{-1/2})$ of the mean-field cost
+(Proposition~\ref{prop:count:swarm}), and as a game it is not treated in this paper. Whether a traveler confined to a sub-collection of lenses can
 learn the encounter depends only on identifiability
 (Proposition~\ref{prop:oagsi:complete}), whatever $n$ and the $d_v$; if every node
 carries an indispensable lens, every policy that learns the encounter must look, with

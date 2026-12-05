@@ -34,9 +34,10 @@ prior and the Chinese restaurant process (\thesection.4--\thesection.5); exchang
 and graphons for $(L_{ij})_{i,j\le n}$ (\thesection.6); the McKean--Vlasov limit of $n$
 interacting node-learners and of a swarm under a common feedback (\thesection.7). Of the
 multi-observer passages, this section formalizes the parameter dynamics of many interacting
-learners and, for a fixed common feedback, the mean-field limit of a swarm; observers acting
-in a common environment, their teams under a central coordinator and the pooled information
-budget are formalized in Section~\ref{sec:oagsi}, and the optimization of the feedback in
+learners and, for a fixed common feedback, the mean-field limit of a swarm; the law of
+several observers acting in a common environment under a central or a decentralized
+coordinator is given by Corollary~\ref{cor:prelim:multi}, their teams in the OAGSI model and the pooled
+information budget are formalized in Section~\ref{sec:oagsi}, and the optimization of the feedback in
 the limit (mean-field games and mean-field control) is not treated
 (Remark~\ref{rem:count:observers}). De Finetti's directing measure, the graphon and the
 McKean--Vlasov flow are three meanings of a \emph{continuum of data-nodes} (regime R5); ``$\Df$ as a
@@ -46,7 +47,8 @@ continuum'' \cite[p.~19]{FP} in function space is treated in Section~\ref{sec:co
 $\Xc=\R^d$ in the regimes D1--D2 and a separable Hilbert space $\Hc$ in the regime D3 of
 Definition~\ref{def:prelim:nodes}, whose regimes R1--R5 of the node count we use
 throughout. Nodes of different modalities or dimensions $d_\tau$ are covered by the
-Polish disjoint union $\Xc=\bigsqcup_\tau\Xc_\tau$ over countably many node types $\tau$.
+Polish disjoint union $\Xc=\bigsqcup_\tau\Xc_\tau$ over countably many node types $\tau$
+(Proposition~\ref{prop:prelim:products}).
 We write $[n]=\{1,\dots,n\}$, let $S_n$ act on $\Xc^n$ by permuting coordinates, and put
 $(n)_k=n(n-1)\cdots(n-k+1)$, $\mathbf 1=(1,\dots,1)^\top\in\R^n$ and
 $J=\mathbf 1\mathbf 1^\top$.
@@ -63,7 +65,8 @@ sequence $(X_v)_{v\in\N}$ is \emph{exchangeable} if its law is invariant under e
 bijection of $\N$ that fixes all but finitely many points.
 \end{definition}
 
-By Kolmogorov's extension theorem \cite{Kallenberg2002}, a count-consistent model is the
+By Kolmogorov's extension theorem (Corollary~\ref{cor:prelim:kolmogorov}, applied to the
+marginals of the $P_n$ on finite sets of coordinates), a count-consistent model is the
 family of marginals of a unique law $P_\infty$ on the Polish space $\Xc^{\N}$, and it is
 symmetric if and only if $P_\infty$ is exchangeable: a permutation fixing every $v>n$
 preserves each $P_m$, $m\ge n$, hence all probabilities of cylinder sets.
@@ -241,12 +244,10 @@ $n$ blocks occurs. The number of orbits is $\sum_{j=1}^{\min(m,n)}\countStir mj$
 equals $\operatorname{Bell}(m)$ for all $n\ge m$.
 \end{lemma}
 
-\begin{proof}
-$\sigma$ is injective, so $\sigma\cdot i$ has the pattern of $i$. If $i,i'$ have the same
-pattern, $i_r\mapsto i'_r$ is a well-defined injection between subsets of $[n]$ of equal
-size, which extends to $\sigma\in S_n$ with $\sigma\cdot i=i'$. Giving the blocks of a
-partition with at most $n$ blocks distinct values in $[n]$ realizes it as a pattern.
-\end{proof}
+This is Proposition~\ref{prop:obscnn:combper}(c) of Section~\ref{sec:obscnn}, applied with
+$I=[n]$, whose group $\Sym(I)=S_n$ acts on the values of the index tuples as here
+(Definition~\ref{def:obscnn:actions}); $\countStir mj$ and $\operatorname{Bell}(m)$ are the
+numbers $S(m,j)$ and $B_m$ there. We do not repeat the proof.
 
 \begin{theorem}[Equivariant linear layers on node-indexed tensors]\label{thm:count:equiv}
 For $k+l\ge1$, the linear maps $T\colon(\R^n)^{\otimes k}\to(\R^n)^{\otimes l}$ commuting with
@@ -299,12 +300,16 @@ the present one how many parameters one network shared by all nodes needs, so th
 formalizations capture different aspects of one passage.
 
 The operation ``CombPer'' of \cite[p.~6]{FP}
-(Section~\ref{sec:obscnn}) permutes the \emph{positions} of $i\in[n]^m$ ($S_m$), node
-relabelling permutes the \emph{values} ($S_n$); the two actions commute. The resulting
-numbers of orbits, i.e.\ of independent invariant linear scalarizations
-$L\mapsto\sum_i\lambda_iL_i$ of a loss tensor of order $m$, are in
-Table~\ref{tab:count:orbits}; for the joint action, the orbit of $i$ is determined by the
-block sizes of its equality pattern, a partition of the integer $m$ into at most $n$ parts.
+permutes the \emph{positions} of $i\in[n]^m$ ($S_m$), node
+relabelling permutes the \emph{values} ($S_n$); the two actions commute
+(Definition~\ref{def:obscnn:actions}). Their numbers of orbits were counted in
+Proposition~\ref{prop:obscnn:combper}: $\binom{n+m-1}m$ for $S_m$, $\sum_{j\le\min(m,n)}\countStir
+mj$ for $S_n$ (Lemma~\ref{lem:count:orbits}), and, for the joint action, whose orbits are
+determined by the block sizes of the equality patterns, the number of partitions of the
+integer $m$ into at most $n$ parts. By Lemma~\ref{lem:obscnn:invariants} these numbers are the
+dimensions of the spaces of invariant linear scalarizations $L\mapsto\sum_i\lambda_iL_i$ of a
+loss tensor of order $m$; Table~\ref{tab:count:orbits} arranges them by symmetry, with the
+values of Table~\ref{tab:obscnn:counts} for Starlink order $5$.
 
 \begin{table}[htbp]
 \centering
@@ -323,8 +328,8 @@ both ($S_n\times S_m$) & partition number $p(m)$ & $2$ & $3$ & $5$\\
 \hline
 \end{tabular}
 \caption{Number of orbits on $[n]^m$, i.e.\ of independent invariant linear
-scalarizations of a loss tensor of order $m$; the last three columns are for Starlink
-order $n=5$ of \FP.}
+scalarizations of a loss tensor of order $m$ (Proposition~\ref{prop:obscnn:combper}); the last
+three columns are for Starlink order $n=5$ of \FP, as in Table~\ref{tab:obscnn:counts}.}
 \label{tab:count:orbits}
 \end{table}
 
@@ -334,7 +339,7 @@ $F\colon\Pc(\Xc)\to\R$ (\emph{mean-field type}); such $f$ does not distinguish a
 population from its $r$-fold replication, and it has a continuum limit when the node data
 are i.i.d.\ samples of a node-type law $\mu$.
 
-\begin{theorem}[Varadarajan]\label{thm:count:varadarajan}
+\begin{theorem}[Varadarajan; see {\cite[Chapter~11]{Dudley2002real}}]\label{thm:count:varadarajan}
 If $\Xc$ is a separable metric space and $X_1,X_2,\dots$ are i.i.d.\ with law $\mu$, then
 almost surely $\mu_n=\frac1n\sum_{i\le n}\delta_{X_i}\to\mu$ weakly; hence
 $F(\mu_n)\to F(\mu)$ for every weakly continuous $F$.
@@ -365,6 +370,10 @@ while $\E W_1(\mu_n,\mu)\le C_dn^{-1/d}$ for $d\ge3$ \cite[Theorem~1]{FournierGu
 the rate $n^{-1/d}$ goes back to Dudley \cite{Dudley1969}.
 \end{proposition}
 
+For $\mu$ uniform on $[0,1]^d$ ($M=1$) the first bound is \eqref{eq:lenses:w1lower} of
+Remark~\ref{rem:lenses:dgn}(b); the argument given there extends to bounded densities as
+follows.
+
 \begin{proof}
 Let $\nu$ live on $\{y_1,\dots,y_n\}$ and $\delta(x)=\min_i|x-y_i|$. Every coupling satisfies
 $\int|x-y|\,\dd\gamma\ge\int\delta\,\dd\mu\ge r\mu(\delta\ge r)\ge r(1-nM\omega_dr^d)$, as
@@ -375,12 +384,17 @@ gives $\omega_d^{1/d}\sim\sqrt{2\pi e/d}$.
 A $W_1$-Lipschitz statistic, e.g.\ $F=W_1(\cdot,\mu)$, may thus need
 $n\ge(2\omega_d)^{-1}(2\varepsilon)^{-d}$ nodes for accuracy $\varepsilon$. Kernel mean embeddings behave differently. Let $k$ be a
 measurable positive definite kernel on $\Xc$ with reproducing kernel Hilbert space
-$\Hc_k$. Elements of $\Hc_k$ are pointwise limits of combinations of the $k(\cdot,y)$,
+$\Hc_k$ (Definition~\ref{def:highdim:rkhs}, Theorem~\ref{thm:highdim:aronszajn}). Elements of $\Hc_k$ are pointwise limits of combinations of the $k(\cdot,y)$,
 hence measurable, and $|h(x)|\le\norm h\sqrt{k(x,x)}$; so if $\int\sqrt{k(x,x)}\,\dd\mu<
 \infty$, the functional $h\mapsto\int h\,\dd\mu$ has a Riesz representer $m_\mu\in\Hc_k$,
 the \emph{mean embedding}, with $m_\mu(y)=\int k(x,y)\,\mu(\dd x)$, and
 $\countMMD_k(\mu,\nu)=\norm{m_\mu-m_\nu}_{\Hc_k}=\sup_{\norm h\le1}|\int h\,\dd\mu-\int
-h\,\dd\nu|$ \cite{Gretton2012}.
+h\,\dd\nu|$ \cite{Gretton2012}. For bounded continuous kernels on Polish spaces this
+embedding and the rate below appeared in Section~\ref{sec:lenses}
+(Theorem~\ref{thm:lenses:dgn}(b)), where they follow from the Hilbert-space concentration of
+Proposition~\ref{prop:prelim:hilbert} applied to the vectors $k(X_i,\cdot)$; the identity
+\eqref{eq:count:mmd} below needs neither boundedness nor continuity of $k$, nor separability
+of $\Hc_k$, and gives the exact mean square.
 
 \begin{theorem}[Dimension-free rate for kernel mean embeddings]\label{thm:count:mmd}
 Let $\mu$ be a law on a measurable space $\Xc$ with $\E k(X,X)<\infty$ for $X\sim\mu$, and let
@@ -474,14 +488,15 @@ $\E N^3=\lambda^3+3\lambda^2+\lambda$.
 \end{proposition}
 
 \begin{proof}
-$C_N=\sum_{k\le N}(N)_k=\sum_{j<N}N!/j!$, and the integer $\sum_{j\le N}N!/j!$ equals
-$eN!-\sum_{j>N}N!/j!$ with $0<\sum_{j>N}N!/j!<\sum_{i\ge1}(N+1)^{-i}\le1$, hence equals
-$\lfloor eN!\rfloor$. Tonelli's theorem and
+$C_N=\sum_{k\le N}(N)_k=\sum_{j<N}N!/j!$, which is $\lfloor eN!\rfloor-1$ by the identity
+$\sum_{j\le q}q!/j!=\lfloor e\,q!\rfloor$, $q\in\N$, proved in Proposition~\ref{prop:star:paths}
+(equation \eqref{eq:star:floor} with $q=N$; the count is that of
+Proposition~\ref{prop:star:paths}(c) with $s=N$). Tonelli's theorem and
 \eqref{eq:count:factorial} give $\E C_N$; finally $N^3=(N)_3+3(N)_2+N$.
 \end{proof}
 
 All-pairs shortest-path inquiry, by the Floyd--Warshall algorithm with $O(N^3)$ operations
-\cite{Cormen2001} (Section~\ref{sec:star}), has finite expected cost for every $\lambda$,
+(Proposition~\ref{prop:star:shortest}(b), \cite{Cormen2001}), has finite expected cost for every $\lambda$,
 while exhaustive enumeration of inquiry paths has infinite expected cost once
 $\lambda\ge1$: the strongest form of ``Generalization to higher orders would but require a
 heavier computer'' \cite[p.~16]{FP}.
@@ -524,16 +539,19 @@ $\E_{\pi_s}n=\zeta(s-1)/\zeta(s)$ for $s>2$, and $\E_{\pi_s}n=\infty$ for $1<s\l
 \begin{proof}
 (i) $H(\pi_s)=\sum_n\pi_s(n)(s\ln n+\ln\zeta(s))$ and $\sum_nn^{-s}\ln n=-\zeta'(s)$ by
 termwise differentiation, legitimate by uniform convergence on $[s_0,\infty)$, $s_0>1$; as
-$s\downarrow1$, $H(\pi_s)\ge\ln\zeta(s)\ge\ln\frac1{s-1}$. (ii) The lengths satisfy
+$s\downarrow1$, $H(\pi_s)\ge\ln\zeta(s)\ge\ln\frac1{s-1}$, since $\zeta(s)\ge\int_1^\infty
+t^{-s}\,\dd t=\frac1{s-1}$. (ii) The lengths satisfy
 $\sum_n2^{-\lceil\log_2(1/\pi_s(n))\rceil}\le1$, so a prefix code with these lengths exists by
-Kraft's theorem for countable alphabets \cite{CoverThomas2006}. (iii) is immediate.
+Kraft's theorem for countable alphabets (Theorem~\ref{thm:prelim:kraft}(b)). (iii) is immediate.
 \end{proof}
 
-Only the Dirichlet series on the half-line $s>1$ is used, nothing about the zeros of $\zeta$
-(Section~\ref{sec:plan}). The logarithmic code length is unavoidable: if $\pi$ is
+Only the Dirichlet series on the half-line $s>1$ is used, nothing about the zeros of $\zeta$,
+which are the subject of the Riemann hypothesis (Definition~\ref{def:millennium:zeta}; see also
+Section~\ref{sec:plan}). The logarithmic code length is unavoidable: if $\pi$ is
 non-increasing, $n\pi(n)\le\sum_{j\le n}\pi(j)\le1$, so $\ln(1/\pi(n))\ge\ln n$; the zeta
 prior is within the factor $s$ of this minimum, up to the constant $\ln\zeta(s)$ (universal
-codes for the integers refine it \cite{Elias1975universal}). The count prior interacts with the dimension as follows.
+codes for the integers refine it \cite{Elias1975universal}; for the Elias $\gamma$-code see
+Example~\ref{ex:prelim:elias}). The count prior interacts with the dimension as follows.
 
 \begin{proposition}[Entropy of a count-and-grid prior]\label{prop:count:grid}
 Let $H(\pi)<\infty$, let node $v$ carry a parameter in $[0,C]^{d_v}$, discretized by a grid
@@ -551,8 +569,11 @@ By the chain rule for discrete entropy, $H(w)=H(\pi)+\sum_n\pi(n)\ln|\prod_{v\le
 Proposition~\ref{prop:count:zeta}(iii).
 \end{proof}
 
-By the information budget (Theorem~\ref{thm:oagsi:budget}), $H(w)$ bounds the expected total
-information gain of every policy; \eqref{eq:count:grid} shows that this price is linear in
+If every pair $(n,(\theta_v)_{v\le n})$ indexes an environment of the OAGSI interaction model,
+as in Construction~\ref{con:oagsi:grid} of Section~\ref{sec:oagsi}, then the information budget
+(Theorem~\ref{thm:oagsi:budget}), applied to the countable class of these environments with the
+prior induced by $w$, whose entropy is at most $H(w)$, shows that $H(w)$ bounds the expected
+total information gain of every policy; \eqref{eq:count:grid} shows that this price is linear in
 the total dimension $\sum_{v\le n}d_v$, logarithmic in the resolution, and finite under a
 zeta count prior exactly when $s>2$.
 
@@ -674,7 +695,8 @@ indices permutes the i.i.d.\ family $(U_i,U_{\{i,j\}})$. For \FP: label-free int
 of all orders are samples of one function $f$ at random points $U_1,\dots,U_n$ of a
 continuum of node types, $U_\emptyset$ playing the role of $\Xi$ in
 Theorem~\ref{thm:count:definetti}; the interlinks may be high-dimensional ($\mathcal
-S=\R^{d\times d}$ for the linear interlinks of Section~\ref{sec:star}), the latent node
+S=\R^{d\times d}$ for the matrices of the linear interlinks of Example~\ref{ex:star:linear}
+with $d_u=d_v=d$), the latent node
 variables are one-dimensional. For random graphs on $\N$ ($\{0,1\}$-valued
 symmetric arrays) the representation reads, in law, $\xi_{ij}=\ind\{U_{\{i,j\}}\le
 w(U_i,U_j)\}$ with a random symmetric $w$ \cite{Diaconis2008graph}.
@@ -810,7 +832,8 @@ $w(x,y)\int d_w/(d_w(x)d_w(y))\le\delta^{-2}$, and $\norm{P_wf}^2\le\int P_w(f^2
 \dd\pi_w=\norm f^2$ by Jensen's inequality; apply the spectral theorem for compact
 self-adjoint operators. (ii) For $x\in I_i$,
 $P_{w_G}(x,I_j)=\ind\{ij\in E(G)\}/\deg(i)$ does not depend on $x\in I_i$; for $K_n$ the
-walk from $i$ is uniform on the other $n-1$ nodes, at distance
+eigenvalues of $(J-I)/(n-1)$ follow from \eqref{eq:star:walks} with $m=1$
+(Proposition~\ref{prop:star:walks}), and the walk from $i$ is uniform on the other $n-1$ nodes, at distance
 $\frac12(\frac1n+(n-1)(\frac1{n-1}-\frac1n))=\frac1n$ from uniform.
 \end{proof}
 
@@ -967,12 +990,16 @@ y)$. The system \eqref{eq:count:particles} thus models only the \emph{parameter 
 many interacting learners, for instance of copies of one learner trained in parallel and coupled by the
 consensus term of Remark~\ref{rem:count:mf}; it does not model observers acting in a common
 environment. These, \FP's ``Multiple observers, multi-agent RL'' \cite[p.~13]{FP} under ``a
-central coordinator'' \cite[p.~14]{FP}, are formalized in Section~\ref{sec:oagsi}: a team of
-$n$ observers acts on one world through joint actions and joint percepts in the interaction
-model of Definition~\ref{def:oagsi:env}, a central coordinator is a policy on the joint
-histories, the coordinated team is thereby a single observer, and
-Theorem~\ref{thm:oagsi:budget}, applied to it, bounds the pooled expected information gain of
-the team by the prior entropy $H(w)$, whatever $n$. Learning in such teams, and in games
+central coordinator'' \cite[p.~14]{FP}, are formalized in Sections~\ref{sec:prelim}
+and~\ref{sec:oagsi}: the interaction of several observers with one world has a unique law under
+a central or a decentralized coordinator (Corollary~\ref{cor:prelim:multi}); in the OAGSI
+interaction model (Definition~\ref{def:oagsi:env}) a team, i.e.\ a finite set $\mathcal I$ of observers, acts through joint
+actions and joint percepts (Definition~\ref{def:oagsi:team}), a central coordinator is a policy
+on the joint histories, the coordinated team is thereby a single observer
+(Proposition~\ref{prop:oagsi:team}), and the information budget
+(Theorem~\ref{thm:oagsi:budget}), applied to it, bounds the pooled expected information gain of
+the team by the prior entropy $H(w)$, whatever the number $\abs{\mathcal I}$ of observers
+(Corollary~\ref{cor:oagsi:pooled}). Learning in such teams, and in games
 between observers with different rewards, is multi-agent reinforcement learning
 \cite{Albrecht2024}. The limit of many exchangeable observers depends on the objective. If
 every observer has its own cost and interacts with the others only through the empirical
@@ -1056,9 +1083,12 @@ $2e^{-2n\varepsilon^2/k^2}$ (Proposition~\ref{prop:count:sampling}), and mean-fi
 are $C(T)/n$-close in mean square to their McKean--Vlasov limit
 (Theorem~\ref{thm:count:chaos}), as are the states of a swarm of observers under a common
 Lipschitz feedback, whose expected costs are within $L_c(1+L_\alpha)T\sqrt{C(T)/n}$ of the
-mean-field cost (Proposition~\ref{prop:count:swarm}); the number of observers of a
+mean-field cost (Proposition~\ref{prop:count:swarm}), and the coordinator's broadcast field
+is deterministic up to an error $O(n^{-1/2})$ (Corollary~\ref{cor:count:chaos}); the number of observers of a
 coordinated team does not enter its pooled information budget $H(w)$
-(Remark~\ref{rem:count:observers}, Section~\ref{sec:oagsi}). \emph{Randomizing $n$ separates polynomial from
+(Remark~\ref{rem:count:observers}, Corollary~\ref{cor:oagsi:pooled}); the DL-StarSystems of
+order $n$ are at cut distance at most $1/n$ from the constant graphon on a continuum of nodes
+(Proposition~\ref{prop:count:star}). \emph{Randomizing $n$ separates polynomial from
 super-exponential costs}: $\E[(N)_k]=\lambda^k$, but the expected number of inquiry paths is
 infinite for $\lambda\ge1$ (Proposition~\ref{prop:count:inquiry}); an unknown count costs
 $s\ln n+\ln\zeta(s)$ nats (Proposition~\ref{prop:count:zeta}); latent classes grow like

@@ -45,10 +45,11 @@ Banach algebra (matrices of any size and, for $d=\infty$, bounded operators on a
 space) and the linear evolution it generates. Paragraph~\thesection.2: exact versions of
 the items One--Four and of the sample computations; each discrepancy with \FP{} is recorded
 in a Remark ``Correction to \FP''. Paragraph~\thesection.3: linear recurrent networks, whose
-states, Jacobians and training gradients are given by the matrix powers and exponentials of
-Paragraphs~\thesection.1 and~\thesection.2, with vanishing, exploding and transiently growing
-gradients, and the state history $h_s$ as a memory window (recurrent cross-observation in
-general is formalized in Section~\ref{sec:obscnn}). Paragraph~\thesection.4: continuous-time
+discrete-time states, fading memory and training gradients are those of
+Section~\ref{sec:obscnn}, where recurrent cross-observation is formalized; we add Duhamel's
+formula for continuous-time networks, the two-sided bound by which the Jordan form determines
+the growth of the Jacobians, and a discrete bound on their transient growth, and read the state
+history $h_s$ as a memory window. Paragraph~\thesection.4: continuous-time
 Markov chains on data-nodes, in particular on the DL-StarSystem of order $n$
 (Definition~\ref{def:star:system}), with a continuum of nodes, growing node sets and
 products over nodes. Paragraph~\thesection.5: controlled motion $\dot x=u(x,t)+Ba(t)$ in a
@@ -67,7 +68,11 @@ number of states of a node), $n=\abs V$ for the number of data-nodes
 (Definition~\ref{def:prelim:nodes}) and $d=\sum_vd_v\in\N\cup\{\infty\}$ for the total
 dimension of the node data, whose state space is the Hilbert direct sum
 $\Hc_V=\bigoplus_{v\in V}\Hc_v$ with $\Hc_v=\R^{d_v}$, or $\Hc_v$ a separable Hilbert space
-if $d_v=\infty$. Further, $\abs\cdot$ is the Euclidean norm, $\norm\cdot$ an operator norm,
+if $d_v=\infty$ (for $n=\infty$, the square-summable elements of the product
+$\prod_{v\in V}\Hc_v$ of Definition~\ref{def:prelim:nodes}). In Paragraphs~\thesection.3
+and~\thesection.6, $\ell$ denotes a loss, respectively a running cost, not a lens; in
+Paragraph~\thesection.6, $V$ and $V_h$ denote value functions, not node sets. Further,
+$\abs\cdot$ is the Euclidean norm, $\norm\cdot$ an operator norm,
 $J$ an all-ones matrix from Paragraph~\thesection.4 on (before, $J$ denotes Jordan matrices;
 $J_m(\lambda)$ always denotes a Jordan block),
 $\mathbf 1$ an all-ones vector, $e_j$ a unit vector, $\mathsf U(V)$
@@ -445,12 +450,17 @@ $[[F_n\ F_{n-1}]^\top\,[F_{n-1}\ F_{n-2}]^\top]$, is $F^{n-1}$.
 \Para{\thesection.3. Linear recurrent networks.} In \FP,
 $\CrossDL=[\mathrm{CrossCNNRNN}]$ \cite[p.~12]{FP}: the cross-observer is recurrent, and its
 state carries a history $h_s$ \cite[p.~13]{FP}. Recurrent cross-observation is formalized in
-Section~\ref{sec:obscnn}, which also treats the discrete linear recursion, its fading memory
-and back-propagation through time in the notation of cross-observation. Here we connect these
-objects with the matrix powers and exponentials of Paragraphs~\thesection.1
-and~\thesection.2: in the linear case the states, their Jacobians and the gradients used in
-training are given explicitly by them, in discrete and in continuous time, and the Jordan form
-determines the growth of the Jacobians up to constant factors. Recurrent networks and back-propagation through
+Section~\ref{sec:obscnn}, which proves for the discrete linear recursion the solution formula
+and the fading memory of the states (Proposition~\ref{prop:obscnn:linrnn}) and the
+back-propagated gradients with their vanishing, exploding and transient regimes
+(Proposition~\ref{prop:obscnn:bptt}); we use these results without repeating their proofs.
+Here we connect them with the matrix powers and exponentials of Paragraphs~\thesection.1
+and~\thesection.2 and add three facts: Duhamel's formula for continuous-time networks and
+their sampling (Proposition~\ref{prop:dynamics:rnn}(c)), the two-sided bound by which the
+Jordan form determines the growth of the Jacobians up to constant factors
+(Proposition~\ref{prop:dynamics:gradients}(a)), and a discrete transient-growth bound of the
+same form as the continuous one of Proposition~\ref{prop:dynamics:transient}
+(Proposition~\ref{prop:dynamics:gradients}(b)). Recurrent networks and back-propagation through
 time are treated in \cite[Chapter~10]{Goodfellow2016}; the bibliography of \FP{} also lists
 real-time recurrent learning \cite{Williams1989learning} and an approximation and
 optimization theory of linear continuous-time recurrent networks \cite{Li2022approximation}
@@ -471,6 +481,11 @@ The \emph{continuous-time linear recurrent network} with parameters $W\in\mathca
 $U\in\mathcal L(X,E)$ maps $z(0)\in E$ and an input $x\in C([0,\infty);X)$ to the solution
 $z\in C^1([0,\infty);E)$ of $\dot z=Wz+Ux$.
 \end{definition}
+
+For $E=\R^q$ and $X=\R^p$ the discrete-time network is the linear recurrent encoder of
+Proposition~\ref{prop:obscnn:linrnn}. Parts (a), (b) and, for real $W$, (d) of the next
+proposition restate results of Propositions~\ref{prop:obscnn:linrnn} and~\ref{prop:obscnn:bptt}
+in the present notation, for later reference; part (c) is new.
 
 \begin{proposition}[States, Jacobians and gradients]\label{prop:dynamics:rnn}
 (a) For $0\le s\le t$, the states of \eqref{eq:dynamics:rnn} satisfy
@@ -503,30 +518,27 @@ sampled network has $\rho(A)<1$ if and only if $\alpha(W)<0$.
 \end{proposition}
 
 \begin{proof}
-(a) The first identity holds for $t=s$, and if it holds for $t-1\ge s$, then
-$z_t=Az_{t-1}+Bx_t$ gives it for $t$; take $s=0$ for the second. The right-hand sides are
-affine in $z_s$, respectively in $x_s$, with linear parts $A^{t-s}$ and $A^{t-s}B$.
-(b) The first formula is the chain rule. The state $z_t$ is a polynomial in the entries of
-$A$ and $B$; differentiating \eqref{eq:dynamics:rnn} in a direction
-$(H,K)\in\R^{d\times d}\times\R^{d\times d_{\mathrm{in}}}$ shows that the directional
-derivatives $\delta_t$ of $z_t$ satisfy $\delta_0=0$ and $\delta_t=A\delta_{t-1}+Hz_{t-1}+Kx_t$,
-so that, by (a) with $Hz_{s-1}+Kx_s$ in place of $Bx_s$,
-$\delta_t=\sum_{s=1}^tA^{t-s}(Hz_{s-1}+Kx_s)$. As $a^\top Pb=\ip{ab^\top}P_F$ for vectors
-$a,b$, the derivative $g^\top\delta_t$ of $\ell(z_t)$ in this direction is
-$\sum_{s=1}^t(\ip{(A^{t-s})^\top gz_{s-1}^\top}H_F+\ip{(A^{t-s})^\top gx_s^\top}K_F)$, which
-is \eqref{eq:dynamics:bptt}. Finally $\norm{ab^\top}_F=\abs a\abs b$ and
-$\abs{(A^k)^\top g}\le\norm{A^k}\abs g$. (c) Theorem~\ref{thm:dynamics:linear} with
+(a) For matrices, the solution formula is Proposition~\ref{prop:obscnn:linrnn}(a), applied from
+time $s$ on, and $\partial z_t/\partial z_s=A^{t-s}$ is Proposition~\ref{prop:obscnn:bptt}(a);
+their proofs (induction on $t$, and the affine dependence of $z_t$ on $z_s$ and on $x_s$, with
+linear parts $A^{t-s}$ and $A^{t-s}B$) use only linearity and hold verbatim for bounded
+operators between Banach spaces. We do not repeat them. (b) The first formula is the chain
+rule with (a). The formulas \eqref{eq:dynamics:bptt} are Proposition~\ref{prop:obscnn:bptt}(a),
+applied with the horizon $t$, the losses $\ell_t=\ell$ and $\ell_u=0$ for $u<t$, so that the
+adjoints are $\bar z_s=(A^\top)^{t-s}g$ for $1\le s\le t$; the bounds on the summands follow
+from Proposition~\ref{prop:obscnn:bptt}(b) and $\norm{ab^\top}_F=\abs a\abs b$.
+(c) Theorem~\ref{thm:dynamics:linear} with
 $\mathcal I=[0,\infty)$ and the continuous forcing $Ux$ gives existence, uniqueness and the
 case $s=0$. For $s>0$, $y(\tau)=z(s+\tau)$ is the solution on $[-s,\infty)$ of
 $\dot y=Wy+Ux(s+\tau)$ with $y(0)=z(s)$, and Theorem~\ref{thm:dynamics:linear} on this
 interval gives \eqref{eq:dynamics:duhamel} after the substitutions $\tau=t-s$ and
-$r\mapsto r-s$; for the samples take $s=(k-1)h$ and $t=kh$. (d) By
-Corollary~\ref{cor:dynamics:jordan},
-$e^{hW}=S\big(\bigoplus_ie^{hJ_{m_i}(\lambda_i)}\big)S^{-1}$, where the $\lambda_i$ run
-through $\sigma(W)$ (computed in $\C$), and by Proposition~\ref{prop:dynamics:shift}(c) each
-$e^{hJ_{m_i}(\lambda_i)}$ is upper triangular with diagonal entries $e^{h\lambda_i}$. Similar
-matrices have the same spectrum, the spectrum of a triangular matrix consists of its
-diagonal entries, and $\abs{e^{h\lambda}}=e^{h\operatorname{Re}\lambda}$.
+$r\mapsto r-s$; for the samples take $s=(k-1)h$ and $t=kh$. (d) For real $W$ this is the
+last assertion of Proposition~\ref{prop:obscnn:linrnn}(c), with $A_c=W$ and $\Delta=h$. Its
+proof, a triangularization of $W$, applies verbatim to complex $W$: by
+Corollary~\ref{cor:dynamics:jordan} and Proposition~\ref{prop:dynamics:shift}(c), $e^{hW}$ is
+similar to a block-diagonal matrix with upper triangular blocks $e^{hJ_{m_i}(\lambda_i)}$,
+$\lambda_i\in\sigma(W)$, whose diagonal entries are $e^{h\lambda_i}$, and
+$\abs{e^{h\lambda}}=e^{h\operatorname{Re}\lambda}$.
 \end{proof}
 
 The Fibonacci recursion of item Four is the network \eqref{eq:dynamics:rnn} with $E=\R^2$,
@@ -584,10 +596,10 @@ blocks. For $k\ge m-1$, the entry $(1,m)$ of $J_m(\lambda)^k$, which is an entry
 modulus $\binom k{m-1}\rho^{k-m+1}\ge(m-1)^{-(m-1)}\rho^{1-m}k^{m-1}\rho^k$, since
 $\binom kj\ge(k/j)^j$ for $1\le j\le k$ (the case $m=1$ is trivial); and the spectral norm
 dominates the modulus of every entry. Taking $k$-th roots in \eqref{eq:dynamics:gelfand}
-gives $\norm{A^k}^{1/k}\to\rho$, and the three cases follow. Finally, the eigenvector $v$
-above gives $\abs{A^kv}=\rho^k\abs v$, so $\norm{A^k}\ge\rho^k$; if $A$ is normal, then
-$A=QDQ^*$ with $Q$ unitary and $D$ diagonal \cite[Chapter~2]{HornJohnson2013}, and
-$\norm{A^k}=\norm{D^k}=\rho^k$. (b) $J_m(\lambda)$ is triangular with diagonal $\lambda$, and
+gives $\norm{A^k}^{1/k}\to\rho$, and the three cases follow. The assertion on the spectral
+norm is Proposition~\ref{prop:obscnn:bptt}(b) for real $A$; its proof (the eigenvector $v$
+above, and the unitary diagonalization of normal matrices \cite[Chapter~2]{HornJohnson2013})
+applies verbatim to complex $A$. (b) $J_m(\lambda)$ is triangular with diagonal $\lambda$, and
 $\norm{J_m(\lambda)^k}\to0$ by (a). Let $j=m-1$ and $K=\lceil j/\mu\rceil$, so that
 $k_*=K+j-1\ge j$. By Proposition~\ref{prop:dynamics:shift}(b), the entry $(1,m)$ of
 $J_m(\lambda)^{k_*}$ has modulus $\binom{k_*}j\abs\lambda^{K-1}$. Each of the $j$ factors
@@ -596,6 +608,12 @@ this modulus exceeds $(j/\mu)^je^{-j}/j!\ge\mu^{-j}/(e\sqrt j)$, by
 Lemma~\ref{lem:dynamics:stirling}; the right side of \eqref{eq:dynamics:transientdiscrete}
 exceeds $1$ if and only if $e\sqrt{m-1}\,\mu^{m-1}<1$.
 \end{proof}
+
+For real $\lambda$ with $\frac14<\abs\lambda<1$, Proposition~\ref{prop:obscnn:bptt}(c) gives the
+complementary lower bound $(4\abs\lambda)^{m-1}/(2m-1)$ at the lag $2m-2$, which is the larger one
+for $\abs\lambda=\frac12$ and $m=21$; the bound \eqref{eq:dynamics:transientdiscrete} holds for
+all complex $\lambda$ with $0<\abs\lambda<1$, tends to infinity as $\abs\lambda\uparrow1$, and has
+the form of the continuous-time bound \eqref{eq:dynamics:transient}.
 
 By Proposition~\ref{prop:dynamics:rnn}(c), the Jacobians of a continuous-time network are
 the exponentials $e^{(t-s)W}$, and Proposition~\ref{prop:dynamics:transient} is the
@@ -615,14 +633,13 @@ $m$ may be as large as the dimension of the state; a normal $A$ shows no such tr
 or $E=\C^d$, every $\vartheta\in(\rho(A),1)$ is admissible by
 Proposition~\ref{prop:dynamics:gradients}(a)), and let $\abs{x_s}\le\bar x$ for all $s$. A
 network that keeps only the last $w$ inputs, the state history $h_s$ of \FP{} read as a
-memory window of length $w\in\N$, has the state $z^{(w)}_t=\sum_{s=t-w+1}^tA^{t-s}Bx_s$, and by
-\eqref{eq:dynamics:rnnsol}, for $t\ge w$,
-\[
-\abs{z_t-z^{(w)}_t}=\Big|A^tz_0+\sum_{s=1}^{t-w}A^{t-s}Bx_s\Big|
-\le C\vartheta^t\abs{z_0}+\frac{C\norm B\bar x\,\vartheta^w}{1-\vartheta}.
-\]
-A window $w\ge\ln\frac{C\norm B\bar x}{\varepsilon(1-\vartheta)}\big/\ln\frac1\vartheta$
-makes the second term at most $\varepsilon$. For $A=J_m(\lambda)$, with $m$ and $\lambda$ as
+memory window of length $w\in\N$, has the state $z^{(w)}_t=\sum_{s=t-w+1}^tA^{t-s}Bx_s$ (with
+$x_s:=0$ for $s\le0$). By Proposition~\ref{prop:obscnn:linrnn}(b), with $\kappa=C$ and $h=w$
+(its proof uses only \eqref{eq:dynamics:rnnsol} and holds verbatim for bounded operators),
+$\abs{z_t-z^{(w)}_t}\le C\vartheta^t\abs{z_0}+C\norm B\bar x\,\vartheta^w/(1-\vartheta)$ for all
+$t\in\N$, and a window
+$w\ge\ln\frac{C\norm B\bar x}{\varepsilon(1-\vartheta)}\big/\ln\frac1\vartheta$ makes the
+second term at most $\varepsilon$. For $A=J_m(\lambda)$, with $m$ and $\lambda$ as
 in Proposition~\ref{prop:dynamics:gradients}(b) and the spectral norm, $C\ge\sup_k\norm{A^k}$
 is at least the right side of \eqref{eq:dynamics:transientdiscrete}, and long windows are then
 necessary: for $B=I$, $z_0=0$, $t>k_*$ and the single nonzero input
@@ -773,8 +790,9 @@ Lemma~\ref{lem:dynamics:series} $\norm{X^k-Y^k}_\infty\le k\norm{X-Y}_\infty\le
 
 The discrete-time walker $I+hQ$, $h=t/k$ (Section~\ref{sec:walker}), thus converges to the
 continuous one with global error $O(h)$: consistency and stability give convergence, an
-instance of the principle of Lax and Richtmyer \cite{LaxRichtmyer1956}, and a portal in the
-sense of \FP.
+instance, with an explicit rate, of the Lax equivalence theorem \cite{LaxRichtmyer1956}
+(Theorem~\ref{thm:continuum:lax} of Section~\ref{sec:continuum}), and a portal in the sense
+of \FP.
 
 \begin{proposition}[Independent node chains: Kronecker sums]\label{prop:dynamics:kron}
 For generators $Q_v$ on finite sets $\Sp_v$, $v=1,\dots,n$, the Kronecker sum
@@ -953,7 +971,8 @@ $\Z^3$-periodic $u^\circ$ there are $T_*\in(0,\infty]$ and smooth $p,u$ on
 $\R^3\times[0,T_*)$ whose restrictions to $\R^3\times[0,T]$ satisfy
 \eqref{eq:dynamics:nsper} for every $T<T_*$; in two space dimensions the analogous solutions
 exist for all times (established results, recalled with references in
-Section~\ref{sec:millennium}; see \cite{Fefferman2006}). The official
+Theorem~\ref{thm:millennium:nsknown}(i) and~(iii) of Section~\ref{sec:millennium}; see
+\cite{Fefferman2006}). The official
 statements (A)--(D) of the problem \cite{Fefferman2006} are formulated in
 Section~\ref{sec:millennium} as Problems~\ref{prob:millennium:nsA}--%
 \ref{prob:millennium:nsD}, on the basis of Definition~\ref{def:millennium:ns}; \FP{}
@@ -1090,9 +1109,10 @@ Under Assumption~\ref{ass:dynamics:H}, let $\Lambda=(TL_\ell+L_g)e^{L_uT}$ and
 $\Lambda'=\sup\abs\ell+\Lambda M_f$. (a) The minima are attained, and
 $V_h(t_j,x)=\min\{\sum_{i=j}^{K-1}h\ell(\xi_i,a_i)+g(\xi_K)\}$ over
 $(a_j,\dots,a_{K-1})\in\Ac^{K-j}$, with $\xi_j=x$, $\xi_{i+1}=\xi_i+hf(\xi_i,t_i,a_i)$: $V_h$ is
-the value of a deterministic finite-horizon Markov decision process
-(Definition~\ref{def:walker:mdp}, time adjoined to the state) whose actions are thrusts held
-for a time $h$. Moreover,
+the optimal cost, i.e.\ minus the optimal value, of a deterministic finite-horizon Markov
+decision process (Definition~\ref{def:walker:mdp}, with time adjoined to the state, the reward
+$-h\ell(\xi,a)$ of a move and, at the last move, the additional reward $-g$ of the terminal
+state) whose actions are thrusts held for a time $h$. Moreover,
 $\abs{V_h(t_i,x)-V_h(t_j,y)}\le\Lambda\abs{x-y}+\Lambda'\abs{t_i-t_j}$ for all $i,j\le K$ and
 $x,y$. (b) $S^s_h$ is monotone and commutes with the addition of constants, $S^s_h[W](y)$
 depends only on the values of $W$ on the closed ball of radius $hM_f$ about $y$, and
@@ -1181,6 +1201,8 @@ $G_N=\{j/q:j\in\{0,\dots,q-1\}^m\}$, the \emph{pseudospectral} (collocation) app
 I_Nf=\sum_{\abs k_\infty\le N}\tilde f(k)\chi_k,\qquad
 \tilde f(k)=q^{-m}\sum_{x\in G_N}f(x)\overline{\chi_k(x)} .
 \]
+The following accuracy estimates are standard in spectral methods; we include their short
+proofs.
 
 \begin{theorem}[Spectral and pseudospectral accuracy]\label{thm:dynamics:spectral}
 Let $s\ge0$, $N\in\N_0$ and $f\in L^2(\mathbb T^m)$ with $\abs f_{H^s}<\infty$. Then
@@ -1253,7 +1275,8 @@ The exponent $2s/(2s+m)$ is that of the optimal rates of nonparametric regressio
 derivatives in dimension $m$ \cite{Stone1982,Tsybakov2009}: to learn a current or drift on an
 $m$-dimensional space of observables with mean squared error $\varepsilon$, of the order of
 $\varepsilon^{-(2s+m)/(2s)}$ observations suffice, an order that these optimal rates show to be
-necessary in general.
+necessary in general. For the Gaussian white-noise analogue on a closed manifold the matching
+lower bound is proved in Theorem~\ref{thm:continuum:learning}(a).
 
 \Para{Variation over the count of data-nodes and high dimensionality.} (i)
 Paragraph~\thesection.1 holds in every unital Banach algebra, hence for $d_v=\infty$ (D3), and
@@ -1303,4 +1326,10 @@ Fourier modes or collocation points, and estimated with mean squared error $\var
 of the order of $\varepsilon^{-(2s+m)/(2s)}$ observations, with constants $Z_{m,s}$ and $4^m$
 (Theorems~\ref{thm:dynamics:spectral}, \ref{thm:dynamics:learn}); for an observer moving in
 the space of observables of a node, $m=d_v$: these are the curses of dimensionality of
-Section~\ref{sec:highdim}.
+Section~\ref{sec:highdim}. (vi) The stochastic currents of Definition~\ref{def:dynamics:sde}
+and the identity \eqref{eq:dynamics:fp} are available in every dimension $m$. The Bellman
+portal converges in every dimension (Theorem~\ref{thm:dynamics:bs}), with constants
+$\Lambda,\Lambda',C_1$ (Proposition~\ref{prop:dynamics:scheme}) that involve $m$ only through
+the bounds and Lipschitz constants of Assumption~\ref{ass:dynamics:H}; for a jointly
+controlled fleet of $n$ observers the dimension is $nm$, and a grid of mesh $\delta$ on
+$[0,1]^{nm}$, on which $V_h$ might be tabulated, has at least $\delta^{-nm}$ points.

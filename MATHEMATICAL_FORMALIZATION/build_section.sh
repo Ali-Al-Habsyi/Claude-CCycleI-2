@@ -5,11 +5,8 @@ set -u
 cd "$(dirname "$0")"
 S="$1"
 [ -f "sections/$S.tex" ] || { echo "no such section file sections/$S.tex"; exit 2; }
-BIBS=""
-for b in bib/*.bib; do [ -f "$b" ] && BIBS="$BIBS\\addbibresource{$b}"; done
 cat > "_test_$S.tex" <<TEX
 \\input{preamble}
-$BIBS
 \\begin{document}
 \\input{sections/$S}
 \\printbibliography
@@ -26,6 +23,8 @@ echo "=== Undefined citations (must be empty):"
 grep -i "citation.*undefined" "$J.log" | sort -u | head -20
 echo "=== Undefined references (only labels of OTHER sections are acceptable):"
 grep -i "reference.*undefined" "$J.log" | sed 's/.*Reference `\([^'"'"']*\).*/\1/' | sort -u | head -40
+echo "=== Floats too large for the page (must be empty):"
+grep -n "Float too large" "$J.log" | head -10
 echo "=== Overfull boxes > 5pt:"
 grep -E "Overfull \\\\hbox \(([5-9]|[1-9][0-9]+)\." "$J.log" | head -10
 echo "=== biber warnings/errors:"

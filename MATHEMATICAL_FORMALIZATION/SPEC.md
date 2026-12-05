@@ -39,6 +39,10 @@ The user's explicit requirements (all mandatory):
 
 ## 1. Hard rules for every section file
 
+> Status after drafting: all per-section files `bib/<name>.bib` have been merged into
+> `refs.bib` and the `bib/` directory has been removed; the rules below describe the drafting
+> phase, and any further reference is added to `refs.bib` directly.
+
 * Write ONLY your file `sections/<name>.tex` (and, if you need new references,
   `bib/<name>.bib`). Never edit `preamble.tex`, `refs.bib`, other sections, or other bib files.
 * The file starts with exactly one

@@ -49,7 +49,8 @@ within one time-frame, corresponds to definition s)''} and \emph{``RNNoptimizati
 environments, e.g.\ 2D $\to$ 3D''} \cite[p.~15]{FP}. The formal counterparts are:
 multichannel convolutions for the layers (Theorem~\ref{thm:obscnn:equiv}) and their
 parameter count on grids of every dimension for 2D $\to$ 3D
-(Remark~\ref{rem:obscnn:threed}), the obs-CNN
+(Remark~\ref{rem:obscnn:threed}; the statistical side of this passage is
+Remark~\ref{rem:prelim:settings}), the obs-CNN
 tree for the display (Definition~\ref{def:obscnn:tree}), exact counts of tree nodes and
 index tuples for the cost of brute force
 (Propositions~\ref{prop:obscnn:count} and~\ref{prop:obscnn:combper}), symmetric-group
@@ -73,7 +74,11 @@ the order of a loss tensor, and $k$ the number of filters (the last line of the
 display is the case $k=m=n$); $[n]:=\{1,\dots,n\}$, $\N_0:=\N\cup\{0\}$, and $|x|$ is
 the pointwise modulus of a signal $x$. $\Df$ is a random element of a Polish space
 $\Yc$, and the observation at a data-node $v$ is a random element $X_v$ of
-$(\R^{G_v})^{C_v}$, of dimension $d_v=C_v|G_v|$.
+$(\R^{G_v})^{C_v}$, of dimension $d_v=C_v|G_v|$. In this section $\ell$ denotes a loss
+function and $\ell^2(G)$ a space of signals; lenses (Definition~\ref{def:lenses:lens}),
+written $\ell$ in Section~\ref{sec:lenses}, are written $\lambda$ here. Side lengths of
+grids are written $N_1,\dots,N_r$, or $N$ in $\Z_N$; sample sizes are written $N$ in
+\S\thesection.3 and \S\thesection.5, and $N_1$, $N_2$ in \S\thesection.8.
 
 \Para{\thesection.1. Convolutional layers on grids.} Let
 $G=\Z_{N_1}\times\dots\times\Z_{N_r}$; the cases of \FP{} are $G=\Z_H\times\Z_W$ (the
@@ -153,7 +158,10 @@ at every time is the case $K_t=h$, with $C_ohC_iK^2$ weights, whereas a stack of
 layers of temporal widths $K_l$ and unit temporal strides reads $1+\sum_l(K_l-1)$ frames
 (Proposition~\ref{prop:obscnn:rf}) with layer counts proportional to the $K_l$ rather
 than to the length of that window. Both read the observation sequence through a state
-history in the sense of Definition~\ref{def:obscnn:recurrent} below.
+history in the sense of Definition~\ref{def:obscnn:recurrent} below. The statistical side of
+the same passage of \FP{}, that uniform guarantees of a procedure pass from a 3D setting to
+the 2D settings embedded in it but not conversely, is Remark~\ref{rem:prelim:settings}; the
+present remark concerns the architecture only.
 \end{remark}
 
 \begin{theorem}[Equivariance characterizes convolution]\label{thm:obscnn:equiv}
@@ -175,10 +183,10 @@ multichannel convolutions.
 
 \begin{proof}
 If $T$ has the form \eqref{eq:obscnn:groupconv}, the substitution $b=ab'$ gives
-\[
-(TL_ax)_o(g)=\sum_c\sum_bx_c(a^{-1}b)k_{o,c}(b^{-1}g)=\sum_c\sum_{b'}x_c(b')
-k_{o,c}(b'^{-1}a^{-1}g)=(L_aTx)_o(g).
-\]
+\begin{align*}
+(TL_ax)_o(g)&=\sum_c\sum_bx_c(a^{-1}b)k_{o,c}(b^{-1}g)\\
+&=\sum_c\sum_{b'}x_c(b')k_{o,c}(b'^{-1}a^{-1}g)=(L_aTx)_o(g).
+\end{align*}
 Conversely, put $k_{o,c}:=(T\delta_e^{(c)})_o$. Since $x_c=\sum_bx_c(b)L_b\delta_e$,
 linearity and equivariance give $(Tx)_o=\sum_c\sum_bx_c(b)L_bk_{o,c}$, which is
 \eqref{eq:obscnn:groupconv}. Evaluation at $x=\delta_e^{(c)}$ gives uniqueness and
@@ -186,7 +194,7 @@ the reality statement; for abelian groups $b^{-1}g$ becomes $g-b$.
 \end{proof}
 
 \begin{remark}[Lipschitz constants; group convolutions; infinite grids]\label{rem:obscnn:groupconv}
-For abelian $G$ and $\hat k(\xi):=(\hat k_{o,c}(\xi))_{o,c}$, Lemma~\ref{lem:obscnn:fourier}
+Theorem~\ref{thm:obscnn:equiv} is classical; we have included its short proof. For abelian $G$ and $\hat k(\xi):=(\hat k_{o,c}(\xi))_{o,c}$, Lemma~\ref{lem:obscnn:fourier}
 gives $\|Tx\|^2=|G|^{-1}\sum_\xi\|\hat k(\xi)(\hat x_c(\xi))_c\|^2$, hence
 $\|T\|_{\mathrm{op}}=\max_\xi\|\hat k(\xi)\|_{\mathrm{op}}$ (equality at
 $x_c=u_ce_{\xi_0}$ for a maximizing $\xi_0$ and a maximizing vector $u$); so
@@ -274,8 +282,13 @@ channelwise.
 with $\Dd_{j_1j_2}=U[j_2]U[j_1]\Dd$, as in \FP. The $l$-th application is a layer of
 dimension $k^{l-1}\times k^l\times K\times K$ (for filters supported in $S_K$; complex
 weights if the bank is complex) with a block-diagonal weight tensor determined by the
-$kK^2$ coefficients of the bank, followed by the modulus; the tree is a deterministic lens
-(Definition~\ref{def:lenses:lens}) composed with the lens that produced $\Dd$.
+$kK^2$ coefficients of the bank, followed by the modulus. For a fixed bank, the tree map
+$\Dd\mapsto(\Dd_p)_{p\in[k]^{<\infty}}$ into the Polish space $(\C^G)^{[k]^{<\infty}}$ is
+continuous and, as $\Dd_\emptyset=\Dd$, injective: it is a conversion in the sense of
+Definition~\ref{def:lenses:prefilter}, so the tree of an observation through a lens $\lambda$
+(Definition~\ref{def:lenses:lens}) is an observation through a lens Blackwell equivalent to
+$\lambda$ (Proposition~\ref{prop:lenses:prefilter}(a)). The full tree loses no information;
+readouts may (\S\thesection.4).
 
 \begin{proposition}[Exponential indexability]\label{prop:obscnn:count}
 $|[k]^m|=k^m$ and, for $k\ge2$, $|[k]^{\le m}|=\frac{k^{m+1}-1}{k-1}\le2k^m$. The
@@ -330,8 +343,8 @@ i.e.\ for signals of infinite dimension (regime D3), and likewise parts (a), (b)
 next theorem.
 
 \begin{theorem}[Readout energy identity; the invariant readout]\label{thm:obscnn:readout}
-Let $\varphi,\psi_1,\dots,\psi_k\in\C^G$ satisfy $|\hat\varphi|^2+\sum_j|\hat\psi_j|^2
-\equiv1$, and put $U[j]x:=|\psi_j*x|$, $S[p]x:=\varphi*U[p]x$ and
+Let $\varphi\in\C^G$ and $\psi_1,\dots,\psi_k\in\C^G$ satisfy
+$|\hat\varphi|^2+\sum_j|\hat\psi_j|^2\equiv1$; put $U[j]x:=|\psi_j*x|$, $S[p]x:=\varphi*U[p]x$ and
 $e_m(x):=\sum_{|p|=m}\|U[p]x\|^2$. Then for all $x,y$ and $m\in\N_0$:
 \begin{align*}
 &\textup{(a)}\quad\|x\|^2=\textstyle\sum_{|p|<m}\|S[p]x\|^2+e_m(x),\ \text{and
@@ -596,18 +609,21 @@ H(\Df)\le\ln|\Yc| .
 \end{proposition}
 
 \begin{proof}
-For an $\Fc_J$-measurable random probability vector $q$,
-\[
-\E[-\ln q(\Df)\mid\Fc_J]=-\sum_yp_J(y)\ln q(y)=H(p_J)+\KL(p_J\Vert q)\ge H(p_J)
-\]
-almost surely (Gibbs' inequality), with equality for $q=p_J$. The rest follows from
-Proposition~\ref{prop:obscnn:bayestensor}(b), telescoping and $R^*(\emptyset)=H(\Df)$.
+The formula for $R^*(J)$ and its attainment at $a=p_J$ are
+Proposition~\ref{prop:lenses:excess}(b), applied to the observation $Z_J=(Z_j)_{j\in J}$ of the
+world state $(\Df,Z)$ through the deterministic lens that reads $Z_J$: its posterior is $p_J$,
+$H(\Df)\le\ln|\Yc|<\infty$, and as the optimal rule $p_J$ is $\Fc_J$-measurable, the infimum over
+$\Fc_J$-measurable actions is the Bayes risk of that proposition (the argument is Gibbs'
+inequality, $\E[-\ln q(\Df)\mid\Fc_J]=H(p_J)+\KL(p_J\Vert q)$ a.s.); we do not repeat the proof.
+The rest follows from Proposition~\ref{prop:obscnn:bayestensor}(b), telescoping and
+$R^*(\emptyset)=H(\Df)$.
 \end{proof}
 
 \noindent Since $I(\Df;Z_J)=H(\Df)-H(\Df\mid\Fc_J)$ for finite $\Yc$, the chain rule
 (Lemma~\ref{lem:prelim:chainrule}(c)) gives $\tilde r_i=I(\Df;Z_{s_i}\mid
 Z_{s_{i-1}})$, the information gained by the move; for non-nested states $\hat r_i$
-may have either sign. The dynamics of these rewards are analysed in
+may have either sign. As rewards of a Markov decision process (their telescoping sums, the
+values they induce and the policies they make optimal) they are analysed in
 Theorem~\ref{thm:walker:shaping}.
 
 \begin{proposition}[Linear invariant scalarizations]\label{prop:obscnn:scalar}
@@ -690,6 +706,10 @@ $m^*(\tau):=\inf\{m:R_m\le\tau\}$ is finite for $\tau>R_\infty$, infinite for
 $\tau<R_\infty$, and nonincreasing in $\tau$.
 \end{theorem}
 
+For the filtration of a sharpening chain of lenses and a finite-dimensional target, (b),
+(c) and the first assertion of (e) are Theorem~\ref{thm:lenses:limit}(b),(c); here the
+filtration is arbitrary and the target may be infinite-dimensional.
+
 \begin{proof}
 (a) An $\Fc_m$-measurable action is $\Fc_{m+1}$-measurable. (b) is Lévy's upward
 theorem (Theorem~\ref{thm:prelim:levy}; \cite{Williams1991}). (c) Put
@@ -706,13 +726,16 @@ $R_m$. For each $l$, $(\E[\xi_l\mid\Fc_m])_m$ is a martingale bounded in $L^2$, 
 converges in $L^2$ \cite{Williams1991}, to $\E[\xi_l\mid\Fc_\infty]$ by (b). The $l$-th
 terms of $\E\norm{\E[\Df\mid\Fc_m]-\E[\Df\mid\Fc_\infty]}^2$ and of $R_m$ are bounded by
 $4\E\xi_l^2$, which is summable; dominated convergence for series gives both
-convergences. (d) For $\Fc_m$-measurable $\alpha$,
+convergences. (d) As in the proof of Corollary~\ref{cor:lenses:growing}(c), for
+$\Fc_m$-measurable $\alpha$,
 $\E\,\ell(\Df,\alpha)=\sum_a\E[\ind\{\alpha=a\}\E[\ell(\Df,a)\mid\Fc_m]]\ge
 \E\min_a\E[\ell(\Df,a)\mid\Fc_m]$, with equality for the first minimizer; the minima
 converge almost surely by (b), and dominated convergence applies. For the logarithmic
-loss use Proposition~\ref{prop:obscnn:rewards}, whose proof applies verbatim to every
-sub-$\sigma$-algebra in place of $\Fc_J$, then (b) with $g=\ind_{\{y\}}$, and the
-continuity and boundedness of $H$ on the simplex. (e) In (c), $R_\infty=0$ iff
+loss, Proposition~\ref{prop:lenses:excess}(b), applied to the observations
+$(Z^{(0)},\dots,Z^{(m)})$ and $(Z^{(l)})_{l\in\N_0}$ as in the proof of
+Proposition~\ref{prop:obscnn:rewards}, gives $R_m=H(\Df\mid\Fc_m)$ for
+$m\in\N_0\cup\{\infty\}$; then use (b) with $g=\ind_{\{y\}}$, and the continuity and
+boundedness of $H$ on the simplex. (e) In (c), $R_\infty=0$ iff
 $\Df=\E[\Df\mid\Fc_\infty]$ almost surely. For the $0$--$1$ loss,
 $R_\infty=\E[1-\max_yp_\infty(y)]$ with $p_\infty(y):=\Prob(\Df=y\mid\Fc_\infty)$; if it
 vanishes, the first maximizer $\hat y$ is $\Fc_\infty$-measurable and
@@ -766,6 +789,11 @@ $\Fc_{m,t}$, hence every generator of $\Fc_{\infty,\infty}$, since $m_j\ge m$, $
 for large $j$; the case of fixed $m$ is the same argument.
 \end{proof}
 
+\noindent For fixed depth $m$ and observations of the nodes that are conditionally
+independent given the world, the node direction is Corollary~\ref{cor:lenses:growing},
+applied to the product lens of the node readouts $(S[p]X_v)_{|p|\le m}$; the corollary above
+adds the depth.
+
 \noindent The ``CNN-Encoder construction by greedy feature-identifier selection''
 \cite[p.~7]{FP} produces such a filtration (guarantees for greedy selection are in
 Section~\ref{sec:config}); the gap between $R_m$ and the Bayes risk given $\sigma(\Dd)$
@@ -781,7 +809,9 @@ $\dim\Hc'$ grows like $k^m|G|$. Let $\mathcal F_B:=\{f_w=\ip{w}{\Phi(\cdot)}:
 \norm{w}\le B\}$ and $\hat{\mathfrak R}_N(\mathcal F;x_{1:N}):=\E_\epsilon\sup_{f\in
 \mathcal F}N^{-1}\sum_i\epsilon_if(x_i)$, with independent uniform signs $\epsilon_i$
 (the empirical Rademacher complexity; \cite{BartlettMendelson2002} normalize it with a
-factor $2$ and an absolute value).
+factor $2$ and an absolute value). The next bound, for norm balls of linear functionals, is
+classical \cite{BartlettMendelson2002}; the point here is that it applies to the obs-CNN
+features at every depth.
 
 \begin{theorem}[Dimension- and depth-free Rademacher bound]\label{thm:obscnn:rademacher}
 If $\norm{x_i}\le R$ for all $i$, then $\hat{\mathfrak R}_N(\mathcal F_B;x_{1:N})\le
@@ -909,8 +939,15 @@ G(Y,\cdot)$, then $Y'=A'x+\sigma B\zeta+\eta$ with independent centred Gaussian
 $\zeta\sim\mathcal N(0,I)$ and $\eta$, so $Y'\sim\mathcal N(A'x,\sigma'^2I)$.
 \end{proof}
 
+\noindent Part (a) is the finite counterpart of Remark~\ref{rem:lenses:datatypes}(a), where
+the short-time Fourier transform on $L^2(\R)$ is a conversion and the spectrogram a garbling
+that does not distinguish $f$ from $-f$.
+
 \noindent A multimodal observation on a common grid is a channel stack
-$x=(x^{(1)},\dots,x^{(M)})$, $x^{(\mu)}\in(\R^G)^{C_\mu}$, i.e.\ a product lens. Then
+$x=(x^{(1)},\dots,x^{(M)})$, $x^{(\mu)}\in(\R^G)^{C_\mu}$, i.e.\ an observation through a
+lens with observation space $\prod_\mu(\R^G)^{C_\mu}$ (a product lens in the sense of
+Definition~\ref{def:lenses:product} if the modalities are observed conditionally
+independently given the world). Then
 $C_i=\sum_\mu C_\mu$ (``$C_i$ \dots\ depends on vision capturer via depth/color-encoding''
 \cite[p.~7]{FP}), the first layer has $C_oK^2\sum_\mu C_\mu+C_o$ parameters, and
 $\|x\|^2=\sum_\mu\|x^{(\mu)}\|^2$, so Theorem~\ref{thm:obscnn:energy} applies
@@ -1105,8 +1142,9 @@ of $(\tilde\Theta_0,\tilde\Theta)$ on the inputs $E(o_0)$, $(a_{j-1},E(o_j))$.
 \noindent Parts (a) and (b) are classical: the posterior is computed recursively and is
 a statistic sufficient for control \cite[Ch.~10]{BertsekasShreve1978}; we have included
 the proof for a general observation space and history-dependent randomized policies.
-For finite $\Ob$, (a) is the belief filter of Section~\ref{sec:walker}, where
-$(b_t,a_t)$ is shown to be a controlled Markov process on $\Delta(\Sp)$ (the belief MDP);
+For finite $\Ob$, (a) and (b) contain the belief filter of
+Proposition~\ref{prop:walker:belief}, which shows in addition that $(b_t,a_t)$ is a controlled
+Markov process on $\Delta(\Sp)$ (the belief MDP);
 that a POMDP and its belief MDP have the same optimal value is classical
 \cite{Kaelbling1998}. By (c), for every such loss, no recurrent cross-observer, of whatever
 state dimension and readout, predicts the next reward and observation better than the
@@ -1165,7 +1203,8 @@ $\kappa\vartheta^t\norm{z_0}+\kappa\norm B\bar x\sum_{k=h}^{t-1}\vartheta^k$, an
 $\sum_{k=h}^{t-1}\vartheta^k=(\vartheta^h-\vartheta^t)/(1-\vartheta)$ for $t>h$; the
 bound on $\norm{z_t}$ follows in the same way from (a), and in the scalar case
 $z_t-z^{(h)}_t=\sum_{k=h}^{t-1}\vartheta^k$. (c) On $[(k-1)\Delta,k\Delta]$ the input is
-constant, and Duhamel's (variation-of-constants) formula of Section~\ref{sec:dynamics} gives
+constant, and Duhamel's (variation-of-constants) formula (Theorem~\ref{thm:dynamics:linear})
+gives
 $z(k\Delta)=e^{\Delta A_c}z((k-1)\Delta)+\int_0^\Delta e^{(\Delta-s)A_c}B_cx_k\,\dd s$;
 substitute $u=\Delta-s$. Triangularizing $A_c$ (e.g.\ by its Jordan form
 \cite[Ch.~3]{HornJohnson2013}) shows that the eigenvalues of $e^{\Delta A_c}$ are the
@@ -1178,8 +1217,8 @@ error at most $\kappa\vartheta^h(\norm{z_0}+\norm B\bar x/(1-\vartheta))$, by a 
 history of length $h$ followed by a linear map, i.e.\ by the temporal part of a Conv3D
 layer of width $h$. A window shorter than a Jordan block of $A$ may miss a coordinate
 entirely: let $J_m(\lambda):=\lambda I+N_m$, with $N_m$ the
-nilpotent $m\times m$ matrix with ones on the first superdiagonal as in
-Section~\ref{sec:dynamics}. For $A=J_m(\lambda)$, $0<\lambda<1$, $B=e_m$, $z_0=0$ and
+nilpotent $m\times m$ matrix with ones on the first superdiagonal, as in
+Theorem~\ref{thm:dynamics:jordan}. For $A=J_m(\lambda)$, $0<\lambda<1$, $B=e_m$, $z_0=0$ and
 $x_s\equiv1$, one has $(A^k)_{1m}=\binom k{m-1}\lambda^{k-m+1}$ (see the proof of
 Proposition~\ref{prop:obscnn:bptt}(c) below), so every window $h\le m-1$ gives
 $(z^{(h)}_t)_1=0$, whereas $(z_t)_1=\sum_{k=m-1}^{t-1}\binom k{m-1}\lambda^{k-m+1}$
@@ -1259,10 +1298,15 @@ $\norm{D_u}\le1$.
 \noindent For instance, $m=21$ and $\lambda=\frac12$ give $\norm{A^{40}}>2.5\cdot10^4$
 although $\varrho(A)=\frac12$: a stable recurrence can amplify back-propagated gradients
 by a factor exponential in the state dimension before they vanish, the discrete
-counterpart of the transient growth of $e^{tJ_m(\lambda)}$ in Section~\ref{sec:dynamics}
-(non-normal transients are the subject of \cite{Trefethen2005pseudospectra}), and then
-also $\kappa\ge\sup_k\norm{A^k}$ in \eqref{eq:obscnn:fading} is large. In continuous time,
-for a continuous input, Duhamel's formula of Section~\ref{sec:dynamics} gives
+counterpart of the transient growth of $e^{tJ_m(\lambda)}$
+(Proposition~\ref{prop:dynamics:transient}; non-normal transients are the subject of
+\cite{Trefethen2005pseudospectra}), and then also $\kappa\ge\sup_k\norm{A^k}$ in
+\eqref{eq:obscnn:fading} is large. Section~\ref{sec:dynamics} complements (b) and (c): if
+$\varrho(A)>0$, the norms $\norm{A^k}$ lie between constant multiples of $k^{m-1}\varrho(A)^k$,
+$m$ the largest size of a Jordan block for an eigenvalue of modulus $\varrho(A)$, and a
+transient bound for $J_m(\lambda)$ grows without limit as $|\lambda|\uparrow1$
+(Proposition~\ref{prop:dynamics:gradients}). In continuous time, for a continuous input,
+Duhamel's formula (Theorem~\ref{thm:dynamics:linear}) gives
 $z(t)=e^{(t-s)A_c}z(s)+\int_s^te^{(t-r)A_c}B_cx(r)\,\dd r$ for $0\le s\le t$, so the
 Jacobian $\partial z(t)/\partial z(s)=e^{(t-s)A_c}$ plays the role of $A^{t-s}$; the
 proof of Proposition~\ref{prop:obscnn:linrnn}(c) applies this formula on each sampling
@@ -1340,7 +1384,10 @@ succeeds with $N$ of order $b^2\varepsilon^{-2}(m\ln\frac{e(n+m-1)}m+\ln\frac2\d
 $f$ is fixed and the samples are independent copies, the bound holds conditionally on
 $n$; as $n\mapsto\varepsilon_N(n):=b(\frac{m\ln(e(n+m-1)/m)+\ln(2/\delta)}{2N})^{1/2}$
 is concave on $[1,\infty)$, Jensen's inequality gives $\E\,\varepsilon_N(n)\le
-\varepsilon_N(\E n)$ if $\E n<\infty$. For growing (R4) and countable (R5) node sets the
+\varepsilon_N(\E n)$ if $\E n<\infty$. The guarantee of Algorithm~\ref{alg:obscnn:cross}
+(Proposition~\ref{prop:obscnn:alg}) holds with
+$\varepsilon\le b\{(\ln(M+1)+m\ln\frac{e(n+m-1)}m+\ln\frac4\delta)/(2N_2)\}^{1/2}$,
+logarithmic in $n$ and in the maximal depth $M$. For growing (R4) and countable (R5) node sets the
 Bayes risk is nonincreasing in depth and node count, with a limit independent of the
 order of growth (Corollary~\ref{cor:obscnn:twoparam}); for $n=\infty$ uniform
 estimation needs structure beyond a union bound. Concatenating $n$ node features

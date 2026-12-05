@@ -38,7 +38,8 @@ threshold $\theta>\sqrt{d/N}$ (\thesection.5), and of
 the support of a sparse vector of entanglement coefficients by the Lasso, the convex
 substitute for NP-hard best-subset selection (\thesection.6); ``domain-constants'' as
 known values of functionals of the law of the node data (or of its parameter), which
-restrict the statistical model; the ``efficiency consideration'' as the exact reduction of
+restrict the statistical model (their lens-theoretic counterpart, the pre-filters, is
+treated in Section~\ref{sec:lenses}); the ``efficiency consideration'' as the exact reduction of
 the in-sample risk of least squares from $\sigma^2(p+q)/N$ to $\sigma^2p/N$ when $q$
 coefficients are known, which for $p+q>N$, with linearly independent unknown features,
 separates a non-identifiable from an identifiable problem; the ``focus of learning on the
@@ -68,7 +69,9 @@ of $k$ independent standard normal variables, and $Z\sim\mathrm N(0,I_d)$. A bou
 operator $A$ on $\Hc$ is \emph{positive} if $\ip{Ah}h\ge0$ for all $h$; a positive $A$ is
 \emph{trace class} if $\tr A=\sum_j\ip{Ae_j}{e_j}<\infty$ for one (equivalently, every)
 orthonormal basis $(e_j)$; $x\otimes x$ is the operator $h\mapsto\ip xhx$. $\TV$ and $\KL$
-are as in Section~\ref{sec:prelim}. The letter $n$ always denotes the count of data-nodes;
+are as in Definition~\ref{def:prelim:info}, and for a measure $\mu$ and a measurable map $T$ we
+write $\mu T^{-1}=\mu\circ T^{-1}=T_\#\mu$ for the image measure
+(Notation~\ref{not:prelim:general}). The letter $n$ always denotes the count of data-nodes;
 $c,C$ denote absolute constants.
 
 \Para{\thesection.1. Field nodes and resolution sequences.} An imaging device records a
@@ -109,6 +112,13 @@ separable, all open sets; the converse inclusion holds as each $\pi_K$ is contin
 voxel spaces are nested, and their union is dense because compactly supported continuous
 functions are dense in $L^2$ and are uniform limits of dyadic step functions.
 \end{proof}
+
+In the language of Section~\ref{sec:lenses}, the deterministic lenses $\delta_{\pi_K}$ on the
+world space $\Hc$ form a sharpening chain (Definition~\ref{def:lenses:chain}), as
+$\sigma(\pi_K)\subseteq\sigma(\pi_{K+1})$ (Proposition~\ref{prop:lenses:deterministic}), and,
+as $\sigma(\bigcup_K\sigma(\pi_K))=\Bor(\Hc)$, its limit lens (Theorem~\ref{thm:lenses:limit}(a))
+is Blackwell equivalent to the perfect lens; Remark~\ref{rem:lenses:datatypes}(b) treats the
+resolutions of a multiresolution analysis in the same way.
 
 A resolved node of fixed level $K$ is in regime (D1). If $N=N_K$ scans are taken at level
 $K$ and $N_K\to\infty$ more slowly than $d_K$, then $d_K/N_K\to\infty$ as $K\to\infty$: this
@@ -216,8 +226,8 @@ $d\ge4\varepsilon^{-2}\ln(n^2/\delta)$: the count enters logarithmically.
 \end{remark}
 
 \Para{\thesection.3. Random projections: the Johnson--Lindenstrauss lemma.} The loss
-arrays $(L_{ij})_{i,j\in\{1,\dots,n\}}$ of \cite[p.~5]{FP} compare the data of different
-nodes (Section~\ref{sec:obscnn}). When they are squared distances between node representatives in
+arrays $(L_{ij})_{i,j\in\{1,\dots,n\}}$ of \cite[p.~5]{FP} are indexed by pairs of nodes
+(the case $m=2$ of the loss tensors of Definition~\ref{def:obscnn:losstensor}). When they are squared distances between node representatives in
 a high- or infinite-dimensional space, they survive a random linear compression whose
 dimension depends only on $\ln n$.
 
@@ -291,8 +301,12 @@ over $t$, and use $\sum_t\frac1{t(t+1)}=1$.
 
 If $\tilde L_{uv}=\norm{Fx_u-Fx_v}^2$ replaces $L_{uv}=\norm{x_u-x_v}^2$, every comparison
 $L_{uv}<L_{u'v'}$ with $(1+\varepsilon)L_{uv}<(1-\varepsilon)L_{u'v'}$ is preserved on the
-event \eqref{eq:highdim:jl}, so inquiry rules of the DL-StarSystem based on such
-comparisons (Section~\ref{sec:star}) are unaffected. For $N_v$ samples per node, (a)
+event \eqref{eq:highdim:jl}, so inquiry rules of the DL-StarSystem (Section~\ref{sec:star})
+that depend on the arrays only through such comparisons are unaffected. If the $L_{uv}$ serve
+as arc weights of shortest-path inquiry (Proposition~\ref{prop:star:shortest}), a path that is
+shortest for the weights $\tilde L_{uv}$ has, on the same event, $L$-length at most
+$\frac{1+\varepsilon}{1-\varepsilon}$ times the shortest one, since every path length is
+distorted by a factor in $[1-\varepsilon,1+\varepsilon]$. For $N_v$ samples per node, (a)
 applied to all $\sum_vN_v$ sample points shows that $k=O(\varepsilon^{-2}\ln\sum_vN_v)$
 suffices.
 
@@ -706,7 +720,8 @@ resolved nodes of a field with $d_K=2^{mK}$ and a resolution-independent sparsit
 $\ln d_K=mK\ln2$: the rate grows only like $\sqrt K$ in the resolution level $K$.
 
 \begin{theorem}[Natarajan \cite{Natarajan1995}]\label{thm:highdim:natarajan}
-The following problem is NP-hard: given $A\in\Q^{m\times d}$, $b\in\Q^m$ and a rational
+The following problem is NP-hard (for the class $\mathrm{NP}$ of
+Definition~\ref{def:millennium:np}, under polynomial-time reductions): given $A\in\Q^{m\times d}$, $b\in\Q^m$ and a rational
 $\epsilon>0$, find, if one exists, an $x\in\R^d$ with $\norm{Ax-b}_2\le\epsilon$ having
 the fewest nonzero entries among all such vectors.
 \end{theorem}
@@ -723,7 +738,9 @@ of an encoder; the correspondence is an analogy, not an identity. Natarajan also
 the number of columns chosen by the greedy heuristic, which adds one column at a time; the
 \emph{``greedy feature-identifier selection''} of \cite[p.~7]{FP}, which adds
 convolutional layers one at a time, is a heuristic of the same kind, but the guarantee of
-\cite{Natarajan1995} concerns least squares only. The Lasso replaces the count of nonzero
+\cite{Natarajan1995} concerns least squares only; for greedy selection by information gain,
+under conditional independence of the features given $\Df$, the factor $1-e^{-1}$ of
+Theorems~\ref{thm:config:submodular} and~\ref{thm:config:greedy} applies (Section~\ref{sec:config}). The Lasso replaces the count of nonzero
 entries by the convex $\norm\beta_1$. NP-hardness is a worst-case statement; it does not
 preclude efficient recovery under $\mathrm{RE}$, and nothing here bears on the P versus NP
 problem.
@@ -773,13 +790,19 @@ of the law of the data. The constant is \emph{correct} if the true parameter lie
 $\Theta_{\mathsf c_0}=\mathsf c^{-1}(\mathsf c_0)$. \emph{Translating it into the learning
 architecture} means passing to the \emph{restricted model}
 $(P_\vartheta)_{\vartheta\in\Theta_{\mathsf c_0}}$: estimators and tests are designed for,
-and their risks are evaluated over, $\Theta_{\mathsf c_0}$. A \emph{pre-filter} is a
-deterministic lens $\delta_h$ (Definition~\ref{def:lenses:lens}), $h$ measurable, whose
-input space is the sample space of the data: it is applied to the data before learning
-and chosen with the help of $\mathsf c_0$.
+and their risks are evaluated over, $\Theta_{\mathsf c_0}$.
 \end{definition}
 
-In an architecture (Definition~\ref{def:lenses:architecture}) a fixed constant can be
+The known value $\mathsf c_0$ is a domain constant in the sense of
+Definition~\ref{def:lenses:prefilter}, where such a constant, taken in a Polish space of
+constants, parametrizes a \emph{pre-filter} $g_{\mathsf c_0}$: a Borel map applied to the
+observations before any learning, i.e.\ a known deterministic garbling of the lens. The
+lens-theoretic facts about pre-filters, that injective ones (conversions) lose nothing, that no
+pre-filter lowers a Bayes risk, and when a selection is lossless, are
+Proposition~\ref{prop:lenses:prefilter}, and Example~\ref{ex:lenses:hubble} applies them to
+Hubble's law; we do not repeat them. Here the constant is tied to the statistical model
+through the map $\mathsf c$, and we determine what the restriction to $\Theta_{\mathsf c_0}$ is
+worth. In an architecture (Definition~\ref{def:lenses:architecture}) a fixed constant can be
 represented by a module that is the target of no arrow: its state $\mathsf c_0$ is never
 redrawn, and learning acts on the other modules only.
 
@@ -802,14 +825,17 @@ and if $\mathbf A$ has full column rank the minimizer is unique and equals $(\ma
 A^\top\mathbf A)^{-1}\mathbf A^\top y$, the \emph{least-squares coefficient}.
 
 \begin{example}[An illustration of {\cite[p.~1]{FP}}]\label{ex:highdim:hubble}
-Let $q=1$, let $Y_i$ be the radial velocity of source $i$ inferred from its red-shift (a
-blue-shift if $Y_i<0$), and let the $i$-th entry of $\mathbf Z$ be its distance $z_i>0$.
-A proportionality $Y_i=\eta z_i+\text{remainder}$ with a known factor $\eta=\eta_0$, as in
+Let $q=1$, let $Y_i$ be the radial velocity of source $i$ inferred from its redshift (a
+blue-shift if $Y_i<0$), and let the $i$-th entry of $\mathbf Z$ be its distance $D_i>0$
+(as in Example~\ref{ex:lenses:hubble}, where $D$ denotes distance and $z$ redshift).
+A proportionality $Y_i=\eta D_i+\text{remainder}$ with a known factor $\eta=\eta_0$, as in
 Hubble's law, is a domain constant; the pre-filter $h(y)=y-\mathbf Z\eta_0$ removes the
 known part, and learning focuses on the unknown remainder $\mathbf X\beta+\xi$. As $h$ is
-a bijection of $\R^N$, every procedure based on $Y$ is a procedure based on $h(Y)$ and
-conversely: the pre-filter itself loses no information, and the gains established below
-stem from the restriction of the model. The example illustrates the formal structure
+a bijection of $\R^N$, it is a conversion, which loses nothing
+(Proposition~\ref{prop:lenses:prefilter}(a)): every procedure based on $Y$ is a procedure based
+on $h(Y)$ and conversely. As in Example~\ref{ex:lenses:hubble}(iii), the value of the
+constant is not informational but statistical: the gains established below stem from the
+restriction of the model. The example illustrates the formal structure
 only; nothing is asserted about astronomical data or methods.
 \end{example}
 
@@ -1250,11 +1276,14 @@ Lemma~\ref{lem:highdim:empty} and Theorem~\ref{thm:highdim:stone}.
 
 \Para{\thesection.9. The meaning of $\infty$-information density.} We now give the formal
 content of \emph{``Information density $\Df$ is without bound''}. By Kakutani's theorem
-\cite{Kakutani1948equivalence}, product measures $\bigotimes_j\rho_j$ and
+\cite{Kakutani1948equivalence}, recalled for infinitely many nodes in
+Remark~\ref{rem:prelim:kakutani}, product measures $\bigotimes_j\rho_j$ and
 $\bigotimes_j\rho'_j$ on $\R^{\N}$ with $\rho_j\sim\rho'_j$ are equivalent if
-$\prod_jH_j>0$ and mutually singular if $\prod_jH_j=0$, where $H_j=\int\sqrt{\dd\rho_j
-\dd\rho'_j}\in(0,1]$ is the Hellinger affinity; since $1-H\le-\ln H\le2(1-H)$ for
-$H\in[\frac12,1]$, $\prod_jH_j>0$ if and only if $\sum_j(1-H_j)<\infty$.
+$\prod_j\mathsf A_j>0$ and mutually singular if $\prod_j\mathsf A_j=0$, where $\mathsf
+A_j=\int\sqrt{\dd\rho_j\dd\rho'_j}=1-H^2(\rho_j,\rho'_j)\in(0,1]$ is the Hellinger affinity
+($H^2$ being the squared Hellinger distance of Definition~\ref{def:prelim:info}); since
+$1-\mathsf A\le-\ln\mathsf A\le2(1-\mathsf A)$ for $\mathsf A\in[\frac12,1]$, $\prod_j\mathsf
+A_j>0$ if and only if $\sum_j(1-\mathsf A_j)=\sum_jH^2(\rho_j,\rho'_j)<\infty$.
 
 \begin{proposition}[Mean shifts and rescalings of Gaussian measures]\label{prop:highdim:kakutani}
 Let $Q$ be a positive self-adjoint trace-class operator on $\Hc$ with orthonormal
@@ -1289,10 +1318,10 @@ Theorem~\ref{thm:highdim:kl}(b)), and the coordinates $\ip x{e_j}$ are jointly G
 and uncorrelated, so $\mathrm N(h,Q)\Phi^{-1}=\bigotimes_j\mathrm N(h_j,\lambda_j)$ with
 $h_j=\ip h{e_j}$. (a) If $h\notin\Hc_0$, then $\mu(\Hc_0)=1=\mathrm N(h,Q)(h+\Hc_0)$ and
 $\Hc_0\cap(h+\Hc_0)=\emptyset$. If $h\in\Hc_0$, the affinities are
-$H_j=e^{-h_j^2/(8\lambda_j)}$, so $\prod_jH_j>0$ iff $\sum_jh_j^2/\lambda_j<\infty$; and
+$\mathsf A_j=e^{-h_j^2/(8\lambda_j)}$, so $\prod_j\mathsf A_j>0$ iff $\sum_jh_j^2/\lambda_j<\infty$; and
 $Q^{1/2}y=\sum_j\sqrt{\lambda_j}\ip y{e_j}e_j$ shows that this, with $h\in\Hc_0$, means
-$h\in Q^{1/2}(\Hc)$. (b) Here $H_j=(2\sqrt{t_j}/(1+t_j))^{1/2}$, so $1-H_j^2=q(t_j)$ with
-$q(t)=(\sqrt t-1)^2/(1+t)$ and $1-H_j\in[\frac12q(t_j),q(t_j)]$. The function $q$
+$h\in Q^{1/2}(\Hc)$. (b) Here $\mathsf A_j=(2\sqrt{t_j}/(1+t_j))^{1/2}$, so $1-\mathsf A_j^2=q(t_j)$ with
+$q(t)=(\sqrt t-1)^2/(1+t)$ and $1-\mathsf A_j\in[\frac12q(t_j),q(t_j)]$. The function $q$
 decreases on $(0,1]$, increases on $[1,\infty)$, vanishes only at $1$, and $q(t)/(t-1)^2
 \to\frac18$ as $t\to1$; hence $\sum_jq(t_j)<\infty$ iff $\sum_j(t_j-1)^2<\infty$, both
 conditions forcing $t_j\to1$. (c) By independence and the chain rule
@@ -1347,6 +1376,10 @@ resolution sequence, $\sup_KI_K=\infty$ if and only if $\mu\perp\nu$. If instead
 $\dim\Hc<\infty$ and $\mu,\nu$ are Gaussian with nonsingular covariances, then
 $\mu\sim\nu$ and $\sup_KI_K=\KL(\mu\Vert\nu)<\infty$ along every resolution sequence.
 \end{proposition}
+
+The approximation (a) of a divergence along increasing $\sigma$-algebras is classical (cf.\
+\cite{Pinsker1964}), and (c) is the classical expression of the Bayes error of a test through
+the total variation distance; we include the proofs.
 
 \begin{proof}
 (a) By the Doob--Dynkin lemma $\pi_K=\varphi_K\circ\pi_{K+1}$ with $\varphi_K$ Borel, so
@@ -1447,7 +1480,7 @@ sequence, since $\sup_KI_K=\KL(\mu\Vert\nu)$
 discriminability (Proposition~\ref{prop:highdim:infodensity}(d)). (ii) For nondegenerate Gaussian models it fails in every finite dimension,
 however large (Proposition~\ref{prop:highdim:infodensity}(e)): it is a genuinely
 infinite-dimensional (D3) phenomenon, the analogue in the dimension of infinitely many
-independent nodes (Kakutani's theorem; Section~\ref{sec:prelim}). (iii) An observer of
+independent nodes (Kakutani's theorem; Remark~\ref{rem:prelim:kakutani}). (iii) An observer of
 infinite capacity identifies $\sigma$ from one path; an observer of capacity $K$ errs by
 $\sigma^2\sqrt{2/K}$ in mean square and discriminates $\sigma_1$ from $\sigma_2$ with error
 exponentially small in $K$ (Proposition~\ref{prop:highdim:qv}). Nothing here asserts that
@@ -1481,13 +1514,10 @@ and $\operatorname{span}\{k(x,\cdot):x\in\Xc\}$ is dense in $\Hc_k$.
 
 We do not reproduce the proof. Since $\abs{f(x)}\le\norm f_{\Hc_k}\sqrt{k(x,x)}$, norm
 convergence in $\Hc_k$ implies pointwise convergence. On any real inner-product space,
-$\R^d$ or a separable Hilbert space alike, the Gaussian kernel $k(x,y)=e^{-\norm{x-y}^2/
-(2\ell^2)}$ is positive definite: for $x_1,\dots,x_N$, the matrices $(\ip{x_i}{x_j}^r)
-_{i,j}$ are positive semidefinite by the Schur product theorem \cite{HornJohnson2013}, hence
-so is $(e^{\ip{x_i}{x_j}/\ell^2})_{i,j}$, and $k(x_i,x_j)=D_iD_je^{\ip{x_i}{x_j}/\ell^2}$
-with $D_i=e^{-\norm{x_i}^2/(2\ell^2)}$.
+$\R^d$ or a separable Hilbert space alike, the Gaussian kernel $k_h(x,y)=e^{-\norm{x-y}^2/
+(2h^2)}$ is positive definite, by the Schur product theorem (Example~\ref{ex:count:gauss}).
 
-\begin{theorem}[Representer theorem]\label{thm:highdim:representer}
+\begin{theorem}[Representer theorem; see {\cite[Chapter~12]{Wainwright2019}}]\label{thm:highdim:representer}
 Let $k$ be a positive-definite kernel on $\Xc$, $x_1,\dots,x_N\in\Xc$,
 $\mathcal L\colon\R^N\to\R$, $\Omega\colon[0,\infty)\to\R$ strictly increasing, and
 $J(f)=\mathcal L(f(x_1),\dots,f(x_N))+\Omega(\norm f_{\Hc_k})$ for $f\in\Hc_k$.
@@ -1541,16 +1571,12 @@ N}.\]
 (a) Every $f\in\Hc_k$ is measurable, being a pointwise limit of finite linear
 combinations of the functions $k(x,\cdot)$ (Theorem~\ref{thm:highdim:aronszajn}). Since
 $\abs{\E f(X)}\le\kappa\norm f$, the Riesz representation theorem gives $m_P$, and
-$f=k(x,\cdot)$ gives $m_P(x)=\E k(X,x)$. (b) The identity is the equality case of the
-Cauchy--Schwarz inequality. Expanding the square,
-\[\Delta_N^2=\frac1{N^2}\sum_{i,j}k(X_i,X_j)-\frac2N\sum_im_P(X_i)+\norm{m_P}^2,\]
-which is measurable, and $\norm{m_P}^2=\E m_P(X)=\E k(X,X')$ for an independent copy
-$X'$. For $i\ne j$, $\E k(X_i,X_j)=\E k(X,X')=\E m_P(X_i)$, so
-$\E\Delta_N^2=N^{-1}(\E k(X,X)-\E k(X,X'))\le\kappa^2/N$. Replacing one $X_i$ changes
-$N^{-1}\sum_ik(X_i,\cdot)$ by at most $2\kappa/N$ in norm, as $\norm{k(x,\cdot)}=\sqrt
-{k(x,x)}$; McDiarmid's inequality (Lemma~\ref{lem:prelim:mcdiarmid}) and $\E\Delta_N\le
-\kappa/\sqrt N$ give $\Prob(\Delta_N\ge\kappa/\sqrt N+u)\le e^{-Nu^2/(2\kappa^2)}$; take
-$u=\kappa\sqrt{2\ln(1/\delta)/N}$. (c) The supremum equals
+$f=k(x,\cdot)$ gives $m_P(x)=\E k(X,x)$; this is the mean embedding introduced before
+Theorem~\ref{thm:count:mmd}. (b) The identity is the equality case of the
+Cauchy--Schwarz inequality. If $\kappa>0$, the bounds are Theorem~\ref{thm:count:mmd} with
+$K=\kappa^2$, $n=N$ and $t=\kappa\sqrt{2\ln(1/\delta)/N}$ (for bounded continuous kernels on
+Polish spaces also Theorem~\ref{thm:lenses:dgn}(b)); we do not repeat the proof. If
+$\kappa=0$, then $k=0$, as $k(x,y)^2\le k(x,x)k(y,y)$, and $\Delta_N=0$. (c) The supremum equals
 $BN^{-1}\norm{\sum_i\epsilon_ik(x_i,\cdot)}$, and by Jensen's inequality its expectation is
 at most $BN^{-1}(\sum_ik(x_i,x_i))^{1/2}$.
 \end{proof}
@@ -1571,9 +1597,10 @@ in $O(\eta^{-2}\ln n)$ dimensions.
 \end{remark}
 
 \Para{Variation over the count of data-nodes and high dimensionality.}
-Table~\ref{tab:highdim:summary} summarizes the dependence on $d_v$ and on $n$. The count
-enters only through union bounds, which replace a confidence level $\delta$ by $\delta/n$
-and thus cost a term $\ln n$ inside logarithms: $\sqrt{\ln(n/\delta)/N_v}$ in
+Table~\ref{tab:highdim:summary} summarizes the dependence on $d_v$ and on $n$. In the results
+that treat the nodes one at a time, the count enters only through union bounds with weights
+$w_v$, as in Proposition~\ref{prop:prelim:nodeunif}, which for $w_v=1/n$ replace a confidence
+level $\delta$ by $\delta/n$ and thus cost a term $\ln n$ inside logarithms: $\sqrt{\ln(n/\delta)/N_v}$ in
 Corollary~\ref{cor:highdim:kolonodes}, $\ln(nd_v/\delta)$ in
 Corollary~\ref{cor:highdim:lasso}(c), $1+\sqrt{2\ln(n/\delta)}$ in
 Remark~\ref{rem:highdim:mmdnodes}, and the level $\alpha/n$ of each check of a domain

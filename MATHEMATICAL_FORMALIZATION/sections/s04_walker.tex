@@ -79,7 +79,8 @@ also covers network traversal, localization, map-matching and pulsar navigation
 (Remark~\ref{rem:walker:filtering}); platforms with their own dynamics and sensor maps into a
 common sensor space (Definition~\ref{def:walker:platform}), ``the required sensors'' being a
 lumpability condition (Lemma~\ref{lem:walker:lumpable}), under which navigation transfers exactly
-between platforms, and stably, with the sharp constant $2\gamma\varepsilon\norm
+between platforms (by the identity of laws of Remark~\ref{rem:prelim:platforms}), and stably, with the
+sharp constant $2\gamma\varepsilon\norm
 r_\infty/(1-\gamma)^2$, under perturbations of the sensor kernel
 (Propositions~\ref{prop:walker:transfer}, \ref{prop:walker:approxtransfer}), the field of view
 being a state constraint (Remark~\ref{rem:walker:fov}); the hypersimplex and the occupation polytope
@@ -124,7 +125,9 @@ $\Pi_{\mathrm{SD}}$ the stationary deterministic ones, identified with Borel map
 $f\colon\Sp\to\Ac$. For $\rho\in\Pc(\Sp)$ and $\pi\in\Pi$ the Ionescu-Tulcea theorem
 (Theorem~\ref{thm:prelim:ionescu}) yields a unique law $\Prob^\pi_\rho$ on $(\Sp\times\Ac)^{\N_0}$
 with $s_0\sim\rho$, $\Prob^\pi_\rho(a_t\in\cdot\mid h_t)=\pi_t(\cdot\mid h_t)$ and
-$\Prob^\pi_\rho(s_{t+1}\in\cdot\mid h_t,a_t)=P(\cdot\mid s_t,a_t)$; we write $\E^\pi_\rho$, and
+$\Prob^\pi_\rho(s_{t+1}\in\cdot\mid h_t,a_t)=P(\cdot\mid s_t,a_t)$ (the interaction law of
+Corollary~\ref{cor:prelim:interaction}, with the states as percepts and the initial state as the
+percept that answers a fixed first action); we write $\E^\pi_\rho$, and
 $\Prob^\pi_s$, $\E^\pi_s$ if $\rho=\delta_s$. For $\gamma<1$ the \emph{value} of $\pi$ is
 $V^\pi(s):=\E^\pi_s\sum_{t\ge0}\gamma^t\bar r(s_t,a_t,s_{t+1})$; for $\gamma=1$ and horizon $T$ it
 is $V^\pi_T(s):=\E^\pi_s\sum_{t<T}\bar r(s_t,a_t,s_{t+1})$. Further $V^\pi_\rho:=\int
@@ -141,9 +144,11 @@ define the \emph{Bellman operators}
 (TV)(s):=\max_{a\in\Ac}\bigl[r(s,a)+\gamma(P_aV)(s)\bigr],\label{eq:walker:bellman}\\
 (T^\pi V)(s):=\sum_{a\in\Ac}\pi(a\mid s)\bigl[r(s,a)+\gamma(P_aV)(s)\bigr]=r_\pi(s)+\gamma(P_\pi V)(s).\notag
 \end{gather}
-The next theorem allows an arbitrary Polish state space and a finite set of moves, which is the
-situation of the walker: the state may be a picture in a pixel space of huge dimension, a vector
-of node data in a Hilbert space, or a configuration in a countable product over data-nodes.
+The next theorem, classical in this form (see \cite[Chapter~6]{Puterman1994} for countable and
+\cite{BertsekasShreve1978} for Borel state spaces), allows an arbitrary Polish state space and a
+finite set of moves, which is the situation of the walker: the state may be a picture in a pixel
+space of huge dimension, a vector of node data in a Hilbert space, or a configuration in a
+countable product over data-nodes. We include its short proof.
 
 \begin{theorem}[Bellman equation; Polish states, finite moves]\label{thm:walker:bellman}
 Let $\mathfrak M$ be an MDP with Polish $\Sp$, finite $\Ac$ and $\gamma\in[0,1)$.
@@ -214,12 +219,15 @@ A \emph{walker model} consists of (a) a Polish \emph{location space} $\mathcal W
 orientations of the oculary: a grid, a manifold, or the node set of a DL-StarSystem,
 Definition~\ref{def:star:system}); (b) a finite set $\Ac$ of \emph{moves} containing a rest move
 $a_\circ$, and a \emph{motion kernel} $K(\dd w'\mid w,a)$ with $K(\cdot\mid w,a_\circ)=\delta_w$;
-(c) a \emph{lens} $\ell\colon\mathcal W\to\Pc(\Ob)$ (Definition~\ref{def:lenses:lens}) into a
+(c) a \emph{lens} $\ell\colon\mathcal W\to\Pc(\Ob)$ (Definition~\ref{def:lenses:lens}; the
+environment being fixed, the world state read by the lens is the location of the oculary, so
+that $\mathcal W$ plays the role of the world-state space there) into a
 Polish observation space, for the \emph{pixel-value-set} of \FP{} $\Ob=\{0,\dots,q-1\}^d$ with
 $d=H\cdot W\cdot C$ (pixels times channels) or its continuum version $[0,1]^d$; (d) a Borel
 \emph{representation} $E\colon\Ob\to\Zc$ into a Polish feature space, in \FP{} the tuple
-$E(o)=(\Dd_{m_1}(o),\dots,\Dd_{m_{\mathsf r}}(o))$ of obs-CNN features at the addresses
-$m_1,\dots,m_{\mathsf r}$ (Section~\ref{sec:obscnn}); (e) a bounded Borel \emph{loss}
+$E(o)=(\Dd_{m_1}(o),\dots,\Dd_{m_{\mathsf r}}(o))$ of the features of the obs-CNN tree of $o$ at
+finitely many paths $m_1,\dots,m_{\mathsf r}$ (Definition~\ref{def:obscnn:tree}); (e) a
+bounded Borel \emph{loss}
 $L\colon\Zc\to\R$, the generation loss of $\CrossDL_{\Df}$ for the target encounter $\Df$ on a
 representation (e.g.\ a symmetric scalarization of the loss tensor of Section~\ref{sec:obscnn}).
 The \emph{location-picture MDP} has states $(w,o)\in\Sp:=\mathcal W\times\Ob$, kernel
@@ -275,7 +283,8 @@ $w$ be a signal $f_w$ in the space $PW_W$ of $f\in L^2(\R)$ whose Fourier transf
 almost everywhere outside $[-W,W]$, so that the activity-intensity is measured by the bandwidth
 $W>0$. A walker that records $f_w$ every $\Delta$ time units obtains the samples $f_w(t_0+k\Delta)$,
 $k\in\Z$. As $PW_W$ is invariant under translations and $PW_W\subseteq PW_{1/(2\Delta)}$ for
-$\Delta\le1/(2W)$, the sampling theorem of Section~\ref{sec:continuum} shows that these samples
+$\Delta\le1/(2W)$, the sampling theorem of Section~\ref{sec:continuum}
+(Theorem~\ref{thm:continuum:shannon}) shows that these samples
 determine every $f_w\in PW_W$ if $\Delta\le1/(2W)$, whereas for $\Delta>1/(2W)$ the sampling map
 is not injective on $PW_W$ (aliasing). The interval admissible for activity of bandwidth $W$ is
 therefore $\Delta\le1/(2W)$: the range from $4$ seconds to $4$ days ($345600$ seconds) serves
@@ -368,7 +377,8 @@ the terminal state matters (Proposition~\ref{prop:walker:stopping}). By (a) the
 loss-configurations are exactly the circulation-free rewards; an antisymmetric arc reward
 ($\varphi(s',s)=-\varphi(s,s')$) on the DL-StarSystem splits, by the discrete Hodge decomposition
 (Theorem~\ref{thm:star:hodge}), into a loss-configuration and a curl part which alone carries the
-circulations; this is the discrete counterpart of exact $1$-forms (Section~\ref{sec:continuum}).
+circulations; this is the discrete counterpart of exact $1$-forms
+(Proposition~\ref{prop:continuum:exact} and Remark~\ref{rem:continuum:hodge}).
 
 \begin{remark}[The simplest loss-configuration as a vector reward]\label{rem:walker:vector}
 $r_i=\{\hat r_i,\tilde r_i\}$ is the vector reward $\mathbf r=(\hat r,\tilde r)$ with values on
@@ -536,7 +546,9 @@ $t_{\mathrm{cov}}=M^2+\lfloor M^2/4\rfloor\in[M^2,\frac54M^2]$.
 \end{proposition}
 
 \begin{proof}
-Hitting times of a finite irreducible chain have finite means (the target is reached within $M$
+The arguments are the classical ones for the gambler's ruin (cf.\
+\cite[Chapter~2]{LevinPeres2017}). Hitting times of a finite irreducible chain have finite means
+(the target is reached within $M$
 steps with probability at least some $\eta>0$, so $\Prob(\tau_y>jM)\le(1-\eta)^j$). By the Markov
 property $h(k):=\E_k\tau_M$ solves $h(M)=0$, $h(0)=1+h(1)$, $h(k)=1+\frac12(h(k-1)+h(k+1))$ for
 $0<k<M$; so does $M^2-k^2$, and the difference of two solutions is harmonic on $\{0,\dots,M-1\}$
@@ -592,13 +604,14 @@ Proposition~\ref{prop:walker:path}.
 $\E R=1+\sum_{t\ge1}\Prob(R>t)\le2+\int_0^\infty e^{-x^2/(2M)}\dd x$. By
 $\prod(1-u_j)\ge1-\sum u_j$ ($u_j\in[0,1]$), $\Prob(R>t)\ge1-\frac{t(t-1)}{2M}>\frac12$ for $1\le
 t\le\lfloor\sqrt M\rfloor$, which gives the lower bound. $C$ is a sum of independent geometric
-variables with success probabilities $(M-k+1)/M$, so $\E C=MH_M$, and $\ln(M+1)\le H_M\le1+\ln M$;
+variables with success probabilities $(M-k+1)/M$ (the coupon collector's problem, cf.\
+\cite[Chapter~2]{LevinPeres2017}), so $\E C=MH_M$, and $\ln(M+1)\le H_M\le1+\ln M$;
 for integers $t\ge0$ the union bound over the $M$ states gives $\Prob(C>t)\le
 M(1-\frac1M)^t\le Me^{-t/M}$, which is at most $e^{-c}$ for $t=\lceil M\ln M+cM\rceil$ (the
 ceiling is needed: for $M=2$ and $0<c<1-\ln2$ one has $\lfloor2\ln2+2c\rfloor=1$ and
 $\Prob(C>1)=1$). Coverage at the first
 circularity means that $X_1,\dots,X_M$ are distinct, of probability $M!/M^M$, and $\ln
-M!\le(M+\frac12)\ln M-M+1$.
+M!\le(M+\frac12)\ln M-M+1$ (Lemma~\ref{lem:dynamics:stirling} of Section~\ref{sec:dynamics}).
 (iii) After $t$ steps without circularity $t+1$ nodes are visited and the next node is uniform
 among the $n-1$ nodes other than the current one, $n-1-t$ of which are new. When $k$ nodes are
 visited, the wait for a new one is geometric with parameter $\frac{n-k}{n-1}$, whence
@@ -647,7 +660,7 @@ U_N:=p(\Sp\setminus S_N)=\sum_{s\in\Sp}p_s\ind\{s\notin S_N\},\qquad G_N:=F_1/N.
 $U_N$ is the probability that the next exploration step reveals a new state; exploration is
 \emph{complete to accuracy $\varepsilon$} if $U_N\le\varepsilon$.
 
-\begin{lemma}[Bias of the Good--Turing estimator]\label{lem:walker:gtbias}
+\begin{lemma}[Bias of the Good--Turing estimator; cf.\ \cite{McAllesterSchapire2000}]\label{lem:walker:gtbias}
 $\E G_N-\E U_N=\sum_sp_s^2(1-p_s)^{N-1}\in[0,1/N]$.
 \end{lemma}
 
@@ -830,6 +843,8 @@ $\frac1{1-\gamma}(1+\frac\gamma{1-\gamma})=\frac1{(1-\gamma)^2}$. (iii) With $f^
 $V^{\hat\pi}_P\ge V^{\hat\pi}_{\hat P}-\Delta\ge V^{f^*}_{\hat P}-\Delta\ge V^{f^*}_P-2\Delta$.
 \end{proof}
 
+Comparison lemmas of this kind are known as simulation lemmas \cite{KearnsSingh2002}.
+
 \begin{corollary}[Sample complexity of the tabular walker]\label{cor:walker:samples}
 With probability at least $1-\delta$, simultaneously for all $\pi\in\Pi_{\mathrm{SR}}$,
 \begin{equation*}
@@ -886,14 +901,21 @@ $V^\pi_\ell(\rho)=\E^\pi_\rho\sum_t\gamma^t\bar r(b_t,a_t)$.
 \end{proposition}
 
 \begin{proof}
-The probability of $(s_{0:t},y_t,a_t)$ is
-$\rho(s_0)\prod_{j<t}[\ell(o_j\mid s_j)\pi_j(a_j\mid y_j)P(s_{j+1}\mid s_j,a_j)]\ell(o_t\mid
-s_t)\pi_t(a_t\mid y_t)$, the policy factors being integrated against the law of the private
-randomizations. These factors depend on $(y_t,u_{0:t})$ only, so they cancel upon conditioning, and
-$s_t$, $a_t$ are conditionally independent given $y_t$. Hence $b_t$ is proportional to
-the sum of the remaining factors over $s_{0:t-1}$, which obeys the recursion (i), and
-$\Prob(s_t=s\mid y_t,a_t)=b_t(s)$, which gives (ii) and, summing over $s_t,s_{t+1}$, (iii). The last
-claim follows from (ii) and the tower property.
+In the joint law of $(s_{0:t},o_{0:t},u_{0:t},a_{0:t})$ the policy factors depend on
+$(y_t,a_t,u_{0:t})$ only, and the remaining factors
+$\rho(s_0)\prod_{j\le t}\ell(o_j\mid s_j)\prod_{j<t}P(s_{j+1}\mid s_j,a_j)$ on $(s_{0:t},y_t)$
+only; so $s_{0:t}$ and $(u_{0:t},a_t)$ are conditionally independent given $y_t$. With
+$\tilde\pi_t(\cdot\mid y_t):=\Prob^\pi_\rho(a_t\in\cdot\mid y_t)$ the process
+$(s_t,o_t,a_t)_{t\ge0}$ therefore has the conditional laws, and by the uniqueness in
+Theorem~\ref{thm:prelim:ionescu} the law, of the process of the Bayesian filter of
+Section~\ref{sec:obscnn} (Proposition~\ref{prop:obscnn:filter}, with $\mu_0=\rho$, the lens
+$\ell$ and the policy $\tilde\pi$). For finite $\Ob$ the densities there may be taken as
+$g_s(o)=\ell(o\mid s)/\sum_{s''}\ell(o\mid s'')$, and the filter $(\Theta_0,\Theta)$ there is the
+recursion (i). Hence (i) is part (a) of Proposition~\ref{prop:obscnn:filter}, and (ii) and (iii)
+follow from its part (b), which gives the conditional law of $(r(s_t,a_t),o_{t+1})$ given
+$(y_t,a_t)$; we do not repeat the proofs. The last claim follows from (ii) and the tower
+property, and (i) with (iii) shows that $b_{t+1}$ has the conditional law
+$\kappa(\cdot\mid b_t,a_t)$ given $(y_t,a_t)$.
 \end{proof}
 
 The \emph{``state-space mixtures in $\Sp$''} of \cite[p.~8]{FP} are thus the belief states, and the
@@ -954,9 +976,16 @@ Proposition~\ref{prop:walker:blackwell} orders the sensors by the value they per
 \Para{\thesection.9. Platforms and sensors: transfer of navigation.} \FP{} asserts that the
 deep-sea deployment \emph{``is reconstructible in traversal over every other platform if given the
 required sensors''}, and that the navigation control learnable for the DSMV is \emph{``in turn''}
-realized on a drone, a land crawler or a Mars rover \cite[p.~1]{FP}. We model each platform by its
-own controlled Markov process, observed through a sensor map into a sensor space common to all
-platforms, and we identify ``the required sensors'' with a lumpability condition.
+realized on a drone, a land crawler or a Mars rover \cite[p.~1]{FP}. Remark~\ref{rem:prelim:platforms}
+shows, as a consequence of Corollary~\ref{cor:prelim:interaction}, that the law of actions
+and readings, and with it every value, depends on a platform only through the conditional laws of
+its readings. Here we model each platform by its own controlled Markov process, observed through
+a sensor map into a sensor space common to all platforms; we identify ``the required sensors''
+with a lumpability condition, under which the readings have such conditional laws
+(Lemma~\ref{lem:walker:lumpable}), derive from the identity of laws the transfer of optimal
+navigation (Proposition~\ref{prop:walker:transfer}), quantify the transfer between platforms with
+different sensor kernels (Proposition~\ref{prop:walker:approxtransfer}), and treat a limited
+field of view (Remark~\ref{rem:walker:fov}).
 
 \begin{definition}[Platform; sensor-feedback policy]\label{def:walker:platform}
 Fix a Polish \emph{sensor space} $\Ob$ and a finite set $\Ac$ of \emph{commands}. A
@@ -1014,7 +1043,9 @@ B)=Q(\sigma^{-1}(B)\mid x,a)$, and the right side is $S(B\mid\sigma(x),a)$.
 \end{proof}
 
 Condition~\eqref{eq:walker:lumpable} says that the reading $\sigma(x)$ is a sufficient statistic
-of the platform state for the next reading under every command. It holds for $\sigma=\mathrm{id}$
+of the platform state for the next reading under every command; for finite $\Xc$ and a single
+command it is the lumpability of the chain $Q$ with respect to the partition of $\Xc$ into the
+level sets of $\sigma$ \cite{KemenySnell1960}. It holds for $\sigma=\mathrm{id}$
 with $S=Q$, and it fails for the non-injective picture map of \S\thesection.2, where the states
 $1$ and $3$ have the same picture but the move $+1$ leads to different pictures.
 
@@ -1038,15 +1069,20 @@ the sensor MDP, and its stationary deterministic optimal policy $f^*$
 \end{proposition}
 
 \begin{proof}
-Fix $k$ and write $\Prob:=\Prob^\pi_{\mathfrak P_k,\rho_k}$. Then $o_0=\sigma_k(x_0)$ has law
-$\rho_\Ob$; $\Prob(a_t\in C\mid x_{0:t},a_{0:t-1})=\pi_t(C\mid o_0,a_0,\dots,o_t)$ is a function of
-$(o_{0:t},a_{0:t-1})$ and hence also equals $\Prob(a_t\in C\mid o_{0:t},a_{0:t-1})$ by the tower
-property; and $\Prob(o_{t+1}\in B\mid o_{0:t},a_{0:t})=S(B\mid o_t,a_t)$ by
-\eqref{eq:walker:sensormarkov}. By induction on $T$, the law of $(o_0,a_0,\dots,o_T,a_T)$ is
-therefore $\rho_\Ob\otimes\pi_0\otimes S\otimes\pi_1\otimes\cdots\otimes S\otimes\pi_T$ in the
-notation of Theorem~\ref{thm:prelim:ionescu}; it does not depend on $k$ and is the corresponding
-marginal of $\Prob^\pi_{\rho_\Ob}$. By the uniqueness in Theorem~\ref{thm:prelim:ionescu} the laws
-on $(\Ob\times\Ac)^{\N_0}$ coincide. (i) The discounted or finite-horizon return is a bounded Borel
+The sensor MDP is itself a platform, $(\Ob,S,\mathrm{id})$, whose controlled sensor process is
+Markov with kernel $S$ and whose law with initial law $\rho_\Ob$ is $\Prob^\pi_{\rho_\Ob}$. On
+each of the three platforms the first reading $o_0$ has law $\rho_\Ob$; the conditional law of
+$a_t$ given the past of the platform, $(x_{0:t},a_{0:t-1})$, is $\pi_t(\cdot\mid
+o_0,a_0,\dots,o_t)$, a function of the readings and commands alone; and the conditional law of
+$o_{t+1}$ given $(o_{0:t},a_{0:t})$ is $S(\cdot\mid o_t,a_t)$, by
+\eqref{eq:walker:sensormarkov}. These are the hypotheses of Remark~\ref{rem:prelim:platforms}
+(with the time index shifted by
+one, the first reading being the percept that answers a fixed first action), for the
+environment that draws the first reading from $\rho_\Ob$ and every further reading from
+$S(\cdot\mid o_t,a_t)$. By that remark, which rests on the uniqueness in
+Theorem~\ref{thm:prelim:ionescu}, the three laws of $(o_t,a_t)_{t\ge0}$ on
+$(\Ob\times\Ac)^{\N_0}$ coincide; we do not repeat the argument. (i) The discounted or
+finite-horizon return is a bounded Borel
 function of $(o_t,a_t)_{t\ge0}$; for the second claim take $\rho_k:=\delta_{x_k}$. (ii) The
 sensor-feedback policies are exactly the policies of the sensor MDP, whose histories are
 $(o_0,a_0,\dots,o_t)$. By the identity of laws for $\mathfrak P_k$ alone with $\rho_k=\delta_{x_k}$,
@@ -1164,8 +1200,10 @@ $\ind\{x\notin F\}$ (\S\thesection.11).
 
 \Para{\thesection.10. The hypersimplex and the occupation polytope.} We formalize the
 Hypersymplectic illustration One \cite[p.~10]{FP}. We write $\Delta(k,m)$ for the hypersimplex in
-$\R^m$ (usually $\Delta(k,n)$; we reserve $n$ for the count of data-nodes), and denote \FP's
-bounding constant ``$L$'' by $\Lambda$, to avoid a clash with the loss.
+$\R^m$ (usually $\Delta(k,n)$): its $m$ coordinates are states of the walker, and $n$ remains the
+count of data-nodes; when the states are the data-nodes of a DL-StarSystem, as in
+Proposition~\ref{prop:walker:duration}, $m=n$. We denote \FP's bounding constant ``$L$'' by
+$\Lambda$, to avoid a clash with the loss.
 
 \begin{definition}[Hypersimplex]\label{def:walker:hypersimplex}
 For integers $1\le k\le m-1$, the \emph{hypersimplex} is
@@ -1236,7 +1274,8 @@ the nonnegative integer vectors with sum $k$, with convex hull $kc\cdot\mathrm{c
 Thus \FP's \emph{``Hypersimplex denotes duratio of device in each ordinary state in collection of
 states''} is exact for self-avoiding inquiries, with $s'\in\sigma(\Sp)$ the finite collection of
 states and $\Lambda=kc$. For general walkers, which revisit states and move stochastically, the
-expected discounted durations form the following polytope.
+expected discounted durations form the following polytope; the characterization is classical
+(\cite[Chapter~6]{Puterman1994}, \cite{Altman1999}), and we give a complete proof.
 
 \begin{theorem}[Occupation polytope]\label{thm:walker:occupation}
 Let $\mathfrak M$ be finite, $\gamma\in(0,1)$, $\rho\in\Pc(\Sp)$,
@@ -1323,7 +1362,9 @@ increases $\mathcal J$ maximizes $\mathcal J$ on the ball of radius $\lambda_0$ 
 $r_g+\gamma P_gV^f=V^f+A_g$ we get $V^g-V^f=A_g+\gamma P_g(V^g-V^f)$, i.e.\
 $V^g-V^f=(I-\gamma P_g)^{-1}A_g$. By the proof of Theorem~\ref{thm:walker:occupation}(i),
 $\bar\mu^g_\rho=(1-\gamma)(I-\gamma P_g^\top)^{-1}\rho\ge(1-\gamma)\rho$, hence
-$V^g_\rho-V^f_\rho=\rho^\top(I-\gamma P_g)^{-1}A_g=\frac1{1-\gamma}\sum_{s'}\bar\mu^g_\rho(s')A_g(s')$.
+$V^g_\rho-V^f_\rho=\rho^\top(I-\gamma P_g)^{-1}A_g=\frac1{1-\gamma}\sum_{s'}\bar\mu^g_\rho(s')A_g(s')$,
+the performance-difference identity of \cite{KakadeLangford2002} for deterministic policies
+(Theorem~\ref{thm:config:pdl} of Section~\ref{sec:config} states it for all stationary policies).
 For $g=f_{s,a}$, $A_g(s')=A^f(s',f(s'))=0$ for $s'\ne s$ because $T^fV^f=V^f$; this is
 \eqref{eq:walker:switch}. If no single switch increases $V_\rho$, then $A^f\le0$, i.e.\
 $TV^f\le V^f$; as $TV^f\ge T^fV^f=V^f$, $V^f$ is the fixed point of $T$, and $V^f=V^*$ by
@@ -1638,6 +1679,9 @@ $\Sp=\prod_v\Xc_v$ is Polish and Theorem~\ref{thm:walker:bellman} applies verbat
 sets, but tabular methods are meaningless and value functions must be approximated; the
 contraction structure makes the propagation of approximation errors dimension-free.
 
+The following two estimates are classical \cite{BertsekasTsitsiklis1996}; we include their short
+proofs.
+
 \begin{proposition}[Approximate value iteration]\label{prop:walker:avi}
 Let $\Sp$ be Polish, $\Ac$ finite, $\gamma<1$, and $V_k\in B_b(\Sp)$ with
 $\norm{V_{k+1}-TV_k}_\infty\le\eta$ for all $k$ (e.g.\ $V_{k+1}$ a fit of $TV_k$ in a function
@@ -1686,7 +1730,12 @@ $\Theta(M\ln M)$; on the DL-StarSystem of order $n$, after $\Theta(\sqrt n)$ res
 $(n-1)H_{n-1}\sim n\ln n$ steps. (3) The missing-mass certificate is valid uniformly in the number
 of states, hence in $n$ and $d_v$, with deviation $(2+\sqrt2)\sqrt{\ln(2/\delta)/N}$, and it stops
 almost surely; for uniform laws it stops before $(1-\varepsilon)q^D$ samples with probability at
-most $\delta$, and $\E U_N\le\varepsilon$ already requires $N\ge(q^D-1)\ln(1/\varepsilon)$.
+most $\delta$, and $\E U_N\le\varepsilon$ already requires $N\ge(q^D-1)\ln(1/\varepsilon)$. An
+unknown number of states is bounded from below in expectation by Chao's inequality
+(Proposition~\ref{prop:walker:chao}); in regime R4 the certificate applies stage by stage with
+summable confidence levels; and a walker that traverses a network of $n$ nodes is certified with
+respect to the stationary law of its lazy walk, via thinning (Lemma~\ref{lem:walker:thin},
+Remark~\ref{rem:walker:filtering}).
 (4) Tabular kernel estimation succeeds with $O(\abs{\Ac}q^{2D}(1-\gamma)^{-4}\eta^{-2})$
 transitions, interlinks of in-degree at most $k$ with
 $O(n^3\abs{\Ac}\bar q^{\,k+1}(1-\gamma)^{-4}\eta^{-2})$, both up to logarithms: polynomial in $n$,
