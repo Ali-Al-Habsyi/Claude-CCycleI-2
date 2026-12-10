@@ -5,11 +5,8 @@ set -u
 cd "$(dirname "$0")"
 S="$1"
 [ -f "sections/$S.tex" ] || { echo "no such section file sections/$S.tex"; exit 2; }
-BIBS=""
-for b in bib/*.bib; do [ -s "$b" ] && BIBS="$BIBS\\addbibresource{$b}"; done
 cat > "_test_$S.tex" <<TEX
 \\input{preamble}
-$BIBS
 \\begin{document}
 \\input{sections/$S}
 \\printbibliography

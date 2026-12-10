@@ -2,13 +2,9 @@
 # Assemble and compile the full paper: main.tex -> main.pdf
 set -u
 cd "$(dirname "$0")"
-BIBS=""
-for b in bib/*.bib; do [ -s "$b" ] && BIBS="$BIBS\\addbibresource{$b}
-"; done
 {
   echo '% Main file: Stochastic, Financial and Econometric Foundations for Omni-Intelligence.'
   echo '\input{preamble}'
-  printf '%s' "$BIBS"
   echo '\begin{document}'
   for s in s00_front s01_prelim s02_lenses s03_obscnn s04_walker s05_dynamics s06_star s07_count s08_highdim s09_continuum s10_config s11_oagsi s12_millennium s13_plan; do
     [ -f "sections/$s.tex" ] && echo "\\input{sections/$s}"
