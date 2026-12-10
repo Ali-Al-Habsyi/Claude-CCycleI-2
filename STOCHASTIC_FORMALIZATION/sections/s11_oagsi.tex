@@ -48,8 +48,8 @@ In this section every one of these phrases is replaced by an object of probabili
 mathematical statistics, financial mathematics or econometrics. Hutter's agent AIXI
 \cite{Hutter2005,Hutter2024} is the Bayes-optimal policy of a decision maker who faces an
 unknown member of a countable family of stochastic processes controlled by its own actions; we
-enlarge its actions by the choice of lenses at the data-nodes of Section~\ref{sec:prelim} and
-keep the observation spaces general Polish spaces, so that the data at a node may be of
+enlarge its actions by the choice of lenses at the data-nodes of Definition~\ref{def:prelim:nodes}
+and keep the observation spaces general Polish spaces, so that the data at a node may be of
 arbitrarily high or of infinite dimension (\thesection.1--\thesection.2). To ``infer the rest as
 good as possible'' becomes Bayesian prediction by a mixture $\xi$, whose quality is controlled
 by a total Kullback--Leibler bound valid for every policy (\thesection.3,
@@ -148,7 +148,7 @@ $t\in\N=\{1,2,\dots\}$. We work over the data-node system of Definition~\ref{def
 a set $V$ of data-nodes, finite or countable (in regime (R5) a measure space of nodes), node $v$
 carrying a Polish data space $\Xc_v$, typically $\R^{d_v}$ or a separable Hilbert space $\Hc_v$.
 To observe a node is to read a lens attached to it, and to act is to choose lenses and a motion.
-As announced in Section~\ref{sec:prelim}, the transition probabilities written ``$p(a|s)$'' in
+As in Definition~\ref{def:walker:mdp}, the transition probabilities written ``$p(a|s)$'' in
 \FP{} are written $P(\cdot\mid s,a)$; in the history-dependent setting of this section their role
 is played by the kernels $\nu_t$ below.
 
@@ -192,8 +192,8 @@ The word \emph{chronological} records that the law of $e_t$ may depend on the wh
 the present action, but on no future action; the notation $\nu(e_{1:t}\Vert a_{1:t})$ in
 \eqref{eq:oagsi:chrono}, the likelihood of the percepts given the actions, is Hutter's
 \cite{Hutter2005}. Rewards take values in $[0,1]$; the loss-configuration rewards
-$\tilde r_i=L_{s_{i-1}}-L_{s_i}$ of \FP{} are of this form after an affine normalization when the
-losses are bounded (Section~\ref{sec:walker}).
+$\tilde r_i=L_{s_{i-1}}-L_{s_i}$ of \FP{} (Definition~\ref{def:walker:lossconf}) are of this form
+after an affine normalization when the losses are bounded.
 
 \begin{remark}[Counts of nodes and dimensions in Definition~\ref{def:oagsi:env}]
 \label{rem:oagsi:regimes}
@@ -210,8 +210,9 @@ dimension, $\Ob_\lambda=\R^{d_\lambda}$ covers (D1) and (D2), a separable Hilber
 (D3). The dominating measure $\kappa$ may be counting measure for countable observation
 spaces, Lebesgue measure for readings in $\R^d$ with absolutely continuous noise,
 and, in (D3), the law of a Gaussian noise for readings of the form signal plus Gaussian noise
-with signals in the Cameron--Martin space of the noise, in which case the densities are given by
-the Cameron--Martin formula (Section~\ref{sec:highdim}).
+with signals in the Cameron--Martin space of the noise: the laws of such readings are equivalent to
+the law of the noise (Theorem~\ref{thm:highdim:fh}(a)), with densities given by the Cameron--Martin
+formula \cite{DaPratoZabczyk2014,Bogachev1998}.
 \end{remark}
 
 \begin{lemma}[Interaction law and chronological likelihood]\label{lem:oagsi:interaction}
@@ -229,9 +230,10 @@ policy that generated the history.
 \end{lemma}
 
 \begin{proof}
-Existence and uniqueness are the Ionescu-Tulcea theorem (Theorem~\ref{thm:prelim:ionescu})
-applied to the alternating sequence of kernels $\pi_1,\nu_1,\pi_2,\nu_2,\dots$; on $\mathbb H_t$
-the measure is given by iterated integration,
+Existence and uniqueness are Corollary~\ref{cor:prelim:interaction}, whose proof, the
+Ionescu-Tulcea theorem (Theorem~\ref{thm:prelim:ionescu}) applied to the alternating sequence of
+kernels $\pi_1,\nu_1,\pi_2,\nu_2,\dots$, applies verbatim to the time-dependent action sets
+$\Ac_t$; on $\mathbb H_t$ the measure is given by iterated integration,
 $\E^\pi_\nu g=\int\pi_1(\dd a_1)\int\nu_1(\dd e_1\mid a_1)\cdots\int\pi_t(\dd a_t\mid h_{<t})
 \int\nu_t(\dd e_t\mid h_{<t},a_t)\,g(h_{1:t})$ for measurable $g\ge0$. Let $Q^\pi_t$ be the
 $\sigma$-finite measure on $\mathbb H_t$ obtained by the same iterated integration with every
@@ -243,9 +245,11 @@ $\mu$ and $\nu$ abbreviate the chronological likelihoods, gives the same integra
 $\int_A\ind_{\{\mu>0\}}\nu\,\dd Q^\pi_t$, which is \eqref{eq:oagsi:lr}.
 \end{proof}
 
-The world behind the lenses can be described explicitly; this links the present section with the
-partially observed control problems of Section~\ref{sec:walker} and with the filters of
-Section~\ref{sec:obscnn}.
+For countable action and percept sets and $\nu_t(\cdot\mid h_{<t},a_t)\ll\mu_t(\cdot\mid h_{<t},a_t)$,
+\eqref{eq:oagsi:lr} is the density formula of Proposition~\ref{prop:prelim:policyfree}(a); the
+lemma extends it to dominated environments on Polish percept spaces, without absolute continuity. The world behind the lenses can be described explicitly; this links the
+present section with the partially observed control problems of Theorem~\ref{thm:walker:belief}
+and with the filters of Proposition~\ref{prop:obscnn:hmm} and Remark~\ref{rem:obscnn:nonlinear}.
 
 \begin{construction}[Lens worlds]\label{con:oagsi:lensworld}
 Let $\mathcal W$ be a Polish space of world states (for instance $\mathcal W=\prod_{v\in V}\Xc_v$,
@@ -268,7 +272,8 @@ h_{<t})P(\cdot\mid w,u_t)$ and $o\sim\ell_{L_t}(w',\cdot)$. Then $\nu$ is a lens
 environment that does not depend on any policy, and under every policy its interaction law is the
 law of the readings and rewards of the hidden-state model $W_0\sim\iota$, $W_t\sim P(\cdot\mid
 W_{t-1},u_t)$, $o_t\sim\ell_{L_t}(W_t,\cdot)$, $r_t=R(u_t,o_t)$; the proof is the forward
-recursion of hidden Markov models (Section~\ref{sec:obscnn}), with the policy factors cancelling
+recursion of hidden Markov models (Proposition~\ref{prop:obscnn:hmm}, and
+Remark~\ref{rem:obscnn:nonlinear} for general state spaces), with the policy factors cancelling
 as in Lemma~\ref{lem:oagsi:interaction}. A countable family of such worlds indexed by an unknown parameter
 of $(\iota,P,\ell,R)$ is a class $\Mc$ of environments in the sense of \thesection.2 provided its
 members are dominated by a common $\sigma$-finite measure on $\mathcal E$ with jointly measurable
@@ -327,8 +332,8 @@ $\xi=\sum_\nu w_\nu\nu$.
 \item[(iii)] For a policy $\pi$, the \emph{Bayesian joint law} $\bar\Prob^\pi$ on
 $\Mc\times\mathbb H_\infty$ is defined by $\bar\Prob^\pi(\{\nu\}\times A):=w_\nu\,\Prob^\pi_\nu(A)$;
 its $\Mc$-valued coordinate $\theta$ is the unknown index of the true environment.
-\item[(iv)] For a horizon $m\in\N$ the \emph{value} of a policy $\pi$ in an environment $\rho$ is
-$V^\pi_\rho:=\E^\pi_\rho\sum_{t=1}^mr_t$; with geometric discounting,
+\item[(iv)] For a horizon $T\in\N$ the \emph{value} of a policy $\pi$ in an environment $\rho$ is
+$V^\pi_\rho:=\E^\pi_\rho\sum_{t=1}^Tr_t$; with geometric discounting,
 $V^\pi_\rho:=\E^\pi_\rho\sum_{t\ge1}\gamma^{t-1}r_t$ with $\gamma\in(0,1)$. A policy $\pi^\xi$
 with $V^{\pi^\xi}_\xi=\sup_\pi V^\pi_\xi$ is a \emph{Bayes-optimal policy} for $(\Mc,w)$;
 Hutter's \emph{AIXI} is the Bayes-optimal policy for his universal class and prior
@@ -402,10 +407,10 @@ Let every $\Ac_t$ be finite, let $\rho$ be an environment (for instance $\rho=\x
 $c_t\colon\mathbb H_{t-1}\times\Ac_t\to[0,C]$ be measurable costs ($c\equiv0$ for AIXI); write
 $r(e)$ for the reward coordinate of a percept $e$.
 \begin{enumerate}
-\item[(a)] For every horizon $m\in\N$ there is a deterministic policy $\pi^\ast$ with
-$\E^{\pi^\ast}_\rho\sum_{t\le m}(r_t-c_t(h_{<t},a_t))\ge\E^\pi_\rho\sum_{t\le
-m}(r_t-c_t(h_{<t},a_t))$ for every policy $\pi$. It is obtained by backward induction: with
-$V^\ast_{m+1}:=0$,
+\item[(a)] For every horizon $T\in\N$ there is a deterministic policy $\pi^\ast$ with
+$\E^{\pi^\ast}_\rho\sum_{t\le T}(r_t-c_t(h_{<t},a_t))\ge\E^\pi_\rho\sum_{t\le
+T}(r_t-c_t(h_{<t},a_t))$ for every policy $\pi$. It is obtained by backward induction: with
+$V^\ast_{T+1}:=0$,
 \begin{equation}\label{eq:oagsi:expectimax}
 \begin{aligned}
 Q^\ast_t(h_{<t},a)&:=\int_{\mathcal E}\bigl(r(e)-c_t(h_{<t},a)+V^\ast_{t+1}(h_{<t},a,e)\bigr)\,
@@ -424,34 +429,28 @@ with the continuation law of $\pi$ and $\rho$ started at $h_{1:t}$.
 \end{proposition}
 
 \begin{proof}
-(a) By backward induction $V^\ast_t$ is measurable with $\abs{V^\ast_t}\le(m-t+1)(1+C)$:
+(a) By backward induction $V^\ast_t$ is measurable with $\abs{V^\ast_t}\le(T-t+1)(1+C)$:
 $Q^\ast_t(\cdot,a)$ is the integral of a bounded measurable function against a kernel, a maximum
 over a finite set of measurable functions is measurable, and so is the index of the first
-maximizer. For a policy $\pi$ define $V^\pi_{m+1}:=0$ and
+maximizer. For a policy $\pi$ define $V^\pi_{T+1}:=0$ and
 $V^\pi_t(h_{<t}):=\int\pi_t(\dd a\mid h_{<t})\int(r(e)-c_t(h_{<t},a)+V^\pi_{t+1}(h_{<t},a,e))\,
 \rho_t(\dd e\mid h_{<t},a)$. By the iterated-integral form of $\Prob^\pi_\rho$
 (Lemma~\ref{lem:oagsi:interaction}), $V^\pi_1(\varnothing)=\E^\pi_\rho\sum_{t\le
-m}(r_t-c_t)$. If $V^\pi_{t+1}\le V^\ast_{t+1}$ pointwise, then
+T}(r_t-c_t)$. If $V^\pi_{t+1}\le V^\ast_{t+1}$ pointwise, then
 $V^\pi_t(h_{<t})\le\int\pi_t(\dd a\mid h_{<t})Q^\ast_t(h_{<t},a)\le V^\ast_t(h_{<t})$, with
 equality throughout for $\pi^\ast$, for which $V^{\pi^\ast}_{t+1}=V^\ast_{t+1}$ and $\pi^\ast_t$
 attains the maximum. Hence $V^\pi_1\le V^\ast_1=V^{\pi^\ast}_1$.
 
-(b) The set $\mathbb H_{\mathrm{fin}}:=\bigcup_t\mathbb H_t$ of finite histories is countable. For
-bounded $f\colon\mathbb H_{\mathrm{fin}}\to\R$ put
-$(\mathsf Tf)(h):=\max_{a\in\Ac}\sum_e\rho(e\mid h,a)\bigl(r(e)-c(h,a)+\gamma f(h,a,e)\bigr)$,
-where $c(h,a):=c_t(h,a)$ for $h\in\mathbb H_{t-1}$. $\mathsf T$ is a $\gamma$-contraction in the
-supremum norm; let $V^\infty$ be its fixed point and $\pi^\ast$ the policy choosing the first
-maximizer in the definition of $(\mathsf TV^\infty)(h)$. For any policy $\pi$, the value $V^\pi(h)$
-from $h$ is bounded by $(1+C)/(1-\gamma)$ and satisfies, by the iterated-integral form of the
-continuation law, $V^\pi(h)=\sum_a\pi(a\mid h)\sum_e\rho(e\mid h,a)(r(e)-c(h,a)+\gamma
-V^\pi(h,a,e))$. For $\pi^\ast$ this says that $V^{\pi^\ast}$ is the fixed point of the
-$\gamma$-contraction $\mathsf T_{\pi^\ast}f(h):=\sum_e\rho(e\mid
-h,\pi^\ast(h))(r(e)-c(h,\pi^\ast(h))+\gamma f(h,\pi^\ast(h),e))$, of which $V^\infty$ is also a fixed
-point because $\mathsf T_{\pi^\ast}V^\infty=\mathsf TV^\infty=V^\infty$; hence
-$V^{\pi^\ast}=V^\infty$. For arbitrary $\pi$ let $D:=\sup_h(V^\pi(h)-V^\infty(h))<\infty$. Since
-$\sum_a\pi(a\mid h)\sum_e\rho(e\mid h,a)(r(e)-c(h,a)+\gamma V^\infty(h,a,e))\le(\mathsf
-TV^\infty)(h)=V^\infty(h)$, we get $V^\pi(h)-V^\infty(h)\le\gamma\sum_a\pi(a\mid
-h)\sum_e\rho(e\mid h,a)(V^\pi-V^\infty)(h,a,e)\le\gamma D$, so $D\le\gamma D$ and $D\le0$.
+(b) The finite histories form the countable state space $\mathbb H_{\mathrm{fin}}:=
+\bigcup_{t\ge0}\mathbb H_t$ of a Markov decision process in the sense of
+Definition~\ref{def:walker:mdp}, with the finite action set $\Ac$, the transition kernel that moves
+$h\in\mathbb H_{t-1}$ under the action $a$ to the state $(h,a,e)$ with probability
+$\rho_t(e\mid h,a)$, the reward $r(e)-c_t(h,a)\in[-C,1]$ on this transition, and the discount
+factor $\gamma$. A history determines all earlier ones, so the policies of the interaction continued
+from $h_{1:t}$ are the policies of this Markov decision process started at the state $h_{1:t}$, and
+the discounted value in (b) is the value of the latter. By Theorem~\ref{thm:walker:bellman}(c) there
+is a stationary deterministic policy $f\colon\mathbb H_{\mathrm{fin}}\to\Ac$ that is optimal from
+every state; the policy $\pi^\ast_t(h_{<t}):=f(h_{<t})$ is the required one.
 \end{proof}
 
 For uncountable percept spaces, part (b) holds under the measurable-selection conditions of
@@ -601,7 +600,10 @@ $5\log1001\approx34.5$ nats.
 \Para{\thesection.4. Universal betting: the financial reading.} \FP{} says that the Outline
 \emph{``guarantees monetary flow''} \cite[p.~1]{FP}. In the formal model money enters through
 betting on the percepts, and the relevant measure of performance is the logarithmic growth of
-capital \cite{Kelly1956,Breiman1961}. In this subsection the percepts take values in a countable
+capital \cite{Kelly1956,Breiman1961}. For a single race whose law is known, the value of a lens is
+the mutual information of the outcome and the reading (Theorem~\ref{thm:lenses:kelly}); here the
+races are run sequentially on the percepts of an interaction, and the bettor does not know the
+environment. In this subsection the percepts take values in a countable
 set, still denoted $\mathcal E$, and $\kappa$ is counting measure, so that $f^\nu_t=\nu_t$ and
 $\nu(e_{1:t}\Vert a_{1:t})\le1$.
 
@@ -684,7 +686,9 @@ assumption at all: the mixture is a worst-case guarantee, a \emph{universal} str
 class of Kelly bettors indexed by $\Mc$. Part (c) shows that the guarantee is attained in
 expectation as the cumulative divergence of Theorem~\ref{thm:oagsi:dominance}, and part (e)
 identifies the Bayes average of the regret with an information quantity bounded by the prior
-entropy; \thesection.7 develops this. The same telescoping produces Cover's universal portfolio
+entropy; \thesection.7 develops this. Part (d) extends the numéraire property of
+Proposition~\ref{prop:lenses:numeraire}(c) from independent races with side information to
+arbitrary environments and odds; the proof is the same. The same telescoping produces Cover's universal portfolio
 for stock markets.
 
 \begin{theorem}[Universal portfolios; Cover \cite{Cover1991}, Cover and Ordentlich
@@ -714,8 +718,8 @@ only if the market admits no unbounded profit with bounded risk \cite{KaratzasKa
 expressed in its units are martingales under the physical measure in Long's original setting
 \cite{Long1990}, and it is asymptotically optimal in the sense that no other strategy has a higher
 exponential growth rate almost surely \cite{Breiman1961,AlgoetCover1988}. In finite discrete
-markets these statements reduce to (d); for the continuous-time theory see
-Section~\ref{sec:continuum}.
+markets these statements reduce to (d); in the Black--Scholes market the growth-optimal portfolio
+is the solution of Merton's problem for the utility $U=\log$ (Theorem~\ref{thm:continuum:merton}).
 \end{remark}
 
 \begin{remark}[On ``guarantees monetary flow'']\label{rem:oagsi:monetary}
@@ -846,7 +850,10 @@ hence is integrable. Skeptic can bet with the predictions of another environment
 $f_t(e):=\mathcal K_{t-1}(\rho_t(e)/p_t(e)-1)$ for $p_t(e)>0$ and $f_t(e):=0$ otherwise is prudent:
 it gives $\mathcal K_t\ge\mathcal K_{t-1}\rho_t(e_t)/p_t(e_t)$ if $p_t(e_t)>0$, with equality when
 $\rho_t\ll p_t$, and $\mathcal K_t\ge\mathcal K_{t-1}$ if $p_t(e_t)=0$. Its capital is then the
-likelihood ratio, the object of the following lemma.
+likelihood ratio, the object of the following lemma; when the predictions of $\rho$ are absolutely
+continuous with respect to those of the true environment, this is the likelihood-ratio martingale
+of Propositions~\ref{prop:prelim:lr} and~\ref{prop:prelim:policyfree}(a), and the lemma removes
+that assumption.
 
 \begin{lemma}[Likelihood ratios are test supermartingales]\label{lem:oagsi:lrtest}
 Let $\mu$ and $\rho$ be $\kappa$-dominated environments, $\pi$ a policy, and
@@ -954,7 +961,11 @@ only on the one-step predictions along the realized history.
 \Para{\thesection.7. The information budget.} \emph{``The device subsequently observes, learns,
 observes, learns, \dots., until reached terminal criterion''} \cite[p.~5]{FP}. Every percept
 answers part of the question which environment is true; we measure the answers and show that their
-total is bounded by the entropy of the prior, for every policy.
+total is bounded by the entropy of the prior, for every policy. For observations that are not
+chosen by the agent this is the static information budget
+$\sum_tI(X;Y_t\mid Y_{<t})=I(X;(Y_t)_{t\ge1})\le H(X)$ of Lemma~\ref{lem:prelim:entropy}(c); the
+point of Theorem~\ref{thm:oagsi:budget} is that it survives the adaptive choice of lenses and
+motions, and that it identifies the expected gain of every single action.
 
 \begin{definition}[Information gain; information about the environment]\label{def:oagsi:ig}
 In the setting of Definition~\ref{def:oagsi:mixture}, the \emph{expected information gain} of the
@@ -1014,7 +1025,7 @@ $\sum_{t\le T}\bar\E^\pi\IG_t=\bar\E^\pi\log(\theta/\xi)(e_{1:T}\Vert a_{1:T})=I
 by the proof of Theorem~\ref{thm:oagsi:betting}(e).
 
 (b) The partial sums increase to $I(\theta;\Fc_\infty)$ by (a), and $I(\theta;h_{1:T})\le H(w)$ by
-Theorem~\ref{thm:oagsi:betting}(e).
+Theorem~\ref{thm:oagsi:betting}(e) (equivalently, by Lemma~\ref{lem:prelim:entropy}(b)).
 
 (c) For an $\Fc_t$-measurable bet $b$ (a probability vector on $\Mc$),
 $\bar\E^\pi\log(b(\theta)\omega_\theta)=\bar\E^\pi\sum_\nu w_t(\nu)\log b(\nu)+\sum_\nu w_\nu\log
@@ -1044,10 +1055,18 @@ $\bar\Prob^\pi$ is $\Prob^\pi_\xi\ge w_\mu\Prob^\pi_\mu$. The counting bound is 
 inequality applied to $\#\{t\colon\IG_t\ge\eta\}\le\eta^{-1}\sum_t\IG_t$.
 \end{proof}
 
+For a finite class, the entropy identities behind (a), (b) and (d) are also those of
+Theorem~\ref{thm:obscnn:filtration}(e), applied to the target $\theta$ and the features
+$(a_t,e_t)$; the theorem above adds countable classes of finite prior entropy and identifies the
+expected gain $\IG_t(a\mid h_{<t})$ of every available action.
+
 The budget answers \FP's \emph{``Indication for completion exploration phase may lie in a
 detected circularity in random traversal''} \cite[p.~7]{FP}. Circularity is not a valid completion
-criterion (Section~\ref{sec:walker}); the expected information gain is, and the information-greedy
-version of the observe--learn loop stops in finite mean time.
+criterion (Proposition~\ref{prop:walker:circ} and Remark~\ref{rem:walker:corrcirc}). A frequentist
+criterion is a small missing mass, certified by the Good--Turing estimator and a hold-out sample
+without any prior (Theorem~\ref{thm:walker:goodturing}); a Bayesian criterion is a small expected
+information gain, and the information-greedy version of the observe--learn loop stops in finite
+mean time.
 
 \begin{corollary}[An information-based terminal criterion]\label{cor:oagsi:terminal}
 Let every $\Ac_t$ be finite, $H(w)<\infty$ and $\eta>0$. Let $\pi^{\mathrm{IG}}$ choose at every $t$
@@ -1155,7 +1174,9 @@ under every motion as well as an agent who knows the environment, whether or not
 A lens-selecting agent that reads $L_t$ at time $t$ observes the selected readings
 $o_t=(Y^\lambda_t)_{\lambda\in L_t}$, so its filtration is contained in $\Filt^{\mathrm{omni}}$
 enlarged by its own randomization; omni-observance in the sense of (ii) is the ideal
-``observal with infinite capacity''. It is also the formal content of \emph{``observations at the
+``observal with infinite capacity'' (for the continuous-time observer of whole price paths, who
+knows the integrated covariance of every node without error, see
+Corollary~\ref{cor:continuum:observer}). It is also the formal content of \emph{``observations at the
 sharpest level and of the largest scale''} \cite[p.~1]{FP}: the readings of every set of lenses at
 every node, a continuum of nodes included, are a coordinate projection, hence a garbling, of the
 experiment that returns all readings, which is therefore maximal in Blackwell's order
@@ -1163,8 +1184,9 @@ experiment that returns all readings, which is therefore maximal in Blackwell's 
 readings of the lenses not selected are the potential outcomes of econometrics: as in the
 treatment-effect problem, the joint law of $(Y^\lambda_t)_{\lambda\in\Lambda}$ is not identified
 from selected readings; at most the laws of the sets of lenses that are read together are, and the
-law of the whole family ranges over the corresponding Fréchet class of couplings
-(Section~\ref{sec:prelim}; \cite{Manski2003}). For a random variable $X$ with values in a finite set
+law of the whole family ranges over the corresponding Fréchet class of couplings, as for data-nodes
+that are never synchronized (Proposition~\ref{prop:prelim:sync}; \cite{Manski2003}). For a random
+variable $X$ with values in a finite set
 and a $\sigma$-algebra $\Gc$ we write $H(X\mid\Gc):=\E[-\log\Prob(X=x\mid\Gc)|_{x=X}]$ and
 $I(X;\Fc'\mid\Gc):=H(X\mid\Gc)-H(X\mid\Gc\vee\Fc')\ge0$, the conditional mutual information.
 
@@ -1201,7 +1223,7 @@ $W'_T=\prod_{t\le T}o_t(X_t)\ge1$ with $\E\log W'_T=\sum_{t\le T}H(X_t\mid\Gc_{t
 each $T$ and tending to infinity if $H(X_t\mid\Gc_{t-1})\ge h>0$ for all $t$;
 (iii) if $\max_x\Prob(X_t=x\mid\Gc_{t-1})\le1-\delta$ almost surely for all $t$, with
 $\delta\in(0,1)$, then $W'_T\ge(1-\delta)^{-T}$ almost surely: the market admits arbitrage for
-$\Gfilt^+$, and there is no probability measure $\mathbb Q\sim\Prob$ under which the wealth
+$\Gfilt^+$, and there is no probability measure $\Q\sim\Prob$ under which the wealth
 processes of all $\Gfilt^+$-predictable strategies are supermartingales.
 \end{enumerate}
 \end{theorem}
@@ -1213,13 +1235,14 @@ For squared loss, $\Df-\E[\Df\mid\Gc_t]=(\Df-\E[\Df\mid\Gc^+_t])+(\E[\Df\mid\Gc^
 $\Gc^+_t$-measurable and the first is orthogonal to all $\Gc^+_t$-measurable square-integrable
 variables; Pythagoras' theorem gives the formula.
 
-(b) Let $p(x):=\Prob(X_t=x\mid\Fc'_{t-1})$. For an $\Fc'_{t-1}$-measurable $b$, conditioning on
-$\Fc'_{t-1}$ gives $\E\log b(X_t)=\E\sum_xp(x)\log b(x)\le\E\sum_xp(x)\log p(x)=
--H(X_t\mid\Fc'_{t-1})$ by Gibbs' inequality, with equality for $b=p$; adding the finite term
-$\E\log o_t(X_t)$ gives the formula for $W^\ast_t(\Filt')$. Applying it to $\Gfilt$ and to
-$\Gfilt^+$ (the odds are $\Gc_{t-1}\subseteq\Gc^+_{t-1}$-measurable) and subtracting gives
-\eqref{eq:oagsi:omnigain}; the difference is nonnegative by conditional Jensen's inequality for the
-concave function $p\mapsto-\sum_xp(x)\log p(x)$.
+(b) The formula for $W^\ast_t(\Filt')$, together with its maximizer, is
+Theorem~\ref{thm:lenses:kelly}(e), applied to the race $X_t$ with the $\sigma$-algebra
+$\Fc'_{t-1}$, with respect to which the odds are measurable (the conditional entropy used there,
+$\E H(\Prob(X_t\in\cdot\mid\Fc'_{t-1}))$, equals the one defined above, by conditioning on
+$\Fc'_{t-1}$). Applying it to $\Gfilt$ and to $\Gfilt^+$ (the odds are
+$\Gc_{t-1}\subseteq\Gc^+_{t-1}$-measurable) and subtracting gives \eqref{eq:oagsi:omnigain}, since
+$\Gc^+_{t-1}=\Gc_{t-1}\vee\Fc^{\mathrm{omni}}_{t-1}$; the difference is nonnegative by conditional
+Jensen's inequality for the concave function $p\mapsto-\sum_xp(x)\log p(x)$.
 
 (c) If $X_t$ is $\Gc^+_{t-1}$-measurable, $\Prob(X_t=x\mid\Gc^+_{t-1})=\ind_{\{X_t=x\}}$, so
 $H(X_t\mid\Gc^+_{t-1})=0$ and the gain is $H(X_t\mid\Gc_{t-1})$, which is at most $H(X_t)$ by conditional
@@ -1230,12 +1253,12 @@ $W^\ast_t(\Gfilt)=\E[-\log\Prob(X_t=x\mid\Gc_{t-1})|_{x=X_t}]-H(X_t\mid\Gc_{t-1}
 For (ii), $W'_T=\prod_{t\le T}\Prob(X_t=x\mid\Gc_{t-1})^{-1}|_{x=X_t}\ge1$ and
 $\E\log W'_T=\sum_{t\le T}H(X_t\mid\Gc_{t-1})$. For (iii), each factor is at least
 $(1-\delta)^{-1}$, so $W'_T\ge(1-\delta)^{-T}>1$ almost surely, a riskless gain from unit capital.
-If $\mathbb Q\sim\Prob$, then $W'_1\ge(1-\delta)^{-1}$ $\mathbb Q$-almost surely, so
-$\E^{\mathbb Q}W'_1>1=W'_0$, and $W'$ is not a $\mathbb Q$-supermartingale.
+If $\Q\sim\Prob$, then $W'_1\ge(1-\delta)^{-1}$ $\Q$-almost surely, so
+$\E^{\Q}W'_1>1=W'_0$, and $W'$ is not a $\Q$-supermartingale.
 \end{proof}
 
 Part (b) is the multi-period, filtration form of the value of a lens in a horse-race market
-(Theorem~\ref{thm:lenses:kelly}); part (c) says that observing the outcome itself is worth at most
+(Theorem~\ref{thm:lenses:kelly}(c),(e)); part (c) says that observing the outcome itself is worth at most
 $\log\abs{\mathcal X_t}$ per period, finite in each period but unbounded in total, and that an
 agent whose lenses anticipate the outcomes destroys the martingale property on which arbitrage
 pricing rests (Theorem~\ref{thm:continuum:ftap}). The continuous-time analogue is the classical
@@ -1243,20 +1266,19 @@ insider who knows the terminal value of the driving Brownian motion.
 
 \begin{example}[The Brownian insider]\label{ex:oagsi:insider}
 Let $W$ be a standard Brownian motion and let an agent know $W_1$ at time $0$, a lens on the
-future. For $T<1$ the information that this lens adds to the observation of the path up to $T$ is
+future. Example~\ref{ex:lenses:bridge}, with the known value at time $1$ and trading up to time
+$T<1$, shows that the information this lens adds to the observation of the path up to $T$ and the
+insider's additional expected logarithmic utility in a Black--Scholes market driven by $W$
+(Proposition~\ref{prop:lenses:insiderbm}) are the same number,
 \[
-I\bigl(W_1;(W_s)_{s\le T}\bigr)=I(W_1;W_T)=\tfrac12\log\frac1{1-T}\xrightarrow[T\uparrow1]{}\infty.
+I\bigl(W_1;(W_s)_{s\le T}\bigr)=\tfrac12\log\frac1{1-T}\xrightarrow[T\uparrow1]{}\infty,
 \]
-Indeed, by the Markov property $W_1$ is conditionally independent of $(W_s)_{s\le T}$ given $W_T$,
-so the chain rule (Lemma~\ref{lem:prelim:chainrule}) reduces the left side to $I(W_1;W_T)$, and for
-a bivariate normal pair with correlation $\varrho=\sqrt T$ the mutual information is
-$-\frac12\log(1-\varrho^2)$. In a Black--Scholes market driven by $W$, the insider's additional
-expected logarithmic utility from trading on $[0,T]$ is $\frac12\int_0^T\E[(W_1-W_s)^2]/(1-s)^2\,
-\dd s=\frac12\log\frac1{1-T}$, the same number, and it becomes infinite when trading continues up to
-time $1$; for these results on initial enlargements of filtrations see
-\cite{KaratzasPikovsky1996,AmendingerImkellerSchweizer1998,Jacod1985}, and the discrete-time
-version in Section~\ref{sec:lenses}. Numerically, the information is $0.3466$, $1.1513$ and $2.3026$
-nats for $T=0.5$, $0.9$ and $0.99$.
+namely $0.3466$, $1.1513$ and $2.3026$ nats for $T=0.5$, $0.9$ and $0.99$. As in part (c), the
+anticipating lens is worth a finite amount up to every $T<1$ and an unbounded amount in total; its
+value becomes infinite when trading continues up to time $1$, the insider arbitrage of Karatzas and
+Pikovsky. For these results on initial enlargements of filtrations see
+\cite{KaratzasPikovsky1996,AmendingerImkellerSchweizer1998,Jacod1985}, and for the discrete-time
+version Theorem~\ref{thm:lenses:insider}.
 \end{example}
 
 Omni-observance over a continuum of nodes is a limit of finite observation.
@@ -1271,20 +1293,16 @@ limit of the Bayes risks of agents that read finitely many lenses.
 \end{proposition}
 
 \begin{proof}
-Let $\mathcal C$ be the union of the $\sigma$-algebras $\sigma(Y^\lambda_s\colon\lambda\in
-\Lambda_0,\ s\le t)$ over the countable sets $\Lambda_0\subseteq\Lambda$. $\mathcal C$ is a
-$\sigma$-algebra, since a countable union of countable sets is countable, and it contains every
-generator; hence $\mathcal C=\sigma(Y^\lambda_s\colon\lambda\in\Lambda,\ s\le t)$. Choose a version
-$Z$ of $\E[\Df\mid\Fc^{\mathrm{omni}}_t]$ measurable with respect to the latter $\sigma$-algebra.
-Each of the countably many events $\{Z_i<q\}$, $i\le k$, $q\in\Q$, lies in some
-$\sigma(Y^\lambda_s\colon\lambda\in\Lambda_0,\ s\le t)$; taking the union of these countable index
-sets, $Z$ is measurable with respect to $\Gc_\infty:=\sigma(Y^{\lambda_i}_s\colon i\in\N,\ s\le
-t)$ for an enumeration $(\lambda_i)$ of a countable set. Since $\Gc_j\uparrow\Gc_\infty$, Lévy's
-upward theorem and the $L^2$ martingale convergence theorem (Theorem~\ref{thm:prelim:levy}) give
-$\E[\Df\mid\Gc_j]\to\E[\Df\mid\Gc_\infty]$ almost surely and in $L^2$; and
-$\E[\Df\mid\Gc_\infty]=\E[Z\mid\Gc_\infty]=Z$ by the tower property, as
-$\Gc_\infty\subseteq\Fc^{\mathrm{omni}}_t$ and $Z$ is $\Gc_\infty$-measurable. The statement on Bayes
-risks follows from the $L^2$ convergence.
+This is Lemma~\ref{lem:prelim:nodesets}(c),(d), with the lenses as data-nodes and
+$\{1,\dots,t\}$ as their index sets; the null sets in $\Fc^{\mathrm{omni}}_t$ do not change
+conditional expectations. By part (d) of that lemma, applied to each of the $k$ coordinates of
+$\Df$, there is a countable set $\Lambda_0\subseteq\Lambda$ (the union of the $k$ countable sets so
+obtained) such that a version of $\E[\Df\mid\Fc^{\mathrm{omni}}_t]$ is measurable with respect to
+$\Gc_\infty:=\sigma(Y^\lambda_s\colon\lambda\in\Lambda_0,\ s\le t)\subseteq\Fc^{\mathrm{omni}}_t$,
+hence equal to $\E[\Df\mid\Gc_\infty]$ by the tower property. Enumerate
+$\Lambda_0=\{\lambda_1,\lambda_2,\dots\}$, with repetitions if $\Lambda_0$ is finite; then
+$\Gc_j\uparrow\Gc_\infty$, and part (c) gives the convergence almost surely and in $L^2$. The
+statement on Bayes risks follows from the $L^2$ convergence.
 \end{proof}
 
 Finally we answer \emph{``Would observation over a setting in its completion be necessary in some
@@ -1337,30 +1355,30 @@ an optimal lens be chosen?''} \cite[p.~9]{FP}.
 \begin{definition}[OAGSI problem and OAGSI policy]\label{def:oagsi:oagsi}
 An \emph{OAGSI problem} consists of an interaction structure with lens system $\Lambda$, motions
 $\mathcal U$ and action sets $\Ac_t$ (Definition~\ref{def:oagsi:env}); a countable class $\Mc$ of
-$\kappa$-dominated environments over it with a prior $w$; a horizon $m\in\N$ or a discount factor
+$\kappa$-dominated environments over it with a prior $w$; a horizon $T\in\N$ or a discount factor
 $\gamma\in(0,1)$; and observation costs of one of two kinds: (i) \emph{priced lenses}, measurable
 $c_t\colon\mathbb H_{t-1}\times\Ac_t\to[0,C]$, for instance $c_t(h_{<t},(L,u))=\sum_{\lambda\in
 L}p_\lambda+q(u)$ with lens prices $p_\lambda\ge0$ and motion costs $q(u)\ge0$; or (ii)
 \emph{rational inattention}, $c_t(h_{<t},a)=\chi\,\IG_t(a\mid h_{<t})$ with a price $\chi>0$ per nat
 of information about the environment, in the spirit of Sims \cite{Sims2003}. An \emph{OAGSI policy}
 is a policy that maximizes $V^\pi_{\xi,c}:=\E^\pi_\xi\sum_t\gamma^{t-1}(r_t-c_t(h_{<t},a_t))$ (with
-$\gamma=1$ and $t\le m$ in the finite-horizon case). Capacity constraints such as
+$\gamma=1$ and $t\le T$ in the finite-horizon case). Capacity constraints such as
 $\Ac_t=\{(L,u)\colon\sum_{\lambda\in L}k_\lambda+k(u)\le B\}$, $k_\lambda,k(u)\ge0$, are part of the
 action sets.
 \end{definition}
 
 With $\chi\IG_t$ the cost of a lens is the mutual information it delivers, as in the theory of
 rational inattention, where the optimal attention strategy takes the logit (Gibbs) form
-(Section~\ref{sec:lenses}; \cite{Sims2003,MatejkaMcKay2015}).
+(Theorem~\ref{thm:lenses:ri}; \cite{Sims2003,MatejkaMcKay2015}).
 
 \begin{proposition}[Existence, Pareto optimality and the price of rational inattention]
 \label{prop:oagsi:price}
 Consider an OAGSI problem in the sense of Definition~\ref{def:oagsi:oagsi}.
 \begin{enumerate}
 \item[(a)] If every $\Ac_t$ is finite and the costs are of kind (i), or of kind (ii) with $\Mc$
-finite, then an OAGSI policy exists for every horizon $m$, and it is Pareto optimal for the
+finite, then an OAGSI policy exists for every horizon $T$, and it is Pareto optimal for the
 cost-adjusted values in the sense of Proposition~\ref{prop:oagsi:pareto}.
-\item[(b)] For costs of kind (ii) and every horizon $m$ or discount factor $\gamma$,
+\item[(b)] For costs of kind (ii) and every horizon $T$ or discount factor $\gamma$,
 $0\le\sup_\pi V^\pi_{\xi,0}-\sup_\pi V^\pi_{\xi,\chi\IG}\le\chi H(w)$: information costs at most
 the price of the budget.
 \item[(c)] If $\Ac_t\subseteq\Ac'_t$ for all $t$ (more lenses, motions or capacity) and
@@ -1428,7 +1446,11 @@ time, against $\frac1{1-\gamma}$ for the informed policy; its posterior stays at
 prediction of $\lambda_r$ stays at total variation distance $1-p$ from the truth, so it is neither
 asymptotically optimal nor asymptotically omni-observant. For $\gamma=0.9$ the threshold is
 $1/11\approx0.0909$; with $p=0.05$, $V_R=0.5+4.275=4.775<5$. As $\gamma\uparrow1$ the threshold
-tends to $0$. This is incomplete learning in optimal experimentation \cite{Rothschild1974}.
+tends to $0$. This is incomplete learning in optimal experimentation \cite{Rothschild1974}: the
+threshold is the value $\underline\pi=(1-\gamma)/(2-\gamma)$ of
+Proposition~\ref{prop:walker:incomplete} for the safe reward $\frac12$, $\theta_L=0$, $\theta_H=1$
+and the discount factor $\gamma$ (the proof of part (a) there applies verbatim with
+$\theta_H=1$), and here it is exact, because a single look reveals the environment.
 \end{example}
 
 \begin{remark}[Bayes optimality is not asymptotic optimality]\label{rem:oagsi:notao}
@@ -1611,6 +1633,8 @@ the history or of the environment.
 The pooled budget does not grow with the number of observers: observers add information only to the
 extent that their readings are not redundant. The next lemma quantifies redundancy; it is the
 information form of the statement that conditionally independent sensors cannot be synergistic.
+For a finitely-valued $\theta$ and readings with finitely many values it is
+Corollary~\ref{cor:lenses:nlenses}; we need it in general standard Borel spaces.
 
 \begin{lemma}[Redundant and synergistic observers]\label{lem:oagsi:redundancy}
 Let $\theta,Y^1,\dots,Y^k$ be random elements of standard Borel spaces. If $Y^1,\dots,Y^k$ are
@@ -1623,9 +1647,10 @@ If some $I(\theta;Y^i)=\infty$ there is nothing to prove. Otherwise, by the chai
 (Lemma~\ref{lem:prelim:chainrule}), $I(\theta;Y^{1:k})=\sum_iI(\theta;Y^i\mid Y^{<i})$ and
 $I(\theta,Y^{<i};Y^i)=I(\theta;Y^i)+I(Y^{<i};Y^i\mid\theta)=I(Y^{<i};Y^i)+I(\theta;Y^i\mid Y^{<i})$.
 Conditional independence gives $I(Y^{<i};Y^i\mid\theta)=0$, so all terms are finite and
-$I(\theta;Y^i\mid Y^{<i})=I(\theta;Y^i)-I(Y^{<i};Y^i)\le I(\theta;Y^i)$. For the failure, let
-$Y^1,Y^2$ be independent fair bits and $\theta:=Y^1\oplus Y^2$: then $I(\theta;Y^1)=I(\theta;Y^2)=0$
-while $I(\theta;Y^1,Y^2)=\log2$.
+$I(\theta;Y^i\mid Y^{<i})=I(\theta;Y^i)-I(Y^{<i};Y^i)\le I(\theta;Y^i)$. The failure is shown by
+the exclusive-or example in the proof of Proposition~\ref{prop:lenses:submodular}: for independent
+fair bits $Y^1,Y^2$ and $\theta:=Y^1\oplus Y^2$, $I(\theta;Y^1)=I(\theta;Y^2)=0$ while
+$I(\theta;Y^1,Y^2)=\log2$.
 \end{proof}
 
 With two identical readings $Y^1=Y^2=\theta$ of a fair bit, $I(\theta;Y^1)+I(\theta;Y^2)=2\log2$
@@ -1688,7 +1713,7 @@ the per-capita supply $x\sim\Nor(m_x,\sigma_x^2)$ are independent, $\sigma_\thet
 >0$, $\sigma_x\ge0$. A continuum of traders of mass one has utility $-\exp(-aW)$, $a>0$, and
 nonrandom initial wealth $W_0$; a fraction $\lambda\in(0,1]$ of the traders pays $c>0$ to observe
 $\theta$, the others observe only the price. Put $w_\lambda:=\theta-(a\sigma_\varepsilon^2/\lambda)
-(x-m_x)$, $V_\lambda:=\Var(u\mid w_\lambda)$ and $n:=\sigma_\theta^2/\sigma_\varepsilon^2$. A fraction
+(x-m_x)$, $V_\lambda:=\Var(u\mid w_\lambda)$ and $\mathrm{snr}:=\sigma_\theta^2/\sigma_\varepsilon^2$ (the signal-to-noise ratio). A fraction
 $\lambda\in[0,1]$ is an \emph{equilibrium of the information market} if no trader gains by switching:
 informed and uninformed traders have equal expected utilities if $0<\lambda<1$, the informed are
 not worse off if $\lambda=1$, and a trader who buys the information is not better off if $\lambda=0$.
@@ -1701,14 +1726,14 @@ $X_U=(\E[u\mid P_\lambda]-P_\lambda)/(aV_\lambda)$ maximize the respective expec
 $\E U_I/\E U_U=e^{ac}(\sigma_\varepsilon^2/V_\lambda)^{1/2}$; as utilities are negative, the informed
 are better off if and only if the ratio is less than $1$.
 \item[(c)] Let $\sigma_x>0$. The ratio is continuous and strictly increasing in $\lambda$, and it
-tends to $e^{ac}(1+n)^{-1/2}$ as $\lambda\downarrow0$. If $e^{2ac}<1+n$, it equals $1$ exactly at
+tends to $e^{ac}(1+\mathrm{snr})^{-1/2}$ as $\lambda\downarrow0$. If $e^{2ac}<1+\mathrm{snr}$, it equals $1$ exactly at
 $\lambda^\ast:=a\sigma_\varepsilon^2\sigma_x/(\sigma_\theta\sqrt{m^\ast})$ with
-$m^\ast:=(e^{2ac}-1)/(1+n-e^{2ac})$, and $\min\{\lambda^\ast,1\}$ is the unique equilibrium; if
-$e^{2ac}\ge1+n$, the unique equilibrium is $\lambda=0$.
-\item[(d)] Let $\sigma_x=0$ and $e^{2ac}<1+n$. Then $w_\lambda=\theta$ for every $\lambda\in(0,1]$:
+$m^\ast:=(e^{2ac}-1)/(1+\mathrm{snr}-e^{2ac})$, and $\min\{\lambda^\ast,1\}$ is the unique equilibrium; if
+$e^{2ac}\ge1+\mathrm{snr}$, the unique equilibrium is $\lambda=0$.
+\item[(d)] Let $\sigma_x=0$ and $e^{2ac}<1+\mathrm{snr}$. Then $w_\lambda=\theta$ for every $\lambda\in(0,1]$:
 the price is fully revealing and the ratio is $e^{ac}>1$, so the informed are worse off; at
 $\lambda=0$ the price is uninformative and a trader who acquires the information obtains the ratio
-$e^{ac}(1+n)^{-1/2}<1$. Hence no $\lambda\in[0,1]$ is an equilibrium: with costly information an
+$e^{ac}(1+\mathrm{snr})^{-1/2}<1$. Hence no $\lambda\in[0,1]$ is an equilibrium: with costly information an
 informationally efficient market cannot exist.
 \end{enumerate}
 \end{proposition}
@@ -1742,24 +1767,24 @@ expectations gives the ratio.
 
 (c) With $m_\lambda:=(a\sigma_\varepsilon^2/\lambda)^2\sigma_x^2/\sigma_\theta^2$ we have
 $\Var(\theta\mid w_\lambda)=\sigma_\theta^2m_\lambda/(1+m_\lambda)$, so
-$V_\lambda/\sigma_\varepsilon^2=1+nm_\lambda/(1+m_\lambda)$. As $m_\lambda$ decreases strictly from
+$V_\lambda/\sigma_\varepsilon^2=1+\mathrm{snr}\,m_\lambda/(1+m_\lambda)$. As $m_\lambda$ decreases strictly from
 $\infty$ as $\lambda$ increases, $V_\lambda$ decreases strictly and the ratio increases strictly,
-with limit $e^{ac}(1+n)^{-1/2}$ as $\lambda\downarrow0$. The ratio equals $1$ if and only if
-$nm_\lambda/(1+m_\lambda)=e^{2ac}-1$, i.e.\ $m_\lambda=m^\ast$, i.e.\ $\lambda=\lambda^\ast$. At
+with limit $e^{ac}(1+\mathrm{snr})^{-1/2}$ as $\lambda\downarrow0$. The ratio equals $1$ if and only if
+$\mathrm{snr}\,m_\lambda/(1+m_\lambda)=e^{2ac}-1$, i.e.\ $m_\lambda=m^\ast$, i.e.\ $\lambda=\lambda^\ast$. At
 $\lambda=0$ the price carries no information about $\theta$, and the computation of (b) with an
-uninformative price gives the ratio $e^{ac}(1+n)^{-1/2}$ for a deviating trader. If $e^{2ac}<1+n$,
+uninformative price gives the ratio $e^{ac}(1+\mathrm{snr})^{-1/2}$ for a deviating trader. If $e^{2ac}<1+\mathrm{snr}$,
 this is less than $1$, so $\lambda=0$ is not an equilibrium; if $\lambda^\ast\le1$, the informed are
 better off below $\lambda^\ast$, worse off above it, and indifferent at it; if $\lambda^\ast>1$, they
-are better off at $\lambda=1$. If $e^{2ac}\ge1+n$, the ratio exceeds $1$ for every $\lambda>0$, and
+are better off at $\lambda=1$. If $e^{2ac}\ge1+\mathrm{snr}$, the ratio exceeds $1$ for every $\lambda>0$, and
 $\lambda=0$ is an equilibrium.
 
 (d) For $\sigma_x=0$, $w_\lambda=\theta$, $V_\lambda=\sigma_\varepsilon^2$ and the ratio is $e^{ac}>1$
 for all $\lambda>0$, so $\lambda\in(0,1]$ is not an equilibrium; at $\lambda=0$ a deviating trader
-has the ratio $e^{ac}(1+n)^{-1/2}<1$, so $\lambda=0$ is not an equilibrium either.
+has the ratio $e^{ac}(1+\mathrm{snr})^{-1/2}<1$, so $\lambda=0$ is not an equilibrium either.
 \end{proof}
 
 For $a=1$, $c=0.1$, $\sigma_\theta^2=1$, $\sigma_\varepsilon^2=0.25$ and $\sigma_x^2=0.01$ we have
-$n=4$, $e^{2ac}=1.2214$, $m^\ast=0.05859$ and $\lambda^\ast=0.1033$: about one trader in ten buys
+$\mathrm{snr}=4$, $e^{2ac}=1.2214$, $m^\ast=0.05859$ and $\lambda^\ast=0.1033$: about one trader in ten buys
 the lens, and at $\lambda^\ast$ the conditional variance of the payoff given the price is
 $V_{\lambda^\ast}=e^{2ac}\sigma_\varepsilon^2=0.3054$. (A Monte Carlo simulation of $4\cdot10^6$ draws
 reproduces the ratio of (b) to three decimals.) Without supply noise the ratio is $e^{0.1}=1.1052$
@@ -1783,9 +1808,10 @@ rests on Theorem~\ref{thm:oagsi:bd}.
 \end{theorem}
 
 The absolute continuity in Theorem~\ref{thm:oagsi:kl} plays the role of dominance in
-Theorem~\ref{thm:oagsi:dominance}: a grain of truth in every observer's prior. For mean-field
-interactions of very many observers and for games with a continuum of players we refer to
-Section~\ref{sec:count}.
+Theorem~\ref{thm:oagsi:dominance}: a grain of truth in every observer's prior. Mean-field
+interactions of very many observers with a coordinator's broadcast are treated in
+Theorem~\ref{thm:count:chaos} and Corollary~\ref{cor:count:broadcast}, and mean-field games and
+economies with a continuum of agents in Remarks~\ref{rem:count:mfg} and~\ref{rem:count:aumann}.
 
 \Para{\thesection.12. Quantitative dependence on the count of data-nodes and on the dimension.}
 \emph{``Starlink Orders 1, \dots 5 work. Generalization to higher orders would but require a
@@ -1811,17 +1837,20 @@ differentiation of the Dirichlet series, which converges uniformly on $[s_0,\inf
 The decomposition of $H(\vartheta)$, $\vartheta$ taking values in the countable set
 $\bigsqcup_k\{k\}\times\Theta_k$, follows by taking expectations in
 $-\log\Prob(\vartheta=(k,\theta))=-\log\Prob(\mathsf n=k)-\log w_k(\theta)$, both terms on the right
-being nonnegative. In the uniform case $H(w_k)=k\log M$, and $\E\mathsf n=\sum_k
-k^{1-s}/\zeta(s)$ equals $\zeta(s-1)/\zeta(s)$ for $s>2$ and is infinite for $s\le2$.
+being nonnegative. In the uniform case $H(w_k)=k\log M$, and $\E\mathsf n=\zeta(s-1)/\zeta(s)$ for
+$s>2$, $\E\mathsf n=\infty$ for $1<s\le2$, by Corollary~\ref{cor:millennium:zetaprior}.
 \end{proof}
 
 For $s=2$, $H(\mathsf n)=\log(\pi^2/6)+2\cdot0.93755/1.64493=1.6376$ nats, and the count is $1$
 with probability $0.608$ and at most $5$ with probability $0.890$; for $s=3$, $H(\mathsf n)=0.6785$,
-$\E\mathsf n=1.3684$, and with binary node parameters $H(\vartheta)=0.6785+1.3684\log2=1.6270$
-nats. A zeta prior with $1<s\le2$ thus learns the count at a finite information cost, but the
-budget for the node parameters is infinite because the expected count is: heavy-tailed counts of
-nodes cannot be learned completely within a finite budget. The prime factorization of a zeta
-distributed count has independent exponents (Proposition~\ref{prop:millennium:zetaindep}).
+$\E\mathsf n=1.3684$ (Example~\ref{ex:millennium:zeta2}), and with binary node parameters
+$H(\vartheta)=0.6785+1.3684\log2=1.6270$ nats. A zeta prior with $1<s\le2$ thus learns the count at
+a finite information cost, but the entropy of the node parameters is infinite because the expected
+count is; as a history that identifies $\vartheta$ carries the information $H(\vartheta)$
+(Lemma~\ref{lem:prelim:entropy}(b)), heavy-tailed counts of nodes cannot be learned completely at a
+finite expected information cost. The tails, the moments and the independent prime exponents of a
+zeta distributed count are those of Proposition~\ref{prop:millennium:zetaindep} and
+Corollary~\ref{cor:millennium:zetaprior}.
 
 \begin{theorem}[Information in Gaussian linear environments; Bayesian D-optimality]
 \label{thm:oagsi:gaussmi}
@@ -1904,9 +1933,7 @@ in particular $I(\theta;Y)\sim K_\alpha(N/\sigma^2)^{1/(2\alpha)}$ as $N\to\inft
 
 \begin{proof}
 The pairs $(\theta_j,Y_j)$ are independent, and the divergence of product measures on a countable
-product is the sum of the divergences of the factors (Lemma~\ref{lem:prelim:chainrule}(c); the
-divergence is the supremum of the divergences of the finite-dimensional marginals
-\cite{Pinsker1964,PolyanskiyWu2025}); hence
+product is the sum of the divergences of the factors (Lemma~\ref{lem:prelim:chainrule}(c)); hence
 $I(\theta;Y)=\sum_jI(\theta_j;Y_j)=\sum_jf(j)$ with $f(x):=\frac12\log(1+cx^{-2\alpha})$ by the case
 $d=N=1$ of Theorem~\ref{thm:oagsi:gaussmi}. As $f$ decreases, $\int_1^\infty f\le\sum_jf(j)\le
 \int_0^\infty f$. The substitution $x=c^{1/(2\alpha)}y$ and an integration by parts give
@@ -1931,9 +1958,9 @@ be indexed by a finite ground set $G$, reading $g$ returning $\ip{x_g}\theta+\va
 independent $\Nor(0,\sigma^2)$ noise (repeated readings of one lens are distinct elements of $G$),
 and let $F(S):=I(\theta;Y_S)$ for $S\subseteq G$. Then $F(S\cup\{g\})-F(S)=\frac12\log(1+\sigma^{-2}
 x_g^\top\Sigma_Sx_g)$ for $g\notin S$, where $\Sigma_S$ is the posterior covariance given $Y_S$; $F$ is
-nondecreasing and submodular. Consequently the greedy selection of $k$ readings attains at least
-$(1-1/e)\max_{\abs S\le k}F(S)$ \cite{Nemhauser1978,KrauseGuestrin2005}; see
-Section~\ref{sec:config}.
+nondecreasing and submodular. Consequently, by Theorem~\ref{thm:config:greedy}, the greedy
+selection of $k$ readings attains at least $(1-1/e)\max_{\abs S\le k}F(S)$
+\cite{Nemhauser1978,KrauseGuestrin2005}.
 \end{proposition}
 
 \begin{proof}
@@ -1944,6 +1971,10 @@ increments are nonnegative. If $S\subseteq T$, then $\Sigma_T^{-1}=\Sigma_S^{-1}
 \in T\setminus S}x_hx_h^\top\succeq\Sigma_S^{-1}$, hence $\Sigma_T\preceq\Sigma_S$ and the increment
 of $g$ at $T$ is at most its increment at $S$: this is submodularity.
 \end{proof}
+
+The readings are conditionally independent given $\theta$; for finitely-valued conditionally
+independent readings the same submodularity is Proposition~\ref{prop:lenses:submodular}, and
+without conditional independence it may fail (the exclusive-or example given there).
 
 \begin{example}[Choosing two of three lenses]\label{ex:oagsi:design}
 Let $d=2$, $\tau=\sigma=1$, and let three lenses read $\theta_1$, $(\theta_1+\theta_2)/\sqrt2$ and
@@ -2001,8 +2032,9 @@ prevents prices from being fully informative (Proposition~\ref{prop:oagsi:gs}). 
 \cite[p.~26]{FP}, \emph{``Build the mathematics at a level that transcends those of the solutions to
 the millenium-problems''}, is not a mathematical statement; it is recorded here as an aim. No result
 of this section bears on the Millennium Prize Problems, which remain open except for the Poincaré
-conjecture (Section~\ref{sec:millennium}); the order in which \FP{} proposes to study the scripts
-leading to OAGSI is formalized in Section~\ref{sec:plan}. We formulate two directions in which the
+conjecture (Problem~\ref{prob:millennium:poincare}); the order in which \FP{} proposes to study
+the scripts leading to OAGSI is formalized in Section~\ref{sec:plan} (Definition~\ref{def:plan:plan}).
+We formulate two directions in which the
 present formalization asks for further work; we make no claim about their difficulty.
 
 \begin{problem}[Rates for lens worlds]\label{prob:oagsi:rates}
@@ -2045,4 +2077,5 @@ $K_\alpha(N/\sigma^2)^{1/(2\alpha)}$ for infinite-dimensional nodes
 design and has diminishing returns (Proposition~\ref{prop:oagsi:submod}). In markets, the per-trader
 quantities of Kyle's and of Grossman and Stiglitz's one-asset models do not involve the count of
 nodes; their many-asset and many-trader versions belong to the large-market theory of
-Section~\ref{sec:count} and to the high-dimensional portfolio theory of Section~\ref{sec:highdim}.
+Section~\ref{sec:count} (Theorem~\ref{thm:count:apt}) and to the high-dimensional portfolio theory
+of Section~\ref{sec:highdim} (Theorem~\ref{thm:highdim:gmv}).

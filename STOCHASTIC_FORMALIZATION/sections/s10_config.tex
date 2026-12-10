@@ -75,19 +75,23 @@ ascent, the heavy-ball method, whose ``velocity'' is a momentum, policy gradient
 clipped surrogate of PPO and the natural gradient (\S\thesection.5). A search over finitely many
 configurations is a multi-armed bandit, and a search over a continuum of hyperparameters is Bayesian
 optimization with Gaussian processes (\S\thesection.6). Algorithms~1--3 of \FP{} are restated with
-what each of their steps provably delivers (\S\thesection.7), and the trade-off ``multiple small
-networks versus one big network'' is selection by hold-out and forecast combination
-(\S\thesection.8). ``One-to-one translatable'' decision problems are read as isomorphic Markov
-decision processes, which carry optimal policies and the laws of returns into each other, and a
+what each of their steps provably delivers (\S\thesection.7), and the trade-off of ``training
+multiple small networks versus training one big network'' is selection by hold-out and forecast
+combination (\S\thesection.8). Decision problems that are ``one-to-one translatable'' are read as
+isomorphic Markov decision processes, which carry optimal policies and the laws of returns into each
+other, and a
 ``distance between network specifications'' reduces a search over exponentially many specifications
 to a search over a net (\S\thesection.9). A report of ``superior performance'' becomes a paired test
 with multiplicity control, and ``performance monitoring'' becomes sequential detection of a change
-in distribution (\S\thesection.10). As in Section~\ref{sec:obscnn}, the
-layer count that \FP{} calls $n$ is denoted $m$, since $n$ is the number of data-nodes
-(Definition~\ref{def:prelim:nodes}); \FP's $p(a|s)$ is our kernel $P(\cdot\mid s,a)$
-(Section~\ref{sec:walker}). The value of a lens and rational inattention are treated in
-Section~\ref{sec:lenses}, the Kalman filter in Section~\ref{sec:obscnn}, high-dimensional regression
-in Section~\ref{sec:highdim}, and the Black--Scholes model in Section~\ref{sec:continuum}.
+in distribution (\S\thesection.10). As for the depth of the obs-CNN tree
+(Definition~\ref{def:obscnn:tree}), the layer count that \FP{} calls $n$ is denoted $m$, since $n$ is
+the number of data-nodes (Definition~\ref{def:prelim:nodes}); elsewhere in this section the letter $n$
+indexes iterations, evaluations and time steps, and the count of data-nodes enters only in the closing
+paragraph of the section. \FP's $p(a|s)$ is our kernel $P(\cdot\mid s,a)$ (Definition~\ref{def:walker:mdp}). The
+value of a lens and rational inattention are treated in Theorems~\ref{thm:lenses:garbling}
+and~\ref{thm:lenses:ri}, the Kalman filter in Theorem~\ref{thm:obscnn:kalman}, high-dimensional
+regression in Theorems~\ref{thm:highdim:lasso} and~\ref{thm:highdim:dml}, and the Black--Scholes model
+in Theorem~\ref{thm:continuum:bs}.
 
 \Para{\thesection.1. Calibration of pricing models as a statistical inverse problem.} In financial
 mathematics, to calibrate a model is to choose its parameters so that it reproduces the observed
@@ -149,7 +153,8 @@ $\sqrt N(\sigma_{\mathrm{imp}}(c_N)-\sigma_0)\convd\Nor(0,s^2/C'(\sigma_0)^2)$.
 \begin{proof}
 Since $d_+^2-d_-^2=(d_+-d_-)(d_++d_-)=\sigma\sqrt T\cdot2(\log(S/K)+rT)/(\sigma\sqrt T)$, we have
 $\varphi(d_-)/\varphi(d_+)=e^{(d_+^2-d_-^2)/2}=(S/K)e^{rT}$, that is,
-$S\varphi(d_+)=Ke^{-rT}\varphi(d_-)$. Hence
+$S\varphi(d_+)=Ke^{-rT}\varphi(d_-)$, the identity used in the proof of
+Theorem~\ref{thm:continuum:bs}(b). Hence
 $C'(\sigma)=S\varphi(d_+)\partial_\sigma d_+-Ke^{-rT}\varphi(d_-)\partial_\sigma
 d_-=S\varphi(d_+)\partial_\sigma(d_+-d_-)=S\varphi(d_+)\sqrt T$. As $\sigma\to\infty$, $d_+\to\infty$
 and $d_-\to-\infty$, so $C(\sigma)\to S$. As $\sigma\downarrow0$, both $d_\pm$ tend to $+\infty$,
@@ -245,10 +250,10 @@ dividends and the call prices $C(K,T)$ are smooth in strike and maturity, then
 $\sigma_{\mathrm{loc}}^2(K,T)=2(\partial_TC+rK\partial_KC)/(K^2\partial^2_{KK}C)$ \cite{Dupire1994};
 we do not reproduce the derivation. Calibrating the function $\sigma_{\mathrm{loc}}$ is a calibration
 problem with an infinite-dimensional parameter, and Dupire's formula exhibits its ill-posedness: it
-requires the second strike derivative of noisy data. Since $C(K,T)=e^{-rT}\E^\Q(S_T-K)^+$, if $S_T$
-has a continuous law then $\partial_KC=-e^{-rT}\Q(S_T>K)$ by dominated convergence, and if $S_T$
-has a continuous density $q$ under $\Q$, then $e^{rT}\partial^2_{KK}C=q(K)$, the risk-neutral
-density; in the Black--Scholes model, by the identity in the proof of
+requires the second strike derivative of noisy data. By the Breeden--Litzenberger identities
+(Proposition~\ref{prop:continuum:bl}), if $S_T$ has a continuous density $q$ on $(0,\infty)$ under $\Q$
+and $\E^\Q S_T<\infty$, then $\partial_KC=-e^{-rT}\Q(S_T>K)$ and $e^{rT}\partial^2_{KK}C=q(K)$, the
+risk-neutral density; in the Black--Scholes model, by the identity in the proof of
 Proposition~\ref{prop:config:impvol}, $\partial^2_{KK}C=e^{-rT}\varphi(d_-)/(K\sigma\sqrt T)$.
 \end{remark}
 
@@ -258,7 +263,8 @@ estimate $(C(K+h)-2C(K)+C(K-h))/h^2$ of $\partial^2_{KK}C$ has error standard de
 and bias $\frac{h^2}{12}\partial^4_KC+O(h^4)$. For Black--Scholes prices with $S=K=100$, $r=0.05$,
 $\sigma=0.2$, $T=1$, the target is $\partial^2_{KK}C=e^{-0.05}\varphi(0.15)/20=0.018762$. With
 $s=0.01$ and $h=1$ the noise standard deviation is $0.0245$, larger than the target itself; with
-$h=5$ it is $0.00098$ and the bias is $-0.000096$; with $h=10$ they are $0.000245$ and $-0.000378$.
+$h=5$ it is $0.00098$ and the bias is $-0.000096$; with $h=10$ they are $0.000245$ and $-0.000378$
+(the noiseless second differences are those computed after Proposition~\ref{prop:continuum:bl}).
 By analogy, the step $h$ plays a role similar to that of $\alpha$ in Theorem~\ref{thm:config:tikhonov}(c): too
 little smoothing lets noise dominate, too much creates bias.
 \end{example}
@@ -347,9 +353,10 @@ at $\theta_0$.
 
 For maximum likelihood, $q=\log p_\theta$; if the law $P$ of the data has a density $p$ with
 $\E\abs{\log p(X_1)}<\infty$, then $Q(\theta)=\E\log p_\theta(X_1)=\E\log p(X_1)-\KL(P\Vert P_\theta)$ is
-maximized at the parameters closest to $P$ in Kullback--Leibler divergence; when the model is
-misspecified, these are the pseudo-true parameters of the \emph{``simulated mirages''}
-\cite[p.~14]{FP} of Section~\ref{sec:lenses}. The fit of the generative model in Algorithm~\ref{alg:config:first} below
+maximized at the parameters closest to $P$ in Kullback--Leibler divergence
+(Lemma~\ref{lem:lenses:kl}); when the model is misspecified, these are the pseudo-true parameters of
+the \emph{``simulated mirages''} \cite[p.~14]{FP} (Definition~\ref{def:lenses:mirage}), to which
+quasi-maximum likelihood converges (Theorem~\ref{thm:lenses:qmle}). The fit of the generative model in Algorithm~\ref{alg:config:first} below
 is of this kind.
 
 \begin{theorem}[Asymptotic normality; {\cite[Theorem~5.23]{vanderVaart1998}}]\label{thm:config:sandwich}
@@ -578,7 +585,8 @@ $-\norm{\bar g_N(\cdot,\bar\gamma)}^2$ on a compact parameter set on which $\the
 unique zero of $m(\cdot,\bar\gamma)$ and the uniform law of large numbers holds), it converges to
 $\theta(\bar\gamma)$, and the error of a fixed calibration is of first order in $\bar\gamma-\gamma_0$
 unless $G_\gamma=0$. The condition $G_\gamma=0$ is the orthogonality that makes
-debiased machine learning work (Section~\ref{sec:highdim}): a second step whose estimating equation
+debiased machine learning work (Proposition~\ref{prop:highdim:orth} and
+Theorem~\ref{thm:highdim:dml}): a second step whose estimating equation
 is insensitive to the calibration needs neither the correction \eqref{eq:config:mt} nor a precise
 calibration.
 
@@ -613,7 +621,9 @@ $(s-q)(q+s+2r)=s^2-q^2+2r(s-q)=2r(q+s)$. Finally $ra^{*2}=q(1-a^*)$ gives
 $N(a^*)=q(1-a^*)(2-a^*)$ and $v(a^*)=q(1-a^*)/a^*=ra^*$.
 \end{proof}
 
-For $q=0.01$ and $r=1$ we get $a^*=0.0951$ and $v(a^*)=0.0951$, whereas a sluggish gain $a=0.02$ gives
+For $q=1$ and $r=2$ we get $a^*=\frac12$ and $v(a^*)=1$, the exponentially weighted moving average and
+the filtered variance of the local level model of Example~\ref{ex:obscnn:locallevel}. For $q=0.01$ and
+$r=1$ we get $a^*=0.0951$ and $v(a^*)=0.0951$, whereas a sluggish gain $a=0.02$ gives
 $v=0.2526$ (lag) and a nervous gain $a=0.5$ gives $v=0.3367$ (noise). For a constant parameter, $q=0$,
 \eqref{eq:config:track} becomes $ar/(2-a)$, which decreases to $0$ as $a\downarrow0$: no constant gain
 is optimal, and decreasing gains, the running mean $a_t=1/t$ being the simplest, are needed. This is
@@ -832,8 +842,10 @@ S_j\cup\{y_1,\dots,y_{i-1}\})\le\sum_{i\le r}\Delta(y_i\mid S_j)$ by diminishing
 The ratio in \eqref{eq:config:ratio} is a variant, restricted to the greedy sets, of the
 submodularity ratio of Das and Kempe, who prove the guarantee $1-e^{-\gamma}$ for forward regression
 \cite{DasKempe2011}. Mutual information between a target and conditionally independent readings is
-submodular (Section~\ref{sec:lenses}), and so is the information of Gaussian linear readings
-(Section~\ref{sec:oagsi}); the variance explained by a linear predictor is not.
+submodular (Proposition~\ref{prop:lenses:submodular}), and so is the information of Gaussian linear
+readings (Proposition~\ref{prop:oagsi:submod}), so that exact greedy selection of lenses attains the
+fraction $1-1/e$ in both cases; the variance explained by a linear predictor is not submodular
+(Example~\ref{ex:config:suppressor}).
 
 \begin{example}[Two feature identifiers worthless alone]\label{ex:config:suppressor}
 Let $(X_1,X_2,X_3)$ be centred Gaussian feature identifiers with unit variances,
@@ -1085,7 +1097,8 @@ achieve the same reduction, at the price of a stationary variance multiplied by 
 curvatures of a quadratic criterion lie in $[h_-,h_+]$, the choice $a=4/(\sqrt{h_+}+\sqrt{h_-})^2$,
 $\sqrt\beta=(\sqrt{h_+}-\sqrt{h_-})/(\sqrt{h_+}+\sqrt{h_-})$ of Polyak \cite{Polyak1964} gives
 $ah_\mp=(1\mp\sqrt\beta)^2$, so that every curvature in $(h_-,h_+)$ lies in the complex regime of
-(d) and every direction is forgotten at the rate $\sqrt\beta$, against $(h_+-h_-)/(h_++h_-)$ for the
+(d) and every direction is forgotten at the rate $\sqrt\beta$ (at $h_\pm$, where the root is double,
+up to a factor linear in $k$), against $(h_+-h_-)/(h_++h_-)$ for the
 best constant step $2/(h_-+h_+)$ without momentum; for isotropic noise the stationary variances follow
 from (b) direction by direction. Finally, under the scaling $1-\beta=\gamma\Delta$, $ah=\kappa\Delta^2$
 with $\gamma,\kappa>0$ fixed and $\Delta\downarrow0$, \eqref{eq:config:hb} is a semi-implicit Euler
@@ -1323,7 +1336,8 @@ $\Delta_c/\mathrm{kl}$ is at most $1/(2\Delta_c)$, and UCB1's constant $8/\Delta
 factor of at least $16$; refined indices attain the Lai--Robbins constant, and Thompson sampling,
 which evaluates a configuration with the posterior probability that it is optimal
 \cite{Thompson1933}, has regret guarantees of the same logarithmic order
-\cite{LattimoreSzepesvari2020}; for general environments see Section~\ref{sec:oagsi}.
+\cite{LattimoreSzepesvari2020}; in countable classes of general reactive environments it is
+asymptotically optimal in mean under the hypotheses of Theorem~\ref{thm:oagsi:ts}.
 
 \begin{example}[Three configurations]\label{ex:config:ucb}
 Let $J=(0.9,0.8,0.5)$ with Bernoulli scores and $n=10^4$ evaluations. The bound of
@@ -1368,6 +1382,11 @@ along any enumeration of an infinite $\mathcal C$. Since $\sum_c2e^{-2Nr_c^2}=\s
 c)\ge\hat J(\hat c)-r_{\hat c}\ge\hat J(c)-r_c\ge J(c)-2r_c$ for every $c$.
 \end{proof}
 
+The simultaneous deviation bounds in this proof are those of
+Proposition~\ref{prop:prelim:manynodes}(a),(b), there for identically distributed observations at
+finitely or countably many nodes; here the scores of a configuration need only be independent, and the
+theorem adds the guarantee for the selected configuration and the bound in expectation.
+
 For $K=100$ configurations, $N=1000$ evaluations each and $\delta=0.05$ the loss of (a) is at most
 $0.129$, and in expectation at most $0.103$; for $K=2^{20}$ it is at most $0.187$. The statistical price
 of a large search space is logarithmic in $K$; its computational price, $KN$ trainings and
@@ -1396,21 +1415,6 @@ $\sum_na_n^2<\infty$.
 For a continuum of hyperparameters, smoothness is modelled by a Gaussian-process prior, and Bayesian
 optimization evaluates where the posterior makes improvement plausible.
 
-\begin{lemma}[Gaussian conditioning]\label{lem:config:gausscond}
-Let $(U,W)$ be a Gaussian vector in $\R^{a+b}$ with means $m_U,m_W$ and covariance blocks
-$\Sigma_{UU},\Sigma_{UW},\Sigma_{WW}$, $\Sigma_{WW}$ nonsingular. Then the conditional law of $U$ given
-$W$ is $\Nor\bigl(m_U+\Sigma_{UW}\Sigma_{WW}^{-1}(W-m_W),\ \Sigma_{UU}-\Sigma_{UW}\Sigma_{WW}^{-1}
-\Sigma_{WU}\bigr)$.
-\end{lemma}
-
-\begin{proof}
-$Z=U-\Sigma_{UW}\Sigma_{WW}^{-1}W$ is jointly Gaussian with $W$ and $\Cov(Z,W)=\Sigma_{UW}-\Sigma_{UW}
-\Sigma_{WW}^{-1}\Sigma_{WW}=0$, so $Z$ and $W$ are independent. Given $W$, therefore,
-$U=Z+\Sigma_{UW}\Sigma_{WW}^{-1}W$ has the law of $Z$ shifted by $\Sigma_{UW}\Sigma_{WW}^{-1}W$, with
-mean $m_U+\Sigma_{UW}\Sigma_{WW}^{-1}(W-m_W)$ and covariance $\Cov Z=\Sigma_{UU}-\Sigma_{UW}
-\Sigma_{WW}^{-1}\Sigma_{WU}$.
-\end{proof}
-
 \begin{proposition}[Gaussian-process posterior along a sequential design]\label{prop:config:gp}
 Let $\mathcal D$ be a finite set of hyperparameter values, $f=(f(x))_{x\in\mathcal D}$ a centred Gaussian
 vector with covariance $k(x,x')$, and $Y_s=f(x_s)+\varepsilon_s$, $s\le t$, with \iid\
@@ -1425,8 +1429,9 @@ realized design \textup(for fixed designs, \cite{RasmussenWilliams2006}\textup).
 
 \begin{proof}
 For a fixed design, $(f,Y_{1:t})$ is a centred Gaussian vector with $\Cov(Y_{1:t})=\mathbf K_t+
-\sigma^2I_t$, which is nonsingular, and $\Cov(f(x),Y_{1:t})=k_t(x)^\top$; apply
-Lemma~\ref{lem:config:gausscond}. For a sequential design, $Y_s$ given $(f,Y_{1:s-1})$ is
+\sigma^2I_t$, which is nonsingular, and $\Cov(f(x),Y_{1:t})=k_t(x)^\top$; apply the Gaussian
+conditioning formula, Lemma~\ref{lem:obscnn:gausscond}, in which the Moore--Penrose inverse is now the
+inverse. For a sequential design, $Y_s$ given $(f,Y_{1:s-1})$ is
 $\Nor(f(x_s),\sigma^2)$, so the conditional density of $Y_{1:t}$ given $f$ is $\prod_{s\le t}
 \varphi_\sigma(y_s-f(\chi_s(y_{1:s-1})))$, $\varphi_\sigma$ the $\Nor(0,\sigma^2)$ density. By Bayes'
 formula the posterior law of $f$ has, with respect to the prior law of $f$, a density proportional to
@@ -1441,7 +1446,8 @@ $\sum_{s\le T}(\max f-f(x_s))\le\sqrt{C_1T\beta_T\gamma_T}$ for all $T$, where $
 and $\gamma_T=\max_{\abs A\le T}I(Y_A;f)=\max_{\abs A\le T}\frac12\log\det(I+\sigma^{-2}\mathbf K_A)$
 is the maximal information gain; for the squared-exponential kernel on a compact convex subset of $\R^d$,
 $\gamma_T=O((\log T)^{d+1})$ \cite{Srinivas2010}. The regret is sublinear, and the information gain
-$\gamma_T$ connects hyperparameter search to the information budget of Section~\ref{sec:oagsi}.
+$\gamma_T$ connects hyperparameter search to the information budget of
+Theorem~\ref{thm:oagsi:budget}.
 
 \begin{example}[A three-point posterior]\label{ex:config:gp}
 Let $\mathcal D=\{0,0.001,\dots,1\}$ (a learning-rate scale), $k(x,x')=\exp(-(x-x')^2/(2\cdot0.2^2))$,
@@ -1464,7 +1470,7 @@ the observations encoded by $\CrossDL_{\Df}$, an extremum estimator (\S\thesecti
 followed by what it provably delivers. Configurations are compared by a \emph{reference criterion},
 the expected value of a score in $[0,1]$ common to all configurations, such as the normalized
 generation quality at the end of an episode; training returns under different loss-configurations are
-not comparable, since difference rewards telescope (Section~\ref{sec:walker}).
+not comparable, since difference rewards telescope (Theorem~\ref{thm:walker:shaping}(a)).
 
 \begin{algorithm}[htbp]
 \caption{First Preliminary Algorithm (statistical form).}\label{alg:config:first}
@@ -1509,9 +1515,16 @@ Lipschitz, and Theorem~\ref{thm:config:sga} applies. (c) is Corollary~\ref{cor:c
 conditionally on the navigation step.
 \end{proof}
 
-By the simulation lemma of Section~\ref{sec:walker}, (a) controls the difference between returns
-computed in $\hat P_E$ and in $P$; misspecification of the generative family is the subject of
-Section~\ref{sec:lenses}, where $\phi^*$ is the pseudo-true parameter.
+The estimator $\hat P_E$ of (a) is the maximum likelihood estimator of the kernel, by the argument
+of Proposition~\ref{prop:walker:mle}(a): up to factors free of $P$, the likelihood of the $E$ independent
+transitions is $\prod_eP(s'_e\mid s_e,a_e)$. For rewards $r(s,a)$ that do not depend on the successor state,
+the simulation lemma (Theorem~\ref{thm:walker:simulation}(c)) bounds the difference between the $H$-step
+returns of a stationary policy computed in $\hat P_E$ and in $P$ by $\norm r_\infty\varepsilon_EH(H-1)/2$,
+where $\varepsilon_E=\max_{s,a}\norm{\hat P_E(\cdot\mid s,a)-P(\cdot\mid s,a)}_1\to0$ almost surely by
+(a); the number of exploring starts that guarantees a prescribed loss with a prescribed confidence is
+Corollary~\ref{cor:walker:samplecomplexity}. Misspecification of the generative family is the subject
+of Definition~\ref{def:lenses:mirage} and Theorem~\ref{thm:lenses:qmle}, where $\phi^*$ is the
+pseudo-true parameter.
 
 \begin{algorithm}[htbp]
 \caption{Second Preliminary Algorithm (statistical form).}\label{alg:config:second}
@@ -1711,15 +1724,18 @@ $\Prob'^{\pi'}_{\nu'}$ have the same law, and so have the returns, not only thei
 policies of $\mathfrak M$ onto those of $\mathfrak M'$ that preserves the properties of being Markov,
 stationary and deterministic. Hence $V'^*\circ\mathfrak s=V^*$, and $\pi$ is optimal, or
 $\epsilon$-optimal at $s$, if and only if $\pi'$ is optimal, or $\epsilon$-optimal at $\mathfrak s(s)$.
-\item[(c)] Let $\mathfrak M$ and $\mathfrak M'$ have the horizon $T$. For $E\in\N$ let $\mathfrak
-M^{(E)}$ be the problem of $E$ successive episodes, each started afresh from $\nu$: the MDP with states
-$(e,t,s)$, $1\le e\le E$, $0\le t\le T$, $s\in\Sp$, and an absorbing state $\dagger$, in which $s$ moves
-by $P$ with rewards $r$ while $t<T$, and $(e,T,s)$ leads with reward $0$ to $(e+1,0,s_0)$, $s_0\sim\nu$,
-if $e<E$, and to $\dagger$ if $e=E$; let $\mathfrak M'^{(E)}$ be built in the same way from $\mathfrak
-M'$ and $\nu'$. Then $(e,t,s)\mapsto(e,t,\mathfrak s(s))$, $\dagger\mapsto\dagger$, with the action
-bijections $\mathfrak a_s$, is an isomorphism $\mathfrak M^{(E)}\to\mathfrak M'^{(E)}$. A learner run for
-$E$ episodes is a policy of $\mathfrak M^{(E)}$, and a learner and its transport have the same joint law
-of the $E$ episode returns: their learning curves agree in law.
+\item[(c)] Let $\mathfrak M$ and $\mathfrak M'$ have the horizon $T$ and the discount factor
+$\gamma\in[0,1]$. For $E\in\N$ let $\mathfrak M^{(E)}$ be the problem of $E$ successive episodes, each
+started afresh from $\nu$: the MDP with horizon $E(T+1)$, discount factor $1$, states $(e,t,s)$, $1\le
+e\le E$, $0\le t\le T$, $s\in\Sp$, an absorbing state $\dagger$ with reward $0$ and initial states
+$(1,0,s_0)$, $s_0\sim\nu$, in which, while $t<T$, $s$ moves by $P$ to $(e,t+1,s')$ with reward
+$\gamma^tr(s,a,s')$, and $(e,T,s)$ leads with reward $0$ to $(e+1,0,s_0)$, $s_0\sim\nu$, if $e<E$, and to
+$\dagger$ if $e=E$; let $\mathfrak M'^{(E)}$ be built in the same way from $\mathfrak M'$ and $\nu'$. Then
+$(e,t,s)\mapsto(e,t,\mathfrak s(s))$, $\dagger\mapsto\dagger$, with the action bijections $\mathfrak a_s$
+at the states $(e,t,s)$ and any bijection at $\dagger$, is an isomorphism $\mathfrak
+M^{(E)}\to\mathfrak M'^{(E)}$. A learner run for $E$ episodes is a policy of $\mathfrak M^{(E)}$, and a
+learner and its transport have the same joint law of the $E$ episode returns: their learning curves
+agree in law.
 \end{enumerate}
 \end{theorem}
 
@@ -1767,9 +1783,10 @@ $J^{\mathrm{pl}}\circ\mathfrak s=J$, all policies still have equal values, by th
 expected return above, but the laws of the returns, and with them the risks of the constructions, may
 differ. Coarser equivalences of MDPs that aggregate states and still preserve optimal policies, such as
 stochastic bisimulations, are studied in \cite{Givan2003}. (ii) If the components must occupy
-distinct cells, the numbers of admissible actions decrease with the depth, and for deterministic scores the decision trees of construction and placement are not
-isomorphic \cite{FF1}; an exact translation then requires a different construction problem, such as one
-in which no layer choice may be repeated. (iii) By Theorem~\ref{thm:config:iso}(c), a demonstration
+distinct cells, the numbers of admissible actions decrease with the depth, and for deterministic
+scores and depth $m\ge2$ the decision trees of construction and placement are not isomorphic, since
+already at depth $2$ they have $q^2$ and $q(q-1)$ vertices \cite{FF1}; an exact translation then
+requires a different construction problem, such as one in which no layer choice may be repeated. (iii) By Theorem~\ref{thm:config:iso}(c), a demonstration
 that a learner is effective on one problem, in the sense of the law of its learning curve, is a
 demonstration for the transported learner on every isomorphic problem: this is the precise sense in
 which \emph{``A similar demonstration would have to show the same effectivity for lens construction''}
@@ -1784,8 +1801,8 @@ depends on the encoding, and an isomorphism of the decision problems transfers i
 the encodings are transported as well.
 \end{remark}
 
-When the kernels correspond only approximately, the simulation lemma of Section~\ref{sec:walker}
-bounds the loss of a transported policy.
+When the kernels correspond only approximately, the simulation lemma,
+Theorem~\ref{thm:walker:simulation}(b), bounds the loss of a transported policy.
 
 \begin{corollary}[Approximate translations]\label{cor:config:approxiso}
 Let $\mathfrak M=(\Sp,\Ac,P,r,\gamma)$ and $\mathfrak M'=(\Sp',\Ac',P',r',\gamma)$ be MDPs with finite
@@ -2054,10 +2071,10 @@ thus $\bar D(\tau^{\mathrm C}_A)=\E_0\tau^{\mathrm C}_A\le(\log A+\bar\ell)/I$.
 $\varpi\to\infty$ \cite{Lorden1971}, so that under the hypothesis of (c) the CUSUM procedure is
 first-order optimal by (b)--(c); the
 infimum is attained, for every $\varpi$ for which a CUSUM threshold with $\E_\infty\tau^{\mathrm C}_A=\varpi$
-exists, by that CUSUM procedure \cite{Moustakides1986}; and a Shiryaev--Roberts procedure with a suitable
-randomized initial value is almost minimax for the criterion $\sup_\nu\E_\nu[\tau-\nu\mid\tau>\nu]$, its
-excess over the minimax value tending to $0$ as $\varpi\to\infty$ \cite{Pollak1985}. We do not reproduce
-the proofs of (d).
+exists, by that CUSUM procedure \cite{Moustakides1986}; and, under further regularity conditions on the
+law of $\ell_1$, a Shiryaev--Roberts procedure with a suitable randomized initial value is almost minimax
+for the criterion $\sup_\nu\E_\nu[\tau-\nu\mid\tau>\nu]$, its excess over the minimax value tending to
+$0$ as $\varpi\to\infty$ \cite{Pollak1985}. We do not reproduce the proofs of (d).
 \end{enumerate}
 \end{theorem}
 
@@ -2135,7 +2152,7 @@ node and $nK_0$ trainings: additivity turns exponential into linear search. Adap
 against $K_0^n$ by itself, since the Lai--Robbins bound is additive over configurations
 (Remark~\ref{rem:config:precision9}); and an encoder of depth $m$ with $q$ admissible layer
 specifications per layer gives $K=q^m$ configurations, so the UCB1 bound and the asymptotic lower bound
-$J^*(1-J^*)(K-1)$ on $R_n/\log n$ are exponential in the depth, whereas the selection error of hold-out
+$J^*(1-J^*)(K-1)$ on the regret after $t$ evaluations divided by $\log t$ are exponential in the depth, whereas the selection error of hold-out
 grows only like $\sqrt{m\log q}$. Greedy selection over $U=\bigsqcup_vU_v$ needs at most
 $k\sum_v\abs{U_v}$ gain evaluations, and its guarantee in Theorem~\ref{thm:config:greedy} depends on $n$
 and on the dimensions only through the submodularity ratio in \eqref{eq:config:ratio}, which can
@@ -2151,7 +2168,7 @@ $\E W_v=1$ and asymptotic variance $1$ for each $\hat\gamma_v$, then $G_\theta=-
 $G_\gamma=-(1,\dots,1)$, and for $\kappa=1$ the correction equals $n$: the two-step variance grows
 linearly in the dimension of the first step. If the number of calibrated constants
 grows proportionally to the sample size, the first step is inconsistent and the theorem does not apply,
-which is the incidental-parameter problem of Section~\ref{sec:count}. Random counts (R3) enter
+which is the incidental-parameter problem of Proposition~\ref{prop:count:neymanscott}. Random counts (R3) enter
 conditionally: all bounds hold given an independent count $\mathsf n$, with $K$ and $N$ allowed to
 depend on it. For growing counts (R4), Theorem~\ref{thm:config:holdout} at time $t$ with confidence
 $\delta/(t(t+1))$ yields, simultaneously for all $t$ with probability at least $1-\delta$, the errors
@@ -2161,24 +2178,27 @@ relative to each configuration $c$ the price is $2r_c=\sqrt{2\log(2/(\pi(c)\delt
 Lemma~\ref{lem:config:ulln} and
 Theorem~\ref{thm:config:consistency} require only a compact metric parameter space, such as a countable
 product of compact node parameter spaces with a product metric. Isomorphisms act node by node: if the
-nodes evolve independently, a family of isomorphisms of the node problems is an isomorphism of the joint
-problem, and Theorem~\ref{thm:config:iso} holds for it with any count of nodes. Comparing all $n$ nodes
+nodes evolve independently and the joint reward is the sum of the node rewards, a family of isomorphisms
+of the node problems is an isomorphism of the joint problem, and Theorem~\ref{thm:config:iso} holds for
+it for every finite count of nodes (for countably many nodes the joint state space is in general
+uncountable, outside Definition~\ref{def:config:iso}). Comparing all $n$ nodes
 with a reference at family-wise level $\alpha$ by the union bound uses the critical value
 $z_{1-\alpha/n}$, which grows like $\sqrt{2\log n}$ (Remark~\ref{rem:config:multiple}). Monitoring $n$ nodes with Shiryaev--Roberts
 procedures of threshold $A$ gives, by Theorem~\ref{thm:config:sr}(a) and a union bound, a probability at
-most $nm/A$ of a false alarm by time $m$; the threshold $A=nm/\alpha$ keeps it below $\alpha$, and with
-CUSUM procedures of this threshold the delay bound $(\log(nm/\alpha)+\bar\ell)/I$ of
+most $nt/A$ of a false alarm by time $t$; the threshold $A=nt/\alpha$ keeps it below $\alpha$, and with
+CUSUM procedures of this threshold the delay bound $(\log(nt/\alpha)+\bar\ell)/I$ of
 Theorem~\ref{thm:config:sr}(b)--(c) grows only logarithmically in $n$.
 
 \emph{Dimension.} In regimes (D1)--(D2), the noise term of the constant of
 Proposition~\ref{prop:config:rmrate} is linear in the noise level, which is $ds^2$ for isotropic noise in
 dimension $d$, and the running mean,
-whose mean squared error is exactly $ds^2/n$, shows that the order $ds^2/n$ of the bound cannot be
+whose mean squared error after $t$ observations is exactly $ds^2/t$, shows that the order $ds^2/t$ of
+the bound cannot be
 improved over the class of recursions it covers; the score of a Gaussian policy
 $\Nor(\theta,s^2I_d)$ has second moment $d/s^2$, which enters the variance of policy-gradient estimates;
-and the sandwich, GMM and two-step variances require the inversion of estimated $p\times p$ and
-$q\times q$ matrices, which is reliable only for $p,q$ small compared with $N$
-(Section~\ref{sec:highdim}). Theorem~\ref{thm:config:aic} is exact for every $k\le N$ and therefore
+and the sandwich, GMM and two-step variances require the inversion of estimated matrices of the
+sizes of the parameters $\theta$ and $\gamma$, which is reliable only if these sizes are small compared
+with $N$ (Corollary~\ref{cor:highdim:precision}). Theorem~\ref{thm:config:aic} is exact for every $k\le N$ and therefore
 remains valid when the number of fitted parameters grows proportionally to the sample size,
 $k/N\to\gamma\in(0,1]$, whereas Proposition~\ref{prop:config:optimism} is a statement for fixed $k$.
 Ridge regularization is the remedy, and

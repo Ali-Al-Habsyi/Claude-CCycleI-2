@@ -77,9 +77,9 @@ Proposition~\ref{prop:obscnn:pulsar}); training on one stream is
 learning from $\beta$-mixing data (Theorem~\ref{thm:obscnn:erm}); audiograms and infrared
 lenses are spectrograms and blur-plus-noise lenses
 (Propositions~\ref{prop:obscnn:stft}--\ref{prop:obscnn:wiener}). Lenses are compared in
-Section~\ref{sec:lenses}, and the rewards $\hat r_i,\tilde r_i$ of a controlled Markov
-process are treated in Section~\ref{sec:walker}; here they enter only through the Bayes
-risks $L_s$ of feature sets. Further passages of \cite[pp.~2, 5, 7, 8, 13 and~16]{FP} are
+Section~\ref{sec:lenses} (Theorem~\ref{thm:lenses:garbling}), and the rewards $\hat r_i,\tilde r_i$ of a
+controlled Markov process are treated in Theorem~\ref{thm:walker:shaping}; here they enter only through the
+Bayes risks $L_s$ of feature sets. Further passages of \cite[pp.~2, 5, 7, 8, 13 and~16]{FP} are
 quoted in \S\S\thesection.5--\thesection.9, where they are formalized.
 
 \Para{Conventions.} \FP{} uses the letter $n$ both for the number of applications of
@@ -358,17 +358,17 @@ shifts, as in the proof of Theorem~\ref{thm:obscnn:filter}(d).
 $k\ge2$, $k^m\le\abs{[k]^{\le m}}<\frac k{k-1}k^m\le2k^m$: the number of features grows
 exponentially in the number $m$ of applications of obs-CNN, as asserted in
 \cite[p.~7]{FP}, and for $k=1$ only linearly. \textup{(c)} If the root has $C_0$
-channels and is observed on $\Lambda_N$, and if every application is followed by
+channels and is observed on $\Lambda_T$, and if every application is followed by
 down-sampling with stride $s$ in each of the $r$ directions \textup{(}$s^m$ dividing
-$N$\textup{)}, the depth-$l$ layer consists of $C_0k^l(N/s^l)^r$ random variables and the
-depth-$m$ truncation of $C_0N^r\sum_{l=0}^m(k/s^r)^l$; this total is bounded in $m$ if
+$T$\textup{)}, the depth-$l$ layer consists of $C_0k^l(T/s^l)^r$ random variables and the
+depth-$m$ truncation of $C_0T^r\sum_{l=0}^m(k/s^r)^l$; this total is bounded in $m$ if
 $k<s^r$, linear in $m$ if $k=s^r$, and exponential in $m$ if $k>s^r$.
 \end{proposition}
 
 \begin{proof}
 Paths of length $l$ are words of length $l$ over $[k]$; the geometric sum gives (a), and
 $\sum_{l\le m}k^l<k^m\sum_{j\ge0}k^{-j}=\frac k{k-1}k^m$ gives (b). In (c) each of the
-$C_0k^l$ channels of depth $l$ lives on a window with $(N/s^l)^r$ sites; sum the
+$C_0k^l$ channels of depth $l$ lives on a window with $(T/s^l)^r$ sites; sum the
 geometric series with ratio $k/s^r$.
 \end{proof}
 
@@ -943,7 +943,8 @@ $\Fc_\infty:=\sigma(\bigcup_m\Fc_m)$. Canonical instances are the readouts of th
 tree by depth, $\Phi_m:=(S[p]X_t)_{\abs p=m,\,t\in\Lambda_T}$; the outputs of an encoder
 whose convolutional layers are added one at a time \cite[p.~7]{FP}; and the data of
 data-nodes revealed one at a time, $\Phi_m:=X^{v_m}$ (regimes R4 and R5 of
-Definition~\ref{def:prelim:nodes}). For an integrable target $\Df$ with values in
+Definition~\ref{def:prelim:nodes}; for this instance the monotonicity and the convergence in
+Theorem~\ref{thm:obscnn:filtration}(a),(b) are those of Lemma~\ref{lem:prelim:nodesets}). For an integrable target $\Df$ with values in
 $\R^q$ put $M_m:=\E[\Df\mid\Fc_m]$ and $R_m:=\E\abs{\Df-M_m}^2$; for a measurable loss
 $\ell_0\colon\Yc\times\Ac\to[0,\infty]$ with Polish action space $\Ac$, let
 $R^{\ell_0}_m:=\inf\{\E\ell_0(\Df,a):a\ \text{an $\Fc_m$-measurable $\Ac$-valued random
@@ -977,14 +978,10 @@ H(\Df\mid\Fc_{m-1})-H(\Df\mid\Fc_m)=\E\,\KL(p_m\Vert p_{m-1})\ge0,\label{eq:obsc
 (a) The tower property gives the martingale property, and L\'evy's upward theorem
 (Theorem~\ref{thm:prelim:levy}) the convergence. (b) $M_m$ is the orthogonal projection of
 $\Df$ onto $L^2(\Fc_m)$. As $M_m-M_{m-1}\in L^2(\Fc_m)$ and $\Df-M_m\perp L^2(\Fc_m)$,
-Pythagoras gives $R_{m-1}=R_m+\E\abs{M_m-M_{m-1}}^2$. In the same way the increments
-$M_l-M_{l-1}$, $l\ge1$, are pairwise orthogonal in $L^2$, so that
-$\E\abs{M_{m'}-M_m}^2=\sum_{l=m+1}^{m'}\E\abs{M_l-M_{l-1}}^2=R_m-R_{m'}$ for $m<m'$. As
-$(R_m)$ is nonincreasing and nonnegative, $(M_m)$ is a Cauchy sequence in $L^2$, and its
-$L^2$-limit agrees almost surely with the almost sure limit $M_\infty$ of (a) (this is
-also the $L^2$ part of Theorem~\ref{thm:prelim:levy}). Hence $R_m\to R_\infty$ by
-continuity of the norm, and telescoping gives \eqref{eq:obscnn:gainsum}, where
-$R_0\le\E\abs{\Df-\E\Df}^2=\tr\Cov(\Df)$. (c) $\Fc_{m-1}\subseteq\Fc_m$, so the infimum
+Pythagoras gives $R_{m-1}=R_m+\E\abs{M_m-M_{m-1}}^2$. By the $L^2$ part of L\'evy's upward
+theorem (Theorem~\ref{thm:prelim:levy}), applied to each coordinate, $M_m\to M_\infty$ in $L^2$;
+hence $R_m\to R_\infty$ by continuity of the norm, and telescoping gives
+\eqref{eq:obscnn:gainsum}, where $R_0\le\E\abs{\Df-\E\Df}^2=\tr\Cov(\Df)$. (c) $\Fc_{m-1}\subseteq\Fc_m$, so the infimum
 defining $R^{\ell_0}_m$ runs over a larger set. (d) The gains are nonnegative and sum to
 $R_0-R_\infty$; the depths $1,\dots,m_\varepsilon-1$ all have gain at least $\varepsilon$.
 (e) For $\Fc_m$-measurable $a$, $\E[-\log a(\Df)\mid\Fc_m]=-\sum_yp_m(y)\log a(y)=H(p_m)+
@@ -1004,8 +1001,8 @@ by part (c), and $\sum_{i\le I}\tilde r_i=L_{s_0}-L_{s_I}\le L_{s_0}-L_\infty$. 
 logarithmic loss $\tilde r_i$ is the expected information gain
 \eqref{eq:obscnn:entropygain}, the conditional mutual information of $\Df$ and the new
 features given the old ones (Lemma~\ref{lem:prelim:chainrule}), and the total reward is at
-most $\log\abs\Yc$, the mechanism behind the information budget of
-Theorem~\ref{thm:oagsi:budget}; as rewards of a controlled Markov process they are
+most $\log\abs\Yc$ (as in Lemma~\ref{lem:prelim:entropy}), the mechanism behind the information
+budget of Theorem~\ref{thm:oagsi:budget}; as rewards of a controlled Markov process they are
 analysed in Theorem~\ref{thm:walker:shaping}. Two cautions: if the root is revealed,
 $\Phi_0=X$, depth gains nothing, since the whole tree is a function of $X$ and carries no
 information about $\Df$ beyond $X$ (Lemma~\ref{lem:prelim:dpi}); depth helps only through
@@ -1123,8 +1120,8 @@ linear recurrent layer whose weights are computed by the Riccati recursion, and 
 says that this $d$-dimensional state is all a recurrent encoder needs to remember.
 ``RNNoptimization'' becomes maximization of \eqref{eq:obscnn:predlik}, an extremum
 estimator (Theorem~\ref{thm:config:consistency}; \cite[Ch.~7]{DurbinKoopman2012},
-\cite[Ch.~13]{Hamilton1994}). The filter goes back to \cite{Kalman1960}; for continuous
-time see Section~\ref{sec:continuum}.
+\cite[Ch.~13]{Hamilton1994}). The filter goes back to \cite{Kalman1960}; its continuous-time
+counterpart is the Kalman--Bucy filter of Theorem~\ref{thm:continuum:kb}.
 
 \begin{example}[Local level model, exponential smoothing and the value of history]\label{ex:obscnn:locallevel}
 Let $d=q=1$, $Z_t=Z_{t-1}+\eta_t$, $Y_t=Z_t+\varepsilon_t$, $Q=1$, $R=2$: a price level or a
@@ -1148,7 +1145,7 @@ with a single number.
 \begin{example}[Feature-movement is learned only from history]\label{ex:obscnn:velocity}
 Let a feature move with unknown constant velocity: $Z_t=(\ell_t,v_t)^\top=AZ_{t-1}$ with the
 Jordan block $A=\bigl(\begin{smallmatrix}1&1\\0&1\end{smallmatrix}\bigr)$ of \cite[p.~10]{FP} at $\lambda=1$
-(Section~\ref{sec:dynamics}), $Q_t=0$, $Y_t=\ell_t+\varepsilon_t$ and $R=2$. Then
+(Lemma~\ref{lem:dynamics:jordan}), $Q_t=0$, $Y_t=\ell_t+\varepsilon_t$ and $R=2$. Then
 $Y_t=\ell_0+tv_0+\varepsilon_t$, $t\le L$, is a regression with the design $\mathbf X_L$ of
 rows $(1,t)$, and under the prior $Z_0\sim\Nor_2(0,\kappa I_2)$
 Lemma~\ref{lem:obscnn:gausscond} and the Woodbury identity give the conditional covariance
@@ -1248,10 +1245,11 @@ ARMA equations exists if and only if $\varphi(z)\ne0$ for $\abs z\le1$
 $v=v_s(\lambda^{s-1},\dots,\lambda,1)^\top$ with $v_s\ne0$, and row $1$ gives
 $\sum_j\varphi_j\lambda^{s-j}=\lambda^s$, i.e.\ $\varphi(1/\lambda)=0$ if $\lambda\ne0$.
 Conversely, for a zero $z$ of $\varphi$ (necessarily $z\ne0$) the vector $v$ with
-$\lambda=1/z$ is an eigenvector. (b) By Gelfand's formula $\norm{\Phi^j}\le C\varrho^j$,
-so the series converges in $L^2$ and almost surely and solves the recursion; if $\mathsf
-h$ and $\mathsf h'$ are weakly stationary solutions, $\mathsf h_t-\mathsf h'_t=
-\Phi^J(\mathsf h_{t-J}-\mathsf h'_{t-J})\to0$ in $L^2$. Rows $2,\dots,s$ of the recursion
+$\lambda=1/z$ is an eigenvector. (b) The recurrent network is the VAR$(1)$ equation
+$\mathsf h_t=\Phi\mathsf h_{t-1}+\varepsilon'_t$ with the white noise $\varepsilon'_t=e_1\varepsilon_t$, so by
+Theorem~\ref{thm:dynamics:var}(a) the series converges almost surely and in $L^2$, solves the recursion and is
+its unique solution with bounded second moments, in particular its unique weakly stationary solution; and
+$\norm{\Phi^j}\le C\varrho^j$ by Gelfand's formula, which gives the bound on $\psi_j$. Rows $2,\dots,s$ of the recursion
 show $\mathsf h_t=(\xi_t,\dots,\xi_{t-s+1})$ with $\xi_t:=e_1^\top\mathsf h_t$, and row $1$
 gives $\varphi(\mathsf L)\xi_t=\varepsilon_t$; then $X_t=\vartheta(\mathsf L)\xi_t$ and
 $\varphi(\mathsf L)X_t=\vartheta(\mathsf L)\varphi(\mathsf L)\xi_t=\vartheta(\mathsf
@@ -1435,7 +1433,9 @@ frame converts spatial into temporal variation. By (b), the oculary's and the la
 movements enter only through their difference, pathwise and not merely in law. By (d), a single
 lens observes the space--time covariance only along the ray $\{(\tau,v\tau)\}$, and a static array
 of $C$ sensors only along at most $C(C-1)+1$ lines $\Z\times\{x^c-x^{c'}\}$, so that neither
-defines \emph{``the evolution in its entirety''} \cite[p.~8]{FP}, the whole function $\gamma_X$.
+determines the whole function $\gamma_X$, our reading of \emph{``the evolution in its entirety''}
+\cite[p.~8]{FP}, unless a model ties its values off these lines to those on them, as
+separability does in Proposition~\ref{prop:obscnn:twoagents}.
 For mean-square continuous fields on $\R\times\R^r$ observed in continuous time, the same
 computation with Bochner's theorem \cite[Ch.~4]{RasmussenWilliams2006} in place of
 Theorem~\ref{thm:obscnn:herglotz} gives the Doppler map $(\omega,k)\mapsto\omega+\ip kv$ for every
@@ -1454,7 +1454,7 @@ agents identify $\gamma_{\mathrm t}$ on $\Z\setminus\{0\}$, and $\gamma_{\mathrm
 $0<a,a',b,b'<1$ and $ab^{\abs v_1}=a'b'^{\abs v_1}$, $\abs v_1:=\sum_j\abs{v_j}$, then the separable
 covariances $a^{\abs\tau}b^{\abs h_1}$ and $a'^{\abs\tau}b'^{\abs h_1}$ give the moving lens the
 same autocovariance $(ab^{\abs v_1})^{\abs\tau}+\sigma_v^2\ind\{\tau=0\}$, and for Gaussian fields
-and noise the same law.
+with a common mean and Gaussian noise the same law.
 \end{proposition}
 
 \begin{proof}
@@ -1475,8 +1475,13 @@ and $u$ is a further unknown. Together with a static lens, agents with
 velocities $v_1,\dots,v_n\ne0$ identify $\gamma_{\mathrm s}$ on the rays $\{v_j\tau:\tau\ne0,\
 \gamma_{\mathrm t}(\tau)\ne0\}$, in particular at $v_1,\dots,v_n$ if $\gamma_{\mathrm t}(1)\ne0$: the number of agents, data-nodes in
 the sense of Definition~\ref{def:prelim:nodes}, measures how much of the spatial covariance is
-identified. Without separability, two records identify two sections of $\gamma_X$ and nothing
-else.
+identified. Without separability, the autocovariances of two records depend on $\gamma_X$ only
+through two of its sections (Proposition~\ref{prop:obscnn:doppler}(d)). If the two agents watch
+the same realization with mutually uncorrelated noises, the moving one at $x_1+vt$ and the static
+one at $x_0$, the cross-covariances of their records $Y$ and $Y'$,
+$\Cov(Y_{t+\tau},Y'_t)=\gamma_X(\tau,x_1-x_0+v(t+\tau))$, depend in general on $t$: the pair is not
+jointly stationary, and its second moments contain the values of $\gamma_X$ on
+$\Z\times(x_1-x_0+v\Z)$.
 
 \begin{corollary}[Movement makes a frozen landscape learnable]\label{cor:obscnn:frozen}
 Let $X(t,x)=X_0(x)$ for a real weakly stationary field $X_0$ on $\Z^r$ with mean $\mu$,
@@ -1522,7 +1527,7 @@ scale}
 which is $h_0/\abs v$ in the frozen-field limit $\tau_0=\infty$. For Gaussian fields the moving lens
 therefore has the law of a static lens on a field with correlation time $\tau_v$: an oculary moving
 through a slowly evolving landscape and an electrode recording faster activity at one site produce
-the same data. With $\tau_0=10$ frames, $h_0=5$ pixels and $v=(1,0)$, $\tau_v=\sqrt{20}=4.472$
+records with the same law. With $\tau_0=10$ frames, $h_0=5$ pixels and $v=(1,0)$, $\tau_v=\sqrt{20}=4.472$
 frames; for $\sigma^2=0$ the lag-one autocorrelations are $0.9950$ (static) and $0.9753$
 (moving), and their ratio $\gamma_{\mathrm s}(v)=e^{-0.02}=0.9802$
 (Proposition~\ref{prop:obscnn:twoagents}) returns $h_0/\abs v=(-2\log0.9802)^{-1/2}=5.00$. In the
@@ -1554,7 +1559,7 @@ $0.904$.
 stream of photons: when the observer is displaced by $x$, photons that propagate in the direction
 $u$ arrive later by $\ip ux/\mathsf c$, $\mathsf c$ the speed of light, which ties timing to
 position, and the position estimate is the state on which a navigation policy acts
-(Section~\ref{sec:walker}). We ignore the motion of the observer during the observation window
+(as the belief in Theorem~\ref{thm:walker:belief}). We ignore the motion of the observer during the observation window
 and all relativistic and orbital corrections. Photon arrivals form a Poisson process
 (Definition~\ref{def:count:pp}), whose likelihood ratios are explicit.
 
@@ -1751,8 +1756,8 @@ $\beta((W_1,\dots,W_{i-1}),W_i)\le\beta_Z(a)$. By Lemma~\ref{lem:obscnn:blocking
 probability of the event for the odd blocks exceeds the probability of the same event for
 independent copies $\tilde W_i$ by at most $(\mu-1)\beta_Z(a)$. For independent blocks
 the $B_l(f)$ are \iid\ in $[0,1]$ with mean $R(f)$, and Hoeffding's inequality
-\cite[Theorem~2]{Hoeffding1963} and the union bound give $2\abs{\mathfrak
-F}e^{-2\mu\varepsilon^2}$. The even blocks are treated in the same way. For
+(Lemma~\ref{lem:prelim:azuma}, applied to the partial sums of the $(B_l(f)-R(f))/\mu$, whose increments lie in
+intervals of length $1/\mu$) and the union bound give $2\abs{\mathfrak F}e^{-2\mu\varepsilon^2}$. The even blocks are treated in the same way. For
 \eqref{eq:obscnn:ermrisk} choose $\varepsilon$ with $4\abs{\mathfrak
 F}e^{-2\mu\varepsilon^2}=\delta-\delta_\circ$ and use $R(\hat f)\le\hat R_T(\hat f)+
 \varepsilon\le\hat R_T(f^*)+\varepsilon\le R(f^*)+2\varepsilon$ for a minimizer $f^*$ of
@@ -1947,16 +1952,17 @@ m\sigma_m^2\E[\mathsf n^{-1}\mid\mathsf n\ge m]$; in R4 the $U$-statistics of ar
 nodes form a reversed martingale and converge almost surely, and in R5 the limit is
 $\int\ell\,\dd\Xi^{\otimes m}$ (Proposition~\ref{prop:obscnn:exch}); for a continuum of
 nodes with a node distribution $\nu$ the reduction becomes $\int\ell(X^{v_1},\dots,X^{v_m})\,
-\nu^{\otimes m}(\dd v)$, with the laws of large numbers of Section~\ref{sec:count}. A
+\nu^{\otimes m}(\dd v)$, with the exact law of large numbers of Theorem~\ref{thm:count:exactlln}. A
 joint state-space model of $n$ nodes has state dimension $\sum_vd_v$ and Kalman cost
 $O((\sum_vd_v)^3)$ per step, and an unrestricted linear recursion for the vectorized
 conditional covariance of $n$ assets, the multivariate analogue of GARCH$(1,1)$, has
 $N_\ast+2N_\ast^2$ coefficients, $N_\ast=n(n+1)/2$: $465$ for $n=5$ and of order $n^4/2$
 in general. Moving agents are data-nodes too: $n$ lenses, one of them static, identify a
-separable spatial covariance along the $n-1$ rays $\{v_j\tau\}$ of the moving ones
-(Proposition~\ref{prop:obscnn:twoagents}), and $n$ pulsars give the position information
-$\mathsf c^{-2}\sum_jI^{(j)}_Tu_ju_j^\top$, additive over the nodes, linear in $T$ and singular
-for $n\le2$ (Proposition~\ref{prop:obscnn:pulsar}). \emph{Dimension at a node.} Theorem~\ref{thm:obscnn:energy} and
+separable spatial covariance on the $n-1$ rays $\{v_j\tau\}$ of the moving ones, at the lags
+$\tau$ with $\gamma_{\mathrm t}(\tau)\ne0$ (Proposition~\ref{prop:obscnn:twoagents}), and $n$
+pulsars give the position information $\mathsf c^{-2}\sum_jI^{(j)}_Tu_ju_j^\top$, additive over
+the nodes, proportional to $T$ when $T$ is a multiple of the periods, and singular for $n\le2$
+(Proposition~\ref{prop:obscnn:pulsar}). \emph{Dimension at a node.} Theorem~\ref{thm:obscnn:energy} and
 \eqref{eq:obscnn:bessel} hold for every number of channels and every lattice dimension
 $r$; there are fewer than $2C_0k^m$ expected coefficients up to depth $m$, whatever the
 number $T^r$ of sites (Proposition~\ref{prop:obscnn:count}), each estimated at the rate
@@ -1965,7 +1971,7 @@ $T^{-r/2}$ whenever its autocovariances are summable
 Corollary~\ref{cor:obscnn:mixingvar} for bounded strongly mixing inputs on $\Z$. A layer has
 $C_oC_iK^r+C_o$ parameters; with many input channels, $C_i=d_v$ and $C_iK^r/T^r\to
 \gamma>0$ (regime D2), it is a high-dimensional distributed-lag regression that requires
-the methods of Section~\ref{sec:highdim}. In \eqref{eq:obscnn:uvar} the dimension enters
+the methods of Section~\ref{sec:highdim} (Theorem~\ref{thm:highdim:lasso}). In \eqref{eq:obscnn:uvar} the dimension enters
 only through the $\sigma_c^2$, and the CombPer estimator of Example~\ref{ex:obscnn:trace}
 is dimension-free in all of D1--D3: its relative variance is
 $2/((n-1)r_{\mathrm{eff}})\le2/(n-1)$, also for $d=\infty$. The Kalman filter costs

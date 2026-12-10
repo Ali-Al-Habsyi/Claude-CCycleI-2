@@ -144,7 +144,8 @@ In econometric terms $\eta=g(\xi,U)$ is a nonseparable structural equation, and 
 imperfection of \FP{} is the disturbance $U$. The structural function is not identified by the
 kernel: $g(x,T(u))$ represents the same kernel for every Lebesgue-measure-preserving map $T$ of
 $(0,1)$, and only a normalization such as monotonicity in $u$ pins it down; questions of this kind
-recur in Sections~\ref{sec:walker} and~\ref{sec:dynamics}.
+recur for payoffs, identified only up to potentials (Theorem~\ref{thm:walker:identification}), and for
+continuous-time dynamics recorded at a fixed spacing (Proposition~\ref{prop:dynamics:aliasing}).
 
 \begin{proposition}[Chapman--Kolmogorov]\label{prop:prelim:ck}
 Let $\Sp$ be standard Borel and $(X_t)_{t\in\N_0}$ an $\Filt$-adapted process in $\Sp$ that is Markov
@@ -174,8 +175,9 @@ $P^{10}$ are $(0.676,0.324)$ and $(0.648,0.352)$. (b) Let $K_1(x,\cdot)=\Nor(0.6
 $K_2(y,\cdot)=\Nor(0.6y,0.64)$ be two links of an inquiry $D_1\to D_2\to D_5$ \cite[p.~16]{FP}. By
 Proposition~\ref{prop:prelim:structural}, $y=0.6x+0.8U_1$ and $z=0.6y+0.8U_2$ with independent standard
 normal $U_i$, so $(K_1K_2)(x,\cdot)=\Nor(0.36x,0.8704)$; with input $\Nor(0,1)$ every output is
-$\Nor(0,1)$ and the input--output correlation is $0.36=0.6^2$. Section~\ref{sec:star} studies such
-compositions along all inquiry paths of a DL-StarSystem.
+$\Nor(0,1)$ and the input--output correlation is $0.36=0.6^2$. Such compositions along all inquiry
+paths of a DL-StarSystem are counted in Proposition~\ref{prop:star:paths} and studied in
+Proposition~\ref{prop:star:chain}.
 \end{example}
 
 \Para{\thesection.3. Filtrations, stopping times and the terminal criterion.} That
@@ -242,8 +244,8 @@ Stopping at the larger observation is not a stopping rule and yields $\E\max(X_1
 stopping time $\tau\in\{1,2\}$, $\{\tau=1\}=\{X_1\in B\}$ for a Borel set $B$, and by independence $\E
 X_\tau=\E[X_1\ind_B(X_1)+\frac12\ind_{B^c}(X_1)]\le\E\max(X_1,\frac12)=\frac58$, with equality for
 $B=[\frac12,1]$. The gap $\frac1{24}$ is the value of anticipating the future; in a market it is the value
-of insider information, which Sections~\ref{sec:lenses} and~\ref{sec:oagsi} measure by mutual
-information.
+of insider information, which Theorem~\ref{thm:lenses:insider} and Theorem~\ref{thm:oagsi:omni}(b),(c)
+measure by mutual information and entropy.
 \end{example}
 
 \begin{remark}[Continuous time]\label{rem:prelim:ctime}
@@ -295,7 +297,7 @@ claim is the decomposition of $M^2$, as $\E[M_k^2-M_{k-1}^2\mid\Fc_{k-1}]=\E[(M_
 For an autoregression $X_t=\phi X_{t-1}+\varepsilon_t$ with i.i.d.\ centred innovations of variance
 $s^2$, independent of the past, $A_t=(\phi-1)\sum_{k\le t}X_{k-1}$ cumulates the predicted changes,
 $M_t=\sum_{k\le t}\varepsilon_k$ the forecast errors, and $\langle M\rangle_t=ts^2$; conditional
-variances that depend on the past, as in the GARCH filters of Section~\ref{sec:obscnn}, make $\langle
+variances that depend on the past, as in the GARCH filter of Theorem~\ref{thm:obscnn:garch}, make $\langle
 M\rangle$ random. For a log-price with i.i.d.\ $\Nor(\mu,\sigma^2)$ daily increments, $\mu=0.0004$ and
 $\sigma=0.01$, the predictable part after $T=250$ days is $A_T=0.1$ while the martingale part has
 standard deviation $\sigma\sqrt T\approx0.158$: the drift has $t$-statistic $\mu\sqrt T/\sigma\approx0.63$,
@@ -423,40 +425,42 @@ The likelihood ratio of two laws observed along a filtration is the basic nonneg
 is the statistic of a sequential test and the wealth of a bettor.
 
 \begin{proposition}[The likelihood-ratio martingale]\label{prop:prelim:lr}
-Let $\Prob,\Q$ be probability measures on $(\Omega,\Fc)$ with a filtration in discrete time such that
-$\Q|_{\Fc_t}\ll\Prob|_{\Fc_t}$ for all $t$, and $Z_t=\dd\Q|_{\Fc_t}/\dd\Prob|_{\Fc_t}$. Then (a) $Z$ is a
+Let $\Prob,\Prob'$ be probability measures on $(\Omega,\Fc)$ with a filtration in discrete time such that
+$\Prob'|_{\Fc_t}\ll\Prob|_{\Fc_t}$ for all $t$, and $Z_t=\dd\Prob'|_{\Fc_t}/\dd\Prob|_{\Fc_t}$. Then (a) $Z$ is a
 nonnegative $\Prob$-martingale with $\E_{\Prob}Z_t=1$, converging $\Prob$-a.s.\ to $Z_\infty\in[0,\infty)$;
-(b) $\Prob(\sup_tZ_t\ge c)\le1/c$ for $c>0$; (c) $\Q(Z_t=0\text{ for some }t)=0$; (d) for
-$A\in\Fc_\infty$, $\Q(A)=\E_{\Prob}[Z_\infty;A]+\Q(A\cap\{Z_\infty=\infty\})$ with
-$Z_\infty=\limsup_tZ_t$, so that $\Q\ll\Prob$ on $\Fc_\infty$ iff $\E_{\Prob}Z_\infty=1$, and
-$\Q\perp\Prob$ on $\Fc_\infty$ iff $Z_\infty=0$ $\Prob$-a.s.\ \cite[Chapter~4]{Durrett2019}.
+(b) $\Prob(\sup_tZ_t\ge c)\le1/c$ for $c>0$; (c) $\Prob'(Z_t=0\text{ for some }t)=0$; (d) for
+$A\in\Fc_\infty$, $\Prob'(A)=\E_{\Prob}[Z_\infty;A]+\Prob'(A\cap\{Z_\infty=\infty\})$ with
+$Z_\infty=\limsup_tZ_t$, so that $\Prob'\ll\Prob$ on $\Fc_\infty$ iff $\E_{\Prob}Z_\infty=1$, and
+$\Prob'\perp\Prob$ on $\Fc_\infty$ iff $Z_\infty=0$ $\Prob$-a.s.\ \cite[Chapter~4]{Durrett2019}.
 \end{proposition}
 
 \begin{proof}
-(a) For $A\in\Fc_t$, $\E_{\Prob}[Z_{t+1}\ind_A]=\Q(A)=\E_{\Prob}[Z_t\ind_A]$; convergence is
+(a) For $A\in\Fc_t$, $\E_{\Prob}[Z_{t+1}\ind_A]=\Prob'(A)=\E_{\Prob}[Z_t\ind_A]$; convergence is
 Theorem~\ref{thm:prelim:doob}. (b) By the conditional form of Lemma~\ref{lem:prelim:ville},
-$\Prob(\sup_tZ_t\ge c)\le\E_{\Prob}Z_0/c=1/c$. (c) $\Q(Z_t=0)=\E_{\Prob}[Z_t;Z_t=0]=0$ for each $t$. (d) is
+$\Prob(\sup_tZ_t\ge c)\le\E_{\Prob}Z_0/c=1/c$. (c) $\Prob'(Z_t=0)=\E_{\Prob}[Z_t;Z_t=0]=0$ for each $t$. (d) is
 cited.
 \end{proof}
 
 \begin{remark}[Sequential tests and bettors]\label{rem:prelim:lr}
-By (b), the test of $\Prob$ against $\Q$ that rejects as soon as $Z_t\ge1/\alpha$ has level $\alpha$ under
+By (b), the test of $\Prob$ against $\Prob'$ that rejects as soon as $Z_t\ge1/\alpha$ has level $\alpha$ under
 every terminal criterion, data-dependent or not. If the odds of a sequence of horse races are fair under
 $\Prob$ given the past and a bettor stakes the whole wealth in proportion to the conditional forecast of
-$\Q$, the wealth is $W_t=W_0Z_t$, and under $\Prob$ the chance of ever multiplying it by $c$ is at most $1/c$;
-Sections~\ref{sec:lenses} and~\ref{sec:oagsi} build on this identity.
+$\Prob'$, the wealth is $W_t=W_0Z_t$, and under $\Prob$ the chance of ever multiplying it by $c$ is at most $1/c$.
+The numéraire property of log-optimal betting (Proposition~\ref{prop:lenses:numeraire}(c),
+Theorem~\ref{thm:oagsi:betting}(d)) and the test supermartingales of Lemma~\ref{lem:oagsi:lrtest} build on this
+identity.
 \end{remark}
 
 \begin{example}[Detecting a biased source]\label{ex:prelim:bernoulli}
-Under $\Prob$ and $\Q$ let the readings $X_t\in\{0,1\}$ be i.i.d.\ Bernoulli with parameters $\frac12$ and
+Under $\Prob$ and $\Prob'$ let the readings $X_t\in\{0,1\}$ be i.i.d.\ Bernoulli with parameters $\frac12$ and
 $0.6$, and $S_t=X_1+\dots+X_t$; then $Z_t=1.2^{S_t}0.8^{t-S_t}$. (i) $\Prob(\sup_tZ_t\ge20)\le0.05$. (ii)
 Under $\Prob$, $t^{-1}\log Z_t\to-\frac12\log\frac{25}{24}\approx-0.0204$, so $Z_\infty=0$ and
-$\Q\perp\Prob$ on $\Fc_\infty$. (iii) Under $\Q$, $\log Z_t-\kappa t$ with
+$\Prob'\perp\Prob$ on $\Fc_\infty$. (iii) Under $\Prob'$, $\log Z_t-\kappa t$ with
 $\kappa=0.6\log1.2+0.4\log0.8\approx0.020136$ is a martingale with bounded increments, and the bettor's
 wealth doubles roughly every $\log2/\kappa\approx34.4$ rounds. For $\tau=\inf\{t:Z_t\ge20\}$,
 Theorem~\ref{thm:prelim:optional}(a) and $\log Z_{\tau\wedge n}<\log20+\log1.2$ give
-$\E_{\Q}\tau\le(\log24)/\kappa\le157.9$, and then Theorem~\ref{thm:prelim:optional}(b) with $\log
-Z_\tau\ge\log20$ gives $\E_{\Q}\tau\ge(\log20)/\kappa\ge148.7$: about $150$ readings are needed to reject
+$\E_{\Prob'}\tau\le(\log24)/\kappa\le157.9$, and then Theorem~\ref{thm:prelim:optional}(b) with $\log
+Z_\tau\ge\log20$ gives $\E_{\Prob'}\tau\ge(\log20)/\kappa\ge148.7$: about $150$ readings are needed to reject
 the fair source at level $5\%$.
 \end{example}
 
@@ -497,8 +501,10 @@ $(A_t,E_t)$ and $H_t=(A_1,E_1,\dots,A_t,E_t)$, the \emph{history filtration} is 
 H_t=\sigma(H_t)$, and a \emph{terminal criterion} is a stopping time of $(\mathfrak H_t)$.
 \end{definition}
 
-An action is a pair of a lens and a motion in Sections~\ref{sec:lenses} and~\ref{sec:oagsi}
-(Definition~\ref{def:oagsi:env}), a portfolio in a market, a design point in a sequential experiment.
+An action is the configuration of a lens or a navigation message in Section~\ref{sec:lenses}
+(Definitions~\ref{def:lenses:lens}(c) and~\ref{def:lenses:architecture}), a pair of a set of lenses and a
+motion in Section~\ref{sec:oagsi} (Definition~\ref{def:oagsi:env}), a portfolio in a market, a design point in
+a sequential experiment.
 
 \begin{corollary}[The interaction law]\label{cor:prelim:interaction}
 For every policy $\pi$ and environment $\nu$ there is a unique probability measure $\Prob^{\pi,\nu}$ on
@@ -631,7 +637,10 @@ posterior from the prior), $I(X;(Y,Z))=I(X;Y)+I(X;Z\mid Y)$, and $I(X;Z\mid Y)=0
 $Z$ are conditionally independent given $Y$. Consequently, for random elements $Y_1,Y_2,\dots$ of standard
 Borel spaces and $Y_{<i}=(Y_1,\dots,Y_{i-1})$, $I(X;(Y_1,\dots,Y_k))=\sum_{i\le k}I(X;Y_i\mid Y_{<i})$ and
 $I(X;(Y_i)_{i\ge1})=\sum_{i\ge1}I(X;Y_i\mid Y_{<i})$. (c) For $\mu_v,\nu_v$ on standard Borel spaces, $v\in V$
-finite or countable, $\KL(\bigotimes_v\mu_v\Vert\bigotimes_v\nu_v)=\sum_v\KL(\mu_v\Vert\nu_v)$.
+finite or countable, $\KL(\bigotimes_v\mu_v\Vert\bigotimes_v\nu_v)=\sum_v\KL(\mu_v\Vert\nu_v)$. (d) For random
+elements $X,Y$ of standard Borel spaces and every probability measure $Q$ on the space of $Y$,
+$\int\KL(\Prob_{Y\mid X=x}\Vert Q)\,\Prob_X(\dd x)=I(X;Y)+\KL(\Prob_Y\Vert Q)$ in $[0,\infty]$; in particular
+$I(X;Y)\le\int\KL(\Prob_{Y\mid X=x}\Vert Q)\,\Prob_X(\dd x)$.
 \end{lemma}
 
 \begin{proof}
@@ -661,7 +670,10 @@ Lemma~\ref{lem:prelim:basicinfo}(a) the integrand of \eqref{eq:prelim:cmi} vanis
 $\Prob_{(X,Z)\mid Y=y}=\Prob_{X\mid Y=y}\otimes\Prob_{Z\mid Y=y}$ for $\Prob_Y$-a.e.\ $y$, i.e.\ iff $X$ and $Z$
 are conditionally independent given $Y$. Induction gives the finite chain rule, and
 Lemma~\ref{lem:prelim:klmart}(b), applied to the $\sigma$-algebras of $(X,Y_1,\dots,Y_k)$, the infinite one. (c) For finite $V$ use (a) inductively; for countable $V$ apply
-Lemma~\ref{lem:prelim:klmart}(b) to the $\sigma$-algebras of the first $k$ coordinates.
+Lemma~\ref{lem:prelim:klmart}(b) to the $\sigma$-algebras of the first $k$ coordinates. (d) Apply (a) to
+$\Law(X,Y)=\Prob_X\otimes\Prob_{Y\mid X=\cdot}$ and $\Prob_X\otimes Q$: conditioning on $X$ gives the left side, and,
+after the coordinate swap, conditioning on $Y$ gives $\KL(\Prob_Y\Vert Q)+\int\KL(\Prob_{X\mid Y=y}\Vert\Prob_X)\,
+\Prob_Y(\dd y)$, whose integral is $I(X;Y)$ by (b).
 \end{proof}
 
 \begin{lemma}[Data-processing inequalities]\label{lem:prelim:dpi}
@@ -734,9 +746,9 @@ In regime (D3) the same computation yields a dichotomy, the statistical content 
 density \emph{``without bound''} \cite[p.~17]{FP}.
 
 \begin{proposition}[Kakutani's dichotomy for Gaussian sequences]\label{prop:prelim:kakutani}
-Let $\Prob=\bigotimes_{j\ge1}\Nor(\theta_j,\sigma_j^2)$ and $\Q=\bigotimes_{j\ge1}\Nor(0,\sigma_j^2)$ on $\R^{\N}$,
-$\sigma_j>0$. If $s=\sum_j\theta_j^2/\sigma_j^2<\infty$, then $\Prob$ and $\Q$ are equivalent and
-$\KL(\Prob\Vert\Q)=\KL(\Q\Vert\Prob)=s/2$; if $s=\infty$, then $\Prob\perp\Q$ (for general product measures see
+Let $\Prob_\theta=\bigotimes_{j\ge1}\Nor(\theta_j,\sigma_j^2)$ and $\Prob_0=\bigotimes_{j\ge1}\Nor(0,\sigma_j^2)$ on $\R^{\N}$,
+$\sigma_j>0$. If $s=\sum_j\theta_j^2/\sigma_j^2<\infty$, then $\Prob_\theta$ and $\Prob_0$ are equivalent and
+$\KL(\Prob_\theta\Vert\Prob_0)=\KL(\Prob_0\Vert\Prob_\theta)=s/2$; if $s=\infty$, then $\Prob_\theta\perp\Prob_0$ (for general product measures see
 \cite{Kakutani1948equivalence}).
 \end{proposition}
 
@@ -744,8 +756,8 @@ $\KL(\Prob\Vert\Q)=\KL(\Q\Vert\Prob)=s/2$; if $s=\infty$, then $\Prob\perp\Q$ (f
 On the $\sigma$-algebras $\Gc_k$ of the first $k$ coordinates both divergences equal $\frac12\sum_{j\le
 k}\theta_j^2/\sigma_j^2$ (Proposition~\ref{prop:prelim:tensor}), and Lemma~\ref{lem:prelim:klmart}(b) gives the
 limit; finite divergences in both directions give equivalence. If $s=\infty$,
-Lemma~\ref{lem:prelim:dpi}(a) gives $\mathrm{Aff}(\Prob,\Q)\le\exp(-\sum_{j\le k}\theta_j^2/(8\sigma_j^2))\to0$, so
-the densities with respect to $\Prob+\Q$ satisfy $pq=0$ a.e.\ and $\{p>0\}$ separates $\Prob$ from $\Q$.
+Lemma~\ref{lem:prelim:dpi}(a) gives $\mathrm{Aff}(\Prob_\theta,\Prob_0)\le\exp(-\sum_{j\le k}\theta_j^2/(8\sigma_j^2))\to0$, so
+the densities with respect to $\Prob_\theta+\Prob_0$ satisfy $pq=0$ a.e.\ and $\{p>0\}$ separates $\Prob_\theta$ from $\Prob_0$.
 \end{proof}
 
 For instance, let a node carry the $\ell^2$-valued observation $\theta+\varepsilon$ with independent
@@ -753,7 +765,8 @@ $\varepsilon_j\sim\Nor(0,j^{-2})$. The shift $\theta_j=j^{-2}$ gives $s=\sum_jj^
 and by Lemmas~\ref{lem:prelim:basicinfo}(d) and~\ref{lem:prelim:pinsker} the two error probabilities of every test sum to at least
 $1-\sqrt{\pi^2/24}\approx0.359$. The shift $\theta_j=j^{-3/2}\in\ell^2$ gives $s=\sum_jj^{-1}=\infty$: the whole
 observation detects it without error, although the first $k$ coordinates carry only the information
-$\frac12\sum_{j\le k}j^{-1}\approx\frac12\log k$. Section~\ref{sec:highdim} treats general Gaussian measures.
+$\frac12\sum_{j\le k}j^{-1}\approx\frac12\log k$. General Gaussian measures on Hilbert spaces obey the
+Cameron--Martin and Feldman--H\'ajek dichotomy (Theorem~\ref{thm:highdim:fh}).
 Finally, codes and priors are the same objects.
 
 \begin{theorem}[Kraft--McMillan inequality]\label{thm:prelim:kraft}
@@ -788,8 +801,9 @@ so the code is prefix-free with $\ell(n)=2\lfloor\log_2n\rfloor+1$ and Kraft sum
 $\sum_{k\ge0}2^k2^{-(2k+1)}=1$. Hence $w(n)=2^{-\ell(n)}$ is a probability on node counts with
 $w(1)=\frac12$, $w(5)=\frac1{32}$, $w(n)\ge1/(2n^2)$ and entropy $\sum_k(2k+1)2^{-k-1}=3$ bits. As a prior for an
 unknown count (regimes (R2)--(R4)) it charges $2\lfloor\log_2n\rfloor+1$ bits for the count $n$; this enters
-the information budget of Section~\ref{sec:oagsi} and the union bounds of
-Proposition~\ref{prop:prelim:manynodes}.
+the union bounds of Proposition~\ref{prop:prelim:manynodes}, and the information budget of
+Theorem~\ref{thm:oagsi:budget} through the prior entropy, to which the count contributes its entropy
+additively, as for the zeta prior of Proposition~\ref{prop:oagsi:zeta}.
 \end{example}
 
 \begin{lemma}[Entropy and the static information budget]\label{lem:prelim:entropy}
@@ -828,8 +842,8 @@ $I(X;Y)\le\frac1M\sum_x\KL(\Prob_{Y\mid X=x}\Vert Q)$ for every $Q\in\Pc(\Yc)$.
 \begin{proof}
 For $p_e=\Prob(g(Y)\ne X)$ and $A=\{(x,y):g(y)=x\}$, $\Law(X,Y)(A)=1-p_e$ and $(\Law(X)\otimes\Law(Y))(A)
 =\sum_x\frac1M\Prob(g(Y)=x)=\frac1M$, so Lemma~\ref{lem:prelim:klmart}(a) with $\sigma(A)$ gives $I(X;Y)\ge
-(1-p_e)\log((1-p_e)M)+p_e\log\frac{p_e}{1-1/M}\ge(1-p_e)\log M-\log2$. Lemma~\ref{lem:prelim:chainrule}(a)
-for $\Law(X,Y)$ and $\Law(X)\otimes Q$, conditioning on $X$ and on $Y$, and the posterior form give $\frac1M\sum_x\KL(\Prob_{Y\mid X=x}\Vert Q)=\KL(\Prob_Y\Vert Q)+I(X;Y)$.
+(1-p_e)\log((1-p_e)M)+p_e\log\frac{p_e}{1-1/M}\ge(1-p_e)\log M-\log2$. The second claim is
+Lemma~\ref{lem:prelim:chainrule}(d) for the uniform law of $X$.
 \end{proof}
 
 \Para{\thesection.7. Concentration for martingales and for many nodes.} Estimates at many data-nodes
@@ -942,7 +956,8 @@ $2\cdot10^5$-fold increase of the count less than doubles the radius. With Elias
 $v=10^6$ of a countable system receives $\approx0.124$. For data in the unit ball of a Hilbert space of any
 dimension, Proposition~\ref{prop:prelim:hilbert} gives $\norm{\bar X-m}<N^{-1/2}+\sqrt{2\log20/N}\approx0.109$
 with probability at least $0.95$, whereas coordinatewise union bounds in $\R^d$ deteriorate like $\sqrt{\log d}$;
-covariance estimation, which is not dimension-free, is the subject of Section~\ref{sec:highdim}.
+covariance estimation, which is not dimension-free, is the subject of Section~\ref{sec:highdim}
+(Theorems~\ref{thm:highdim:mp} and~\ref{thm:highdim:lw}).
 \end{example}
 
 The logarithmic price of the node count in Proposition~\ref{prop:prelim:manynodes} cannot be avoided by
@@ -1000,7 +1015,7 @@ X=\Hc\sqcup\bigsqcup_{d\in\N}\R^d$ of data of all dimensions, so that $\mathsf n
 and the dimensions $d_v$ are random as well; (R4) a growing count, with random arrival
 times $\alpha_v\in[0,\infty]$, node sets $V_t=\{v:\alpha_v\le t\}$ and counting process $n_t=|V_t|$; (R5)
 infinitely many nodes, countably many or a continuum with $(v,\omega)\mapsto X^v(\omega)$ being
-$\mathcal V\otimes\Fc$-measurable, or in the framework of Fubini extensions of Section~\ref{sec:count}.
+$\mathcal V\otimes\Fc$-measurable, or in the framework of Fubini extensions (Theorem~\ref{thm:count:exactlln}).
 The \emph{regimes of the dimension} at a node with $N_v$ observations are: (D1) $d_v=d$ fixed; (D2)
 $d_v\to\infty$ with $d_v/N_v\to\gamma_v\in(0,\infty]$; (D3) $d_v=\infty$, $\Xc_v$ an infinite-dimensional
 separable Hilbert space or a path space such as $C([0,T])$ or $D([0,T])$.
@@ -1008,9 +1023,9 @@ separable Hilbert space or a path space such as $C([0,T])$ or $D([0,T])$.
 
 The nodes may be $m=n$ assets with random trade times as index sets and price--volume data
 (\thesection.9), or $2d_v$-dimensional order-book data (D2); $n$ firms or countries observed over $T$
-periods (Section~\ref{sec:count}); the lenses of \FP{} at different locations, with pixel--time index
+periods (Definition~\ref{def:count:panel}); the lenses of \FP{} at different locations, with pixel--time index
 sets and $d_v$ pixels (D2, D3); a yield curve, which is one node in regime (D3) or a continuum of nodes
-indexed by maturity in regime (R5) (Section~\ref{sec:continuum}); the number of listed firms, trades or
+indexed by maturity in regime (R5) (Theorem~\ref{thm:continuum:hjm}); the number of listed firms, trades or
 insurance claims is random (R3), and listings make it grow (R4).
 
 \begin{lemma}[Information of node sets]\label{lem:prelim:nodesets}
@@ -1092,7 +1107,8 @@ common time stamps. Every coupling is consistent with the data, and as the corre
 convex Fr\'echet class, the consistent correlations form an interval. It contains the correlations of the
 comonotone coupling $(e^Z,e^{sZ})$ and the countermonotone coupling $(e^Z,e^{-sZ})$,
 \[\rho_{\max}=\frac{e^{s}-1}{\sqrt{(e-1)(e^{s^2}-1)}},\qquad\rho_{\min}=\frac{e^{-s}-1}{\sqrt{(e-1)(e^{s^2}-1)}},\]
-and by the Fr\'echet--Hoeffding bounds \cite{Nelsen2006} (Section~\ref{sec:star}) it equals
+and by Hoeffding's covariance identity $\Cov(X,Y)=\iint(\Prob(X\le x,Y\le y)-\Prob(X\le x)\Prob(Y\le
+y))\,\dd x\,\dd y$ and the Fr\'echet--Hoeffding bounds (Proposition~\ref{prop:star:frechet}; \cite{Nelsen2006}) it equals
 $[\rho_{\min},\rho_{\max}]$: for $s=1$ it is $[-e^{-1},1]$, for $s=2$ it is $\approx[-0.090,0.666]$, so not even
 the sign is identified. A common time stamp identifies $\Pi$ and hence the correlation.
 \end{example}
@@ -1101,10 +1117,11 @@ the sign is identified. A common time stamp identifies $\Pi$ and hence the corre
 (a) A known delay is an invertible sampling map, and the synchronized data generate the same
 $\sigma$-algebra as the original ones: this is \emph{``Time-delay poses no obstacle to synchronization
 over indices that include a time-index''} \cite[p.~8]{FP}. An unknown delay is a parameter, identified
-only under further assumptions: for two records of a stationary Ornstein--Uhlenbeck process, one of them
-delayed by $\tau$, the cross-covariance function attains its maximum exactly at the lag $-\tau$, and
-delayed records of a linear diffusion again form a vector autoregression on a common grid
-(Proposition~\ref{prop:dynamics:sampling}), whereas sampling at a fixed spacing can destroy the
+only under further assumptions: for the records $Y^1_t=X_t$ and $Y^2_t=X_{t-\tau}$ of a stationary
+Ornstein--Uhlenbeck process $X$, the cross-covariance function $h\mapsto\Cov(Y^1_{t+h},Y^2_t)$ attains its
+maximum exactly at $h=-\tau$ (Proposition~\ref{prop:dynamics:sampling}(c)), and records of a linear
+diffusion taken with fixed clock offsets again form a vector autoregression on a common grid
+(Proposition~\ref{prop:dynamics:sampling}(b)), whereas sampling at a fixed spacing can destroy the
 identification of the dynamics (Proposition~\ref{prop:dynamics:aliasing}). (b) Previous-index sampling
 needs an order and nearest-index sampling a metric; an enumeration $\mathbb I\cong\N$ induces only an arbitrary order and no metric, so such samples
 change under relabelling, whereas the identified set of Proposition~\ref{prop:prelim:sync} depends only on
@@ -1126,7 +1143,7 @@ A \emph{trade record} of an asset is a sequence $(T_k,P_k,Q_k)_{k\ge1}$ of rando
 $0<T_1<T_2<\cdots\to\infty$ (trade times), prices $P_k>0$ and volumes $Q_k>0$, a random element of the
 Polish space $([0,\infty]\times(0,\infty)^2)^{\N}$; $\Xi=\sum_k\delta_{(T_k,(P_k,Q_k))}$ is the associated
 \emph{marked point process} \cite{DaleyVereJones2003}, $N_t=\sum_k\ind_{\{T_k\le t\}}$ its counting process,
-and, with $T_0=0$ and a given initial price $P_0>0$, $A_t=t-T_{N_t}$ is the \emph{age} of the last trade. On a grid $\tau_0<\dots<\tau_m$ the
+and, with $T_0=0$ and a given initial price $P_0>0$, $A_t=t-T_{N_t}$ is the \emph{age} of the last trade. On a grid $\tau_0<\dots<\tau_J$ the
 \emph{previous-tick sample} is $(P_{N_{\tau_j}})_j$. For a set $S$ of assets the \emph{refresh times} are
 $r_0=\max_{v\in S}T^v_1$ and $r_j=\max_{v\in S}T^v_{N^v_{r_{j-1}}+1}$, the first time by which all assets have
 traded again, with the \emph{refresh-time sample} $(P^v_{N^v_{r_j}})_{v,j}$; the \emph{volume-weighted
@@ -1177,7 +1194,7 @@ has mean age $10$ seconds and root-mean-square staleness error $\approx3.1$ basi
 once per ten minutes has mean age $600$ seconds and error $\approx24$ basis points. Unequal trading
 intensities across the nodes of a database thus obstruct synchronization in index; the resulting
 attenuation of correlations (the Epps effect) and estimators that avoid it (Hayashi--Yoshida) are treated
-in Section~\ref{sec:continuum}.
+in Propositions~\ref{prop:continuum:epps} and~\ref{prop:continuum:hy}.
 \end{example}
 
 \begin{remark}[Transaction time as a clock]\label{rem:prelim:clock}
@@ -1209,30 +1226,35 @@ pages of \cite{FP} and ``\S'' to the sections of this paper.}\label{tab:prelim:d
 \hline
 \textbf{Notion of \FP} & \textbf{p.} & \textbf{Formal object} & \textbf{\S}\\
 \hline
-Reality & 2 & probability space carrying a world-state process; the true environment &
-\ref{sec:lenses}, \ref{sec:oagsi}\\
+Reality & 2 & probability space carrying a world-state process (Def.~\ref{def:lenses:architecture}); the
+true environment (Def.~\ref{def:oagsi:mixture}) & \ref{sec:lenses}, \ref{sec:oagsi}\\
 \hline
-Vision, lens, oculary; \emph{``The sense of 'lens' is highly general''} & \mbox{4--5} & Markov kernel from world
-states to observations, a statistical experiment (Def.~\ref{def:lenses:lens}) & \ref{sec:lenses}\\
+Vision, lens, oculary; \emph{``The sense of 'lens' is highly general''} & \mbox{4--5} & Markov kernel
+from world states to observations, a statistical experiment (Def.~\ref{def:lenses:lens}) &
+\ref{sec:lenses}\\
 \hline
 Lens sharpening; \emph{``RL-lens-sharpener-route''} & \mbox{8--9} & Blackwell order and garbling
-(Def.~\ref{def:lenses:blackwell}); Fisher information; rational inattention & \ref{sec:lenses},
-\ref{sec:config}\\
+(Def.~\ref{def:lenses:blackwell}, Thm.~\ref{thm:lenses:garbling}); Fisher information
+(Prop.~\ref{prop:lenses:gaussshift}); the lens sharpener (Alg.~\ref{alg:lenses:sharpener}); stochastic
+approximation (Thm.~\ref{thm:config:rm}) & \ref{sec:lenses}, \ref{sec:config}\\
 \hline
 Interpretation, representation, navigation, inspection, correction & 3 & typed Markov kernels of the
 architecture (Def.~\ref{def:lenses:architecture}) & \ref{sec:lenses}\\
 \hline
 \emph{``knowing where to look over all things that can be seen''} & 2 & lens choice as part of the
-action; information gain; Bayesian optimal design & \ref{sec:lenses}, \ref{sec:oagsi}\\
+action (Ex.~\ref{ex:lenses:navigation}); information gain (Def.~\ref{def:oagsi:ig}); Bayesian optimal
+design (Prop.~\ref{prop:oagsi:submod}) & \ref{sec:lenses}, \ref{sec:oagsi}\\
 \hline
 Preconception, preconceptualization; \emph{``One has some preconception of the relation between target
-and relevant features''} & 2, \mbox{4--5}, 7, 9, 13 & prior law of the world state; the conception (posterior)
-becomes the next preconception (Def.~\ref{def:lenses:preconception}, Prop.~\ref{prop:lenses:preconception});
-features selected beforehand or on the same data (Prop.~\ref{prop:lenses:selection}); prior of the Bayes
-mixture (Def.~\ref{def:oagsi:mixture}) & \ref{sec:lenses}, \ref{sec:oagsi}\\
+and relevant features''} & 2, \mbox{4--5}, 7, 9, 13 & prior law of the world state; the conception
+(posterior) becomes the next preconception (Def.~\ref{def:lenses:preconception},
+Prop.~\ref{prop:lenses:preconception}); features selected beforehand or on the same data
+(Prop.~\ref{prop:lenses:selection}); prior of the Bayes mixture (Def.~\ref{def:oagsi:mixture}) &
+\ref{sec:lenses}, \ref{sec:oagsi}\\
 \hline
-$\CrossDL$; \emph{``$\CrossDL=[\mathrm{CrossCNNRNN}]$''} & \mbox{4--5}, 12 & feature maps; filters of stationary
-processes; state-space filters (Thm.~\ref{thm:obscnn:kalman}) & \ref{sec:obscnn}\\
+$\CrossDL$; \emph{``$\CrossDL=[\mathrm{CrossCNNRNN}]$''} & \mbox{4--5}, 12 & feature maps; filters of
+stationary processes (Thm.~\ref{thm:obscnn:filter}); state-space filters (Thm.~\ref{thm:obscnn:kalman})
+& \ref{sec:obscnn}\\
 \hline
 $\WalkerDRL$ & 4, 8, 12 & controlled Markov process (Def.~\ref{def:walker:mdp}); dynamic discrete choice
 (Def.~\ref{def:walker:ddc}) & \ref{sec:walker}\\
@@ -1240,27 +1262,15 @@ $\WalkerDRL$ & 4, 8, 12 & controlled Markov process (Def.~\ref{def:walker:mdp});
 Learner-calibration DRL & 2 & first-step estimation; two-step M-estimation
 (Thm.~\ref{thm:config:twostep}) & \ref{sec:config}\\
 \hline
-Scoper of Parametrization DRL & 2 & model selection over nested parametric classes & \ref{sec:config}\\
+Scoper of Parametrization DRL & 2 & model selection over nested parametric classes
+(Thm.~\ref{thm:config:aic}, Prop.~\ref{prop:config:bic}) & \ref{sec:config}\\
 \hline
 Walker-calibration DRL & 2 & estimation of transition kernels; stochastic approximation
 (Thm.~\ref{thm:config:rm}) & \ref{sec:walker}, \ref{sec:config}\\
 \hline
-DGN; \emph{``Reality $\leftrightarrows$ DGN''} & 2 & generative model; simulation-based estimation &
+DGN; \emph{``Reality $\leftrightarrows$ DGN''} & 2 & generative model (Thm.~\ref{thm:lenses:qmle},
+Prop.~\ref{prop:config:algfirst}); simulation-based estimation (Prop.~\ref{prop:lenses:msm}) &
 \ref{sec:lenses}, \ref{sec:config}\\
-\hline
-\emph{``To learn an environment is to enable accurate generation of extensions of the environment''} & 4 &
-merging of the predictions of a Bayes mixture with those of the true environment, for the next percept
-and for the whole future (Thm.~\ref{thm:oagsi:merging}); functionality and generation correctness of
-encodings (Prop.~\ref{prop:lenses:generation}) & \ref{sec:lenses}, \ref{sec:oagsi}\\
-\hline
-$\Df$, \emph{``the encounter of interest''} & 4 & random element of a Polish space $\Yc$ with a loss $L$ &
-\ref{sec:lenses}, \ref{sec:oagsi}\\
-\hline
-Stage 1 and Stage 2 deployment & 4 & sufficient representation (Def.~\ref{def:lenses:sufficient}), then
-estimation & \ref{sec:lenses}\\
-\hline
-Feature-collection and identification & 5 & feature $\sigma$-algebras and filtrations; greedy selection
-under submodularity & \ref{sec:obscnn}, \ref{sec:config}\\
 \hline
 \end{tabular}
 \end{center}
@@ -1275,19 +1285,34 @@ under submodularity & \ref{sec:obscnn}, \ref{sec:config}\\
 \hline
 \textbf{Notion of \FP} & \textbf{p.} & \textbf{Formal object} & \textbf{\S}\\
 \hline
+\emph{``To learn an environment is to enable accurate generation of extensions of the environment''} & 4
+& merging of the predictions of a Bayes mixture with those of the true environment, for the next percept
+and for the whole future (Thm.~\ref{thm:oagsi:merging}); functionality and generation correctness of
+encodings (Prop.~\ref{prop:lenses:generation}) & \ref{sec:lenses}, \ref{sec:oagsi}\\
+\hline
+$\Df$, \emph{``the encounter of interest''} & 4 & random element of a Polish space $\Yc$ with a loss $L$
+& \ref{sec:lenses}, \ref{sec:oagsi}\\
+\hline
+Stage 1 and Stage 2 deployment & 4 & sufficient representation (Def.~\ref{def:lenses:sufficient}), then
+estimation (Thm.~\ref{thm:lenses:stages}) & \ref{sec:lenses}\\
+\hline
+Feature-collection and identification & 5 & feature $\sigma$-algebras and filtrations
+(Thm.~\ref{thm:obscnn:filtration}); greedy selection under submodularity (Thm.~\ref{thm:config:greedy})
+& \ref{sec:obscnn}, \ref{sec:config}\\
+\hline
 obs-CNN tree; \emph{``D is indexable to an order that is exponential to the amount of applications of
 obs-CNN''} & \mbox{6--7} & cascade of filter banks with modulus on $[k]^m$ (Def.~\ref{def:obscnn:tree},
 Prop.~\ref{prop:obscnn:count}) & \ref{sec:obscnn}\\
 \hline
-\emph{``CombPer''} & \mbox{5--6} & symmetric group acting on $[n]^m$; U-statistics (Def.~\ref{def:obscnn:ustat}) &
-\ref{sec:obscnn}\\
+\emph{``CombPer''} & \mbox{5--6} & symmetric group acting on $[n]^m$; U-statistics
+(Def.~\ref{def:obscnn:ustat}) & \ref{sec:obscnn}\\
 \hline
 First, Second and Third Preliminary Algorithm; \emph{``Reinforcement Learning Configuror''};
 \emph{``iterate until threshold criterion or (near) guaranteed eventual convergence''} & 6 & the three
 algorithms in statistical form (Alg.~\ref{alg:config:first}, Alg.~\ref{alg:config:second},
 Alg.~\ref{alg:config:third}) with their guarantees (Prop.~\ref{prop:config:algfirst},
-Prop.~\ref{prop:config:algsecond}, Prop.~\ref{prop:config:algthird}); the threshold criterion as a stopping
-time with a confidence statement; stochastic approximation (Thm.~\ref{thm:config:rm}) &
+Prop.~\ref{prop:config:algsecond}, Prop.~\ref{prop:config:algthird}); the threshold criterion as a
+stopping time with a confidence statement; stochastic approximation (Thm.~\ref{thm:config:rm}) &
 \ref{sec:config}\\
 \hline
 \emph{``PPO or SARSA($\lambda$)''}, \emph{``DQN''}, \emph{``Exploring Starts''}, \emph{``on-policy
@@ -1297,26 +1322,16 @@ with baselines (Thm.~\ref{thm:config:score}, Cor.~\ref{cor:config:reinforce}) an
 \cite{WatkinsDayan1992,Singh2000}; sample complexity of exploring starts
 (Cor.~\ref{cor:walker:samplecomplexity}) & \ref{sec:walker}, \ref{sec:config}\\
 \hline
-Reward specification, loss-configuration, $\hat r_i=L_{s_i}-L_{s_{i-1}}$, $\tilde r_i=-\hat r_i$ & 5, 7 & potential-based rewards
-(Thm.~\ref{thm:walker:shaping}); identification up to potentials (Thm.~\ref{thm:walker:identification}) &
-\ref{sec:walker}\\
+Reward specification, loss-configuration, $\hat r_i=L_{s_i}-L_{s_{i-1}}$, $\tilde r_i=-\hat r_i$ & 5, 7
+& potential-based rewards (Thm.~\ref{thm:walker:shaping}); identification up to potentials
+(Thm.~\ref{thm:walker:identification}) & \ref{sec:walker}\\
 \hline
-$p(a|s)$ \emph{``to be computed by explorative simulation (e.g.\ by MC)''} & 8 & transition kernel and its
-maximum likelihood estimator & \ref{sec:walker}\\
+$p(a|s)$ \emph{``to be computed by explorative simulation (e.g.\ by MC)''} & 8 & transition kernel and
+its maximum likelihood estimator (Prop.~\ref{prop:walker:mle}) & \ref{sec:walker}\\
 \hline
-\emph{``a detected circularity in random traversal''} & 7 & first repetition time; coverage; Good--Turing
-missing mass & \ref{sec:walker}\\
-\hline
-\emph{``Local optimum if any action results in negative reward, after which settle for optimal optimum''}
-& 8 & optimal stopping: the Snell envelope and the monotone case (Thm.~\ref{thm:walker:snell},
-Rem.~\ref{rem:walker:localopt}); American claims (Ex.~\ref{ex:walker:american}); reservation values
-(Thm.~\ref{thm:walker:pandora}) & \ref{sec:walker}\\
-\hline
-\emph{``Time-interval between movements tweakable, e.g.\ 4 seconds to 4 days''} & 8 & discount factor
-$\gamma=e^{-\rho\Delta}$ per step of length $\Delta$ (Ex.~\ref{ex:walker:interval}); exact discretization
-and aliasing (Prop.~\ref{prop:dynamics:sampling}, Prop.~\ref{prop:dynamics:aliasing}); learning from
-dependent readings (Thm.~\ref{thm:obscnn:erm}) & \ref{sec:obscnn}, \ref{sec:walker},
-\ref{sec:dynamics}\\
+\emph{``a detected circularity in random traversal''} & 7 & first repetition time versus coverage
+(Prop.~\ref{prop:walker:circ}, Rem.~\ref{rem:walker:corrcirc}); Good--Turing missing mass
+(Thm.~\ref{thm:walker:goodturing}) & \ref{sec:walker}\\
 \hline
 \end{tabular}
 \end{center}
@@ -1331,13 +1346,25 @@ dependent readings (Thm.~\ref{thm:obscnn:erm}) & \ref{sec:obscnn}, \ref{sec:walk
 \hline
 \textbf{Notion of \FP} & \textbf{p.} & \textbf{Formal object} & \textbf{\S}\\
 \hline
+\emph{``Local optimum if any action results in negative reward, after which settle for optimal
+optimum''} & 8 & optimal stopping: the Snell envelope and the monotone case
+(Thm.~\ref{thm:walker:snell}, Rem.~\ref{rem:walker:localopt}); American claims
+(Ex.~\ref{ex:walker:american}); reservation values (Thm.~\ref{thm:walker:pandora}) & \ref{sec:walker}\\
+\hline
+\emph{``Time-interval between movements tweakable, e.g.\ 4 seconds to 4 days''} & 8 & discount factor
+$\gamma=e^{-\rho\Delta}$ per step of length $\Delta$ (Ex.~\ref{ex:walker:interval}); transition kernels
+$e^{\Delta Q_a}$ for all intervals from one generator per action (Rem.~\ref{rem:walker:ctmc}); exact
+discretization and aliasing (Prop.~\ref{prop:dynamics:sampling}, Prop.~\ref{prop:dynamics:aliasing});
+learning from dependent readings (Thm.~\ref{thm:obscnn:erm}) & \ref{sec:obscnn}, \ref{sec:walker},
+\ref{sec:dynamics}\\
+\hline
 \emph{``framework POMDP possible''}; \emph{``consider state-space mixtures in $S$''} & 8, 12 & partially
 observed controlled Markov process; the belief MDP, whose states are the mixtures
 (Thm.~\ref{thm:walker:belief}); closed loop of the architecture (Thm.~\ref{thm:lenses:closedloop}) &
 \ref{sec:lenses}, \ref{sec:walker}\\
 \hline
-$r'$, $\lambda_n$: \emph{``Consideration trade-off training multiple small networks versus training one big
-network''} & 12 & approximation--estimation trade-off; selection among nested classes by hold-out
+$r'$, $\lambda_n$: \emph{``Consideration trade-off training multiple small networks versus training one
+big network''} & 12 & approximation--estimation trade-off; selection among nested classes by hold-out
 (Thm.~\ref{thm:config:holdout}); averaging and combining predictors (Prop.~\ref{prop:config:combine}) &
 \ref{sec:config}\\
 \hline
@@ -1349,20 +1376,37 @@ platforms and observational equivalence (Def.~\ref{def:walker:platform}); transf
 (Prop.~\ref{prop:walker:transfer}); the Lucas critique: structural versus reduced-form parameters
 (Prop.~\ref{prop:walker:lucas}) & \ref{sec:walker}\\
 \hline
-Matrix exponentials, Jordan blocks, Fibonacci matrix, \emph{``Let location equal acceleration''} & \mbox{10--12} &
-linear SDE and VAR (Thm.~\ref{thm:dynamics:voc}); explosive AR(2) (Rem.~\ref{rem:dynamics:fibcorr});
+Matrix exponentials, Jordan blocks, Fibonacci matrix, \emph{``Let location equal acceleration''} &
+\mbox{10--12} & linear SDE and VAR (Thm.~\ref{thm:dynamics:voc}); Jordan blocks
+(Lem.~\ref{lem:dynamics:jordan}); the explosive Fibonacci autoregression (Prop.~\ref{prop:dynamics:fib},
+Rem.~\ref{rem:dynamics:fibcorr}); location equals acceleration (Prop.~\ref{prop:dynamics:saddle});
 Markov generators (Thm.~\ref{thm:dynamics:embedding}) & \ref{sec:dynamics}\\
 \hline
 \emph{``pseudospectral control for unknown ocean currents''} & 1 & diffusion with unknown drift;
-Fokker--Planck and Feynman--Kac & \ref{sec:dynamics}\\
+Fokker--Planck and Feynman--Kac (Prop.~\ref{prop:dynamics:fp}, Thm.~\ref{thm:dynamics:fk}); control in a
+random current (Rem.~\ref{rem:dynamics:control}) & \ref{sec:dynamics}\\
 \hline
-\emph{``Financial Time Series Databases (Large Scale Cyberspace)''} & 1 & data-node system with assets as
-nodes (Def.~\ref{def:prelim:nodes}); multivariate time series and cointegration
+\emph{``Financial Time Series Databases (Large Scale Cyberspace)''} & 1 & data-node system with assets
+as nodes (Def.~\ref{def:prelim:nodes}); multivariate time series and cointegration
 (Thm.~\ref{thm:dynamics:grt}); markets on the star (Thm.~\ref{thm:star:noarb}); panels and large factor
 markets (Thm.~\ref{thm:count:apt}); Marchenko--Pastur spectra and the minimum-variance portfolio
-(Thm.~\ref{thm:highdim:mp}, Thm.~\ref{thm:highdim:gmv}); arbitrage theory (Thm.~\ref{thm:continuum:ftap})
-and realized covariance (Prop.~\ref{prop:continuum:rc}) & \ref{sec:prelim}, \ref{sec:dynamics},
-\ref{sec:star}, \ref{sec:count}, \ref{sec:highdim}, \ref{sec:continuum}\\
+(Thm.~\ref{thm:highdim:mp}, Thm.~\ref{thm:highdim:gmv}); arbitrage theory
+(Thm.~\ref{thm:continuum:ftap}) and realized covariance (Prop.~\ref{prop:continuum:rc}) &
+\ref{sec:prelim}, \ref{sec:dynamics}, \ref{sec:star}, \ref{sec:count}, \ref{sec:highdim},
+\ref{sec:continuum}\\
+\hline
+\end{tabular}
+\end{center}
+\end{table}
+
+\begin{table}[p]
+\small\setlength{\tabcolsep}{3pt}
+\caption*{\textbf{Table~\ref{tab:prelim:dictionary} (continued).}}
+\begin{center}
+\begin{tabular}{|>{\raggedright\arraybackslash}p{4.3cm}|>{\raggedright\arraybackslash}p{1.1cm}|%
+>{\raggedright\arraybackslash}p{7.2cm}|>{\raggedright\arraybackslash}p{1.2cm}|}
+\hline
+\textbf{Notion of \FP} & \textbf{p.} & \textbf{Formal object} & \textbf{\S}\\
 \hline
 \emph{``databases on elementary trade''} & 2 & marked point process of trades
 (Def.~\ref{def:prelim:trades}); realized variance (Thm.~\ref{thm:continuum:rv}) & \ref{sec:prelim},
@@ -1374,8 +1418,42 @@ discretization, delayed sensors and aliasing (Prop.~\ref{prop:dynamics:sampling}
 Prop.~\ref{prop:dynamics:aliasing}); non-synchronous covariation (Prop.~\ref{prop:continuum:hy}) &
 \ref{sec:prelim}, \ref{sec:dynamics}, \ref{sec:continuum}\\
 \hline
-\emph{``histories may be used since chronology bears more importance to functionality''} & 8 & filtrations;
-adapted and predictable processes (Def.~\ref{def:prelim:filtration}) & \ref{sec:prelim}\\
+\emph{``histories may be used since chronology bears more importance to functionality''} & 8 &
+filtrations; adapted and predictable processes (Def.~\ref{def:prelim:filtration}) & \ref{sec:prelim}\\
+\hline
+\emph{``until reached terminal criterion''} & 5 & interaction law (Cor.~\ref{cor:prelim:interaction})
+and a stopping time; an information-based terminal criterion (Cor.~\ref{cor:oagsi:terminal}) &
+\ref{sec:prelim}, \ref{sec:oagsi}\\
+\hline
+\emph{``virtuality/reality synchronization''}; \emph{``simulated mirages''} & 1, 14 & coupling of
+simulated and real laws (Prop.~\ref{prop:lenses:simreal}); misspecification and the Kullback--Leibler
+projection (Thm.~\ref{thm:lenses:qmle}) & \ref{sec:lenses}\\
+\hline
+\emph{``Lens construction is setting-dependent and setting-distances are readily defined, or learned''}
+& 15 & Le Cam deficiency and distance between lenses (Def.~\ref{def:lenses:deficiency}); settings as
+laws and transfer of performance (Def.~\ref{def:lenses:setting}, Prop.~\ref{prop:lenses:transfer});
+distances between network specifications (Def.~\ref{def:config:distance}) & \ref{sec:lenses},
+\ref{sec:config}\\
+\hline
+\emph{``Gain in sum of existing trade-offs by lowering movement capacity for higher observation
+capacity''} & 15 & lenses with information costs: rational inattention (Thm.~\ref{thm:lenses:ri}); the
+OAGSI policy under observation costs (Def.~\ref{def:oagsi:oagsi}); moving versus seeing
+(Ex.~\ref{ex:oagsi:capacity}) & \ref{sec:lenses}, \ref{sec:oagsi}\\
+\hline
+\emph{``guarantees monetary flow''} & 1 & growth-optimal betting; value of information
+(Thm.~\ref{thm:lenses:kelly}); universal betting (Thm.~\ref{thm:oagsi:betting}) & \ref{sec:lenses},
+\ref{sec:oagsi}\\
+\hline
+\emph{``domain-constants''} (Hubble's law); \emph{``fixing constant nature''} & \mbox{1--2} & known
+sub-parameters; restricted least squares (Def.~\ref{def:highdim:domainconst},
+Thm.~\ref{thm:highdim:fwl}) & \ref{sec:highdim}\\
+\hline
+\emph{``Neuro-image by IC-scan in higher-dimensions''} & 1 & regimes (D2), (D3); random matrices
+(Thm.~\ref{thm:highdim:mp}), shrinkage (Thm.~\ref{thm:highdim:steinjs}), sparsity
+(Thm.~\ref{thm:highdim:lasso}) & \ref{sec:highdim}\\
+\hline
+Scale One; \emph{``relations that exist over large distances in space''} & 5 & long-range dependence;
+fractional Gaussian noise (Def.~\ref{def:star:lrd}, Prop.~\ref{prop:star:fgn}) & \ref{sec:star}\\
 \hline
 \end{tabular}
 \end{center}
@@ -1390,45 +1468,16 @@ adapted and predictable processes (Def.~\ref{def:prelim:filtration}) & \ref{sec:
 \hline
 \textbf{Notion of \FP} & \textbf{p.} & \textbf{Formal object} & \textbf{\S}\\
 \hline
-\emph{``until reached terminal criterion''} & 5 & interaction law (Cor.~\ref{cor:prelim:interaction}) and
-a stopping time & \ref{sec:prelim}, \ref{sec:oagsi}\\
-\hline
-\emph{``virtuality/reality synchronization''}; \emph{``simulated mirages''} & 1, 14 & coupling of simulated
-and real laws; misspecification and the Kullback--Leibler projection & \ref{sec:lenses}\\
-\hline
-\emph{``Lens construction is setting-dependent and setting-distances are readily defined, or learned''} &
-15 & Le Cam deficiency and distance between lenses (Def.~\ref{def:lenses:deficiency}); settings as laws and
-transfer of performance (Def.~\ref{def:lenses:setting}, Prop.~\ref{prop:lenses:transfer}); distances between
-network specifications (Def.~\ref{def:config:distance}) & \ref{sec:lenses}, \ref{sec:config}\\
-\hline
-\emph{``Gain in sum of existing trade-offs by lowering movement capacity for higher observation
-capacity''} & 15 & lenses with information costs: rational inattention (Thm.~\ref{thm:lenses:ri}); the OAGSI
-policy under observation costs (Def.~\ref{def:oagsi:oagsi}); moving versus seeing
-(Ex.~\ref{ex:oagsi:capacity}) & \ref{sec:lenses}, \ref{sec:oagsi}\\
-\hline
-\emph{``guarantees monetary flow''} & 1 & growth-optimal betting; value of information
-(Thm.~\ref{thm:lenses:kelly}) & \ref{sec:lenses}, \ref{sec:oagsi}\\
-\hline
-\emph{``domain-constants''} (Hubble's law); \emph{``fixing constant nature''} & \mbox{1--2} & known
-sub-parameters; restricted least squares (Def.~\ref{def:highdim:domainconst}, Thm.~\ref{thm:highdim:fwl}) &
-\ref{sec:highdim}\\
-\hline
-\emph{``Neuro-image by IC-scan in higher-dimensions''} & 1 & regimes (D2), (D3); random matrices
-(Thm.~\ref{thm:highdim:mp}), shrinkage, sparsity & \ref{sec:highdim}\\
-\hline
-Scale One; \emph{``relations that exist over large distances in space''} & 5 & long-range dependence;
-fractional Gaussian noise & \ref{sec:star}\\
-\hline
 DL-StarSystem of order $n$; Starlink order $n$ & 16 & complete symmetric digraph of nodes and kernels
 (Def.~\ref{def:star:system}) & \ref{sec:star}\\
 \hline
-Intralink; interlink & 16 & law of a node; kernel $K_{uv}$ between nodes; copula & \ref{sec:prelim},
-\ref{sec:star}\\
+Intralink; interlink & 16 & law of a node; kernel $K_{uv}$ between nodes (Def.~\ref{def:star:system});
+copula (Thm.~\ref{thm:star:sklar}) & \ref{sec:prelim}, \ref{sec:star}\\
 \hline
-\emph{``learning links of links''}; inquiry paths & 16 & count of inquiry paths (Prop.~\ref{prop:star:paths});
-composition of kernels along paths and the loss of information (Prop.~\ref{prop:star:chain}); links of
-order $k$ as a Markov order (Rem.~\ref{rem:star:links}); no-arbitrage on cycles (Thm.~\ref{thm:star:noarb})
-& \ref{sec:star}\\
+\emph{``learning links of links''}; inquiry paths & 16 & count of inquiry paths
+(Prop.~\ref{prop:star:paths}); composition of kernels along paths and the loss of information
+(Prop.~\ref{prop:star:chain}); links of order $k$ as a Markov order (Rem.~\ref{rem:star:links});
+no-arbitrage on cycles (Thm.~\ref{thm:star:noarb}) & \ref{sec:star}\\
 \hline
 \emph{``Start rudimentarily with 5 nodes''}; \emph{``Starlink Orders 1, \ldots\ 5 work''};
 \emph{``Generalization to higher orders''} & 16 & regimes (R1)--(R5) of the count of data-nodes
@@ -1436,55 +1485,41 @@ order $k$ as a Markov order (Rem.~\ref{rem:star:links}); no-arbitrage on cycles 
 (Def.~\ref{def:count:exch}, Thm.~\ref{thm:count:definetti}); comparing the orders as a multiple-testing
 problem (Rem.~\ref{rem:config:multiple}) & \ref{sec:prelim}, \ref{sec:count}, \ref{sec:config}\\
 \hline
-\end{tabular}
-\end{center}
-\end{table}
-
-\begin{table}[p]
-\small\setlength{\tabcolsep}{3pt}
-\caption*{\textbf{Table~\ref{tab:prelim:dictionary} (continued).}}
-\begin{center}
-\begin{tabular}{|>{\raggedright\arraybackslash}p{4.3cm}|>{\raggedright\arraybackslash}p{1.1cm}|%
->{\raggedright\arraybackslash}p{7.2cm}|>{\raggedright\arraybackslash}p{1.2cm}|}
+Multiple observers, swarm, \emph{``static central control coordinator''} & \mbox{13--14} & a swarm under
+a coordinator (Thm.~\ref{thm:count:chaos}); a team as one observer (Cor.~\ref{cor:oagsi:team});
+economies of many traders (Rem.~\ref{rem:count:aumann}) & \ref{sec:count}, \ref{sec:oagsi}\\
 \hline
-\textbf{Notion of \FP} & \textbf{p.} & \textbf{Formal object} & \textbf{\S}\\
+\emph{``Microscale $\to$ Exascale''} & 16 & scaling regimes $n\to\infty$, $d\to\infty$
+(Ex.~\ref{ex:count:exascale}) & \ref{sec:count}, \ref{sec:highdim}\\
 \hline
-Multiple observers, swarm, \emph{``static central control coordinator''} & \mbox{13--14} & many-node systems; a
-team as one agent; markets of many traders & \ref{sec:count}, \ref{sec:oagsi}\\
+$\Df$ as a continuum; \emph{``Information density $\Df$ is without bound''} & 17, 19 & random element of
+a path space or Hilbert space (D3); Kakutani's dichotomy (Prop.~\ref{prop:prelim:kakutani}); finite
+information throughput (Thm.~\ref{thm:continuum:throughput}) & \ref{sec:prelim}, \ref{sec:continuum}\\
 \hline
-\emph{``Microscale $\to$ Exascale''} & 16 & scaling regimes $n\to\infty$, $d\to\infty$ & \ref{sec:count},
-\ref{sec:highdim}\\
-\hline
-$\Df$ as a continuum; \emph{``Information density $\Df$ is without bound''} & 17, 19 & random element of a
-path space or Hilbert space (D3); Kakutani's dichotomy (Prop.~\ref{prop:prelim:kakutani}) &
-\ref{sec:prelim}, \ref{sec:continuum}\\
-\hline
-$\epsilon$--$\delta$ continuity; \emph{``The statistics of the continuum''} & 17 & path regularity of
-Brownian motion; infill asymptotics; realized variance & \ref{sec:continuum}\\
+$\epsilon$--$\delta$ continuity; \emph{``The statistics of the continuum''} & 17 & continuity of
+processes (Prop.~\ref{prop:continuum:three}); path regularity (Thm.~\ref{thm:continuum:kc}); infill
+asymptotics; realized variance (Thm.~\ref{thm:continuum:rv}) & \ref{sec:continuum}\\
 \hline
 Portal discrete/continuum; \emph{``Continuum computing''}; \emph{``Mathematical Machine''};
-\emph{``Mathematical Ocular''} & \mbox{16--17} & discretization; Monte Carlo and multilevel Monte Carlo
-(Thm.~\ref{thm:continuum:mlmc}); continuous-time filtering & \ref{sec:continuum}\\
-\hline
-\emph{``Manifold Stochastic Fluctuation processes''} & 18 & diffusions on manifolds &
+\emph{``Mathematical Ocular''} & \mbox{16--17} & discretization (Prop.~\ref{prop:continuum:portal},
+Thm.~\ref{thm:continuum:euler}); Monte Carlo and multilevel Monte Carlo (Thm.~\ref{thm:continuum:curse},
+Thm.~\ref{thm:continuum:mlmc}); continuous-time filtering (Thm.~\ref{thm:continuum:kb}) &
 \ref{sec:continuum}\\
 \hline
-Millennium curriculum; \emph{``Sub-problems that serve to solve the final problem''} & \mbox{18--26} & precise
-statements and the surrounding probability (next rows); problems 1--7 of the list remain open; the
-script-counts as data of the plan (Table~\ref{tab:millennium:scripts}, Table~\ref{tab:plan:counts}) &
-\ref{sec:millennium}, \ref{sec:plan}\\
+\emph{``Manifold Stochastic Fluctuation processes''} & 18 & Brownian motion on a manifold
+(Def.~\ref{def:continuum:manifoldbm}, Prop.~\ref{prop:continuum:sphere}) & \ref{sec:continuum}\\
 \hline
-\emph{``Navier-Stokes Equation''} & \mbox{18--19}, \mbox{21--22} & Fefferman's formulation with conditions (0.1)--(0.11) and its corrections
-(Def.~\ref{def:millennium:ns}, Rem.~\ref{rem:millennium:nscorr}); martingale solutions of stochastic Navier--Stokes equations
+Millennium curriculum; \emph{``Sub-problems that serve to solve the final problem''} & \mbox{18--26} &
+precise statements and the surrounding probability (next rows); problems 1--7 of the list remain open;
+the script-counts as data of the plan (Table~\ref{tab:millennium:scripts}, Table~\ref{tab:plan:counts})
+& \ref{sec:millennium}, \ref{sec:plan}\\
+\hline
+\emph{``Navier-Stokes Equation''} & \mbox{18--19}, \mbox{21--22} & Fefferman's formulation with
+conditions (0.1)--(0.11) and its corrections (Def.~\ref{def:millennium:ns},
+Rem.~\ref{rem:millennium:nscorr}); martingale solutions of stochastic Navier--Stokes equations
 (Def.~\ref{def:millennium:martingale}, Thm.~\ref{thm:millennium:fg}); tracers as diffusions
 (Prop.~\ref{prop:millennium:tracer}) & \ref{sec:millennium}\\
 \hline
-\emph{``Riemann Hypothesis. This, in fact, is not at all difficult.''} & \mbox{18--19} & the zeta function and
-the hypothesis, which remains open (Def.~\ref{def:millennium:zeta}); the zeta distribution, its
-independent prime exponents and its use as a prior on the node count (Prop.~\ref{prop:millennium:zetaindep},
-Cor.~\ref{cor:millennium:zetaprior}); random-matrix conjectures (Conj.~\ref{conj:millennium:pair}) &
-\ref{sec:millennium}\\
-\hline
 \end{tabular}
 \end{center}
 \end{table}
@@ -1498,38 +1533,47 @@ Cor.~\ref{cor:millennium:zetaprior}); random-matrix conjectures (Conj.~\ref{conj
 \hline
 \textbf{Notion of \FP} & \textbf{p.} & \textbf{Formal object} & \textbf{\S}\\
 \hline
-\emph{``Yang--Mills existence and mass gap''} & \mbox{18--19}, 23 & the problem (Prob.~\ref{prob:millennium:ym});
-Euclidean random fields and the Osterwalder--Schrader axioms (Def.~\ref{def:millennium:os}); the lattice
-Gaussian free field and exponential clustering (Def.~\ref{def:millennium:gff}, Prop.~\ref{prop:millennium:gff}); lattice gauge fields and the Wilson Gibbs measure
-(Def.~\ref{def:millennium:lattice}) & \ref{sec:millennium}\\
+\emph{``Riemann Hypothesis. This, in fact, is not at all difficult.''} & \mbox{18--19} & the zeta
+function and the hypothesis, which remains open (Def.~\ref{def:millennium:zeta}); the zeta distribution,
+its independent prime exponents and its use as a prior on the node count
+(Prop.~\ref{prop:millennium:zetaindep}, Cor.~\ref{cor:millennium:zetaprior}); random-matrix conjectures
+(Conj.~\ref{conj:millennium:pair}) & \ref{sec:millennium}\\
 \hline
-\emph{``P versus NP''} & \mbox{18--19}, \mbox{23--24} & Turing machines, P and NP, with corrections (Def.~\ref{def:millennium:np},
-Rem.~\ref{rem:millennium:npcorr});
-pseudorandom generators (Def.~\ref{def:millennium:prg}); the planted clique hypothesis
-(Conj.~\ref{conj:millennium:pc}) & \ref{sec:millennium}\\
+\emph{``Yang--Mills existence and mass gap''} & \mbox{18--19}, 23 & the problem
+(Prob.~\ref{prob:millennium:ym}); Euclidean random fields and the Osterwalder--Schrader axioms
+(Def.~\ref{def:millennium:os}); the lattice Gaussian free field and exponential clustering
+(Def.~\ref{def:millennium:gff}, Prop.~\ref{prop:millennium:gff}); lattice gauge fields and the Wilson
+Gibbs measure (Def.~\ref{def:millennium:lattice}) & \ref{sec:millennium}\\
 \hline
-\emph{``Hodge conjecture''}, \emph{``Birch and Swinnerton-Dyer conjecture''} & 19, \mbox{24--26} & Hodge classes
-(Def.~\ref{def:millennium:hodge}), unrelated to the statistical Hodge decomposition of Section~\ref{sec:star}
-(Rem.~\ref{rem:millennium:hodgeanalogy}); elliptic curves and their $L$-series (Def.~\ref{def:millennium:bsd});
-the statistics of ranks (Thm.~\ref{thm:millennium:bs}, Cor.~\ref{cor:millennium:avgrank}) &
+\emph{``P versus NP''} & \mbox{18--19}, \mbox{23--24} & Turing machines, P and NP, with corrections
+(Def.~\ref{def:millennium:np}, Rem.~\ref{rem:millennium:npcorr}); pseudorandom generators
+(Def.~\ref{def:millennium:prg}); the planted clique hypothesis (Conj.~\ref{conj:millennium:pc}) &
 \ref{sec:millennium}\\
 \hline
-Poincar\'e conjecture; \emph{``the entropy formula for the Ricci flow''}; \emph{``Perelman. Solver of the
-Poincar\'e Conjecture.''} & 16, \mbox{18--19}, 21 & a theorem of Perelman; his entropy on $\R^m$ in terms of
-Shannon entropy and Fisher information (Def.~\ref{def:millennium:w}, Prop.~\ref{prop:millennium:w}); its
-nonnegativity and Stam's inequality (Cor.~\ref{cor:millennium:stam}) & \ref{sec:millennium}\\
+\emph{``Hodge conjecture''}, \emph{``Birch and Swinnerton-Dyer conjecture''} & 19, \mbox{24--26} & Hodge
+classes (Def.~\ref{def:millennium:hodge}), unrelated to the statistical Hodge decomposition
+(Thm.~\ref{thm:star:hodge}, Rem.~\ref{rem:millennium:hodgeanalogy}); elliptic curves and their
+$L$-series (Def.~\ref{def:millennium:bsd}); the statistics of ranks (Thm.~\ref{thm:millennium:bs},
+Cor.~\ref{cor:millennium:avgrank}) & \ref{sec:millennium}\\
+\hline
+Poincar\'e conjecture; \emph{``the entropy formula for the Ricci flow''}; \emph{``Perelman. Solver of
+the Poincar\'e Conjecture.''} & 16, \mbox{18--19}, 21 & a theorem of Perelman; his entropy on $\R^m$ in
+terms of Shannon entropy and Fisher information (Def.~\ref{def:millennium:w},
+Prop.~\ref{prop:millennium:w}); its nonnegativity and Stam's inequality (Cor.~\ref{cor:millennium:stam})
+& \ref{sec:millennium}\\
 \hline
 \emph{``7. Collatz Conjecture''} & 19 & the parity process of a random integer
-(Def.~\ref{def:millennium:collatz}, Prop.~\ref{prop:millennium:terras}); almost every integer has a finite
-stopping time (Thm.~\ref{thm:millennium:density}); the conjecture remains open & \ref{sec:millennium}\\
+(Def.~\ref{def:millennium:collatz}, Prop.~\ref{prop:millennium:terras}); almost every integer has a
+finite stopping time (Thm.~\ref{thm:millennium:density}); the conjecture remains open &
+\ref{sec:millennium}\\
 \hline
 OAGSI; \emph{``Last problem. Project Objective.''} & 26 & Bayes mixture and AIXI
-(Def.~\ref{def:oagsi:mixture}); the OAGSI policy, a Bayes-optimal lens-and-motion policy under observation
-costs (Def.~\ref{def:oagsi:oagsi}); omni-observance (Def.~\ref{def:oagsi:omni}); the information budget
-(Thm.~\ref{thm:oagsi:budget}) & \ref{sec:oagsi}\\
+(Def.~\ref{def:oagsi:mixture}); the OAGSI policy, a Bayes-optimal lens-and-motion policy under
+observation costs (Def.~\ref{def:oagsi:oagsi}); omni-observance (Def.~\ref{def:oagsi:omni}); the
+information budget (Thm.~\ref{thm:oagsi:budget}) & \ref{sec:oagsi}\\
 \hline
-\emph{``Momentary Order of Script-Coverage''}, from \emph{``Artificial General Super Intelligence I (Marcus
-Hutters)''} & 28 & the plan as a partial order of scripts, the chain as a linear extension
+\emph{``Momentary Order of Script-Coverage''}, from \emph{``Artificial General Super Intelligence I
+(Marcus Hutters)''} & 28 & the plan as a partial order of scripts, the chain as a linear extension
 (Def.~\ref{def:plan:plan}); stochastic scheduling (Thm.~\ref{thm:plan:smith}); sequential testing and
 optimal stopping (Thm.~\ref{thm:plan:ww}, Prop.~\ref{prop:plan:readstop}); coverage
 (Table~\ref{tab:plan:coverage}) & \ref{sec:plan}\\
@@ -1550,8 +1594,8 @@ development''} \cite[p.~15]{FP}; logistical items such as \emph{``Acquire necess
 ScriptAccess.tex.''} \cite[p.~28]{FP}. Names of software products and trained systems enter only as names
 of the objects of Table~\ref{tab:prelim:dictionary}, and the remaining stages of development
 \cite[pp.~15--16]{FP} only through their statistical questions: the transfer of policies between
-platforms (Section~\ref{sec:walker}) and the gap between simulated and real laws
-(Section~\ref{sec:lenses}).
+platforms (Proposition~\ref{prop:walker:transfer}) and the gap between simulated and real laws
+(Propositions~\ref{prop:lenses:simreal} and~\ref{prop:lenses:transfer}).
 \end{remark}
 
 \Para{Variation over the count of data-nodes and high dimensionality.} \emph{Node count.} For independent
@@ -1575,4 +1619,5 @@ between the Fr\'echet class and a single identified joint law (Proposition~\ref{
 certainty from the others; means of bounded node data concentrate at the dimension-free rate $B/\sqrt
 N+B\sqrt{2\log(1/\delta)/N}$ (Proposition~\ref{prop:prelim:hilbert}), whereas coordinatewise control costs
 $\sqrt{\log d}$ and locating an anomalous coordinate among $n$ nodes of dimension $d$ costs $\log(nd)$
-(Proposition~\ref{prop:prelim:fanonodes}); covariance estimation is treated in Section~\ref{sec:highdim}.
+(Proposition~\ref{prop:prelim:fanonodes}); covariance estimation is treated in Section~\ref{sec:highdim}
+(Theorems~\ref{thm:highdim:mp} and~\ref{thm:highdim:lw}).
