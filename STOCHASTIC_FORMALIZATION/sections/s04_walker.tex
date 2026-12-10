@@ -49,7 +49,10 @@ due to uncertainty in environment or device of application)''}, \emph{``immediat
 on-policy learning, for example by Proximal Policy Optimization (PPO)''}, and of the rewards it says
 \emph{``Definition reards, for example by specification of loss-configuration between current state and
 subsequent state, one example specification is the difference in Loss''} \cite[p.~13]{FP}; navigation
-itself is \emph{``knowing where to look over all things that can be seen''} \cite[p.~2]{FP}.
+itself is \emph{``knowing where to look over all things that can be seen''} \cite[p.~2]{FP}, and the space
+navigated may be a network: \emph{``Traversal over Internet of Things, all traversable by method of
+traversal in physical space, by translation brain-network topology representation in structure, and
+dynamics allows for a learner's motion, or traversal, over the brain''} \cite[pp.~1--2]{FP}.
 
 These passages are replaced by the following formal objects. The walker is a controlled Markov process
 (Definition~\ref{def:walker:mdp}) whose time-interval between movements fixes the discount factor
@@ -64,11 +67,15 @@ of potential-based shaping (Theorem~\ref{thm:walker:identification}). The transi
 \emph{``computed by explorative simulation''} is a maximum likelihood estimator with an explicit sample
 complexity (\S\thesection.6); \emph{``a detected circularity''} is a first repetition time, which is not
 a valid completion criterion, and is replaced by the Good--Turing estimator of the missing mass
-(\S\thesection.7); the POMDP and the \emph{``state-space mixtures''} are the belief MDP of a Bayesian
-learner (\S\thesection.8), whose experimentation is governed by Gittins indices and may stop learning
-(\S\thesection.9); the durations of the hypersimplex illustration are occupation measures, which form a
-polytope (Theorem~\ref{thm:walker:occupation}); and the transfer between platforms is the Lucas critique
-(\S\thesection.11). The configuror that chooses rewards and the policy-gradient learners (PPO) are
+(\S\thesection.7); the traversal of a network is the random walk on a graph, whose commute times are
+proportional to effective resistances and whose cover times are bounded through them
+(Theorem~\ref{thm:walker:network}), and obstacle detection and
+circumvention is a reach--avoid problem in which the obstacles are absorbing sets
+(Theorem~\ref{thm:walker:reachavoid}; \S\thesection.8); the POMDP and the \emph{``state-space mixtures''}
+are the belief MDP of a Bayesian learner (\S\thesection.9), whose experimentation is governed by Gittins
+indices and may stop learning (\S\thesection.10); the durations of the hypersimplex illustration are
+occupation measures, which form a polytope (Theorem~\ref{thm:walker:occupation}); and the transfer between
+platforms is the Lucas critique (\S\thesection.12). The configuror that chooses rewards and the policy-gradient learners (PPO) are
 treated in Section~\ref{sec:config}, the lenses in Section~\ref{sec:lenses}, the features $\Dd_{m_i}$
 and their losses $L_s$ in Section~\ref{sec:obscnn}, and the universal agent built on top of the walker
 in Section~\ref{sec:oagsi}.
@@ -985,7 +992,354 @@ certifies $U_N$ to within $\sqrt{\ln20/2000}=0.039$. Chao's bound with $\E N_1=1
 gives $4.904$ unseen states, which equals $\E f_0=100\cdot0.99^{300}$, as it must for uniform $q$.
 \end{example}
 
-\Para{\thesection.8. The partially observed walker and the Bayesian learner.} \emph{``[WalkerDRL]
+\Para{\thesection.8. Walkers on networks and obstacles.} The first task that \FP{} assigns to the
+walker, \emph{``Obstacle detection and circumvention in motion through space of observables''}, rests on
+sensor readings that include the \emph{``distance to obstacle''}, and \emph{``Path-planning in obstacle
+circumvention''} is declared \emph{``feasible by incorporation of setting specific obstacle-type''}
+\cite[p.~1]{FP}. The space traversed need not be physical: in the passage on the Internet of Things and the
+brain quoted in the Correspondence, the network is \emph{``all traversable by method of traversal in physical
+space''} \cite[p.~1]{FP}, and \emph{``Motion on a guided path would e.g.\ occur by deep reinforcement
+Learning''} \cite[p.~2]{FP}. We formalize the unguided traversal of a network as the
+simple random walk on a graph, which extends the exploration models of \S\thesection.7 from independent
+draws and the cycle to arbitrary networks, and the guided traversal among obstacles as a reach--avoid
+problem in which the obstacles are absorbing sets. The currents in which the vehicle moves, and the
+\emph{``pseudospectral control''} named in the same sentence of \FP{} \cite[p.~1]{FP}, are treated in
+Section~\ref{sec:dynamics} (equation~\eqref{eq:dynamics:current} and Remark~\ref{rem:dynamics:control}).
+
+\begin{definition}[Random traversal of a network]\label{def:walker:network}
+Let $G=(V,E)$ be a finite connected simple graph with $n=\lvert V\rvert\ge2$ vertices, for instance the
+data-nodes of Definition~\ref{def:prelim:nodes}, the devices of an Internet of Things or the regions of a
+brain network, and with edge set $E$, the links; $y\sim x$ means $\{x,y\}\in E$, and $\deg(x)$ is the number of
+neighbours of $x$. The \emph{simple random walk} on $G$ is the Markov chain $(X_t)_{t\ge0}$ on $V$ with
+transition probabilities $P(x,y)=1/\deg(x)$ for $y\sim x$ and $P(x,y)=0$ otherwise; $\Prob_x$ and $\E_x$
+refer to $X_0=x$. The \emph{hitting}, \emph{return} and \emph{cover times} are $\tau_y=\inf\{t\ge0:X_t=y\}$,
+$\tau_y^+=\inf\{t\ge1:X_t=y\}$ and $\tau_{\mathrm{cov}}=\inf\{t\ge0:\{X_0,\dots,X_t\}=V\}$, and
+$t_{\mathrm{hit}}=\max_{x\ne y}\E_x\tau_y$, $t_{\min}=\min_{x\ne y}\E_x\tau_y$. The \emph{Laplacian} is
+$L_G=D_G-A_G$, with the diagonal matrix $D_G$ of the degrees and the adjacency matrix $A_G$; $L_G^+$ is its
+Moore--Penrose inverse, and $\mathcal R_G(x,y)=(e_x-e_y)^\top L_G^+(e_x-e_y)$ is the \emph{effective
+resistance}, the variance factor of least-squares node potentials in Proposition~\ref{prop:star:ls}(e).
+\end{definition}
+
+\begin{theorem}[Random traversal of a network]\label{thm:walker:network}
+Let $G$ be as in Definition~\ref{def:walker:network}.
+\begin{enumerate}
+\item[(a)] The walk is reversible with respect to $\mu_G(x)=\deg(x)/(2\lvert E\rvert)$, that is,
+$\mu_G(x)P(x,y)=\mu_G(y)P(y,x)$ for all $x,y\in V$; $\mu_G$ is its unique stationary law, and
+$\E_x\tau_x^+=1/\mu_G(x)=2\lvert E\rvert/\deg(x)$.
+\item[(b)] \emph{(Commute times.)} $\E_x\tau_y+\E_y\tau_x=2\lvert E\rvert\,\mathcal R_G(x,y)$ for $x\ne y$, and
+$\mathcal R_G(x,y)\le1$ if $x\sim y$.
+\item[(c)] \emph{(Matthews' bounds.)} $t_{\min}H_{n-1}\le\E_x\tau_{\mathrm{cov}}\le t_{\mathrm{hit}}H_{n-1}$ for
+every $x\in V$.
+\item[(d)] \emph{(Spanning-tree bound.)} $\E_x\tau_{\mathrm{cov}}\le2\lvert E\rvert(n-1)\le n(n-1)^2$ for every
+$x\in V$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(a) For $x\sim y$, $\mu_G(x)P(x,y)=1/(2\lvert E\rvert)=\mu_G(y)P(y,x)$, and both sides vanish otherwise; summing
+over $x$ gives $\mu_GP=\mu_G$, and $\sum_x\deg(x)=2\lvert E\rvert$ makes $\mu_G$ a probability. If $Pf=f$ and $f$
+attains its maximum at $x$, then $f$ attains it at every neighbour of $x$, hence everywhere, as $G$ is
+connected; so the kernel of $P-I$ is spanned by $\mathbf 1$, $P-I$ has rank $n-1$, its left kernel is
+one-dimensional, and $\mu_G$ is the only stationary law. The return time is computed in (b).
+
+(b) Fix $y$ and let $h_y(x)=\E_x\tau_y$. From every $x$ there is a path to $y$ of length at most $n-1$, which
+the walk follows with probability at least $c=(n-1)^{-(n-1)}$; by the Markov property
+$\Prob_x(\tau_y>k(n-1))\le(1-c)^k$, so $h_y$ is finite. Conditioning on the first step,
+\[
+h_y(x)=1+\frac1{\deg(x)}\sum_{z\sim x}h_y(z)\quad(x\ne y),\qquad
+\E_y\tau_y^+=1+\frac1{\deg(y)}\sum_{z\sim y}h_y(z).
+\]
+The first identity reads $(L_Gh_y)(x)=\deg(x)$ for $x\ne y$. As $\mathbf 1^\top L_G=0$, $(L_Gh_y)(y)=
+-\sum_{x\ne y}\deg(x)=\deg(y)-2\lvert E\rvert$, while $(L_Gh_y)(y)=-\sum_{z\sim y}h_y(z)$ because $h_y(y)=0$.
+Hence $\E_y\tau_y^+=1+(2\lvert E\rvert-\deg(y))/\deg(y)=2\lvert E\rvert/\deg(y)$, which completes (a), and
+$L_Gh_y=\mathbf d-2\lvert E\rvert e_y$ with $\mathbf d=(\deg(x))_{x\in V}$. For $x\ne y$ it follows that
+$L_G(h_y-h_x)=2\lvert E\rvert(e_x-e_y)$. Since $z^\top L_Gz=\sum_{\{u,v\}\in E}(z_u-z_v)^2$ and $G$ is connected,
+$\ker L_G=\R\mathbf 1$, and $L_GL_G^+$ is the orthogonal projection onto $\mathbf 1^\perp\ni e_x-e_y$.
+Therefore $h_y-h_x-2\lvert E\rvert L_G^+(e_x-e_y)\in\R\mathbf 1$, and, as $h_y(y)=h_x(x)=0$,
+\[
+\E_x\tau_y+\E_y\tau_x=(e_x-e_y)^\top(h_y-h_x)=2\lvert E\rvert(e_x-e_y)^\top L_G^+(e_x-e_y)=2\lvert E\rvert\,
+\mathcal R_G(x,y).
+\]
+For the bound let $b=e_x-e_y$. For $z\in\R^V$ and $w=z-L_G^+b$, the identities $L_GL_G^+b=b$ and
+$L_G^+L_GL_G^+=L_G^+$ give $2b^\top z-z^\top L_Gz=b^\top L_G^+b-w^\top L_Gw\le b^\top L_G^+b$, with equality for
+$w=0$; so $\mathcal R_G(x,y)=\max_z(2b^\top z-z^\top L_Gz)$. If $x\sim y$, the term of the edge $\{x,y\}$ in
+$z^\top L_Gz$ is $(b^\top z)^2$, so $2b^\top z-z^\top L_Gz\le2b^\top z-(b^\top z)^2\le1$.
+
+(c) Fix $x$, let $(Y_1,\dots,Y_{n-1})$ be a uniformly random enumeration of $V\setminus\{x\}$, independent of
+the walk, and let $T_k$ be the first time at which $Y_1,\dots,Y_k$ have all been visited ($T_0=0$), so that
+$T_{n-1}=\tau_{\mathrm{cov}}$, which is finite almost surely by the proof of (b). Let $A_k=\{Y_k\notin\{X_0,\dots,X_{T_{k-1}}\}\}$, the
+event that $Y_k$ is visited after $Y_1,\dots,Y_{k-1}$. Given the path, the order of first visits to
+$V\setminus\{x\}$ is fixed and $(Y_1,\dots,Y_k)$ is exchangeable, so each $Y_i$, $i\le k$, is the last of
+them to be visited with the same probability, and $\Prob(A_k)=1/k$. Off $A_k$, $T_k=T_{k-1}$; on $A_k$,
+$T_k-T_{k-1}$ is the hitting time of $Y_k$ by the walk after $T_{k-1}$, which starts at $X_{T_{k-1}}\ne Y_k$.
+Given $(Y_i)_i$, $T_{k-1}$ is a stopping time, and $A_k$ is determined by $(Y_i)_i$ and
+$X_0,\dots,X_{T_{k-1}}$; the strong Markov property gives
+\[
+\E\big[T_k-T_{k-1}\,\big|\,(Y_i)_i,X_0,\dots,X_{T_{k-1}}\big]=\ind_{A_k}\,h_{Y_k}(X_{T_{k-1}})\in
+\big[t_{\min}\ind_{A_k},\,t_{\mathrm{hit}}\ind_{A_k}\big].
+\]
+Hence $t_{\min}/k\le\E_x(T_k-T_{k-1})\le t_{\mathrm{hit}}/k$; sum over $k=1,\dots,n-1$.
+
+(d) Let $G_0$ be a spanning tree of $G$. There is a closed walk $x=v_0,v_1,\dots,v_{2n-2}=x$ in $G_0$ that
+traverses every edge of $G_0$ once in each direction: for $n=2$ it is $x,y,x$; for $n\ge3$ remove a leaf
+$\ell\ne x$ of $G_0$, take such a walk for $G_0-\ell$, and insert $p,\ell,p$ at a visit of the neighbour $p$ of
+$\ell$. Let $S_0=0$ and $S_i=\inf\{t\ge S_{i-1}:X_t=v_i\}$. By time $S_{2n-2}$ every vertex has been visited,
+and by the strong Markov property and (b),
+\[
+\E_x\tau_{\mathrm{cov}}\le\E_xS_{2n-2}=\sum_{i=1}^{2n-2}\E_{v_{i-1}}\tau_{v_i}=\sum_{\{u,w\}\in E(G_0)}
+(\E_u\tau_w+\E_w\tau_u)\le(n-1)\,2\lvert E\rvert.
+\]
+Finally $\lvert E\rvert\le n(n-1)/2$.
+\end{proof}
+
+Part (a) contains Kac's formula for the mean return time; (b) is the commute time identity of Chandra,
+Raghavan, Ruzzo, Smolensky and Tiwari, (c) is due to Matthews \cite{Matthews1988}, and (d) to Aleliunas,
+Karp, Lipton, Lov\'asz and Rackoff; for (a)--(c) and the electrical interpretation of $\mathcal R_G$ see
+\cite[Chapters~9--11]{LevinPeres2017}.
+
+\begin{example}[Random traversal of five data-nodes]\label{ex:walker:network}
+For the DL-StarSystem of order $5$ (Definition~\ref{def:star:system}) the graph is the complete graph $K_5$:
+$\lvert E\rvert=10$, $\mu_G$ is uniform, $\E_x\tau_x^+=5$, $\mathcal R_G=\frac25$ by
+Proposition~\ref{prop:star:ls}(e), and the commute time is $2\cdot10\cdot\frac25=8$, so that $\E_x\tau_y=4$
+by symmetry (each step hits $y$ with probability $\frac14$). Matthews' bounds coincide, and
+$\E_x\tau_{\mathrm{cov}}=4H_4=\frac{25}3=8.33$; directly, after $k$ visited nodes each step finds a new one with
+probability $\frac{5-k}4$. On $K_n$ in general $\E_x\tau_y=n-1$ for $x\ne y$, and Matthews' bounds give
+$\E_x\tau_{\mathrm{cov}}=(n-1)H_{n-1}$. In the notation of \S\thesection.7, with $X_1$ there equal to $X_0$ here,
+$\tau_{\mathrm{cov}}=C-1$, and the first circularity satisfies $\Prob(R-1>k)=\prod_{i=1}^{k-1}\frac{4-i}4$
+for $1\le k\le4$: the first revisit comes after $\E(R-1)=\frac{103}{32}=3.22$ steps on average, and coverage is
+complete at the first circularity with probability $\Prob(R>5)=\frac3{32}=0.094$. Thus
+Remark~\ref{rem:walker:corrcirc} applies on the DL-StarSystem as well. Table~\ref{tab:walker:network}
+compares $K_5$ with three other networks of five nodes: Matthews' upper bound is exact on $K_5$, and the
+spanning-tree bound is the better of the two on the path.
+\end{example}
+
+\begin{table}[htbp]
+\centering
+\caption{Random traversal of four networks of $n=5$ nodes (Theorem~\ref{thm:walker:network}): edges,
+commute times $2\lvert E\rvert\mathcal R_G$ (star: hub--leaf and leaf--leaf; cycle: nodes at distance $1$
+and $2$; path: from neighbours to the two ends), largest mean hitting time, cover time from the worst
+initial node, and Matthews' and the spanning-tree upper bounds ($H_4=\frac{25}{12}$).}
+\label{tab:walker:network}
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{|l|c|c|c|c|c|c|}
+\hline
+network & $\lvert E\rvert$ & commute times & $t_{\mathrm{hit}}$ & $\max_x\E_x\tau_{\mathrm{cov}}$ &
+$t_{\mathrm{hit}}H_4$ & $2\lvert E\rvert(n-1)$\\
+\hline
+$K_5$ (DL-StarSystem) & $10$ & $8$ & $4$ & $8.33$ & $8.33$ & $80$\\
+star $K_{1,4}$ & $4$ & $8$, $16$ & $8$ & $15.67$ & $16.67$ & $32$\\
+cycle $\Z_5$ & $5$ & $8$, $12$ & $6$ & $10$ & $12.50$ & $40$\\
+path (Fig.~\ref{fig:walker:five}) & $4$ & $8$ to $32$ & $16$ & $20$ & $33.33$ & $32$\\
+\hline
+\end{tabular}
+\end{table}
+
+\begin{remark}[Traversal of the Internet of Things and of brain networks]\label{rem:walker:iot}
+(i) We read \emph{``all traversable''} \cite[p.~1]{FP} as connectedness; by Theorem~\ref{thm:walker:network}(d) the random walk
+then visits every node, in expected time at most $2\lvert E\rvert(n-1)\le n(n-1)^2$, polynomial in the number of
+nodes whatever the topology. (ii) \emph{``by method of traversal in physical space''}: if $\psi$ is an
+isomorphism of $G$ onto a graph $G'$, then $(\psi(X_t))_{t\ge0}$ is the simple random walk on $G'$, since the
+transition probabilities correspond; a statement about the traversal of $G$ therefore transfers to every
+network with an isomorphic graph, physical or not, and the quantities of Theorem~\ref{thm:walker:network}
+depend on the network only through its graph. This is the analogue for traversal of the observational
+equivalence of platforms (Proposition~\ref{prop:walker:transfer}). (iii) A brain network or an Internet of
+Things usually carries weights $c(e)>0$ on its links (connection strengths, bandwidths). For the walk with
+$P(x,y)=c(\{x,y\})/c(x)$, $c(x)=\sum_{y\sim x}c(\{x,y\})$, the proofs of (a) and of the identity in (b)
+apply verbatim with $\deg(x)$ replaced by $c(x)$, $2\lvert E\rvert$ by $\sum_xc(x)$ and $L_G$ by the weighted
+Laplacian, whose effective resistance is that of Remark~\ref{rem:star:hodgerank}; the bound in (b) becomes
+$\mathcal R_G(x,y)\le1/c(\{x,y\})$. (iv) A learner moving over a graph of
+configurations in search of a hyperparametrization, say the grid of $q$ levels in each of $p$
+hyperparameters, must visit up to $n=q^p$ nodes, so exhaustive traversal needs at least $q^p-1$ steps:
+exponential in $p$. Adaptive choice of the configuration to evaluate is the bandit problem of
+Section~\ref{sec:config} (Definition~\ref{def:config:bandit}).
+\end{remark}
+
+The guided walker moves among obstacles. Let $\Sp$ be countable, $\Ac$ finite and $P$ a transition kernel,
+as in Theorem~\ref{thm:walker:bellman}; the laws $\Prob^\pi_s$ of Definition~\ref{def:walker:mdp} do not
+involve the reward. For a stationary policy $\pi$ let $P_\pi(s,s')=\sum_a\pi(a\mid s)P(s'\mid s,a)$, so that
+$P_f(s,s')=P(s'\mid s,f(s))$ for $f\in\Pi_{\mathrm{SD}}$, and write $P_a(s,B)=P(B\mid s,a)$.
+
+\begin{definition}[Obstacles; reach--avoid probabilities]\label{def:walker:reachavoid}
+Let $\mathsf T$ (the \emph{target}) and $\mathsf O$ (the \emph{obstacles}) be disjoint subsets of $\Sp$, and
+$\mathsf F=\Sp\setminus(\mathsf T\cup\mathsf O)$ the \emph{free region}. Let $\tau_{\mathsf T}=\inf\{t\ge0:s_t
+\in\mathsf T\}$, $\tau_{\mathsf O}=\inf\{t\ge0:s_t\in\mathsf O\}$ and $\tau=\tau_{\mathsf T}\wedge
+\tau_{\mathsf O}$, with $\inf\emptyset=\infty$. The \emph{reach--avoid probability} of $\pi\in\Pi$, its
+$k$-step version and the optimal values are
+\[
+\varrho^\pi(s)=\Prob^\pi_s(\tau_{\mathsf T}<\tau_{\mathsf O}),\quad
+\varrho^\pi_k(s)=\Prob^\pi_s(\tau_{\mathsf T}\le k,\,\tau_{\mathsf T}<\tau_{\mathsf O}),\quad
+\varrho^*=\sup_{\pi\in\Pi}\varrho^\pi,\quad\varrho^*_k=\sup_{\pi\in\Pi}\varrho^\pi_k .
+\]
+For bounded $g\colon\Sp\to[0,\infty)$ let $\mathcal Bg$ be $1$ on $\mathsf T$, $0$ on $\mathsf O$, and
+$(\mathcal Bg)(s)=\max_{a\in\Ac}(P_ag)(s)$ for $s\in\mathsf F$.
+\end{definition}
+
+As $\mathsf T\cap\mathsf O=\emptyset$, $\{\tau_{\mathsf T}<\tau_{\mathsf O}\}=\{\tau<\infty,\,s_\tau\in\mathsf
+T\}$, and these probabilities do not change if the kernel is altered on $\mathsf T\cup\mathsf O$, for
+instance made absorbing: the obstacles act as absorbing sets. If a sensor reads the distance $\delta(s)$
+from the state to the nearest obstacle, a safety margin $\delta_0\ge0$ defines $\mathsf O=\{s:\delta(s)\le
+\delta_0\}$; we read the \emph{``setting specific obstacle-type''} \cite[p.~1]{FP} as the choice of this set.
+
+\begin{theorem}[Obstacles as absorbing sets]\label{thm:walker:reachavoid}
+In the setting of Definition~\ref{def:walker:reachavoid}:
+\begin{enumerate}
+\item[(a)] For a stationary policy $\pi$, $\varrho^\pi$ equals $1$ on $\mathsf T$ and $0$ on $\mathsf O$ and
+satisfies $\varrho^\pi=P_\pi\varrho^\pi$ on $\mathsf F$, and it is the minimal nonnegative solution of these
+equations: every $g\colon\Sp\to[0,\infty)$ with $g\ge1$ on $\mathsf T$ and $P_\pi g\le g$ on $\mathsf F$
+satisfies $g\ge\varrho^\pi$. If $\Prob^\pi_s(\tau<\infty)=1$ for all $s\in\mathsf F$, then $\varrho^\pi$ is
+the only bounded solution.
+\item[(b)] $\varrho^*_0=\ind_{\mathsf T}$, $\varrho^*_{k+1}=\mathcal B\varrho^*_k$, each $\varrho^*_k$ is
+attained by a Markov deterministic policy, and $\varrho^*_k\uparrow\varrho^*$ as $k\to\infty$. Moreover
+$\varrho^*=\mathcal B\varrho^*$, i.e.\ $\varrho^*(s)=\max_{a\in\Ac}(P_a\varrho^*)(s)$ for $s\in\mathsf F$, and
+every $g\colon\Sp\to[0,\infty)$ with $g\ge1$ on $\mathsf T$ and $P_ag\le g$ on $\mathsf F$ for all $a\in\Ac$
+satisfies $g\ge\varrho^*$.
+\item[(c)] A stationary deterministic $f$ that is \emph{greedy} for $\varrho^*$, i.e.\
+$(P_{f(s)}\varrho^*)(s)=\varrho^*(s)$ for $s\in\mathsf F$, need not be optimal: an action $a_0$ with
+$P(\cdot\mid s,a_0)=\delta_s$ for all $s$ (resting) is greedy at every state, and the policy that always rests
+has $\varrho^{a_0}=0$ on $\mathsf F$. If $\Sp$ is finite, there is a stationary deterministic $f$ with
+$\varrho^f=\varrho^*$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(a) For $s\in\mathsf F$ the event $\{\tau_{\mathsf T}<\tau_{\mathsf O}\}$ is determined by
+$(s_t)_{t\ge1}$, so conditioning on $s_1$ and the Markov property, as in
+Theorem~\ref{thm:walker:bellman}(a), give $\varrho^\pi(s)=(P_\pi\varrho^\pi)(s)$; the boundary values are
+clear. Let $g$ be as stated and $M_t=g(s_{t\wedge\tau})$ under $\Prob^\pi_s$. On $\{\tau\le t\}$,
+$M_{t+1}=M_t$; on $\{\tau>t\}$, $s_t\in\mathsf F$ and $\E^\pi_s[M_{t+1}\mid h_t]=(P_\pi g)(s_t)\le M_t$. So $M$
+is a nonnegative supermartingale, $\E^\pi_sM_t\le g(s)$, and $M_t\ge\ind\{\tau\le t,\,s_\tau\in\mathsf T\}$;
+letting $t\to\infty$ gives $\varrho^\pi(s)\le g(s)$. If $\tau<\infty$ almost surely and $g$ is a bounded
+solution, $M$ is a bounded martingale and $g(s)=\E^\pi_sg(s_{t\wedge\tau})\to\E^\pi_sg(s_\tau)=\varrho^\pi(s)$
+by bounded convergence.
+
+(b) For $\pi\in\Pi$ and $g$ as in the last claim, the argument of (a) applies with
+$\E^\pi_s[M_{t+1}\mid h_t]=\sum_a\pi_t(a\mid h_t)(P_ag)(s_t)\le g(s_t)$ on $\{\tau>t\}$; hence
+$g\ge\varrho^\pi$ for every $\pi$, and $g\ge\varrho^*$. Let $\varrho_0=\ind_{\mathsf T}$ and
+$\varrho_{j+1}=\mathcal B\varrho_j$; every $\varrho_j$ equals $\ind_{\mathsf T}$ on $\mathsf T\cup\mathsf O$.
+Fix $k$ and $\pi$, and let $N_t=\varrho_{k-(t\wedge\tau)}(s_{t\wedge\tau})$ for $0\le t\le k$. On
+$\{\tau\le t\}$, $N_{t+1}=N_t$; on $\{\tau>t\}$,
+\[
+\E^\pi_s[N_{t+1}\mid h_t]=\sum_a\pi_t(a\mid h_t)(P_a\varrho_{k-t-1})(s_t)\le\varrho_{k-t}(s_t)=N_t,
+\]
+with equality if $\pi_t$ chooses a maximizer of $a\mapsto(P_a\varrho_{k-t-1})(s_t)$. As $\varrho_0=0$ on
+$\mathsf F$, $N_k=\ind\{\tau\le k,\,s_\tau\in\mathsf T\}$, so $\varrho^\pi_k(s)=\E^\pi_sN_k\le N_0=\varrho_k(s)$,
+with equality for the Markov deterministic policy that uses such maximizers: $\varrho^*_k=\varrho_k$, attained.
+Next, $\varrho_1\ge\varrho_0$, $\mathcal B$ is monotone and $\varrho_j\le1$, so $\varrho_j\uparrow\varrho_\infty
+\le1$; by monotone convergence $(P_a\varrho_j)(s)\uparrow(P_a\varrho_\infty)(s)$, and as $\Ac$ is finite,
+$\mathcal B\varrho_\infty=\varrho_\infty$. Since $\varrho^\pi\ge\varrho^\pi_k$, $\varrho^*\ge\varrho_\infty$;
+and $\varrho_\infty$ is a function $g$ as in the last claim, so $\varrho_\infty\ge\varrho^*$. Hence
+$\varrho^*=\varrho_\infty=\mathcal B\varrho^*$.
+
+(c) The first claim is immediate. Let $\Sp$ be finite, $A^*(s)=\{a:(P_a\varrho^*)(s)=\varrho^*(s)\}$ for
+$s\in\mathsf F$, $\mathsf F_+=\{s\in\mathsf F:\varrho^*(s)>0\}$, $\mathsf L_0=\mathsf T$,
+$\mathsf L_{j+1}=\mathsf L_j\cup\{s\in\mathsf F_+:P_a(s,\mathsf L_j)>0\text{ for some }a\in A^*(s)\}$ and
+$\mathsf L=\bigcup_j\mathsf L_j$. We claim $\mathsf F_+\subseteq\mathsf L$. Otherwise let $U=\mathsf F_+\setminus
+\mathsf L$, $M=\max_U\varrho^*>0$ and $U_M=\{s\in U:\varrho^*(s)=M\}$. For $s\in U$ and $a\in A^*(s)$,
+$P_a(s,\mathsf L)=0$ (otherwise $s\in\mathsf L$), and $\varrho^*\le M$ on $U$ while $\varrho^*=0$ on $\mathsf O\cup(\mathsf F\setminus
+\mathsf F_+)$; so for $s\in U_M$ the equality $(P_a\varrho^*)(s)=M$ forces $P_a(s,U_M)=1$. Let $\epsilon>0$ be the
+minimum of $M$ and of the finitely many numbers $M-(P_a\varrho^*)(s)>0$, $s\in U_M$, $a\notin A^*(s)$, and
+$g=\varrho^*-\epsilon\ind_{U_M}$. Then $g\ge0$, $g=1$ on $\mathsf T$, and $P_ag\le g$ on $\mathsf F$: for
+$s\in U_M$, $(P_ag)(s)=M-\epsilon$ if $a\in A^*(s)$ and $(P_ag)(s)\le(P_a\varrho^*)(s)\le M-\epsilon$ otherwise,
+and for $s\in\mathsf F\setminus U_M$, $(P_ag)(s)\le(P_a\varrho^*)(s)\le\varrho^*(s)=g(s)$. By (b),
+$g\ge\varrho^*$, which fails on $U_M\ne\emptyset$. Now choose $f(s)\in A^*(s)$ with
+$P_{f(s)}(s,\mathsf L_j)>0$ for $s\in\mathsf F_+\cap(\mathsf L_{j+1}\setminus\mathsf L_j)$, and $f$ arbitrary
+elsewhere. Then $\varrho^*=P_f\varrho^*$ on $\mathsf F$: on $\mathsf F_+$ as $f(s)\in A^*(s)$, and on
+$\mathsf F\setminus\mathsf F_+$ as $0\le P_f\varrho^*\le\max_aP_a\varrho^*=0$ there. As $\mathsf L\subseteq\mathsf T\cup\mathsf F_+$, induction on $j$ with the equations of (a) gives
+$\varrho^f>0$ on $\mathsf F_+$, and $\delta=\min_{\mathsf F_+}\varrho^f>0$. Under $\Prob^f_s$,
+$M_t=\varrho^*(s_{t\wedge\tau})$ is a bounded martingale, which converges almost surely
+(Theorem~\ref{thm:prelim:doob}) to $M_\infty$ with $\E^f_sM_\infty=\varrho^*(s)$, and $M_\infty=
+\ind_{\mathsf T}(s_\tau)$ on $\{\tau<\infty\}$. By L\'evy's upward theorem (Theorem~\ref{thm:prelim:levy}),
+$\Prob^f_s(\tau_{\mathsf T}<\tau_{\mathsf O}\mid h_t)\to\ind\{\tau_{\mathsf T}<\tau_{\mathsf O}\}$ almost surely,
+and by the Markov property this conditional probability is $\varrho^f(s_t)\ge\delta$ on $\{\tau>t,\,s_t\in
+\mathsf F_+\}$; so on $\{\tau=\infty\}$ the walker is in $\mathsf F_+$ only finitely often, and $M_\infty=0$
+there. Hence $\varrho^*(s)=\E^f_sM_\infty=\varrho^f(s)$.
+\end{proof}
+
+Part (a) is the classical characterization of hitting probabilities \cite[Section~1.3]{Norris1997}, and (b)
+is the optimality equation of positive dynamic programming, the total-reward criterion with nonnegative
+rewards, whose general theory is in \cite[Chapter~7]{Puterman1994} and, for Borel spaces,
+\cite[Chapter~9]{BertsekasShreve1978}. Part (c) concerns \FP's \emph{``settle''} \cite[p.~8]{FP}
+(Remark~\ref{rem:walker:localopt}): resting always attains the maximum in the optimality equation of a
+reach--avoid problem, and optimality requires, in addition, progress towards the target.
+
+\begin{remark}[Discounting, simulation, detection and barrier claims]\label{rem:walker:reachavoid}
+(i) Make $\mathsf T\cup\mathsf O$ absorbing and let $r(s,a,s')=\ind_{\mathsf F}(s)\ind_{\mathsf T}(s')$. For
+$\gamma\in(0,1)$ the value of Definition~\ref{def:walker:mdp} is $V^\pi_\gamma(s)=\E^\pi_s[\gamma^{\tau_{\mathsf
+T}-1}\ind\{\tau_{\mathsf T}<\tau_{\mathsf O}\}]$ for $s\in\mathsf F$. As $\gamma\uparrow1$, $V^\pi_\gamma\uparrow
+\varrho^\pi$ by monotone convergence, and, suprema being interchangeable, $\sup_\pi V^\pi_\gamma\uparrow
+\varrho^*$: the discounted walker of Theorem~\ref{thm:walker:bellman} solves the reach--avoid problem in the
+limit $\gamma\to1$, while for fixed $\gamma$ its optimal policies may trade safety for speed
+(Example~\ref{ex:walker:obstacle}). (ii) For a stationary $\pi$, $k\in\N$ and $N$ independent simulated episodes
+from $s$, stopped at $\tau\wedge k$, let $\hat I$ and $\hat J$ be the frequencies of $\{\tau\le k,\,s_\tau\in
+\mathsf T\}$ and of $\{\tau>k\}$. Then $\varrho^\pi_k(s)\le\varrho^\pi(s)\le\varrho^\pi_k(s)+\Prob^\pi_s(\tau>k)$,
+and with $t=(\ln(2/\delta)/(2N))^{1/2}$ the interval $[\hat I-t,\,\hat I+\hat J+t]$ contains $\varrho^\pi(s)$ with
+probability at least $1-\delta$: $\hat I$ and $\hat I+\hat J$ are means of $N$ independent indicators with
+means $\varrho^\pi_k(s)\le\varrho^\pi(s)$ and $\varrho^\pi_k(s)+\Prob^\pi_s(\tau>k)\ge\varrho^\pi(s)$, and
+Lemma~\ref{lem:prelim:azuma} bounds each one-sided deviation by $\delta/2$. The width depends neither on
+$\lvert\Sp\rvert$ nor on the dimension of the states; this is the precise content of \emph{``computable and
+simulable''} \cite[p.~1]{FP} for a given policy, whereas optimization requires (b) or learning. (iii) If the
+obstacles are detected only through a noisy lens, the walker does not observe $s_t$; with $\mathsf T\cup
+\mathsf O$ absorbing, an initial belief concentrated on $\mathsf F$ and the reward $r(s,a)=\ind_{\mathsf F}(s)
+P(\mathsf T\mid s,a)$, the expected reward of an observable policy over $k$ steps is $\Prob(\tau\le k,\,
+s_\tau\in\mathsf T)$, and its maximum is the value $V_k$ of the belief recursion of
+Theorem~\ref{thm:walker:belief}(c), whose proof applies verbatim with $\gamma=1$. (iv) If $s_t$ is the price
+of an asset on a countable grid, a martingale under $\Q$ (zero interest), with $\mathsf T=\{s\ge b\}$ and
+$\mathsf O=\{s\le a\}$, then $\varrho(s)=\Q_s(\tau_{\mathsf T}<\tau_{\mathsf O})$ is the value under $\Q$ of the
+binary double-barrier claim that pays $1$ when the upper barrier is reached before the lower one; for a price that
+moves by $\pm1$ it is $(s-a)/(b-a)$, by the optional stopping argument in the proof of
+Proposition~\ref{prop:walker:nn}. The obstacle \emph{ruin} of an insurer is treated in
+Section~\ref{sec:count} (Theorem~\ref{thm:count:lundberg}).
+\end{remark}
+
+\begin{example}[A passage beside an obstacle, and a detour]\label{ex:walker:obstacle}
+Let $\Sp=\{1,\dots,5\}$, $\mathsf T=\{5\}$, $\mathsf O=\{3\}$ (Figure~\ref{fig:walker:obstacle}). Every
+state allows resting; in state $1$ the walker may \emph{pass} to state $2$ or \emph{detour} to state $4$; in
+state $2$, beside the obstacle, the move \emph{on} reaches the target with probability $0.8$ and is pushed
+into the obstacle by the current with probability $0.2$, and \emph{back} returns to $1$; in state $4$,
+\emph{on} reaches the target with probability $0.6$ and is carried back to $1$ with probability $0.4$. Value
+iteration (Theorem~\ref{thm:walker:reachavoid}(b)) gives $\varrho^*_k(1)=0,\,0.8,\,0.8,\,0.92,\,0.92,\,0.968$
+for $k=1,\dots,6$, and in general $\varrho^*_{2j}(1)=\varrho^*_{2j+1}(1)=1-0.5\cdot0.4^j$ for $j\ge1$
+(detour $j-1$ times, then pass): with a deadline of two or three steps the optimal walker passes beside the
+obstacle, with four or more it detours first. In the limit $\varrho^*=1$ on $\mathsf F=\{1,2,4\}$: the obstacle is
+avoided with certainty by the stationary policy $f$ = (detour, back, on), which reaches the target after
+$\frac{10}3$ steps on average from state $1$. Resting everywhere, the policy (pass, back, on) and $f$ are all greedy
+for $\varrho^*$, but the first two never reach the target; the construction in the proof of
+Theorem~\ref{thm:walker:reachavoid}(c) selects $f$, because \emph{on} is not greedy in state $2$ ($0.8<1$).
+The discounted walker of Remark~\ref{rem:walker:reachavoid}(i) passes beside the obstacle from state $1$ if
+$\gamma<\sqrt{0.625}=0.7906$ (value $0.8\gamma$ against $0.6\gamma/(1-0.4\gamma^2)$ for the detour), and
+moves \emph{on} from state $2$ unless $\gamma>\sqrt{0.8/0.92}=0.9325$; with $\gamma=e^{-\rho\Delta}$ and
+$\rho=0.25$ per day as in Example~\ref{ex:walker:interval}, it detours for intervals $\Delta<0.94$ days and
+takes the risky passage for $\Delta=4$ days. For $f$ from state $1$ and episodes truncated after $k=20$ steps,
+the truncation error of Remark~\ref{rem:walker:reachavoid}(ii) is $\Prob^f_1(\tau>20)=0.4^{10}=1.05\cdot
+10^{-4}$, and $N=10^4$ episodes give $t=0.0136$ at $\delta=0.05$.
+\end{example}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=2.5cm,y=1.2cm]
+\node[circle,draw,inner sep=2pt] (s1) at (0,0) {$1$};
+\node[circle,draw,inner sep=2pt] (s2) at (1.5,1) {$2$};
+\node[circle,draw,fill=gray!45,inner sep=2pt] (s3) at (1.5,2.4) {$3$};
+\node[circle,draw,inner sep=2pt] (s4) at (1.5,-1) {$4$};
+\node[circle,draw,double,inner sep=2pt] (s5) at (3,0) {$5$};
+\node[right=2pt] at (s3.east) {\small obstacle $\mathsf O$};
+\node[right=2pt] at (s5.east) {\small target $\mathsf T$};
+\node[left=2pt] at (s1.west) {\small start};
+\draw[-{Stealth[length=2mm]}] (s1) to[bend left=18] node[above left]{\small pass} (s2);
+\draw[-{Stealth[length=2mm]}] (s2) to[bend left=18] node[below,pos=0.15]{\small back} (s1);
+\draw[-{Stealth[length=2mm]}] (s2) -- node[above right]{\small on, $0.8$} (s5);
+\draw[-{Stealth[length=2mm]}] (s2) -- node[right]{\small on, $0.2$} (s3);
+\draw[-{Stealth[length=2mm]}] (s1) to[bend right=18] node[below left]{\small detour} (s4);
+\draw[-{Stealth[length=2mm]}] (s4) -- node[below right]{\small on, $0.6$} (s5);
+\draw[-{Stealth[length=2mm]}] (s4) to[bend right=18] node[above,pos=0.15]{\small on, $0.4$} (s1);
+\end{tikzpicture}
+\caption{The obstacle problem of Example~\ref{ex:walker:obstacle}. Passing beside the obstacle reaches the
+target in two steps with probability $0.8$; the detour, on which the current may carry the walker back to the
+start, reaches it with probability $1$ after $\frac{10}3$ steps on average. Every state also allows resting.}
+\label{fig:walker:obstacle}
+\end{figure}
+
+\Para{\thesection.9. The partially observed walker and the Bayesian learner.} \emph{``[WalkerDRL]
 requires care in definition space $S$, framework POMDP possible''} \cite[p.~12]{FP}; the state may be
 \emph{``location, or orientation, whence only rewards are derived from Vision observation''}, and
 \emph{``For an extension, consider state-space mixtures in $\Sp$''} \cite[p.~8]{FP}. Let $\Sp,\Ac,\Ob$ be
@@ -1079,7 +1433,7 @@ show that the limit beliefs of Bayes-optimal controllers with unknown parameters
 optimal actions at such beliefs being uninformative. This is the incomplete learning of the next
 subsection.
 
-\Para{\thesection.9. Experimentation: Gittins indices, incomplete learning and Pandora's boxes.}
+\Para{\thesection.10. Experimentation: Gittins indices, incomplete learning and Pandora's boxes.}
 Navigation as \emph{``knowing where to look over all things that can be seen''} \cite[p.~2]{FP} is, in its
 simplest stochastic form, the choice of which of several independent sources, lenses or nodes, to inspect
 next.
@@ -1178,7 +1532,7 @@ $-0.02+0.32-0.6\cdot0.08+\int_0^{0.6}(\frac12+\frac{a^2}2)\,\dd a=0.588$, agains
 and $0.48$ for inspecting the cheap node only. Reservation values make \FP's \emph{``settle for optimal
 optimum''} \cite[p.~8]{FP} precise for search with inspection costs.
 
-\Para{\thesection.10. Occupation measures and the hypersimplex of durations.} The Hypersymplectic
+\Para{\thesection.11. Occupation measures and the hypersimplex of durations.} The Hypersymplectic
 illustration One replaces states by durations: \emph{``Hypersimplex denotes duratio of device in each
 ordinary state in collection of states''} \cite[p.~10]{FP}. (The heading says \emph{hypersymplectic}, the
 text concerns hypersimplices, which are convex polytopes \cite{Ziegler1995}; we read it as \emph{hypersimplicial}.) In the
@@ -1292,7 +1646,7 @@ is $0.6/(1-\gamma)=6$; it is attained, e.g., by the policy that rests in state $
 $2$ with probability $1/36$, for which $x(2)=0.05/(0.1+0.9/36)=0.4$: one binding cap, one randomized state.
 \end{example}
 
-\Para{\thesection.11. Platforms and the Lucas critique.} \FP{} asserts that the deep-sea vehicle \emph{``is
+\Para{\thesection.12. Platforms and the Lucas critique.} \FP{} asserts that the deep-sea vehicle \emph{``is
 reconstructible in traversal over every other platform if given the required sensors''} and that
 \emph{``DSMV target path Navigation Control Learnable for DSMV realization, and in turn Drone
 realization, or Land Crawler, Mars Rover realization''} \cite[p.~1]{FP}. This is the
@@ -1409,4 +1763,16 @@ lives on a simplex of dimension $\lvert \Sp\rvert-1=k^n-1$, and for infinite-dim
 the information any lens-choosing walker can extract is bounded by the budget of
 Section~\ref{sec:oagsi} (Theorem~\ref{thm:oagsi:budget}). (vii) The occupation-measure program has
 $\lvert \Sp\rvert\lvert \Ac\rvert$ variables and $\lvert \Sp\rvert$ equality constraints, and caps on $\lvert s'\rvert$ states
-require at most $\lvert s'\rvert$ randomizations whatever $n$ is (Proposition~\ref{prop:walker:capped}).
+require at most $\lvert s'\rvert$ randomizations whatever $n$ is (Proposition~\ref{prop:walker:capped}). (viii) A
+random traversal of a connected network of $n$ nodes visits all of them in expected time at most
+$2\lvert E\rvert(n-1)\le n(n-1)^2$, whatever the topology, and in expected time $(n-1)H_{n-1}\sim n\ln n$ on
+the DL-StarSystem of order $n$ (Theorem~\ref{thm:walker:network}, Example~\ref{ex:walker:network}); a countably
+infinite network (R5) is never covered in finite time, and the walk may even be transient, returning to its
+starting node with probability less than one, as simple random walk on $\Z^3$ does
+\cite[Section~1.6]{Norris1997}. The reach--avoid equations of Theorem~\ref{thm:walker:reachavoid} have one
+unknown per state, $k^n$ for $n$ nodes with $k$ levels, whereas the width of the Monte Carlo interval of
+Remark~\ref{rem:walker:reachavoid}(ii) depends neither on $n$ nor on the dimensions $d_v$, in all of the
+regimes (D1)--(D3). For a continuum of states, a planar Brownian walker in a domain $D$ whose boundary
+consists of a target part $\Gamma$ and of obstacles reaches $\Gamma$ first with probability
+$\omega_D(z,\Gamma)$, the harmonic measure of Remark~\ref{rem:continuum:mandelbrot}(i), whenever it leaves
+$D$ almost surely.
