@@ -5,13 +5,14 @@ set -u
 cd "$(dirname "$0")"
 S="$1"
 [ -f "sections/$S.tex" ] || { echo "no such section file sections/$S.tex"; exit 2; }
-cat > "_test_$S.tex" <<TEX
-\\input{preamble}
-\\begin{document}
-\\input{sections/$S}
-\\printbibliography
-\\end{document}
-TEX
+{
+  echo '\input{preamble}'
+  for b in bib/*.bib; do [ -f "$b" ] && echo "\\addbibresource{$b}"; done
+  echo '\begin{document}'
+  echo "\\input{sections/$S}"
+  echo '\printbibliography'
+  echo '\end{document}'
+} > "_test_$S.tex"
 J="_test_$S"
 pdflatex -interaction=nonstopmode -halt-on-error "$J.tex" > /dev/null 2>&1
 biber --quiet "$J" > "$J.biberlog" 2>&1

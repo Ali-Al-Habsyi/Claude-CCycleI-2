@@ -5,6 +5,7 @@ cd "$(dirname "$0")"
 {
   echo '% Main file: Data-Scientific Foundations for Omni-Intelligence.'
   echo '\input{preamble}'
+  for b in bib/*.bib; do [ -f "$b" ] && echo "\\addbibresource{$b}"; done
   echo '\begin{document}'
   for s in s00_front s01_prelim s02_lenses s03_obscnn s04_walker s05_dynamics s06_star s07_count s08_highdim s09_continuum s10_config s11_oagsi s12_millennium s13_plan; do
     [ -f "sections/$s.tex" ] && echo "\\input{sections/$s}"
