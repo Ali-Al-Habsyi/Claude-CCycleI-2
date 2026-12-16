@@ -1,0 +1,748 @@
+% =====================================================================
+%  Formal File III, Section 3 (s03_obscnn): cross-observation as
+%  representation learning.
+% =====================================================================
+\PartTitle{CROSS-OBSERVATION AS REPRESENTATION LEARNING}{CONVOLUTIONAL, RECURRENT AND ATTENTION NETWORKS, MULTI-VIEW LEARNING, TENSORS AND GENERATIVE MODELS}\label{sec:obscnn}
+
+\Para{Correspondence with \FP.} The component $\CrossDL$ of \FP{} turns observations into
+representations from which losses, rewards and generated environments are computed. Its
+central passage is \emph{``One elaboration on CNN-encoding of vision observations''}
+\cite[p.~6]{FP}, the display
+\begin{multline*}
+\Dd\overset{\text{obs-CNN}}{\longmapsto}(\Dd_1,\Dd_2,\dots,\Dd_k)
+\overset{\text{obs.-CNN}}{\longmapsto}(\Dd_{11},\dots,\Dd_{1k},\dots,\Dd_{k1},\dots,\Dd_{kk})\\
+\cdots\overset{\text{obs.-CNN}}{\longmapsto}\text{''CombPer''}\big((\Dd_{i_1,\dots,i_n})_{i_1,\dots,i_n\in\{1,\dots n\}}\big)\\
+\overset{L}{\longmapsto}\text{''CombPer''}\big((L_{i_1,\dots,i_n})_{i_1,\dots,i_n\in\{1,\dots n\}}\big),
+\end{multline*}
+with the comment \emph{``Note that $\Dd$ is indexable to an order that is exponential to the
+amount of applications of obs-CNN to observation $\Dd$.''} \cite[p.~7]{FP}. We replace the display
+by the obs-CNN tree with learned filter banks (Definition~\ref{def:obscnn:tree}), the
+exponential index set by Proposition~\ref{prop:obscnn:count} and its learning-theoretic
+consequences (Proposition~\ref{prop:obscnn:treelearning}), and the last arrow by the CombPer
+loss tensor (Definition~\ref{def:obscnn:combper}) of the problem that \emph{``reads as
+$\CrossDL_{\Df}(\Dd_{\mathrm{data}})\xrightarrow{L'}(L_{(i_1,\dots,i_n)})_{\mathrm{Combper}(i_1,\dots,i_n)}$''},
+simplified to \emph{``$(L_{ij})_{i,j\in\{1n\dots,n\}}$''}, whose input must be a good
+representation, since \emph{``predictability, or computability, or learnability depends on this
+representation''} \cite[p.~5]{FP} (Proposition~\ref{prop:obscnn:xor}). The
+\emph{``convolutional layers of dimension $C_i\times C_o\times K\times K$, where $K$
+defines the kernel size for specificity in feature identification''} \cite[p.~7]{FP}, the
+\emph{``($\Dd$-dependent) obs.\ CNN$_{\Df}$ (single convolutional layer)''} and
+\emph{``\textbf{n} (Iteration count application convolutional layers)''} \cite[p.~12]{FP}, and the remark that \emph{``$[CrossDL]^s_{\Df}$
+might be 1 network, with $\Dd$-dependent obs.\ CNN$_{\Df}$ stacked after the previous, resulting
+in an optimal network that might bear the intepretation of an optimal lens''} \cite[p.~13]{FP} become
+convolutional layers on grid groups and their equivariance and parameter counts
+(Theorem~\ref{thm:obscnn:equivariance}), the statistical value of weight sharing
+(Theorem~\ref{thm:obscnn:sharing}), and approximation and depth
+(Theorem~\ref{thm:obscnn:depth}). \emph{``Detection and capture vision dependent on nature
+detectee and translatable to architecture learning''} and \emph{``'zooming in', 'varying
+telescope orientation', 'shifting microscope sample'{}''} \cite[p.~2]{FP} are read as invariance
+and equivariance under scalings, rotations and translations of the observed field
+(Proposition~\ref{prop:obscnn:pool}, Remark~\ref{rem:obscnn:groups}). \emph{``The matter of
+feature-selection occurs itself by learning, and so does the matter of feature-identification
+occur itself by learning (from vision-lens encoded input).''} \cite[p.~4]{FP} is representation
+learning \cite{Bengio2014}: features are parameters fitted to data, and their generalization is
+governed by the complexity bounds of \S\thesection.5. \emph{``Feature-collection with considered
+history of feature observation for capture of feature-movement.''} \cite[p.~7]{FP},
+\emph{``\textbf{[CrossDL] = [CrossCNNRNN]}''} \cite[p.~12]{FP}, the state history \emph{``$h_s$ (definition
+state history, either static past observations over time intervals, or past sequences of static
+observation within one time-frame, corresponds to definition $s$)''} \cite[p.~13]{FP} and the
+instruction \emph{``attach Conv3D Network to RNN-Network''} \cite[p.~3]{FP} become recurrent
+networks, their gradients by forward and reverse accumulation, the Conv3D--RNN and spectral
+learning of hidden Markov models (\S\thesection.6); the \emph{``Input sensor interpreter other
+than convolutional neural network''} \cite[p.~14]{FP} becomes attention (\S\thesection.7).
+\emph{``Conduct Cross-observation''} \cite[p.~2]{FP}, \emph{``Multiple observers, multi-agent
+RL''} \cite[p.~13]{FP} and the assumption \emph{``that data-entanglement with $\Df$ occurs near
+$\Df$''} \cite[p.~5]{FP} become multi-view learning, contrastive learning and kernel measures of
+dependence (\S\S\thesection.8--\thesection.9). The arrow \emph{``Reality $\leftrightarrows$
+DGN''} \cite[p.~2]{FP}, the principle \emph{``To learn an environment is to enable accurate
+generation of extensions of the environment, in the broadest sense that an environment reveals
+itself.''} \cite[p.~4]{FP}, the aim \emph{``so that the representable target may be
+reconstructed and extended''} \cite[p.~5]{FP}, and the items \emph{``Results in deep generative
+network will serve as a basis for observing beyond the plain''} and \emph{``Observation
+encoding/decoding is not necessary for functionality, but is necessary for generation
+correctness''} \cite[p.~14]{FP} become generative models, autoencoders, a sample-based
+certificate of generation correctness and the non-identifiability of extrapolation
+(\S\thesection.11). The data types \emph{``Datatypes: Numeric Array, Image, Sound (convertible to
+Image), Numeric Array $\to$ Image by Image Generator, DeepDream.''} \cite[p.~16]{FP} become
+tensor spaces over grid groups and gradient ascent on the input (\S\thesection.1);
+\emph{``Feature-Collection in sound may be processed by CNN by sound-representation in
+audiogram.''} \cite[p.~5]{FP} and the \emph{``audiospectograms''} of \cite[p.~7]{FP} are the
+short-time Fourier lens \cite[Definition~3.32]{FF1}, \cite[Definition~3.58]{FF2}, which we do
+not treat again. The \emph{``CNN-Encoder construction by greedy feature-identifier
+selection''} and the instruction to \emph{``continue the procedure of data-point-entanglement
+until pre-defined threshold reached''} \cite[p.~7]{FP} are a choice of depth by a stopping rule,
+treated in Section~\ref{sec:config}; here they motivate the depth--complexity trade-off of
+Proposition~\ref{prop:obscnn:treelearning}. Finally, \emph{``AlphaFold's architecture serves as
+one example for a specialized observer.''} \cite[p.~1]{FP}: the attention-based architecture of
+\cite{Jumper2021} is a representation learner specialized to one data type, in the sense of
+\S\thesection.7. \FFI{} treated the obs-CNN tree on finite grids, its energy and CombPer counts,
+and \FFII{} the stationary-process versions, $U$-statistics and filters; we cite their results
+by number and develop the learning-theoretic side. The count of \FP{} is correct
+(Proposition~\ref{prop:obscnn:count}), and no correction is needed in this section.
+
+\Para{Conventions.} $N$ is a sample size, $n$ a number of data-nodes, tokens or views, and
+$d$ the dimension of the data at a node (Definition~\ref{def:prelim:nodes}). $G=\Z_M^r$ is the
+discrete torus of side $M$ in $r$ dimensions; $K$ is the kernel size and $C_i$, $C_o$ are the
+numbers of input and output channels, as in \FP. \FP{} writes $n$ both for the number of
+applications of obs-CNN \cite[p.~12]{FP} and for the size of the index alphabet
+\cite[p.~6]{FP}; we write $m$ for the depth and $k$ for the number of filters (the last line of
+the display is the case $k=m=n$), and $m$ also for the order of a CombPer tensor and for the
+number of units of a recurrent network; $u$ is the width of a one-hidden-layer network. In
+\S\thesection.8, $M$ is the batch size of a contrastive loss. Norms are Euclidean, spectral for
+matrices, $\norm\cdot_F$ is the Frobenius norm, and $\ReLU(t)=\max\{t,0\}$. For a class $\Fcl$
+of real functions and points $x_1,\dots,x_N$, the empirical Rademacher complexity is, as in
+Section~\ref{sec:prelim},
+\[
+\hat\Rad_S(\Fcl):=\E_\epsilon\sup_{f\in\Fcl}\frac1N\sum_{i=1}^N\epsilon_if(x_i),
+\]
+with independent uniform signs $\epsilon_i\in\{\pm1\}$, and $\Rad_N(\Fcl):=\E\,\hat\Rad_S(\Fcl)$
+for an \iid\ sample $S$; suprema over classes parametrized continuously by a separable space are
+taken over a countable dense subset, which settles measurability.
+
+\Para{\thesection.1. Data types, representations and feed-forward networks.} We fix the spaces
+in which the data types of \cite[p.~16]{FP} live and the networks that act on them.
+
+\begin{definition}[Fields on grid groups]\label{def:obscnn:fields}
+Let $r,M\ge1$ and $G=\Z_M^r$. A \emph{$C$-channel field} on $G$ is an element
+$x=(x_c(g))_{c\in[C],\,g\in G}$ of $\R^{C\times G}\cong(\R^G)^C$, a space of dimension
+$d=C\abs G=CM^r$ with $\norm x^2=\sum_c\sum_gx_c(g)^2$; translations act by $(\tau_ax)_c(g)
+:=x_c(g-a)$, $a\in G$. A numeric array is a vector of $\R^d$ (trivial $G$), a sound is a field
+with $r=1$, an image a field with $r=2$ and $C$ colour or depth channels, and a video or a
+volume a field with $r=3$ (the ``Conv3D'' case of \cite[p.~3]{FP}). The spectrogram
+$(a,\xi)\mapsto\abs{\sum_{t\in\Z_M}x(t)w(t-a)e^{-2\pi\mathrm i\xi t/M}}^2$ of a sound $x$ with
+a window $w$ is an image on $\Z_M^2$; this is the short-time Fourier lens of
+\cite[Definition~3.32]{FF1} and \cite[Definition~3.58]{FF2}, and it makes a sound
+``convertible to Image''. An \emph{image generator} is a measurable map
+$g\colon\R^q\to\R^{C\times G}$ (\S\thesection.11).
+\end{definition}
+
+\begin{definition}[Feed-forward network; representation]\label{def:obscnn:ffn}
+Let $L\ge1$, widths $m_0=d,m_1,\dots,m_L$, affine maps $A_\ell(z)=W_\ell z+b_\ell$ with
+$W_\ell\in\R^{m_\ell\times m_{\ell-1}}$, $b_\ell\in\R^{m_\ell}$, and an activation
+$\sigma\colon\R\to\R$ acting coordinatewise. The \emph{network} with parameter
+$\theta=(W_\ell,b_\ell)_{\ell\le L}\in\R^p$ is
+$f_\theta=A_L\circ\sigma\circ A_{L-1}\circ\dots\circ\sigma\circ A_1$; it has $L-1$ hidden
+layers, $\sum_{\ell<L}m_\ell$ units and
+\begin{equation}\label{eq:obscnn:pcount}
+p=\sum_{\ell=1}^Lm_\ell(m_{\ell-1}+1)
+\end{equation}
+parameters. Its \emph{representation} is
+$\varphi_\theta=\sigma\circ A_{L-1}\circ\dots\circ\sigma\circ A_1\colon\R^d\to\R^{m_{L-1}}$,
+and $f_\theta=A_L\circ\varphi_\theta$ is a linear readout of it. A one-hidden-layer network
+with $u$ units is $x\mapsto c+\sum_{j=1}^ua_j\sigma(\ip{w_j}x+b_j)$.
+\end{definition}
+
+\noindent A dense layer from $\R^d$ to $\R^{m_1}$ alone has $m_1(d+1)$ parameters, a number
+proportional to the input dimension $d=C\abs G$; \S\thesection.2 shows how equivariance and
+locality remove this dependence. Learning $\varphi_\theta$ together with the readout is the
+formal content of ``feature-selection occurs itself by learning''. That the representation can
+decide whether a fixed learning rule succeeds at all is shown by the oldest example of
+non-linear separability.
+
+\begin{proposition}[The representation decides learnability: exclusive or]\label{prop:obscnn:xor}
+Let $X$ be uniform on $\{0,1\}^2$ and $Y=X_1+X_2-2X_1X_2\in\{0,1\}$ (exclusive or).
+\begin{enumerate}
+\item[(a)] For every affine $h(x)=\ip wx+b$ on $\R^2$, the classifier $\ind\{h>0\}$ errs on at
+least one of the four points, so every halfspace classifier of the raw representation $x$ has
+$0$--$1$ risk at least $\frac14$; the value $\frac14$ is attained by $\ind\{x_1+x_2>\frac12\}$.
+\item[(b)] In the representation $\phi(x)=(x_1,x_2,x_1x_2)$, the halfspace
+$\ind\{z_1+z_2-2z_3>\frac12\}$ has risk $0$, and so has the one-hidden-layer network
+$\ReLU(x_1+x_2)-2\ReLU(x_1+x_2-1)$, which equals $Y$ on $\{0,1\}^2$.
+\item[(c)] Let $(X_i,Y_i)_{i\le N}$ be \iid\ copies of $(X,Y)$. With probability at least
+$1-4(3/4)^N$, every empirical risk minimizer over halfspaces of $\phi(x)$ has risk $0$, while
+every halfspace of $x$ has risk at least $\frac14$ whatever $N$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) If $\ind\{h>0\}$ were correct on all four points, then $h(1,0)>0$, $h(0,1)>0$,
+$h(0,0)\le0$ and $h(1,1)\le0$; but $h(1,0)+h(0,1)=w_1+w_2+2b=h(0,0)+h(1,1)$, a contradiction.
+Hence at least one point is misclassified, and each point has probability $\frac14$. The
+classifier $\ind\{x_1+x_2>\frac12\}$ errs only at $(1,1)$. (b) On $\{0,1\}^2$,
+$z_1+z_2-2z_3=Y$ for $z=\phi(x)$, and the threshold $\frac12$ separates $0$ from $1$. For the
+network, the four points give $0-0=0$, $1-0=1$, $1-0=1$ and $2-2=0$. (c) By (b), the minimal
+empirical risk over halfspaces of $\phi$ is $0$, so every empirical risk minimizer classifies
+all sample points correctly. If all four points occur in the sample, it is therefore correct on
+the whole support, and its risk is $0$. A given point is missing from the sample with
+probability $(3/4)^N$, and the union bound over the four points gives the claim; the last
+statement is (a).
+\end{proof}
+
+\noindent The lifting coordinate $x_1x_2$ is a product of two features: an order-two
+interaction of the kind collected in the loss tensors $(L_{ij})$ of \S\thesection.10. The
+data type ``DeepDream'' of \cite[p.~16]{FP} is the reverse use of a trained network, in which
+the input rather than the parameter is optimized.
+
+\begin{definition}[Gradient ascent on the input]\label{def:obscnn:dream}
+Let $a\colon\R^{C\times G}\to\R$ be a differentiable function computed from a trained network,
+e.g.\ a unit $a(x)=(\varphi_\theta(x))_j$ of its representation or the energy
+$\norm{\varphi_\theta(x)}^2$ of a layer, and let $\eta>0$. The \emph{input-ascent iteration}
+started at a field $x_0$ is $x_{t+1}:=x_t+\eta\nabla a(x_t)$.
+\end{definition}
+
+\begin{lemma}[Ascent guarantee]\label{lem:obscnn:dream}
+If $\nabla a$ is $\beta$-Lipschitz \textup{(}$\beta>0$\textup{)} and $a^*:=\sup a<\infty$, the
+iteration with $\eta=1/\beta$ satisfies $a(x_{t+1})\ge a(x_t)+\norm{\nabla a(x_t)}^2/(2\beta)$
+and $\min_{t<T}\norm{\nabla a(x_t)}^2\le2\beta(a^*-a(x_0))/T$.
+\end{lemma}
+
+\begin{proof}
+For all $x,y$,
+\begin{align*}
+a(y)-a(x)-\ip{\nabla a(x)}{y-x}&=\int_0^1\ip{\nabla a(x+s(y-x))-\nabla a(x)}{y-x}\,\dd s\\
+&\ge-\int_0^1\beta s\norm{y-x}^2\,\dd s=-\frac\beta2\norm{y-x}^2 .
+\end{align*}
+With $y=x+\beta^{-1}\nabla a(x)$ this gives
+$a(y)\ge a(x)+\norm{\nabla a(x)}^2/(2\beta)$; summing over $t<T$ gives
+$\sum_{t<T}\norm{\nabla a(x_t)}^2\le2\beta(a(x_T)-a(x_0))\le2\beta(a^*-a(x_0))$.
+\end{proof}
+
+\noindent For $\ReLU$ networks $a$ is only piecewise smooth, and for networks without biases it
+is positively homogeneous, so that $a^*=\infty$ unless the input is constrained (e.g.\ to a
+ball, by projection after each step); the lemma then applies to smooth activations and
+constrained inputs. Convergence theory for stochastic first-order methods is in
+Section~\ref{sec:config}.
+
+\Para{\thesection.2. Convolution, equivariance and the statistical value of weight sharing.}
+Let $G=\Z_M^r$, $1\le K\le M$ and $W_K:=\{0,\dots,K-1\}^r\subseteq G$, and write
+$(h*x)(g):=\sum_{a\in G}h(a)x(g-a)$ for $h,x\in\R^G$.
+
+\begin{definition}[Convolutional layer of dimension $C_i\times C_o\times K\times K$]\label{def:obscnn:layer}
+For weights $w=(w_{o,c})_{o\le C_o,\,c\le C_i}$ with $w_{o,c}\in\R^G$ supported in $W_K$ and
+biases $\beta\in\R^{C_o}$, the \emph{convolutional layer} is
+\begin{equation}\label{eq:obscnn:layer}
+\Phi_{w,\beta}\colon(\R^G)^{C_i}\to(\R^G)^{C_o},\qquad
+(\Phi_{w,\beta}x)_o:=\beta_o\ind+\sum_{c=1}^{C_i}w_{o,c}*x_c .
+\end{equation}
+For $r=2$ these are the layers ``of dimension $C_i\times C_o\times K\times K$'' of
+\cite[p.~7]{FP}, for $r=3$ the Conv3D layers. An \emph{obs-CNN layer} is $\rho\circ\Phi_{w,\beta}$
+with a coordinatewise activation $\rho$. The \emph{patch} of $x$ at $g\in G$ is
+$P_gx:=(x_c(g+s))_{c\le C_i,\,s\in W_K}\in\R^{C_iK^r}$, so that a single output channel of a
+layer in correlation form is $g\mapsto\ip{v}{P_gx}$ for a vector $v\in\R^{C_iK^r}$ (the
+correlation and convolution forms differ by a reflection of the kernel and a fixed translation).
+\end{definition}
+
+\begin{theorem}[Translation-equivariant linear maps are convolutions]\label{thm:obscnn:equivariance}
+\textup{(a)} A linear map $T\colon(\R^G)^{C_i}\to(\R^G)^{C_o}$ satisfies $T\tau_a=\tau_aT$ for
+all $a\in G$ if and only if there are kernels $k_{o,c}\in\R^G$ with
+$(Tx)_o=\sum_ck_{o,c}*x_c$ for all $x$; the kernels are unique, $k_{o,c}=(T\delta_0^{(c)})_o$,
+where $\delta_0^{(c)}$ is the indicator of $0\in G$ placed in channel $c$. Hence the
+translation-equivariant linear maps form a vector space of dimension $C_oC_iM^r$, and the
+translation-equivariant affine maps a space of dimension $C_oC_iM^r+C_o$.
+
+\textup{(b)} The layers \eqref{eq:obscnn:layer}, with kernels supported in $W_K$ and $K\le M$,
+form an affine family of dimension exactly $C_oC_iK^r+C_o$ \textup{(}$C_oC_iK^2+C_o$ for the
+layers of \FP\textup{)}, independent of $M$, whereas all affine maps
+$(\R^G)^{C_i}\to(\R^G)^{C_o}$ form a family of dimension $C_oC_iM^{2r}+C_oM^r$.
+\end{theorem}
+
+\noindent Part (a) is \cite[Theorem~3.6]{FF1}, proved there for an arbitrary finite group and
+complex signals (a map preserving real signals has real kernels), and (b) is
+\cite[Proposition~3.4 and Remark~3.5]{FF1}; we do not reproduce the proofs. The two dimension
+counts in (a) follow from the uniqueness of the kernels and from the observation that the
+constant part $c=A(0)$ of an equivariant affine map $A$ satisfies $\tau_ac=c$ for all $a$, i.e.\
+is constant on $G$ in every channel. Thus equivariance alone reduces the
+$C_oC_iM^{2r}$ weights of a dense linear map to $C_oC_iM^r$, and only locality reduces them to
+$C_oC_iK^r$. A stack of layers with kernel sizes $K_\ell$ and strides $s_\ell$ reads its input
+through the receptive field of $1+\sum_\ell(K_\ell-1)\prod_{j<\ell}s_j$ sites per axis
+\cite[Proposition~3.8]{FF1}, and a single-channel layer driven by a weakly stationary input is
+identified by the second moments of input and output if and only if the $K\times K$ Toeplitz
+matrix of autocovariances of the input is nonsingular \cite[Proposition~3.5]{FF2}.
+
+\begin{example}[Parameter counts with explicit numbers]\label{ex:obscnn:params}
+For an RGB image of $224\times224$ pixels ($C_i=3$, $M=224$, $r=2$, $\abs G=50176$) and the layer
+$C_i\times C_o\times K\times K=3\times64\times3\times3$, Theorem~\ref{thm:obscnn:equivariance}
+gives $64\cdot3\cdot9+64=1792$ parameters; a translation-equivariant layer with unrestricted
+kernels has $64\cdot3\cdot50176=9\,633\,792$ kernel weights, and a dense affine map
+$64\cdot3\cdot50176^2+64\cdot50176\approx4.83\cdot10^{11}$ parameters. The Conv3D layer with
+temporal width $3$ has $64\cdot3\cdot27+64=5248$ parameters. Five layers with $K=3$ and stride
+$2$ have the receptive field $1+2(1+2+4+8+16)=63$ pixels per axis, against $1+5\cdot2=11$ at unit
+stride.
+\end{example}
+
+\begin{proposition}[Pooling turns equivariance into invariance]\label{prop:obscnn:pool}
+Let $\Phi=\rho_L\circ\Phi_L\circ\dots\circ\rho_1\circ\Phi_1$ be a stack of convolutional
+layers \eqref{eq:obscnn:layer} with unit stride and coordinatewise activations $\rho_\ell$,
+and let $\mathrm{Pool}\colon(\R^G)^C\to\R^C$ be global average pooling,
+$\mathrm{Pool}(y)_c=\abs G^{-1}\sum_gy_c(g)$, or global maximum pooling. Then
+$\Phi\circ\tau_a=\tau_a\circ\Phi$ and $\mathrm{Pool}\circ\Phi\circ\tau_a=\mathrm{Pool}\circ\Phi$
+for all $a\in G$; so is every readout $\psi\circ\mathrm{Pool}\circ\Phi$.
+\end{proposition}
+
+\begin{proof}
+Each $\Phi_\ell$ is equivariant by Theorem~\ref{thm:obscnn:equivariance}(a) (its bias is
+constant on $G$), and a coordinatewise map commutes with $\tau_a$, which only permutes the sites.
+Average and maximum over $G$ are invariant under the permutation $g\mapsto g-a$ of the sites.
+\end{proof}
+
+\begin{remark}[Rotations, scalings and group convolutions]\label{rem:obscnn:groups}
+``Varying telescope orientation'' and ``zooming in'' are the actions of rotations and
+dilations. For a finite group $\Gamma$ acting on the sites (e.g.\ translations together with
+rotations by multiples of $\pi/2$ on $\Z_M^2$), the equivariant linear maps are the group
+convolutions of \cite[Theorem~3.6]{FF1}, and Cohen and Welling \cite{CohenWelling2016} built
+group-equivariant networks from them; the general blueprint of networks equivariant under
+symmetry groups of grids, groups, graphs and manifolds is set out in \cite{Bronstein2021}.
+Dilations do not act by permutations of a finite grid, so scale equivariance is at best
+approximate on sampled images. The statistical benefit of invariance, that averaging a predictor
+over a group under which the data law is invariant never increases its squared-loss risk
+\cite{Elesedy2021}, is proved in Section~\ref{sec:highdim}; here we quantify the benefit of weight
+sharing itself.
+\end{remark}
+
+\noindent The bounds below use the contraction principle in the following form.
+
+\begin{lemma}[Contraction; {\cite[Lemma~3.30(b)]{FF1}}]\label{lem:obscnn:contraction}
+Let $\mathcal T\subseteq\R^N$ be bounded and let $\phi_i\colon\R\to\R$ be $L$-Lipschitz on a set
+containing the $i$-th coordinates of the points of $\mathcal T$, $i\le N$. Then
+$\E\sup_{t\in\mathcal T}\sum_i\epsilon_i\phi_i(t_i)\le L\,\E\sup_{t\in\mathcal T}\sum_i\epsilon_it_i$.
+\end{lemma}
+
+\noindent This is a form of the contraction principle of Ledoux and Talagrand
+\cite[Ch.~4]{LedouxTalagrand1991}, proved in \cite[Lemma~3.30(b)]{FF1}; we do not reproduce the
+proof.
+
+\begin{theorem}[Weight sharing: a bound free of the grid size]\label{thm:obscnn:sharing}
+Let $\sigma\colon\R\to\R$ be $1$-Lipschitz with $\sigma(0)=0$, let $x_1,\dots,x_N\in
+(\R^G)^{C_i}$ satisfy $\norm{P_gx_i}\le R$ for all $i$ and $g\in G$, and let
+\[
+\Fcl_{\mathrm{sh}}:=\Big\{x\mapsto\frac1{\abs G}\sum_{g\in G}\sigma(\ip w{P_gx}):\ w\in\R^{C_iK^r},\
+\norm w\le1\Big\}.
+\]
+Then $\hat\Rad_S(\Fcl_{\mathrm{sh}})\le R/\sqrt N$, independently of $\abs G$ and of the input
+dimension $C_i\abs G$.
+\end{theorem}
+
+\begin{proof}
+Since the supremum of an average is at most the average of the suprema,
+\begin{align*}
+\hat\Rad_S(\Fcl_{\mathrm{sh}})&=\E_\epsilon\sup_{\norm w\le1}\frac1{\abs G}\sum_g\frac1N\sum_i
+\epsilon_i\sigma(\ip w{P_gx_i})\\
+&\le\frac1{\abs G}\sum_g\E_\epsilon\sup_{\norm w\le1}\frac1N\sum_i\epsilon_i\sigma(\ip w{P_gx_i}).
+\end{align*}
+For fixed $g$, Lemma~\ref{lem:obscnn:contraction} with $\mathcal T_g=\{(\ip w{P_gx_i})_{i\le N}:
+\norm w\le1\}$ and $\phi_i=\sigma$ bounds the $g$-th term by
+$\E_\epsilon\sup_{\norm w\le1}\frac1N\ip w{\sum_i\epsilon_iP_gx_i}=\frac1N\E\norm{\sum_i
+\epsilon_iP_gx_i}$, and Jensen's inequality with $\E\epsilon_i\epsilon_j=\delta_{ij}$ gives
+$\E\norm{\sum_i\epsilon_iP_gx_i}\le(\sum_i\norm{P_gx_i}^2)^{1/2}\le R\sqrt N$. Averaging over
+$g$ gives the claim.
+\end{proof}
+
+\noindent The class $\Fcl_{\mathrm{sh}}$ is a single-channel convolutional layer followed by
+global average pooling, and the hypothesis $\sigma(0)=0$ is used only in
+Corollary~\ref{cor:obscnn:cnn} below. On the torus every site lies in exactly $K^r$ patches, so
+$\sum_g\norm{P_gx}^2=K^r\norm x^2$ and the hypothesis allows $\norm x$ up to
+$R(\abs G/K^r)^{1/2}$; the corresponding bound for one dense unit $x\mapsto\sigma(\ip vx)$,
+$\norm v\le1$, on the same inputs is $R(\abs G/K^r)^{1/2}/\sqrt N$, which grows like
+$\abs G^{1/2}$ (a comparison of upper bounds). Sharing one filter across the $\abs G$ sites
+therefore removes the dependence on the size of the observed field, in accordance with
+\cite[Proposition~3.4]{FF1}, which removes it from the parameter count.
+
+\Para{\thesection.3. The obs-CNN tree: exponentially many indices, few parameters.} We
+formalize the display of \cite[p.~6]{FP} with learned filters; for a fixed filter bank and the
+modulus this is the tree of \cite[Definition~3.10]{FF1}.
+
+\begin{definition}[Obs-CNN tree with learned filter banks]\label{def:obscnn:tree}
+Let $G=\Z_M^r$, $k\ge1$, $1\le K\le M$, and let $\rho\colon\R\to\R$ be an activation (the
+modulus or $\ReLU$). For $\ell\ge0$ let $[k]^\ell$ be the set of words $p=(j_1,\dots,j_\ell)$
+of length $\abs p=\ell$ over $[k]$, $[k]^0=\{\emptyset\}$, and $[k]^{\le m}:=\bigsqcup_{\ell\le
+m}[k]^\ell$. A \emph{depth-$m$ obs-CNN tree} is given by filters $h^{(q)}_j\in\R^G$ supported in
+$W_K$, one for every node $q\in[k]^{\le m-1}$ and every $j\in[k]$. It maps a single-channel
+field $\Dd\in\R^G$ to $(\Dd_p)_{p\in[k]^{\le m}}$,
+\[
+\Dd_\emptyset:=\Dd,\qquad\Dd_{(q,j)}:=\rho\big(h^{(q)}_j*\Dd_q\big)\qquad(\abs q<m,\ j\in[k]),
+\]
+with depth-$\ell$ layer $W_\ell\Dd:=(\Dd_p)_{\abs p=\ell}\in\R^{[k]^\ell\times G}$. The filters are
+\emph{shared per depth} if $h^{(q)}_j=h^{(\abs q+1)}_j$ depends on $q$ only through its length,
+\emph{shared globally} if $h^{(q)}_j=h_j$ for all $q$, and \emph{separate} otherwise. A
+\emph{linear readout of depth $\ell$} is $\Dd\mapsto\ip w{W_\ell\Dd}$ with
+$w\in\R^{[k]^\ell\times G}$. Multichannel fields are treated channelwise.
+\end{definition}
+
+\noindent Thus $W_1\Dd=(\Dd_1,\dots,\Dd_k)$ and $W_2\Dd=(\Dd_{11},\dots,\Dd_{kk})$ as in \FP,
+and the last line of the display is the depth-$n$ layer of a bank of $n$ filters. The passage
+from depth $\ell-1$ to depth $\ell$ is a convolutional layer of dimension $k^{\ell-1}\times
+k^\ell\times K\times K$ (Definition~\ref{def:obscnn:layer}) with a block-diagonal weight tensor,
+followed by $\rho$: an ``obs.\ CNN$_{\Df}$ stacked after the previous'' (Figure~\ref{fig:obscnn:tree}).
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,
+  nd/.style={draw,rounded corners=2pt,inner sep=2.5pt,minimum width=0.9cm,font=\small},
+  ed/.style={-{Stealth[length=1.6mm]}}]
+\node[nd] (r) at (0,0) {$\Dd$};
+\foreach \j/\x in {1/-4,2/0,3/4}{
+  \node[nd] (a\j) at (\x,-1.6) {$\Dd_{\j}$};
+  \draw[ed] (r) -- (a\j);
+  \foreach \i/\dx in {1/-1.2,2/0,3/1.2}{
+    \node[nd] (b\j\i) at (\x+\dx,-3.4) {$\Dd_{\j\i}$};
+    \draw[ed] (a\j) -- (b\j\i);}}
+\node[font=\footnotesize,anchor=west] at (5.4,0) {$\abs G$ coordinates};
+\node[font=\footnotesize,anchor=west] at (5.4,-1.6) {$k\abs G$};
+\node[font=\footnotesize,anchor=west] at (5.4,-3.4) {$k^2\abs G$};
+\node[font=\footnotesize] at (-2.9,-0.55) {$h^{(1)}_1,h^{(1)}_2,h^{(1)}_3$};
+\node[font=\footnotesize] at (-5.6,-2.45) {$h^{(2)}_j$};
+\node[font=\footnotesize] at (-1.55,-2.45) {$h^{(2)}_j$};
+\node[font=\footnotesize] at (2.45,-2.45) {$h^{(2)}_j$};
+\end{tikzpicture}
+\caption{The obs-CNN tree of Definition~\ref{def:obscnn:tree} for $k=3$ filters and depth $m=2$,
+with filters shared per depth: one bank $h^{(1)}$ at the root and one bank $h^{(2)}$ used at all
+three nodes of depth one. The tree has $1+3+9=13$ feature maps but only $2\cdot3K^r$ weights; the
+number of coordinates of the depth-$\ell$ layer is shown on the right.}
+\label{fig:obscnn:tree}
+\end{figure}
+
+\begin{proposition}[Exponential indexability]\label{prop:obscnn:count}
+\textup{(a)} $\abs{[k]^m}=k^m$, and $\abs{[k]^{\le m}}=\sum_{j=0}^mk^j=\frac{k^{m+1}-1}{k-1}$ for
+$k\ge2$ \textup{(}$m+1$ for $k=1$\textup{)}; for $k\ge2$, $k^m\le\abs{[k]^{\le m}}<\frac
+k{k-1}k^m\le2k^m$. \textup{(b)} The depth-$m$ layer has $k^m\abs G=k^mM^r$ coordinates; if every
+application is followed by subsampling with stride $s$ on each of the $r$ axes \textup{(}$s^m$
+dividing $M$\textup{)}, it has $k^m(M/s^m)^r$ coordinates, a number that grows with $m$ if and only
+if $k>s^r$.
+\end{proposition}
+
+\noindent This is \cite[Proposition~3.11]{FF1} and \cite[Proposition~3.9]{FF2}; we do not
+reproduce the proof. It confirms that $\Dd$ ``is indexable to an order that is exponential to the
+amount of applications of obs-CNN'': the depth-$m$ layer is indexed by $k^m$ words, $n^n$ in the
+last line of the display. Neither \FFI{} nor \FFII{} records an incorrect count in \FP, and we
+found none. The learning-theoretic consequences are the following.
+
+\begin{proposition}[Exponential indices, few weights, and the need for norm control]\label{prop:obscnn:treelearning}
+Let $k\ge2$, $m\ge1$, and consider single-channel fields on $G=\Z_M^r$.
+\begin{enumerate}
+\item[(a)] With filters shared per depth, the depth-$m$ tree has $mkK^r$ weights although it has
+$\frac{k^{m+1}-1}{k-1}$ feature maps; with separate filters it has $kK^r\frac{k^m-1}{k-1}$
+weights, and with globally shared filters $kK^r$.
+\item[(b)] A linear readout of depth $m$ has $p=k^m\abs G$ parameters, and $p>N$ if and only if
+$m>\log_k(N/\abs G)$.
+\item[(c)] Let $\Dd^{(1)},\dots,\Dd^{(N)}$ be fields whose depth-$m$ layers $W_m\Dd^{(i)}$ are
+linearly independent (which requires $p\ge N$), and let $\Psi\in\R^{N\times p}$ have the rows
+$W_m\Dd^{(i)}$. For every $y\in\R^N$ the readouts $w$ with $\ip w{W_m\Dd^{(i)}}=y_i$ for all $i$
+form the affine space $w^\dagger+\ker\Psi$, where $w^\dagger:=\Psi^\top(\Psi\Psi^\top)^{-1}y$ is
+the one of least norm, $\norm{w^\dagger}^2=y^\top(\Psi\Psi^\top)^{-1}y$. In particular the
+classifiers $\ind\{\ip w{W_m\Dd}>0\}$ realize all $2^N$ labellings of the sample, and empirical
+risk minimization over unconstrained readouts fits arbitrary labels.
+\item[(d)] For readouts with $\norm w\le B$ and fields with $\norm{W_m\Dd^{(i)}}\le R$, the
+empirical Rademacher complexity of the readouts is at most $BR/\sqrt N$, whatever $k$, $m$ and
+$\abs G$. For the modulus and one globally shared bank satisfying the tight-frame condition
+$\sum_j\abs{\hat h_j(\xi)}^2=1$ at all frequencies $\xi$ \textup{(}complex filters admitted\textup{)},
+$\norm{W_m\Dd}=\norm\Dd$ for all $m$, so that $R$ can be any bound on the energy of the fields.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) The application of depth $\ell\in[m]$ acts on the $k^{\ell-1}$ nodes of depth $\ell-1$ with
+$k$ filters of $K^r$ weights each. Shared per depth, these are $kK^r$ weights for each $\ell$,
+$mkK^r$ in total; separate, they are $k^{\ell-1}kK^r$ for each $\ell$, and
+$\sum_{\ell=1}^mk^\ell K^r=kK^r\frac{k^m-1}{k-1}$; globally shared, one bank of $kK^r$ weights
+serves all depths. The number of feature maps is $\abs{[k]^{\le m}}$
+(Proposition~\ref{prop:obscnn:count}). (b) $k^m\abs G>N$ if and only if $m\log k>\log(N/\abs G)$.
+(c) $\Psi$ has rank $N$, so $\Psi\Psi^\top$ is invertible and $\Psi w^\dagger=y$; the solutions of
+$\Psi w=y$ form $w^\dagger+\ker\Psi$, and since $w^\dagger\in\operatorname{range}\Psi^\top=
+(\ker\Psi)^\perp$, $\norm{w^\dagger+z}^2=\norm{w^\dagger}^2+\norm z^2$ for $z\in\ker\Psi$; the
+norm formula follows from $\norm{w^\dagger}^2=y^\top(\Psi\Psi^\top)^{-1}\Psi\Psi^\top
+(\Psi\Psi^\top)^{-1}y$. For $y\in\{\pm1\}^N$ the interpolant has the sign pattern $y$. (d)
+\cite[Theorem~3.29]{FF1} states that for a map $\Phi$ into a Hilbert space and
+$\Fcl_B=\{\ip w{\Phi(\cdot)}:\norm w\le B\}$, $\hat\Rad_S(\Fcl_B)\le\frac BN(\sum_i
+\norm{\Phi(x_i)}^2)^{1/2}$; apply it with $\Phi=W_m$. Under the tight-frame condition,
+\cite[Theorem~3.12]{FF1} states that $\sum_{\abs p=m}\norm{U[p]\Dd}^2=\norm\Dd^2$ for the tree of
+one bank with the modulus, which is $\norm{W_m\Dd}=\norm\Dd$.
+\end{proof}
+
+\noindent Depth must therefore be paired with norm control, as in (d), or with sparsity of the
+readout (Section~\ref{sec:highdim}). For isotropic Gaussian features, in place of the tree
+features, the risk of the minimum-norm interpolant $w^\dagger$ of (c) is computed exactly in
+Theorem~\ref{thm:highdim:minnorm}; for the tree features themselves no such formula is known to
+us, and we claim none.
+
+\begin{example}[A tree with explicit numbers]\label{ex:obscnn:tree}
+Let $k=4$, $m=3$, $K=3$, $r=2$, $\abs G=32^2=1024$ and $N=10^4$. The tree has
+$(4^4-1)/3=85$ feature maps; with filters shared per depth it has $3\cdot4\cdot9=108$ weights,
+with separate filters $36\cdot63/3=756$, with one global bank $36$. The depth-$3$ readout has
+$p=4^3\cdot1024=65536$ parameters. Since $\log_4(10^4/1024)\approx1.644$, already the depth-$2$
+readout ($p=16384>10^4$) can interpolate every labelling of a generic sample of size $10^4$, while
+with $\norm w\le B$ and energies at most $R$ its empirical Rademacher complexity is at most
+$BR/100$ at every depth.
+\end{example}
+
+\begin{remark}[Scattering transforms]\label{rem:obscnn:scattering}
+With a globally shared bank of wavelets (dilations and rotations of one mother wavelet), the
+modulus and a low-pass readout, the tree becomes Mallat's scattering transform \cite{Mallat2012}.
+Mallat proved that the windowed scattering transform on $L^2(\R^d)$ is non-expansive, conserves
+energy under an admissibility condition on the wavelets, becomes translation invariant as the
+averaging scale tends to infinity, and is Lipschitz continuous with respect to the action of
+$C^2$ diffeomorphisms, with a bound proportional to the size of the deformation; Bruna and Mallat
+\cite{BrunaMallat2013} used such trees with fixed filters as convolutional networks for
+classification. We do not reproduce these results; finite-grid counterparts are
+\cite[Theorems~3.12 and~3.13]{FF1}, and the expected energy along the tree of a stationary process
+is \cite[Theorem~3.11]{FF2} (see also \cite{Bruna2015intermittent}). A scattering tree has no
+learned weights at all, so the learning problem reduces to its readout, to which (d) applies.
+\end{remark}
+
+\Para{\thesection.4. Approximation: universality, rates and the benefit of depth.}
+
+\begin{theorem}[Universal approximation; Leshno, Lin, Pinkus and Schocken]\label{thm:obscnn:universal}
+Let $\sigma\colon\R\to\R$ be continuous and $d\ge1$. The one-hidden-layer networks
+$x\mapsto\sum_{j=1}^ua_j\sigma(\ip{w_j}x+b_j)$, $u\in\N$, are dense in $C(K)$ with the supremum
+norm for every compact $K\subseteq\R^d$ if and only if $\sigma$ is not a polynomial.
+\end{theorem}
+
+\noindent This is proved in \cite{Leshno1993} for locally bounded activations whose set of
+discontinuities has a closure of Lebesgue measure zero (``not a polynomial'' then meaning not
+almost everywhere equal to one); Cybenko \cite{Cybenko1989} had proved density in $C([0,1]^d)$ for
+continuous sigmoidal $\sigma$ ($\sigma(t)\to1$ as $t\to\infty$ and $\sigma(t)\to0$ as
+$t\to-\infty$), and Hornik \cite{Hornik1991} density in $L^p(\mu)$ for all finite measures $\mu$
+when $\sigma$ is bounded and nonconstant, and in $C(K)$ when it is moreover continuous. We do not
+reproduce the proofs. Necessity is elementary: if $\sigma$ is a polynomial of degree $q$, every
+such network is a polynomial of degree at most $q$, and these form a finite-dimensional, hence
+closed and proper, subspace of $C(K)$ whenever $K$ is infinite. For the $\ReLU$, density in one
+dimension has a constructive proof that also yields a rate.
+
+\begin{proposition}[Piecewise-linear functions are one-hidden-layer $\ReLU$ networks]\label{prop:obscnn:cpwl}
+Let $a=t_0<t_1<\dots<t_k<t_{k+1}=b$ and let $g\colon[a,b]\to\R$ be continuous and affine on each
+$[t_j,t_{j+1}]$, with slope $s_j$ there. Then for all $x\in[a,b]$
+\begin{equation}\label{eq:obscnn:cpwl}
+g(x)=g(a)+s_0\ReLU(x-a)+\sum_{j=1}^k(s_j-s_{j-1})\ReLU(x-t_j),
+\end{equation}
+a one-hidden-layer $\ReLU$ network with $k+1$ units and an output bias. Consequently, \textup{(a)}
+these networks are dense in $C[a,b]$, and \textup{(b)} if $f$ is $\Lambda$-Lipschitz, the network
+with $u$ units that interpolates $f$ at the $u+1$ points $a+i(b-a)/u$ satisfies
+$\norm{f-g}_\infty\le\Lambda(b-a)/(2u)$.
+\end{proposition}
+
+\begin{proof}
+Both sides of \eqref{eq:obscnn:cpwl} are continuous and agree at $a$. On $(t_j,t_{j+1})$ the
+right side is differentiable with derivative $s_0+\sum_{i=1}^j(s_i-s_{i-1})=s_j$, the slope of
+$g$; two continuous functions with equal derivatives on each open piece and equal values at $a$
+coincide, piece by piece from the left. (a) Given $f\in C[a,b]$ and $\varepsilon>0$, choose
+$\delta>0$ with $\abs{f(x)-f(y)}<\varepsilon$ for $\abs{x-y}\le\delta$, and let $g$ interpolate
+$f$ on a grid of mesh at most $\delta$. For $x\in[t_j,t_{j+1}]$,
+$g(x)=\lambda f(t_j)+(1-\lambda)f(t_{j+1})$ with $\lambda\in[0,1]$, so
+$\abs{f(x)-g(x)}\le\lambda\abs{f(x)-f(t_j)}+(1-\lambda)\abs{f(x)-f(t_{j+1})}<\varepsilon$, and $g$
+is a network by \eqref{eq:obscnn:cpwl}. (b) With $h=(b-a)/u$ and $x=\lambda t_j+(1-\lambda)
+t_{j+1}$, the same estimate gives $\abs{f(x)-g(x)}\le\lambda\Lambda(1-\lambda)h+(1-\lambda)
+\Lambda\lambda h=2\lambda(1-\lambda)\Lambda h\le\Lambda h/2$; the interpolant has $u$ pieces, hence
+$u-1$ interior breakpoints, and \eqref{eq:obscnn:cpwl} uses $u$ units.
+\end{proof}
+
+\noindent In several dimensions the rates depend on the target class. Barron \cite{Barron1993}
+proved that if $f(x)=\int e^{\mathrm i\ip\omega x}\tilde f(\omega)\dd\omega$ with
+$C_f:=\int\norm\omega\abs{\tilde f(\omega)}\dd\omega<\infty$, then for every probability measure
+$\mu$ on the ball $B_r=\{\norm x\le r\}$ and every $u\in\N$ there is a one-hidden-layer network
+$f_u$ with $u$ sigmoidal units and an output bias such that $\int_{B_r}(f-f_u)^2\dd\mu\le
+(2rC_f)^2/u$: the exponent of the rate $u^{-1/2}$ does not depend on $d$, although $C_f$ may.
+Yarotsky \cite{Yarotsky2017} proved that for the unit ball of the Sobolev space
+$W^{s,\infty}([0,1]^d)$ and every $\varepsilon\in(0,1)$ there is a $\ReLU$ architecture of depth
+at most $c(\log(1/\varepsilon)+1)$ with at most $c\,\varepsilon^{-d/s}(\log(1/\varepsilon)+1)$
+weights and units, $c=c(d,s)$, that approximates every function of the ball within $\varepsilon$
+uniformly; his construction composes the tent map of the next theorem. We do not reproduce these
+proofs.
+
+\begin{theorem}[Depth separation]\label{thm:obscnn:depth}
+Let $\tau(x):=2\ReLU(x)-4\ReLU(x-\frac12)$ and $f_m:=\tau\circ\dots\circ\tau$ \textup{(}$m\ge1$
+factors\textup{)}.
+\begin{enumerate}
+\item[(a)] On $[0,1]$, $\tau(x)=1-\abs{2x-1}$ is the tent map, and $f_m$ is computed by a $\ReLU$
+network with $m$ hidden layers of two units. It is continuous and piecewise linear on $[0,1]$ with
+exactly $2^m$ linear pieces $[j2^{-m},(j+1)2^{-m}]$, on which its slope is $\pm2^m$, and
+$f_m(j2^{-m})$ is $0$ for even $j$ and $1$ for odd $j$.
+\item[(b)] Every $g\colon\R\to\R$ computed by a $\ReLU$ network with $L$ hidden layers of widths
+$w_1,\dots,w_L$ \textup{(}Definition~\ref{def:obscnn:ffn} with $d=1$\textup{)} is continuous and
+piecewise linear with at most $\prod_{\ell=1}^L(w_\ell+1)$ pieces; with one hidden layer of $u$
+units, at most $u+1$ pieces.
+\item[(c)] For every such $g$,
+\[
+\int_0^1\abs{f_m-g}\,\dd x\ \ge\ \frac14-\frac{\prod_{\ell=1}^L(w_\ell+1)-1}{2^{m+1}} .
+\]
+In particular a one-hidden-layer network with $u$ units is at $L^1([0,1])$ distance at least
+$\frac14-u2^{-m-1}$ from $f_m$; it needs $u\ge2^m-1$ units to represent $f_m$ and $u>2^{m-2}$
+units to approximate it within $\frac18$, whereas $f_m$ uses $2m$ units in $m$ layers.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(a) For $x\in[0,\frac12]$, $\tau(x)=2x$, and for $x\in[\frac12,1]$, $\tau(x)=2x-4x+2=2-2x$; so
+$\tau=1-\abs{2x-1}$ maps $[0,1]$ onto itself. The output of one layer of two units,
+$2\ReLU(z)-4\ReLU(z-\frac12)$, is an affine combination fed into the next layer, so $f_m$ is a
+network with $m$ hidden layers of width two. As $\tau(1-y)=\tau(y)$ and $f_m=f_{m-1}\circ\tau$,
+$f_m(1-y)=f_m(y)$. Hence $f_{m+1}(x)=f_m(2x)$ on $[0,\frac12]$ and
+$f_{m+1}(x)=f_m(2-2x)=f_m(2x-1)$ on $[\frac12,1]$: $f_{m+1}$ consists of two copies of $f_m$
+compressed by the factor $2$, which doubles slopes and pieces, and
+$f_{m+1}(j2^{-m-1})=f_m(j2^{-m})$ for $j\le2^m$ and $f_m((j-2^m)2^{-m})$ for $j\ge2^m$, which
+preserves the parity rule. Induction from $f_1=\tau$ gives the claims; adjacent pieces have
+slopes of opposite signs, so no two of them merge.
+
+(b) Let $z^{(\ell)}(x)\in\R^{w_\ell}$ be the output of hidden layer $\ell$. We show that $\R$ is
+a union of at most $P_\ell:=\prod_{i\le\ell}(w_i+1)$ intervals on each of which all coordinates
+of $z^{(\ell)}$ are affine. For $\ell=0$, $z^{(0)}=x$. If the claim holds for $\ell-1$, then on
+each of its intervals every pre-activation of layer $\ell$ is affine, so its $\ReLU$ changes its
+formula at most at one point (where an affine function changes sign); the $w_\ell$ units split the
+interval into at most $w_\ell+1$ subintervals. The output is an affine function of $z^{(L)}$, and
+continuity is clear.
+
+(c) By (b), $g$ has at most $B:=\prod_\ell(w_\ell+1)-1$ breakpoints. The $2^{m-1}$ intervals
+$T_i:=[2i2^{-m},(2i+2)2^{-m}]$ have disjoint interiors, and on each of them $f_m$ is a tent of
+height $1$ and width $2^{1-m}$ by (a); a breakpoint lies in the interior of at most one $T_i$, so
+$g$ is affine on at least $2^{m-1}-B$ of them. We claim that $\int_T\abs{t-h}\ge\abs T/4$ for a
+tent $t$ of height $1$ on an interval $T$ and every affine $h$. Translating, $T=[0,\omega]$ and
+$t(x)=1-\abs{2x/\omega-1}$. The functional $J(h):=\int_0^\omega\abs{t-h}$ is convex and invariant
+under $h\mapsto h\circ\varrho$, $\varrho(x)=\omega-x$, because $t\circ\varrho=t$; hence
+$J(\frac12(h+h\circ\varrho))\le J(h)$, and $\frac12(h+h\circ\varrho)$ is a constant $c$. The image
+of the Lebesgue measure on $[0,\omega]$ under $t$ is $\omega$ times the Lebesgue measure on
+$[0,1]$, so $J(c)=\omega\int_0^1\abs{y-c}\dd y\ge\omega\int_0^1\abs{y-\frac12}\dd y=\omega/4$.
+Summing over the teeth on which $g$ is affine, $\int_0^1\abs{f_m-g}\ge(2^{m-1}-B)2^{1-m}/4=
+\frac14-B2^{-m-1}$. For one hidden layer $B\le u$; representing $f_m$ requires $u+1\ge2^m$
+pieces by (a) and (b), and the error is below $\frac18$ only if $u>2^{m-2}$.
+\end{proof}
+
+\noindent Telgarsky \cite{Telgarsky2016} proved that for every $k\ge1$ there are networks with
+$\Theta(k^3)$ layers, $\Theta(1)$ nodes per layer and $\Theta(1)$ distinct parameters which cannot
+be approximated by networks with $O(k)$ layers unless these have $\Omega(2^k)$ nodes, the error
+being measured in $L^1([0,1]^d)$, for a class of ``semi-algebraic'' gates that contains the
+$\ReLU$, the maximum, indicators and piecewise polynomials; Theorem~\ref{thm:obscnn:depth} is the
+one-dimensional core of his argument, with explicit constants. In the terms of \FP, the
+``Iteration count application convolutional layers'' multiplies the number of linear pieces
+instead of adding to it. Approximation is not learnability: the capacity of a class grows with
+depth as well (Theorem~\ref{thm:obscnn:vc}), and the stopping rule of Section~\ref{sec:config}
+trades the two.
+
+\begin{example}[Depth against width with explicit numbers]\label{ex:obscnn:depth}
+For $m=10$, $f_{10}$ has $1024$ linear pieces and is computed with $20$ units in $10$ hidden
+layers, i.e.\ with $p=2\cdot2+9\cdot2\cdot3+3=61$ parameters by \eqref{eq:obscnn:pcount}. A
+one-hidden-layer $\ReLU$ network needs $u\ge1023$ units ($3u+1\ge3070$ parameters) to represent
+$f_{10}$ and $u\ge257$ units to come within $\frac18$ of it in $L^1([0,1])$, since
+$\frac14-256/2^{11}=\frac18$; with two hidden layers of width $w$ one needs $(w+1)^2\ge2^{10}$,
+i.e.\ $w\ge31$, for exact representation.
+\end{example}
+
+\Para{\thesection.5. Generalization of networks: norms, weights and memorization.}
+
+\begin{theorem}[Rademacher complexity of two-layer networks]\label{thm:obscnn:rademacher}
+Let $\sigma\colon\R\to\R$ be $1$-Lipschitz with $\sigma(0)=0$, let $B,R>0$, and let
+\[
+\Fcl_B:=\Big\{x\mapsto\sum_{j=1}^ua_j\sigma(\ip{w_j}x):\ u\in\N,\ \sum_{j=1}^u\abs{a_j}\le B,\
+\norm{w_j}\le1\Big\}.
+\]
+For $x_1,\dots,x_N\in\R^d$ with $\norm{x_i}\le R$, $\hat\Rad_S(\Fcl_B)\le2BR/\sqrt N$,
+independently of the dimension $d$ and of the width $u$.
+\end{theorem}
+
+\begin{proof}
+Put $Z(w):=\sum_i\epsilon_i\sigma(\ip w{x_i})$; all suprema over $w$ below are over the unit
+ball. For $f=\sum_ja_j\sigma(\ip{w_j}\cdot)\in\Fcl_B$,
+\[
+\sum_i\epsilon_if(x_i)=\sum_ja_jZ(w_j)\le B\max_j\abs{Z(w_j)}\le B\sup_w\abs{Z(w)},
+\]
+so $N\hat\Rad_S(\Fcl_B)\le B\,\E\sup_w\abs{Z(w)}$. Since $\sigma(0)=0$, $Z(0)=0$, so both
+$\sup_wZ(w)$ and $\sup_w(-Z(w))$ are nonnegative, and $\sup_w\abs{Z(w)}$, their maximum, is at
+most their sum; as $(-\epsilon_i)$ has the law of $(\epsilon_i)$,
+$\E\sup_w\abs{Z(w)}\le2\E\sup_wZ(w)$. By Lemma~\ref{lem:obscnn:contraction} with
+$\mathcal T=\{(\ip w{x_i})_{i\le N}:\norm w\le1\}$ and $\phi_i=\sigma$, then by Jensen's
+inequality and $\E\epsilon_i\epsilon_j=\delta_{ij}$,
+\[
+\E\sup_wZ(w)\le\E\sup_w\Big\langle w,\sum_i\epsilon_ix_i\Big\rangle=\E\Big\|\sum_i\epsilon_ix_i
+\Big\|\le\Big(\sum_i\norm{x_i}^2\Big)^{1/2}\le R\sqrt N .
+\]
+Hence $\hat\Rad_S(\Fcl_B)\le2BR/\sqrt N$.
+\end{proof}
+
+\begin{corollary}[Risk bound for two-layer networks]\label{cor:obscnn:risk}
+Let $(X,Y)$, $(X_1,Y_1)$, \dots, $(X_N,Y_N)$ be \iid\ in $\R^d\times\Yc$ with $\norm X\le R$
+almost surely, and let $\ell\colon\Yc\times\R\to[0,1]$ be measurable with $\ell(y,\cdot)$
+$\Lambda$-Lipschitz on $[-BR,BR]$ for every $y$. With probability at least $1-\delta$, for all
+$f\in\Fcl_B$,
+\[
+\Risk(f)\le\eRisk_N(f)+\frac{4\Lambda BR}{\sqrt N}+\sqrt{\frac{\log(1/\delta)}{2N}} .
+\]
+\end{corollary}
+
+\begin{proof}
+Every $f\in\Fcl_B$ satisfies $\abs{f(x)}\le\sum_j\abs{a_j}\abs{\ip{w_j}x}\le B\norm x$. Theorem
+\ref{thm:prelim:rademacher} of Section~\ref{sec:prelim} states that for a class $\mathcal H$ of
+measurable $[0,1]$-valued functions, with probability at least $1-\delta$,
+$\sup_{h\in\mathcal H}(Ph-P_Nh)\le2\Rad_N(\mathcal H)+\sqrt{\log(1/\delta)/(2N)}$; its measurability
+requirements hold here because the suprema can be taken over rational parameters. Apply it to
+$\mathcal H=\{(x,y)\mapsto\ell(y,f(x)):f\in\Fcl_B\}$. Conditionally on the sample,
+Lemma~\ref{lem:obscnn:contraction} with $\phi_i=\ell(Y_i,\cdot)$, which is $\Lambda$-Lipschitz on
+$[-BR,BR]\ni f(X_i)$, and Theorem~\ref{thm:obscnn:rademacher} give $\hat\Rad_S(\mathcal H)\le
+2\Lambda BR/\sqrt N$, hence $2\Rad_N(\mathcal H)\le4\Lambda BR/\sqrt N$.
+\end{proof}
+
+\begin{corollary}[Convolutional networks with pooling: free of grid size, input dimension and width]\label{cor:obscnn:cnn}
+Under the hypotheses of Theorem~\ref{thm:obscnn:sharing}, the class
+\[
+\Big\{x\mapsto\sum_{j=1}^ua_j\frac1{\abs G}\sum_{g\in G}\sigma(\ip{w_j}{P_gx}):\ u\in\N,\
+\sum_j\abs{a_j}\le B,\ \norm{w_j}\le1\Big\}
+\]
+of convolutional layers with $u$ output channels, global average pooling and an $\ell^1$-bounded
+linear readout has empirical Rademacher complexity at most $2BR/\sqrt N$.
+\end{corollary}
+
+\begin{proof}
+As in the proof of Theorem~\ref{thm:obscnn:rademacher}, with
+$Z(w):=\sum_i\epsilon_i\abs G^{-1}\sum_g\sigma(\ip w{P_gx_i})$, which vanishes at $w=0$, the
+complexity is at most $2B\,\E\sup_{\norm w\le1}Z(w)/N=2B\hat\Rad_S(\Fcl_{\mathrm{sh}})$, and
+Theorem~\ref{thm:obscnn:sharing} bounds this by $2BR/\sqrt N$.
+\end{proof}
+
+\noindent For deep networks, Bartlett, Foster and Telgarsky \cite{BartlettFosterTelgarsky2017}
+proved margin bounds for multiclass networks $x\mapsto\sigma_L(A_L\cdots\sigma_1(A_1x))$ with
+$\rho_i$-Lipschitz activations whose complexity term is, up to logarithmic factors,
+$\norm{\mathbf X}_FR_A/(\gamma N)$ for margin $\gamma$ and data matrix $\mathbf X$, where
+$R_A=\big(\prod_i\rho_i\norm{A_i}\big)\big(\sum_i\norm{A_i^\top-M_i^\top}_{2,1}^{2/3}/
+\norm{A_i}^{2/3}\big)^{3/2}$ for reference matrices $M_i$; and Golowich, Rakhlin and Shamir
+\cite{GolowichRakhlinShamir2018} proved, under norm constraints on the weight matrices of each
+layer, Rademacher bounds whose dependence on the depth is much milder than the exponential
+dependence of earlier bounds, and which under additional assumptions are independent of both
+depth and width. We do not reproduce these results. Counting weights instead of norms gives the
+following.
+
+\begin{theorem}[VC dimension of piecewise-linear networks; Bartlett, Harvey, Liaw and Mehrabian]\label{thm:obscnn:vc}
+Consider classifiers $\sign f_\theta$ computed by networks with $W$ weights, $L$ layers and
+piecewise-linear activations with a fixed number of pieces. \textup{(a)} Every such architecture
+has VC dimension $O(WL\log W)$. \textup{(b)} For $W$ and $L$ in the range specified in
+\cite{BartlettHarveyLiawMehrabian2019}, some $\ReLU$ architectures with at most $W$ weights and $L$
+layers have VC dimension $\Omega(WL\log(W/L))$. \textup{(c)} In terms of the number $U$ of
+non-linear units, the VC dimension is $O(WU)$ for every architecture, and this is tight: it is
+$\Omega(WU)$ for some architectures, in the range specified there.
+\end{theorem}
+
+\noindent We do not reproduce the proofs; the bounds hold for the pseudodimension as well.
+Consequently, for a fixed $\delta\in(0,1)$ and $L\le W^{1-\delta}$ within the range of (b), the
+largest VC dimension of such architectures is $\Theta(WL\log W)$, with constants depending on
+$\delta$, since then $\log(W/L)\ge\delta\log W$; the source does not claim $\Theta(WL\log W)$ in
+general. With Theorem~\ref{thm:prelim:vc}, whose measurability condition holds because
+$(\theta,x)\mapsto\sign f_\theta(x)$ is jointly Borel, (a) yields uniform convergence of empirical
+$0$--$1$ risks over an architecture once $N$ is large compared with $WL\log W$. For the trees of
+\S\thesection.3 the weights $W$ are those counted in
+Proposition~\ref{prop:obscnn:treelearning}(a), not the exponentially many feature maps.
+
+\begin{proposition}[Memorization with $N$ units]\label{prop:obscnn:memorize}
+Let $x_1,\dots,x_N\in\R^d$ be distinct and $y\in\R^N$. There are $v\in\R^d$, $b\in\R^N$ and
+$c\in\R^N$ such that $f(x)=\sum_{j=1}^Nc_j\ReLU(\ip vx-b_j)$, a one-hidden-layer $\ReLU$ network
+with $N$ units and $2N+d$ free parameters, satisfies $f(x_i)=y_i$ for all $i$. In particular the
+sign classifiers of one-hidden-layer $\ReLU$ networks with $u$ units shatter every set of $u$
+distinct points.
+\end{proposition}
+
+\begin{proof}
+For $i\ne j$ the set $\{v:\ip v{x_i-x_j}=0\}$ is a hyperplane, and finitely many hyperplanes do not
+cover $\R^d$; choose $v$ off all of them, so that the numbers $z_i:=\ip v{x_i}$ are distinct, and
+relabel so that $z_1<\dots<z_N$. Choose $b_1<z_1<b_2<z_2<\dots<b_N<z_N$. The matrix
+$A_{ij}:=\ReLU(z_i-b_j)$ vanishes for $j>i$ and is positive for $j\le i$; it is lower triangular
+with positive diagonal, hence invertible, and $c:=A^{-1}y$ gives $f(x_i)=(Ac)_i=y_i$. For labels
+$y\in\{\pm1\}^N$ the signs of $f(x_i)$ are the labels.
+\end{proof}
+
+\begin{remark}[Memorization in practice; empirical]\label{rem:obscnn:memorization}
+Proposition~\ref{prop:obscnn:memorize} is the construction of \cite{Zhang2017rethinking}, where it
+is shown that $2N+d$ weights suffice to represent any function on a sample of size $N$ in $d$
+dimensions. The same work reports, as an experimental finding, that standard convolutional
+architectures trained by stochastic gradient descent reach zero training error on image
+benchmarks even when the labels are replaced by random labels, and then generalize at chance
+level. This is an empirical regularity, not a theorem. It shows that bounds which are uniform over
+an architecture with $W\gg N$ weights, such as Theorem~\ref{thm:obscnn:vc}, cannot explain the
+generalization of such networks on real labels, and it directs attention to data-dependent
+quantities such as the norms in Theorem~\ref{thm:obscnn:rademacher} and
+Corollary~\ref{cor:obscnn:cnn}; whether those norms are small after training is, again, an
+empirical question.
+\end{remark}

@@ -1,0 +1,423 @@
+% =====================================================================
+%  Formal File III, Section 8 (s08_highdim): high-dimensional data at a
+%  node.  No local macros are defined in this section.
+% =====================================================================
+\PartTitle{HIGH-DIMENSIONAL DATA AT A NODE}{RANDOM PROJECTIONS, SKETCHING, SPARSE AND LOW-RANK RECOVERY, KERNELS, MANIFOLDS AND INTERPOLATION}\label{sec:highdim}
+
+\Para{Correspondence with \FP.} From its first page on, \FP{} places at its data-nodes records
+whose single observation is a point of a space of very large dimension: \emph{``Examples for
+virtual spaces of observables include Financial Time Series Databases (Large Scale Cyberspace).
+Neuro-image by IC-scan in higher-dimensions.''} \cite[p.~1]{FP}. Coordinates are abundant,
+\emph{``Necessity of navigation through observables assumes excessive abundance of observables for
+preconceptualization by observation of one vicinity''} \cite[p.~2]{FP}; few of them carry the
+encounter of interest, \emph{``The problem resides mainly in feature-identification from, e.g.,
+vision by lens''} and \emph{``Feature-collection by VisionCNN captures many features that are likely
+entangled with $\Df$, captured by only a Vision-lens.''} \cite[p.~5]{FP}; and a compression of
+them may destroy it: \emph{``There are phenomena that, however, may barely be observable, or
+encodings that may cause information loss to great extents. One may not observe much latency in a
+defined numeric feature that does not in the least represent $\Df$, the encounter of
+interest.''} \cite[p.~4]{FP}. Prior knowledge is to be built into the learner: \emph{``The essence
+of any form of application lies in their respective domain-constants, translatable to learning
+architecture. (Examples are to be found in Hubble's Law's cosmological constants for pre-filtering
+red-shift and blue-shift as utilized in the LOFAR-Sky Survey.)''} \cite[p.~1]{FP}, together with
+\emph{``Applications in financial time-series owe their origin in databases on elementary trade.
+Delayed addition. Correctness check and efficiency consideration by fixing constant nature, such
+as constant Hubble's Law. For focus of learning on the unknown, comparable to temporal basis for
+time-series.''} \cite[p.~2]{FP}. Finally, the data are incomplete and their scale is unbounded:
+\emph{``Having access to all that surely knows currently, infer the rest as good as possible.
+Features, settings, assumed. Microscale $\rightarrow$ Exascale.''} \cite[p.~16]{FP}.
+
+These passages are replaced by the following formal objects. A node ``in higher-dimensions'' is a
+node in regime (D2) or (D3) of Definition~\ref{def:prelim:nodes}; at such a node the volume of the
+data space defeats every method that relies on the ``observation of one vicinity'', and the
+distances between independent records concentrate (\thesection.1,
+Theorem~\ref{thm:highdim:concentration}). An \emph{encoding} is a map from the data space into a
+space of small dimension, and the ``information loss'' of an encoding is its distortion: random
+linear encodings preserve all pairwise distances, inner products and nearest-neighbour relations
+among $n$ records up to factors $1\pm\varepsilon$ with $O(\varepsilon^{-2}\log n)$ coordinates,
+whatever the dimension of the records (\thesection.2, Theorem~\ref{thm:highdim:jl}); low-rank
+encodings have an exactly computable optimal loss, which randomized algorithms attain up to a
+constant factor (\thesection.3, Theorem~\ref{thm:highdim:pod}). We read ``Delayed addition'' as
+the requirement that a summary of data arriving later can be added to a summary formed earlier;
+linear sketches have exactly this property (Proposition~\ref{prop:highdim:merge}). A feature that
+``may barely be observable'' is a weak direction of excess variance, invisible to principal
+components below the Baik--Ben~Arous--P\'ech\'e threshold (\thesection.4,
+Theorem~\ref{thm:highdim:bbp}); ``feature-identification'' among ``many features'' is variable
+selection in sparse regression (\thesection.5); ``infer the rest as good as possible'' is low-rank
+matrix completion (\thesection.6, Theorem~\ref{thm:highdim:completion}) and interpolation
+(\thesection.9, Theorem~\ref{thm:highdim:minnorm}); features ``entangled'' with $\Df$ in a
+nonlinear way are handled by kernels (\thesection.7) and by the low intrinsic dimension of the
+data (\thesection.8). The ``domain-constants'' become known parameters, known transformations
+(pre-filters) and known invariances of the data-generating process (\thesection.10,
+Definition~\ref{def:highdim:domainconst}), and we compute their exact value for learning.
+
+What is proved in \FFI{} or \FFII{} is restated where it is used and is not proved again: the
+Gaussian Johnson--Lindenstrauss lemma \cite[Theorem~8.8]{FF1}, the Karhunen--Lo\`eve expansion
+\cite[Theorem~8.12]{FF1}, the spiked-covariance transition \cite[Theorem~8.19]{FF1},
+\cite[Theorem~8.10]{FF2}, the representer theorem \cite[Theorem~8.49]{FF1} and the restricted
+models of domain constants \cite[Proposition~8.32, Theorem~8.36]{FF1}, \cite[Proposition~8.37,
+Theorem~8.40]{FF2}. The stochastic side of high-dimensional nodes is in \FFII{} and is only cited:
+the Marchenko--Pastur law \cite[Theorem~8.8]{FF2}, optimal linear shrinkage of covariance
+matrices \cite[Theorem~8.12]{FF2}, the James--Stein estimator \cite[Theorem~8.23]{FF2}, the oracle
+inequality of the Lasso \cite[Theorem~8.28]{FF2} and double machine learning
+\cite[Theorem~8.34]{FF2}. Phase transitions of convex sparse recovery belong to
+Section~\ref{sec:lenses}, functional data and Gaussian processes ($d=\infty$) to
+Section~\ref{sec:continuum}, and the count of data-nodes as such to Section~\ref{sec:count}; the
+present section concerns what happens at one node when $d_v$ is large, and how the guarantees
+depend on the number $n$ of records or nodes to which they apply simultaneously.
+
+\Para{Standing notation.} We fix one node and drop the index $v$: its records are
+$x_1,\dots,x_N$ in $\Xc=\R^d$, or in a separable real Hilbert space $\Hil$ when $d=\infty$, with
+responses $y_1,\dots,y_N\in\R$ where present; $\mathbf X\in\R^{N\times d}$ is the data matrix with
+rows $x_i^\top$, and $y=(y_1,\dots,y_N)^\top$. Norms of vectors are Euclidean (the norm of $\Hil$
+if $d=\infty$); for matrices, $\norm\cdot_{\mathrm{op}}$ is the spectral norm and $\norm\cdot_F$
+the Frobenius norm, $\sigma_1(A)\ge\sigma_2(A)\ge\dots\ge0$ are the singular values of $A$, $A^+$ is
+its Moore--Penrose pseudo-inverse, $\operatorname{col}(A)$ its column space and $P_A$ the
+orthogonal projection onto $\operatorname{col}(A)$. The logarithm is natural, $\Nor$ is the normal
+law, $\mathrm W_p(m,\Sigma)$ is the Wishart law of $\sum_{i\le m}g_ig_i^\top$ with
+$g_i\iidsim\Nor(0,\Sigma)$ in $\R^p$, and for $\varepsilon\in(0,1)$ we put
+\begin{equation}\label{eq:highdim:ceps}
+c_\varepsilon=\frac{\varepsilon^2}2-\frac{\varepsilon^3}3\in\Big(\frac{\varepsilon^2}6,
+\frac{\varepsilon^2}2\Big).
+\end{equation}
+The letter $n$ counts the records (or node representatives) to which a guarantee applies
+simultaneously, typically one per data-node; the regimes (R1)--(R5) of the node count and
+(D1)--(D3) of the dimension are those of Definition~\ref{def:prelim:nodes}. Two facts from \FFI{}
+and \FFII{} are used repeatedly. First, the $\chi^2$ tail bounds \cite[Lemma~8.3(c)]{FF1}: if
+$W\sim\chi^2_k$ and $\varepsilon\in(0,1)$, then
+\begin{equation}\label{eq:highdim:chitail}
+\Prob\big(W\ge(1+\varepsilon)k\big)\le e^{-kc_\varepsilon/2},\qquad
+\Prob\big(W\le(1-\varepsilon)k\big)\le e^{-kc_\varepsilon/2}.
+\end{equation}
+Second, the inverse moments of the Wishart law \cite[Lemma~8.15]{FF2}: if $W\sim\mathrm
+W_p(m,\Sigma)$ with $\Sigma\succ0$ and $m\ge p$, then $W$ is invertible almost surely,
+$a^\top\Sigma^{-1}a/a^\top W^{-1}a\sim\chi^2_{m-p+1}$ for every fixed $a\in\R^p\setminus\{0\}$, and
+\begin{equation}\label{eq:highdim:invwishart}
+\E W^{-1}=\frac{\Sigma^{-1}}{m-p-1}\qquad(m>p+1).
+\end{equation}
+
+\Para{\thesection.1. The curse of dimensionality and the concentration of distances.} In regime
+(D1) a node can learn an arbitrary smooth regression function from its data, at a rate that
+depends on $d$. We recall why this rate collapses in regime (D2), and we prove that the distances
+between independent records lose their contrast.
+
+\begin{proposition}[Covering numbers; restated from {\cite[Proposition~9.5]{FF1}}]\label{prop:highdim:covering}
+Let $\norm\cdot$ be a norm on $\R^d$ with closed unit ball $B$, and let $N(\varepsilon,B)$ be the
+least number of closed balls of radius $\varepsilon$ in $\R^d$ that cover $B$. For
+$0<\varepsilon\le1$,
+\[\varepsilon^{-d}\le N(\varepsilon,B)\le\Big(1+\frac2\varepsilon\Big)^d .\]
+The closed unit ball of an infinite-dimensional Hilbert space is not covered by finitely many
+balls of radius $\varepsilon\in(0,1)$.
+\end{proposition}
+
+We do not reproduce the proof. A learner that must tell apart all records of the unit ball up to
+accuracy $\varepsilon=\frac12$ needs at least $2^d$ representatives, so the ``observation of one
+vicinity'' covers an exponentially small part of the data space. The statistical consequence is
+Stone's theorem.
+
+\begin{theorem}[Stone \cite{Stone1982}; restated from {\cite[Theorem~8.39]{FF1}} and {\cite[Theorem~8.51]{FF2}}]\label{thm:highdim:stone}
+Consider the regression of $Y$ on $X\in\R^d$ from $N$ independent observations, where the
+regression function ranges over the functions on a compact set whose partial derivatives of order
+$k\in\N_0$ are H\"older continuous of exponent $\alpha\in(0,1]$, and put $\beta=k+\alpha$. Under
+the regularity conditions of \cite{Stone1982} on the design and on the conditional law of $Y$ given
+$X$, the optimal rate of convergence in $L^q$-norm, $0<q<\infty$, is $N^{-\beta/(2\beta+d)}$; in
+particular, the minimax rate of the squared $L^2$-risk is $N^{-2\beta/(2\beta+d)}$.
+\end{theorem}
+
+We do not reproduce the proof; see also \cite{Tsybakov2009,GyorfiKohlerKrzyzakWalk2002}. Ignoring
+constants, a squared risk $\epsilon$ requires $N\approx\epsilon^{-(2\beta+d)/(2\beta)}$
+observations: for Lipschitz regression ($\beta=1$) and $\epsilon=10^{-2}$ this is $N\approx
+10^{d+2}$, i.e.\ $10^3$ records for $d=1$, $10^{12}$ for $d=10$ and $10^{102}$ for $d=100$; an
+``Exascale'' sample of $10^{18}$ records suffices only up to $d=16$. Two finite-sample facts of
+\FFI{} make this concrete.
+
+\begin{proposition}[Empty space and coverage at the intrinsic dimension; restated from {\cite[Lemma~8.38, Proposition~8.40]{FF1}}]\label{prop:highdim:empty}
+(a) If $X_1,\dots,X_N$ are \iid{} uniform on $[0,1]^d$, $x\in[0,1]^d$ and $h\in(0,\frac12]$, then
+$\Prob(\min_i\norm{X_i-x}\le h)\le N(2h)^d$.
+
+(b) Let $P$ be a Borel probability measure on $\R^d$ with support $M$, and let $m,c,h_0>0$ satisfy
+$P(\bar B(x,h))\ge ch^m$ for all $x\in M$ and $0<h\le h_0$. Let $X_1,\dots,X_N$ be \iid{} $P$,
+$N\ge3$, $\delta\in(0,1)$ and $h_N=(\log(2^mN/\delta)/(cN))^{1/m}\le h_0$. With probability at
+least $1-\delta$, every $x\in M$ is within distance $2h_N$ of the sample, and for every
+$L$-Lipschitz $f\colon\R^d\to\R$ the nearest-neighbour interpolant $\hat f(x)=f(X_{i(x)})$,
+$i(x)\in\argmin_i\norm{X_i-x}$, satisfies $\sup_{x\in M}\abs{\hat f(x)-f(x)}\le2Lh_N$.
+\end{proposition}
+
+We do not reproduce the proofs. By (a), a sample point within distance $\frac14$ of a given
+record, with probability $\frac12$, requires $N\ge2^{d-1}$ records; by (b), if the law of the
+records is concentrated on a set of intrinsic dimension $m$ (the \emph{manifold hypothesis}), the
+sample size is governed by $m$ and not by $d$ (\thesection.8). For Gaussian records the norms and
+the mutual distances concentrate.
+
+\begin{lemma}[Gaussian norms and distances; restated from {\cite[Corollary~8.5]{FF1}} and {\cite[Lemma~8.3]{FF2}}]\label{lem:highdim:gaussshell}
+(a) If $Z\sim\Nor(0,I_d)$ and $\varepsilon\in(0,1)$, then $\Prob(\abs{\norm Z^2/d-1}\ge\varepsilon)
+\le2e^{-dc_\varepsilon/2}$.
+
+(b) Let $X\sim\Nor(0,\Sigma)$ in $\R^d$ with $\Sigma\ne0$, let $\mathrm r(\Sigma)=\tr\Sigma/\norm
+\Sigma_{\mathrm{op}}$ be its effective rank and $X'$ an independent copy of $X$. For $\varepsilon>0$,
+\[\Prob\Big(\Big|\frac{\norm X^2}{\tr\Sigma}-1\Big|>\varepsilon\Big)\le\frac2{\varepsilon^2\,\mathrm
+r(\Sigma)},\qquad\Prob\Big(\Big|\frac{\norm{X-X'}^2}{2\tr\Sigma}-1\Big|>\varepsilon\Big)\le
+\frac2{\varepsilon^2\,\mathrm r(\Sigma)}.\]
+\end{lemma}
+
+We do not reproduce the proofs. The following theorem shows that the concentration of distances
+is not a Gaussian phenomenon: it holds whenever the coordinates of a record are independent and
+identically distributed with finite variance.
+
+\begin{theorem}[Concentration of distances]\label{thm:highdim:concentration}
+Let $\xi$ be a real random variable with $0<\sigma^2=\Var\xi<\infty$, let $n\ge2$, and let
+$X^{(1)},\dots,X^{(n)}$ be independent random sequences $X^{(a)}=(X^{(a)}_j)_{j\ge1}$, each with
+\iid{} coordinates distributed as $\xi$. For $d\in\N$ let $X^{(a)}_{[d]}=(X^{(a)}_1,\dots,X^{(a)}_d)
+\in\R^d$ be the record of dimension $d$ and $D_{ab}(d)=\norm{X^{(a)}_{[d]}-X^{(b)}_{[d]}}$.
+\begin{enumerate}
+\item[(a)] For $a\ne b$, $D_{ab}(d)^2/d\to2\sigma^2$ almost surely as $d\to\infty$.
+\item[(b)] If $\E\xi^4<\infty$ and $\mu_4=\E(\xi-\E\xi)^4$, then for $a\ne b$ and every $d\in\N$
+\[\E\Big(\frac{D_{ab}(d)^2}d-2\sigma^2\Big)^2=\frac{\Var\big((X^{(a)}_1-X^{(b)}_1)^2\big)}d=
+\frac{2\mu_4+2\sigma^4}d .\]
+\item[(c)] Almost surely, $\min_{a\ne b}D_{ab}(d)>0$ for all large $d$, and
+\[\frac{\max_{a\ne b}D_{ab}(d)}{\min_{a\ne b}D_{ab}(d)}\longrightarrow1\qquad(d\to\infty).\]
+\item[(d)] \emph{(Non-asymptotic.)} If $\xi$ takes its values in an interval of length $L$, then
+for every $d\in\N$ and $\varepsilon\in(0,2\sigma^2)$, with probability at least
+$1-n(n-1)\exp(-2d\varepsilon^2/L^4)$ all pairs $a\ne b$ satisfy $\abs{D_{ab}(d)^2/d-2\sigma^2}<
+\varepsilon$, and then $\max_{a\ne b}D_{ab}(d)/\min_{a\ne b}D_{ab}(d)<\big((2\sigma^2+\varepsilon)/
+(2\sigma^2-\varepsilon)\big)^{1/2}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Fix $a\ne b$ and put $Y_j=(X^{(a)}_j-X^{(b)}_j)^2$, so that $D_{ab}(d)^2=\sum_{j\le d}Y_j$. The
+$Y_j$ are \iid{} and nonnegative, and $\E Y_1=\Var(X^{(a)}_1-X^{(b)}_1)=2\sigma^2$, because the two
+coordinates are independent with the same mean. (a) is the strong law of large numbers for
+$(Y_j)_{j\ge1}$. (b) If $\E\xi^4<\infty$, then $\E Y_1^2\le8\E(X^{(a)}_1)^4+8\E(X^{(b)}_1)^4<\infty$
+and $\E(d^{-1}\sum_{j\le d}Y_j-2\sigma^2)^2=\Var(d^{-1}\sum_{j\le d}Y_j)=\Var(Y_1)/d$. With
+$U=X^{(a)}_1-\E\xi$ and $U'=X^{(b)}_1-\E\xi$, independent and centred, every term of the binomial
+expansion of $(U-U')^4$ that contains an odd power of $U$ or of $U'$ has expectation $0$, so
+$\E(U-U')^4=\E U^4+6\E U^2\E U'^2+\E U'^4=2\mu_4+6\sigma^4$ and $\Var(Y_1)=2\mu_4+6\sigma^4-
+(2\sigma^2)^2=2\mu_4+2\sigma^4$. (c) By (a), applied to the finitely many pairs, there is an event
+of probability one on which $D_{ab}(d)^2/d\to2\sigma^2>0$ for all $a\ne b$ simultaneously; on it all
+distances are positive for large $d$, and the ratio of the largest to the smallest squared
+distance tends to $2\sigma^2/(2\sigma^2)=1$. (d) Now $0\le Y_j\le L^2$, so Hoeffding's inequality
+\cite{Hoeffding1963} gives $\Prob(\abs{D_{ab}(d)^2/d-2\sigma^2}\ge\varepsilon)\le
+2\exp(-2d^2\varepsilon^2/(dL^4))=2\exp(-2d\varepsilon^2/L^4)$ for each pair, and the union bound
+over the $n(n-1)/2$ pairs gives the probability. On the complementary event every squared distance
+lies in $(d(2\sigma^2-\varepsilon),d(2\sigma^2+\varepsilon))$, which gives the bound on the ratio.
+\end{proof}
+
+Theorem~\ref{thm:highdim:concentration} is the almost-sure form, for independent coordinates, of
+the phenomenon described by Beyer, Goldstein, Ramakrishnan and Shaft \cite{Beyer1999}: when the
+relative variance of the distance between a record and a query vanishes as $d\to\infty$, the
+farthest record is, with probability tending to one, at most $1+\varepsilon$ times as far as the
+nearest one. Aggarwal, Hinneburg and Keim \cite{Aggarwal2001} compare the distances of the norms
+$\ell_p$ in this respect and find that the contrast between the farthest and the nearest record
+degrades faster for larger $p$. Two consequences concern nearest-neighbour methods. Cover and Hart
+\cite{CoverHart1967} proved that, in a fixed dimension and under mild regularity conditions, the
+large-sample risk $R_{\mathrm{NN}}$ of the one-nearest-neighbour rule with $M$ classes satisfies
+$R^*\le R_{\mathrm{NN}}\le R^*(2-MR^*/(M-1))$, where $R^*$ is the Bayes risk; by
+Proposition~\ref{prop:highdim:empty}(a), however, the sample size at which this limit is approached
+grows exponentially with $d$. Kpotufe \cite{Kpotufe2011} showed that $k$-nearest-neighbour
+regression adapts to the \emph{local intrinsic dimension} of the data near the query, in the
+spirit of Proposition~\ref{prop:highdim:empty}(b): nearest-neighbour methods remain useful in
+regime (D2) exactly when the records have low-dimensional structure, the subject of \thesection.8.
+
+\begin{example}[Records in the unit cube]\label{ex:highdim:cube}
+Let $\xi\sim\Unif[0,1]$, so that $\sigma^2=\frac1{12}$, $2\sigma^2=\frac16$, $\mu_4=\frac1{80}$ and
+$\Var((X_1-X_1')^2)=\frac2{80}+\frac2{144}=\frac7{180}$. By
+Theorem~\ref{thm:highdim:concentration}(b) the standard deviation of $D^2/d$ relative to its limit
+$\frac16$ is $6\sqrt{7/(180d)}$, that is $0.374$, $0.118$, $0.037$ and $0.012$ for $d=10$, $10^2$,
+$10^3$ and $10^4$. By part~(d) with $L=1$, for $n=1000$ records of dimension $d=10^4$ and
+$\varepsilon=0.05$, all $499\,500$ pairwise squared distances lie within $\pm0.05\,d$ of $d/6$ with
+probability at least $1-999\,000\,e^{-50}>1-2\cdot10^{-16}$, and on this event the farthest pair is
+less than $\sqrt{(1/6+0.05)/(1/6-0.05)}<1.363$ times as far apart as the nearest pair. In a
+simulation with $100$ uniform records (one run, fixed seed) the ratio of the largest to the
+smallest distance was $123.9$ for $d=2$, $4.60$ for $d=10$, $1.55$ for $d=100$, $1.146$ for
+$d=10^3$ and $1.043$ for $d=10^4$.
+\end{example}
+
+\Para{\thesection.2. Random projections: encodings that lose little.} An \emph{encoding} of the
+records of a node into $k$ coordinates is a map $F\colon\Xc\to\R^k$. We call it
+\emph{$\varepsilon$-isometric on} a finite set $T\subseteq\Xc$ if
+\begin{equation}\label{eq:highdim:jl}
+(1-\varepsilon)\norm{x-x'}^2\le\norm{Fx-Fx'}^2\le(1+\varepsilon)\norm{x-x'}^2\qquad(x,x'\in T).
+\end{equation}
+For every method that uses the records only through their mutual distances (nearest-neighbour
+rules, $k$-means clustering, multidimensional scaling), the loss of an $\varepsilon$-isometric
+encoding is a factor $1\pm\varepsilon$ on every distance it uses.
+
+\begin{theorem}[Johnson--Lindenstrauss for node records]\label{thm:highdim:jl}
+Let $\Hil$ be a real Hilbert space ($\R^d$, or separable of infinite dimension), $n\ge2$,
+$\varepsilon\in(0,1)$ and $k\in\N$.
+\begin{enumerate}
+\item[(o)] \emph{(Gaussian encodings; restated from \cite[Theorem~8.8, Corollary~8.9]{FF1}.)} Let
+$x_1,\dots,x_n\in\Hil$, let $f_1,\dots,f_m$ be an orthonormal basis of a finite-dimensional subspace
+$E$ containing them, let $G\in\R^{k\times m}$ have \iid{} $\Nor(0,1)$ entries, and let
+$Fx=k^{-1/2}G(\ip x{f_l})_{l\le m}$ (for $\Hil=\R^d$ one may take $F=k^{-1/2}G$ with $G\in\R^{k
+\times d}$, drawn before the records are seen). Then $k\norm{Fw}^2/\norm w^2\sim\chi^2_k$ for
+$w\in E\setminus\{0\}$, and $F$ is $\varepsilon$-isometric on $\{x_1,\dots,x_n\}$ with probability at
+least $1-n(n-1)e^{-kc_\varepsilon/2}$; this is at least $1/n$ if $k\ge4c_\varepsilon^{-1}\log n$,
+at least $1-\delta$ if $k\ge2c_\varepsilon^{-1}\log(n^2/\delta)$, $\delta\in(0,1)$, and at least
+$1-1/n$ if $k\ge6c_\varepsilon^{-1}\log n$, in particular if $k\ge36\varepsilon^{-2}\log n$.
+Conversely, if $x_1,\dots,x_n$ are orthonormal, every map into $\R^k$ that is
+$\varepsilon$-isometric on them has $k\ge\log n/\log(1+2\sqrt{(1+\varepsilon)/(1-\varepsilon)})$;
+no map into a Euclidean space is $\varepsilon$-isometric on an infinite orthonormal family.
+\item[(a)] \emph{(Inner products and cosine similarities.)} Let $u_1,\dots,u_n\in\Hil\setminus\{0\}$,
+$\bar u_i=u_i/\norm{u_i}$, and let $F\colon\Hil\to\R^k$ be linear with $(1-\varepsilon)\norm w^2\le
+\norm{Fw}^2\le(1+\varepsilon)\norm w^2$ for all $w\in\{\bar u_i,\ \bar u_i+\bar u_j,\ \bar u_i-\bar
+u_j:i,j\le n\}$. This holds if $F$ is $\varepsilon$-isometric on the $2n+1$ points $0,\pm\bar
+u_1,\dots,\pm\bar u_n$, hence, for the Gaussian $F$ of (o), with probability at least
+$1-1/(2n+1)$ if $k\ge6c_\varepsilon^{-1}\log(2n+1)$. Then, for all $i,j\le n$,
+\begin{equation}\label{eq:highdim:cos}
+\abs{\ip{F\bar u_i}{F\bar u_j}-\ip{\bar u_i}{\bar u_j}}\le\varepsilon,\qquad
+\abs{\cos(Fu_i,Fu_j)-\cos(u_i,u_j)}\le\frac{2\varepsilon}{1-\varepsilon},
+\end{equation}
+where $\cos(a,b)=\ip ab/(\norm a\norm b)$. No multiplicative guarantee is possible: for the
+Gaussian $F$ and orthonormal $u,v\in E$, $\cos(Fu,Fv)\ne0$ almost surely and $\E\cos^2(Fu,Fv)=1/k$;
+and a linear map that keeps $n$ orthonormal vectors pairwise orthogonal, with nonzero images,
+has $k\ge n$.
+\item[(b)] \emph{(Approximate nearest neighbours.)} If $F$ is $\varepsilon$-isometric on
+$\{x_1,\dots,x_n\}$ and $q\le n$, every $j^*\in\argmin_{j\ne q}\norm{Fx_q-Fx_j}$ satisfies
+\[\norm{x_q-x_{j^*}}\le\sqrt{\frac{1+\varepsilon}{1-\varepsilon}}\ \min_{j\ne q}\norm{x_q-x_j}.\]
+A new query $x_0$ is covered by applying this to the $n+1$ records $x_0,x_1,\dots,x_n$, provided
+$F$ is drawn independently of $x_0$.
+\item[(c)] \emph{(Database-friendly encodings; Achlioptas \cite{Achlioptas2003}.)} Let $\Hil=\R^d$,
+$\beta>0$, let $R\in\{-1,1\}^{k\times d}$ have \iid{} uniformly distributed entries, $F=k^{-1/2}R$,
+and
+\[k\ge\frac{(4+2\beta)\log n}{\varepsilon^2/2-\varepsilon^3/3}.\]
+For all $x_1,\dots,x_n\in\R^d$, $F$ is $\varepsilon$-isometric on $\{x_1,\dots,x_n\}$ with
+probability at least $1-n^{-\beta}$.
+\end{enumerate}
+\end{theorem}
+
+Part~(c) rests on a comparison of Rademacher sums with Gaussian variables.
+
+\begin{lemma}[Rademacher sums]\label{lem:highdim:rademacher}
+Let $a\in\R^d$ with $\norm a=1$, let $\epsilon_1,\dots,\epsilon_d$ be \iid{} uniform on
+$\{-1,1\}$, $Q=\sum_ia_i\epsilon_i$, and $g\sim\Nor(0,1)$.
+\begin{enumerate}
+\item[(a)] $\E Q^{2q}\le\E g^{2q}$ for every $q\in\N$; moreover $\E Q^2=1$ and $\E Q^4=3-2\sum_i
+a_i^4\le3$.
+\item[(b)] $\E e^{tQ^2}\le(1-2t)^{-1/2}$ for $0\le t<\frac12$.
+\item[(c)] If $Q_1,\dots,Q_k$ are independent copies of $Q$ and $\varepsilon\in(0,1)$, then
+$\Prob(\sum_{l\le k}Q_l^2\ge(1+\varepsilon)k)\le e^{-kc_\varepsilon/2}$ and
+$\Prob(\sum_{l\le k}Q_l^2\le(1-\varepsilon)k)\le e^{-kc_\varepsilon/2}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) Let $g_1,\dots,g_d$ be \iid{} $\Nor(0,1)$, so that $\sum_ia_ig_i\sim\Nor(0,1)$. Expand
+$(\sum_ia_i\epsilon_i)^{2q}$ by the multinomial formula. A monomial
+$\prod_ia_i^{m_i}\epsilon_i^{m_i}$, $\sum_im_i=2q$, has expectation $\prod_ia_i^{m_i}$ if all $m_i$
+are even and $0$ otherwise; the same monomial with $g_i$ in place of $\epsilon_i$ has expectation
+$\prod_ia_i^{m_i}\prod_i(m_i-1)!!$ if all $m_i$ are even and $0$ otherwise, where $(-1)!!=1$. The
+multinomial coefficients are positive, $\prod_ia_i^{m_i}\ge0$ when all $m_i$ are even, and
+$(m_i-1)!!\ge1$; hence $\E Q^{2q}\le\E(\sum_ia_ig_i)^{2q}=\E g^{2q}$. The same expansion gives $\E
+Q^2=\sum_ia_i^2=1$ and $\E Q^4=\sum_ia_i^4+3\sum_{i\ne j}a_i^2a_j^2=3(\sum_ia_i^2)^2-2\sum_ia_i^4$.
+(b) By Tonelli's theorem and (a), $\E e^{tQ^2}=\sum_{q\ge0}t^q\E Q^{2q}/q!\le\sum_{q\ge0}t^q\E
+g^{2q}/q!=\E e^{tg^2}=(1-2t)^{-1/2}$.
+
+(c) Upper tail: for $t\in[0,\frac12)$, Markov's inequality, independence and (b) give
+$\Prob(\sum_lQ_l^2\ge(1+\varepsilon)k)\le e^{-t(1+\varepsilon)k}(1-2t)^{-k/2}$. The choice
+$t=\varepsilon/(2(1+\varepsilon))$ turns the bound into $((1+\varepsilon)e^{-\varepsilon})^{k/2}$,
+and $\log(1+\varepsilon)-\varepsilon\le-\varepsilon^2/2+\varepsilon^3/3=-c_\varepsilon$. Lower tail:
+for $t>0$, $\Prob(\sum_lQ_l^2\le(1-\varepsilon)k)\le e^{t(1-\varepsilon)k}(\E e^{-tQ^2})^k$, and
+$e^{-x}\le1-x+x^2/2$ $(x\ge0)$ together with (a) gives $\E e^{-tQ^2}\le1-t+\frac32t^2$. With
+$t=\varepsilon/(2(1+\varepsilon))$ one has $1-t+\frac32t^2=(7\varepsilon^2+12\varepsilon+8)/
+(8(1+\varepsilon)^2)$, and the bound becomes $e^{k\psi(\varepsilon)}e^{-kc_\varepsilon/2}$ with
+\[\psi(\varepsilon)=\log\frac{7\varepsilon^2+12\varepsilon+8}{8(1+\varepsilon)^2}+
+\frac{\varepsilon(1-\varepsilon)}{2(1+\varepsilon)}+\frac{c_\varepsilon}2 .\]
+Now $\psi(0)=0$, and differentiation followed by reduction to a common denominator gives
+\[\psi'(\varepsilon)=\frac{14\varepsilon+12}{7\varepsilon^2+12\varepsilon+8}-\frac2{1+\varepsilon}+
+\frac{1-2\varepsilon-\varepsilon^2}{2(1+\varepsilon)^2}+\frac{\varepsilon-\varepsilon^2}2=
+-\frac{\varepsilon^2(7\varepsilon^4+19\varepsilon^3+20\varepsilon^2+15\varepsilon+1)}{2(1+
+\varepsilon)^2(7\varepsilon^2+12\varepsilon+8)}<0\]
+for $\varepsilon>0$. Hence $\psi<0$ on $(0,1)$, and the lower tail is at most $e^{-kc_\varepsilon/2}$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:highdim:jl}]
+(o) is \cite[Theorem~8.8 and Corollary~8.9(b)]{FF1}; the third probability bound is the case
+$\delta=1/n$ of the second, and $36\varepsilon^{-2}\ge6c_\varepsilon^{-1}$ by
+\eqref{eq:highdim:ceps}.
+
+(a) For unit vectors $u,v$, the polarization identity $\ip{Fu}{Fv}=\frac14(\norm{F(u+v)}^2-\norm
+{F(u-v)}^2)$ and the hypothesis give
+\[\ip{Fu}{Fv}\le\tfrac14\big((1+\varepsilon)\norm{u+v}^2-(1-\varepsilon)\norm{u-v}^2\big)=\ip uv+
+\tfrac\varepsilon4\big(\norm{u+v}^2+\norm{u-v}^2\big)=\ip uv+\varepsilon,\]
+since $\norm{u+v}^2+\norm{u-v}^2=4$; the lower bound is symmetric. With $u=\bar u_i$, $v=\bar u_j$
+this is the first inequality of \eqref{eq:highdim:cos}. For the second, $\cos(Fu_i,Fu_j)=
+\ip{F\bar u_i}{F\bar u_j}/p$ with $p=\norm{F\bar u_i}\norm{F\bar u_j}\in[1-\varepsilon,1+
+\varepsilon]$; with $c=\ip{\bar u_i}{\bar u_j}=\cos(u_i,u_j)$, $\abs c\le1$,
+\[\Big|\frac{\ip{F\bar u_i}{F\bar u_j}}p-c\Big|\le\frac{\abs{\ip{F\bar u_i}{F\bar u_j}-c}}p+\abs c\,
+\frac{\abs{1-p}}p\le\frac\varepsilon{1-\varepsilon}+\frac\varepsilon{1-\varepsilon}.\]
+The differences of the $2n+1$ points $0,\pm\bar u_1,\dots,\pm\bar u_n$ are $\pm\bar u_i$, $\pm(\bar
+u_i+\bar u_j)$, $\pm(\bar u_i-\bar u_j)$ and $\pm2\bar u_i$, so isometry on these points implies the
+hypothesis, and the probability follows from (o). For the Gaussian map and orthonormal $u,v\in
+E$, the vectors $Gc_u$ and $Gc_v$, $c_w=(\ip w{f_l})_{l\le m}$, are jointly Gaussian and
+uncorrelated, hence independent $\Nor(0,I_k)$. Therefore $\cos(Fu,Fv)=\ip\theta{\theta'}$ for
+independent $\theta,\theta'$ uniformly distributed on the unit sphere of $\R^k$. Conditionally on
+$\theta'$, the variable $\ip\theta{\theta'}$ vanishes with probability $0$ and has second moment
+$\theta'^\top(\E\theta\theta^\top)\theta'=1/k$, because $\E\theta\theta^\top=I_k/k$ by rotation
+invariance and $\tr(\theta\theta^\top)=1$. Finally, nonzero pairwise orthogonal vectors are
+linearly independent, so at most $k$ of them lie in $\R^k$.
+
+(b) With $j_0\in\argmin_{j\ne q}\norm{x_q-x_j}$,
+\[(1-\varepsilon)\norm{x_q-x_{j^*}}^2\le\norm{Fx_q-Fx_{j^*}}^2\le\norm{Fx_q-Fx_{j_0}}^2\le
+(1+\varepsilon)\norm{x_q-x_{j_0}}^2 .\]
+For a new query $x_0$ drawn independently of $F$, the guarantees of (o) and (c) apply to the $n+1$
+points $x_0,\dots,x_n$.
+
+(c) Fix $a\ne b$ with $w=x_a-x_b\ne0$; pairs with $w=0$ cannot violate \eqref{eq:highdim:jl}. The
+rows of $R$ are independent, so the coordinates of $Rw/\norm w$ are independent copies of
+$Q=\sum_i(w_i/\norm w)\epsilon_i$ and $k\norm{Fw}^2/\norm w^2=\sum_{l\le k}Q_l^2$. By
+Lemma~\ref{lem:highdim:rademacher}(c), \eqref{eq:highdim:jl} fails for this pair with probability
+at most $2e^{-kc_\varepsilon/2}\le2n^{-(2+\beta)}$, because $kc_\varepsilon/2\ge(2+\beta)\log n$. The
+union bound over the $n(n-1)/2$ pairs bounds the failure probability by $n(n-1)n^{-2-\beta}<
+n^{-\beta}$.
+\end{proof}
+
+The lemma is due to Johnson and Lindenstrauss \cite{JohnsonLindenstrauss1984}; the constant
+$c_\varepsilon$ is that of Dasgupta and Gupta \cite{DasguptaGupta2003}, and part~(c), with the same
+constants, is the theorem of Achlioptas \cite{Achlioptas2003}, who also allows the sparse entries
+$\sqrt3\cdot\{1,0,-1\}$ with probabilities $\frac16,\frac23,\frac16$, so that two thirds of the
+entries vanish. Faster encodings precondition the records by a randomized Hadamard transform and
+then project sparsely \cite{AilonChazelle2009}, or use matrices with few nonzero entries per
+column \cite{KaneNelson2014}; and the dimension $O(\varepsilon^{-2}\log n)$ cannot be improved, even
+by nonlinear maps, for every $\varepsilon$ that is not too small compared with $n$ and $d$
+\cite{LarsenNelson2017}. Part~(a) is what a node needs to compare documents or images by cosine
+similarity after encoding them, part~(b) what it needs to answer nearest-neighbour queries, and
+part~(c) yields the following algorithm, in which the node count enters only through $\log n$.
+
+\begin{algorithm}[htbp]
+\caption{Database-friendly encoding of the records of many nodes}\label{alg:highdim:jl}
+\KwIn{records $x_1,\dots,x_n\in\R^d$, held by the data-nodes; a distortion $\varepsilon\in(0,1)$;
+a confidence exponent $\beta>0$; a random seed shared by all nodes and independent of the records}
+\KwOut{a dimension $k$ and encodings $Fx_1,\dots,Fx_n\in\R^k$}
+$k\leftarrow\lceil(4+2\beta)\log n/(\varepsilon^2/2-\varepsilon^3/3)\rceil$\;
+from the shared seed, every node generates the same matrix $R\in\{-1,1\}^{k\times d}$ with \iid{}
+uniform entries\;
+\For{every record $x_a$, at the node holding it, in parallel}{
+  $Fx_a\leftarrow k^{-1/2}Rx_a$\;
+}
+\Return{$k$ and $(Fx_a)_{a\le n}$} $\square$
+\end{algorithm}
+
+By Theorem~\ref{thm:highdim:jl}(c), the output of Algorithm~\ref{alg:highdim:jl} is
+$\varepsilon$-isometric on the $n$ records with probability at least $1-n^{-\beta}$. Each record
+costs $kd$ additions and subtractions and is transmitted as $k$ numbers, and no node needs to know
+the records of another.
+
+\begin{example}[How many coordinates]\label{ex:highdim:jlnumbers}
+For $\varepsilon=0.1$ we have $c_\varepsilon=0.004\overline6$. For $n=10^6$ records the bound
+$6c_\varepsilon^{-1}\log n$ of Theorem~\ref{thm:highdim:jl}(o) equals $17\,762.8$, so $k=17\,763$
+coordinates preserve all $\approx5\cdot10^{11}$ pairwise squared distances within $\pm10\%$ with
+probability at least $1-10^{-6}$; Algorithm~\ref{alg:highdim:jl} with $\beta=1$ uses the same $k$,
+as $4+2\beta=6$. The cruder sufficient condition $k\ge36\varepsilon^{-2}\log n$ asks for $49\,736$.
+For $\varepsilon=0.2$ the bound drops to $k=4\,783$; for $n=10^3$ and $n=10^9$ records (and
+$\varepsilon=0.1$) it is $8\,882$ and $26\,645$: multiplying the number of records by $10^6$
+multiplies the dimension by $3$. None of these numbers depends on $d$; records of dimension
+$10^4$, $10^{12}$ or $d=\infty$ (functional records, regime (D3)) are encoded alike. For the
+cosine similarities of $n=10^6$ documents, part~(a) with $k\ge6c_\varepsilon^{-1}\log(2n+1)$
+requires $k=18\,654$ for the additive error $2\varepsilon/(1-\varepsilon)=0.\overline2$ at
+$\varepsilon=0.1$, and $k=72\,043$ for the error $0.105$ at $\varepsilon=0.05$. In a simulation of
+Algorithm~\ref{alg:highdim:jl} (one run, fixed seed) with $n=200$ Gaussian records of dimension
+$d=10^4$, $\varepsilon=0.25$ and $\beta=1$, so that $k=1\,221$, all $19\,900$ ratios
+$\norm{Fx_a-Fx_b}^2/\norm{x_a-x_b}^2$ lay in $[0.855,1.167]\subseteq[0.75,1.25]$.
+\end{example}
