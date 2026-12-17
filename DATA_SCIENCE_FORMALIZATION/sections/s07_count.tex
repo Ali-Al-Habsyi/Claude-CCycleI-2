@@ -379,6 +379,62 @@ $\sum_vp_vy_{v,E}$ and is unbiased by Theorem~\ref{thm:count:ht}, with the varia
 round of Algorithm~\ref{alg:count:fedavg} costs $2nd$ reals and a load of $2nd$ at the coordinator.
 \end{remark}
 
+The $2nd$ reals of a round grow with the dimension, and in regime (D2) the nodes compress their
+uploads. The simplest unbiased compressor keeps $k$ random coordinates; its price is exact.
+
+\begin{proposition}[Unbiased random sparsification]\label{prop:count:sparsify}
+For $1\le k\le d$ and $g\in\R^d$ let $\mathcal C(g)=\frac dk\sum_{j\in J}g_je_j$, where $J$ is uniformly
+distributed over the $k$-element subsets of $\{1,\dots,d\}$; $\mathcal C(g)$ is transmitted as $k$ reals
+and $k$ indices.
+\begin{enumerate}
+\item[(a)] $\E\,\mathcal C(g)=g$ and $\E\norm{\mathcal C(g)-g}^2=(\frac dk-1)\norm g^2$.
+\item[(b)] Let the nodes $v\le n$ hold random vectors $G_v$, independent across nodes, with $\E G_v=g_v$,
+$\E\norm{G_v-g_v}^2\le\sigma^2$ and $\E\norm{G_v}^2\le M^2<\infty$, compressed with masks $J_v$ that are
+independent of each other and of the $G_v$. Then $\hat g=\frac1n\sum_v\mathcal C_v(G_v)$ satisfies
+$\E\hat g=\bar g=\frac1n\sum_vg_v$ and
+\[
+\E\norm{\hat g-\bar g}^2=\frac1{n^2}\sum_v\Big(\E\norm{G_v-g_v}^2+\Big(\frac dk-1\Big)\E\norm{G_v}^2\Big)
+\le\frac{\sigma^2+(\frac dk-1)M^2}n ;
+\]
+this is at least $\frac dk$ times the error $\frac1{n^2}\sum_v\E\norm{G_v-g_v}^2$ of uncompressed averaging.
+\item[(c)] If all nodes use one shared mask $J$ and $G_v=g_v$, then $\hat g=\mathcal C(\bar g)$ and
+$\E\norm{\hat g-\bar g}^2=(\frac dk-1)\norm{\bar g}^2$, which does not decrease with $n$; for equal
+vectors $g_v=g$ it is $n$ times the error $(\frac dk-1)\norm g^2/n$ of independent masks.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) $\Prob(j\in J)=\frac kd$ for every $j$, so $\E\,\mathcal C(g)_j=g_j$ and $\E\norm{\mathcal C(g)}^2=
+\sum_j\frac{d^2}{k^2}\cdot\frac kd\,g_j^2=\frac dk\norm g^2$; subtract $\norm g^2$.
+(b) $\hat g-\bar g=\frac1n\sum_v\zeta_v$ with $\zeta_v=(\mathcal C_v(G_v)-G_v)+(G_v-g_v)$. By (a) applied
+conditionally on $G_v$, $\E[\mathcal C_v(G_v)-G_v\mid G_v]=0$ and $\E\norm{\mathcal C_v(G_v)-G_v}^2=
+(\frac dk-1)\E\norm{G_v}^2$; hence the two parts of $\zeta_v$ are orthogonal in $L^2$, the $\zeta_v$ are
+independent and centred, and $\E\norm{\sum_v\zeta_v}^2=\sum_v\E\norm{\zeta_v}^2$. The last claim follows
+from $\E\norm{G_v}^2=\norm{g_v}^2+\E\norm{G_v-g_v}^2\ge\E\norm{G_v-g_v}^2$.
+(c) For a fixed mask $\mathcal C$ is linear, so $\frac1n\sum_v\mathcal C(g_v)=\mathcal C(\bar g)$; apply (a),
+and (b) with $G_v=g_v$ for the comparison.
+\end{proof}
+
+\begin{example}[One million coordinates]\label{ex:count:sparsify}
+Let $d=10^6$, $k=10^4$, $n=100$ and $M^2=2\sigma^2$. Each node uploads $2\cdot10^4$ numbers instead of
+$10^6$, while the bound of (b) grows from $\sigma^2/100$ to $199\sigma^2/100=1.99\sigma^2$, more than the
+bound $\sigma^2$ for a single uncompressed node; restoring $\sigma^2/100$ requires $19900$ nodes and
+$3.98\cdot10^8$ uploaded numbers, against $10^8$ without compression. In general, for nodes of equal
+variance, the last claim of (b) shows that equal accuracy needs at least $\frac dk$ times as many nodes,
+each sending at least $k$ reals: at equal accuracy random sparsification never reduces the total number
+$nd$ of transmitted reals, it trades the load of each node against the number of nodes.
+\end{example}
+
+Suresh, Yu, Kumar and McMahan \cite{Suresh2017} show, for $d$-dimensional data of bounded norm at $n$
+clients and without probabilistic assumptions, that stochastic rounding with a constant number of bits
+per dimension and client has mean squared error $\Theta(d/n)$, that a structured random rotation before
+quantization reduces it to $O((\log d)/n)$, and that a better coding strategy achieves $O(1/n)$, optimal
+up to a constant in the minimax sense for a given communication cost. Alistarh, Grubic, Li, Tomioka and
+Vojnovi\'c \cite{Alistarh2017qsgd} propose quantized stochastic gradient descent (QSGD), whose nodes adjust
+the number of bits sent per iteration at the cost of a possibly higher variance, prove convergence for
+convex and non-convex objectives, and show that this trade-off is inherent, by information-theoretic lower
+bounds; the reductions of training time they report are empirical findings.
+
 \Para{\thesection.3. Decentralized averaging and gradient descent.} Without a coordinator, the
 nodes of \emph{``Multi-agent, multi-observer swarm deployment''} \cite[p.~13]{FP} exchange messages
 along the edges of a connected communication graph. The basic primitive is averaging by repeated
@@ -503,12 +559,64 @@ Table~\ref{tab:count:topologies} quantifies \emph{``Generalization to higher ord
 require a heavier computer''} \cite[p.~16]{FP} for averaging: on the complete bidirectional graph of
 \FP's Figure~1 the communication grows like $n^2d$ but a single round suffices; on a sparse graph
 the number of rounds grows with $1/(1-\lambda)$, which is of order $n^2$ for the cycle. No amount of
-computation at one node can replace rounds of communication, because after $t$ rounds a node's
-value depends only on the values within graph distance $t$. The fastest gossip matrix for a given
+computation at one node can replace rounds of communication: after $t$ rounds the information at a
+node depends only on the data within graph distance $t$, so that every protocol needs at least as
+many rounds as the diameter of the graph (Proposition~\ref{prop:count:locality}); gossip is far from
+this bound on the cycle, and plain forwarding attains it. The fastest gossip matrix for a given
 graph, i.e.\ the one minimizing $\lambda(W)$, is the solution of a semidefinite program
 \cite{XiaoBoyd2004}, and for randomized gossip the averaging time is governed by the second largest
 eigenvalue of a doubly stochastic matrix characterizing the algorithm \cite{BoydGhoshPrabhakarShah2006};
 for the relation to mixing times of random walks see \cite{LevinPeres2017}.
+
+\begin{proposition}[Locality of synchronous protocols]\label{prop:count:locality}
+Consider a decentralized synchronous protocol (Definition~\ref{def:count:protocol}) on a connected graph
+$G=(V,E)$ with graph distance $\dist$, balls $B(u,t)=\{w:\dist(u,w)\le t\}$ and diameter
+$\operatorname{diam}(G)=\max_{u,w}\dist(u,w)$, in which the private randomness $\xi_v$ of the nodes are
+independent of each other and of the data.
+\begin{enumerate}
+\item[(a)] For every node $u$ and every $t\ge0$, the information available at $u$ after $t$ rounds,
+i.e.\ $(S_u,\xi_u)$ and the messages received by $u$ in rounds $1,\dots,t$, is a measurable function of
+$(S_w,\xi_w)_{w\in B(u,t)}$.
+\item[(b)] Let every node hold one bit $x_v\in\{0,1\}$, $n=\abs V\ge2$, and let a protocol with
+$t<\operatorname{diam}(G)$ rounds output at every node $u$ an estimate $\hat x_u$ of
+$\bar x=\frac1n\sum_vx_v$. Then there are a node $u$ and an input $x\in\{0,1\}^n$ with
+$\Prob(\abs{\hat x_u-\bar x}\ge\frac1{2n})\ge\frac12$, whatever the computations at the nodes and the
+lengths of the messages.
+\item[(c)] (Flooding on the cycle.) On $C_n$, $n\ge3$, with nodes $u\in\Z/n\Z$ that know $n$ and the
+orientation of the cycle and hold $x_u\in\R^d$, let every node send $x_u$ to both neighbours in round $1$
+and, in round $s\ge2$, forward to $u+1$ the message received from $u-1$ in round $s-1$, and to $u-1$ the
+message received from $u+1$. After round $s$, node $u$ has received $x_{u-s}$ and $x_{u+s}$; after
+$r=\lfloor n/2\rfloor=\operatorname{diam}(C_n)$ rounds every node computes $\bar x$ exactly as
+$\frac1n\big(\sum_{j=-r}^rx_{u+j}-\ind\{n\text{ even}\}\,x_{u+r}\big)$, sending $2d$ reals per round and
+storing $3d$ reals. By (b), no protocol on $C_n$ uses fewer rounds.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) By induction on $t$, the case $t=0$ being the definition. A message received by $u$ in round
+$t\ge1$ from a neighbour $v$ is a measurable function of the information available at $v$ after $t-1$
+rounds, hence of the data and randomness in $B(v,t-1)\subseteq B(u,t)$.
+(b) Choose $u,w$ with $\dist(u,w)=\operatorname{diam}(G)>t$ and compare the inputs $x=0$ and $x'=e_w$, a
+single one at $w$. They coincide on $B(u,t)\not\ni w$, and the law of $(\xi_v)_{v\in B(u,t)}$ does not
+depend on the input; by (a), $\hat x_u$ has the same law $L$ under both inputs. The sets
+$\{o:\abs o<\frac1{2n}\}$ and $\{o:\abs{o-\frac1n}<\frac1{2n}\}$ are disjoint, so $L$ gives mass at most
+$\frac12$ to one of them, and under the corresponding input $\abs{\hat x_u-\bar x}\ge\frac1{2n}$ with
+probability at least $\frac12$.
+(c) By induction on $s$: in round $s\ge2$, node $u-1$ forwards to $u$ what it received from $u-2$ in round
+$s-1$, namely $x_{(u-1)-(s-1)}=x_{u-s}$, and symmetrically on the right. After $r$ rounds $u$ knows
+$x_{u+j}$ for $\abs j\le r$; these residues exhaust $\Z/n\Z$, each once if $n$ is odd, and with
+$u+r=u-r$ counted twice if $n$ is even. A node stores a running sum and the two values to be forwarded.
+Finally $\operatorname{diam}(C_n)=\lfloor n/2\rfloor$.
+\end{proof}
+
+On $C_{100}$, flooding averages exactly in $50$ rounds with $10^4d$ reals, whereas gossip needs $10496$
+rounds and about $2.1\cdot10^6d$ reals for relative accuracy $10^{-6}$ (Example~\ref{ex:count:dgd}); on
+$C_5$ the numbers of rounds are $2$ and $23$, and the star $K_{1,n}$ has diameter $2$, the two rounds of
+Theorem~\ref{thm:count:gossip}(d). Gossip needs no identifiers, orientation or knowledge of $n$, and it
+combines with gradient steps (Proposition~\ref{prop:count:dgd}) and time-varying graphs
+\cite{NedicOzdaglar2009}. In the model of computationally unbounded nodes that collect data only from
+distance at most $t$ in $t$ rounds, Linial \cite{Linial1992} proves, among other results, that
+$3$-colouring an $n$-cycle requires $\Omega(\log^*n)$ rounds.
 
 \begin{proposition}[Decentralized gradient descent has a biased fixed point]\label{prop:count:dgd}
 Let $W$ be a gossip matrix of a connected graph with $\lambda_2(W)<1$, let
@@ -920,7 +1028,10 @@ version for points of $\R^d$. For graph data, Maron, Ben-Hamu, Shamir and Lipman
 \cite{Maron2019invariant} characterize all permutation invariant and equivariant linear layers, whose
 dimensions are the Bell numbers $b(k)$ and $b(2k)$ for data on $k$-tuples of nodes ($2$ and $15$ for
 edge-valued graphs), independent of $n$, so that the same network applies to graphs of different
-sizes.
+sizes. In \FFI{} this is restated with proof: the linear maps $(\R^n)^{\otimes k}\to(\R^n)^{\otimes l}$
+commuting with the permutations of the nodes form a space of dimension $b(k+l)$ for
+every $n\ge k+l$, and the equivariant linear layers $\R^{n\times c}\to\R^{n\times c'}$ on node data are
+exactly $X\mapsto XA+JXB$, with $2cc'$ parameters for every $n\ge2$ \cite[Theorem~7.9]{FF1}.
 
 \begin{proposition}[Mean pooling versus sum pooling: Rademacher complexity]\label{prop:count:poolrad}
 Let $\varphi\colon K\to\Hil$ be a map into a Hilbert space with $\sup_x\norm{\varphi(x)}\le B$, let
@@ -1052,7 +1163,8 @@ rational arithmetic confirms the three values.
 \Para{\thesection.9. Streams of nodes and counting the nodes.} In regime (R4) nodes arrive one at a
 time and $n$ is unknown; the following summaries use memory that does not grow with $n$. The
 count-min and $k$-th minimum value sketches can moreover be merged across coordinators, by adding the
-counters of sketches with shared hash functions and by Proposition~\ref{prop:count:kmv}.
+counters of sketches with shared hash functions and by Proposition~\ref{prop:count:kmv}, and so can
+the Misra--Gries summary.
 
 \begin{algorithm}[htbp]
 \caption{Reservoir sampling (Algorithm R)}\label{alg:count:reservoir}
@@ -1121,6 +1233,17 @@ probability at most $1/e$, independently over the $D$ rows, so all rows do with 
 $e^{-D}\le\delta$.
 \end{proof}
 
+Misra--Gries summaries merge as well. Call counters $\hat f_x\ge0$, at most $k$ of them positive, with
+total $\hat N$, a $k$-summary of a stream of length $N$ if $0\le f_x-\hat f_x\le(N-\hat N)/(k+1)$ for all
+$x$; by the proof of Proposition~\ref{prop:count:mg}(a), Algorithm~\ref{alg:count:mg} outputs one, since
+$\hat N=N-(k+1)\mathcal D$. To merge $k$-summaries of two streams, add the counters, subtract the
+$(k+1)$-st largest sum $C$ and keep the positive parts: at most $k$ counters remain positive, each loses
+at most $C$, and the total drops by at least $(k+1)C$, so the result is a $k$-summary of the concatenated
+stream. Merging the summaries of $n$ nodes along any tree thus keeps $k$ counters and the guarantee
+$f_x-N/(k+1)\le\hat f_x\le f_x$, whatever $n$; Agarwal, Cormode, Huang, Phillips, Wei and Yi
+\cite{Agarwal2012mergeable} introduce this notion of mergeability and show that $\varepsilon$-approximate
+heavy hitters have a deterministic mergeable summary of size $O(1/\varepsilon)$.
+
 \begin{proposition}[Counting the nodes by the $k$-th minimum hash value]\label{prop:count:kmv}
 Let the $n$ distinct node identifiers of a stream receive \iid\ $\Unif(0,1)$ hash values (repeated
 occurrences of a node receive the same value), let the sketch keep the $k$ smallest distinct values,
@@ -1141,6 +1264,12 @@ $\E U_{(k)}^{-2}=\mathrm B(k-2,n-k+1)/\mathrm B(k,n-k+1)=n(n-1)/((k-1)(k-2))$. H
 $\Var\hat n=(k-1)n(n-1)/(k-2)-n^2=n(n-k+1)/(k-2)$. The $k$ smallest values of a union are among the $k$
 smallest values of the parts.
 \end{proof}
+
+The memory of $k$ values requires randomization and approximation: a deterministic algorithm that
+returns the exact number of distinct elements of every stream over a universe of size $u$ needs $2^u$
+memory states (two subsets of equal size leading to one state would be separated by appending an element
+of their difference), and deterministic algorithms that approximate this number within a constant
+relative error also need memory linear in $u$ \cite{AlonMatiasSzegedy1999}.
 
 \begin{example}[Memory budgets]\label{ex:count:streams}
 For $\varepsilon=10^{-3}$ and $\delta=10^{-2}$ the count-min sketch has width $\lceil1000e\rceil=2719$ and
@@ -1224,6 +1353,45 @@ $f$, $\E_Qf=\E_P[(\dd Q/\dd P)f]$) gives $\E g(X,Y)=\E[g(X,Y)\Prob(R=1)/\pi(X)\m
 estimator of (c) has mean $\E[RY/\pi(X)]=\frac12\cdot0.3/0.3=0.5$.
 \end{proof}
 
+Inverse-probability weighting needs the response probabilities. When they are only modelled, a model
+of the outcome gives a second chance.
+
+\begin{proposition}[Augmented inverse-probability weighting]\label{prop:count:aipw}
+Let $(X,Y,R)$ be as in Theorem~\ref{thm:count:mar}(c), with $\Prob(R=1\mid X,Y)=\pi(X)$ now possibly
+unknown, let $\E\abs Y<\infty$ and $\mu(X)=\E[Y\mid X]$, and let $\tilde\pi$ and $m$ be measurable
+functions (working models) with $\tilde\pi\ge c>0$ and $\E\abs{m(X)}<\infty$. Then $\psi=m(X)+R(Y-m(X))/\tilde\pi(X)$ is integrable and
+\[
+\E\psi-\E Y=\E\Big[\Big(\frac{\pi(X)}{\tilde\pi(X)}-1\Big)\big(\mu(X)-m(X)\big)\Big].
+\]
+Hence $\E\psi=\E Y$ if $\tilde\pi=\pi$ or $m=\mu$ almost surely (double robustness), and
+$\abs{\E\psi-\E Y}\le c^{-1}\norm{\pi-\tilde\pi}_{L^2}\norm{\mu-m}_{L^2}$, with the norms of $L^2$ of the
+law of $X$.
+\end{proposition}
+
+\begin{proof}
+$\abs\psi\le\abs{m(X)}+(\abs Y+\abs{m(X)})/c$ is integrable. Under MAR, $\E[RY\mid X]=\E[\E[R\mid X,Y]\,Y\mid
+X]=\pi(X)\mu(X)$ and $\E[R\mid X]=\pi(X)$, so $\E[\psi\mid X]=m(X)+\pi(X)(\mu(X)-m(X))/\tilde\pi(X)=\mu(X)+
+(\pi(X)/\tilde\pi(X)-1)(\mu(X)-m(X))$; take expectations. The bound follows from
+$\abs{\pi/\tilde\pi-1}=\abs{\pi-\tilde\pi}/\tilde\pi\le\abs{\pi-\tilde\pi}/c$ and the Cauchy--Schwarz inequality.
+\end{proof}
+
+\begin{example}[Two chances]\label{ex:count:aipw}
+In the example of Theorem~\ref{thm:count:mar}(d), $\mu(x)=x$ and $\E Y=0.5$. With the wrong propensity
+$\tilde\pi\equiv0.6$, the overall response rate, and $m=\mu$, or with the correct $\pi$ and the wrong
+$m\equiv0.25$, the complete-case mean, $\E\psi=0.5$. With both models wrong the bias is
+$\frac12(\frac{0.9}{0.6}-1)(0-0.25)+\frac12(\frac{0.3}{0.6}-1)(1-0.25)=-0.0625-0.1875=-0.25$, within the
+bound $0.3\cdot0.559/0.6=0.280$, and $\E\psi=0.25$ is the complete-case mean. A Monte Carlo experiment
+with $4\cdot10^5$ units gave $0.2491$, and $0.4983$ with the correct $\pi$.
+\end{example}
+
+Robins, Rotnitzky and Zhao \cite{RobinsRotnitzkyZhao1994} propose a class of semiparametric estimators
+based on inverse probability weighted estimating equations for data missing at random and show that the
+optimal one in the class attains the semiparametric variance bound; Bang and Robins \cite{BangRobins2005}
+construct doubly robust estimators, consistent when either the model for the missingness mechanism or the
+model for the complete data is correct. With estimated $\tilde\pi$ and $m$, the product form of the bias is
+the mechanism of Neyman orthogonality and cross-fitting \cite[Proposition~8.33 and Theorem~8.34]{FF2};
+the sequential analogue, with a known behaviour policy, is Theorem~\ref{thm:walker:ope}(c).
+
 When whole nodes are missing, $R_v$ indicates that node $v$ reports; if reporting depends only on
 recorded node covariates and the response probabilities are known, (c) is the Horvitz--Thompson
 estimator of Theorem~\ref{thm:count:ht} with the response probabilities in place of the design
@@ -1288,6 +1456,38 @@ $\int g_D\,\dd M_1(D,\cdot)\le e^{\varepsilon_2}\int g_{D'}\,\dd M_1(D,\cdot)\le
 scale $b$ has variance $2b^2$.
 \end{proof}
 
+The Laplace mechanism is optimal up to a constant factor: group privacy turns the definition into a
+two-point lower bound.
+
+\begin{proposition}[Lower bound for private means]\label{prop:count:dplower}
+Let $\Xc=\{0,1\}$, $n\ge1$, $\varepsilon\in(0,1]$ with $n\varepsilon\ge1$, $k=\lceil1/\varepsilon\rceil$, and
+let $\bar x(D)$ be the mean of the records of $D$. Every $\varepsilon$-differentially private mechanism $M$
+with values in $\R$ satisfies
+\[
+\max_{D\in\{0,1\}^n}\Prob\Big(\abs{M(D)-\bar x(D)}\ge\frac k{2n}\Big)\ge\frac1{1+e^{k\varepsilon}}\ge\frac1{1+e^2},
+\qquad\max_{D\in\{0,1\}^n}\E\abs{M(D)-\bar x(D)}\ge\frac1{2(1+e^2)n\varepsilon},
+\]
+and $e^2$ may be replaced by $e$ when $1/\varepsilon$ is an integer. The Laplace mechanism of
+Theorem~\ref{thm:count:laplace}(d) has $\E\abs{M(D)-\bar x(D)}=\frac1{n\varepsilon}$ for every $D$; it is
+optimal up to the factor $2(1+e^2)<16.8$, and $2(1+e)<7.5$ when $1/\varepsilon$ is an integer.
+\end{proposition}
+
+\begin{proof}
+If $D$ and $D'$ differ in $j$ records, a chain of $j$ neighbours joins them, so that $M(D,A)\le
+e^{j\varepsilon}M(D',A)$ (group privacy \cite{DworkRoth2014}). Since $n\ge1/\varepsilon$, $k\le n$; let
+$D_0=(0,\dots,0)$ and let $D_1$ have $k$ ones, so that $\bar x(D_0)=0$ and $\bar x(D_1)=\frac kn$, and let
+$p_i=\Prob(\abs{M(D_i)-\bar x(D_i)}\ge\frac k{2n})$. The set $A=\{o:\abs{o-\frac kn}<\frac k{2n}\}$ is
+contained in $\{o:\abs o\ge\frac k{2n}\}$, hence $1-p_1=M(D_1,A)\le e^{k\varepsilon}M(D_0,A)\le
+e^{k\varepsilon}p_0$, and $\max(p_0,p_1)\ge1/(1+e^{k\varepsilon})$. Moreover $k\varepsilon<1+\varepsilon\le2$,
+with $k\varepsilon=1$ when $1/\varepsilon$ is an integer, and $\frac k{2n}\ge\frac1{2n\varepsilon}$, so Markov's
+inequality gives the bound in mean. A Laplace variable of scale $b$ has $\E\abs Z=b$.
+\end{proof}
+
+This is Le Cam's two-point method (Lemma~\ref{lem:prelim:lecam}) with the likelihood ratio bounded by
+group privacy. For $n=10^4$ and $\varepsilon=1$ the lower bound in mean is $1.34\cdot10^{-5}$, the Laplace
+mechanism attains $10^{-4}$, and both are far below the sampling error $0.005$ of a mean of $10^4$ fair
+bits.
+
 \begin{proposition}[Randomized response]\label{prop:count:rr}
 Let node $v$ hold $x_v\in\{0,1\}$ and report $\tilde X_v=x_v$ with probability $p\in(\frac12,1)$ and
 $1-x_v$ otherwise, independently over nodes, and let $\varepsilon=\log\frac p{1-p}$.
@@ -1332,37 +1532,51 @@ which is one more reason to reduce the number of rounds (\thesection.2).
 \Para{Variation over the count of data-nodes and high dimensionality.}
 Table~\ref{tab:count:rates} collects how the results of this section depend on the number $n$ of nodes
 and on the dimension $d$ of the node data. In regime (R1), every statement is exact at finite $n$; for
-the five nodes of \FP's first system, gossip on $C_5$ needs $23$ rounds for relative accuracy $10^{-6}$
-while $K_5$ needs one round of $20d$ reals, the median of five local means fails with probability at
-most $e^{-5/8}=0.54$ only, five observers of accuracy $0.7$ err with probability $0.163$ by majority, and
-randomized response at $\varepsilon=\log3$ has standard deviation $0.387$. In (R2) all bounds are
-explicit and uniform in $n$: the efficiency loss of one-shot averaging, the bias $\sigma^2/m$ that no
-number of nodes removes, the client drift of order $(E-1)\eta$, the mixing time of order $n^2$ on a cycle,
-the exponents $n/8$ and $2n(p-\frac12)^2$, the excess $d(1-\lambda)s^2/n$ of meta-learning, the
-Rademacher bound $WB/\sqrt N$ free of set sizes, and the privacy errors $\sqrt2/(n\varepsilon)$ (central)
-and $e^{\varepsilon/2}/(\sqrt n(e^\varepsilon-1))$ (local). In (R3), the results hold conditionally on $n$;
-random sums over a random count of nodes are \cite[Proposition~7.2]{FF2}, a random sample size is
-Poisson sampling in Theorem~\ref{thm:count:ht}(d), and an unknown $n$ is estimated with relative
-error $1/\sqrt{k-2}$ by Proposition~\ref{prop:count:kmv}. In (R4), reservoir sampling, the Misra--Gries
-summary, the count-min sketch and the $k$-th minimum value sketch use memory independent of the
-number of arrived nodes, and the last two merge across coordinators, while the privacy loss of $k$ adaptive releases
-adds up to $\sum_i\varepsilon_i$. In (R5), the drift of federated averaging survives the continuum limit
+the five nodes of \FP's first system, gossip on $C_5$ needs $23$ rounds for relative accuracy $10^{-6}$,
+flooding needs $\operatorname{diam}(C_5)=2$ rounds, the minimum for any protocol
+(Proposition~\ref{prop:count:locality}), and $K_5$ one round of $20d$ reals; the median of five local
+means fails with probability at most $e^{-5/8}=0.54$ only, five observers of accuracy $0.7$ err with
+probability $0.163$ by majority, and randomized response at $\varepsilon=\log3$ has standard deviation
+$0.387$. In (R2) all bounds are explicit and uniform in $n$: the efficiency loss of one-shot averaging,
+the bias $\sigma^2/m$ that no number of nodes removes, the client drift of order $(E-1)\eta$, the factor
+$\frac dk$ of random sparsification, the mixing time of order $n^2$ on a cycle against the lower bound
+$\operatorname{diam}(G)$ for every protocol, the exponents $n/8$ and $2n(p-\frac12)^2$, the excess
+$d(1-\lambda)s^2/n$ of meta-learning, the Rademacher bound $WB/\sqrt N$ free of set sizes, and the privacy errors
+$\sqrt2/(n\varepsilon)$ (central, optimal up to a constant factor by Proposition~\ref{prop:count:dplower})
+and $e^{\varepsilon/2}/(\sqrt n(e^\varepsilon-1))$ (local). In (R3), the results hold conditionally on $n$
+and are then averaged over its law: if the number $N$ of observers is Poisson with mean $\lambda$ and
+independent of their votes, Theorem~\ref{thm:count:majority}(a) and $\E s^N=e^{-\lambda(1-s)}$ bound the
+error of the majority vote, an empty vote counting as an error, by
+$\E e^{-2N(p-1/2)^2}=\exp(-\lambda(1-e^{-2(p-1/2)^2}))$; for $p=0.7$ and $\lambda=25$ this is $0.1463$,
+against $0.1353$ for $25$ observers (the exact errors are $0.0263$ and $0.0175$), and by Jensen's
+inequality the bound for a random count is never below the bound for the fixed count $\lambda$. Random
+sums over a random count of nodes are \cite[Proposition~7.2]{FF2}, a random sample size is Poisson
+sampling in Theorem~\ref{thm:count:ht}(d), and an unknown $n$ is estimated with relative error
+$1/\sqrt{k-2}$ by Proposition~\ref{prop:count:kmv}. In (R4), reservoir sampling, the Misra--Gries
+summary, the count-min sketch and the $k$-th minimum value sketch use memory independent of the number
+of arrived nodes and merge across coordinators with unchanged guarantees, the last three of them, and
+the privacy loss of $k$ adaptive releases adds up
+to $\sum_i\varepsilon_i$. In (R5), the drift of federated averaging survives the continuum limit
 (Theorem~\ref{thm:count:fedavg}(f)), uniformly continuous functions of node configurations extend to
 $\Pc(K)$ and converge at rate $n^{-1/d}$ for Lipschitz functionals but $n^{-1/2}$ for mean pooling
 (Theorem~\ref{thm:count:deepsets}), and graphs on $n$ nodes converge to graphons
 \cite[Theorem~7.34]{FF2}.
 In dimension, (D1) is the setting of the scalar statements. In (D2), one-shot least squares requires
 $m\ge d+2$ and its covariance factor $1/(n(m-d-1))$ degrades as $d/m\to1$, exact pooling costs
-$d(d+3)/2$ reals per node, averaging $n$ vectors costs $nd$ reals per round, the meta-learning risk is
-linear in $d$, a continuous sum-decomposition of $n$ points of $\R^d$ needs latent dimension $nd$, and
-for records in $[0,1]^d$ the $\ell_1$-sensitivity of the mean is $d/n$, so the Laplace mechanism adds
-noise of scale $d/(n\varepsilon)$ to each coordinate. In (D3), the Horvitz--Thompson estimator, the
-selection rule of Proposition~\ref{prop:count:mom}(b) and mean pooling are dimension-free, controlled by
-$\tr\Sigma$ or by $\sup\norm\varphi$, whereas coordinatewise medians and Wasserstein rates are not.
+$d(d+3)/2$ reals per node, averaging $n$ vectors costs $nd$ reals per round, random sparsification lowers
+the upload of a node from $d$ to $2k$ numbers at the price of a variance at least $\frac dk$ times larger
+(Proposition~\ref{prop:count:sparsify}), the meta-learning risk is linear in $d$, a continuous
+sum-decomposition of $n$ points of $\R^d$ needs latent dimension $nd$, and for records in $[0,1]^d$ the
+$\ell_1$-sensitivity of the mean is $d/n$, so the Laplace mechanism adds noise of scale $d/(n\varepsilon)$
+to each coordinate. In (D3), the Horvitz--Thompson estimator, the selection rule of
+Proposition~\ref{prop:count:mom}(b) and mean pooling are dimension-free, controlled by $\tr\Sigma$ or by
+$\sup\norm\varphi$, whereas coordinatewise medians, Wasserstein rates and the factor $\frac dk$ of random
+sparsification are not.
 
 \begin{table}[htbp]
 \centering
-\begin{tabular}{|>{\raggedright\arraybackslash}p{3.6cm}|>{\raggedright\arraybackslash}p{5.2cm}|>{\raggedright\arraybackslash}p{4.4cm}|}
+\small
+\begin{tabular}{|>{\raggedright\arraybackslash}p{3.7cm}|>{\raggedright\arraybackslash}p{5.9cm}|>{\raggedright\arraybackslash}p{4.0cm}|}
 \hline
 Result & Dependence on $n$ & Dependence on $d$\\
 \hline
@@ -1372,7 +1586,9 @@ Bias, Prop.~\ref{prop:count:bias} & averaged bias $\sigma^2/m$ for all $n$; pool
 \hline
 FedAvg, Thm~\ref{thm:count:fedavg} & drift $O((E-1)\eta)$, persists as $n\to\infty$ & $2nd$ reals per round\\
 \hline
-Gossip, Thm~\ref{thm:count:gossip} & cycle $\Theta(n^2\log\frac1\varepsilon)$ rounds; $K_n$ one round & $d$ reals per message\\
+Compression, Prop.~\ref{prop:count:sparsify} & error $\frac{\sigma^2+(d/k-1)M^2}n$; one shared mask: no gain in $n$ & $2k$ instead of $d$ numbers; variance factor $\ge\frac dk$\\
+\hline
+Gossip, locality, Thm~\ref{thm:count:gossip}, Prop.~\ref{prop:count:locality} & cycle $\Theta(n^2\log\frac1\varepsilon)$ rounds; every protocol $\ge\operatorname{diam}G$, flooding $\lfloor\frac n2\rfloor$ on $C_n$; $K_n$ one round & $d$ reals per message\\
 \hline
 DGD, Prop.~\ref{prop:count:dgd} & bias $\le\frac{2(1+\kappa)\alpha\Gamma}{1-\lambda_2}=O(\alpha n^2)$ on a cycle & ---\\
 \hline
@@ -1380,19 +1596,19 @@ Median of means, Prop.~\ref{prop:count:mom} & failure $e^{-n/8}$; $c<n/4$ Byzant
 \hline
 Breakdown, Prop.~\ref{prop:count:breakdown} & median $\lfloor\frac{n+1}2\rfloor/n\to\frac12$; mean $\frac1n$ & ---\\
 \hline
-Votes, Thm~\ref{thm:count:majority} & $e^{-2n(p-1/2)^2}$; $\frac12\prod_v2\sqrt{p_v(1-p_v)}$ & ---\\
+Votes, Thm~\ref{thm:count:majority} & $e^{-2n(p-1/2)^2}$; $\frac12\prod_v2\sqrt{p_v(1-p_v)}$; Poisson count: $e^{-\lambda(1-e^{-2(p-1/2)^2})}$ & ---\\
 \hline
 Meta-learning, Prop.~\ref{prop:count:meta} & $ds^2(\lambda+\frac{1-\lambda}n)$ & linear in $d$\\
 \hline
 Sets, Thm~\ref{thm:count:deepsets}, Prop.~\ref{prop:count:poolrad} & $\Wass_1$: $n^{-1/d}$; mean pooling $B/\sqrt n$; $WB/\sqrt N$ & latent dimension $\ge nd$\\
 \hline
-Sampling, Thm~\ref{thm:count:ht} & unbiased for all designs; $\pi_v\propto\norm{y_v}$ optimal & free of $d$ (Hilbert)\\
+Sampling, Thm~\ref{thm:count:ht}, Prop.~\ref{prop:count:strat} & unbiased for all designs; $\pi_v\propto\norm{y_v}$ optimal & free of $d$ (Hilbert)\\
 \hline
-Streams, Props.~\ref{prop:count:reservoir}--\ref{prop:count:kmv} & memory $k$ or $\lceil\frac e\varepsilon\rceil\lceil\log\frac1\delta\rceil$; error $\frac N{k+1}$; $\frac1{\sqrt{k-2}}$ & identifiers only\\
+Streams, Props.~\ref{prop:count:reservoir}--\ref{prop:count:kmv} & memory $k$ or $\lceil\frac e\varepsilon\rceil\lceil\log\frac1\delta\rceil$; error $\frac N{k+1}$ after any merges; $\frac1{\sqrt{k-2}}$ & identifiers only\\
 \hline
-Missing data, Thm~\ref{thm:count:mar} & IPW unbiased for all $n$ & ---\\
+Missing data, Thm~\ref{thm:count:mar}, Prop.~\ref{prop:count:aipw} & IPW unbiased for all $n$; AIPW bias $\le\frac1c\norm{\pi-\tilde\pi}_{L^2}\norm{\mu-m}_{L^2}$ & ---\\
 \hline
-Privacy, Thm~\ref{thm:count:laplace}, Prop.~\ref{prop:count:rr} & central $\frac{\sqrt2}{n\varepsilon}$; local $\sim\frac1{\varepsilon\sqrt n}$ & sensitivity $\frac dn$ in $[0,1]^d$\\
+Privacy, Thm~\ref{thm:count:laplace}, Props.~\ref{prop:count:dplower}, \ref{prop:count:rr} & central $\frac{\sqrt2}{n\varepsilon}$, optimal up to a constant; local $\sim\frac1{\varepsilon\sqrt n}$ & sensitivity $\frac dn$ in $[0,1]^d$\\
 \hline
 \end{tabular}
 \caption{Dependence on the number $n$ of data-nodes and on the dimension $d$ of the results of

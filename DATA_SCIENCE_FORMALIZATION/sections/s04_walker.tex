@@ -75,10 +75,10 @@ pulsar-based navigation \cite{Deng2013} supplies instances of the walker; deep r
 systems that plan with learned models or learn by self-play \cite{Schrittwieser2020,Silver2017,
 Silver2018,Vinyals2019} are empirical achievements, to which no theorem below is attached.
 
-\begin{table}[htbp]
+\begin{table}[htb]
 \centering
 \footnotesize
-\begin{tabular}{|p{4.6cm}|p{5.2cm}|p{4.0cm}|}
+\begin{tabular}{|p{5.7cm}|p{4.8cm}|p{3.3cm}|}
 \hline
 \raggedright\arraybackslash Passage of \FP &
 \raggedright\arraybackslash Formal object &
@@ -125,8 +125,8 @@ Silver2018,Vinyals2019} are empirical achievements, to which no theorem below is
 \raggedright\arraybackslash Thm.~\ref{thm:walker:occupation}, Prop.~\ref{prop:walker:hypersimplex}\\
 \hline
 \raggedright\arraybackslash framework POMDP \cite[p.~12]{FP} &
-\raggedright\arraybackslash belief MDP, combination lock &
-\raggedright\arraybackslash Prop.~\ref{prop:walker:lock}\\
+\raggedright\arraybackslash belief MDP, combination lock, hardness &
+\raggedright\arraybackslash Prop.~\ref{prop:walker:lock}, Rem.~\ref{rem:walker:pomdphard}\\
 \hline
 \raggedright\arraybackslash multi-agent RL \cite[pp.~13--15]{FP} &
 \raggedright\arraybackslash Markov games, fictitious play &
@@ -351,7 +351,8 @@ and, by the $L^1$ deviation inequality $\Prob(\norm{\hat q-q}_1\ge\varepsilon)\l
 \varepsilon^2/2}$ for empirical laws of $N$ draws \cite{Weissman2003}, \cite[Lemma~4.24]{FF2},
 $N=\lceil8\gamma^2\norm r_\infty^2(\abs\Sp\log2+\log(\abs\Sp\abs\Ac/\delta))/(\eta^2(1-\gamma)^4)\rceil$
 successors per pair make $\hat\pi$ $\eta$-optimal with probability at least $1-\delta$
-\cite[Corollary~4.26]{FF2}, \cite[Corollary~4.29]{FF1}. The factor $\abs\Sp$ comes from estimating every
+\cite[Corollary~4.26]{FF2} (\cite[Corollary~4.29]{FF1} states this size without the factor
+$\gamma^2$, for rewards that depend on the transition). The factor $\abs\Sp$ comes from estimating every
 next-state law in $L^1$. It is avoidable: only the expectation of one fixed
 function, $V^*$, has to be estimated.
 
@@ -371,7 +372,7 @@ $Q\leftarrow0\in\R^{\mathsf K}$\;
 \Return{the greedy policy $\hat\pi=\pi_Q$} $\square$
 \end{algorithm}
 
-\begin{figure}[htbp]
+\begin{figure}[htb]
 \centering
 \begin{tikzpicture}[>=Stealth, node distance=2.2cm,
   st/.style={circle, draw, minimum size=8mm, inner sep=0pt}]
@@ -489,7 +490,12 @@ sufficient to estimate $Q^*$ to accuracy $\varepsilon$, and of this order suffic
 $\varepsilon$-optimal policy for small $\varepsilon$ \cite{AzarMunosKappen2013}; the plug-in approach of
 Algorithm~\ref{alg:walker:plugin}, with any accurate planner, attains the minimax accuracy
 non-asymptotically, also when the sample size is sublinear in the size of the model
-\cite{AgarwalKakadeYang2020}. The lower bound (ii) shows that no algorithm can do better per
+\cite{AgarwalKakadeYang2020}. For rewards in $[0,1]$ and $\varepsilon$ below the thresholds specified in
+these sources, the minimax rate is therefore $\tilde\Theta(\abs{\mathsf K}/((1-\gamma)^3\varepsilon^2))$ samples in
+total, $\abs{\mathsf K}=\abs\Sp\abs\Ac$ when all actions are admissible, that is
+$\tilde\Theta((1-\gamma)^{-3}\varepsilon^{-2})$ per pair; against it, the restated plug-in size has the
+horizon factor $(1-\gamma)^{-4}$, an extra factor $\abs\Sp$ and the factor $\norm r_\infty^2$, and (i) has
+$(1-\gamma)^{-6}$ but only $\log\abs\Sp$. The lower bound (ii) shows that no algorithm can do better per
 informative pair, whatever the number of states.
 
 \begin{example}[When the state space is large]\label{ex:walker:generative}
@@ -563,7 +569,7 @@ explore-then-commit is treated in \cite[Chapter~6]{LattimoreSzepesvari2020}.
 
 \begin{example}[Two observation spots]\label{ex:walker:etc}
 Let $K=2$, $\Delta=0.1$ and $n=10^4$. Proposition~\ref{prop:walker:etc}(b) takes $m=783$ visits of each
-spot and guarantees $R_n\le98.35$, about $1\%$ of the $n\Delta=1000$ lost by always choosing the
+spot and guarantees $R_n\le98.35$, under a tenth of the $n\Delta=1000$ lost by always choosing the
 worse spot; the bound of UCB1 is $8\log n/\Delta+(1+\pi^2/3)\Delta=737.26$. The comparison is not
 fair to UCB1, which does not know $\Delta$: explore-then-commit with an exploration length chosen
 without $\Delta$ has the worst-case guarantee of order $n^{2/3}$ of
@@ -974,10 +980,11 @@ $\abs{J(\hat\pi)-J(\pi^*)}\le H^2\log(\abs\Pi/\delta)/n$.
 For deterministic policies, $\bar\varepsilon(\pi)=\Prob(\pi_t(s)\ne\pi^*_t(s))$ for $(t,s)$ drawn as the
 data. The classifiers $h_\pi(t,s)=\ind\{\pi_t(s)\ne\pi^*_t(s)\}$, $\pi\in\Pi$, form a finite binary class,
 realizable with all labels $0$, in which $h_\pi$ has risk $\bar\varepsilon(\pi)$ and $h_{\hat\pi}$ is consistent. By
-the realizable finite-class bound (Theorem~\ref{thm:prelim:finite}(a): for $n\ge(\log\abs\Pi+\log(1/\delta))/\eta$,
-with probability at least $1-\delta$ every consistent element has risk at most $\eta$),
-$\bar\varepsilon(\hat\pi)\le\log(\abs\Pi/\delta)/n$ with probability at least $1-\delta$, and
-Theorem~\ref{thm:walker:bc} concludes.
+the realizable finite-class bound (Theorem~\ref{thm:prelim:finite}(a): for $\eta\in(0,1)$ and
+$n\ge(\log\abs\Pi+\log(1/\delta))/\eta$, with probability at least $1-\delta$ every consistent element has
+risk at most $\eta$), $\bar\varepsilon(\hat\pi)\le\log(\abs\Pi/\delta)/n$ with probability at least
+$1-\delta$, and Theorem~\ref{thm:walker:bc} concludes. If $\log(\abs\Pi/\delta)/n\ge1$ there is nothing to
+prove, as $\abs{J(\hat\pi)-J(\pi^*)}\le H$.
 \end{proof}
 
 The factor $H^2$ is the price of training on the expert's state distribution and testing on the
@@ -1196,15 +1203,27 @@ $\E\lambda_{\hat\pi_0(U)}(\sigma)=\abs\Ac^{-H}$; hence $\E_\sigma\E V_\sigma(\ha
 no better than the average.
 \end{proof}
 
-For a walker with four movement directions and $H=20$, (a) needs at most $61$ episodes and (b) at
-least $4^{20}/2-1\approx5.5\cdot10^{11}$. The belief MDP of the combination lock is exact but useless for
-learning, since its states (posteriors on $\sigma$) change only when the lock opens; \FP's demand that the
-state-representation match the complexity of the area of deployment \cite[p.~1]{FP} is, in this
-light, the requirement that the observations reveal the progress of the walker.
+\begin{remark}[Hardness of partially observed walkers]\label{rem:walker:pomdphard}
+For a walker with four movement directions and $H=20$, the learner of
+Proposition~\ref{prop:walker:lock}(a) needs at most $61$ episodes, while by (b) a guarantee $\frac12$ needs
+at least $4^{20}/2-1\approx5.5\cdot10^{11}$. The obstacle is statistical: a failed
+episode removes one of the $\abs\Ac^H$ candidate sequences from the posterior on $\sigma$, and (b) binds the
+Bayes-optimal learner as well. It is also computational: for a \emph{known} model, computing optimal
+policies is P-complete for fully observed MDPs, PSPACE-complete for finite-horizon partially observed
+ones, and NP-complete when nothing is observed \cite{PapadimitriouTsitsiklis1987}. The lock is the
+extreme case of a \emph{sparse} reward, zero until the goal is reached. For sparse rewards, the reference
+\cite{Noel2021} of \FP{} proposes an online active-inference agent that directs exploration to uncertain
+states and reports high sample efficiency on the mountain-car problem; this is an empirical finding, and by
+(b) no method succeeds uniformly over sparse-reward walkers whose observations do not reveal progress. \FP's demand that the state-representation match the complexity of the area of deployment
+\cite[p.~1]{FP} is, in this light, the requirement that the observations reveal the progress of the walker.
+\end{remark}
 
 \Para{\thesection.12. Several walkers: Markov games.} \emph{``Multiple observers, multi-agent RL''}
-\cite[p.~13]{FP}, with or without \emph{``static central control coordinator''} \cite[p.~14]{FP}, is
-formalized by Markov games \cite{Shapley1953stochastic,Albrecht2024}.
+\cite[p.~13]{FP}, with or without \emph{``static central control coordinator''} \cite[p.~14]{FP}, and the
+assembly \emph{``CNN-RNN-DMARL or CNN-RNN-DRL''} of the first stages of development \cite[p.~15]{FP},
+which we read as a multi-agent or a single-agent deep reinforcement learner on top of convolutional and
+recurrent encoders, are formalized by Markov games \cite{Shapley1953stochastic,Albrecht2024}, which for a
+single walker ($n=1$) are MDPs.
 
 \begin{definition}[Markov game]\label{def:walker:markovgame}
 A \emph{discounted Markov game} with $n$ walkers is $\mathcal G=(\Sp,(\Ac^i)_{i\le n},P,(r^i)_{i\le n},\gamma)$ with
@@ -1274,10 +1293,11 @@ point $\hat p$ has $\min_j(\hat p^\top A)_j=v$, which is optimality, and likewis
 
 \begin{example}[Two walkers, two spots]\label{ex:walker:fp}
 Let $A=\begin{pmatrix}2&-1\\-1&1\end{pmatrix}$. The value is $v=1/5$, with optimal strategies $(2/5,3/5)$ for
-both walkers. Algorithm~\ref{alg:walker:fp} from $i_1=j_1=1$, with ties broken towards the first index,
-gives the brackets $[0.12,0.29]$, $[0.1938,0.2105]$ and $[0.1984,0.2001]$ after $T=10^2$, $10^4$ and $10^6$
-rounds, with $\bar p_{10^4}=(0.4031,0.5969)$ and $\bar q_{10^4}=(0.4035,0.5965)$; every bracket contains
-$v$, as it must.
+both walkers. Algorithm~\ref{alg:walker:fp} from $i_1=j_1=1$, with ties broken towards the first index
+(we computed in exact integer arithmetic, so that ties are detected), gives the brackets $[0.08,0.26]$,
+$[0.1960,0.2126]$ and $[0.1984,0.2001]$ after $T=10^2$, $10^4$ and $10^6$ rounds, with
+$\bar p_{10^4}=(0.4020,0.5980)$ and $\bar q_{10^4}=(0.4042,0.5958)$; every bracket contains $v$, as it
+must.
 \end{example}
 
 Mean-field multi-agent reinforcement learning replaces the interaction of a walker with many
@@ -1338,7 +1358,7 @@ $(0.10,0.02)$ on a deep-sea vehicle; $\gamma=0.9$. Values at $g$ are $1/(1-0.9\c
 $0.8/(1-0.9\cdot0.99)=7.339$ (slow) on the drone, and $5.263$ (fast) and $6.780$ (slow) on the vehicle. The
 drone-optimal policy transferred to the vehicle loses $6.780-5.263=1.517$. With the hull sets of
 Proposition~\ref{prop:walker:robust}(d) (crash probabilities in $[0.02,0.10]$ and $[0.01,0.02]$), the robust
-policy is \emph{slow}, with guarantee $V^*_{\mathcal P}(g)=6.780$ on both platforms; it loses $8.475-7.339=1.136$ on the
+policy is \emph{slow}, with guarantee $V^*_{\mathcal P}(g)=6.780$ on both platforms; it loses $8.4746-7.3394=1.1352$ on the
 drone: the guarantee is bought by conservatism on the more benign platform.
 \end{example}
 

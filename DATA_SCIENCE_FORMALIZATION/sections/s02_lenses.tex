@@ -245,7 +245,7 @@ indicate the further links described in the legend, and the dots indicate extens
 
 \begin{table}[!tb]
 \centering\small
-\begin{tabular}{|>{\raggedright\arraybackslash}p{3.1cm}|>{\raggedright\arraybackslash}p{2.6cm}|>{\raggedright\arraybackslash}p{7.6cm}|}
+\begin{tabular}{|>{\raggedright\arraybackslash}p{3.1cm}|>{\raggedright\arraybackslash}p{3.2cm}|>{\raggedright\arraybackslash}p{7.1cm}|}
 \hline
 Link of \cite[pp.~2--3]{FP} & Types ($\to$ / $\leftarrow$) & Reading as a data pipeline; results\\
 \hline
@@ -935,7 +935,7 @@ arbitrary consistent output requires the pool size $\lceil100\log40\rceil=369$ o
 Theorem~\ref{thm:lenses:active}(b). For uniform $P_X$ the proof shows that the failure probability
 equals $(1-\varepsilon)^M=0.0490$ for every $a^\ast<1-\varepsilon$ and vanishes for $a^\ast\ge1-\varepsilon$; for
 $a^\ast$ drawn uniformly it is $0.99\cdot0.0490=0.0486$, and a simulation of
-Algorithm~\ref{alg:lenses:bisect} over $200000$ runs gave the failure frequency $0.0486$.
+Algorithm~\ref{alg:lenses:bisect} over $200000$ such runs gave $0.0488$ (standard error $0.0005$).
 \end{example}
 
 \Para{\thesection.6. The value of data and of features: Shapley values.} Which readings, data-nodes or
@@ -1146,7 +1146,7 @@ reads over the fixed landscape: \emph{``an oculary's movement, or landscape's mo
 learning, another distinction matters. A lens that moves over a fixed labelled landscape changes the
 law of the inputs it reads but not the labelling (covariate shift), while a change of the landscape
 itself changes the labelling, $Q_{Y\mid X}\ne P_{Y\mid X}$ (concept shift); this correspondence with the
-two movements of \FP\ is an analogy. Weighting corrects the first and cannot correct the second.
+two movements of \FP\ is an analogy. Weighting corrects only the first.
 
 \begin{proposition}[Covariate shift versus concept shift]\label{prop:lenses:concept}
 \begin{enumerate}
@@ -1400,8 +1400,8 @@ Theorem~\ref{thm:lenses:composed} one on samples.
 
 \Para{\thesection.9. Many lenses and high dimension.} Let a parameter $\theta$ (the encounter $\Df$) be
 read by $n$ lenses, one per data-node, with readings $y_1,\dots,y_n$ conditionally independent given
-$\theta$. Fisher information adds: under the differentiability and integrability conditions of
-\cite[Proposition~2.71]{FF2}, lenses with Fisher informations $\mathcal I_v(\theta)$ have together the Fisher
+$\theta$. Fisher information adds: under differentiability and integrability conditions, lenses with
+Fisher informations $\mathcal I_v(\theta)$ have together the Fisher
 information $\sum_{v\le n}\mathcal I_v(\theta)$, and a random, observed number $\mathsf n$ of nodes with a
 $\theta$-free law and readings \iid\ given $\mathsf n$ has the information $\E[\mathsf n]\,\mathcal I_1(\theta)$
 \cite[Proposition~2.71(a),(b)]{FF2}. Mutual information about a common parameter does not add.
@@ -1471,10 +1471,10 @@ has $1+\chi^2(Q_j\Vert P_j)=e^{\mu^2}=1.1$, so the variance bound $N\Var T_N\le1
 Lemma~\ref{lem:lenses:iw}(b) is $2.59$ for $d=10$, $117.4$ for $d=50$ and $1.38\cdot10^4$ for $d=100$: the
 effective sample size $N/(1+\chi^2)$ (\S\thesection.7) decays exponentially in the dimension.
 
-\Para{Variation over the count of data-nodes and high dimensionality.} (R1) For a fixed number $n$ of
-lenses that are conditionally independent given the parameter, mutual information is subadditive, with
-equality for independent readings (Proposition~\ref{prop:lenses:many}), and Fisher
-information is additive \cite[Proposition~2.71(a)]{FF2}; the greedy choice of $k$ among $n$ candidate Gaussian lenses is
+\Para{Variation over the count of data-nodes and high dimensionality.} (R1) For fixed $n$, lenses
+conditionally independent given the parameter have subadditive mutual information, with equality for
+independent readings (Proposition~\ref{prop:lenses:many}), and additive Fisher information
+\cite[Proposition~2.71(a)]{FF2}; the greedy choice of $k$ among $n$ candidate Gaussian lenses is
 $(1-1/e)$-optimal with $O(knd^2)$ operations (Algorithm~\ref{alg:lenses:greedy}); and the closed loop of an
 architecture (Algorithm~\ref{alg:lenses:loop}) collects adaptive data, whose sample means need the
 correction of Proposition~\ref{prop:lenses:adaptive}(b). (R2) Several bounds are uniform in $n$: the
@@ -1487,16 +1487,17 @@ observed number $\mathsf n$ of the identical lenses of Proposition~\ref{prop:len
 $\theta$ and of the noises, the chain rule \cite[Lemma~1.35(b)]{FF2}, $I(\theta;\mathsf n)=0$ and Jensen's
 inequality give $I(\theta;(\mathsf n,y_{1:\mathsf n}))=\E\frac12\log(1+\mathsf ns)\le\frac12\log(1+s\E\mathsf n)$:
 $1.177$ nats for $\mathsf n\sim\mathrm{Poisson}(10)$ and $s=1$, against $1.199$ for ten lenses, whereas the
-Fisher information $\E[\mathsf n]\,\mathcal I_1(\theta)$ ignores the randomness of the count; a data-dependent stopping
+Fisher information $\E[\mathsf n]\,\mathcal I_1(\theta)$ sees only the mean count; a data-dependent stopping
 time biases sample means (Proposition~\ref{prop:lenses:adaptive}(a)). (R4) For lenses arriving over time the Bayes risks decrease
 and converge \cite[Proposition~2.72(a)]{FF2}; for identical lenses the posterior variance $\tau^2/(1+ns)$
 decays like $1/n$, the information $\frac12\log(1+ns)$ grows like $\frac12\log n$, and the marginal gains, at
 most $s/(2(1+(n-1)s))$, decay like $1/(2n)$ (diminishing returns, Theorem~\ref{thm:lenses:design}(ii)); a
 growing pool of $M$ unlabeled points costs only $\lceil\log_2(M+1)\rceil$ labels
-for thresholds (Theorem~\ref{thm:lenses:active}). (R5) Countably many Gaussian lenses carry the finite information
-$\frac12\log\det(I_k+S)$ under the summability condition of \cite[Theorem~2.23]{FF1}; countably many
-readings $\theta+\sigma_ve_v$ determine $\theta$ if $\sum_v\sigma_v^{-2}=\infty$ and are otherwise equivalent to
-one reading of variance $(\sum_v\sigma_v^{-2})^{-1}$, and a continuum of white-noise nodes with intensity
+for thresholds (Theorem~\ref{thm:lenses:active}). (R5) Countably many Gaussian lenses as in
+Proposition~\ref{prop:lenses:many}(c) with $\sum_v\sigma_v^{-2}\tr(\Phi_v^\top\Phi_v)<\infty$ carry the finite
+information given there, by \cite[Theorem~2.23]{FF1} applied to $\Sigma_0^{-1/2}\theta$; countably many readings
+$\theta+e_v$ with independent $e_v\sim\Nor(0,\sigma_v^2)$ determine $\theta$ if $\sum_v\sigma_v^{-2}=\infty$ and
+are otherwise equivalent to one reading of variance $(\sum_v\sigma_v^{-2})^{-1}$, and a continuum of white-noise nodes with intensity
 $\nu$ is equivalent to one reading of variance $\sigma^2/\nu(V)$ \cite[Proposition~2.72(b),(c)]{FF2}; a
 continuum of candidate lenses reduces to at most $p(p+1)/2+1$ of them (Theorem~\ref{thm:lenses:design}(iv)).
 

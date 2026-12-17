@@ -50,7 +50,7 @@ walk, and its deductions are PageRank and walk-sum scores (Theorem~\ref{thm:star
 Comparisons along the interlinks are ranked by HodgeRank (Theorem~\ref{thm:star:hodge}), whose
 precision is governed by effective resistances (Proposition~\ref{prop:star:resistance}).
 Synchronization in index becomes group synchronization from pairwise lags
-(Theorems~\ref{thm:star:sync} and~\ref{thm:star:modt}); clusters of data-nodes become communities
+(Theorems~\ref{thm:star:sync} and~\ref{thm:star:modt}; time-delay in Proposition~\ref{prop:star:delay}); clusters of data-nodes become communities
 of a stochastic block model (Theorem~\ref{thm:star:sbm}); learning links becomes message passing,
 whose discriminating power is bounded by colour refinement (Theorem~\ref{thm:star:wl}); and the
 inquiry $D_1\to D_5$, $D_1\to D_2\to D_5$ becomes the path decomposition of a causal effect
@@ -58,11 +58,18 @@ inquiry $D_1\to D_5$, $D_1\to D_2\to D_5$ becomes the path decomposition of a ca
 (Proposition~\ref{prop:star:backdoor}). \FFII{} treats no-arbitrage and the Hodge decomposition on
 the complete graph \cite[Theorems~6.22 and~6.31, Proposition~6.32]{FF2}, and \FFI{} treats
 spectral synchronization \cite[Theorem~6.40]{FF1}; we cite these results and prove the statements
-for general comparison graphs, for indices known only modulo a period, and for data. Concerning the
-announced evidence we note neutrally that \FP{} reports no data, so that no performance claim is
-formalized in this section: a claim that one configuration performs better than another is a
-statistical statement which requires a paired comparison on fresh evaluation episodes,
-\cite[Proposition~10.69]{FF2}.
+for general comparison graphs, for indices known only modulo a period, and for data.
+
+\begin{remark}[The announced evidence]\label{rem:star:evidence}
+\FP{} asks to \emph{``Implement and report performance.''}, states \emph{``Starlink Orders 1, \dots\
+5 work.''} and \emph{``We have experimental evidence, soon to be reported, of superior
+performance.''}, and refers to a code repository for implementations \cite[p.~16]{FP}; it reports no
+data, baseline, performance measure or protocol, and no performance claim is formalized in this
+section. That one configuration performs better than another is a statement about a mean loss
+differential; once both are graded on the same fresh evaluation episodes it is tested by the paired
+test of \cite[Proposition~10.69]{FF2}, which has asymptotic level $\alpha$, is consistent, and keeps
+its level when the configuration is selected from a finite set on independent data.
+\end{remark}
 
 \Para{\thesection.1. The DL-StarSystem as graph data.} Throughout this section
 $V=V_n=\{1,\dots,n\}$ with $n\ge2$, and the node $v\in V$ is identified with the data-node $D_v$ of
@@ -164,8 +171,8 @@ $\abs\Gamma=32$ requires $N\ge2\ln(2\cdot32/0.05)/\varepsilon^2\approx1430.9$, t
 held-out observations, and the simplified condition of \cite[Corollary~6.35(a)]{FF1} gives
 $N\ge1797$. For $n=20$ one has $T_{20}=\lfloor e\cdot18!\rfloor\approx1.740\cdot10^{16}$, the union
 bound requires $N\ge8356$ and the simplified condition $N\ge11544$: the number of candidates grows
-by a factor of about $10^{15}$, the required number of held-out observations by a factor below
-$6$.
+by a factor of about $10^{15}$, the required number of held-out observations by a factor below $6$
+(union bound) or about $6.4$ (simplified condition).
 \end{example}
 
 \begin{remark}[Graph data in \FP]\label{rem:star:graphdata}
@@ -466,7 +473,7 @@ guarantee $\norm{\pi_t-\pi}_1\le10^{-6}$ for every $n$, since $\log(2\cdot10^6)/
 89.3$. By Proposition~\ref{prop:star:agents}, $M=26492$ agents guarantee
 $\max_u\abs{\hat\pi_u-\pi_u}\le0.01$ with probability at least $0.95$ for $n=5$; each agent makes
 $17/3\approx5.67$ moves on average. In $20$ simulated runs of Algorithm~\ref{alg:star:agents} with
-these parameters the largest observed error was $0.0070$.
+these parameters the largest observed error was about $0.007$.
 \end{example}
 
 \Para{\thesection.4. Links of links: the clique complex, the algebra of differentials and a
@@ -487,7 +494,9 @@ $B_2e_{(u,v,w)}=e_{(u,v)}+e_{(v,w)}-e_{(u,w)}$. Its transpose is the \emph{curl}
 $(B_2^\top f)_{(u,v,w)}=f_{uv}+f_{vw}+f_{wu}$, the circulation of $f$ around the triangle. The
 \emph{graph Laplacian} is $L_0=B_1B_1^\top=B^\top B$, the \emph{Hodge $1$-Laplacian} is
 $L_1=B_1^\top B_1+B_2B_2^\top=BB^\top+B_2B_2^\top$, and the \emph{first Betti number} of the clique
-complex over $\R$ is $\beta_1=\dim\ker B_1-\rank B_2$.
+complex over $\R$ is $\beta_1=\dim\ker B_1-\rank B_2$; as $B_1,B_2$ are the boundary maps
+$\partial_1,\partial_2$ of its simplicial chain complex, $\beta_1=\dim(\ker\partial_1/
+\operatorname{im}\partial_2)$ (Proposition~\ref{prop:star:dd}).
 \end{definition}
 
 \begin{proposition}[The algebra of differentials]\label{prop:star:dd}
@@ -886,9 +895,49 @@ the nodes record time with unknown offsets $t_v$ (clock offsets, or shifts of a 
 let the comparison of common events at $u$ and $v$ give a \emph{lag} $Y_{uv}\approx t_v-t_u$. If the
 lags are real numbers, the offsets are potentials, and their estimation is the least-squares problem
 of paragraph~\thesection.5: on a connected measurement graph, $\hat t=L^+B^\top Y$ and
-$\Var(\hat t_u-\hat t_v)=\sigma^2R_{\mathrm{eff}}(u,v)$ (Proposition~\ref{prop:star:resistance}); a
-transmission delay that is the same for all lags of a pair can be estimated together with the
-offsets, so that, in \FP's words, time-delay poses no obstacle. Often, however, lags are known only
+$\Var(\hat t_u-\hat t_v)=\sigma^2R_{\mathrm{eff}}(u,v)$ (Proposition~\ref{prop:star:resistance}). Lags
+are measured by messages, which take time; whether \emph{``Time-delay poses no obstacle''}
+\cite[p.~8]{FP} depends on the design of the measurements.
+
+\begin{proposition}[Transmission delays and two-way lags]\label{prop:star:delay}
+Let $G=(V,E)$ be connected, $L=B^\top B$ and $t\in\R^n$. For both directions $(u,v)$ and $(v,u)$ of
+every edge let a message give the lag $Y_{uv}=t_v-t_u+d_{uv}+\varepsilon_{uv}$, with delays
+$d_{uv}\ge0$ and $2\abs E$ uncorrelated centred errors of variance $\sigma^2$. For $u<v$ let
+$\bar Y_{uv}=\frac12(Y_{uv}-Y_{vu})$ and $\alpha_{uv}=\frac12(d_{uv}-d_{vu})$, and let
+$\hat t=L^+B^\top\bar Y$.
+\begin{enumerate}
+\item[(a)] $\E\hat t=t-\bar t\mathbf 1+L^+B^\top\alpha$, with $\bar t$ the mean of $t$, and
+$\Var(\hat t_u-\hat t_v)=\frac{\sigma^2}2R_{\mathrm{eff}}(u,v)$; on the edges the bias $\E B\hat t-Bt$
+is the gradient part $P_{\mathrm{grad}}\alpha$ of the \emph{asymmetry flow} $\alpha$. For symmetric
+delays, $d_{uv}=d_{vu}$, every contrast is unbiased, whatever the delays, with half the variance of
+Proposition~\ref{prop:star:resistance}(a), and $\frac12(Y_{uv}+Y_{vu})$ is unbiased for $d_{uv}$ with
+variance $\sigma^2/2$.
+\item[(b)] If $s\in\R^n$ satisfies $-d_{vu}\le s_v-s_u\le d_{uv}$ for every edge, the offsets $t+s$
+with the delays $d_{uv}-(s_v-s_u)$ and $d_{vu}-(s_u-s_v)$ are admissible and produce the same lags
+for every value of the errors. If all delays are positive, this holds for $s=\epsilon e_u$ with
+$\epsilon>0$ small, and no estimator of $t_u-t_v$, $v\ne u$, is unbiased for all offsets and delays.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) $\bar Y=Bt+\alpha+\bar\varepsilon$ with $\bar\varepsilon_{uv}=\frac12(\varepsilon_{uv}-
+\varepsilon_{vu})$ and $\Cov(\bar\varepsilon)=\frac{\sigma^2}2I$. As $L^+L=I-\frac1nJ$ (proof of
+Theorem~\ref{thm:star:hodge}(b)), $\E\hat t=L^+B^\top(Bt+\alpha)$ is as stated and
+$\Cov(\hat t)=\frac{\sigma^2}2L^+B^\top BL^+=\frac{\sigma^2}2L^+$; further $BL^+B^\top=P_{\mathrm{grad}}$
+by Theorem~\ref{thm:star:hodge}(b), and $\frac12(Y_{uv}+Y_{vu})=d_{uv}+\frac12(\varepsilon_{uv}+
+\varepsilon_{vu})$ if $d_{uv}=d_{vu}$. (b) $(t_v+s_v)-(t_u+s_u)+d_{uv}-(s_v-s_u)=t_v-t_u+d_{uv}$, and
+likewise for $(v,u)$. For $s=\epsilon e_u$ with $\epsilon\le\min d$ the constraint holds, the law of the
+lags is unchanged, and $t_u-t_v$ changes by $\epsilon$.
+\end{proof}
+
+Two-way measurement thus removes symmetric delays, a precise sense of \FP's statement, while
+asymmetric delays are confounded with the offsets whatever the amount of data. For one asymmetric link
+of the $4$-cycle of Theorem~\ref{thm:star:hodge}(d), $\alpha=ae_{12}$ and $P_{\mathrm{harm}}\alpha=\frac a4h$,
+so the biases of the estimated $t_2-t_1$, $t_3-t_2$, $t_4-t_3$, $t_4-t_1$ are $\frac34a$, $-\frac14a$,
+$-\frac14a$, $\frac14a$: the asymmetry is spread around the cycle. As $R_{\mathrm{eff}}(1,2)=\frac34$,
+$\hat t_2-\hat t_1$ has the standard deviation $\sigma\sqrt{3/8}\approx0.61\,\sigma$.
+
+Often, however, lags are known only
 modulo a period $T$ (the time of day, the phase of a periodic signal, a periodic location index).
 Then the offsets live on the circle $\R/T\Z$, least squares on the real line fails because of
 wrap-around, and the problem becomes an instance of \emph{group synchronization}, which Singer
@@ -1021,22 +1070,29 @@ of (c) is $0.834$, and $\eta_{1000}\approx0.857$; for $n=10^4$ the first bound i
 $n=10^5$ and $p=0.7$ ($\varphi=0.3$) it is $0.166$. In five simulated replications with $n=1000$,
 $p=\frac12$ and offsets drawn uniformly on $[0,24)$, Algorithm~\ref{alg:star:sync} achieved phase
 errors $\min_c\norm{\hat v-cz/\sqrt n}$ between $0.053$ and $0.056$, the median error of the
-estimated offsets (after the common shift) was about $0.08$ hours and the largest between $0.35$ and
-$0.54$ hours, and $\norm W_{\mathrm{op}}$ was about $54$, close to $2\sqrt{n(1-\varphi^2)}\approx54.8$: the guarantee
-is valid but conservative by about one order of magnitude, the loss coming from the logarithmic
-factor of the matrix Bernstein inequality and from the constant of Lemma~\ref{lem:star:dk}.
+estimated offsets (after the common shift) was about $0.08$ hours and the largest between $0.34$ and
+$0.41$ hours, and $\norm W_{\mathrm{op}}$ was about $54$, close to $2\sqrt{n(1-\varphi^2)}\approx54.8$: the guarantee
+is valid but conservative by about one order of magnitude, the loss coming from the logarithm in the
+matrix Bernstein inequality and the constant of Lemma~\ref{lem:star:dk}.
 \end{example}
 
 \begin{remark}[Pulsar timing as clock synchronization]\label{rem:star:pulsar}
 Navigation \emph{``based on X-ray pulsar capture''} \cite[p.~2]{FP} measures arrival-time offsets of
-periodic signals, each of which is known only modulo the pulse period, so that its measurements live
-on a circle $\R/P\Z$ as in Theorem~\ref{thm:star:modt}. The information about a single offset carried
-by a photon stream is computed in \cite[Proposition~3.52]{FF2}: for a Poisson stream with intensity
-$b+a\,g(t-\theta)$ with a $P$-periodic profile $g$, observed during $K$ periods, the Fisher information
-is $KJ$ for a constant $J$ determined by $a$, $b$ and $g$, and every unbiased estimator of the offset
-has variance at least $1/(KJ)$; with several pulsars the position is
-identifiable if and only if their directions span $\R^3$. Spacecraft navigation with pulsars is
-studied in \cite{Deng2013}.
+periodic signals, each known only modulo the pulse period, so that its measurements live on a circle
+$\R/P\Z$ as in Theorem~\ref{thm:star:modt}. By \cite[Proposition~3.52]{FF2}, a Poisson photon stream
+with intensity $b+a\,g(t-\theta)$, $g$ being $P$-periodic, observed during $K$ periods carries the
+Fisher information $KJ$ about $\theta$, with a constant $J$ determined by $a$, $b$, $g$ and $P$, so
+every unbiased estimator of the offset has variance at least $1/(KJ)$; for pulsars in the directions
+$u_1,\dots,u_k\in\R^3$ with offsets $\theta_j(x)=\theta_j^0+\ip{u_j}x/\mathsf c$ depending on the
+position $x\in\R^3$, the Fisher information matrix for $x$ is positive definite if and only if the
+directions with positive information span $\R^3$, and if the directions do not span $\R^3$, positions
+differing by a vector orthogonal to all of them induce the same law of the observations. Spanning
+does not give global identification: as the intensities are periodic, $x$ and $x+w$ also induce the
+same law whenever each $\ip{u_j}w/\mathsf c$ is an integer multiple of the period $P_j$ of pulsar $j$. For
+three linearly independent directions these $w$ form a lattice $\Lambda$ of rank $3$, and $x$ is
+identified only modulo $\Lambda$, as the offsets of Theorem~\ref{thm:star:modt} are identified only up
+to a common shift modulo $T$, unless $x$ is a priori known to lie in a set that meets every coset
+$y+\Lambda$ at most once. Spacecraft navigation with pulsars is studied in \cite{Deng2013}.
 \end{remark}
 
 \Para{\thesection.7. Clusters of data-nodes: the stochastic block model.} When the dependence graph of
@@ -1453,8 +1509,7 @@ standard deviation by the delta method), and the slope of $X_5$ on $X_2$ adjuste
 (Proposition~\ref{prop:star:parents}) averaged $0.750$ for $N=10^4$. If instead
 $\mathbf B_{52}=-0.625$, then $\tau_{51}=0$ and $\Sigma_{15}=\omega_1\tau_{51}=0$: two routes cancel, and
 $X_1,X_5$ are uncorrelated although the arc $D_1\to D_5$ is present. Such failures of
-\emph{faithfulness} lie on the zero set of the polynomial $\mathbf B_{51}+\mathbf B_{52}\mathbf B_{21}$,
-a Lebesgue null set.
+\emph{faithfulness} lie on the Lebesgue null set where $\mathbf B_{51}+\mathbf B_{52}\mathbf B_{21}=0$.
 \end{example}
 
 \begin{proposition}[Adjustment for the parents; consistent estimation]\label{prop:star:parents}
@@ -1643,7 +1698,8 @@ $O(n+\abs{A_{\mathcal G}})$ operations. PageRank to $\ell^1$-accuracy $\rho$ nee
 HodgeRank contrast has variance $2\sigma^2/n$; with $m$ comparisons the mean contrast variance is
 $\ge\sigma^2(n-1)/m$ by \eqref{eq:star:aopt}, so budgets must grow linearly in $n$, and the star design
 loses a factor tending to $2$. The bound \eqref{eq:star:phaseerror} is $O(\varphi^{-1}\sqrt{\log n/n})$:
-more data-nodes make synchronization easier. The thresholds of Theorem~\ref{thm:star:sbm} concern the
+more data-nodes make synchronization easier. Two-way lags on $K_n$ give offset contrasts of variance
+$\sigma^2/n$, biased for every $n$ by asymmetric delays (Proposition~\ref{prop:star:delay}). The thresholds of Theorem~\ref{thm:star:sbm} concern the
 average degree (of order $\log n$ for exact, $1$ for weak recovery), and spectral bisection misclassifies a
 fraction $O(\log n/n)$ (Proposition~\ref{prop:star:bisection}). The 1-WL bound of Theorem~\ref{thm:star:wl} is
 free of $n$; the depth must reach the longest informative path (Proposition~\ref{prop:star:local}).

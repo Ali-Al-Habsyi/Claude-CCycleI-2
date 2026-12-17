@@ -1,0 +1,860 @@
+% =====================================================================
+%  Formal File III, Section 9 (s09_continuum): the continuum as data.
+%  No local macros are defined in this section.
+% =====================================================================
+\PartTitle{THE CONTINUUM AS DATA}{FUNCTIONAL DATA, GAUSSIAN PROCESSES, OPTIMAL TRANSPORT, TOPOLOGICAL DATA ANALYSIS, OPERATOR LEARNING AND DIFFUSION MODELS}\label{sec:continuum}
+
+\Para{Correspondence with \FP.} Among the directions forward of \FP{} are \emph{``Continuum
+supremacy (analogous to 'Quantum Supremacy'). Continuum computing.''} \cite[p.~16]{FP} and
+\emph{``Representation with $\infty$-information density, as $\Df$ has $\infty$-information density.
+Computation must have throughput-level $\infty$.''} \cite[pp.~16--17]{FP}. The datum $\Df$ is to be
+moved between two realms: \emph{``Consider interface, or portal, between simulation in full
+continuity, as captured by reality (or universe), or simulation in partial discretization, as
+captured by simulation science, to transition from one to the other.''} and \emph{``For practical
+demonstration apply portal for transition from continuum to dicrete realm. For research in paradigm
+of continuum computation as benchmarked by conventional paradigms of computing, apply portal for
+transition from discrete realm to continuum.''} \cite[p.~17]{FP}. The Quick Notes of the same page
+state that \emph{``Information density $\Df$ is without bound.''}, name a \emph{``Mathematics of the
+continuum''}, and recall continuity: \emph{``(Essential to the interface Realms Discrete/Continuous is
+the notion of continuity, most variants of which are slight variations of the definition: $f$ is
+continuous at $a$ if $[\forall\epsilon>0:\exists\delta>0:|x-a|<\delta\Longrightarrow
+|f(x)-f(a)|<\epsilon]$). We seek to generalize. How might such a generalization read? In continuum
+observing do we seek to extract data $\Df$, infinitely progressive in level of detail from where
+data-extraction occurs.''} They continue with \emph{``Complex Analysis: formulation traversal
+Mandelbrot set, Analysis on Manifolds: Greene's Theorem. Algebra of differentials d. Assume first
+observal with infinite capacity and deduce therefrom. (Oculary) Restrictive parametrics in e.g.,
+Extent of scope, Definition of Data-capture, (point-wise, or, e.g., Manifold-encoding) (Statistics
+over Machinal Configurations) Representations of $\Df$, Information throughput.''} and ask for
+algorithms: \emph{``Assume perfect machine machine, the ideal scenario. All capacity for information
+storage and implementation of restrictive parameters. Required are algorithms of the continuum. One
+route of construction Mathematical Machine. Define Mathematical Machine in mathematical terms, and
+deduce all further.''}, \emph{``This gives Mathematical Ocular, by assembly of continuum observer,
+continuum computer. Research. Algorithms of the continuum, Extraction of data from the continuum,
+Formulation Mathematical Machine, Continuum Learning: Learning over the continuum, The statistics of
+the continuum.''} \cite[p.~17]{FP}. The right notions are to be sought along \emph{``Line
+$\rightarrow$ Manifolds, Stochastic processes $\rightarrow$ Manifold Stochastic Fluctuation processes
+for initialization modeling $\Df$''} \cite[p.~18]{FP}, and two specifications are requested:
+\emph{``Analysis on manifolds $\rightarrow$ Specification definition '$\Df$ as a continuum'.''} and
+\emph{``Stochastics $\rightarrow$ Specification definition 'Statistics of the continuum $\Df$'.''},
+the first of which is also sub-problem 8, \emph{``Specification definition '$\Df$ as a
+continuum'{}''} \cite[p.~19]{FP}.
+
+These passages are replaced by the following formal objects. ``$\Df$ as a continuum'' is a
+\emph{functional datum}, a random element of a function space that is observed only through finitely
+many noisy functionals (Definition~\ref{def:continuum:fdata}), and ``the statistics of the
+continuum'' is inference about such data from finitely many samples with errors measured in a
+function-space norm (Definition~\ref{def:continuum:statcont}). The portal from the continuum to the
+discrete realm is data capture: nets, sampling and quadrature, controlled by the moduli of the
+$\varepsilon$-$\delta$ definition, and costing $\varepsilon^{-d}$ data on a $d$-dimensional
+continuum of locations (\thesection.2--\thesection.3, Theorem~\ref{thm:continuum:lipentropy}). The
+portal back is reconstruction, whose worst-case error is computed exactly for kernel interpolation
+(Proposition~\ref{prop:continuum:power}); ``Definition of Data-capture, (point-wise, or, e.g.,
+Manifold-encoding)'' becomes the comparison of point evaluations with general linear information
+(Theorem~\ref{thm:continuum:optinfo}); ``infinitely progressive in level of detail'' becomes
+coarse-to-fine estimation with a resolution level that grows with the sample size
+(Proposition~\ref{prop:continuum:histogram}); and the ``traversal Mandelbrot set'' becomes a Monte
+Carlo problem whose error has a bias term in the depth and a variance term in the sample size
+(Proposition~\ref{prop:continuum:mandelbrot}). Functional data analysis (\thesection.5), Gaussian
+processes (\thesection.6), optimal transport between the laws of data-nodes (\thesection.7) and
+topological data analysis (\thesection.8) supply the ``Mathematics of the continuum'' as it is
+practised on data; manifold-valued data are the data-side reading of ``Manifold Stochastic
+Fluctuation processes'' (\thesection.9); the ``Mathematical Machine'' and ``Continuum Learning''
+become operator learning (\thesection.10); and diffusion models are a portal from noise to data
+along a continuum of noise levels (\thesection.11). The unbounded ``information density'' and the
+``throughput-level $\infty$'' are answered by the fact that finitely many noisy observations carry
+finite information, which limits the resolution at which a continuum can be reconstructed
+(\thesection.12).
+
+Results of \FFI{} and \FFII{} are restated where they are used and are not proved again. The
+mathematical continuum ($\varepsilon$-entropy, sampling, Green's theorem, the Mandelbrot traversal
+and its decidability) is treated in \cite[Section~9]{FF1}; its stochastic side (stochastic calculus,
+realized variance and the observer with infinite capacity, Gaussian channels and the Mathematical
+Ocular) is treated in \cite[Section~9]{FF2}, and we cite these results by number. Kernel methods
+and diffusion-map embeddings are in Section~\ref{sec:highdim}; the Millennium Prize Problems named
+on the same pages of \FP{} are stated in Section~\ref{sec:millennium}, and nothing in this section
+bears on them.
+
+\Para{Standing notation.} $D$ is a compact metric space, usually $[0,1]^m$ or a closed manifold,
+with a finite Borel measure $\nu$ (Lebesgue measure unless stated otherwise); $C(D)$ carries the
+supremum norm $\norm f_\infty$, and $L^2=L^2(D,\nu)$. For vectors, $\norm\cdot$ is the Euclidean
+norm and $\norm x_\infty=\max_i\abs{x_i}$. For a subset $K$ of a metric space $(E,\rho)$ and
+$\varepsilon>0$, $N(\varepsilon,K)$ is the covering number of \cite[Definition~9.2]{FF1}: the least
+number of closed $\rho$-balls of radius $\varepsilon$, with centres anywhere in $E$, that cover $K$
+($\infty$ if there is no finite cover); $\log N(\varepsilon,K)$ is the \emph{metric entropy}, and
+$\log_2N(\varepsilon,K)$ is the $\varepsilon$-entropy $H_\varepsilon(K)$ of \FFI. The modulus of
+continuity of $f\colon(X,\rho_X)\to(Y,\rho_Y)$ is $\omega_f(\delta)=\sup\{\rho_Y(f(x),f(x')):
+\rho_X(x,x')\le\delta\}$ \cite[Definition~9.13(a)]{FF1}. $\omega_d=\pi^{d/2}/\Gamma(d/2+1)$ is the
+volume of the Euclidean unit ball of $\R^d$, and $P_N=N^{-1}\sum_{i\le N}\delta_{X_i}$ is the
+empirical measure of a sample $X_1,\dots,X_N$. In a separable real Hilbert space $\Hil$, $x\otimes
+y\colon h\mapsto\ip yhx$, and $\norm\cdot_{\mathrm{HS}}$, $\norm\cdot_{\mathrm{op}}$ are the
+Hilbert--Schmidt and operator norms. A \emph{kernel} on a set $T$ is a symmetric positive
+semidefinite function $k\colon T\times T\to\R$, with reproducing-kernel Hilbert space $\Hc_k$
+\cite[Definition~8.47]{FF1}. For vectors of equal length, $a\oslash b$ is the entrywise quotient,
+and $\mathbf 1$ is a vector of ones.
+
+\Para{\thesection.1. The continuum as a datum.} A database never holds a function; it holds
+finitely many numbers obtained from one. The two specifications requested in \cite[p.~19]{FP} are
+therefore made with the acquisition built in.
+
+\begin{definition}[Functional datum: $\Df$ as a continuum, in data-science terms]\label{def:continuum:fdata}
+Let $E$ be a separable Banach space of real functions on $D$, or of $\nu$-classes of such
+functions, such as $C(D)$, $L^2(D,\nu)$, a Sobolev space or a separable reproducing-kernel Hilbert
+space $\Hc_k$.
+\begin{enumerate}
+\item[(a)] A \emph{functional datum} is a random element $X\colon(\Omega,\Fc,\Prob)\to(E,\Bor(E))$;
+a \emph{functional dataset} is a family $X_1,\dots,X_N$ of functional data, \iid{} copies of $X$ or
+the records of $N$ data-nodes. For $E=C(D)$ a functional datum is the same object as a process with
+continuous paths, because $\Bor(C(D))$ is generated by the evaluations $f\mapsto f(t)$.
+\item[(b)] A functional datum is \emph{observed through finitely many noisy functionals}: the
+record of $X_i$ is $O_{ij}=\ell_{ij}(X_i)+\varepsilon_{ij}$, $1\le j\le m_i$, where the $\ell_{ij}$
+are continuous linear functionals on $E$ and the noise variables $\varepsilon_{ij}$ are centred and
+independent of $(X_i)_i$. \emph{Point-wise capture} uses evaluations $\ell(f)=f(t)$, which are
+continuous on $C(D)$ and on $\Hc_k$ but not defined on $L^2$; \emph{linear} (or encoding) capture
+uses general functionals, such as $\ell(f)=\ip f\varphi_{L^2}$ for a test function $\varphi$. The
+design $(\ell_{ij})$ is \emph{dense} if $\min_im_i\to\infty$ with $N$ and \emph{sparse} if the
+$m_i$ stay bounded; it may be random, independent of the data, or adaptive.
+\item[(c)] A \emph{measure-valued datum} is a random element of the space $\Pc(S)$ of Borel
+probability measures on a compact metric space $S$, with the Wasserstein distance $\Wass_1$ of
+\thesection.7; it is observed through finitely many points drawn from it.
+\end{enumerate}
+\end{definition}
+
+\begin{definition}[Statistics of the continuum]\label{def:continuum:statcont}
+A \emph{problem of the statistics of the continuum} consists of
+\begin{enumerate}
+\item[(i)] a \emph{model} $\mathcal P$, a set of laws of a functional or measure-valued datum $\Df$
+as in Definition~\ref{def:continuum:fdata}, with values in a separable metric space $(E,\rho_E)$;
+\item[(ii)] an \emph{acquisition scheme}: $N$ data $\Df^{(1)},\dots,\Df^{(N)}$, \iid{} with law
+$P\in\mathcal P$ (possibly $N=1$), each observed through finitely many noisy functionals, or
+through finitely many points drawn from it, so that the data form a random element $O$ of a
+standard Borel space with a law $Q_P$ determined by $P$;
+\item[(iii)] a \emph{target} $\theta\colon\mathcal P\to(F,\norm\cdot_F)$, with $F$ a space of
+functions, operators or measures: the mean function in $L^2$, the covariance operator in the
+Hilbert--Schmidt norm, a regression operator, the datum itself, or its law in $\Wass_1$;
+\item[(iv)] a loss $\norm{\hat\theta-\theta(P)}_F^r$, $r\ge1$, for estimators $\hat\theta$, i.e.\
+maps from the space of $O$ to $F$ for which the loss is measurable.
+\end{enumerate}
+The \emph{minimax risk} is $\mathfrak M_N=\inf_{\hat\theta}\sup_{P\in\mathcal P}\E_P\norm{\hat\theta
+(O)-\theta(P)}_F^r$, and the \emph{rate of continuum learning} is the order of $\mathfrak M_N$ as
+$N$ and the number of functionals per datum grow. The minimal assumptions under which these objects
+are defined and the problem is solvable are: (A1) $E$ and $F$ are separable and $\Df$ is Borel
+measurable, so that laws, samples and conditional laws exist; (A2) the acquisition functionals are
+measurable, and the law of the noise is known or modelled; (A3) moments: $\E\norm{\Df}^2<\infty$
+for means and covariance operators, $\E\norm{\Df}^4<\infty$ for root-$N$ rates of covariance
+operators; (A4) a priori compactness: $\theta(\mathcal P)$ is totally bounded in $F$; (A5)
+identifiability: $\theta(P)$ is a function of $Q_P$.
+\end{definition}
+
+\begin{remark}[Why the assumptions]\label{rem:continuum:assumptions}
+Without (A1) a ``sample of functions'' has no law; without (A5) no amount of data determines the
+target. (A4) cannot be dropped: if $\mathcal P$ contains the laws of $f+$ noise for all $f$ in the
+closed unit ball of $L^2(M)$ of a closed manifold $M$, observed through the Gaussian-field lens with
+all channels, then no estimator is uniformly consistent \cite[Theorem~9.57(b)]{FF1}, whereas on
+Sobolev balls the minimax rate is $(\sigma^2/N)^{2s/(2s+m)}$ \cite[Theorem~9.57(a)]{FF1}; the metric
+entropy of the class determines such rates \cite[Remark~9.58]{FF1}. The mathematical and the
+stochastic versions of Definition~\ref{def:continuum:fdata} are \cite[Definition~9.1]{FF1} (with a
+data extraction at resolution $\varepsilon$ with $b$ bits) and \cite[Definition~9.1]{FF2} (with the
+sampling lens of a path). For a continuum of nodes, regime (R5) of
+Definition~\ref{def:prelim:nodes}, the nodes must be \emph{sampled}: by \cite[Proposition~9.66]{FF2},
+if $(I,\mathcal I,\lambda)=([0,1],\Bor([0,1]),\text{Lebesgue})$ is the space of nodes and
+$f\colon I\times\Omega\to\R$ is jointly measurable with $\int_I\E f(i,\cdot)^2\lambda(\dd i)<\infty$
+and $f(i,\cdot)$, $f(j,\cdot)$ uncorrelated for $i\ne j$, then $f(i,\cdot)=\E f(i,\cdot)$ almost
+surely for $\lambda$-almost every $i$. A jointly measurable continuum of independent node data is
+therefore degenerate, and we model a continuum of nodes by a probability space of node types from
+which $n$ nodes are drawn (\thesection.7, Proposition~\ref{prop:continuum:multiscale}).
+\end{remark}
+
+\begin{example}[Three problems of the statistics of the continuum]\label{ex:continuum:three}
+(a) Mean and covariance of curves: $E=F=L^2[0,1]$ for the mean, $F$ the Hilbert--Schmidt
+operators for the covariance; $N$ curves observed on $m$ grid points each with noise
+(\thesection.5). (b) A field at locations: $N=1$, $\Df=f$ a realization of a Gaussian process on an
+arbitrary index set, observed at $t$ design points with Gaussian noise; the target is $f$ itself,
+and the posterior is computed in \thesection.6. (c) Comparison of two data-nodes: $\Df=(P,Q)$ a
+pair of laws on $S\subseteq\R^d$, observed through $N$ points from each; the target is
+$\Wass_1(P,Q)$, estimated at the rate $N^{-1/d}$ for $d\ge3$ (Theorem~\ref{thm:continuum:wrate}).
+\end{example}
+
+\Para{\thesection.2. Continuity, nets and the price of a continuum of locations.} For maps between
+metric spaces the $\varepsilon$-$\delta$ definition quoted from \cite[p.~17]{FP} is equivalent to
+the topological definition (preimages of neighbourhoods of $f(a)$ are neighbourhoods of $a$) and to
+sequential continuity \cite[Proposition~9.11]{FF1}. \FP{} asks how a generalization might read; for
+data the useful generalization is quantitative. A map is uniformly continuous if and only if
+$\omega_f(\delta)\to0$ as $\delta\downarrow0$, and $\alpha$-H\"older with constant $L$ if
+$\omega_f(\delta)\le L\delta^\alpha$ \cite[Definition~9.13(a)]{FF1}. The modulus of continuity is
+exactly the quantity that converts finitely many values into knowledge of a function.
+
+\begin{remark}[Correction to {\cite[p.~17]{FP}}]\label{rem:continuum:quantifier}
+In the formula of \FP{} the variable $x$ is free. The intended reading is $\forall\varepsilon\,
+\exists\delta\,\forall x$. The order of the quantifiers matters: $\forall\varepsilon\,\forall x\,
+\exists\delta:(|x-a|<\delta\Rightarrow|f(x)-f(a)|<\varepsilon)$ holds for every function $f$ (take
+$\delta=|x-a|$ if $x\ne a$), and uniform continuity is $\forall\varepsilon\,\exists\delta\,\forall
+x,a$. This correction is \cite[Remark~9.12]{FF1} and \cite[Remark~9.4]{FF2}; we restate it because
+the quantitative versions below depend on the correct order.
+\end{remark}
+
+For a finite set $X=\{x_1,\dots,x_n\}$ in a metric space $(D,\rho)$, the \emph{fill distance} is
+$h_X=\sup_{x\in D}\min_{i\le n}\rho(x,x_i)$, and $X$ is an \emph{$\varepsilon$-net} of $D$ if
+$h_X\le\varepsilon$. For $f$ defined on $D$, the \emph{nearest-neighbour interpolant} is $\hat
+f(x)=f(x_{i(x)})$, where $i(x)$ is the smallest index $i$ minimizing $\rho(x,x_i)$.
+
+\begin{proposition}[A function known on a net]\label{prop:continuum:netinterp}
+Let $X$ be a finite $\varepsilon$-net of a metric space $(D,\rho)$ and let $f,g\colon D\to Y$ take
+values in a metric space $(Y,\rho_Y)$.
+\begin{enumerate}
+\item[(a)] $\sup_{x\in D}\rho_Y(\hat f(x),f(x))\le\omega_f(\varepsilon)$.
+\item[(b)] If $f=g$ on $X$ and $\omega_f,\omega_g\le\omega$ for a function $\omega$, then
+$\sup_{x\in D}\rho_Y(f(x),g(x))\le2\omega(\varepsilon)$.
+\item[(c)] For real-valued functions and the Lipschitz modulus $\omega(\delta)=\delta$, both bounds
+are attained when $\varepsilon=h_X$: the function $g=\dist(\cdot,X)$ satisfies $\hat g=0$ and
+$\sup_x\abs{g-\hat g}=h_X$, and $g$ and $-g$ agree on $X$ with $\sup_x\abs{g-(-g)}=2h_X$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) For $x\in D$, $\rho(x,x_{i(x)})=\min_i\rho(x,x_i)\le h_X\le\varepsilon$, hence
+$\rho_Y(f(x),f(x_{i(x)}))\le\omega_f(\varepsilon)$. (b) With $x_i=x_{i(x)}$,
+$\rho_Y(f(x),g(x))\le\rho_Y(f(x),f(x_i))+\rho_Y(g(x_i),g(x))\le2\omega(\varepsilon)$. (c) $g$ is
+$1$-Lipschitz and vanishes on $X$, so $\hat g=0$ and $\sup_x\abs{g(x)}=h_X$; the same holds for
+$-g$, and $\abs{g-(-g)}=2g$.
+\end{proof}
+
+For the piecewise linear interpolation of a path on a partition $\pi$ of $[0,T]$, the analogue of
+(a) is $\norm{I_\pi\Pi_\pi x-x}_\infty\le\omega_x(|\pi|)$ \cite[Proposition~9.2(a)]{FF2}. When the
+net is a random sample, its fill distance is governed by the intrinsic dimension
+\cite[Proposition~8.40]{FF1}: \emph{let $P$ be a Borel probability measure on $\R^d$ with support
+$M$, and let $m,c,h_0>0$ satisfy $P(\bar B(x,h))\ge ch^m$ for $x\in M$ and $0<h\le h_0$; let
+$X_1,\dots,X_N$ be \iid{} $P$, $N\ge3$, $\delta\in(0,1)$ and
+$h_N=(\ln(2^mN/\delta)/(cN))^{1/m}\le h_0$. With probability at least $1-\delta$, every $x\in M$ is
+within $2h_N$ of the sample, and every $L$-Lipschitz $f$ satisfies $\sup_{x\in M}\abs{\hat
+f(x)-f(x)}\le2Lh_N$.} We do not reproduce the proof. The ambient dimension $d$ does not enter; the
+intrinsic dimension $m$ does, through $h_N\approx N^{-1/m}$. The next theorem shows that this price
+cannot be avoided on a $d$-dimensional continuum of locations, by any method.
+
+Let $\mathcal L_d$ be the class of functions $f\colon[0,1]^d\to\R$ with $\abs{f(x)-f(y)}\le\norm{x-
+y}_\infty$ and $\norm f_\infty\le1$, a subset of $C([0,1]^d)$ with the supremum norm. A
+\emph{deterministic algorithm with $n$ evaluations} chooses $x_1\in[0,1]^d$, then
+$x_j=\chi_j(f(x_1),\dots,f(x_{j-1}))$ for $2\le j\le n$ (adaptively), and outputs
+a bounded function $\phi(f(x_1),\dots,f(x_n))\colon[0,1]^d\to\R$, for arbitrary maps $\chi_j$
+and $\phi$; $n(\varepsilon)$ is the least $n$ for which some such algorithm has
+$\sup_{f\in\mathcal L_d}\norm{f-\phi(f(x_1),\dots,f(x_n))}_\infty\le\varepsilon$.
+
+\begin{theorem}[Metric entropy and information complexity of Lipschitz functions]\label{thm:continuum:lipentropy}
+Let $d\ge1$.
+\begin{enumerate}
+\item[(a)] For every $\varepsilon\in(0,1)$, with $J=\lceil2/\varepsilon\rceil$,
+\begin{equation}\label{eq:continuum:lipub}
+\log N(\varepsilon,\mathcal L_d)\le(J+1)^d\log3+\log(2J+1),
+\end{equation}
+and the centres of a covering of this cardinality can be chosen in $\mathcal L_d$.
+\item[(b)] For every $\varepsilon\in(0,\frac12)$, with $k=\lceil1/(2\varepsilon)\rceil-1\ge1$,
+$\log N(\varepsilon,\mathcal L_d)\ge k^d\log2$. Hence
+$(\frac1{2\varepsilon}-1)^d\log2\le\log N(\varepsilon,\mathcal L_d)\le(\frac2\varepsilon+2)^d\log3+
+\log(\frac4\varepsilon+3)$, and the metric entropy is of order $\varepsilon^{-d}$.
+\item[(c)] For every $\varepsilon\in(0,\frac12)$, $(\lceil1/(2\varepsilon)\rceil-1)^d\le
+n(\varepsilon)\le\lceil1/(2\varepsilon)\rceil^d$; the upper bound is attained by nearest-neighbour
+interpolation at the centres of the cubes of a regular grid.
+\item[(d)] The uniform bound is necessary: the class of all $f\colon[0,1]^d\to\R$ with $\abs{f(x)-
+f(y)}\le\norm{x-y}_\infty$ contains the constants and has $N(\varepsilon,\cdot)=\infty$ for every
+$\varepsilon>0$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(a) Let $G=\{0,1/J,\dots,1\}^d$, a grid of mesh $1/J\le\varepsilon/2=:h$ with $(J+1)^d$ points, and
+call two points of $G$ adjacent if they differ by $1/J$ in exactly one coordinate. Fix a spanning
+tree $\mathcal T$ of the resulting connected graph, rooted at $0$; it has $(J+1)^d-1$ edges. For
+$f\in\mathcal L_d$ let $q_f(g)=\lfloor f(g)/h\rfloor$, $g\in G$. If $g,g'$ are adjacent, then
+$\abs{f(g)/h-f(g')/h}\le1$, and floors of two reals at distance at most $1$ differ by at most $1$,
+so $q_f(g')-q_f(g)\in\{-1,0,1\}$. Since $\abs{f(0)}\le1$, $q_f(0)$ is one of the
+$\lfloor1/h\rfloor+\lceil1/h\rceil+1\le2J+1$ integers in $[\lfloor-1/h\rfloor,\lfloor1/h\rfloor]$.
+The code $q_f$ is determined by $q_f(0)$ and its increments along the edges of $\mathcal T$, so at
+most $(2J+1)3^{(J+1)^d-1}$ codes occur. If $q_f=q_{f'}$, then $\abs{f(g)-f'(g)}<h$ for every $g\in G$;
+every $x\in[0,1]^d$ has a grid point $g$ with $\norm{x-g}_\infty\le1/(2J)\le h/2$, so
+$\abs{f(x)-f'(x)}\le\abs{f(x)-f(g)}+\abs{f(g)-f'(g)}+\abs{f'(g)-f'(x)}<h/2+h+h/2=\varepsilon$, and,
+the supremum of the continuous function $\abs{f-f'}$ on the compact cube being attained,
+$\norm{f-f'}_\infty<\varepsilon$. Choosing one member of each occurring code class gives a covering
+of $\mathcal L_d$ by closed balls of radius $\varepsilon$ with centres in $\mathcal L_d$, and
+\eqref{eq:continuum:lipub} follows.
+
+(b) Since $k<1/(2\varepsilon)$, $\varepsilon':=1/(2k)>\varepsilon$. The $k^d$ closed cubes
+$Q_c=\{x:\norm{x-c}_\infty\le\varepsilon'\}$ with centres $c\in(\{1,3,\dots,2k-1\}/(2k))^d$ cover
+$[0,1]^d$ and have pairwise disjoint interiors; let $F=\bigcup_c\partial Q_c$, and for $\tau\in\{-1,1\}^{k^d}$ put
+$f_\tau(x)=\tau_c\,b_c(x)$ for $x\in Q_c$, where $b_c(x)=\varepsilon'-\norm{x-c}_\infty$; this is
+well defined because $b_c=0$ on $\partial Q_c$. For $x\in Q_c$, every point $z\in\partial Q_c$ has
+$\norm{z-x}_\infty\ge\varepsilon'-\norm{x-c}_\infty$, with equality for a suitable $z$, and every segment from $x$ to a point outside $Q_c$ meets $\partial Q_c$, while $F\cap Q_c=\partial Q_c$
+because the interiors are disjoint; hence $\abs{f_\tau(x)}=b_c(x)=
+\dist_\infty(x,F)$, a $1$-Lipschitz function. If $x,y$ lie in a common cube $Q_c$, then
+$\abs{f_\tau(x)-f_\tau(y)}=\abs{b_c(x)-b_c(y)}\le\norm{x-y}_\infty$. Otherwise, with $x\in Q_c$ and
+$y\notin Q_c$, the segment $[x,y]$ contains a point $z\in\partial Q_c\subseteq F$, and
+$\abs{f_\tau(x)-f_\tau(y)}\le\dist_\infty(x,F)+\dist_\infty(y,F)\le\norm{x-z}_\infty+
+\norm{z-y}_\infty=\norm{x-y}_\infty$, the last equality because $z$ lies on the segment. Thus
+$f_\tau\in\mathcal L_d$ (also $\norm{f_\tau}_\infty=\varepsilon'\le\frac12$). For $\tau\ne\tau'$,
+choose $c$ with $\tau_c\ne\tau'_c$; then $\norm{f_\tau-f_{\tau'}}_\infty\ge\abs{f_\tau(c)-
+f_{\tau'}(c)}=2\varepsilon'>2\varepsilon$. A closed ball of radius $\varepsilon$ contains at most
+one $f_\tau$, so $N(\varepsilon,\mathcal L_d)\ge2^{k^d}$. The two-sided bound follows from
+$k\ge\frac1{2\varepsilon}-1$ and $J\le\frac2\varepsilon+1$.
+
+(c) Upper bound: with $m=\lceil1/(2\varepsilon)\rceil$, the $m^d$ centres of the cubes of side
+$1/m$ form a set $X$ with $h_X\le1/(2m)\le\varepsilon$ in the norm $\norm\cdot_\infty$, and
+Proposition~\ref{prop:continuum:netinterp}(a) gives $\norm{\hat f-f}_\infty\le\omega_f(\varepsilon)\le
+\varepsilon$ for $f\in\mathcal L_d$. Lower bound: let an algorithm with $n<k^d$ evaluations be given,
+and let $x_1,\dots,x_n$ be the points it evaluates on the input $f=0$, with output $g_0$. Each $x_j$
+lies in the interior of at most one cube $Q_c$, so some interior contains none of them. The
+functions $\pm b_c$ (extended by $0$ outside $Q_c$) belong to $\mathcal L_d$ by (b) and vanish
+outside the interior of $Q_c$, so on both inputs the algorithm observes only zeros, evaluates the
+same points and returns $g_0$. Since $2b_c=(b_c-g_0)-(-b_c-g_0)$, one of $\norm{\pm b_c-g_0}_\infty$
+is at least $\norm{b_c}_\infty=\varepsilon'>\varepsilon$. Hence $n(\varepsilon)\ge k^d$.
+
+(d) Given functions $g_1,\dots,g_M$, choose $a>\varepsilon+\max\{\norm{g_i}_\infty:g_i\text{
+bounded}\}$ (a maximum over the empty set being $0$); the constant $a$ is in the class and $\norm{a-g_i}_\infty>\varepsilon$ for every $i$.
+\end{proof}
+
+The case $d=1$ with the normalization $f(0)=0$ and explicit constants is
+\cite[Proposition~9.6]{FF1}: there $\lceil1/\varepsilon\rceil-1\le H_\varepsilon\le\lceil2/
+\varepsilon\rceil\log_23$. The general theorem of Kolmogorov and Tikhomirov
+\cite{KolmogorovTikhomirov1959}, restated as \cite[Theorem~9.7]{FF1}, gives the information exponent
+$m/s$ for functions on $[0,1]^m$ whose derivatives of order $r$ are $\alpha$-H\"older, $s=r+\alpha$:
+smoothness lowers the exponent from $m$ to $m/s$, but on a continuum of locations the entropy always
+grows polynomially in $1/\varepsilon$, without bound. Part (c) is the recovery counterpart of
+\cite[Theorem~9.58(a)]{FF2}, where integration of $1$-Lipschitz functions by deterministic
+algorithms is shown to need $N\ge\frac12(4\varepsilon)^{-d}$ evaluations.
+
+\begin{corollary}[Sample complexity of learning on a continuum of locations]\label{cor:continuum:erm}
+Let $Z=(X,Y)$ take values in $[0,1]^d\times[-1,1]$ with an arbitrary law $P$, let
+$\ell(f,(x,y))=\frac14(f(x)-y)^2$, which lies in $[0,1]$ for $f\in\mathcal L_d$, and for
+$\varepsilon\in(0,1)$ let $\Hc_\varepsilon\subseteq\mathcal L_d$ be the set of centres of
+Theorem~\ref{thm:continuum:lipentropy}(a) at radius $\varepsilon/2$. For $\delta\in(0,1)$, with
+probability at least $1-\delta$ over a sample of size $N$, every empirical risk minimizer $\hat h$
+over $\Hc_\varepsilon$ satisfies
+\[\Risk_P(\hat h)\le\inf_{f\in\mathcal L_d}\Risk_P(f)+\frac\varepsilon2+\sqrt{\frac{2\log(2\abs
+{\Hc_\varepsilon}/\delta)}N},\qquad\log\abs{\Hc_\varepsilon}\le(\lceil4/\varepsilon\rceil+1)^d\log3+
+\log(2\lceil4/\varepsilon\rceil+1).\]
+Consequently $N\ge8\log(2\abs{\Hc_\varepsilon}/\delta)/\varepsilon^2=O(\varepsilon^{-(d+2)})$
+samples give excess risk at most $\varepsilon$.
+\end{corollary}
+
+\begin{proof}
+For $f\in\mathcal L_d$ choose $g\in\Hc_\varepsilon$ with $\norm{f-g}_\infty\le\varepsilon/2$. Then
+$\abs{\ell(f,z)-\ell(g,z)}=\frac14\abs{f(x)-g(x)}\abs{f(x)+g(x)-2y}\le\frac14\cdot\frac\varepsilon2
+\cdot4$, so $\min_{\Hc_\varepsilon}\Risk_P\le\inf_{\mathcal L_d}\Risk_P+\varepsilon/2$. The agnostic
+part of Theorem~\ref{thm:prelim:finite}(b), applied to the finite class $\Hc_\varepsilon$, gives the
+bound, and the cardinality is \eqref{eq:continuum:lipub} at radius $\varepsilon/2$.
+\end{proof}
+
+\begin{example}[The price of a continuum of locations]\label{ex:continuum:lipnumbers}
+For $\varepsilon=0.1$, \eqref{eq:continuum:lipub} gives $\log N\le26.78$ for $d=1$, $488.2$ for
+$d=2$ and $1.018\cdot10^4$ for $d=3$, while (b) gives $\log N\ge k^d\log2$ with $k=4$: $2.77$,
+$11.09$ and $44.36$. The number of evaluations needed for sup-norm accuracy $0.1$ satisfies $4^d\le
+n(0.1)\le5^d$; for $d=10$ this is between $1\,048\,576$ and $9\,765\,625$ evaluations, against
+$4768.4$ from the integration bound $\frac12(0.4)^{-10}$ of \cite[Theorem~9.58(a)]{FF2}. For
+$\varepsilon=0.2$ and $\delta=0.05$, Corollary~\ref{cor:continuum:erm} asks for $N=6095$ samples when
+$d=1$, $98\,379$ when $d=2$ and $2\,036\,331$ when $d=3$: each additional dimension of the
+continuum of locations multiplies the requirement by a factor approaching
+$\lceil4/\varepsilon\rceil+1=21$.
+\end{example}
+
+\Para{\thesection.3. The portal from the continuum to the discrete: sampling and quadrature.} A
+\emph{portal} on a set $K$ of a function space $E$ is a pair $(S,\mathcal R)$ of a discretization
+$S\colon K\to\R^I$, $I$ countable, and a reconstruction $\mathcal R$ defined on $S(K)$, with error
+$\sup_{f\in K}\norm{\mathcal RSf-f}$; it is a sampling portal if $Sf=(f(x_i))_{i\in I}$
+\cite[Definition~9.20]{FF1}. \FP's ``portal for transition from continuum to dicrete realm'' is
+data capture, and it is exact on band-limited signals.
+
+\begin{theorem}[Shannon sampling; restated from {\cite[Theorem~9.21]{FF1}}]\label{thm:continuum:shannon}
+Let $W>0$, let $\hat f(\xi)=\int f(x)e^{-2\pi ix\xi}\,\dd x$ be extended to $L^2(\R)$ by Plancherel's
+theorem, let $PW_W$ be the space of $f\in L^2(\R)$ with $\hat f=0$ almost everywhere outside
+$[-W,W]$, and $\operatorname{sinc}t=\sin(\pi t)/(\pi t)$, $\operatorname{sinc}0=1$. (a) Every $f\in
+PW_W$ has a continuous version, and for it
+\[f(x)=\sum_{k\in\Z}f\Big(\frac k{2W}\Big)\operatorname{sinc}(2Wx-k),\qquad\norm f_{L^2}^2=\frac1{2W}
+\sum_{k\in\Z}\Big|f\Big(\frac k{2W}\Big)\Big|^2,\]
+the series converging unconditionally in $L^2(\R)$ and uniformly on $\R$; thus sampling at the
+points $k/(2W)$ is an exact linear sampling portal on $PW_W$. (b) \textup{(Aliasing.)} For every
+$W'>W$ there is $g\in PW_{W'}$, $g\ne0$, with $g(k/(2W))=0$ for all $k\in\Z$; hence equispaced
+sampling at a rate below $2W$ is not injective on $PW_W$.
+\end{theorem}
+
+This is proved in \cite[Theorem~9.21]{FF1}, after \cite{Shannon1949}; for the theory of sampling
+in shift-invariant spaces and its practice see \cite{Unser2000}. We do not reproduce the proof. A
+band-limited datum therefore carries $2W$ numbers per unit length, and no more are needed. Sparse
+signals can be resolved beyond the band limit, under a separation condition.
+
+\begin{theorem}[Super-resolution of separated spikes \cite{CandesFernandezGranda2014}]\label{thm:continuum:superres}
+Let $x=\sum_ja_j\delta_{t_j}$ be a finite complex measure on the circle $\mathbb T=[0,1)$ (endpoints
+identified) with support $T=\{t_j\}$, and let the data be the low-frequency Fourier coefficients
+$y(k)=\int_{\mathbb T}e^{-2\pi ikt}x(\dd t)$, $k\in\Z$, $\abs k\le f_c$, for an integer cut-off
+$f_c\ge128$. If the minimum separation, measured in the wrap-around distance of $\mathbb T$, obeys
+$\Delta(T)=\min_{t\ne t'\in T}\abs{t-t'}_{\mathbb T}\ge2/f_c$, then $x$ is the unique solution of
+the convex problem of minimizing the total variation norm $\norm{\tilde x}_{\mathrm{TV}}$ over complex
+measures $\tilde x$ on $\mathbb T$ with the same coefficients $y(k)$, $\abs k\le f_c$. If $x$ is
+real-valued, the separation $\Delta(T)\ge1.87/f_c$ suffices.
+\end{theorem}
+
+This is the main noiseless theorem of \cite{CandesFernandezGranda2014}; we do not reproduce the
+proof. The datum is a continuum object (a measure on a continuum of locations), the capture is
+$2f_c+1$ linear functionals, and the minimal separation is the a priori compactness (A4) of
+Definition~\ref{def:continuum:statcont} that makes the reconstruction exact.
+
+The second use of the portal is quadrature: a single number $\int_{[0,1]^d}f$ is to be extracted
+from finitely many evaluations. For points $x_1,\dots,x_N\in[0,1)^d$ the star discrepancy is
+$D_N^*=\sup_{a\in[0,1]^d}\abs{N^{-1}\#\{i:x_i\in[0,a)\}-\prod_la_l}$, $[0,a)=\prod_l[0,a_l)$. The
+Koksma--Hlawka inequality states that $\abs{N^{-1}\sum_if(x_i)-\int_{[0,1]^d}f}\le V_{\mathrm{HK}}(f)
+\,D_N^*$ for every $f$ of bounded variation $V_{\mathrm{HK}}(f)$ in the sense of Hardy and Krause,
+and for fixed $d$ there are infinite sequences (Halton, Sobol', Niederreiter) whose first $N$ points
+have $D_N^*=O((\log N)^d/N)$ \cite{Niederreiter1992}. For Lipschitz integrands, deterministic rules
+cannot escape the dimension:
+
+\begin{theorem}[Deterministic quadrature versus Monte Carlo; restated from {\cite[Theorem~9.58]{FF2}}]\label{thm:continuum:curse}
+Let $\mathcal F_d=\{f\colon[0,1]^d\to\R:\abs{f(x)-f(y)}\le\norm{x-y}_\infty\}$. (a) Every
+deterministic machine with $N$ (possibly adaptive) evaluations has worst-case error at least
+$\frac14(2N)^{-1/d}$ for $\int_{[0,1]^d}f$ on $\mathcal F_d$; error at most $\varepsilon$ requires
+$N\ge\frac12(4\varepsilon)^{-d}$. (b) The Monte Carlo machine, which averages $f$ at $N$ \iid{}
+uniform points, has root-mean-square error at most $1/(2\sqrt N)$ on $\mathcal F_d$, for every $d$.
+\end{theorem}
+
+This is proved in \cite[Theorem~9.58]{FF2}, with the Mathematical Machine of
+\cite[Definition~9.57]{FF2} as the model of computation; we do not reproduce the proof. The
+quasi-Monte Carlo rate does not contradict (a): the Koksma--Hlawka bound applies only to integrands of
+bounded Hardy--Krause variation and degrades with $d$ through $(\log N)^d$, while (a) is a worst case
+over all $1$-Lipschitz integrands. \FFII{} labels as an analogy only the reading of the exponential
+separation between (a) and (b) as \FP's ``Continuum supremacy (analogous to 'Quantum Supremacy')''
+\cite[Remark~9.59]{FF2}; we keep that label: nothing here concerns physical computation.
+
+\Para{\thesection.4. The portal from the discrete to the continuum: reconstruction and optimal data
+capture.} ``For research in paradigm of continuum computation \dots{} apply portal for transition
+from discrete realm to continuum'': from finitely many captured numbers a function is reconstructed.
+In a reproducing-kernel Hilbert space the worst-case error of the best reconstruction is computable
+exactly. Let $k$ be a kernel on a set $T$ and $X=\{x_1,\dots,x_n\}\subseteq T$ with invertible
+kernel matrix $K=(k(x_i,x_l))_{i,l\le n}$; put $k_X(x)=(k(x_i,x))_{i\le n}$, and for $f\in\Hc_k$ let
+$f_X=(f(x_i))_{i\le n}$ and
+\[s_{f,X}(x)=k_X(x)^\top K^{-1}f_X,\qquad P_X(x)^2=k(x,x)-k_X(x)^\top K^{-1}k_X(x)\qquad(x\in T),\]
+the \emph{kernel interpolant} and the squared \emph{power function}.
+
+\begin{proposition}[Worst-case error of kernel interpolation]\label{prop:continuum:power}
+\begin{enumerate}
+\item[(a)] $s_{f,X}$ is the orthogonal projection of $f$ onto $V_X=\operatorname{span}\{k(\cdot,x_i):
+i\le n\}$ in $\Hc_k$; it interpolates $f$ on $X$, and $\norm{s_{f,X}}_{\Hc_k}\le\norm f_{\Hc_k}$.
+\item[(b)] For all $f\in\Hc_k$ and $x\in T$,
+$\abs{f(x)-s_{f,X}(x)}\le P_X(x)\norm{f-s_{f,X}}_{\Hc_k}\le P_X(x)\norm f_{\Hc_k}$.
+\item[(c)] For every $x\in T$ there is $f\ne0$ with equality in both inequalities of (b); hence
+$P_X(x)=\sup\{\abs{f(x)-s_{f,X}(x)}:\norm f_{\Hc_k}\le1\}$, the worst-case error at $x$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) $s_{f,X}=\sum_ic_ik(\cdot,x_i)$ with $c=K^{-1}f_X$ lies in $V_X$, and $s_{f,X}(x_l)=(KK^{-1}
+f_X)_l=f(x_l)$ because $k_X(x_l)=Ke_l$. By the reproducing property, $\ip{f-s_{f,X}}{k(\cdot,
+x_l)}=f(x_l)-s_{f,X}(x_l)=0$ for every $l$, so $f-s_{f,X}\perp V_X$; Pythagoras gives the norm
+bound. (b) Fix $x$, let $c(x)=K^{-1}k_X(x)$ and $r_x=k(\cdot,x)-\sum_ic_i(x)k(\cdot,x_i)\in\Hc_k$.
+For every $g\in\Hc_k$, $g(x)-s_{g,X}(x)=\ip g{k(\cdot,x)}-\sum_ic_i(x)g(x_i)=\ip g{r_x}$. Since
+$s_{f,X}$ depends on $f$ only through $f_X$ and interpolates $f$, $s_{s_{f,X},X}=s_{f,X}$, so
+$\ip{s_{f,X}}{r_x}=0$ and $f(x)-s_{f,X}(x)=\ip{f-s_{f,X}}{r_x}$. The Cauchy--Schwarz inequality and
+\[\norm{r_x}^2_{\Hc_k}=k(x,x)-2c(x)^\top k_X(x)+c(x)^\top Kc(x)=k(x,x)-k_X(x)^\top K^{-1}k_X(x)=
+P_X(x)^2\]
+give the first inequality, and (a) the second. (c) If $r_x=0$, both sides vanish for every $f$.
+Otherwise let $f=r_x$. Then $r_x(x_l)=k(x_l,x)-(Kc(x))_l=0$ for every $l$, so $s_{f,X}=0$, and
+$f(x)-s_{f,X}(x)=\ip{r_x}{r_x}=P_X(x)\norm{r_x}_{\Hc_k}=P_X(x)\norm f_{\Hc_k}$.
+\end{proof}
+
+By Theorem~\ref{thm:continuum:gp}(c) below, $P_X(x)^2$ is also the posterior variance at $x$ of a
+centred Gaussian process with covariance $k$ observed without noise on $X$: the Bayesian
+uncertainty of kriging equals its worst-case error over the unit ball of $\Hc_k$.
+
+\FP's ``Definition of Data-capture, (point-wise, or, e.g., Manifold-encoding)'' asks which
+finitely many numbers to capture. Let $\Hil$ be a separable real Hilbert space, $L^2=L^2(D,\nu)$, and
+$J\colon\Hil\to L^2$ a compact linear operator, such as the embedding of a reproducing-kernel Hilbert
+space; let $\sigma_1\ge\sigma_2\ge\dots\ge0$ be its singular values (the square roots of the
+eigenvalues of $J^*J$, repeated with multiplicity, and $\sigma_j=0$ beyond the rank of $J$). An
+\emph{information operator with $n$ functionals} evaluates $L_1(f)$, then $L_j(f)$ for $j\le n$,
+where $L_1\in\Hil^*$ and $L_j\in\Hil^*$ may depend on $L_1(f),\dots,L_{j-1}(f)$; an \emph{algorithm}
+is an arbitrary map $\phi\colon\R^n\to L^2$, and its worst-case error is $e(\phi,L)=\sup_{\norm
+f_\Hil\le1}\norm{Jf-\phi(L_1(f),\dots,L_n(f))}_{L^2}$. This is the framework of information-based
+complexity \cite{Novak1988deterministic}.
+
+\begin{theorem}[Optimal linear information]\label{thm:continuum:optinfo}
+For every $n\ge0$, $\inf_{L,\phi}e(\phi,L)=\sigma_{n+1}$. The infimum is attained by the non-adaptive
+functionals $L_j=\ip\cdot{e_j}_\Hil$, $j\le\min(n,\rank J)$, where $(e_j)$ are orthonormal
+eigenvectors of $J^*J$ for the eigenvalues $\sigma_j^2>0$, and the linear algorithm
+$\phi(y)=\sum_jy_jJe_j$. In particular, if $\Hil=\Hc_k$ is a reproducing-kernel Hilbert space on
+$D$, every algorithm using $n$ point evaluations, which are continuous linear functionals on $\Hc_k$,
+has worst-case error at least $\sigma_{n+1}$.
+\end{theorem}
+
+\begin{proof}
+Upper bound: by the spectral theorem for the compact positive operator $J^*J$, every $f\in\Hil$ is
+$f=f_0+\sum_j\ip f{e_j}e_j$ with $f_0\in\ker J^*J=\ker J$, and $\ip{Je_i}{Je_j}=\ip{J^*Je_i}{e_j}=
+\sigma_i^2\ind\{i=j\}$. Hence $\norm{Jf-\sum_{j\le n}\ip f{e_j}Je_j}^2=\sum_{j>n}\sigma_j^2\ip
+f{e_j}^2\le\sigma_{n+1}^2\norm f^2$. Lower bound: if $\sigma_{n+1}=0$ there is nothing to prove.
+Otherwise $e_1,\dots,e_{n+1}$ exist; let $\ell_1,\dots,\ell_n$ be the functionals that the
+information operator uses on the input $0$ (all observed values being $0$), and choose $h\in
+\operatorname{span}\{e_1,\dots,e_{n+1}\}$ with $\norm h=1$ and $\ell_j(h)=0$ for $j\le n$, which is
+possible because $n$ linear conditions are imposed in dimension $n+1$. On the inputs $h$ and $-h$
+every observed value is $0$, so the same functionals are used and the same output $\phi(0)$ is
+returned. Since $2Jh=(Jh-\phi(0))-(-Jh-\phi(0))$, one of the two errors is at least $\norm{Jh}$, and
+$\norm{Jh}^2=\sum_{j\le n+1}\sigma_j^2\ip h{e_j}^2\ge\sigma_{n+1}^2$.
+\end{proof}
+
+\begin{example}[Point evaluations versus optimal functionals for Brownian paths]\label{ex:continuum:brownian}
+Let $\Hil$ be the reproducing-kernel Hilbert space of $k(s,t)=\min(s,t)$ on $[0,1]$, i.e.\ the
+absolutely continuous $f$ with $f(0)=0$ and $f'\in L^2$, with $\norm f_\Hil=\norm{f'}_{L^2}$, and
+$J$ the embedding into $L^2[0,1]$. For $g\in L^2$, $u(s)=\int_0^1\min(s,t)g(t)\,\dd t$ satisfies
+$\ip fu_\Hil=\int_0^1f'(s)\int_s^1g(t)\,\dd t\,\dd s=\int_0^1f(t)g(t)\,\dd t$ by Fubini's theorem,
+so $J^*g=u$, and $JJ^*$ is the integral operator with kernel $\min(s,t)$, whose eigenvalues are $((j-\frac12)\pi)^{-2}$ with eigenfunctions $\sqrt2\sin((j-\frac12)\pi t)$
+(classical; directly, $\int_0^1\min(s,t)\sin(wt)\,\dd t=\sin(ws)/w^2$ when $\cos w=0$). Hence
+$\sigma_{n+1}=1/((n+\frac12)\pi)$. For the $n$ point evaluations at $X=\{1/n,2/n,\dots,1\}$, the
+interpolant $s_{f,X}$ is the piecewise linear interpolation of $f$ (with $f(0)=0$), and
+$P_X(x)^2=n(x-a)(a+\frac1n-x)$ for $x\in[a,a+\frac1n]$, $a\in\{0,\frac1n,\dots\}$: the variance of a
+Brownian bridge, at most $1/(4n)$. In $L^2$, if $h\in\Hil$ vanishes on $X$, then on each interval
+$I$ of length $1/n$ between consecutive points of $\{0\}\cup X$ the sine-series (Wirtinger)
+inequality $\norm h_{L^2(I)}\le(n\pi)^{-1}\norm{h'}_{L^2(I)}$ holds, so $\norm{Jh}\le(n\pi)^{-1}
+\norm h_\Hil$, with equality for $h(t)=\sin(n\pi t)$. The argument of the lower bound in
+Theorem~\ref{thm:continuum:optinfo}, applied to $\pm h$, and Proposition~\ref{prop:continuum:power}(a),
+by which $f-s_{f,X}$ vanishes on $X$ and has norm at most $\norm f_\Hil$, show that the minimal
+worst-case $L^2$ error of algorithms using these $n$ point values is exactly $1/(n\pi)$, against
+$\sigma_{n+1}=1/((n+\frac12)\pi)$ for optimal functionals. For $n=10$ the two numbers are $0.0318310$
+and $0.0303152$, a ratio of $1.05$: on this space point-wise capture loses only the factor
+$1+\frac1{2n}$.
+\end{example}
+
+``In continuum observing do we seek to extract data $\Df$, infinitely progressive in level of detail
+from where data-extraction occurs'' describes a multiresolution analysis: closed subspaces
+$V_j\subseteq V_{j+1}$ of $L^2(\R)$, $j\in\Z$, with dense union and trivial intersection, $f\in
+V_j\Leftrightarrow f(2\,\cdot)\in V_{j+1}$, and a scaling function $\varphi$ whose integer translates
+form an orthonormal basis of $V_0$; the portal of level $j$ stores $\ip f{\varphi_{jk}}$,
+$\varphi_{jk}=2^{j/2}\varphi(2^j\cdot-k)$, and reconstructs the orthogonal projection $P_jf$ onto
+$V_j$ \cite[Definition~9.22]{FF1}, \cite{Mallat2009,Daubechies1992}. For the Haar scaling function
+$\varphi=\ind_{[0,1)}$, $V_j$ consists of the $L^2$ functions constant on each dyadic interval
+$I_{jk}=[k2^{-j},(k+1)2^{-j})$, $P_jf=\sum_k(2^j\int_{I_{jk}}f)\ind_{I_{jk}}$, and if $f\in L^2(\R)$ is
+absolutely continuous with $f'\in L^2(\R)$, then $\norm{f-P_jf}_{L^2}\le2^{-j}\norm{f'}_{L^2}$
+\cite[Proposition~9.23]{FF1}; we do not reproduce the proof. From data, the level of detail is
+chosen by the sample size.
+
+\begin{proposition}[Coarse-to-fine estimation: the Haar histogram]\label{prop:continuum:histogram}
+Let $X_1,\dots,X_N$ be \iid{} with a density $p$ on $\R$ that is absolutely continuous with
+$L=\norm{p'}_{L^2}\in(0,\infty)$, and for $j\in\Z$ let $\hat p_j=\sum_{k\in\Z}2^jP_N(I_{jk})
+\ind_{I_{jk}}$. Then $p\in L^2(\R)$, $\E\hat p_j=P_jp$ pointwise, and
+\begin{equation}\label{eq:continuum:mise}
+\E\norm{\hat p_j-p}_{L^2}^2=\norm{p-P_jp}_{L^2}^2+\E\norm{\hat p_j-P_jp}_{L^2}^2\le4^{-j}L^2+
+\frac{2^j}N .
+\end{equation}
+For $j_N=\lceil\frac13\log_2(L^2N)\rceil$, $\E\norm{\hat p_{j_N}-p}_{L^2}^2<3L^{2/3}N^{-2/3}$.
+\end{proposition}
+
+\begin{proof}
+$p$ is integrable and, being absolutely continuous with $p'\in L^2$, uniformly continuous
+($\abs{p(x)-p(y)}\le L\abs{x-y}^{1/2}$); hence $p(x)\to0$ as $\abs x\to\infty$, $p$ is bounded and
+$p\in L^2$. With $\pi_k=P(I_{jk})$, $P_jp=\sum_k2^j\pi_k\ind_{I_{jk}}$, and $\E P_N(I_{jk})=\pi_k$
+gives $\E\hat p_j=P_jp$. As $\hat p_j-P_jp\in V_j$ and $p-P_jp\perp V_j$, Pythagoras gives the
+equality in \eqref{eq:continuum:mise}; the first term is at most $4^{-j}L^2$ by
+\cite[Proposition~9.23]{FF1}, and by Tonelli's theorem the second is $\sum_k2^{-j}4^j\Var(P_N(I_{jk}))=
+2^jN^{-1}\sum_k\pi_k(1-\pi_k)\le2^j/N$. For $j=j_N$, $(L^2N)^{1/3}\le2^{j_N}<2(L^2N)^{1/3}$, so
+$4^{-j_N}L^2\le L^{2/3}N^{-2/3}$ and $2^{j_N}/N<2L^{2/3}N^{-2/3}$.
+\end{proof}
+
+The resolution level $j_N$ rises by one each time the sample size is multiplied by $8$: the level of
+detail is ``infinitely progressive'' as data accrue, and the rate $N^{-2/3}$ is the usual one for
+densities with one square-integrable derivative (see \cite{Tsybakov2009} for minimax rates of this
+kind). In practice $L$ is unknown and $j$ is selected from the data (Section~\ref{sec:config}).
+
+\emph{The Mandelbrot traversal as data.} For $c\in\C$ let $z_0(c)=0$ and $z_{k+1}(c)=z_k(c)^2+c$;
+the Mandelbrot set is $\mathbf M=\{c:\sup_k\abs{z_k(c)}<\infty\}$ and its traversal at depth $K$ is
+$\mathbf M_K=\{c:\abs{z_k(c)}\le2\text{ for }1\le k\le K\}$ \cite[Definition~9.49]{FF1}. By the escape
+lemma \cite[Lemma~9.50]{FF1}, if $\abs c\le2$ and $\abs{z_k(c)}>2$ for some $k$, then
+$\abs{z_j(c)}\to\infty$, and if $\abs c>2$, then $\abs{z_j(c)}\ge(\abs c-1)^{j-1}\abs c\to\infty$;
+consequently $\mathbf M=\bigcap_K\mathbf M_K$ is compact, $\mathbf M\subseteq\{\abs c\le2\}$ and
+$\mathbf M_K\downarrow\mathbf M$. By \cite[Theorem~9.51]{FF1}, the escape-time machine decides
+$\mathbf M_K$ in $O(K)$ steps and semi-decides $\C\setminus\mathbf M$, while $\mathbf M$ is not
+decidable over $\R$. The ``Statistics over Machinal Configurations'' of \FP{} is, after
+\cite[Theorem~9.51]{FF1}, the Monte Carlo estimate $\hat A_{N,K}=4\pi N^{-1}\#\{i\le N:c_i\in\mathbf
+M_K\}$ from uniform points of the disc $\{\abs c\le2\}$, with $\Prob(\abs{\hat A_{N,K}-
+\operatorname{area}(\mathbf M_K)}\ge t)\le2e^{-Nt^2/(8\pi^2)}$ and no rate in $K$. We do not reproduce
+these proofs, and we add the data-science reading.
+
+\begin{proposition}[Monte Carlo area of the Mandelbrot set: bias and variance]\label{prop:continuum:mandelbrot}
+Let $Q\subseteq\C$ be a Borel set of finite area $\abs Q$ with $Q\supseteq\{\abs c\le2\}$, let
+$c_1,\dots,c_N$ be \iid{} uniform on $Q$, and for $K\ge1$ let $\hat A_{N,K}=\abs QN^{-1}\#\{i\le
+N:c_i\in\mathbf M_K\}$. As an estimator of $\operatorname{area}(\mathbf M)$:
+\begin{enumerate}
+\item[(a)] its bias is $b_K=\operatorname{area}(\mathbf M_K\setminus\mathbf M)\ge0$; $b_K$ is
+nonincreasing in $K$, $b_K\to0$ as $K\to\infty$, and $b_K>0$ for every $K$;
+\item[(b)] its standard error is $\abs Q\sqrt{p_K(1-p_K)/N}\le\abs Q/(2\sqrt N)$, where
+$p_K=\operatorname{area}(\mathbf M_K)/\abs Q$;
+\item[(c)] its mean squared error is $b_K^2+\abs Q^2p_K(1-p_K)/N\le b_K^2+\abs Q^2/(4N)$; it tends to
+$0$ if and only if both $K\to\infty$ and $N\to\infty$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For $K\ge1$, $\abs{z_1(c)}=\abs c$, so $\mathbf M_K\subseteq\{\abs c\le2\}\subseteq Q$, and the
+indicators $\ind\{c_i\in\mathbf M_K\}$ are \iid{} Bernoulli$(p_K)$. Hence $\E\hat A_{N,K}=
+\operatorname{area}(\mathbf M_K)$, $\Var\hat A_{N,K}=\abs Q^2p_K(1-p_K)/N\le\abs Q^2/(4N)$, and, as
+$\mathbf M\subseteq\mathbf M_K$, the bias is $\operatorname{area}(\mathbf M_K)-\operatorname{area}
+(\mathbf M)=b_K\ge0$. The sets $\mathbf M_K\setminus\mathbf M$ decrease in $K$ to the empty set,
+and they have finite area, so $b_K\downarrow0$ by continuity of measure. Positivity: for real
+$c>\frac14$, $z^2+c\ge z+(c-\frac14)$ gives $z_k(c)\ge k(c-\frac14)\to\infty$, so $(\frac14,\infty)\cap
+\mathbf M=\emptyset$; and $0\le z_k(\frac14)<\frac12$ for all $k$ by induction. Since each $c\mapsto
+z_k(c)$ is continuous, the set $U=\{c:\abs{z_k(c)}<2,\ k\le K\}$ is an open neighbourhood of
+$\frac14$ contained in $\mathbf M_K$, and $U\setminus\mathbf M$ is open (as $\mathbf M$ is closed) and
+nonempty (it contains $\frac14+\eta$ for small $\eta>0$), so $b_K\ge\operatorname{area}(U\setminus
+\mathbf M)>0$. (c) The formula is the bias--variance decomposition, and the bound tends to $0$ when $K,N\to\infty$.
+If $K\le K_0$ along a subsequence, the mean squared error is at least $b_{K_0}^2>0$ there. If
+$N\le N_0$ along a subsequence with $K\ge2$, it is at least $\abs Q^2p_\infty(1-p_2)/N_0$ there, where
+$p_\infty=\operatorname{area}(\mathbf M)/\abs Q\le p_K\le p_2$. Here $p_\infty>0$, because $\mathbf M$
+contains the disc $\{\abs c\le\frac14\}$ (if $\abs c\le\frac14$ and $\abs{z_k}\le\frac12$, then
+$\abs{z_{k+1}}\le\frac12$), and $p_2<1$, because $z_2(2)=6$, so the open set $\{c:\abs{z_2(c)}>2\}$
+contains $2$ and meets the open disc $\{\abs c<2\}$ in a nonempty open set disjoint from $\mathbf
+M_2$.
+\end{proof}
+
+\begin{example}[Depth and sample size for the Mandelbrot traversal]\label{ex:continuum:mandelbrot}
+Let $Q$ be the disc $\{\abs c\le2\}$, $\abs Q=4\pi$. Table~\ref{tab:continuum:mandelbrot} reports
+$\hat A_{N,K}$ from four independent samples, of sizes $N=10^4,10^5,10^6,10^7$, for depths $K$ from
+$10$ to $1000$ (computed with python3, escape-time iteration, fixed seeds). The standard errors are at
+most $2\pi/\sqrt N=0.0628$, $0.0199$, $0.0063$ and $0.0020$. On each sample the estimates decrease in
+$K$, as they must, since $\mathbf M_K$ decreases. On the sample of size $10^7$ the difference
+$\hat A_{N,K}-\hat A_{N,1000}$ is an unbiased estimate of $\operatorname{area}(\mathbf
+M_K\setminus\mathbf M_{1000})$, a lower bound for the bias $b_K$: it is $0.5153$ at $K=10$, $0.0360$
+at $K=100$ and $0.0040$ at $K=500$, with standard errors below $0.0003$ for $K\ge100$. At $N=10^4$ the bound $0.0628$ on the
+standard error exceeds the estimated differences $\operatorname{area}(\mathbf M_K\setminus\mathbf
+M_{1000})$ for all $K\ge100$, so that the sampling error, not the depth, limits the accuracy; at
+$N=10^7$ the difference $0.0360$ between depths $100$ and $1000$ is eighteen times the bound $0.0020$
+on the standard error, so that further samples are wasted unless the depth grows. Proposition~\ref{prop:continuum:mandelbrot}(c) says that this trade-off cannot be
+avoided, and \cite[Lemma~9.50]{FF1} gives no rate for $b_K$; we assert none.
+\end{example}
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{|>{\raggedright\arraybackslash}p{1.3cm}|>{\raggedright\arraybackslash}p{1.6cm}|>{\raggedright\arraybackslash}p{1.6cm}|>{\raggedright\arraybackslash}p{1.6cm}|>{\raggedright\arraybackslash}p{1.6cm}|>{\raggedright\arraybackslash}p{3.6cm}|}
+\hline
+$K$ & $N=10^4$ & $N=10^5$ & $N=10^6$ & $N=10^7$ & $\operatorname{area}(\mathbf M_K\setminus\mathbf M_{1000})$, estimated at $N=10^7$\\
+\hline
+$10$ & $2.0684$ & $2.0310$ & $2.0297$ & $2.0262$ & $0.5153$\\
+\hline
+$20$ & $1.7518$ & $1.7441$ & $1.7354$ & $1.7313$ & $0.2204$\\
+\hline
+$50$ & $1.6211$ & $1.6041$ & $1.5922$ & $1.5889$ & $0.0780$\\
+\hline
+$100$ & $1.5670$ & $1.5646$ & $1.5500$ & $1.5468$ & $0.0360$\\
+\hline
+$200$ & $1.5519$ & $1.5421$ & $1.5294$ & $1.5267$ & $0.0158$\\
+\hline
+$500$ & $1.5394$ & $1.5290$ & $1.5179$ & $1.5149$ & $0.0040$\\
+\hline
+$1000$ & $1.5331$ & $1.5238$ & $1.5139$ & $1.5109$ & $0$\\
+\hline
+bound on s.e. & $0.0628$ & $0.0199$ & $0.0063$ & $0.0020$ & \\
+\hline
+\end{tabular}
+\caption{Monte Carlo estimates $\hat A_{N,K}$ of $\operatorname{area}(\mathbf M_K)$ from $N$ uniform
+points of the disc $\{\abs c\le2\}$ (Example~\ref{ex:continuum:mandelbrot}); the last row is the bound
+$\abs Q/(2\sqrt N)$ of Proposition~\ref{prop:continuum:mandelbrot}(b).}\label{tab:continuum:mandelbrot}
+\end{table}
+
+\begin{remark}[The observer with infinite capacity]\label{rem:continuum:observer}
+``Assume first observal with infinite capacity and deduce therefrom'' \cite[p.~17]{FP} has a precise
+data-scientific content. For $\sigma>0$ let $\mathbb W_\sigma$ be the law of $\sigma B$ on $C([0,1])$,
+$B$ a Brownian motion, and $Q_K(\omega)=\sum_{i\le K}(\omega(i/K)-\omega((i-1)/K))^2$. Then under
+$\mathbb W_\sigma$, $KQ_K/\sigma^2\sim\chi^2_K$, so $\E Q_K=\sigma^2$ and $\norm{Q_K-\sigma^2}_{L^2}=
+\sigma^2\sqrt{2/K}$; $Q_{2^k}\to\sigma^2$ almost surely; and $\mathbb W_{\sigma_1}\perp\mathbb
+W_{\sigma_2}$ for $\sigma_1\ne\sigma_2$ \cite[Proposition~8.45]{FF1}. For an $\R^n$-valued It\^o
+process with bounded progressive drift and volatility $\sigma_u$, the realized covariance converges in
+$L^1$ to $\int_0^T\sigma_u\sigma_u^\top\dd u$ as the mesh tends to $0$ \cite[Corollary~9.40]{FF2}.
+We do not reproduce the proofs. An observer of the whole path thus knows the volatility of a single
+record without error, while an observer with $K$ samples per record has relative error $\sqrt{2/K}$:
+a continuum datum carries information that no finite capture carries.
+\end{remark}
+
+\Para{\thesection.5. Functional data analysis.} Curves, surfaces and images recorded at many points
+are the most common continuum data \cite{RamsaySilverman2005,HsingEubank2015}. Let $X$ be a random
+element of a separable Hilbert space $\Hil$, for instance $L^2[0,1]$, with $\E\norm X^2<\infty$ and
+mean zero. By the Karhunen--Lo\`eve theorem \cite[Theorem~8.12]{FF1}, $\ip{Ch}{h'}=\E\ip Xh\ip X{h'}$
+defines a positive self-adjoint trace-class \emph{covariance operator} with $\tr C=\E\norm X^2$; with
+its positive eigenvalues $\lambda_1\ge\lambda_2\ge\dots$ and orthonormal eigenvectors $e_j$
+($\lambda_j=0$ beyond their number), the scores $\xi_j=\ip X{e_j}$ are uncorrelated with variances
+$\lambda_j$, $X=\sum_j\xi_je_j$ almost surely, $\E\norm{X-\sum_{j\le K}\xi_je_j}^2=\sum_{j>K}
+\lambda_j$, and every orthogonal projection $P$ of rank $K$ satisfies $\E\norm{X-PX}^2\ge\sum_{j>K}
+\lambda_j$, with equality for the projection onto $\operatorname{span}\{e_1,\dots,e_K\}$.
+
+From \iid{} copies $X_1,\dots,X_N$ of $X$ (with mean $m$, not assumed zero for the moment) and
+$\E\norm X^4<\infty$, the empirical covariance operators $\hat C_0=N^{-1}\sum_i(X_i-m)\otimes(X_i-m)$
+and $\hat C=N^{-1}\sum_i(X_i-\bar X)\otimes(X_i-\bar X)$ satisfy
+\[\E\norm{\hat C_0-C}_{\mathrm{HS}}^2=\frac{\E\norm{X-m}^4-\norm C_{\mathrm{HS}}^2}N,\qquad
+\E\norm{\hat C-C}_{\mathrm{HS}}^2\le\Big(\frac1{\sqrt N}+\frac{\sqrt3}N\Big)^2\E\norm{X-m}^4\]
+\cite[Proposition~8.47]{FF2}. With $\kappa_N=(N^{-1/2}+\sqrt3N^{-1})^2\E\norm{X-m}^4$, every
+eigenvalue satisfies $\E\abs{\lambda_j(\hat C)-\lambda_j(C)}^2\le\kappa_N$, and if $\lambda_j(C)$ is
+simple with distance $\delta_j>0$ to the rest of the spectrum (the point $0$ included if
+$\dim\Hil=\infty$) and $\hat e_j$ is a unit eigenvector of $\hat C$ for $\lambda_j(\hat C)$ with
+$\ip{\hat e_j}{e_j}\ge0$, then $\norm{\hat e_j-e_j}\le2\sqrt2\norm{\hat C-C}_{\mathrm{op}}/\delta_j$
+whenever $\norm{\hat C-C}_{\mathrm{op}}\le\delta_j/2$, and $\E\norm{\hat e_j-e_j}^2\le16\kappa_N/
+\delta_j^2$ \cite[Corollary~8.49]{FF2}. For centred Gaussian data, $\E\norm{\hat C_0-C}_{\mathrm{op}}$ lies between two absolute
+constants times $\norm C_{\mathrm{op}}(\sqrt{\mathbf r/N}\vee\mathbf r/N)$, where $\mathbf r=\tr C/\norm
+C_{\mathrm{op}}$ is the effective rank \cite[Theorem~8.16]{FF1}. In the functional linear model $Y=\ip
+bX+\varepsilon$, with $X$ centred Gaussian, $\varepsilon\sim\Nor(0,\sigma^2)$ independent of $X$, known
+eigenpairs, $\lambda_j=c_1j^{-a}$ ($a>1$) and $\abs{\ip b{e_j}}\le c_2j^{-r}$ ($r>\frac12$), the
+spectral cut-off estimator $\hat b^{(J)}$ with $J=\lceil N^{1/(a+2r)}\rceil$ components satisfies
+$\E\norm{\hat b^{(J)}-b}^2=O(N^{-(2r-1)/(a+2r)})$ \cite[Proposition~8.50]{FF2}. We do not reproduce these proofs. Rates
+of this form for estimated eigenfunctions, and their optimality, are studied in
+\cite{HallHorowitz2007}; prediction, where faster rates are possible, in \cite{CaiHall2006}; the
+properties of empirical functional principal components in \cite{HallHosseiniNasab2006}; and sparse
+longitudinal designs, with covariance surfaces smoothed from off-diagonal raw products and scores
+predicted by conditional expectation, in \cite{YaoMullerWang2005}. We add two facts that justify
+the practice.
+
+\begin{theorem}[Empirical FPCA as dimension reduction; raw covariances under sparse designs]\label{thm:continuum:fpca}
+\begin{enumerate}
+\item[(a)] Let $X,X_1,\dots,X_N$ be \iid{} centred random elements of $\Hil$ with $\E\norm X^4<
+\infty$ and covariance operator $C$ with eigenvalues $\lambda_j$; let $\hat C$ be $N^{-1}\sum_iX_i
+\otimes X_i$ or $N^{-1}\sum_i(X_i-\bar X)\otimes(X_i-\bar X)$, let $K\ge1$, and let $\hat P_K$ be a
+measurable choice of the orthogonal projection onto the span of orthonormal eigenvectors of $\hat C$
+for its $K$ largest eigenvalues (with multiplicity). Then, almost surely,
+\begin{equation}\label{eq:continuum:fpca}
+0\le\E\big[\norm{X-\hat P_KX}^2\,\big|\,X_{1:N}\big]-\sum_{j>K}\lambda_j\le2\sqrt K\,
+\norm{\hat C-C}_{\mathrm{HS}},
+\end{equation}
+and the expected excess risk is at most $2\sqrt K(\E\norm X^4/N)^{1/2}$ for the first choice of
+$\hat C$ and $2\sqrt K(N^{-1/2}+\sqrt3N^{-1})(\E\norm X^4)^{1/2}$ for the second.
+\item[(b)] Let $(X(t))_{t\in[0,1]}$ be a centred process, jointly measurable in $(t,\omega)$, with
+$\sup_t\E X(t)^2<\infty$ and covariance function $C(s,t)=\E X(s)X(t)$; let $X_i$ be \iid{} copies,
+$T_i=(T_{i1},\dots,T_{im})$, $m\ge2$, random points of $[0,1]$, and $\varepsilon_{ij}$ centred noise
+variables of variance $\sigma^2$, such that for each $i$ the curve $X_i$, the design $T_i$ and the
+variables $\varepsilon_{i1},\dots,\varepsilon_{im}$ are independent. For $Y_{ij}=X_i(T_{ij})+
+\varepsilon_{ij}$, almost surely
+\[\E[Y_{ij}Y_{il}\mid T_i]=C(T_{ij},T_{il})+\sigma^2\ind\{j=l\}\qquad(j,l\le m).\]
+The off-diagonal raw products ($j\ne l$) are conditionally unbiased for the covariance surface,
+whereas the diagonal ones are biased by $\sigma^2$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(a) For a fixed orthogonal projection $P$ of rank $K$ with orthonormal basis $u_1,\dots,u_K$ of its
+range, Pythagoras gives $\E\norm{X-PX}^2=\E\norm X^2-\sum_k\E\ip X{u_k}^2=\tr C-\tr(PC)$. As
+$\hat P_K$ is a function of $X_{1:N}$, which is independent of $X$, the conditional expectation in
+\eqref{eq:continuum:fpca} is $\tr C-\tr(\hat P_KC)$, and $\tr C-\tr(P_KC)=\sum_{j>K}\lambda_j$ for the
+projection $P_K$ onto $\operatorname{span}\{e_1,\dots,e_K\}$, by \cite[Theorem~8.12(c)]{FF1}, which
+also gives the lower bound $0$. Fix the sample and write $\hat C=N^{-1}\sum_iy_i\otimes y_i$, with
+$y_i=X_i$ or $y_i=X_i-\bar X$. The random element $\tilde X=\eta\,y_I$, with $I$ uniform on $[N]$ and
+$\eta$ an independent uniform random sign, is centred with covariance operator $\hat C$, so
+\cite[Theorem~8.12(c)]{FF1} applied to $\tilde X$ shows $\tr\hat C-\tr(P\hat C)\ge\sum_{j>K}\lambda_j
+(\hat C)=\tr\hat C-\tr(\hat P_K\hat C)$, i.e.\ $\tr(P\hat C)\le\tr(\hat P_K\hat C)$, for every
+orthogonal projection $P$ of rank $K$. Hence
+\[\tr(P_KC)-\tr(\hat P_KC)=\tr(P_K(C-\hat C))+\big[\tr(P_K\hat C)-\tr(\hat P_K\hat C)\big]+
+\tr(\hat P_K(\hat C-C))\le2\sqrt K\norm{\hat C-C}_{\mathrm{HS}},\]
+because the bracket is $\le0$ and $\abs{\tr(PA)}\le\norm P_{\mathrm{HS}}\norm A_{\mathrm{HS}}=\sqrt
+K\norm A_{\mathrm{HS}}$ for self-adjoint Hilbert--Schmidt $A$. The bounds in expectation follow from
+$\E\norm{\hat C-C}_{\mathrm{HS}}\le(\E\norm{\hat C-C}^2_{\mathrm{HS}})^{1/2}$ and
+\cite[Proposition~8.47]{FF2} with $m=0$.
+(b) Let $\tau\in[0,1]^m$ be fixed. By joint measurability $X(\tau_j)$ is a random variable, and
+$\E[(X(\tau_j)+\varepsilon_j)(X(\tau_l)+\varepsilon_l)]=C(\tau_j,\tau_l)+\sigma^2\ind\{j=l\}$, because
+the noise is centred, independent of the curve and independent across $j$. Since $T_i$ is
+independent of $(X_i,\varepsilon_i)$ and $\E\abs{X_i(T_{ij})X_i(T_{il})}\le\sup_t\E X(t)^2$,
+Fubini's theorem shows that $\E[Y_{ij}Y_{il}\mid T_i]$ is this function evaluated at $\tau=T_i$.
+\end{proof}
+
+\begin{example}[Brownian curves]\label{ex:continuum:fpcabm}
+For $X$ a Brownian motion on $[0,1]$, $C$ is the integral operator with kernel $\min(s,t)$, so
+$\lambda_j=((j-\frac12)\pi)^{-2}$ (Example~\ref{ex:continuum:brownian}): $\lambda_1=0.405285$,
+$\lambda_2=0.045032$, $\lambda_3=0.016211$, $\tr C=\frac12$, and the optimal three-component
+reconstruction error is $\sum_{j>3}\lambda_j=0.033472$. Since $\sum_j(2j-1)^{-4}=\pi^4/96$,
+$\norm C_{\mathrm{HS}}^2=\frac16$, and for Gaussian $X$, $\E\norm X^4=(\tr C)^2+2\norm C_{\mathrm{HS}}^2=
+\frac7{12}$ \cite[Proposition~8.47]{FF2}; with known mean, $\E\norm{\hat C_0-C}^2_{\mathrm{HS}}=
+(\frac7{12}-\frac16)/N=\frac5{12N}$. For $K=3$, \eqref{eq:continuum:fpca} and Jensen's inequality bound
+the expected excess reconstruction error of $\hat C_0$ by $2\sqrt3\sqrt{5/(12N)}$: $0.2236$ for
+$N=100$ and $0.0707$ for $N=1000$. In a simulation with python3 (known mean, curves on a grid of
+$400$ points, $200$ replications) the mean of $\norm{\hat C_0-C}_{\mathrm{HS}}$ was $0.0563$ and $0.0190$, and the mean excess $0.00123$ and
+$0.00012$: the bound holds with room, and in this simulation the excess decays like $N^{-1}$, as
+one expects of a second-order quantity when $\lambda_3>\lambda_4$; we do not prove this here.
+\end{example}
+
+The sparse-design fact (b) is the reason why the covariance surface is estimated from the
+off-diagonal products only, and why the diagonal products, minus the smoothed surface, estimate the
+noise variance \cite{YaoMullerWang2005}.
+
+\Para{\thesection.6. Gaussian processes on an arbitrary index set.} A Gaussian process is the
+standard prior for a function-valued $\Df$ observed at finitely many locations, the ``point-wise''
+capture of \FP; the index set may be a domain of $\R^d$, a manifold, a graph or a set of
+configurations. For a kernel $k$ on a set $T$, a centred Gaussian process with covariance $k$ exists
+by Kolmogorov's extension theorem. For a design $x_1,\dots,x_t\in T$ we write
+$\mathbf K_t=(k(x_s,x_u))_{s,u\le t}$, $k_t(x)=(k(x_s,x))_{s\le t}$ and
+\begin{equation}\label{eq:continuum:gppost}
+\mu_t(x)=k_t(x)^\top(\mathbf K_t+\sigma^2I_t)^{-1}Y_{1:t},\qquad k_t(x,x')=k(x,x')-k_t(x)^\top
+(\mathbf K_t+\sigma^2I_t)^{-1}k_t(x').
+\end{equation}
+Gaussian conditioning \cite[Lemma~3.33]{FF2} states: \emph{if $(U,V)$ is jointly Gaussian in
+$\R^{d_1}\times\R^{d_2}$ with means $\mu_U,\mu_V$ and covariance blocks $\Sigma_{UU},\Sigma_{UV},
+\Sigma_{VV}$, and $\Sigma_{VV}^+$ is the Moore--Penrose inverse, then the conditional law of $U$ given
+$V$ is $\Nor(\mu_U+\Sigma_{UV}\Sigma_{VV}^+(V-\mu_V),\Sigma_{UU}-\Sigma_{UV}\Sigma_{VV}^+\Sigma_{VU})$.}
+
+\begin{theorem}[Gaussian-process regression]\label{thm:continuum:gp}
+Let $f=(f(x))_{x\in T}$ be a centred Gaussian process with covariance $k$ on a nonempty set $T$, and
+$Y_s=f(x_s)+\varepsilon_s$, $s\le t$, with $\varepsilon_s$ \iid{} $\Nor(0,\sigma^2)$ independent of
+$f$.
+\begin{enumerate}
+\item[(o)] \textup{(Restated from \cite[Proposition~10.52]{FF2}.)} If $T$ is finite, $\sigma>0$ and
+$x_s=\chi_s(Y_1,\dots,Y_{s-1})$ for measurable rules $\chi_s$, then given $Y_{1:t}$ the conditional
+law of $f$ is Gaussian with mean $\mu_t$ and covariance $k_t$, evaluated at the realized design.
+\item[(a)] \textup{(Arbitrary index set, fixed design.)} If $\sigma>0$ and $x_1,\dots,x_t\in T$ are
+fixed, then for every finite set $\{z_1,\dots,z_q\}\subseteq T$ the conditional law of
+$(f(z_1),\dots,f(z_q))$ given $Y_{1:t}$ is $\Nor((\mu_t(z_a))_{a\le q},(k_t(z_a,z_b))_{a,b\le q})$.
+\item[(b)] \textup{(Arbitrary index set, sequential design.)} The conclusion of (a) holds if
+$x_s=\chi_s(Y_1,\dots,Y_{s-1})$ for measurable rules $\chi_s$ with values in a finite set
+$D_0\subseteq T$.
+\item[(c)] \textup{(Noise-free observations.)} If $\sigma=0$, the design is fixed and $\mathbf K_t$ is
+invertible, the conclusion of (a) holds with $\sigma=0$ in \eqref{eq:continuum:gppost}; in
+particular $k_t(x,x)=P_X(x)^2$ for $X=\{x_1,\dots,x_t\}$, which by
+Proposition~\ref{prop:continuum:power} equals $\sup\{(g(x)-s_{g,X}(x))^2:\norm g_{\Hc_k}\le1\}$, the
+squared worst-case error of kriging.
+\item[(d)] \textup{(Kriging is kernel ridge regression.)} If $\sigma>0$, then for every $y\in\R^t$ the
+posterior mean $\mu_t$ with $Y_{1:t}=y$ is the unique minimizer over $\Hc_k$ of
+$\sum_{s\le t}(y_s-g(x_s))^2+\sigma^2\norm g_{\Hc_k}^2$, i.e.\ the estimator of
+Proposition~\ref{prop:highdim:krr}(a) with $\lambda=\sigma^2$, and equally the minimizer of the
+normalized functional $t^{-1}\sum_{s\le t}(y_s-g(x_s))^2+\lambda\norm g_{\Hc_k}^2$ of
+Proposition~\ref{prop:highdim:krr}(b) with $\lambda=\sigma^2/t$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(o) is \cite[Proposition~10.52]{FF2}, proved there with \cite[Lemma~3.33]{FF2}; we do not reproduce
+the proof. (a) Let $D=\{x_1,\dots,x_t\}\cup\{z_1,\dots,z_q\}$, a finite set. The vector
+$(f(x))_{x\in D}$ is centred Gaussian with covariance $(k(x,x'))_{x,x'\in D}$, independent of the
+noise, and the constant rules $\chi_s\equiv x_s$ are measurable; by (o), the conditional law of
+$(f(x))_{x\in D}$ given $Y_{1:t}$ is Gaussian with mean $(\mu_t(x))_{x\in D}$ and covariance
+$(k_t(x,x'))_{x,x'\in D}$. Its image under the coordinate projection onto $(f(z_a))_{a\le q}$ is a
+version of the conditional law of $(f(z_a))_{a\le q}$, and it is the stated Gaussian law. The formulas
+\eqref{eq:continuum:gppost} involve only the design and the arguments, so the laws obtained for
+different finite sets are consistent. (b) The same argument with $D=D_0\cup\{z_1,\dots,z_q\}$, which
+contains every possible design point. (c) Apply \cite[Lemma~3.33]{FF2} to $U=(f(z_a))_{a\le q}$ and
+$V=(f(x_s))_{s\le t}=Y_{1:t}$: $\Sigma_{VV}=\mathbf K_t$ is invertible, so
+$\Sigma_{VV}^+=\mathbf K_t^{-1}$, and $\Sigma_{UV}=(k(z_a,x_s))_{a,s}$; the variance at $x$ is
+$k(x,x)-k_t(x)^\top\mathbf K_t^{-1}k_t(x)=P_X(x)^2$. (d) By Proposition~\ref{prop:highdim:krr}(a)
+with the $t$ design points and $\lambda=\sigma^2>0$, the unique minimizer is $\hat g=\sum_s\alpha_s
+k(\cdot,x_s)$ with $\alpha=(\mathbf K_t+\sigma^2I_t)^{-1}y$, and $\hat g(x)=k_t(x)^\top(\mathbf
+K_t+\sigma^2I_t)^{-1}y=\mu_t(x)$ by symmetry of $k$. In Proposition~\ref{prop:highdim:krr}(b) the
+coefficient vector is $(\mathbf K_t+t\lambda I_t)^{-1}y$, which is the same for $\lambda=\sigma^2/t$.
+\end{proof}
+
+No structure of $T$ is needed: Section~\ref{sec:dynamics} applies
+Theorem~\ref{thm:continuum:gp} to vector fields, with index set $\mathcal X\times\{1,\dots,q\}$, and
+on a finite set of configurations it reduces to (o), the case used for Bayesian optimization in
+Section~\ref{sec:config}. Frequentist guarantees
+for the posterior are posterior contraction rates: for a Gaussian prior in a separable Banach space
+with reproducing-kernel Hilbert space $\mathbb H$ and a true function $w_0$ in the closure of $\mathbb
+H$, the rate $\varepsilon_N$ in the regression, classification and density-estimation settings of
+\cite{vanderVaartvanZanten2008} is any sequence with $\varphi_{w_0}(\varepsilon_N)\le
+N\varepsilon_N^2$, where the concentration function $\varphi_{w_0}$ adds the squared $\mathbb
+H$-norm needed to approximate $w_0$ within $\varepsilon$ to the negative logarithm of the prior
+probability of the $\varepsilon$-ball around $0$; for Mat\'ern and squared-exponential priors the
+resulting rates depend on how the regularity of the prior matches that of the truth
+\cite{vanderVaartvanZanten2011}; see \cite{GhosalVanDerVaart2017} for the general theory. We do not
+reproduce these results.
+
+\begin{example}[Kriging a Brownian path]\label{ex:continuum:kriging}
+For $k(s,t)=\min(s,t)$, the design $(0.25,0.5,1)$, data $y=(0.3,0.1,-0.4)$ and $\sigma=0.1$,
+\eqref{eq:continuum:gppost} gives $\alpha=(\mathbf K_3+0.01I)^{-1}y=(1.8608,0.2405,-0.9757)$, the
+posterior mean $\mu_3(0.75)=-0.1463$ and the posterior standard deviation $0.3604$ at $0.75$; at
+$x=2$, beyond the data, $\mu_3(2)=-0.3902$ and the variance $1.0098$ is the variance $1$ of the
+increment plus the posterior variance at $1$. The same coefficients solve the normal equations
+$(\mathbf K_3^2+0.01\mathbf K_3)\alpha=\mathbf K_3y$ of kernel ridge regression with $\lambda=0.01$,
+as Theorem~\ref{thm:continuum:gp}(d) asserts. Without noise, $\mu_3(0.75)=-0.15$ is the linear
+interpolation of the data and $k_3(0.75,0.75)=0.125$ is the Brownian-bridge variance
+$(0.75-0.5)(1-0.75)/0.5$ (computed with python3).
+\end{example}
+
