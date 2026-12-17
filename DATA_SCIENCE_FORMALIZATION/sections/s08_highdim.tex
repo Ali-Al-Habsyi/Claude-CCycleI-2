@@ -117,11 +117,22 @@ Consider the regression of $Y$ on $X\in\R^d$ from $N$ independent observations, 
 regression function ranges over the functions on a compact set whose partial derivatives of order
 $k\in\N_0$ are H\"older continuous of exponent $\alpha\in(0,1]$, and put $\beta=k+\alpha$. Under
 the regularity conditions of \cite{Stone1982} on the design and on the conditional law of $Y$ given
-$X$, the optimal rate of convergence in $L^q$-norm, $0<q<\infty$, is $N^{-\beta/(2\beta+d)}$; in
-particular, the minimax rate of the squared $L^2$-risk is $N^{-2\beta/(2\beta+d)}$.
+$X$, the optimal rate of convergence in $L^q$-norm, $0<q<\infty$, is $b_N=N^{-\beta/(2\beta+d)}$ in
+the sense of \cite{Stone1982}, which is a statement in probability: with $\mathcal F$ the class of
+regression functions and the infimum taken over all estimators,
+\[\lim_{c\to0}\,\liminf_{N\to\infty}\,\inf_{\hat f_N}\,\sup_{f\in\mathcal F}\,
+\Prob_f\big(\norm{\hat f_N-f}_q>cb_N\big)>0,\]
+and some estimators $\hat f_N$ satisfy
+\[\lim_{C\to\infty}\,\limsup_{N\to\infty}\,\sup_{f\in\mathcal F}\,
+\Prob_f\big(\norm{\hat f_N-f}_q>Cb_N\big)=0 .\]
+In particular, the squared $L^2$-error is of the exact order $N^{-2\beta/(2\beta+d)}$ in
+probability.
 \end{theorem}
 
-We do not reproduce the proof; see also \cite{Tsybakov2009,GyorfiKohlerKrzyzakWalk2002}. Ignoring
+We do not reproduce the proof. The same order $N^{-2\beta/(2\beta+d)}$ is the minimax rate of the
+expected squared $L^2$-risk over H\"older balls under standard conditions, for instance for a
+design density bounded away from $0$ and $\infty$ on a cube and Gaussian noise; see
+\cite{Tsybakov2009,GyorfiKohlerKrzyzakWalk2002}. Ignoring
 constants, a squared risk $\epsilon$ requires $N\approx\epsilon^{-(2\beta+d)/(2\beta)}$
 observations: for Lipschitz regression ($\beta=1$) and $\epsilon=10^{-2}$ this is $N\approx
 10^{d+2}$, i.e.\ $10^3$ records for $d=1$, $10^{12}$ for $d=10$ and $10^{102}$ for $d=100$; an
@@ -398,8 +409,8 @@ uniform entries\;
 
 By Theorem~\ref{thm:highdim:jl}(c), the output of Algorithm~\ref{alg:highdim:jl} is
 $\varepsilon$-isometric on the $n$ records with probability at least $1-n^{-\beta}$. Each record
-costs $kd$ additions and subtractions and is transmitted as $k$ numbers, and no node needs to know
-the records of another.
+costs at most $kd$ additions and subtractions and $k$ multiplications by $k^{-1/2}$, and is
+transmitted as $k$ numbers, and no node needs to know the records of another.
 
 \begin{example}[How many coordinates]\label{ex:highdim:jlnumbers}
 For $\varepsilon=0.1$ we have $c_\varepsilon=0.004\overline6$. For $n=10^6$ records the bound
@@ -624,7 +635,9 @@ $\norm{A-Q[B]_k}_F^2\le\norm{A-P_YA}_F^2+\sum_{j>k}\sigma_j^2$.
 The first bound is the Frobenius-norm estimate of Halko, Martinsson and Tropp
 \cite{HalkoMartinssonTropp2011}, who also bound the spectral norm and analyse power iterations for
 slowly decaying spectra; the second is a crude consequence for an output of rank exactly $k$. The
-cost is one product $A\Omega$, one product $Q^\top A$ and $O((m+n)(k+p)^2)$ further operations.
+cost is one product $A\Omega$, one product $Q^\top A$ and $O((m+n)(k+p)^2)$ further operations,
+provided the outputs are kept in the factored forms $Q\cdot B$ and $(QU_k)\cdot\Sigma_kV_k^\top$,
+$[B]_k=U_k\Sigma_kV_k^\top$; multiplying them out costs $O(mn(k+p))$ more.
 
 We now make ``Delayed addition'' precise. Let the records of all nodes form the columns of
 $A=\mathbf X^\top=[x_1,\dots,x_N]\in\R^{d\times N}$, and attach to record $i$, at the node that
@@ -645,10 +658,10 @@ $1+k/(p-1)$ of the optimal rank-$k$ loss of Theorem~\ref{thm:highdim:pod}(b).
 $(S\mathbf X,Sy)=(\sum_is_ix_i^\top,\sum_is_iy_i)$ of Proposition~\ref{prop:highdim:sketch} below,
 $s_i$ the column of $S$ attached to record $i$, are mergeable in the same sense.
 
-(c) Best rank-one approximations of Gram matrices do not merge: there are record sets
-$D_1,D_1',D_2\subseteq\R^2$ such that the Gram matrices of $D_1$ and $D_1'$ have the same best
-rank-one approximation, while the top principal directions of $D_1\cup D_2$ and of $D_1'\cup D_2$
-differ. Hence no rule computes the top principal direction of a union from the rank-one summaries
+(c) Best rank-one approximations of Gram matrices do not merge: there are finite record sets
+$D_1,D_1',D_2\subseteq\R^2$, with $D_2$ disjoint from $D_1$ and from $D_1'$, such that the Gram
+matrices of $D_1$ and $D_1'$ have the same best rank-one approximation, while the top principal
+directions of $D_1\cup D_2$ and of $D_1'\cup D_2$ differ. Hence no rule computes the top principal direction of a union from the rank-one summaries
 of its parts.
 \end{proposition}
 
@@ -656,10 +669,11 @@ of its parts.
 (a) Additivity is linearity of the sum. The bound is Proposition~\ref{prop:highdim:rangefinder}
 for $A=\mathbf X^\top$ and the matrix $\Omega$ with rows $\omega_i^\top$, since
 $\norm{A-P_YA}_F^2=\sum_i\norm{x_i-P_Yx_i}^2$ and $\sigma_j(A)^2=\mu_j$. (b) is again linearity.
-(c) Let $D_1=\{(1,0),(0,0.9)\}$, $D_1'=\{(1,0)\}$ and $D_2=\{(0,0.9)\}$. The Gram matrices of
-$D_1$ and $D_1'$ are $\diag(1,0.81)$ and $\diag(1,0)$, both with best rank-one approximation
-$\diag(1,0)$. The Gram matrix of $D_1\cup D_2$ is $\diag(1,1.62)$, with top direction $e_2$; that
-of $D_1'\cup D_2$ is $\diag(1,0.81)$, with top direction $e_1$.
+(c) Let $D_1=\{(1,0),(0,-0.9)\}$, $D_1'=\{(1,0)\}$ and $D_2=\{(0,0.9)\}$; $D_2$ is disjoint from
+$D_1$ and from $D_1'$. The Gram matrices of $D_1$ and $D_1'$ are $\diag(1,0.81)$ and $\diag(1,0)$,
+both with best rank-one approximation $\diag(1,0)$. The Gram matrix of $D_1\cup D_2=\{(1,0),
+(0,-0.9),(0,0.9)\}$ is $\diag(1,1.62)$, with top direction $e_2$; that of $D_1'\cup D_2$ is
+$\diag(1,0.81)$, with top direction $e_1$.
 \end{proof}
 
 In (c), adding the two rank-one summaries gives $\diag(1,0.81)$ and the wrong direction $e_1$ for
@@ -1096,8 +1110,8 @@ Theorem~\ref{thm:highdim:completion} with $\beta=2$ asks for $m=3.62\cdot10^{12}
 of the $10^{14}$, with failure probability at most $1.6\cdot10^{-6}$; the manifold of rank-$10$
 matrices has dimension $1.999999\cdot10^8$, and by Proposition~\ref{prop:highdim:completionnec}(b) no
 method can succeed with fewer than $10^8$ entries. For $r=1$ and $J$, part~(d) shows that
-$m\le8.06\cdot10^7$ uniformly sampled entries leave some row empty with probability at least
-$0.9997$. For $d_1=10^5$ nodes, $d_2=10^4$ features and $r=10$, the sufficient number
+$m\le8.05\cdot10^7$ uniformly sampled entries (the bound $(d-1)\log(d)/2$ is $8.059\cdot10^7$)
+leave some row empty with probability at least $\sqrt d/(1+\sqrt d)>0.9996$. For $d_1=10^5$ nodes, $d_2=10^4$ features and $r=10$, the sufficient number
 $1.05\cdot10^{10}$ exceeds the $10^9$ entries, so the theorem says nothing there, while the
 necessary number is $10^6$.
 \end{example}
@@ -1428,9 +1442,10 @@ gives $\E\hat m_k=m$ and $\E\hat m_k^2=(k-2)m^2/(k-3)$.
 
 Levina and Bickel \cite{LevinaBickel2005} derived $(k-1)/S_k$ as the maximum-likelihood estimator
 in this Poisson approximation, which holds for smooth positive densities on an $m$-dimensional
-manifold only at small radii, noted that $(k-2)/S_k$ is unbiased, and averaged over records and
-over a range of $k$. With $N=20\,000$ records uniform on a $5$-dimensional cube embedded
-isometrically in $\R^{1000}$, the estimate with $k=20$ at $200$ interior records had mean $5.14$ and
+manifold only at small radii, and averaged the estimates over records and over a range of $k$; by
+the proposition, $(k-1)/S_k$ has mean $m(k-1)/(k-2)$ in the exact model, and the normalization
+$k-2$ removes this bias. With $N=20\,000$ records uniform on a $5$-dimensional cube embedded
+isometrically in $\R^{1000}$, the estimate $\hat m_{20}$ at $200$ interior records had mean $5.14$ and
 standard deviation $1.33$ (exact model: $5$ and $5/\sqrt{17}\approx1.21$).
 
 Laplacian eigenmaps \cite{BelkinNiyogi2003} embed the records by bottom eigenvectors of the graph
@@ -1644,8 +1659,8 @@ In the proportional regime $d/N\to\gamma$ (D2), (a) and (b) tend to $\sigma^2\ga
 $\norm\beta^2(1-1/\gamma)+\sigma^2/(\gamma-1)$, the isotropic limits of Hastie, Montanari, Rosset
 and Tibshirani \cite{HastieMontanariRossetTibshirani2022}, who also treat general covariances and
 ridge regression. Comparing models of increasing dimension with the same signal strength
-$\norm\beta=b$, the risk explodes at $d=N$ and descends again; if $b>\sigma$, the function of (b)
-is minimal at $d^\ast=(N+1)b/(b-\sigma)$, with value $b^2-N(b-\sigma)^2/(N+1)<b^2$, the risk of
+$\norm\beta=b$, the risk explodes at $d=N$ and descends again; if $0<\sigma<b$, the function of
+(b), of the real variable $d>N+1$, is minimal at $d^\ast=(N+1)b/(b-\sigma)$, with value $b^2-N(b-\sigma)^2/(N+1)<b^2$, the risk of
 the zero predictor (Figure~\ref{fig:highdim:dd}). Such ``double descent'' curves were reported
 empirically by Belkin, Hsu, Ma and Mandal \cite{Belkin2019} for neural networks, random features
 and other models; Belkin, Hsu and Xu \cite{BelkinHsuXu2020} computed them for Gaussian and Fourier
@@ -1805,7 +1820,8 @@ entries (Theorem~\ref{thm:highdim:completion}), from no fewer than $r\max(n,d)$ 
 (Proposition~\ref{prop:highdim:completionnec}), and from exactly $r(n+d-r)$ designed entries when
 it is generic, although no procedure overcomes coherence (Proposition~\ref{prop:highdim:cross}).
 In (R3) a Gaussian encoding fails with probability at most $\E[\mathsf n(\mathsf
-n-1)]e^{-kc_\varepsilon/2}$, the bound for $n=\lambda$ if the count is Poisson of mean $\lambda$, and
+n-1)]e^{-kc_\varepsilon/2}$, which is $\lambda^2e^{-kc_\varepsilon/2}$, essentially the bound for
+$\lambda$ records, if the count is Poisson of mean $\lambda$, and
 heavy-tailed counts are handled through a quantile (Corollary~\ref{cor:highdim:randomcount}). In (R4) arriving records are absorbed by the mergeable
 sketches of Proposition~\ref{prop:highdim:merge}, and $k_t\ge2c_\varepsilon^{-1}\log(n_t^2t(t+1)/
 \delta)$ preserves the distances among the $n_t$ records present at time $t$, for all $t$

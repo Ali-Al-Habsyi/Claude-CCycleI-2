@@ -188,11 +188,11 @@ hence unbounded above as soon as it takes a positive value, unless the input is 
 Convergence theory for stochastic first-order methods is in Section~\ref{sec:config}.
 
 \Para{\thesection.2. Convolution, equivariance and the statistical value of weight sharing.}
-Let $G=\Z_M^r$, $1\le K\le M$ and $W_K:=\{0,\dots,K-1\}^r\subseteq G$, and write
+Let $G=\Z_M^r$, $1\le K\le M$ and $S_K:=\{0,\dots,K-1\}^r\subseteq G$, and write
 $(h*x)(g):=\sum_{a\in G}h(a)x(g-a)$ for $h,x\in\R^G$.
 
 \begin{definition}[Convolutional layer of dimension $C_i\times C_o\times K\times K$]\label{def:obscnn:layer}
-For weights $w=(w_{o,c})_{o\le C_o,\,c\le C_i}$ with $w_{o,c}\in\R^G$ supported in $W_K$ and
+For weights $w=(w_{o,c})_{o\le C_o,\,c\le C_i}$ with $w_{o,c}\in\R^G$ supported in $S_K$ and
 biases $\beta\in\R^{C_o}$, the \emph{convolutional layer} is
 \begin{equation}\label{eq:obscnn:layer}
 \Phi_{w,\beta}\colon(\R^G)^{C_i}\to(\R^G)^{C_o},\qquad
@@ -201,7 +201,7 @@ biases $\beta\in\R^{C_o}$, the \emph{convolutional layer} is
 For $r=2$ these are the layers ``of dimension $C_i\times C_o\times K\times K$'' of
 \cite[p.~7]{FP}, for $r=3$ the Conv3D layers. An \emph{obs-CNN layer} is $\rho\circ\Phi_{w,\beta}$
 with a coordinatewise activation $\rho$. The \emph{patch} of $x$ at $g\in G$ is
-$P_gx:=(x_c(g+s))_{c\le C_i,\,s\in W_K}\in\R^{C_iK^r}$, so that a single output channel of a
+$P_gx:=(x_c(g+s))_{c\le C_i,\,s\in S_K}\in\R^{C_iK^r}$, so that a single output channel of a
 layer in correlation form is $g\mapsto\ip{v}{P_gx}$ for a vector $v\in\R^{C_iK^r}$ (the
 correlation and convolution forms differ by a reflection of the kernel and a fixed translation).
 \end{definition}
@@ -214,7 +214,7 @@ where $\delta_0^{(c)}$ is the indicator of $0\in G$ placed in channel $c$. Hence
 translation-equivariant linear maps form a vector space of dimension $C_oC_iM^r$, and the
 translation-equivariant affine maps a space of dimension $C_oC_iM^r+C_o$.
 
-\textup{(b)} The layers \eqref{eq:obscnn:layer}, with kernels supported in $W_K$ and $K\le M$,
+\textup{(b)} The layers \eqref{eq:obscnn:layer}, with kernels supported in $S_K$ and $K\le M$,
 form an affine family of dimension exactly $C_oC_iK^r+C_o$ \textup{(}$C_oC_iK^2+C_o$ for the
 layers of \FP\textup{)}, independent of $M$, whereas all affine maps
 $(\R^G)^{C_i}\to(\R^G)^{C_o}$ form a family of dimension $C_oC_iM^{2r}+C_oM^r$.
@@ -332,7 +332,7 @@ Let $G=\Z_M^r$, $k\ge1$, $1\le K\le M$, and let $\rho\colon\R\to\R$ be an activa
 modulus or $\ReLU$). For $\ell\ge0$ let $[k]^\ell$ be the set of words $p=(j_1,\dots,j_\ell)$
 of length $\abs p=\ell$ over $[k]$, $[k]^0=\{\emptyset\}$, and $[k]^{\le m}:=\bigsqcup_{\ell\le
 m}[k]^\ell$. A \emph{depth-$m$ obs-CNN tree} is given by filters $h^{(q)}_j\in\R^G$ supported in
-$W_K$, one for every node $q\in[k]^{\le m-1}$ and every $j\in[k]$. It maps a single-channel
+$S_K$, one for every node $q\in[k]^{\le m-1}$ and every $j\in[k]$. It maps a single-channel
 field $\Dd\in\R^G$ to $(\Dd_p)_{p\in[k]^{\le m}}$,
 \[
 \Dd_\emptyset:=\Dd,\qquad\Dd_{(q,j)}:=\rho\big(h^{(q)}_j*\Dd_q\big)\qquad(\abs q<m,\ j\in[k]),
@@ -757,7 +757,7 @@ every length $T$. The state $h_t$ is a function of $h_0$ and $x_{1:t}$ of fixed 
 \emph{``state history''} $h_s$ of \cite[p.~13]{FP}.
 \textup{(b)} Let $G=\Z_M^2$, let a video be a sequence of frames $x_1,\dots,x_T\in(\R^G)^{C_i}$, and
 put $x_t:=0$ for $t\le0$. A \emph{causal Conv3D layer} with temporal size $K_t$ and spatial size $K$
-has kernels $w_{s,o,c}\in\R^G$ supported in $W_K$ $(0\le s<K_t$, $o\le C_o$, $c\le C_i)$, biases
+has kernels $w_{s,o,c}\in\R^G$ supported in $S_K$ $(0\le s<K_t$, $o\le C_o$, $c\le C_i)$, biases
 $\beta\in\R^{C_o}$ and an activation $\rho$, and computes
 \[
 (z_t)_o:=\rho\Big(\beta_o\ind+\sum_{s=0}^{K_t-1}\sum_{c=1}^{C_i}w_{s,o,c}*(x_{t-s})_c\Big),
@@ -781,7 +781,7 @@ specified in [DLB], Figure 10.4.2.''} \cite[p.~3]{FP}, where [DLB] is \cite{Good
 Theorem~\ref{thm:obscnn:equivariance}, applied frame by frame, a common
 translation of all frames translates every $z_t$, so $\bar z_t$ and all $h_t$ are invariant under it
 (Proposition~\ref{prop:obscnn:pool}); and the temporal kernel detects motion: with $C_i=C_o=1$,
-$K_t=2$, $\rho=\mathrm{id}$, $\beta=0$, $w_0=\delta_0$ and $w_1=-\delta_v$, $v\in W_K$, the layer
+$K_t=2$, $\rho=\mathrm{id}$, $\beta=0$, $w_0=\delta_0$ and $w_1=-\delta_v$, $v\in S_K$, the layer
 computes $z_t=x_t-\tau_vx_{t-1}$, which vanishes for all $t\ge2$ if and only if one pattern moves with
 velocity $v$ (Figure~\ref{fig:obscnn:conv3drnn}). Recurrences driven by noise are the state-space
 models and filters of \FFII: ARMA processes as linear recurrent networks
@@ -1357,9 +1357,11 @@ $r=e^g$ $Q$-almost surely.
 \begin{example}[Gaussian views]\label{ex:obscnn:infonce}
 Let $(X,Y)$ be standard bivariate Gaussian with correlation $0.8$, so that
 $I(X;Y)=-\frac12\log0.36\approx0.5108$ nats (Theorem~\ref{thm:obscnn:cca}(b)), and use the optimal
-critic $f=\log r$. For $M=1$ the bound is $0$; Monte Carlo evaluation of $\log M-\mathcal L_M(\log r)$
-gives approximately $0.224$, $0.427$, $0.499$ and $0.510$ for $M=2,8,64,512$ (with standard errors
-at most $0.001$; quadrature gives $0.2240$ for $M=2$), approaching $I(X;Y)$ as the batch grows. For $I(X;Y)=10$ nats the bound
+critic $f=\log r$. Then $\log M-\mathcal L_M(\log r)=I(X;Y)-\E\log\big(M^{-1}\sum_{j=1}^Mr(X,Y_j)\big)$,
+which is $0$ for $M=1$. Gauss--Hermite quadrature gives $0.22395$ for $M=2$, and Monte Carlo
+evaluation of the last expectation, with $2\cdot10^8$, $3\cdot10^7$ and $4\cdot10^6$ draws and
+standard errors below $3\cdot10^{-5}$, gives $0.4276$, $0.4990$ and $0.5093$ for $M=8,64,512$: the
+bound approaches $I(X;Y)$ as the batch grows, but slowly. For $I(X;Y)=10$ nats the bound
 could reach $I(X;Y)$ only with $M\ge e^{10}\approx22026$ candidates.
 \end{example}
 
@@ -1455,7 +1457,7 @@ For the Gaussian kernel, $\bar k=1$. With $m=n=1000$ and $\delta=0.05$, Theorem~
 gives $\abs{\MMD_b-\MMD_k(P,Q)}\le(1+\sqrt{2\log40})\cdot2/\sqrt{1000}\approx0.235$ in every dimension,
 against $0.248$ for the bound of \cite{Gretton2012} with $\bar k=1$. The signal, however, depends on $d$.
 For $P=\Nor(0,I_d)$ and $Q=\Nor(\theta,I_d)$, the difference of two independent draws is
-$\Nor(\cdot,2I_d)$, and Gaussian integration gives
+$\Nor(\cdot,2I_d)$, and Gaussian integration gives, as in \cite[Example~7.13]{FF1},
 \[
 \MMD_{k_h}^2(P,Q)=2\Big(\frac{h^2}{h^2+2}\Big)^{d/2}\Big(1-e^{-\norm\theta^2/(2(h^2+2))}\Big).
 \]
@@ -1622,8 +1624,12 @@ to $M_1$ than every nontrivial column permutation of $M_1$, whose columns are di
 \noindent Under the last hypothesis of (b) the terms are computed by linear algebra: with
 $A=M_1\diag(w)$ and $D_\vartheta=\diag(\ip\vartheta{\mu^{(3)}_r})_r$, the slice combinations
 $T_\vartheta=\sum_k\vartheta_kT_{\cdot\cdot k}=AD_\vartheta M_2^\top$ give
-$T_\vartheta T_{\vartheta'}^+=AD_\vartheta D_{\vartheta'}^{-1}A^+$, whose eigenvectors for generic
-$\vartheta,\vartheta'$ are the columns of $A$ up to scaling \cite{Leurgans1993}. A hidden Markov
+$T_\vartheta T_{\vartheta'}^+=AD_\vartheta D_{\vartheta'}^{-1}A^+$ whenever $D_{\vartheta'}$ is
+invertible. Since $A^+A=I_R$, this matrix maps $a_r$ to
+$(\ip\vartheta{\mu^{(3)}_r}/\ip{\vartheta'}{\mu^{(3)}_r})\,a_r$ and vanishes on the
+$(d-R)$-dimensional kernel of $A^+$; for generic $\vartheta,\vartheta'$ these $R$ ratios are nonzero
+and distinct, because no two columns of $M_3$ are proportional, so the eigenvectors for the nonzero
+eigenvalues are exactly the columns of $A$ up to scaling \cite{Leurgans1993}. A hidden Markov
 model is a latent class model with $h=z_2$ and the views $x_1,x_2,x_3$; Anandkumar et al.\
 \cite{Anandkumar2014} develop this method of moments, with a robust tensor power method and
 perturbation bounds that give polynomial sample complexity.
@@ -1723,9 +1729,10 @@ functionality, but is necessary for generation correctness''} \cite[p.~14]{FP}. 
 correctness a distributional, sample-based criterion.
 
 \begin{corollary}[A certificate of generation correctness]\label{cor:obscnn:certificate}
-Let $k$ be a bounded characteristic kernel on $\Xc$ with $\bar k=\sup_xk(x,x)$, let
-$X_1,\dots,X_m\iidsim P$ be real data and $Y_1,\dots,Y_n\iidsim P_g$ generated data, independent of
-each other. With probability at least $1-\delta$,
+Let $k$ be a kernel on $\Xc$ as in Proposition~\ref{prop:obscnn:rkhs} that is characteristic, with
+$\bar k=\sup_xk(x,x)$, let $X_1,\dots,X_m\iidsim P$ be real data and $Y_1,\dots,Y_n\iidsim P_g$
+generated data, independent of each other, $m,n\ge2$, and let $\delta\in(0,1)$. With probability at
+least $1-\delta$,
 \begin{align*}
 \sup_{\norm f_{\Hc_k}\le1}\abs{\E_Pf-\E_{P_g}f}&=\MMD_k(P,P_g)\\
 &\le\MMD_b+\sqrt{\bar k}\,\big(1+\sqrt{2\log(2/\delta)}\big)\big(m^{-1/2}+n^{-1/2}\big),

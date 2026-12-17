@@ -142,10 +142,11 @@ X_v)=\sigma^2I$. Hence $\hat\beta_{\mathrm{pool}}-\beta=(\sum_vA_v)^{-1}\sum_vX_
 conditional mean $0$ and conditional covariance $\sigma^2(\sum_vA_v)^{-1}$; since
 $(\sum_vA_v)^{-1}\preceq A_1^{-1}$, its expectation is finite, and the unconditional statements
 follow as in (a). For \eqref{eq:count:loewner}, expand one summand:
-\[
-\bar A^{-1}(A_v-\bar A)A_v^{-1}(A_v-\bar A)\bar A^{-1}=\bar A^{-1}(A_v-2\bar A+\bar A
-A_v^{-1}\bar A)\bar A^{-1}=\bar A^{-1}A_v\bar A^{-1}-2\bar A^{-1}+A_v^{-1}.
-\]
+\begin{align*}
+\bar A^{-1}(A_v-\bar A)A_v^{-1}(A_v-\bar A)\bar A^{-1}&=\bar A^{-1}(A_v-2\bar A+\bar A
+A_v^{-1}\bar A)\bar A^{-1}\\
+&=\bar A^{-1}A_v\bar A^{-1}-2\bar A^{-1}+A_v^{-1}.
+\end{align*}
 Summing over $v$ and using $\sum_vA_v=n\bar A$ gives $n\bar A^{-1}-2n\bar
 A^{-1}+\sum_vA_v^{-1}=\sum_vA_v^{-1}-n\bar A^{-1}$; dividing by $n^2$ gives the left side of
 \eqref{eq:count:loewner}, since $(\sum_vA_v)^{-1}=(n\bar A)^{-1}$. Each summand is $M_v^\top
@@ -560,9 +561,12 @@ require a heavier computer''} \cite[p.~16]{FP} for averaging: on the complete bi
 \FP's Figure~1 the communication grows like $n^2d$ but a single round suffices; on a sparse graph
 the number of rounds grows with $1/(1-\lambda)$, which is of order $n^2$ for the cycle. No amount of
 computation at one node can replace rounds of communication: after $t$ rounds the information at a
-node depends only on the data within graph distance $t$, so that every protocol needs at least as
-many rounds as the diameter of the graph (Proposition~\ref{prop:count:locality}); gossip is far from
-this bound on the cycle, and plain forwarding attains it. The fastest gossip matrix for a given
+node depends only on the data within graph distance $t$, so that every decentralized protocol that
+outputs an estimate of the average at every node needs at least as many rounds as the diameter of the
+graph (Proposition~\ref{prop:count:locality}; if the average is needed at one node $o$ only,
+$\max_w\dist(o,w)$ rounds can suffice, e.g.\ one round for the centre of the star in
+Theorem~\ref{thm:count:gossip}(d)); gossip is far from this bound on the cycle, and plain forwarding
+attains it. The fastest gossip matrix for a given
 graph, i.e.\ the one minimizing $\lambda(W)$, is the solution of a semidefinite program
 \cite{XiaoBoyd2004}, and for randomized gossip the averaging time is governed by the second largest
 eigenvalue of a doubly stochastic matrix characterizing the algorithm \cite{BoydGhoshPrabhakarShah2006};
@@ -661,7 +665,8 @@ Theorem~\ref{thm:count:gossip}(c) is $25905$, the lower bound $3499.5$). For dec
 descent on $C_5$ with $a=(1,2,3,4,5)$ and $b=(0,1,0,1,0)$, $x^*=0.4$, $\kappa=5$, $\Gamma=3.578$, and
 $\alpha=0.001$ satisfies the hypothesis of Proposition~\ref{prop:count:dgd}(c); the fixed point is
 $x^\infty=(0.3989,0.4013,0.4001,0.4025,0.3977)$, at distance $0.0038$ from $x^*\mathbf 1$, below
-the bound $0.0932$. With $\alpha=0.01$ the distance is $0.0361$, ten times larger.
+the bound $0.0932$. With $\alpha=0.01$ (which violates the hypothesis of (c)) the distance is
+$0.0361$, about ten times larger, in line with a bias proportional to $\alpha$.
 \end{example}
 
 \begin{remark}[Decentralized optimization]\label{rem:count:decentral}
@@ -776,8 +781,8 @@ based on a linear combination of the proposed vectors tolerates a single Byzanti
 (Proposition~\ref{prop:count:breakdown} for the mean) and propose the rule Krum; Chen, Su and Xu
 \cite{ChenSuXu2017} aggregate by the geometric median of means of the gradients, tolerate $q$
 Byzantine machines among $m$ with $2(1+\epsilon)q\le m$, and obtain an error of order
-$\max\{\sqrt{dq/N},\sqrt{d/N}\}$, at most a factor $\sqrt q$ above the failure-free minimax rate
-$\sqrt{d/N}$; Yin, Chen, Ramchandran and Bartlett \cite{Yin2018byz} analyse coordinate-wise median and
+$\max\{\sqrt{dq/N},\sqrt{d/N}\}$, at most a factor $\sqrt q$ above the minimax-optimal rate
+$\sqrt{d/N}$ of the centralized failure-free setting; Yin, Chen, Ramchandran and Bartlett \cite{Yin2018byz} analyse coordinate-wise median and
 trimmed-mean gradient descent, which achieve order-optimal statistical error rates for strongly convex
 losses, and a one-round median-based algorithm. Coordinate-wise rules pay in the dimension: a
 coordinate-wise median controls each coordinate at scale $\sigma_i/\sqrt m$, i.e.\ the norm at scale
@@ -867,8 +872,8 @@ $X\sim\Nor_n(\theta,I_n)$, the estimator $\bar X\mathbf 1+(1-\frac{n-3}{\norm{PX
 which shrinks every node towards the average of all nodes, has risk $n-(n-3)^2\E_\theta\norm{PX}^{-2}<n$,
 equal to $3$ when all node parameters coincide \cite[Proposition~8.24(b)]{FF2}. If
 $\theta\sim\Nor_d(0,\tau^2I_d)$ and $B=1/(1+\tau^2)$, the posterior mean $(1-B)X$ (linear shrinkage)
-has Bayes risk $d(1-B)$, and its James--Stein plug-in has Bayes risk $d(1-B)+2B$, so that the price of
-not knowing the prior is at most $2$ whatever $d$ \cite[Proposition~8.25]{FF2}. In the random-effects
+has Bayes risk $d(1-B)$, and for $d\ge3$ its James--Stein plug-in has Bayes risk $d(1-B)+2B$, so that
+the price of not knowing the prior is at most $2$ whatever $d\ge3$ \cite[Proposition~8.25]{FF2}. In the random-effects
 model $Y_{vt}=\mu+\alpha_v+\varepsilon_{vt}$ with Gaussian variables, $\E[\alpha_v\mid
 Y_{v1},\dots,Y_{vT}]=\lambda_T(\bar Y_v-\mu)$ with $\lambda_T=T\sigma_\alpha^2/(T\sigma_\alpha^2+\sigma^2)$
 (partial pooling), and the variance components are estimated unbiasedly, consistently as $n\to\infty$
@@ -905,7 +910,7 @@ Let $d=100$, $\tau^2=0.1$, $\sigma^2=1$ and $N=5$, so $s^2=0.2$ and $\lambda=\fr
 alone has risk $ds^2=20$. With $n=1,2,10,100$ old tasks the risk of $\hat\theta_0$ is $20$, $13.33$,
 $8.00$ and $6.80$; the oracle risk is $6.67$. A Monte Carlo experiment with $2\cdot10^4$ repetitions
 gave $7.99$ for $n=10$ against the exact $8.00$. More old tasks remove the
-cost $(1-\lambda)s^2/n$ of not knowing the centre, more observations per task reduce $s^2$; the two
+cost $d(1-\lambda)s^2/n$ of not knowing the centre, more observations per task reduce $s^2$; the two
 counts enter separately.
 \end{example}
 
@@ -1057,9 +1062,13 @@ weights $q_i\ge0$ with $\sum_iq_i=1$, keeping the common mass $\min(q_i,\mu(A_i)
 \end{equation}
 rational $q_i$ make the right side $\le\varepsilon$. If $\mu_j\to\mu$ with $\mu_j\in\Pc_\Q(K)$, uniform
 continuity makes $(F(\mu_j))$ Cauchy, its limit does not depend on the sequence (interleave two of
-them), and $\bar F(\mu)$ is defined as this limit; passing to the limit in $\abs{F(\mu_j)-F(\nu_j)}\le
-\omega(\Wass_1(\mu_j,\nu_j))$, where $\omega$ is a modulus of continuity of $F$, shows that $\bar F$ is
-continuous, with $\abs{\bar F(\mu)-\bar F(\nu)}\le L\Wass_1(\mu,\nu)$ if $\omega(t)=Lt$. Uniqueness holds
+them), and $\bar F(\mu)$ is defined as this limit. Let $\omega$ be a nondecreasing modulus of
+continuity of $F$ ($\omega(t)\to0$ as $t\downarrow0$). If $\mu_j\to\mu$ and $\nu_j\to\nu$ with
+$\mu_j,\nu_j\in\Pc_\Q(K)$, then
+$\Wass_1(\mu_j,\nu_j)\le\Wass_1(\mu,\nu)+\eta$ for every $\eta>0$ and all large $j$, so passing to the
+limit in $\abs{F(\mu_j)-F(\nu_j)}\le\omega(\Wass_1(\mu_j,\nu_j))$ gives $\abs{\bar F(\mu)-\bar
+F(\nu)}\le\omega(\Wass_1(\mu,\nu)+\eta)$ for every $\eta>0$; hence $\bar F$ is uniformly continuous, and
+$\abs{\bar F(\mu)-\bar F(\nu)}\le L\Wass_1(\mu,\nu)$ if $\omega(t)=Lt$. Uniqueness holds
 because continuous functions agreeing on a dense set agree. For mean pooling, let $\omega_\varphi$ be
 the modulus of continuity of $\varphi$ on the compact $K$ and $M=2\sup\norm\varphi$; then
 $\norm{\varphi(x)-\varphi(y)}\le\omega_\varphi(\varepsilon)+M\rho_K(x,y)/\varepsilon$ for all $x,y$ and
@@ -1130,9 +1139,21 @@ T^2\le(\E\abs T)^{2/3}(\E T^4)^{1/3}$ gives $\E\abs T\ge(\E T^2)^{3/2}/(\E T^4)^
 T^2)^{1/2}/\sqrt3$.
 \end{proof}
 
-By the Rademacher generalization bound of Theorem~\ref{thm:prelim:rademacher}, mean-pooled linear
-models over a fixed feature map generalize from $N$ training sets at rate $WB/\sqrt N$ whatever the
-numbers of nodes in the sets, while sum-pooled models pay the largest set size, as their outputs do.
+For generalization, let $\ell\colon\R\times\Yc\to[0,1]$ be $L$-Lipschitz in its first argument, let
+$\Hil$ be separable and $\varphi$ measurable, and let the training pairs $(S_1,Y_1),\dots,(S_N,Y_N)$ be
+\iid\ copies of $(S,Y)$, with sets of arbitrary, possibly random sizes. The contraction lemma
+\cite[Lemma~3.30(b)]{FF1}, applied conditionally on the data with $\phi_i=\ell(\cdot,Y_i)$, bounds the
+empirical Rademacher complexity of the loss class $\{(S,y)\mapsto\ell(g(S),y):g\in\mathcal
+G_{\mathrm{mean}}\}$ by $LWB/\sqrt N$; this class satisfies the pointwise measurability condition of
+Theorem~\ref{thm:prelim:rademacher} ($w$ ranging over a countable dense subset of the ball), so with
+probability at least $1-\delta$, simultaneously for all $g\in\mathcal G_{\mathrm{mean}}$,
+\[
+\E\,\ell(g(S),Y)\le\frac1N\sum_{i=1}^N\ell(g(S_i),Y_i)+\frac{2LWB}{\sqrt N}+\sqrt{\frac{\log(1/\delta)}{2N}},
+\]
+whatever the numbers of nodes in the sets. For sum pooling the same argument gives the term
+$2LWB(\E\abs S^2)^{1/2}/\sqrt N$ by Jensen's inequality, which grows with the set sizes, as the outputs
+do; by the lower bound of Proposition~\ref{prop:count:poolrad}, the Rademacher complexity of $\mathcal
+G_{\mathrm{sum}}$ itself grows linearly in the set sizes when $\varphi$ is constant.
 The width of neural networks is a different count: mean-field limits of wide networks concern the
 number of neurons, not of data-nodes, and are treated in Section~\ref{sec:config}. For graphs on $n$
 nodes, the analogue of the empirical measure is the graphon: exchangeable random graphs are mixtures of
@@ -1339,9 +1360,11 @@ smallest values of the parts.
 
 The memory of $k$ values requires randomization and approximation: a deterministic algorithm that
 returns the exact number of distinct elements of every stream over a universe of size $u$ needs $2^u$
-memory states (two subsets of equal size leading to one state would be separated by appending an element
-of their difference), and deterministic algorithms that approximate this number within a constant
-relative error also need memory linear in $u$ \cite{AlonMatiasSzegedy1999}.
+memory states, i.e.\ $u$ bits: if streams with different sets $A\ne B$ of distinct elements led to one
+state, then for $\abs A\ne\abs B$ the common output would be wrong for one of them, and for
+$\abs A=\abs B$ appending an element of $A\setminus B$ to both streams would lead to one state again
+while the counts become $\abs A$ and $\abs B+1$. Deterministic algorithms that approximate this
+number within a constant relative error also need memory linear in $u$ \cite{AlonMatiasSzegedy1999}.
 
 \begin{example}[Memory budgets]\label{ex:count:streams}
 For $\varepsilon=10^{-3}$ and $\delta=10^{-2}$ the count-min sketch has width $\lceil1000e\rceil=2719$ and
@@ -1460,9 +1483,12 @@ Robins, Rotnitzky and Zhao \cite{RobinsRotnitzkyZhao1994} propose a class of sem
 based on inverse probability weighted estimating equations for data missing at random and show that the
 optimal one in the class attains the semiparametric variance bound; Bang and Robins \cite{BangRobins2005}
 construct doubly robust estimators, consistent when either the model for the missingness mechanism or the
-model for the complete data is correct. With estimated $\tilde\pi$ and $m$, the product form of the bias is
-the mechanism of Neyman orthogonality and cross-fitting \cite[Proposition~8.33 and Theorem~8.34]{FF2};
-the sequential analogue, with a known behaviour policy, is Theorem~\ref{thm:walker:ope}(c).
+model for the complete data is correct. With estimated $\tilde\pi$ and $m$, the product form of the bias,
+which is of second order when both working models are merely consistent, is the same mechanism as that
+of Neyman orthogonality and cross-fitting, which \FFII{} proves in the partially linear model
+\cite[Proposition~8.33 and Theorem~8.34]{FF2}; we do not prove an analogue for estimated
+$(\tilde\pi,m)$ here. The sequential analogue, with a known behaviour policy, is
+Theorem~\ref{thm:walker:ope}(c).
 
 When whole nodes are missing, $R_v$ indicates that node $v$ reports; if reporting depends only on
 recorded node covariates and the response probabilities are known, (c) is the Horvitz--Thompson
@@ -1556,7 +1582,8 @@ inequality gives the bound in mean. A Laplace variable of scale $b$ has $\E\abs 
 \end{proof}
 
 This is Le Cam's two-point method (Lemma~\ref{lem:prelim:lecam}) with the likelihood ratio bounded by
-group privacy. For $n=10^4$ and $\varepsilon=1$ the lower bound in mean is $1.34\cdot10^{-5}$, the Laplace
+group privacy. For $n=10^4$ and $\varepsilon=1$ the lower bound in mean is $1/(2(1+e)n\varepsilon)=
+1.34\cdot10^{-5}$ ($1/\varepsilon$ being an integer), the Laplace
 mechanism attains $10^{-4}$, and both are far below the sampling error $0.005$ of a mean of $10^4$ fair
 bits.
 
@@ -1605,14 +1632,14 @@ which is one more reason to reduce the number of rounds (\thesection.2).
 Table~\ref{tab:count:rates} collects how the results of this section depend on the number $n$ of nodes
 and on the dimension $d$ of the node data. In regime (R1), every statement is exact at finite $n$; for
 the five nodes of \FP's first system, gossip on $C_5$ needs $23$ rounds for relative accuracy $10^{-6}$,
-flooding needs $\operatorname{diam}(C_5)=2$ rounds, the minimum for any protocol
-(Proposition~\ref{prop:count:locality}), and $K_5$ one round of $20d$ reals; the median of five local
+flooding needs $\operatorname{diam}(C_5)=2$ rounds, the minimum for any protocol that outputs the
+average at every node (Proposition~\ref{prop:count:locality}), and $K_5$ one round of $20d$ reals; the median of five local
 means fails with probability at most $e^{-5/8}=0.54$ only, five observers of accuracy $0.7$ err with
 probability $0.163$ by majority, and randomized response at $\varepsilon=\log3$ has standard deviation
 $0.387$. In (R2) all bounds are explicit and uniform in $n$: the efficiency loss of one-shot averaging,
 the bias $\sigma^2/m$ that no number of nodes removes, the client drift of order $(E-1)\eta$, the factor
 $\frac dk$ of random sparsification, the mixing time of order $n^2$ on a cycle against the lower bound
-$\operatorname{diam}(G)$ for every protocol, the exponents $n/8$ and $2n(p-\frac12)^2$, the excess
+$\operatorname{diam}(G)$ for every protocol with outputs at all nodes, the exponents $n/8$ and $2n(p-\frac12)^2$, the excess
 $d(1-\lambda)s^2/n$ of meta-learning and the rate $\sqrt{\log\abs\Phi/n}+\sqrt{\log\abs{\mathcal G}/N}$ of
 learning to learn (Proposition~\ref{prop:count:l2l}), the Rademacher bound $WB/\sqrt N$ free of set
 sizes, and the privacy errors $\sqrt2/(n\varepsilon)$ (central, optimal up to a constant factor by
@@ -1666,7 +1693,7 @@ FedAvg, Thm~\ref{thm:count:fedavg} & drift $O((E-1)\eta)$, persists as $n\to\inf
 \hline
 Compression, Prop.~\ref{prop:count:sparsify} & error $\frac{\sigma^2+(d/k-1)M^2}n$; one shared mask: no gain in $n$ & $2k$ instead of $d$ numbers; variance factor $\ge\frac dk$\\
 \hline
-Gossip, locality, Thm~\ref{thm:count:gossip}, Prop.~\ref{prop:count:locality} & cycle $\Theta(n^2\log\frac1\varepsilon)$ rounds; every protocol $\ge\operatorname{diam}G$, flooding $\lfloor\frac n2\rfloor$ on $C_n$; $K_n$ one round & $d$ reals per message\\
+Gossip, locality, Thm~\ref{thm:count:gossip}, Prop.~\ref{prop:count:locality} & cycle $\Theta(n^2\log\frac1\varepsilon)$ rounds; outputs at all nodes need $\ge\operatorname{diam}G$, flooding $\lfloor\frac n2\rfloor$ on $C_n$; $K_n$ one round & $d$ reals per message\\
 \hline
 DGD, Prop.~\ref{prop:count:dgd} & bias $\le\frac{2(1+\kappa)\alpha\Gamma}{1-\lambda_2}=O(\alpha\Gamma n^2)$ on a cycle & ---\\
 \hline

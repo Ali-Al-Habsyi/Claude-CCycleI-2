@@ -100,7 +100,7 @@ $E=\{\{u,v\}:w_{uv}>0\}$, where $w_{uv}$ is a dependence between the data of $u$
 from $S_{uv}$ (an estimated mutual information, the absolute value of an empirical correlation, a
 kernel similarity, or the validation gain of the interlink); (ii) \emph{edge flows}
 $Y=(Y_{uv})$ with $Y_{vu}=-Y_{uv}$ on a set of observed pairs (comparisons, differences of scores,
-lags); (iii) \emph{group-valued pairwise data} $g_{uv}$ in a group $\mathcal G$ with
+lags); (iii) \emph{group-valued pairwise data} $g_{uv}$ in a group, with
 $g_{vu}=g_{uv}^{-1}$ (the circle $\R/T\Z$ for time offsets known modulo a period $T$, the
 orthogonal group $O(d)$ for orientations); (iv) \emph{node features} $x_v\in\R^{d_0}$ (summaries
 of $S_v$, such as empirical moments or learned embeddings). The \emph{Starlink Order~5} of \FP{} is
@@ -475,7 +475,8 @@ guarantee $\norm{\pi_t-\pi}_1\le10^{-6}$ for every $n$, since $\log(2\cdot10^6)/
 89.3$. By Proposition~\ref{prop:star:agents}, $M=26492$ agents guarantee
 $\max_u\abs{\hat\pi_u-\pi_u}\le0.01$ with probability at least $0.95$ for $n=5$; each agent makes
 $17/3\approx5.67$ moves on average. In $20$ simulated runs of Algorithm~\ref{alg:star:agents} with
-these parameters the largest observed error was about $0.007$.
+these parameters the largest observed error was about $0.007$ (between $0.004$ and $0.009$ over
+repetitions of the $20$ runs with different random seeds), against the guaranteed $0.01$.
 \end{example}
 
 \Para{\thesection.4. Links of links: the clique complex, the algebra of differentials and a
@@ -710,8 +711,11 @@ $\hat\phi=(-\frac38,-\frac18,\frac18,\frac38)$, the fitted differences are $\fra
 along the path and $\frac34$ between $D_1$ and $D_4$, and the residual sum of squares is $\frac94$ (see
 Figure~\ref{fig:star:simplicial}, left). If in addition the chord is observed with $Y_{13}=2$, then
 $\beta_1=0$, the curls are $Y_{12}+Y_{23}-Y_{13}=0$ on $\{1,2,3\}$ and $Y_{13}+Y_{34}-Y_{14}=3$ on
-$\{1,3,4\}$, the residual is a curl flow, and the inconsistency is now located in the triangle
-$\{D_1,D_3,D_4\}$; the new centred potential is $\hat\phi=(-\frac34,-\frac18,\frac12,\frac38)$.
+$\{1,3,4\}$, the residual is a curl flow, and the inconsistency, as measured by the curl, is now
+located in the triangle $\{D_1,D_3,D_4\}$; the new centred potential is
+$\hat\phi=(-\frac34,-\frac18,\frac12,\frac38)$, and the residual is $\frac38B_2e_{(1,2,3)}+
+\frac98B_2e_{(1,3,4)}$ (the coefficients solve $B_2^\top B_2\psi=B_2^\top Y=(0,3)^\top$), which still
+spreads over the edges of both triangles.
 \end{example}
 
 The precision of the estimated contrasts is governed by the \emph{effective resistance}
@@ -772,7 +776,7 @@ $\binom n2$ and multiplying by $\sigma^2$ gives the statement on the mean varian
 \centering
 \caption{Comparison designs on $n=4$ data-nodes with total weight $m=6$ (Proposition~\ref{prop:star:resistance}(c)); the lower bound in \eqref{eq:star:aopt} is $n(n-1)^2/(2m)=3$, and the efficiency is $3/\sum_{u<v}R_{\mathrm{eff}}(u,v)$.}
 \label{tab:star:design}
-\begin{tabular}{|p{3.2cm}|p{3.3cm}|p{2.0cm}|p{2.2cm}|p{1.6cm}|}
+\begin{tabular}{|p{3.2cm}|p{3.3cm}|p{2.0cm}|p{2.2cm}|p{1.7cm}|}
 \hline
 \raggedright\arraybackslash Design & \raggedright\arraybackslash Nonzero eigenvalues of $L$ & \raggedright\arraybackslash $\sum_{u<v}R_{\mathrm{eff}}$ & \raggedright\arraybackslash mean variance$/\sigma^2$ & \raggedright\arraybackslash efficiency\\
 \hline
@@ -851,9 +855,13 @@ The condition is Ford's \cite{Ford1957}; the estimator goes back to Zermelo \cit
 iteration $e^{\theta_u}\leftarrow W_u\big/\sum_{v\ne u}n_{uv}/(e^{\theta_u}+e^{\theta_v})$, followed by
 normalization, is a minorization--maximization algorithm that converges to $\hat\theta$ under the
 condition of Theorem~\ref{thm:star:btl} \cite{Hunter2004}. Spectral alternatives use the random walk
-of paragraph~\thesection.3: under the BTL model, the walk that moves from $u$ to $v$ with probability
-proportional to the probability that $v$ is preferred to $u$ is reversible with respect to the law
-proportional to $(e^{\theta_v})_v$, and Rank Centrality \cite{NegahbanOhShah2017} estimates this law by the
+of paragraph~\thesection.3: under the BTL model, the walk that moves from $u$ to a neighbour $v$ in the
+comparison graph with probability $\kappa\,s(\theta_v-\theta_u)$, the probability that $v$ is preferred to
+$u$ times a constant $\kappa>0$ common to all pairs and at most the reciprocal of the largest degree of
+the comparison graph, and stays at $u$ otherwise, is reversible
+with respect to the law proportional to $(e^{\theta_v})_v$, since $e^{\theta_u}s(\theta_v-\theta_u)=
+e^{\theta_u+\theta_v}/(e^{\theta_u}+e^{\theta_v})$ is symmetric in $u,v$; Rank Centrality
+\cite{NegahbanOhShah2017} estimates this law by the
 stationary distribution of the empirical walk, with an error bound governed by the spectral gap of the
 Laplacian of the comparison graph. Minimax rates for the estimation of $\theta$ in BTL and Thurstone
 models depend on the comparison graph through its Laplacian spectrum \cite{Shah2016}, in accordance
@@ -876,22 +884,24 @@ estimate exists.
 \caption{HodgeRank on a comparison graph}\label{alg:star:hodgerank}
 \KwIn{a connected comparison graph $G=(V,E)$ on $n$ nodes and an edge flow $Y\in\R^E$ of pairwise data}
 \KwOut{the centred least-squares potential $\hat\phi$, the gradient, curl and harmonic parts of $Y$, the
-Betti number $\beta_1$, a variance estimate $\hat\sigma^2$ and estimated variances of all contrasts}
+Betti number $\beta_1$ and, if $\abs E\ge n$, a variance estimate $\hat\sigma^2$ and estimated
+variances $\hat V_{uv}$ of all contrasts}
 form $B$, $B_2$ and $L_0=B^\top B$ as in Definition~\ref{def:star:complex}\;
 solve $L_0\phi=B^\top Y$ subject to $\mathbf 1^\top\phi=0$, and call the solution $\hat\phi$\;
 $r\leftarrow Y-B\hat\phi$\;
 solve $B_2^\top B_2\psi=B_2^\top r$ (any solution) and set $c\leftarrow B_2\psi$\;
 $h\leftarrow r-c$ and $\beta_1\leftarrow\abs E-n+1-\rank B_2$\;
-\lIf{$\abs E>n-1$}{$\hat\sigma^2\leftarrow\norm r^2/(\abs E-n+1)$}
-\Return{$\hat\phi$, $B\hat\phi$, $c$, $h$, $\beta_1$, $\hat\sigma^2$ and $\hat\sigma^2\,(e_u-e_v)^\top
-L_0^+(e_u-e_v)$ for $u<v$} $\square$
+\eIf{$\abs E\ge n$}{$\hat\sigma^2\leftarrow\norm r^2/(\abs E-n+1)$ and $\hat V_{uv}\leftarrow
+\hat\sigma^2\,(e_u-e_v)^\top L_0^+(e_u-e_v)$ for $u<v$\;}{leave $\hat\sigma^2$ and $\hat V$ undefined
+($G$ is a spanning tree, $r=0$, and no residual degrees of freedom remain)\;}
+\Return{$\hat\phi$, $B\hat\phi$, $c$, $h$, $\beta_1$ and, if defined, $\hat\sigma^2$ and $\hat V$} $\square$
 \end{algorithm}
 
 By Theorem~\ref{thm:star:hodge}(a),(b), Algorithm~\ref{alg:star:hodgerank} returns
 $B\hat\phi=P_{\mathrm{grad}}Y$, $c=P_{\mathrm{curl}}r=P_{\mathrm{curl}}Y$ and $h=P_{\mathrm{harm}}Y$; by
 Theorem~\ref{thm:star:hodge}(b), $\E\hat\sigma^2=\sigma^2$ under the model $Y=B\phi+\varepsilon$ with
-$\Cov(\varepsilon)=\sigma^2I$, and by Proposition~\ref{prop:star:resistance}(a) the returned variances
-are unbiased estimates of $\Var(\hat\phi_u-\hat\phi_v)$.
+$\Cov(\varepsilon)=\sigma^2I$ whenever $\abs E\ge n$, and by Proposition~\ref{prop:star:resistance}(a)
+the returned $\hat V_{uv}$ are then unbiased estimates of $\Var(\hat\phi_u-\hat\phi_v)$.
 
 \Para{\thesection.6. Synchronization in index: clock offsets from pairwise lags.} Synchronization in
 index (Definition~\ref{def:prelim:asof}) requires that the indices of the data-nodes be aligned. Let
@@ -1073,10 +1083,11 @@ gives $\norm W_{\mathrm{op}}\le147.4$, the bound $2\sqrt2\norm W_{\mathrm{op}}/(
 of (c) is $0.834$, and $\eta_{1000}\approx0.857$; for $n=10^4$ the first bound is $0.272$, and for
 $n=10^5$ and $p=0.7$ ($\varphi=0.3$) it is $0.166$. In $20$ simulated replications with $n=1000$,
 $p=\frac12$ and offsets drawn uniformly on $[0,24)$, Algorithm~\ref{alg:star:sync} achieved phase
-errors $\min_c\norm{\hat v-cz/\sqrt n}$ between $0.053$ and $0.057$; the median error of the
-estimated offsets (after the common shift) was between $0.078$ and $0.090$ hours and the largest
-between $0.35$ and $0.53$ hours; and $\norm W_{\mathrm{op}}$ was between $54.1$ and $54.8$, close to
-$2\sqrt{n(1-\varphi^2)}\approx54.8$. The guarantee is valid but conservative by a factor of about
+errors $\min_c\norm{\hat v-cz/\sqrt n}$ between $0.053$ and $0.058$; the median error of the
+estimated offsets (after the common shift) was between $0.075$ and $0.090$ hours and the largest
+between $0.35$ and $0.57$ hours; and $\norm W_{\mathrm{op}}$ was between $54.0$ and $54.9$, close to
+$2\sqrt{n(1-\varphi^2)}\approx54.8$ (these ranges cover several sets of $20$ replications with
+different random seeds). The guarantee is valid but conservative by a factor of about
 $15$. The observed phase error is close to $\sqrt{(1-\varphi^2)/n}/\varphi\approx0.055$, the typical
 norm of the first-order term $(I-\frac1nzz^*)Wz/(\varphi n^{3/2})$ of the eigenvector perturbation;
 the bound loses a factor of about $2.7$ in the matrix Bernstein inequality ($147.4$ against $54$), a
@@ -1100,8 +1111,10 @@ directions with positive information span $\R^3$, and if the directions do not s
 differing by a vector orthogonal to all of them induce the same law of the observations. Spanning
 does not give global identification: as the intensities are periodic, $x$ and $x+w$ also induce the
 same law whenever each $\ip{u_j}w/\mathsf c$ is an integer multiple of the period $P_j$ of pulsar $j$. For
-three pulsars with linearly independent directions these $w$ form a lattice $\Lambda$ of rank $3$, and $x$ is
-identified only modulo $\Lambda$, as the offsets of Theorem~\ref{thm:star:modt} are identified only up
+three pulsars with linearly independent directions these $w$ form a lattice $\Lambda$ of rank $3$, and $x$
+can be identified at best modulo $\Lambda$ (the group of shifts that leave the law of the observations
+unchanged contains $\Lambda$ and may be larger, for instance if some profile $g_j$ has a period smaller
+than $P_j$), as the offsets of Theorem~\ref{thm:star:modt} are identified only up
 to a common shift modulo $T$, unless $x$ is a priori known to lie in a set that meets every coset
 $y+\Lambda$ at most once. Spacecraft navigation with pulsars is studied in \cite{Deng2013}.
 \end{remark}
@@ -1379,9 +1392,10 @@ B^{\lambda+1}=I$.
 Part (b) connects message passing with the two other inquiries of this section: with
 $\mathbf B=\alpha P^\top$ and $x=(1-\alpha)v^\top$ the iterates are the transposed truncated walk sums,
 $h^{(\ell)}=(\pi^{(\ell+1)})^\top$ in the notation of Theorem~\ref{thm:star:pagerank}(d), which
-converge to $\pi^\top$ with $\ell^1$-error exactly $\alpha^{\ell+1}$ (this is the Jacobi iteration for
-the linear system $\pi(I-\alpha P)=(1-\alpha)v$; unlike the power iteration of
-Theorem~\ref{thm:star:pagerank}(b), its iterates have total mass $1-\alpha^{\ell+1}<1$), and with
+converge to $\pi^\top$ with $\ell^1$-error exactly $\alpha^{\ell+1}$ (this is the fixed-point, or
+Richardson, iteration for the linear system $\pi(I-\alpha P)=(1-\alpha)v$, which coincides with the
+Jacobi iteration when $P$ has zero diagonal, as in Example~\ref{ex:star:pagerank}; unlike the power
+iteration of Theorem~\ref{thm:star:pagerank}(b), its iterates have total mass $1-\alpha^{\ell+1}<1$), and with
 $\mathbf B$ the coefficient matrix of a linear structural equation model it computes the path sums of
 Theorem~\ref{thm:star:pathtracing} below. A
 learned inquiry is a message passing network whose maps are estimated from data, and its depth must be
@@ -1714,11 +1728,11 @@ variance.
 K_5$ and by at most $8$ paths of a DAG; $1431$ held-out observations select among $32$ inquiry paths
 (Example~\ref{ex:star:selection}).
 
-\emph{(R2) Arbitrary $n$.} Candidate inquiry paths number $\lfloor e(n-2)!\rfloor$, super-exponential in $n$; held-out selection
-needs $O(n\log n)$ observations \cite[Corollary~6.35(a)]{FF1}, and total effects cost
-$O(n+\abs{A_{\mathcal G}})$ operations. PageRank to $\ell^1$-accuracy $\rho$ needs $\lceil\log(2/\rho)/
-\log(1/\alpha)\rceil$ iterations whatever $n$; to entrywise accuracy $\eta$ with probability at least
-$1-\delta$, it needs $\lceil\log(2n/\delta)/(2\eta^2)\rceil$ agents, a number growing only
+\emph{(R2) Arbitrary $n$.} Candidate inquiry paths number $\lfloor e(n-2)!\rfloor$, super-exponential in $n$; for held-out selection
+$O(n\log n)$ observations suffice \cite[Corollary~6.35(a)]{FF1}, and the total effects of one node cost
+$O(n+\abs{A_{\mathcal G}})$ operations. PageRank to $\ell^1$-accuracy $\rho$ is reached after
+$\lceil\log(2/\rho)/\log(1/\alpha)\rceil$ power iterations whatever $n$; for entrywise accuracy $\eta$ with
+probability at least $1-\delta$, $\lceil\log(2n/\delta)/(2\eta^2)\rceil$ agents suffice, a number growing only
 logarithmically in $n$. On $K_n$ a
 HodgeRank contrast has variance $2\sigma^2/n$; with $m$ comparisons the mean contrast variance is
 $\ge\sigma^2(n-1)/m$ by \eqref{eq:star:aopt}, so budgets must grow linearly in $n$, and the star design
@@ -1731,7 +1745,8 @@ free of $n$; the depth must reach the longest informative path (Proposition~\ref
 
 \emph{(R3) Random $n$.} The selection bound of \cite[Corollary~6.35(c)]{FF1} holds for all orders
 simultaneously, at the price of $n(n+1)$ inside the logarithm, hence for random orders; for HodgeRank on
-$K_{\mathsf n}$ with a random order independent of the errors, $\E(\hat\Delta_{\mathsf
+$K_{\mathsf n}$ with a random order $\mathsf n\ge\max\{u,v,3\}$ independent of the errors, the contrast
+$\hat\Delta_{\mathsf n}$ of two fixed nodes $u\ne v$ with true value $\Delta=\phi_v-\phi_u$ satisfies $\E(\hat\Delta_{\mathsf
 n}-\Delta)^2=2\sigma^2\E[1/\mathsf n]\ge2\sigma^2/\E\mathsf n$ \cite[Proposition~6.51(b)]{FF2}.
 
 \emph{(R4) Growing $n_t$.} The HodgeRank contrast of two fixed nodes converges almost surely, and for

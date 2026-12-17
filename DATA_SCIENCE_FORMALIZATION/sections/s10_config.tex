@@ -7,8 +7,8 @@
 
 \Para{Correspondence with \FP.} The blueprint of \FP{} surrounds each of its two learners by a
 calibrating agent: the cross-dimensional learner is followed by a \emph{``Learner-calibration DRL''},
-itself followed by a \emph{``Scoper of''} the \emph{``Parametrization DRL''}, and the walker by a
-\emph{``Walker-calibration DRL''} \cite[p.~2]{FP}. The declared purpose is radical: \emph{``This,
+itself followed by a box labelled \emph{``Scoper of Parametrization DRL''} (one label set on two
+lines), and the walker by a \emph{``Walker-calibration DRL''} \cite[p.~2]{FP}. The declared purpose is radical: \emph{``This,
 indeed, lays bears the possiblity of mathematical optimization over all of a neural-network's
 parameters, leaving no room for human intuition in tweaking hyperparameters.''} \cite[p.~2]{FP}. The
 three preliminary algorithms make the calibrating agents concrete. The first learns the environment by
@@ -60,7 +60,7 @@ chip-placement work \cite{Mirhoseini2020}, the deep learning book \cite{Goodfell
 
 In the language of data science these passages ask for four things: an \emph{inner loop}, the
 stochastic optimization of the parameters of a learner for fixed hyperparameters (\FP's
-\emph{``velocity''} is the momentum of this loop); a \emph{selection loop}, which estimates the risk of
+\emph{``velocity''} \cite[p.~13]{FP} is the momentum of this loop); a \emph{selection loop}, which estimates the risk of
 every candidate configuration on data not used for training and selects among them; an \emph{outer
 loop}, the configuror, which proposes the candidates, adaptively and until a threshold is reached; and a
 \emph{monitoring loop}, which certifies predictions and detects abnormal behaviour after deployment
@@ -257,9 +257,12 @@ $4L(F(\theta_0)-F^*)/T+2\sqrt{2L(F(\theta_0)-F^*)\sigma^2/T}$, the rate of Ghadi
 point; the survey \cite{Bottou2018} discusses minibatches, which divide $\sigma^2$ by the batch size,
 and the practice of step-size schedules. A small gradient certifies approximate stationarity only, not
 optimality; global guarantees need structure such as convexity or the Polyak--{\L}ojasiewicz inequality
-below. Under the Robbins--Monro conditions $\sum\eta_t=\infty$, $\sum\eta_t^2<\infty$, the iterates
-converge almost surely for strongly monotone fields \cite[Theorem~10.31]{FF2}, and for smooth objectives
-bounded from below, with bounded second moments of the gradient estimates, the objective values
+below. Under the Robbins--Monro conditions $\sum\eta_t=\infty$, $\sum\eta_t^2<\infty$ on deterministic
+step sizes, the iterates $\theta_{t+1}=\theta_t-\eta_t(h(\theta_t)+\xi_{t+1})$ with martingale-difference
+noise converge almost surely to the zero $\theta^*$ of a strongly monotone field $h$ when
+$\norm{h(\theta_t)}^2+\E[\norm{\xi_{t+1}}^2\mid\text{past}]\le K(1+\norm{\theta_t-\theta^*}^2)$
+\cite[Theorem~10.31]{FF2}; and for objectives with Lipschitz gradient that are bounded from below,
+with conditional second moments of the gradient estimates bounded by a constant, the objective values
 converge almost surely and $\liminf_t\norm{\nabla F(\theta_t)}=0$ \cite[Theorem~10.37]{FF2}.
 
 \begin{remark}[Adaptive step sizes and saddle points]\label{rem:config:adaptive}
@@ -418,8 +421,8 @@ and ridge regression $\hat\beta_\nu=(X^\top X+\nu I)^{-1}X^\top y$, $\nu>0$, are
 \[
 \beta_t=\sum_jg_t(s_j)\,v_jv_j^\top X^\top y,\qquad\hat\beta_\nu=\sum_jr_\nu(s_j)\,v_jv_j^\top X^\top y,
 \]
-where $r_\nu(s)=1/(s+\nu)$ and $g_t(s)=(1-(1-\eta s)^t)/s$ for $s>0$, $g_t(0)=\eta t$. For $\nu=1/(\eta t)$ and every $s\in[0,1/\eta]$,
-$r_\nu(s)\le g_t(s)\le2r_\nu(s)$; consequently $\abs{v_j^\top\beta_t}$ lies between
+where $r_\nu(s)=1/(s+\nu)$ and $g_t(s)=(1-(1-\eta s)^t)/s$ for $s>0$, $g_t(0)=\eta t$. For $t\ge1$,
+$\nu=1/(\eta t)$ and every $s\in[0,1/\eta]$, $r_\nu(s)\le g_t(s)\le2r_\nu(s)$; consequently $\abs{v_j^\top\beta_t}$ lies between
 $\abs{v_j^\top\hat\beta_{1/(\eta t)}}$ and twice that value, for every $j$.
 \end{proposition}
 
@@ -504,8 +507,8 @@ $\lambda$, the reduced problem $(N-1)^{-1}\sum_{j\ne i}(y_j-f(x_j))^2+\lambda\no
 unnormalized penalty $(N-1)\lambda$, not $N\lambda$, and the identity with $H=K(K+N\lambda I)^{-1}$ is not
 exact. For instance, with $N=12$ inputs drawn from $\Nor(0,I_3)$, independent $\Nor(0,1)$ responses,
 $\lambda=0.7$ and the kernel $\exp(-\norm{x-x'}^2/2)$, the largest difference over $i$ between the two
-sides had median $0.012$ over $1000$ independent draws and lay between $0.006$ and $0.020$ in $90\%$ of
-them, whereas for the unnormalized objective the two sides agree to machine precision. With
+sides had median about $0.012$ over $1000$ independent draws and lay between about $0.006$ and $0.021$ in
+$90\%$ of them, whereas for the unnormalized objective the two sides agree to machine precision. With
 \eqref{eq:config:loo}, the leave-one-out risk $N^{-1}\sum_i(y_i-\hat y_{-i})^2$ of every ridge parameter
 costs one fit and the diagonal of $H$, also when $p\gg N$ or $p=\infty$.
 
@@ -517,8 +520,8 @@ $K=N$.
 \end{definition}
 
 The cross-validation estimate is an average of $K$ hold-out estimates of predictors trained on
-$(1-1/K)N$ points; it estimates the expected risk of the algorithm at that sample size, not the risk of
-the predictor trained on all $N$ points. Its folds share training points, and Bengio and Grandvalet
+$(1-1/K)N$ points (for folds of equal size); for i.i.d.\ points it estimates the expected risk of the
+algorithm at that sample size, not the risk of the predictor trained on all $N$ points. Its folds share training points, and Bengio and Grandvalet
 \cite{BengioGrandvalet2004} prove that there is no universal unbiased estimator of the variance of the
 $K$-fold estimate, i.e.\ none that is unbiased under all distributions; error bars obtained by treating
 the $N$ terms as independent can be too narrow. Stone \cite{Stone1974} introduced cross-validatory choice
@@ -534,8 +537,8 @@ Let $n\ge2$, let $\Lambda$ be a law on a measurable space $\mathfrak T$ and $(P_
 \mathfrak T}$ a measurable family of laws on $\Zc$. Let the triples $(\vartheta_v,N_v,S_v)$, $v\le n$, be
 i.i.d., with $\vartheta_v\sim\Lambda$, $N_v\ge1$, and $S_v=(Z_{v,1},\dots,Z_{v,N_v})$ such that every
 $Z_{v,k}$ has the conditional law $P_{\vartheta_v}$ given $(\vartheta_v,N_v)$. Let $\mathcal A$ map the
-samples of $n-1$ nodes (in increasing order of the node index) to a predictor, $h_{-v}=\mathcal A((S_u)_{u\ne
-v})$, and let $\ell$ be a bounded loss. For a predictor $h$ let
+samples of $n-1$ nodes (in increasing order of the node index) to a predictor, jointly measurably in the
+samples and the input, $h_{-v}=\mathcal A((S_u)_{u\ne v})$, and let $\ell$ be a bounded loss. For a predictor $h$ let
 $\Risk_{\mathrm{new}}(h)=\int\Risk_{P_\vartheta}(h)\,\Lambda(\dd\vartheta)$ be its risk at a new node. Then
 the leave-one-node-out estimate
 \[
@@ -556,7 +559,9 @@ the law of $(S_1,\dots,S_{n-1})$; average over $v$.
 So leave-one-node-out estimates, without bias, the risk at a node not seen in training of the algorithm
 trained on $n-1$ nodes, which is what deployment at a new site requires. Random folds of the pooled
 sample instead put points of the same node on both sides of the split and estimate the risk at nodes
-already seen; when the node laws $P_{\vartheta_v}$ differ, this is optimistic for new nodes.
+already seen; when the node laws $P_{\vartheta_v}$ differ, this is typically optimistic for new nodes,
+since a learner that adapts to the node laws seen in training is then evaluated on those same laws,
+although the sign of the bias is not universal and depends on the learner and on $\Lambda$.
 
 The depth of an encoder, \FP's \emph{``continue the procedure of data-point-entanglement until
 pre-defined threshold reached''} \cite[p.~7]{FP}, and more generally any configuration index that is
@@ -571,7 +576,8 @@ $r_m=\sqrt{\log(1/(w_m\delta))/(2N_{\mathrm{val}})}$. Let $\hat m=\min\{m:\hat R
 \begin{enumerate}
 \item[(a)] With probability at least $1-\delta$, $R(c_m)\le\hat R_{\mathrm{val}}(c_m)+r_m$ for all $m$
 simultaneously; in particular $\Prob(\hat m<\infty,\ R(c_{\hat m})>\tau)\le\delta$.
-\item[(b)] If $R(c_{m^*})\le\tau-2r_{m^*}$ for some $m^*$, then $\Prob(\hat m\le m^*)\ge1-w_{m^*}\delta$.
+\item[(b)] If, for the given $S_{\mathrm{tr}}$, $R(c_{m^*})\le\tau-2r_{m^*}$ for some $m^*$, then
+$\Prob(\hat m\le m^*\mid S_{\mathrm{tr}})\ge1-w_{m^*}\delta$.
 \end{enumerate}
 \end{proposition}
 
@@ -744,8 +750,10 @@ Let $f$ be strictly unimodal on $[a_0,b_0]$ with minimizer $x^*$.
 \item[(a)] \emph{(Interval rule.)} If $x^*\in[a,b]$ and $a\le x_1<x_2\le b$, then
 $f(x_1)<f(x_2)\Rightarrow x^*\in[a,x_2]$, $f(x_1)>f(x_2)\Rightarrow x^*\in[x_1,b]$ and
 $f(x_1)=f(x_2)\Rightarrow x^*\in[x_1,x_2]$. For weakly unimodal $f$ the tie $f(x_1)=f(x_2)$ can occur on a
-plateau, and for every rule that retains $[a,x_2]$, or retains $[x_1,b]$, in case of a tie there is a
-weakly unimodal $f$ for which the retained interval contains no minimizer.
+plateau: if $a<x_1<x_2<b$, then for the rule that retains $[a,x_2]$ in case of a tie, and also for the
+rule that retains $[x_1,b]$, there is a weakly unimodal $f$ on $[a,b]$ with $f(x_1)=f(x_2)$ for which the
+retained interval contains no minimizer. \textup(If $x_2=b$, resp.\ $x_1=a$, the retained interval is
+$[a,b]$ itself.\textup)
 \item[(b)] \emph{(Golden section.)} Golden-section search evaluates $f$ at $x_1=b-\rho(b-a)$ and
 $x_2=a+\rho(b-a)$, retains $[a,x_2]$ if $f(x_1)\le f(x_2)$ and $[x_1,b]$ otherwise, and continues on the
 retained interval, where one of the two golden points has already been evaluated. With $k\ge2$
@@ -764,10 +772,12 @@ contains $x^*$.
 \begin{proof}
 (a) If $f(x_1)<f(x_2)$ and $x^*>x_2$, then $x_1<x_2<x^*$ and $f$ is strictly decreasing on $[a_0,x^*]$, so
 $f(x_1)>f(x_2)$, a contradiction; the second implication is symmetric. If $f(x_1)=f(x_2)$, then $x^*<x_1$
-would give $f(x_1)<f(x_2)$ and $x^*>x_2$ would give $f(x_1)>f(x_2)$. For the weakly unimodal case take
-$[a,b]=[0,1]$, $0<x_1<x_2<c<1$ and $f=1$ on $[0,c]$, $f(x)=1-(x-c)$ on $(c,1]$: it is nonincreasing,
-its unique minimizer is $1$, and $f(x_1)=f(x_2)$, so the retained $[0,x_2]$ contains no minimizer. The
-mirror image $x\mapsto f(1-x)$, with $0<1-c<x_1$, defeats the rule retaining $[x_1,1]$.
+would give $f(x_1)<f(x_2)$ and $x^*>x_2$ would give $f(x_1)>f(x_2)$. For the weakly unimodal case let
+$a<x_1<x_2<b$, choose $c\in(x_2,b)$ and let $f=1$ on $[a,c]$ and $f(x)=1-(x-c)$ on $(c,b]$: it is
+nonincreasing, hence weakly unimodal with the unique minimizer $b$, and $f(x_1)=f(x_2)=1$, so the retained
+$[a,x_2]$ contains no minimizer. Symmetrically, for $c'\in(a,x_1)$ the function $g=1$ on $[c',b]$,
+$g(x)=1-(c'-x)$ on $[a,c')$, is nondecreasing with the unique minimizer $a$ and $g(x_1)=g(x_2)=1$, which
+defeats the rule retaining $[x_1,b]$.
 
 (b) By (a) the retained interval always contains $x^*$; it has length $\rho(b-a)$, because $\rho^2+\rho=1$
 gives $b-x_1=(1-\rho^2)(b-a)=\rho(b-a)$. If $[a,x_2]$ is retained, the evaluated point $x_1=a+\rho^2(b-a)=a+\rho\cdot\rho(b-a)$
@@ -1180,15 +1190,17 @@ independently for each member; the ensemble averages $M=4$ members, and by
 Proposition~\ref{prop:config:width} it is a network of width $200$ with a random hidden layer, as is the
 single least-squares fit on all $Mw=200$ features. In a simulation with $200$ replications (seed $12345$)
 and $4000$ test points per replication, the mean squared deviation from $f^*$ was as follows. For
-$N=200=Mw$: about $1.68$ for a member, $1.15$ for the ensemble, and a median of about $403$ for the single
-fit, whose mean is dominated by rare huge values; the single fit interpolates at the threshold $N=Mw$,
+$N=200=Mw$: about $1.67$ for a member, $1.15$ for the ensemble, and a median of a few hundred for the
+single fit (between about $400$ and $560$ in repetitions of the simulation with other seeds), whose mean
+is dominated by rare huge values; the single fit interpolates at the threshold $N=Mw$,
 where the variance of least squares explodes (for Gaussian designs the expected error is infinite there,
 Theorem~\ref{thm:highdim:minnorm}(c)), whereas each member has four points per parameter and averaging
-reduces their variance. For $N=4000\gg Mw$: about $1.15$ for a member, $0.87$ for the ensemble and $0.61$ for
+reduces their variance. For $N=4000\gg Mw$: about $1.16$ for a member, $0.87$ for the ensemble and $0.61$ for
 the single fit; now the joint fit has little variance and the smaller bias of the jointly fitted
 $200$-dimensional feature space, while the average of four fits on $50$-dimensional spaces is not the fit
-on their sum. The standard errors of the reported means are below $0.01$. These are simulation results for
-one target and one feature law, not general laws.
+on their sum. The standard errors of the reported means are below $0.01$, and the means changed by at most
+about $0.01$ between seeds. These are simulation results for one target and one feature law, not general
+laws.
 \end{example}
 
 Stacking \cite{Wolpert1992} combines heterogeneous members by a second-level learner fitted to their
@@ -1244,8 +1256,9 @@ $h_t$ (or $-h_t$ with the opposite $\alpha$).
 \end{proof}
 
 For instance, if every stage has edge $\gamma=0.1$, each factor is $2\sqrt{0.4\cdot0.6}\approx0.9798\le e^{-0.02}
-\approx0.9802$, and for $N=1000$ the training error vanishes after $346$ stages, since $\log1000/0.02\approx345.4$
-and $e^{-2\cdot346\cdot0.01}\approx0.00099<1/1000$. The theorem concerns the training error only; margin
+\approx0.9802$, and for $N=1000$ the training error is guaranteed to vanish after at most $346$ stages, since
+$\log1000/0.02\approx345.4$ and $e^{-2\cdot346\cdot0.01}\approx0.00099<1/1000$; the product bound itself,
+$0.9798^T<1/1000$, already guarantees it for $T\ge339$. The theorem concerns the training error only; margin
 bounds for the test error and the many refinements of boosting are in Schapire and Freund
 \cite{SchapireFreund2012}, and the number of stages is a hyperparameter to be validated
 (\thesection.5). Part (b) identifies boosting as forward stagewise additive modelling; gradient boosting
@@ -1356,7 +1369,9 @@ stages defined by distance between network specifications''} \cite[p.~3]{FP} nee
 alignment distance of \cite[Definition~10.22]{FF1} or the weighted Hamming distance $d_w$ of
 \cite[Definition~10.65]{FF2}, for which $\exp(-\lambda d_w)$ is a positive semidefinite kernel
 \cite[Proposition~10.68]{FF2}; this kernel has $k(x,x)=1$, so the GP-UCB guarantee of \thesection.6 applies
-verbatim to Bayesian optimization over a finite set of architectures, and \emph{``setting-distances are
+verbatim to Bayesian optimization over a finite set of architectures of a fixed depth whenever the criterion
+is a sample path of the centred Gaussian process with this covariance, observed with Gaussian noise (a
+modelling assumption, not a property of networks), and \emph{``setting-distances are
 readily defined, or learned''} \cite[p.~15]{FP} becomes the choice or the estimation of the weights $w$,
 i.e.\ of the kernel hyperparameters. The loss-configuration configuror of \cite[p.~7]{FP} must compare
 loss-configurations by a fixed reference criterion \cite[Definition~10.9 and Proposition~10.10]{FF1},
@@ -1507,14 +1522,17 @@ given that no earlier round has returned, and the two bounds follow.
 With $w_s=1/(s(s+1))$, $\delta=0.05$ and $\bar r=0.02$, the batch sizes are $N_1=4612$, $N_{10}=9621$ and
 $N_{100}=15\,271$; if $5\%$ of the configurations proposed by random search have risk at most $\tau-0.04$, then
 $p\ge0.04875$, at most $20.52$ rounds are needed on average, and the probability that $100$ rounds do not
-suffice is below $0.0068$. Part (a) is the formal content of \FP's \emph{``threshold criterion''}: its validity
-does not depend on how the configuror learns, which is why a reinforcement-learning configuror, for which no
-general convergence guarantee is available, can be used safely. The \emph{``(near) guaranteed eventual
-convergence''} is a property of the configuror: for a finite set of configurations with a UCB1 configuror
-and a threshold criterion, a returned configuration meets the threshold with probability at least $1-\delta$,
-the algorithm stops almost surely when some configuration exceeds the threshold, and every suboptimal
-configuration is evaluated on average at most $8\log n/\Delta_c^2+1+\pi^2/3$ times in $n$ rounds of the
-pure UCB1 run \cite[Proposition~10.56]{FF2}; for the learners named in \FP{} see \cite[Remark~10.44]{FF1}.
+suffice is below $0.0068$. Part (a) is the formal content of \FP's \emph{``threshold criterion''}
+\cite[p.~6]{FP}: its validity does not depend on how the configuror learns, which is why a
+reinforcement-learning configuror, for which no general convergence guarantee is available, can be used
+safely; part (a) concerns the validity of a returned configuration, parts (b) and (c) the stopping. The
+\emph{``(near) guaranteed eventual convergence''} \cite[p.~6]{FP} is a property of the configuror: for a
+finite set of configurations graded by scores in $[0,1]$, with a UCB1 configuror and a threshold
+$J_{\mathrm{thr}}$ on the expected score, a returned configuration meets the threshold with probability at
+least $1-\delta$, with an unlimited budget the algorithm stops almost surely when the expected score of
+some configuration strictly exceeds $J_{\mathrm{thr}}$, and every suboptimal configuration is evaluated on
+average at most $8\log n/\Delta_c^2+1+\pi^2/3$ times in $n$ rounds of the pure UCB1 run
+\cite[Proposition~10.56]{FF2}; for the learners named in \FP{} see \cite[Remark~10.44]{FF1}.
 
 \Para{Variation over the count of data-nodes and high dimensionality.} In regime (R1), with a fixed
 number $n$ of data-nodes, every result of the section applies to the pooled sample, and the node enters as
@@ -1546,7 +1564,8 @@ each certified node needs at least $1/\alpha-1$ of its own; and the wide-network
 limits in the number of neurons, not of nodes. In regime (D1), with a fixed dimension, the rates of
 Theorem~\ref{thm:config:sgd} depend on $d$ only through $R$, $G$, $L$ and $\sigma$; every deterministic search
 over $D$ hyperparameters in $[0,1]^D$, grid search included, needs at least $(L/(2\varepsilon))^D-1$
-evaluations for the worst-case error $\varepsilon$ over $L$-Lipschitz criteria \cite[Proposition~10.20]{FF1}, random
+evaluations for the worst-case error $\varepsilon$ over criteria that are $L$-Lipschitz for the maximum
+metric \cite[Proposition~10.20]{FF1}, random
 search succeeds with probability $1-(1-v)^T$ independently of $D$ when one hyperparameter matters
 (Proposition~\ref{prop:config:randomsearch}), and the bound on the information gain of GP-UCB grows with the input
 dimension, as $(\log T)^{d+1}$ for the squared-exponential kernel \cite{Srinivas2010}. In regime (D2), with

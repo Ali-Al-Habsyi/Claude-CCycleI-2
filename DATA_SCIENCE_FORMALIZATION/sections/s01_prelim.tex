@@ -354,8 +354,12 @@ some $h^\circ\in\Hc$, and $\Hc$ is \emph{PAC learnable} if (a) holds for all rea
 $N^{\mathrm{UC}}_\Hc\colon(0,1)^2\to\N$ such that for all $\varepsilon,\delta$, all $P$ and all
 $N\ge N^{\mathrm{UC}}_\Hc(\varepsilon,\delta)$, with probability at least $1-\delta$,
 $\sup_{h\in\Hc}\abs{\eRisk_N(h)-\Risk_P(h)}\le\varepsilon$.
-The smallest functions $N_\Hc$ and $N^{\mathrm{UC}}_\Hc$ with these properties are the
-\emph{sample complexities}.
+The \emph{sample complexities} are defined pointwise: for $\varepsilon,\delta\in(0,1)$,
+$N_\Hc(\varepsilon,\delta)$ is the least $N_0$ for which some learner (which may depend on
+$\varepsilon,\delta$) meets the requirement of (a), or of (b) in the realizable case, at accuracy
+$\varepsilon$ and confidence $\delta$ for all $N\ge N_0$, and $N^{\mathrm{UC}}_\Hc(\varepsilon,\delta)$ is
+the least $N_0$ for which the requirement of (c) holds for all $N\ge N_0$ \cite[Chapters~3
+and~4]{ShalevShwartzBenDavid2014}.
 \end{definition}
 
 \begin{remark}[Online and offline learning; preconception as inductive bias]\label{rem:prelim:online}
@@ -726,14 +730,14 @@ PAC learnable; (v) $\Hc$ is PAC learnable.
 \textup{(c)} \textup{(Sample complexity;
 \cite{BlumerEhrenfeucht1989,EhrenfeuchtHaussler1989,Hanneke2016},
 \cite[Chapter~6]{ShalevShwartzBenDavid2014}.)} There are absolute constants $C\ge1$ and
-$c_0\in(0,1)$ such that, if $1\le d=\VC(\Hc)<\infty$: $N^{\mathrm{UC}}_\Hc(\varepsilon,\delta)$ and
-the agnostic sample complexity $N_\Hc(\varepsilon,\delta)$ lie between
-$(d+\log(1/\delta))/(C\varepsilon^2)$ and $C(d+\log(1/\delta))/\varepsilon^2$ for
-$\varepsilon,\delta\in(0,c_0)$, the upper bound being attained by every ERM; in the realizable case
-every ERM is a PAC learner from $C(d\log(1/\varepsilon)+\log(1/\delta))/\varepsilon$ examples, the
-optimal sample complexity is at most $C(d+\log(1/\delta))/\varepsilon$ (attained by a learner that is
-not an ERM in general), and if $d\ge2$ it is at least $(d+\log(1/\delta))/(C\varepsilon)$ for
-$\varepsilon,\delta\in(0,c_0)$.
+$c_0\in(0,1)$ such that, if $1\le d=\VC(\Hc)<\infty$, then for all $\varepsilon,\delta\in(0,c_0)$:
+$N^{\mathrm{UC}}_\Hc(\varepsilon,\delta)$ and the agnostic sample complexity
+$N_\Hc(\varepsilon,\delta)$ lie between $(d+\log(1/\delta))/(C\varepsilon^2)$ and
+$C(d+\log(1/\delta))/\varepsilon^2$, the upper bound being attained by every ERM; in the realizable
+case every ERM achieves accuracy $\varepsilon$ and confidence $\delta$ from
+$C(d\log(1/\varepsilon)+\log(1/\delta))/\varepsilon$ examples on, the realizable sample complexity is at
+most $C(d+\log(1/\delta))/\varepsilon$ (attained by a learner that is not an ERM in general), and if
+$d\ge2$ it is at least $(d+\log(1/\delta))/(C\varepsilon)$.
 \end{theorem}
 
 \begin{proof}
@@ -752,7 +756,12 @@ reproduce the proofs: the upper bounds without logarithmic factor use chaining (
 and, in the realizable case, Hanneke's construction \cite{Hanneke2016}; the lower bounds are proved in
 \cite{EhrenfeuchtHaussler1989} for the realizable case and in \cite{ShalevShwartzBenDavid2014} for the
 agnostic case, and the lower bound for $N^{\mathrm{UC}}_\Hc$ follows from $N_\Hc(\varepsilon,\delta)\le
-N^{\mathrm{UC}}_\Hc(\varepsilon/2,\delta)$, shown in (b).
+N^{\mathrm{UC}}_\Hc(\varepsilon/2,\delta)$, shown in (b). The restriction $\varepsilon<c_0$ cannot be
+dropped from the bound for ERMs, whose right side tends to $C\log(1/\delta)$ as $\varepsilon\to1$: for
+$\Xc=\N$, the countable class $\Hc=\{0\}\cup\{\ind_{\Xc\setminus A}\colon\abs A\le d-1\}$ of VC dimension
+$d$, labels $0$ and $P_X$ uniform on $\{1,\dots,M\}$ with $M>(d-1)/(1-\varepsilon)$, the hypothesis
+$\ind_{\Xc\setminus\{X_1,\dots,X_N\}}$ is an ERM whenever $N\le d-1$, and its risk is at least
+$1-(d-1)/M>\varepsilon$.
 \end{proof}
 
 \begin{example}[Halfspaces in dimension ten]\label{ex:prelim:halfspaces}
@@ -1639,8 +1648,9 @@ complexity terms are constants: affine halfspaces in $\R^d$ have VC dimension $d
 $\sqrt{d\log(eN/d)/N}$, the minimax risk of a Gaussian mean lies between $0.165\,\sigma^2d/N$ and
 $\sigma^2d/N$ (Theorem~\ref{thm:prelim:gaussmean}), and a sub-Gaussian vector deviates by order
 $\sigma\sqrt{d+\log(1/\delta)}$ (Lemma~\ref{lem:prelim:subgvec}). In regime (D2), $d/N\to\gamma\in
-(0,\infty]$, the bound \eqref{eq:prelim:vcbound} for halfspaces does not tend to $0$, and the minimax
-risk of the Gaussian mean is at least $0.165\,\sigma^2d/N\to0.165\,\sigma^2\gamma>0$, so consistency
+(0,\infty]$, the bound \eqref{eq:prelim:vcbound} for halfspaces tends to $2\sqrt{2\gamma\log(e/\gamma)}>0$
+if $\gamma\le1$ and does not apply if $\gamma>1$, and the minimax risk of the Gaussian mean is at least
+$0.165\,\sigma^2d/N$, whose limit $0.165\,\sigma^2\gamma$ is positive (infinite if $\gamma=\infty$), so consistency
 requires structure such as sparsity or low rank (Section~\ref{sec:highdim}); the matrix Bernstein
 inequality pays only $\log(d_1+d_2)$ (Theorem~\ref{thm:prelim:matrixbernstein}), for conditionally
 independent fields $L_0$ needs $K$ field weights, not $2^K$ values of $R$, and dynamic

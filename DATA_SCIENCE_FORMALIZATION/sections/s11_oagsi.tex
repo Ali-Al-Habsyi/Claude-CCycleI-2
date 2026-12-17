@@ -9,7 +9,8 @@ Utilize all millenium-referentials for further bibliographies. Machines in softw
 follow. Hints towards new notions follow. Mind the existence of theories in Artificial
 Intelligence. Query: Build the mathematics at a level that transcends those of the solutions to the
 millenium-problems.''} \cite[p.~26]{FP}. The starting point is fixed by the reading list of the
-Proposal, which begins and ends with universal artificial intelligence: \emph{``Momentary Order of
+Proposal, which begins with Hutter's universal artificial intelligence and ends with omni-observant
+superintelligence: \emph{``Momentary Order of
 Script-Coverage. (Read fast, solve fast, track solutions. Towards definitions theme General
 Intelligence over General Realms.) Artificial General Super Intelligence I (Marcus Hutters)
 $\rightarrow$ (Dynamical Systems) ODE I $\rightarrow$ PDE I $\rightarrow$ \dots\ $\rightarrow$
@@ -215,8 +216,8 @@ distributions that are close to those of the world. When the data come from a sy
 the percept is the record read there.
 
 \begin{definition}[Bayes mixture; posterior; universal prior]\label{def:oagsi:mixture}
-Let $\Mc$ be a countable class of environments over the same $\Ac$ and $\mathcal E$, and let
-$w\colon\Mc\to(0,1]$ be a \emph{prior} with $W:=\sum_{\nu\in\Mc}w_\nu\le1$.
+Let $\Mc$ be a nonempty countable class of environments over the same $\Ac$ and $\mathcal E$, and let
+$w\colon\Mc\to(0,1]$ be a \emph{prior} with $W:=\sum_{\nu\in\Mc}w_\nu\le1$, so that $W>0$.
 \begin{enumerate}
 \item[(a)] The \emph{Bayes mixture} is $\xi(e_{1:T}\Vert a_{1:T})=\sum_{\nu\in\Mc}w_\nu\,
 \nu(e_{1:T}\Vert a_{1:T})$, with $\xi(e_{<1}\Vert a_{<1})=W$ for the empty history. Its
@@ -225,9 +226,16 @@ $w\colon\Mc\to(0,1]$ be a \emph{prior} with $W:=\sum_{\nu\in\Mc}w_\nu\le1$.
 \item[(b)] The \emph{posterior} of $\nu$ after $h_{<t}$ is $w(\nu\mid h_{<t})=w_\nu\,\nu(e_{<t}\Vert
 a_{<t})/\xi(e_{<t}\Vert a_{<t})$ when the denominator is positive. Then
 $\xi(e\mid h_{<t}a_t)=\sum_\nu w(\nu\mid h_{<t})\,\nu(e\mid h_{<t}a_t)$, the posterior weights sum
-to $1$, and $\xi$ is an environment.
+to $1$, and the predictive distributions form an environment, which we also denote by $\xi$. Its
+probabilities in the sense of Definition~\ref{def:oagsi:env}(a) are $\prod_{t\le T}\xi(e_t\mid
+h_{<t}a_t)=\xi(e_{1:T}\Vert a_{1:T})/W$: the product telescopes when all denominators are positive,
+and otherwise both sides vanish, since $\xi(e_{1:T}\Vert a_{1:T})\le\xi(e_{<t}\Vert a_{<t})$ for
+$t\le T$. Accordingly, $L_T(\xi)$ denotes the cumulative log loss \eqref{eq:oagsi:logloss} of the
+predictive distributions, $L_T(\xi)=-\log\xi(e_{1:T}\Vert a_{1:T})+\log W$.
 \item[(c)] (Universal prior.) Fix a universal prefix machine and an effective enumeration of the
-lower semicomputable environments over finite $\Ac$ and $\mathcal E$. Let $K(\nu)$ be the length of
+lower semicomputable environments over finite $\Ac$ and $\mathcal E$, that is, of the environments
+whose probabilities $\nu(e_{1:T}\Vert a_{1:T})$ are lower semicomputable uniformly in
+$(a_{1:T},e_{1:T})$ \cite{Hutter2005}. Let $K(\nu)$ be the length of
 a shortest program that outputs an index of $\nu$, and $w_\nu=2^{-K(\nu)}$. Shortest programs of
 distinct environments are distinct elements of a prefix-free set, so $W\le1$ by Kraft's inequality
 \cite[Theorem~1.41]{FF2}. The resulting mixture $\xi_U$ is the chronological form of Solomonoff's
@@ -501,7 +509,7 @@ In the setting of Definition~\ref{def:oagsi:experts}, let $\hat p_t$ be the fore
 Algorithm~\ref{alg:oagsi:ewa}.
 \begin{enumerate}
 \item[(a)] For every $\eta>0$, every $T$ and every sequence of advice and outcomes,
-$\Reg_T\le\frac{\log K}\eta+\frac{\eta T}8$. For $\eta=\sqrt{8\log K/T}$,
+$\Reg_T\le\frac{\log K}\eta+\frac{\eta T}8$. If $K\ge2$ and $\eta=\sqrt{8\log K/T}$,
 \begin{equation}\label{eq:oagsi:ewa}
 \Reg_T\le\sqrt{\tfrac T2\log K}.
 \end{equation}
@@ -512,11 +520,14 @@ play $f_{I_t,t}$. Then $\sum_{t\le T}\bar\ell_t-\min_kL_{k,T}$ satisfies the bou
 sequence, where $\bar\ell_t=\sum_k\pi_{k,t}\ell(f_{k,t},y_t)$. If, given the past rounds, the draw
 $I_t$ is conditionally independent of the advice and the outcome of round $t$ (these may react to
 $I_1,\dots,I_{t-1}$ but not to $I_t$), then $\E\bigl[\sum_{t\le T}\ell(f_{I_t,t},y_t)-\min_k
-L_{k,T}\bigr]\le\sqrt{(T/2)\log K}$ for $\eta=\sqrt{8\log K/T}$.
+L_{k,T}\bigr]\le\sqrt{(T/2)\log K}$ for $K\ge2$ and $\eta=\sqrt{8\log K/T}$.
 \item[(c)] (The logarithmic loss is mixable.) Let $\Yc$ be countable, let the experts announce
-probability vectors $f_{k,t}=f_k(\cdot\mid y_{<t})\in\Pc(\Yc)$, and let $\ell(p,y)=-\log p(y)$.
+probability vectors $f_{k,t}=f_k(\cdot\mid y_{<t})\in\Pc(\Yc)$, and let $\ell(p,y)=-\log p(y)$, an
+unbounded loss with values in $[0,\infty]$ to which (a) does not apply.
 Algorithm~\ref{alg:oagsi:ewa} with $\eta=1$ is the Bayes mixture of the $K$ experts under the
-uniform prior, and $\Reg_T\le\log K$ for every $T$ and every outcome sequence.
+uniform prior, and $\hat L_T\le\min_kL_{k,T}+\log K$ for every $T$ and every outcome sequence (if
+all weights vanish in some round, the forecast of that round is arbitrary and the right side is
+infinite).
 \end{enumerate}
 \end{theorem}
 
@@ -724,7 +735,9 @@ depth is shattered.
 \end{proof}
 
 Part (d) separates online from batch learning: thresholds are learnable from \iid\ samples
-(Theorem~\ref{thm:prelim:vc}), but an adversary forces every online learner to err in every round.
+(Theorem~\ref{thm:prelim:vc}), but on realizable sequences of any length an adversary forces every
+deterministic online learner to err in every round, and every randomized one to err in half of the
+rounds in expectation (parts (a) and (b)).
 The converse of (a) is Littlestone's theorem, and the agnostic case is due to Ben-David, P\'al and
 Shalev-Shwartz.
 
@@ -783,8 +796,8 @@ realizable bound of Theorem~\ref{thm:prelim:finite}(a) up to rounding. The theor
 that the complexity is paid by the hypothesis actually chosen, not by the class: a learner that finds
 a short consistent description is rewarded for its shortness. With the universal description
 language, $\abs h$ can be replaced by the prefix complexity $K(h)$ of a computable classifier, since
-$\sum_h2^{-K(h)}\le1$; the price is that a shortest description cannot be computed
-(Theorem~\ref{thm:oagsi:diag}).
+$\sum_h2^{-K(h)}\le1$; the price is that a shortest description cannot be computed, as prefix
+complexity is not computable \cite{LiVitanyi2019} (compare Theorem~\ref{thm:oagsi:diag}).
 
 \begin{example}[Theories of two hundred bits]\label{ex:oagsi:occam}
 A consistent hypothesis described in $200$ bits has, with probability at least $0.99$, risk at most
@@ -967,8 +980,9 @@ universal prior (Corollary~\ref{cor:oagsi:gibbs}(b)) has complexity term $\sqrt{
 
 With the universal prior the PAC-Bayesian bound is the statistical counterpart of
 Theorem~\ref{thm:oagsi:dominance}: the excess log loss of the mixture is at most $K(\nu)\log2$ on
-every sequence, and the excess risk of a classifier is at most of order $\sqrt{K(h)/N}$ on \iid\
-data. Sharper forms of Theorem~\ref{thm:oagsi:pacbayes} use the binary relative entropy
+every sequence, and on \iid\ data the risk of a classifier exceeds its empirical risk by at most
+a term of order $\sqrt{K(h)/N}$, with probability at least $1-\delta$
+(Corollary~\ref{cor:oagsi:gibbs}(b), (c)). Sharper forms of Theorem~\ref{thm:oagsi:pacbayes} use the binary relative entropy
 \cite{Maurer2004} or other convex functions of the risk \cite{Catoni2007}; we do not reproduce them.
 
 \Para{\thesection.7. Omni-observance: knowing where to look.} \FP{} asks \emph{``How else might
@@ -1327,16 +1341,17 @@ readings differ by $3$, then bit $2$ in the same way, and so on, decides a bit w
 probability $1/(1+9^3)=1/730$ by the gambler's ruin formula, and spends on it $3(1-2/730)/0.8=3.740$
 readings in expectation by Wald's identity. It identifies $\theta$ with error probability
 $1-(729/730)^{20}=0.0270$ after $74.8$ readings on average. No policy reaches $\delta=0.05$ with fewer
-than $34$ readings, nor with fewer than $33.89$ readings in expectation
+than $34$ readings, nor with fewer than $33.9$ readings in expectation
 (Theorem~\ref{thm:oagsi:budget}(b), (e)). Choosing where to look, and when to stop, thus comes within
 a factor $2.21$ of the information budget.
 \end{example}
 
 The budget of Theorem~\ref{thm:oagsi:budget} is a number of readings; the corresponding budget in
 information is the prior entropy: for every policy the total expected information gain equals
-$I(\theta;\Fc_\infty)\le H(w)$ \cite[Theorem~11.19]{FF1}, \cite[Theorem~11.28]{FF2}, and the
-information-greedy policy that stops as soon as no lens offers $\eta$ nats of expected information
-stops after at most $H(w)/\eta$ steps in expectation under the prior \cite[Corollary~11.29]{FF2};
+$I(\theta;\Fc_\infty)\le H(w)$ \cite[Theorem~11.19]{FF1}, \cite[Theorem~11.28]{FF2}, and, when
+finitely many lenses are available at every step and $H(w)<\infty$, the information-greedy policy
+that stops as soon as no lens offers $\eta$ nats of expected information stops after at most
+$H(w)/\eta$ steps in expectation under the prior \cite[Corollary~11.29]{FF2};
 Theorem~\ref{thm:oagsi:budget}(e) bounds the expected number of readings of every terminal criterion
 with error probability at most $\delta$ from below. For a
 Gaussian observer with $k$ channels, $N$ readings of a signal of power at most $P$ carry at most
@@ -1444,8 +1459,9 @@ closer to the truth than the market; no guarantee of profit holds otherwise.
 existing trade-offs by lowering movement capacity for higher observation capacity''}
 \cite[p.~15]{FP}. The exchange between moving and observing is treated in \cite[Theorem~4.46 and
 Proposition~4.47]{FF1} and \cite[Example~11.39]{FF2}; here the resource is a budget in costs, lenses
-have unequal costs, and the information of a set of readings is submodular
-\cite[Proposition~11.55]{FF2}, Theorem~\ref{thm:lenses:design}(ii). The greedy rule by information
+have unequal costs, and the information of a set of readings that are conditionally independent
+given the unknown is submodular, as for Gaussian linear readings \cite[Proposition~11.55]{FF2},
+Theorem~\ref{thm:lenses:design}(ii). The greedy rule by information
 per unit cost has the guarantee $F(G_i)\ge(1-e^{-T_i/B})F(A)$ for every $A$ of cost at most $B$, where
 $G_i$ is its $i$-th set and $T_i$ the cost of $G_i$ \cite[Theorem~13.18(a)]{FF2}; but it may overrun
 the budget. The following corollary makes it budget-feasible.
@@ -1510,8 +1526,8 @@ In both instances Algorithm~\ref{alg:oagsi:budgeted} is optimal: in the first it
 $\{b\}$ through the best single lens, in the second the ratio rule takes $d_1,\dots,d_m$. In the
 gain-alone instance discussed after \cite[Theorem~13.18]{FF2} the rule by largest gain keeps the
 fixed fraction $1.2/5$ of the optimum; here each half alone keeps a fraction that tends to $0$ as
-$k$ or $m$ grows. Neither instance has unit costs, and the cardinality guarantee $1-(1-1/k)^k$ of
-the greedy rule \cite[Theorem~10.28]{FF2} does not apply to them.
+$k$ or $m$ grows. Neither instance has unit costs, and the guarantee $1-(1-1/n)^n$ of the greedy rule
+for sets of at most $n$ elements \cite[Theorem~10.28]{FF2} does not apply to them.
 \end{example}
 
 The combination of the cost-benefit greedy rule with the best single element goes back to Khuller,
@@ -1752,8 +1768,8 @@ Let $\mathfrak A$ be as in Definition~\ref{def:oagsi:oagsi}.
 \log(1/w_\nu)$ for every $\nu\in\Mc$; if $\mathfrak A$ is universal, the excess is at most
 $K(\nu)\log2$.
 \item[(b)] (Regret without stochastic assumptions.) In the setting of
-Theorem~\ref{thm:oagsi:experts}, exponential weights over $K$ forecasters with $\eta=\sqrt{8\log K/T}$
-have regret at most $\sqrt{(T/2)\log K}$ on every sequence.
+Theorem~\ref{thm:oagsi:experts}, exponential weights over $K\ge2$ forecasters with
+$\eta=\sqrt{8\log K/T}$ have regret at most $\sqrt{(T/2)\log K}$ on every sequence.
 \item[(c)] (Generalization.) For \iid\ data, a prefix-free description language and $\delta\in(0,1)$,
 with probability at least $1-\delta$ every hypothesis $h$ consistent with the sample has
 $\Risk_P(h)\le(\abs h\log2+\log(1/\delta))/N$; the PAC-Bayesian bound
@@ -1844,8 +1860,8 @@ or an observer, and let $d$ be the dimension of the records.
 (R1) \emph{Fixed $n$.} The Bayes mixture of $n$ node environments with uniform weights loses at most
 $\log n$ against the best node on every sequence (Theorem~\ref{thm:oagsi:dominance}(c)), and so
 does the coordinator that pools $n$ forecasts linearly with posterior weights
-(Proposition~\ref{prop:oagsi:pool}(c)). Exponential weights over $n$ forecasters with bounded convex
-losses have regret at most
+(Proposition~\ref{prop:oagsi:pool}(c)). Exponential weights over $n\ge2$ forecasters with losses
+in $[0,1]$ that are convex in the forecast have regret at most
 $\sqrt{(T/2)\log n}$ (Theorem~\ref{thm:oagsi:experts}(a)). Observers of capacity at most $C$ reading
 in parallel need at least $((1-\delta)\log M-\log2)/(nC)$ rounds to identify one of $M$ hypotheses
 (Theorem~\ref{thm:oagsi:budget}(d)).

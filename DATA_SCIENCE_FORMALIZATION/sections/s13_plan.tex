@@ -2,10 +2,10 @@
 
 \Para{Correspondence with \FP.} The Proposal turns its list of mathematical problems into a plan of
 study. Among the fields of mathematics it names \emph{``Stochastics $\rightarrow$ Specification
-definition 'Statistics of the continuum Df '.''}, and it continues: \emph{``In other words.
+definition 'Statistics of the continuum $\Df$'.''}, and it continues: \emph{``In other words.
 Sub-problems that serve to solve the final problem. 1. Navier-Stokes Equation 2. Riemann Hypothesis
 3. Yang--Mills existence and mass gap 4. P versus NP 5. Hodge conjecture 6. Birch and
-Swinnerton-Dyer conjecture 7. Collatz Conjecture 8. Specification definition 'Df as a
+Swinnerton-Dyer conjecture 7. Collatz Conjecture 8. Specification definition '$\Df$ as a
 continuum'{}''} \cite[p.~19]{FP}. The problems are graded, \emph{``Millenium
 Problems. Sub-problems to point towards the final problem. Final Problem.''}; difficulty is to be
 ranked, \emph{``one can distinguish over levels of 'difficulty' through which a configuration is
@@ -39,19 +39,20 @@ $\rightarrow$ 3D.''} \cite[p.~15]{FP}.
 We read the plan as a problem of data science in which the scripts are the data-nodes. A plan is a
 prerequisite order on a corpus of documents (\thesection.1); reading in an admissible order is
 curriculum learning \cite{Bengio2009curriculum,Graves2017automated} (\thesection.2 and
-\thesection.3); ``track solutions'' is knowledge tracing \cite{CorbettAnderson1994}
+\thesection.3); tracking solutions is knowledge tracing \cite{CorbettAnderson1994}
 (\thesection.4); choosing the next script is a recommendation problem of the kind solved by bandit
-algorithms \cite{Li2010linucb} (\thesection.5); ``getting at all sources'' and ``picking from
-Bibliographies'' are information retrieval over a corpus and its citation graph
-\cite{SaltonWongYang1975,Robertson1977,Kleinberg1999} (\thesection.6); and ``Read Fast'' is the
+algorithms \cite{Li2010linucb} (\thesection.5); getting at all sources and picking from
+bibliographies are information retrieval over a corpus and its citation graph
+\cite{SaltonWongYang1975,Robertson1977,Kleinberg1999} (\thesection.6); and reading fast is the
 sketching of a corpus (\thesection.7). Tables~\ref{tab:plan:coverage} and~\ref{tab:plan:subproblems}
 map every script and every sub-problem to the sections and results of this paper (\thesection.8),
-and \thesection.9 connects the plan with its endpoint, OAGSI. The companion files formalized the
+and \thesection.9 shows that knowledge tracing is a Bayes mixture in Hutter's sense and that the
+reader of the plan is a finite instance of its endpoint, the omni-observant learner. The companion files formalized the
 plan already. \FFI{} defined script-coverage plans and their prerequisite-consistent enumerations
 \cite[Definition~13.1, Proposition~13.2]{FF1} and the extension through bibliographies as a closure
 under citation \cite[Definition~13.6, Proposition~13.7]{FF1}. \FFII{} treated reading as stochastic
 scheduling and optimal stopping: Smith's ratio rule and its stochastic version
-\cite[Theorem~13.3]{FF2}, indices of scripts and of chains of scripts \cite[Remark~13.4]{FF2},
+\cite[Theorem~13.3]{FF2}, Gittins indices of scripts and of chains of scripts \cite[Remark~13.4]{FF2},
 Wald's sequential probability ratio test for deciding when a script has been read
 \cite[Proposition~13.9, Theorem~13.10]{FF2}, adaptive greedy reading \cite[Theorem~13.16]{FF2},
 reading by expected information gain per unit time \cite[Theorem~13.18]{FF2} and the information
@@ -236,7 +237,7 @@ coverage orders (Example~\ref{ex:plan:orders}).}\label{fig:plan:chain}
 \end{figure}
 
 \Para{\thesection.2. Curricula: availability, deadlock and coverage orders.} A reader who follows
-\emph{``Read fast, solve fast''} takes up, at every moment, a script whose prerequisites are done.
+\emph{``Read fast, solve fast''} \cite[p.~28]{FP} takes up, at every moment, a script whose prerequisites are done.
 We model this as a greedy curriculum, without assuming that the prerequisite relation is acyclic.
 
 \begin{definition}[Availability; greedy curricula]\label{def:plan:curriculum}
@@ -258,11 +259,11 @@ Let $\prec$ be a prerequisite relation on a finite set $\mathcal J$. The followi
 \textup{(iii)} some greedy curriculum is complete; \textup{(iv)} $\mathrm{LE}(\mathcal
 J,\prec)\ne\emptyset$. If they hold, the complete greedy curricula are exactly the coverage orders,
 every set $\{j_1,\dots,j_t\}$ covered by a greedy curriculum is a down-set, and the number
-$N(\mathcal M)$ of coverage orders of $(\mathcal J\setminus\mathcal M,\prec)$ satisfies, for every
-down-set $\mathcal M$,
+$N(\mathcal M)$ of coverage orders of $(\mathcal J\setminus\mathcal M,\prec)$, which for $\mathcal
+M=\emptyset$ is $\abs{\mathrm{LE}(\mathcal J,\prec)}$, satisfies, for every down-set $\mathcal M$,
 \begin{equation}\label{eq:plan:count}
 N(\mathcal J)=1,\qquad N(\mathcal M)=\sum_{j\in\mathrm{Av}(\mathcal M)}N(\mathcal M\cup\{j\})\quad
-(\mathcal M\ne\mathcal J),\qquad\abs{\mathrm{LE}(\mathcal J,\prec)}=N(\emptyset).
+(\mathcal M\ne\mathcal J).
 \end{equation}
 \end{proposition}
 
@@ -288,9 +289,12 @@ $\mathrm{Av}(\mathcal M)$, gives \eqref{eq:plan:count}.
 \end{proof}
 
 The recursion \eqref{eq:plan:count} runs over the down-sets, whose number can be exponential in
-$\abs{\mathcal J}$; a single coverage order is found by topological sorting in time
-$O(\abs{\mathcal J}+\abs{\prec})$ \cite{Cormen2001}, the content of $\mathsf S_{22}$ applied to the
-plan itself.
+$\abs{\mathcal J}$, and exact counting is hard in general: every strict partial order on a finite set
+is a plan, and counting the linear extensions of a finite partial order is \#P-complete
+\cite{Brightwell1991counting}, so a method that counts the coverage orders of every plan in polynomial
+time would compute every function in \#P in polynomial time. A single coverage order, in contrast, is
+found by topological sorting in time $O(\abs{\mathcal J}+\abs{\prec})$ \cite{Cormen2001}, the content
+of $\mathsf S_{22}$ applied to the plan itself.
 
 \begin{example}[Counting coverage orders]\label{ex:plan:orders}
 (a) The chain has the single coverage order $\mathsf S_0,\dots,\mathsf S_{27}$ and $29$ down-sets,
@@ -313,8 +317,8 @@ were checked by evaluating \eqref{eq:plan:count}.
 \end{example}
 
 \Para{\thesection.3. What a curriculum can and cannot buy.} The principles \emph{``Simple settings
-will serve as foundations for complex setting''} and \emph{``pass the trivial, and pursue the
-non-trivial''} presuppose that the order of learning matters. For an exact Bayesian learner of
+will serve as foundations for complex setting''} \cite[p.~14]{FP} and \emph{``pass the trivial, and
+pursue the non-trivial''} \cite[p.~20]{FP} presuppose that the order of learning matters. For an exact Bayesian learner of
 exchangeable data it does not.
 
 \begin{proposition}[Order invariance of Bayesian learning from exchangeable data]\label{prop:plan:exchangeable}
@@ -345,7 +349,7 @@ For such a learner a curriculum changes only when the loss is incurred, not its 
 final state of knowledge. The invariance fails for iterative optimizers, for data that are not
 exchangeable (prerequisites change what can be learnt from a script), and for learners that choose
 their data, which \cite[Corollary~13.19]{FF2} bounds by the information budget of a curriculum. Bengio, Louradour, Collobert and Weston \cite{Bengio2009curriculum}, who
-introduced curriculum learning, report experiments in which training on easy examples first speeds
+introduced the term curriculum learning in machine learning, report experiments in which training on easy examples first speeds
 up learning and improves generalization, and they relate curricula to continuation methods for
 non-convex optimization; Graves et al.\ \cite{Graves2017automated} choose the next task by a
 nonstationary bandit algorithm rewarded by measures of learning progress. These are empirical
@@ -403,7 +407,7 @@ counts growing like $\log(1/\varepsilon)$, and when only the last task matters t
 curriculum is indispensable when convergence is only local, $r_{j+1}<\infty$: the guarantee covers
 the warm start whenever $\delta_j+\varepsilon\le r_{j+1}$, and a cold start only if it happens to lie
 within $r_{j+1}$ of the unknown $x_{j+1}^*$. This is the precise content of \emph{``Simple settings
-will serve as foundations for complex setting''} and of the continuation reading of curricula:
+will serve as foundations for complex setting''} \cite[p.~14]{FP} and of the continuation reading of curricula:
 consecutive tasks must be close relative to the basins of attraction.
 
 \begin{corollary}[A regularization path as a curriculum]\label{cor:plan:ridge}
@@ -446,8 +450,8 @@ true $\delta_{j-1}$ by factors between $1.9$ and $4.7$.
 \begin{table}[htbp]
 \centering
 \small
-\caption{The ridge path of Example~\ref{ex:plan:ridge}: distances $\delta_{j-1}=\norm{x_j^*-
-x_{j-1}^*}$, their bounds $\bar\delta_{j-1}$ from Corollary~\ref{cor:plan:ridge}, rates $\rho_j$, and
+\caption{The ridge path of Example~\ref{ex:plan:ridge}: distances $\delta_{j-1}=\lVert x_j^*-
+x_{j-1}^*\rVert$, their bounds $\bar\delta_{j-1}$ from Corollary~\ref{cor:plan:ridge}, rates $\rho_j$, and
 the iteration counts of Theorem~\ref{thm:plan:warm}(a) for a warm start at an $\varepsilon$-accurate
 $\hat x_{j-1}$ and for a cold start at $0$ ($\varepsilon=10^{-6}$).}\label{tab:plan:ridge}
 \begin{tabular}{rrrrrrr}
@@ -456,8 +460,8 @@ $j$ & $\lambda_j$ & $\delta_{j-1}$ & $\bar\delta_{j-1}$ & $\rho_j$ & warm & cold
 \hline
 1 & $0.5$ & $0.1833$ & $0.4983$ & $0.4925$ & 18 & 19\\
 2 & $0.25$ & $0.1797$ & $0.6610$ & $0.6556$ & 29 & 33\\
-4 & $0.0625$ & $0.1898$ & $0.8591$ & $0.8723$ & 89 & 102\\
-6 & $0.015625$ & $0.1808$ & $0.7664$ & $0.9508$ & 240 & 280\\
+4 & $0.0625$ & $0.1898$ & $0.8591$ & $0.8722$ & 89 & 102\\
+6 & $0.015625$ & $0.1808$ & $0.7663$ & $0.9508$ & 240 & 280\\
 8 & $0.00390625$ & $0.1616$ & $0.4128$ & $0.9727$ & 433 & 515\\
 10 & $0.0009765625$ & $0.0750$ & $0.1450$ & $0.9783$ & 512 & 654\\
 \hline
@@ -468,12 +472,12 @@ The instruction to bring \emph{``changes to The Main Plain as directed by Millen
 \emph{``mathematics as directed by evolving Main Plan''} \cite[p.~20]{FP} makes the plan adaptive:
 the next script depends on what earlier scripts revealed. Policies of this kind are formalized in
 \cite[Definition~13.14]{FF2}; when the value of what is read is adaptive monotone and adaptive
-submodular, the greedy policy attains the fraction $1-1/e$ of the value of every adaptive policy
-\cite[Theorem~13.16]{FF2}. The reader of \thesection.5 is an adaptive policy whose state is
+submodular, the greedy policy stopped after $k$ scripts attains the fraction $1-1/e$ of the expected
+value of every adaptive policy stopped after $k$ scripts, for every $k$ \cite[Theorem~13.16]{FF2}. The reader of \thesection.5 is an adaptive policy whose state is
 maintained by knowledge tracing.
 
-\Para{\thesection.4. Tracking solutions: Bayesian knowledge tracing.} \emph{``Track solutions''}
-asks for a record of what has been mastered. Knowledge tracing \cite{CorbettAnderson1994} infers the
+\Para{\thesection.4. Tracking solutions: Bayesian knowledge tracing.} The instruction \emph{``track
+solutions''} \cite[p.~28]{FP} asks for a record of what has been mastered. Knowledge tracing \cite{CorbettAnderson1994} infers the
 mastery of a skill, here a script, from the answers to its exercises.
 
 \begin{definition}[Bayesian knowledge tracing]\label{def:plan:bkt}
@@ -572,12 +576,12 @@ $\theta/(1-\theta)$ for $c=c^*$.
 
 \begin{example}[Tracing one script]\label{ex:plan:bkt}
 Take $p=0.2$, $T=0.15$, $s=0.1$, $g=0.2$ and $\theta=0.95$, so $s+g=0.3<1$ and $(1-s)/g=4.5$. Three
-correct answers give the posteriors $0.529$, $0.871$, $0.973$ (with the predictions $0.2$, $0.6$,
-$0.890$ before them), and mastery is declared after the third exercise; Proposition~\ref{prop:plan:mastery}(d)
+correct answers give the posteriors $0.529$, $0.871$, $0.973$ (from the mastery probabilities
+$\pi_t=0.2$, $0.6$, $0.890$ before them), and mastery is declared after the third exercise; Proposition~\ref{prop:plan:mastery}(d)
 gives $c^*=\lceil\log76/\log4.5\rceil=3$. The answers $1,0,1,1,1$ give $0.529$, $0.158$, $0.641$,
 $0.911$, $0.982$, a declaration after the fifth exercise. Proposition~\ref{prop:plan:mastery}(b) bounds
-$\E\tau$ by $1+0.8/(0.15\cdot0.05)\approx107.7$; in a simulation of $2\cdot10^5$ learners the mean of
-$\tau$ was $8.4$ and the frequency of false declarations $0.028$, below the bound $1-\theta=0.05$ of
+$\E\tau$ by $1+0.8/(0.15\cdot0.05)\approx107.7$; in a simulation of $2\cdot10^6$ learners the mean of
+$\tau$ was about $8.5$ and the frequency of false declarations about $0.027$, below the bound $1-\theta=0.05$ of
 Proposition~\ref{prop:plan:mastery}(a). The bound on $\E\tau$ uses only $T>0$ and ignores the
 evidence in the answers, which part (d) exploits.
 \end{example}
@@ -590,7 +594,7 @@ applications $p,T,s,g$ are estimated from the answers of many learners, and the 
 only approximately.
 
 \Para{\thesection.5. Choosing the next script.} Algorithm~\ref{alg:plan:reader} combines the three
-instructions \emph{``Read fast, solve fast, track solutions''}: it reads only available scripts,
+instructions \emph{``Read fast, solve fast, track solutions''} \cite[p.~28]{FP}: it reads only available scripts,
 practises a script until knowledge tracing declares it mastered or its exercises are exhausted, and
 keeps the record. Its default selection rule maximizes $(1-\pi_j)T_j$, the expected one-step increase
 of the predicted mastery of $j$, since $\E[\pi_{t+1}\mid C_{1:t-1}]=\Prob(L_{t+1}=1\mid C_{1:t-1})=
@@ -664,10 +668,12 @@ $n\in\N$, are disjoint with union $\{j\text{ is declared}\}$, and summation over
 claim. Summation over $j$ gives the second, and the third follows from it by Markov's inequality.
 \end{proof}
 
-With $\abs{\mathcal J}$ scripts, a probability $\alpha$ of any false declaration thus requires
-$\theta=1-\alpha/\abs{\mathcal J}$; for the $34$ scripts of the extended plan and $\alpha=0.05$,
+With $\abs{\mathcal J}$ scripts, a probability at most $\alpha$ of any false declaration is thus
+guaranteed by the threshold $\theta=1-\alpha/\abs{\mathcal J}$; for the $34$ scripts of the extended plan and $\alpha=0.05$,
 $\theta\approx0.99853$, and with the parameters of Example~\ref{ex:plan:bkt} five consecutive correct
-answers suffice instead of three (posteriors $0.529$, $0.871$, $0.973$, $0.995$, $0.9990$). The
+answers suffice instead of three (posteriors $0.529$, $0.871$, $0.973$, $0.995$, $0.9990$), one fewer
+than the $c^*=\lceil5.26\rceil=6$ of Proposition~\ref{prop:plan:mastery}(d), which ignores the
+learning steps. The
 model behind Theorem~\ref{thm:plan:reader} has no transfer between scripts: prerequisites only gate
 availability.
 
@@ -815,7 +821,9 @@ BM25 with $k_1=1.2$, $b=0.75$ ranks $\mathsf S_{20}$ first (score $2.751$), then
 $\mathsf S_{23}$ ($0.492$). The tf--idf cosine ranks $\mathsf S_{20}$ ($0.718$), $\mathsf S_{19}$
 ($0.404$), $\mathsf S_{24}$ ($0.133$), $\mathsf S_{25}$ ($0.130$), $\mathsf S_{21}$ and $\mathsf
 S_{23}$ ($0.075$ each, to three decimals). The two scores disagree on $\mathsf S_{24}$ and $\mathsf
-S_{25}$, as BM25 normalizes by length, and both give \emph{``[Gauge Theory] Aspects of Symmetry''}
+S_{25}$: BM25 saturates the term frequency and penalizes the length of $\mathsf S_{24}$, nine terms
+with \emph{theory} twice, against three for $\mathsf S_{25}$, whereas the tf--idf weight of a term
+grows linearly with its frequency. Both scores give \emph{``[Gauge Theory] Aspects of Symmetry''}
 ($\mathsf S_{21}$), a book of the same area as the query, about the weight of a book on complexity
 theory ($\mathsf S_{23}$): lexical scores see only the shared word \emph{theory}. References supply
 what the words do not.
@@ -835,12 +843,14 @@ damping of PageRank removes.
 meant to be Read Fast''} \cite[p.~27]{FP}. For a corpus, reading fast means working with short
 sketches of the documents instead of their vectors in $\R^d$, $d$ the size of the vocabulary.
 Theorem~\ref{thm:highdim:jl}(a) of Section~\ref{sec:highdim} applies to the normalized vectors
-$\bar u_i=u_i/\norm{u_i}$ of $u_i=w(x_i)$: a linear map $F\colon\R^d\to\R^k$ that preserves the
+$\bar u_i=u_i/\norm{u_i}$ of the nonzero vectors $u_i=w(x_i)$: a linear map $F\colon\R^d\to\R^k$ that preserves the
 squared norms of all $\bar u_i$ and $\bar u_i\pm\bar u_j$ within factors $1\pm\varepsilon$ preserves
 all inner products $\ip{\bar u_i}{\bar u_j}$, the cosine scores of Definition~\ref{def:plan:vsm},
 within $\varepsilon$, and the cosines of the sketches within $2\varepsilon/(1-\varepsilon)$; a
 Gaussian $F$ does so with probability at least $1-1/(2n+1)$ once $k\ge6c_\varepsilon^{-1}\log(2n+1)$,
-$c_\varepsilon=\varepsilon^2/2-\varepsilon^3/3$, whatever $d$. Retrieval needs one more step: the top
+$c_\varepsilon=\varepsilon^2/2-\varepsilon^3/3$, whatever $d$, by the squared-distance form of the
+Johnson--Lindenstrauss lemma \cite[Theorem~8.8(b)]{FF1} applied to the $2n+1$ points $0,\pm\bar
+u_i$. Retrieval needs one more step: the top
 of a ranking survives sketching if it is separated by a margin.
 
 \begin{corollary}[Sketched retrieval]\label{cor:plan:topk}
@@ -942,7 +952,7 @@ Theorems~\ref{thm:star:hodge}, \ref{thm:continuum:sinkhorn}, \ref{thm:continuum:
 Proposition~\ref{prop:continuum:ripcech}\\
 $\mathsf S_0$ & universal artificial intelligence & \ref{sec:oagsi} &
 Definitions~\ref{def:oagsi:env}, \ref{def:oagsi:mixture}; Theorems~\ref{thm:oagsi:dominance},
-\ref{thm:oagsi:solomonoff}\\
+\ref{thm:oagsi:solomonoff}; Proposition~\ref{prop:plan:mixture}\\
 $A_1$: $\mathsf S_1$--$\mathsf S_3$ & ordinary and partial differential equations, functional
 analysis & \ref{sec:dynamics}, \ref{sec:continuum}, \ref{sec:highdim} &
 Definition~\ref{def:dynamics:koopman}; Theorems~\ref{thm:dynamics:dmd}, \ref{thm:dynamics:sysid},
@@ -972,12 +982,12 @@ Definitions~\ref{def:millennium:ns}, \ref{def:millennium:np}, \ref{def:millenniu
 \ref{def:millennium:bsd}, \ref{def:millennium:zeta}; Table~\ref{tab:millennium:scripts}\\
 $\mathsf S_{27}$ & omni-observant universal learning & \ref{sec:oagsi} &
 Definitions~\ref{def:oagsi:omni}, \ref{def:oagsi:oagsi}; Theorems~\ref{thm:oagsi:omni},
-\ref{thm:oagsi:budget}, \ref{thm:oagsi:diag}\\
+\ref{thm:oagsi:budget}, \ref{thm:oagsi:diag}; Corollary~\ref{cor:plan:omni}\\
 \hline
 \end{tabular}
 \end{table}
 
-\begin{table}[htbp]
+\begin{table}[tb]
 \centering
 \small
 \caption{Coverage of the sub-problems of \cite[p.~19]{FP}, of the statistics of the continuum, of
@@ -1004,10 +1014,10 @@ Theorem~\ref{thm:star:hodge}\\
 Definition~\ref{def:millennium:bsd}\\
 7.\ \emph{``Collatz Conjecture''} & open; not a Millennium Prize Problem & \ref{sec:millennium} &
 Section~\ref{sec:millennium}: verification data and heuristics\\
-8.\ \emph{``Specification definition 'Df as a continuum'{}''} & defined in this paper &
+8.\ \emph{``Specification definition '$\Df$ as a continuum'{}''} & defined in this paper &
 \ref{sec:continuum} & Definition~\ref{def:continuum:fdata}; Theorems~\ref{thm:continuum:gp},
 \ref{thm:continuum:operator}\\
-\emph{``Specification definition 'Statistics of the continuum Df '{}''} (p.~19) & defined in this
+\emph{``Specification definition 'Statistics of the continuum $\Df$'{}''} (p.~19) & defined in this
 paper & \ref{sec:continuum} & Definition~\ref{def:continuum:statcont};
 Theorems~\ref{thm:continuum:wrate}, \ref{thm:continuum:sinkhorn},
 \ref{thm:continuum:scorematching}\\
@@ -1019,20 +1029,118 @@ Reference lists and supplementary referential (pp.~21--28) & $189+30$ scripts & 
 \ref{thm:star:pagerank}; Corollary~\ref{cor:plan:topk}\\
 Final problem, OAGSI (p.~26) & research aim & \ref{sec:oagsi}, \ref{sec:plan} &
 Definition~\ref{def:oagsi:oagsi}; Theorems~\ref{thm:oagsi:omni}, \ref{thm:oagsi:diag};
-Proposition~\ref{prop:oagsi:learningcurve}; Theorem~\ref{thm:plan:reader}\\
+Proposition~\ref{prop:oagsi:learningcurve}; Theorem~\ref{thm:plan:reader};
+Corollary~\ref{cor:plan:omni}\\
 \hline
 \end{tabular}
 \end{table}
 
-\Para{\thesection.9. From the plan to OAGSI.} The chain begins with universal artificial
-intelligence ($\mathsf S_0$) and ends with its omni-observant extension ($\mathsf S_{27}$), the
-objective of the Proposal, whose query is to \emph{``Build the mathematics at a level that
-transcends those of the solutions to the millenium-problems.''} \cite[p.~26]{FP}. In this paper the
-endpoint is the omni-observant universal learner of Definition~\ref{def:oagsi:oagsi}, and the reader
-of Algorithm~\ref{alg:plan:reader} is a finite instance of the same loop: it observes, updates a
-posterior, chooses what to observe next and stops at a criterion, with scripts as lenses, exercises
-as readings and knowledge tracing as the posterior. The query is a research aim; we formalize the
-plan of study, not its outcome, and claim no progress on the problems that the plan names.
+\Para{\thesection.9. From Hutter's mixtures to OAGSI.} The chain begins with universal artificial
+intelligence ($\mathsf S_0$), whose basic object is the Bayes mixture $\xi$ of a countable class of
+environments under a prior (Definition~\ref{def:oagsi:mixture}); on every sequence of data it
+predicts almost as well as every member of the class (Theorem~\ref{thm:oagsi:dominance}). The chain
+ends with the omni-observant extension ($\mathsf S_{27}$), the objective of the Proposal. The
+instruction \emph{``track solutions''} \cite[p.~28]{FP} between them is already an instance of the first object.
+
+\begin{proposition}[Knowledge tracing is a Bayes mixture over mastery times]\label{prop:plan:mixture}
+Let $(L_t,C_t)_{t\ge1}$ be a BKT process with parameters $p,T,s,g$, let $\kappa=\inf\{t:L_t=1\}$
+\textup{($\inf\emptyset=\infty$)} be the \emph{mastery time}, and let $w_k=\Prob(\kappa=k)$ for
+$k\in\bar\N=\N\cup\{\infty\}$: $w_1=p$, $w_k=(1-p)T(1-T)^{k-2}$ for $2\le k<\infty$ \textup{(}with
+$0^0=1$\textup{)}, $w_\infty=1-p$ if $T=0$ and $w_\infty=0$ if $T>0$. For $k\in\bar\N$ let $\nu_k$ be
+the law of independent answers $C_1,C_2,\dots$ with $\nu_k(C_t=1)=g$ for $t<k$ and $\nu_k(C_t=1)=1-s$
+for $t\ge k$.
+\begin{enumerate}
+\item[(a)] $\Prob(C_{1:t}=c_{1:t},\,\kappa=k)=w_k\nu_k(c_{1:t})$ for all $t$, $c_{1:t}\in\{0,1\}^t$
+and $k\in\bar\N$. Hence the answers have the law $\xi=\sum_kw_k\nu_k$, the posterior weight
+$w_k\nu_k(c_{<t})/\xi(c_{<t})$ of $\nu_k$ is $\Prob(\kappa=k\mid C_{<t}=c_{<t})$, $\pi_t$ is the
+posterior weight of $\{\nu_k:k\le t\}$, and the predictive probabilities of $\xi$ are those of
+knowledge tracing: $\xi(C_t=1\mid c_{<t})=\pi_t(1-s)+(1-\pi_t)g$.
+\item[(b)] For all $n$, $c_{1:n}\in\{0,1\}^n$ and $k$ with $w_k>0$, the cumulative log loss of these
+predictions satisfies $L_n(\xi)\le L_n(\nu_k)+\log(1/w_k)$, where $L_n(\rho)=-\log\rho(c_{1:n})$.
+For $2\le k<\infty$ and $T<1$ the excess is
+${\log(1/w_k)}={\log(1/((1-p)T))}+{(k-2)\log(1/(1-T))}$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) As $K(1,1)=1$, almost surely $L_t=\ind\{t\ge\kappa\}$ for all $t$. Summing the product formula
+of Definition~\ref{def:plan:bkt} over the answers gives the law of $L_{1:t}$, hence $w_k$ for
+$k<\infty$, and $\Prob(\kappa=\infty)=\lim_t\Prob(L_t=0)=\lim_t(1-p)(1-T)^{t-1}=w_\infty$; it also gives
+$\Prob(L_{1:t}=\ell,C_{1:t}=c_{1:t})=\Prob(L_{1:t}=\ell)\prod_{u\le t}e(\ell_u,c_u)$. For $k\le t$,
+$\{\kappa=k\}$ is the event $\{L_{1:t}=\ell\}$ with $\ell_u=\ind\{u\ge k\}$, which gives the claim.
+For $t<k<\infty$, apply the identity at time $k$, with $\ell_u=\ind\{u=k\}$, and sum over $c_{t+1:k}$:
+the factors with $u>t$ sum to $1$. For $k=\infty$ both sides vanish if $T>0$, and if $T=0$, then
+$\{\kappa=\infty\}=\{L_{1:t}=0\}$. Summation over $k$ gives the law $\xi$ and, by division, the
+posterior weights, which are well defined as all answer sequences have positive probability; since
+$\{L_t=1\}=\{\kappa\le t\}$, Proposition~\ref{prop:plan:bkt}(a) identifies $\pi_t$. Finally,
+$\xi(C_t=1\mid c_{<t})$ is the posterior average of $\nu_k(C_t=1)$, which is $1-s$ for $k\le t$ and
+$g$ for $k>t$. (b) By (a), $\xi(c_{1:n})\ge w_k\nu_k(c_{1:n})$, and the log losses of the predictive
+probabilities add up to $L_n(\xi)=-\log\xi(c_{1:n})$; this is Theorem~\ref{thm:oagsi:dominance} for
+the indexed family $(\nu_k)$, whose weights sum to $1$.
+\end{proof}
+
+Knowledge tracing is thus Hutter's construction for a hand-made class: before mastery the answers are
+guesses, afterwards they are correct up to slips, and the prior on the time of the switch is
+geometric. Against an oracle that knows the mastery time, the excess log loss is at most
+$\log(1/w_k)$, which grows by $\log(1/(1-T))$ per exercise of delay. If $p,T,s,g$ are unknown, a
+further mixture over a countable grid of parameter values, with prior weights $\beta_i$, adds
+$\log(1/\beta_i)$ to the bound, by the same theorem.
+
+\begin{example}[Tracking as prediction]\label{ex:plan:mixture}
+With the parameters of Example~\ref{ex:plan:bkt}, the answers $0,0,1,1,1,1$ receive the predicted
+probabilities $0.34$, $0.323$, $0.320$, $0.593$, $0.812$, $0.882$ of a correct answer, and
+$L_6(\xi)=2.802$ nats. Mastery at the third exercise has $L_6(\nu_3)=-\log(0.8^2\cdot0.9^4)=0.868$
+and $w_3=0.8\cdot0.15\cdot0.85=0.102$, so Proposition~\ref{prop:plan:mixture}(b) gives
+$L_6(\xi)\le0.868+2.283=3.151$. The posterior of $\kappa$ puts $0.705$ on $k=3$ and $0.994$ on
+$k\le6$, and $\pi_7=0.995$.
+\end{example}
+
+\begin{corollary}[The curriculum reader as an omni-observant learner]\label{cor:plan:omni}
+Assume the hypotheses of Theorem~\ref{thm:plan:reader} with $N_j<\infty$ for all $j$. Let the world
+state be the vector $\kappa=(\kappa_j)_{j\in\mathcal J}$ of mastery times, let the lenses be the pairs
+$(j,n)$, $n\le N_j$ (\emph{pose the $n$-th exercise of $j$}), with unit costs and the budget
+$B=\sum_jN_j$, and let $w^j_k$, $\nu^j_k$ and $\xi_j=\sum_kw^j_k\nu^j_k$ be the objects of
+Proposition~\ref{prop:plan:mixture} for script $j$.
+\begin{enumerate}
+\item[(a)] Given $\kappa$, the answers are independent, the $n$-th exercise of $j$ being answered
+correctly with probability $g_j$ if $n<\kappa_j$ and $1-s_j$ otherwise. Algorithm~\ref{alg:plan:reader}
+is an acquisition policy that respects the budget $B$, and with the class of these environments,
+indexed by $\bar\N^{\mathcal J}$, and the product prior $\prod_jw^j_{k_j}$, it has the components of
+Definition~\ref{def:oagsi:oagsi}, (e) holding with $\gamma=\log2$; the predictions of the Bayes mixture
+are those of knowledge tracing, script by script.
+\item[(b)] On every run and for every $k\in\bar\N^{\mathcal J}$ with $\prod_jw^j_{k_j}>0$, the
+cumulative log loss of these predictions on the answers observed is at most
+$\sum_j\bigl(-\log\nu^j_{k_j}(c^j)+\log(1/w^j_{k_j})\bigr)$, $c^j$ being the answers to $j$.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+(a) Given $\kappa$ the answers of each script are independent with the stated laws, by
+Proposition~\ref{prop:plan:mixture}(a), and the scripts are independent. The algorithm poses every
+exercise at most once, as a function of the answers observed and of randomness independent of them,
+so the conditional law of each answer given $\kappa$ and the past is that of its lens, as
+Definition~\ref{def:oagsi:omni}(a) requires; and it poses at most $\sum_jN_j$ exercises. The
+environment with mastery times $k$ assigns to the answers of a run the probability $\prod_j
+\nu^j_{k_j}(c^j)$, so the mixture under the product prior is $\prod_j\xi_j(c^j)$, and its predictive
+probability for the $n$-th exercise of $j$ is $\xi_j(c^j_n\mid c^j_{<n})$, given by
+Proposition~\ref{prop:plan:mixture}(a). A binary reading carries at most $\log2$ nats of mutual
+information. (b) The log loss is the sum over $j$ of $-\log\xi_j(c^j)$; apply
+Proposition~\ref{prop:plan:mixture}(b) to each script.
+\end{proof}
+
+The reader is not universal in the sense of Definition~\ref{def:oagsi:oagsi}(b): its class is
+hand-made and its predictions are computable, whereas those of a universal learner are not
+(Theorem~\ref{thm:oagsi:diag}(a)). The theorems of Section~\ref{sec:oagsi} apply to it nevertheless. For
+instance, if $T_j=0$ and $p_j=\frac12$ for all $n$ scripts, the mastered set is uniformly distributed
+over $2^n$ subsets, and Theorem~\ref{thm:oagsi:budget}(c), (e), with $\gamma=\log2$, shows that a
+reader that names the mastered set with error probability $\delta$ poses at least $(1-\delta)n-1$
+exercises in expectation; for the $34$ scripts of the extended plan and $\delta=0.05$, at least
+$31.3$. In this sense the plan of study leads from $\mathsf S_0$ to $\mathsf S_{27}$: its readers are
+finite instances of the loop that the omni-observant learner idealizes, observing, updating a
+posterior, choosing what to observe next and stopping at a criterion. The query of the Proposal, to
+\emph{``Build the mathematics at a level that transcends those of the solutions to the
+millenium-problems.''} \cite[p.~26]{FP}, is a research aim; we formalize the plan of study, not its
+outcome, and claim no progress on the problems that the plan names.
 
 \Para{Variation over the count of data-nodes and high dimensionality.} Here the data-nodes are
 scripts, and for the Proposal \emph{``There, however, is no bound to the extent of data-collection,
@@ -1042,8 +1150,8 @@ $225$ of the first extension stage, all results hold as stated; the number of co
 from $1$ (chain) over $1240$ (extended plan) and $4.7\cdot10^{18}$ (area relation) to $n!$ without
 prerequisites, and \eqref{eq:plan:count} computes it over $29$, $105$, $116\,643$ and $2^n$
 down-sets. (R2) For arbitrary $n$, Theorem~\ref{thm:plan:reader}(c) bounds the expected number of
-false declarations by $(1-\theta)n$, so a probability $\alpha$ of any false declaration needs
-$\theta=1-\alpha/n$; the number of consecutive correct answers that then suffices grows only like
+false declarations by $(1-\theta)n$, so the threshold $\theta=1-\alpha/n$ keeps the probability of
+any false declaration at most $\alpha$; the number of consecutive correct answers that then suffices grows only like
 $\log(n/\alpha)/\log((1-s)/g)$ (Proposition~\ref{prop:plan:mastery}(d)), while the evidence-free bound
 of part (b) grows linearly in $n/\alpha$. Theorem~\ref{thm:plan:prp} and
 Corollary~\ref{cor:plan:topk} hold for every $n$, the latter with $k$ of order $\varepsilon^{-2}\log
@@ -1052,7 +1160,7 @@ number of scripts is not known in advance; if the set of scripts is random and i
 answers, every statement holds conditionally on it. (R4) Scripts arrive as bibliographies are
 followed. Algorithm~\ref{alg:plan:reader} can admit an arriving script whose prerequisites are
 known, and since the proof of Theorem~\ref{thm:plan:reader}(c) runs script by script, thresholds
-$\theta_j=1-\alpha w_j$ with $\sum_jw_j\le1$ keep the probability of any false declaration, among all
+$\theta_j=1-\alpha\omega_j$ with $\sum_j\omega_j\le1$ keep the probability of any false declaration, among all
 scripts ever declared, at most $\alpha$. Reservoir sampling (Proposition~\ref{prop:count:reservoir})
 keeps a uniform sample of fixed size from a stream of retrieved documents of unknown length. (R5)
 For countably many documents with $p_i>0$ and $p_i\to0$, the decreasing rearrangement exists and
@@ -1061,8 +1169,10 @@ tf--idf and BM25 cost $O(d)$ per document. (D2) The vocabulary grows with the co
 Corollary~\ref{cor:plan:topk} replaces $d$ by $k=O(\varepsilon^{-2}\log n)$, and MinHash sketches
 (Proposition~\ref{prop:plan:minhash}) have $m$ entries whatever the sizes of the sets. The joint
 mastery state of $n$ scripts has $2^n$ values; Theorem~\ref{thm:plan:reader} keeps $n$ independent
-two-state filters instead, and the number of contexts in Corollary~\ref{cor:plan:contexts} can grow
-like $2^n$. (D3) For documents represented in a separable Hilbert space, for instance by kernel
+two-state filters instead, which is exact, since the mixture over $\bar\N^n$ factorizes
+(Corollary~\ref{cor:plan:omni}), and the number of contexts in Corollary~\ref{cor:plan:contexts} can
+grow like $2^n$; naming the mastered set with error probability $\delta$ needs at least
+$(1-\delta)n-1$ exercises (\thesection.9). (D3) For documents represented in a separable Hilbert space, for instance by kernel
 features, Theorem~\ref{thm:highdim:jl}(a), and with it Corollary~\ref{cor:plan:topk}, holds with $F$
 defined on a finite-dimensional subspace containing the documents and the query; as no map into a
 Euclidean space is $\varepsilon$-isometric on an infinite orthonormal family

@@ -758,9 +758,10 @@ $\norm C_{\mathrm{HS}}^2=\frac16$, and for Gaussian $X$, $\E\norm X^4=(\tr C)^2+
 \frac7{12}$ \cite[Proposition~8.47]{FF2}; with known mean, $\E\norm{\hat C_0-C}^2_{\mathrm{HS}}=
 (\frac7{12}-\frac16)/N=\frac5{12N}$. For $K=3$, \eqref{eq:continuum:fpca} and Jensen's inequality bound
 the expected excess reconstruction error of $\hat C_0$ by $2\sqrt3\sqrt{5/(12N)}$: $0.2236$ for
-$N=100$ and $0.0707$ for $N=1000$. In a simulation with python3 (known mean, curves on a grid of
-$400$ points, $200$ replications) the mean of $\norm{\hat C_0-C}_{\mathrm{HS}}$ was $0.0563$ and $0.0190$, and the mean excess $0.00123$ and
-$0.00012$: the bound holds with room, and in this simulation the excess decays like $N^{-1}$, as
+$N=100$ and $0.0707$ for $N=1000$. In a simulation with python3 (known mean, paths on a grid of
+$400$ points, $4000$ and $1000$ replications) the mean of $\norm{\hat C_0-C}_{\mathrm{HS}}$ was
+$0.0580$ and $0.0180$ (standard errors $\le0.0005$), and the mean excess $0.00122$ and $0.00012$:
+the bound holds with room, and in this simulation the excess decays like $N^{-1}$, as
 one expects of a second-order quantity when $\lambda_3>\lambda_4$; we do not prove this here.
 \end{example}
 
@@ -1023,9 +1024,10 @@ $0.3761$, $0.4653$ and $0.8278$ for $d=1,2,3,10$, against $c_d=\frac12(2\omega_d
 $0.1995$, $0.2462$ and $0.4248$ in \cite[Proposition~7.11]{FF1}; asymptotically it is
 $\sqrt{d/(2\pi e)}$ instead of $\sqrt{d/(8\pi e)}$. For $N=10^6$ it gives $\Wass_1(P_N,P)\ge0.0047$ for
 $d=3$ and $\ge0.2079$ for $d=10$: a million samples of a ten-dimensional uniform law are, in
-$\Wass_1$, at distance more than a fifth of the side from their law. In a simulation with python3
-the mean nearest-sample distance $\int\varphi\,\dd P$ was $0.0538$ for $d=2$, $N=100$ and $0.1008$ for
-$d=3$, $N=200$, above the bounds $0.0376$ and $0.0796$ of (c).
+$\Wass_1$, at distance more than a fifth of the side from their law. Over $200$ samples simulated
+with python3, the mean nearest-sample distance $\int\varphi\,\dd P$ averaged $0.0521$ (standard
+deviation $0.0019$) for $d=2$, $N=100$ and $0.1005$ ($0.0013$) for $d=3$, $N=200$, above the bounds
+$0.0376$ and $0.0796$ of (c).
 
 The exponent is not that of the ambient space but that of the support. Weed and Bach
 \cite{WeedBach2019} show that the rate is governed by an intrinsic dimension of $P$; the following
@@ -1512,11 +1514,11 @@ uniformly on compact sets.
 We do not reproduce the proofs.
 \end{theorem}
 
-In (a) the network sees $u$ only through $p$ sensor values, so the encoder of
-Definition~\ref{def:continuum:operator}(b) is point evaluation, the trunk functions are
-$\sigma(w_k\cdot y+\zeta_k)$ and the branch net has one hidden layer; the theorem asserts existence
-only, with no bound on $n,p,q$ in terms of $\varepsilon$. Errors are analysed through the
-decomposition of Lanthaler, Mishra and Karniadakis \cite{LanthalerMishraKarniadakis2022}.
+In (a) the encoder of Definition~\ref{def:continuum:operator}(b) is point evaluation at the $p$
+sensors $x_j$, the trunk functions are $\sigma(w_k\cdot y+\zeta_k)$ and the branch net has one hidden
+layer; the theorem gives existence only, with no bound on $n,p,q$ in terms of $\varepsilon$. Errors
+are analysed by the decomposition of Lanthaler, Mishra and Karniadakis
+\cite{LanthalerMishraKarniadakis2022}.
 
 \begin{proposition}[Encoding, approximation and reconstruction]\label{prop:continuum:ear}
 In Definition~\ref{def:continuum:operator}(b), let $\mathcal G$ be $L_{\mathcal G}$-Lipschitz on a
@@ -1539,8 +1541,9 @@ $L_{\mathcal R\mathcal P}L_{\mathcal G}\norm{\mathcal D\mathcal E(u)-u}$ and $L_
 \abs{\mathcal A\mathcal E(u)-\mathcal P\mathcal G\mathcal D\mathcal E(u)}$; Minkowski's inequality in
 $L^2(\mu)$ gives the bound. If the range of $\mathcal R$ lies in a subspace $W$ of dimension at most
 $q$, then $\norm{\mathcal R\mathcal P\mathcal G(u)-\mathcal G(u)}\ge\norm{\mathcal G(u)-\Pi_W\mathcal
-G(u)}$ for the orthogonal projection $\Pi_W$, and Theorem~\ref{thm:highdim:pod}(a) gives
-$\int\norm{v-\Pi_Wv}^2\,\mathcal G_\#\mu(\dd v)\ge\sum_{k>q}\lambda_k$.
+G(u)}$ for the orthogonal projection $\Pi_W$, and Theorem~\ref{thm:highdim:pod}(a), applied with
+$r=\dim W$ (the case $W=\{0\}$ is trivial), gives $\int\norm{v-\Pi_Wv}^2\,\mathcal G_\#\mu(\dd v)\ge
+\sum_{k>\dim W}\lambda_k\ge\sum_{k>q}\lambda_k$.
 \end{proof}
 
 For a sensor encoder the encoding error is the reconstruction error of \thesection.4: on the unit
@@ -1599,8 +1602,8 @@ of continuity of $v$ on $\mathbb T$.
 
 By (c), a convolutional layer \emph{``of dimension $C_i\times C_o\times K\times K$, where $K$ defines
 the kernel size''} \cite[p.~7]{FP} is tied to the resolution at which it was trained: refining the
-grid shrinks its receptive field. Fourier layers parametrize the kernel in frequency, which is why
-their weights can be reused across resolutions; that this transfers to higher resolutions in practice
+grid shrinks its receptive field. Fourier layers parametrize the kernel in frequency, so their
+weights can be reused across resolutions; that this transfers to higher resolutions in practice
 (``zero-shot super-resolution'') is an empirical finding of \cite{Li2021fno}, not a theorem.
 
 \begin{example}[Aliasing in a Fourier layer]\label{ex:continuum:aliasing}
@@ -1609,7 +1612,7 @@ let $\mathcal K$ keep the modes $\abs k\le K=4$ ($R_k=1$). The tail in
 Proposition~\ref{prop:continuum:fno}(a) is $\sum_{\abs j\ge M-4}\abs{\hat u_j}=2(2-\sqrt3)^{M-4}/
 (\sqrt3(\sqrt3-1))$, equal to $2.18\cdot10^{-3}$, $2.16\cdot10^{-7}$ and $1.5\cdot10^{-16}$ for $M=9$,
 $16$ and $32$. With python3 the largest coefficient errors $\abs{\hat u^M_k-\hat u_k}$, $\abs k\le4$,
-are $7.98\cdot10^{-4}$, $7.91\cdot10^{-8}$ and $1.1\cdot10^{-16}$; for $M=9$ and $16$ they agree with
+are $7.97\cdot10^{-4}$, $7.91\cdot10^{-8}$ and $1.1\cdot10^{-16}$; for $M=9$ and $16$ they agree with
 the aliasing formula to the digits shown, and for $M=32$ they are at machine precision. The grid
 implementation converges geometrically, at the rate of decay of the coefficients of the input.
 \end{example}
@@ -1698,7 +1701,8 @@ probabilistic models of \cite{Ho2020}, which go back to \cite{SohlDickstein2015}
 version, and noise-conditional score networks \cite{SongErmon2019} use the same objective with a
 decreasing sequence of noise levels and annealed Langevin dynamics. Given an accurate score, sampling
 is provably efficient. Chen et al.\ \cite{Chen2023sampling} assume that the score of $p_t$ is
-$L$-Lipschitz for every $t$, that $m_2^2=\E\abs{X_0}^2<\infty$, and that the score estimates at the
+$L$-Lipschitz for every $t$, with $L\ge1$, that $m_2^2=\E\abs{X_0}^2<\infty$, and that the score
+estimates at the
 times $kh$ of a discretization with step size $h$ (at most of order $1/L$) and horizon $T$ have
 mean-square errors $\E_{p_{kh}}\abs{s_{kh}-\nabla\log p_{kh}}^2\le\varepsilon_{\mathrm{score}}^2$; they
 prove that the output law $\hat p$ of the resulting sampler, started from $\Nor(0,I_d)$, satisfies
@@ -1781,7 +1785,7 @@ $\norm\cdot_\infty$, so $\abs{f(x)-f(c(x))}\le\varepsilon/2$. The average at a c
 2e^{-r\varepsilon^2/(8\sigma^2)}\le\delta/m^d$ by the Gaussian tail bound $\Prob(\abs{\Nor(0,1)}>t)\le
 2e^{-t^2/2}$. By the union bound, with probability at least $1-\delta$ all averages are within
 $\varepsilon/2$ of $f$ at their centres, and then $\norm{\hat f-f}_\infty\le\varepsilon$.
-Finally, if $(1-\delta)(4\varepsilon)^{-d}\ge2$ then $\varepsilon<1/4$, $k\ge1/(2\varepsilon)-1\ge
+If $(1-\delta)(4\varepsilon)^{-d}\ge2$, then $\varepsilon<1/4$, $k\ge1/(2\varepsilon)-1\ge
 1/(4\varepsilon)$ and $(1-\delta)k^d-1\ge(1-\delta)(4\varepsilon)^{-d}/2$, whence the lower bound by
 (a); if $\sigma\ge\varepsilon$ then $8\sigma^2\log(2m^d/\delta)/\varepsilon^2>1$, so
 $r\le16\sigma^2\log(2m^d/\delta)/\varepsilon^2$, and $m\le2/\varepsilon$, whence the upper bound.
@@ -1793,11 +1797,11 @@ bounded by $1$ ($P=1$) a lower bound of order $\sigma^2\varepsilon^{-d}$ only; t
 alternatives $f_\tau$, of height about $\varepsilon$ and hence hard to tell from $0$, gain the factor
 $\varepsilon^{-2}$, and adaptivity does not help. Solved for $\varepsilon$, the theorem says that $N$
 noisy evaluations determine a Lipschitz continuum to accuracy of order $(\sigma^2/N)^{1/(d+2)}$, up to
-logarithmic factors. For random designs, Stone's theorem \cite[Theorem~8.39]{FF1}
+logarithmic factors: unbounded information density yields a polynomial rate, degrading with the
+dimension. For random designs, Stone's theorem \cite[Theorem~8.39]{FF1}
 \cite{Stone1982} gives, for Lipschitz regression functions ($p=1$ there), the optimal rates
 $(N/\log N)^{-1/(d+2)}$ in the supremum norm and $N^{-1/(d+2)}$ in the $L^q$ norms, $q<\infty$;
-\cite{Tsybakov2009} develops the lower-bound techniques used here. Unbounded
-information density thus yields a polynomial rate degrading with the dimension.
+see \cite{Tsybakov2009} for the lower-bound techniques.
 
 \begin{example}[The price of noise]\label{ex:continuum:noisy}
 For $d=1$, $\varepsilon=0.01$, $\sigma=0.1$ and $\delta=0.05$: $k=49$, and
@@ -1809,7 +1813,7 @@ $N=400\cdot310=124\,000$ (computed with python3).
 \end{example}
 
 \Para{Variation over the count of data-nodes and high dimensionality.} (R1) For a fixed number $n$ of
-data-nodes every result holds as stated. (R2) For arbitrary $n$ the costs are explicit in $n$:
+data-nodes every result holds as stated. (R2) For arbitrary $n$ the costs are explicit:
 comparing the laws of $n$ nodes needs $\binom n2$ transport problems, each of cost $O(N^2)$ per
 Sinkhorn iteration for $N$ samples per node (Theorem~\ref{thm:continuum:sinkhorn}), and each
 comparison is accurate to $\Wass_1(P_N,P)+\Wass_1(Q_N,Q)$ (Theorem~\ref{thm:continuum:wrate}(d)); the
@@ -1817,7 +1821,7 @@ zero-dimensional barcode of $n$ points costs $O(n^2\log n)$ and Rips complexes u
 have at most $n^{q+1}$ simplices (Theorem~\ref{thm:continuum:h0}); kriging over $n$ nodes solves
 the $n\times n$ linear system of Theorem~\ref{thm:continuum:gp}, in $O(n^3)$ operations. (R3) For a random count $\mathsf n$ independent of the
 data, every statement holds conditionally on $\mathsf n$. (R4) For nodes arriving over time, the
-Gaussian-process posterior is updated by conditioning on one observation at a time, at cost
+Gaussian-process posterior is updated one observation at a time, at cost
 $O(n_t^2)$ per arrival for the inverse kernel matrix, and the barcode bound of
 Corollary~\ref{cor:continuum:pointcloud}(c) holds at each time with $h_{n_t}$ in place of $h_N$. (R5) A
 continuum of nodes is a measure space of nodes (Definition~\ref{def:prelim:nodes},
@@ -1835,11 +1839,10 @@ $\frac d{d+1}\omega_d^{-1/d}\approx\sqrt{d/(2\pi e)}$ of Theorem~\ref{thm:contin
 and $\Wass_1$-accuracy $\eta$ for a law with density at most $M$ needs at least
 $(d/((d+1)\eta))^d/(M\omega_d)$ samples, superexponentially many in $d$; the persistence
 computations see $d$ only through the $O(n^2d)$ cost of the distances; the sampling bound of
-\cite{Chen2023sampling} is polynomial in $d$, the difficulty residing in the score; and random
-projections (Theorem~\ref{thm:highdim:jl}) reduce $d$ to $O(\varepsilon^{-2}\log n)$ before distances
+\cite{Chen2023sampling} is polynomial in $d$, the difficulty lying in the score; and random
+projections (Theorem~\ref{thm:highdim:jl}) reduce $d$ to $O(\varepsilon^{-2}\log n)$ before the distances
 are computed. (D3) For $d=\infty$ the data are functions: functional principal components
 (Theorem~\ref{thm:continuum:fpca}) and Gaussian processes on function spaces apply directly, and
-operator learning (\thesection.10) maps functions to functions, the encoder dimension $p$ or the grid
-size $M$ playing the role of $d$, with errors controlled by eigenvalue tails
-(Proposition~\ref{prop:continuum:ear}) and by the tails of Fourier coefficients
-(Proposition~\ref{prop:continuum:fno}).
+in operator learning (\thesection.10) the encoder dimension $p$ or the grid size $M$ plays the role
+of $d$, with errors controlled by eigenvalue tails (Proposition~\ref{prop:continuum:ear}) and Fourier
+tails (Proposition~\ref{prop:continuum:fno}).

@@ -80,7 +80,9 @@ F=\begin{psmallmatrix}1&1\\1&0\end{psmallmatrix}$ the Fibonacci matrix, $F_0=0$,
 $F_{k+2}=F_{k+1}+F_k$ the Fibonacci numbers, $\phi=\frac{1+\sqrt5}2$ and $\psi=\frac{1-\sqrt5}2=
 -1/\phi$. As in \cite[Section~5]{FF1}, a bracket $[a\ b]^\top[c\ d]^\top$ of \FP{} is read as the
 matrix with rows $(a,b)$ and $(c,d)$; the transposed reading of \cite[Remark~5.3]{FF2} changes none of
-the statements below, since $(J^\top)^k=(J^k)^\top$ and $e^{tJ^\top}=(e^{tJ})^\top$. The data-nodes
+the conclusions below, since $(J^\top)^k=(J^k)^\top$ and $e^{tJ^\top}=(e^{tJ})^\top$ (where it changes a
+matrix or the position of an entry, Remarks~\ref{rem:dynamics:jordancorr} and~\ref{rem:dynamics:fibcorr} give
+both readings). The data-nodes
 are those of Definition~\ref{def:prelim:nodes}: node $v\in V$ records a state $x_{v,t}\in\R^{d_v}$,
 and the system state is the stacked vector $x_t=(x_{v,t})_{v\in V}\in\R^D$, $D=\sum_vd_v$ ($D=nd$ if
 all $d_v=d$). Stacking presupposes that the node records are aligned on a common time index, e.g.\
@@ -150,9 +152,9 @@ using $\sum_{t<T}x_{t+1}x_{t+1}^\top=S_T-x_0x_0^\top+x_Tx_T^\top$ gives
 S_T-AS_TA^\top=x_0x_0^\top-x_Tx_T^\top+AM_T^\top+M_TA^\top+W_T .
 \end{equation}
 By the strong law of large numbers $W_T/T\to\Omega$, and $M_T/T\to0$ by (b). Moreover
-$\abs{x_T}^2/T\to0$: since $\sum_t\Prob(\abs{w_t}^2>\varepsilon t)\le\E\abs{w_0}^2/\varepsilon<\infty$, the
+$\abs{x_T}^2/T\to0$: since $\sum_{t\ge1}\Prob(\abs{w_t}^2>\varepsilon t)\le\E\abs{w_0}^2/\varepsilon<\infty$, the
 Borel--Cantelli lemma gives $\abs{w_t}\le\sqrt{\varepsilon t}$ for all large $t$, for each
-$\varepsilon=1/k$, so for every $\varepsilon>0$ there is a finite random $C_\varepsilon$ with
+$\varepsilon=1/k$, so for every $\varepsilon>0$ (apply this with $1/k\le\varepsilon^2$) there is a finite random $C_\varepsilon$ with
 $\abs{w_s}\le\varepsilon\sqrt{T}+C_\varepsilon$ for all $s<T$ and all $T$, and then $\abs{x_T}\le
 K\theta^T\abs{x_0}+K(\varepsilon\sqrt T+C_\varepsilon)/(1-\theta)$, whence $\limsup_T\abs{x_T}/\sqrt
 T\le K\varepsilon/(1-\theta)$. The linear map $\mathcal L(S)=S-ASA^\top$ on $\R^{D\times D}$ is
@@ -226,7 +228,8 @@ b\Delta})/\Delta=b$. Finally $\det\Phi=e^{2a\Delta}>0$, so $\det\hat\Phi_T>0$ ev
 a_T\to a$ by continuity of $\det$ and $\log$.
 \end{proof}
 
-Without the prior the same estimator converges to the alias of $b$ in $(-\pi/\Delta,\pi/\Delta]$: an
+Without the prior, and provided $b\Delta$ is not an odd multiple of $\pi$ (where $\operatorname{Arg}$ jumps),
+the same estimator converges to the alias of $b$ in $(-\pi/\Delta,\pi/\Delta)$: an
 eddy turning at $b=8$ radians per unit of time and sampled at $\Delta=0.5$ is reported, almost surely
 in the limit, as turning at $8-4\pi\approx-4.566$, in the opposite sense. A drifter in an
 unknown current must therefore be sampled faster than twice its fastest rotation frequency, or the
@@ -274,7 +277,8 @@ minimum-norm solution $\Theta(X)^+\dot X$ equals $\Xi$ if and only if every colu
 orthogonal to $\ker\Theta(X)$.
 \item[(b)] Algorithm~\ref{alg:dynamics:stlsq} terminates after at most $N+1$ passes through its loop;
 its supports are nested, $S^0\supseteq S^1\supseteq\cdots$, and its output $\xi$ vanishes off the
-final support $S$, is the least-squares solution on $S$, and satisfies $\abs{\xi_i}\ge\lambda$ for
+final support $S$, is the minimum-norm least-squares solution on $S$, i.e.\ $\xi_S=(\Theta_S)^+b$ (the
+unique least-squares solution if $\Theta_S$ has full column rank), and satisfies $\abs{\xi_i}\ge\lambda$ for
 $i\in S$.
 \item[(c)] Let $\Theta=\Theta(X)$ have full column rank, let $\xi^*$ be a column of $\Xi$ with support
 $S^*$, $e$ the corresponding column of $E$, and
@@ -291,7 +295,8 @@ solutions of $\Theta Z'=\dot X$ are $\Xi+\ker\Theta$ (columnwise), and the minim
 solution whose columns lie in $(\ker\Theta)^\perp=\operatorname{range}\Theta^\top$; it is $\Xi$ if and
 only if the columns of $\Xi$ lie there. (b) $\xi^{k+1}$ vanishes off $S^k$, so $S^{k+1}\subseteq S^k$;
 while the loop continues the support loses at least one index, and $\abs{S^0}\le N$. At termination
-$S^k=S^{k-1}=\{i:\abs{\xi^k_i}\ge\lambda\}$ and $\xi^k$ is the least-squares fit on $S^{k-1}$. (c) As
+$S^k=S^{k-1}=\{i:\abs{\xi^k_i}\ge\lambda\}$ and $\xi^k$ is the minimum-norm least-squares fit
+$(\Theta_{S^{k-1}})^+b$ on $S^{k-1}=S^k$. (c) As
 $\Theta^+\Theta=I$, $\xi^0=\xi^*+\Theta^+e$; for $i\notin S^*$, $\abs{\xi^0_i}\le\delta<\lambda$, and for
 $i\in S^*$, $\abs{\xi^0_i}\ge\abs{\xi^*_i}-\delta\ge\lambda$, so $S^0=S^*$. The columns of $\Theta_{S^*}$ are
 linearly independent, so $\xi^1_{S^*}=(\Theta_{S^*})^+(\Theta_{S^*}\xi^*_{S^*}+e)=\xi^*_{S^*}+
@@ -400,22 +405,24 @@ Let $x\in C^3([t-h,t+h])$ be real, $h>0$, and $M_3=\max_{\abs{s-t}\le h}\abs{x''
 \Big\lvert\frac{x(t+h)-x(t-h)}{2h}-\dot x(t)\Big\rvert\le\frac{h^2M_3}6 .
 \]
 If the two values are observed with errors of modulus at most $\eta$, the error is at most
-$h^2M_3/6+\eta/h$; this bound is minimal at $h^*=(3\eta/M_3)^{1/3}$, where it equals
-$\frac{3^{2/3}}2\eta^{2/3}M_3^{1/3}\approx1.040\,\eta^{2/3}M_3^{1/3}$.
+$h^2M_3/6+\eta/h$. If $\abs{x'''}\le\bar M_3$ on a fixed interval $[t-h_0,t+h_0]$, with a constant $\bar M_3>0$,
+then $g(h)=h^2\bar M_3/6+\eta/h$ bounds the error for every $0<h\le h_0$; as a function of $h>0$
+it is minimal at $h^*=(3\eta/\bar M_3)^{1/3}$, where it equals
+$\frac{3^{2/3}}2\eta^{2/3}\bar M_3^{1/3}\approx1.040\,\eta^{2/3}\bar M_3^{1/3}$, a guaranteed error if $h^*\le h_0$.
 \end{lemma}
 
 \begin{proof}
 Taylor's formula with Lagrange remainder gives $x(t\pm h)=x(t)\pm h\dot x(t)+\frac{h^2}2\ddot x(t)\pm
 \frac{h^3}6x'''(\tau_\pm)$ with $\tau_\pm$ between $t$ and $t\pm h$; subtracting, the difference
 quotient equals $\dot x(t)+\frac{h^2}{12}(x'''(\tau_+)+x'''(\tau_-))$. The errors contribute at most
-$2\eta/(2h)$. The function $g(h)=h^2M_3/6+\eta/h$ is convex on $(0,\infty)$ with $g'(h^*)=0$, and
-$g(h^*)=\eta^{2/3}M_3^{1/3}(3^{2/3}/6+3^{-1/3})=\frac{3^{2/3}}2\eta^{2/3}M_3^{1/3}$.
+$2\eta/(2h)$. For $h\le h_0$, $M_3\le\bar M_3$. The function $g$ is convex on $(0,\infty)$ with $g'(h^*)=0$, and
+$g(h^*)=\eta^{2/3}\bar M_3^{1/3}(3^{2/3}/6+3^{-1/3})=\frac{3^{2/3}}2\eta^{2/3}\bar M_3^{1/3}$.
 \end{proof}
 
 For the location $y=\cosh$ at $t=1$ and $h=0.1$ the error is $1.9596\cdot10^{-3}$, below the bound
-$h^2\sinh(1.1)/6=2.2261\cdot10^{-3}$. With rounding errors $\abs\eta\le10^{-6}$ and $M_3=\sinh(1.2)$
-(valid for $h\le0.2$), $h^*=0.01257$ guarantees an error of at most $1.193\cdot10^{-4}$ (the worst case
-of the errors attains $1.105\cdot10^{-4}$), whereas $h=10^{-4}$ inflates the error to $10^{-2}$:
+$h^2\sinh(1.1)/6=2.2261\cdot10^{-3}$. With rounding errors $\abs\eta\le10^{-6}$ and $\bar M_3=\sinh(1.2)$
+(valid with $h_0=0.2$), $h^*=0.01257$ guarantees an error of at most $1.193\cdot10^{-4}$ (the worst case
+of the errors attains $1.105\cdot10^{-4}$), whereas $h=10^{-4}$ inflates the worst-case error to $10^{-2}$:
 differentiation amplifies noise, and the sampling interval is a tuning parameter, not a free choice.
 
 \Para{\thesection.3. Koopman operators and dynamic mode decomposition.} Item Three and the sample
@@ -584,7 +591,9 @@ a two-dimensional law, not from one trajectory, and therefore do not lie on a si
 
 The data of an experiment are noisy. Measurement noise biases least squares, and with it DMD; the
 \iid{} errors-in-variables attenuation $H_0\E D^{*2}/(\E D^{*2}+\sigma_w^2)$ is
-\cite[Proposition~8.42(a)]{FF2}. For snapshots of a dynamical system the regressor and the response
+\cite[Proposition~8.42(a)]{FF2} (there $D^*$ is the true regressor, $H_0$ its coefficient and $\sigma_w^2$ the
+variance of the error of the observed regressor; below, $\sigma_w^2$ is again the variance of the process
+noise). For snapshots of a dynamical system the regressor and the response
 are consecutive states of one time series.
 
 \begin{proposition}[Errors in variables in an autoregression]\label{prop:dynamics:eiv}
@@ -640,8 +649,9 @@ $\Gamma=\begin{psmallmatrix}27650/729&500/81\\500/81&25/9\end{psmallmatrix}\appr
 Proposition~\ref{prop:dynamics:eiv}(a) the DMD matrix of the noisy snapshots converges to
 $\begin{psmallmatrix}0.829&0.688\\0.045&0.514\end{psmallmatrix}$, with the distinct eigenvalues $0.908$
 and $0.435$: the Jordan structure is destroyed and replaced by two spurious modes. In ten simulations
-with $T=2\cdot10^6$ the noisy DMD matrix reproduced these entries to within $2\cdot10^{-3}$, and the
-instrumental-variable estimator of part (b) returned $J$ to within $5\cdot10^{-3}$. In dimension one, $a=0.9$ and $\sigma_w=\sigma_v=1$ give
+with $T=2\cdot10^6$, $x_0=0$ and Gaussian noises, the entries of the noisy DMD matrix deviated from those
+of this limit by at most $2.4\cdot10^{-3}$, and the instrumental-variable estimator of part (b) returned the
+entries of $J$ to within $3.5\cdot10^{-3}$. In dimension one, $a=0.9$ and $\sigma_w=\sigma_v=1$ give
 $\gamma_x(0)=5.263$ and the attenuated limit $0.756$.
 \end{example}
 
@@ -702,8 +712,10 @@ $u_k=c^\top\mathbf F^kz$, in particular for $F_k=e_2^\top\mathbf F^ke_1$; after 
 $4\phi-\phi^2=3\phi-1\approx3.854$, not $3$: already three data points refute it. The rank is a fragile
 statistic, however: the singular values of the $4\times4$ section $H_7^{4\times4}$ are $368.98$,
 $0.0244$ and two below $10^{-14}$ (zero up to rounding); the second mode, which decays like $\psi^k$, carries a fraction
-$6.6\cdot10^{-5}$ of the leading singular value, so measurement errors of size $0.03$ in the entries can
-hide the order $2$. Selecting the order by a singular-value threshold is a statistical decision, and
+$6.6\cdot10^{-5}$ of the leading singular value. Subtracting the rank-one matrix $\sigma_2u_2v_2^\top$ of the
+second singular triplet $(\sigma_2,u_2,v_2)$, $\sigma_2=0.0244$, whose entries have modulus at most $0.016$,
+leaves a matrix of rank $1$, so
+measurement errors of that size in the entries can hide the order $2$. Selecting the order by a singular-value threshold is a statistical decision, and
 the threshold must be set against the noise level.
 \end{example}
 
@@ -830,8 +842,12 @@ $\mathcal O=\mathcal O_LT$ for an invertible $T$, and $\mathcal O_LT\mathcal C=\
 gives $\mathcal C=T^{-1}\mathcal C_{L'}$, since $\mathcal O_L$ is injective. From $\mathcal O^+\mathcal O=I_r$
 and $\mathcal C\mathcal C^+=I_r$ we get $\mathcal O^+\mathcal O_L=T^{-1}$ and $\mathcal C_{L'}\mathcal C^+=T$,
 so $\hat A=\mathcal O^+\mathcal O_LA\mathcal C_{L'}\mathcal C^+=T^{-1}AT$; the first block column of
-$\mathcal C$ is $T^{-1}B$ and the first block row of $\mathcal O$ is $CT$. Two minimal realizations both
-arise in this way from the same $H_{L,L'}$, each being similar to the output of (c).
+$\mathcal C$ is $T^{-1}B$ and the first block row of $\mathcal O$ is $CT$. Finally, let $(A',B',C')$ be a
+second minimal realization of the same Markov parameters, of order $r'$. For $L,L'\ge\max\{r,r'\}$, (b) gives
+$r=\rank H_{L,L'}=r'$, and (a) for the second system gives $H_{L,L'}=\mathcal O'_L\mathcal C'_{L'}$ and
+$H^\uparrow_{L,L'}=\mathcal O'_LA'\mathcal C'_{L'}$. With this factorization the output of (c) is
+$(A',B',C')$ itself, as $\mathcal O_L'^+\mathcal O'_L=I_r=\mathcal C'_{L'}\mathcal C_{L'}'^+$; so $(A',B',C')$ is
+similar to $(A,B,C)$.
 \end{proof}
 
 The construction is due to Ho and Kalman \cite{HoKalman1966}; with the factors $\mathcal O=U_r\Sigma_r^{1/2}$,
@@ -855,8 +871,12 @@ $\hat A\leftarrow\mathcal O^+H^\uparrow\mathcal C^+$;\quad $\hat B\leftarrow$ fi
 
 If the Markov parameters come from a minimal system of order $r$ and $L,L'\ge r$, then $H=U_r\Sigma_rV_r^\top$
 exactly, and Theorem~\ref{thm:dynamics:hokalman}(c) guarantees that the output is similar to the true
-system. For a single input and output ($m=p=1$) the method reduces to linear prediction, the
-classical method of Prony.
+system. For a single input and output ($m=p=1$) the Markov parameters form a scalar sequence, whose
+recurrence can also be read off directly by linear prediction, the classical method of Prony: if the system is
+minimal and $A$ is invertible, the sequence $s_k=h_{k+1}$ satisfies the recurrence given by the characteristic
+polynomial of $A$ (Cayley--Hamilton) and none of smaller order (its Hankel sections have rank $r$), so by
+the uniqueness in Proposition~\ref{prop:dynamics:prony} below both methods find the same modes, the
+eigenvalues of $A$.
 
 \begin{proposition}[Linear prediction]\label{prop:dynamics:prony}
 Let $(s_k)_{k\ge0}$ be a real sequence that satisfies $s_{k+r}=a_1s_{k+r-1}+\dots+a_rs_k$ for all $k\ge0$, with
@@ -1079,9 +1099,9 @@ $Z_i=\varphi_\Delta(X_i)+\nu_i$ with \iid{} centred errors $\nu_i$ independent o
 \sigma_p^2$, and let $\hat w_N$ be computed from $Y_i=(Z_{ij}-X_{ij})/\Delta$. Then
 \[
 \E\norm{\hat w_N-w}_{L^2}^2\le\frac{(2N+1)^q\big((\norm w_{L^2}+\beta)^2+\sigma_p^2/\Delta^2\big)}{n_s}
-+\beta^2+(2\pi(N+1))^{-2s}\abs w_{H^s}^2 ,
++\beta^2+\norm{w-P_Nw}_{L^2}^2 ,
 \]
-and the terms $a\Delta^{-2}+c^2\Delta^2$, $a=(2N+1)^q\sigma_p^2/n_s$, $c=L_v\bar v/2$, are minimal at
+where $\norm{w-P_Nw}_{L^2}^2\le(2\pi(N+1))^{-2s}\abs w_{H^s}^2$, and the terms $a\Delta^{-2}+c^2\Delta^2$, $a=(2N+1)^q\sigma_p^2/n_s$, $c=L_v\bar v/2$, are minimal at
 $\Delta_*=(a/c^2)^{1/4}$, with value $2c\sqrt a$.
 \end{corollary}
 
@@ -1096,7 +1116,8 @@ $\sum_k\abs{\hat b_j(k)}^2\le\norm{b_j}^2\le\beta^2$, and \cite[Theorem~5.46]{FF
 For the incompressible current $v(x)=(\sin2\pi x_2,\sin2\pi x_1)/(2\pi)$ on $\mathbb T^2$, $\bar
 v=\sqrt2/(2\pi)=0.2251$ and $L_v=1$. A fourth-order Runge--Kutta integration from a $41\times41$ grid of launch
 points gave the largest bias $0.0395$ for $\Delta=0.5$ and $0.0080$ for $\Delta=0.1$, below the bounds $0.0563$
-and $0.0113$. For $w=v_1$ ($P_1w=w$, $\norm w_{L^2}=0.1125$), $N=1$, $n_s=10^4$ and $\sigma_p=0.01$, we get
+and $0.0113$. For $w=v_1$ ($P_1w=w$, so that the term $\norm{w-P_Nw}^2$ vanishes, and $\norm w_{L^2}=0.1125$),
+$N=1$, $n_s=10^4$ and $\sigma_p=0.01$, we get
 $\Delta_*=0.052$ and the bound $8.0\cdot10^{-5}$, a root mean squared error of at most $8\%$ of $\norm
 w_{L^2}$, against $2.4\cdot10^{-4}$ for $\Delta=0.02$ (noise dominates) and $5.3\cdot10^{-4}$ for $\Delta=0.2$
 (bias dominates).
@@ -1109,13 +1130,13 @@ $k((x,i),(x',i'))=\mathbf k(x,x')_{ii'}$ is a covariance kernel on $\mathcal X\t
 A \emph{centred Gaussian vector field} $v$ with covariance $\mathbf k$ is given by a centred Gaussian process
 $f(x,i)=v_i(x)$ on $\mathcal X\times\{1,\dots,q\}$ with covariance $k$. Given velocity observations
 $Y_l=v(X_l)+\varepsilon_l$, $1\le l\le n$, with $\varepsilon_l$ \iid{} $\Nor(0,\sigma^2I_q)$, $\sigma>0$, independent
-of $v$, the \emph{Gaussian-process estimate} of the current is the posterior mean $\bar v(x)=\E[v(x)\mid
+of $v$, the \emph{Gaussian-process estimate} of the current is the posterior mean $\hat v(x)=\E[v(x)\mid
 Y_{1:n}]$.
 \end{definition}
 
 The $qn$ scalar data $Y_{li}=f(X_l,i)+\varepsilon_{li}$ are noisy evaluations of the scalar process $f$, so the
 posterior formulas of Theorem~\ref{thm:continuum:gp}(a), valid on an arbitrary index set for a fixed design
-$X_1,\dots,X_n$, apply on $\mathcal X\times\{1,\dots,q\}$: given the data, $v$ is a Gaussian vector field with mean $\bar v(x)=\mathbf
+$X_1,\dots,X_n$, apply on $\mathcal X\times\{1,\dots,q\}$: given the data, $v$ is a Gaussian vector field with mean $\hat v(x)=\mathbf
 k(x,\mathbf X)(\mathbf K+\sigma^2I_{qn})^{-1}\mathbf Y$ and covariance $\mathbf k(x,x')-\mathbf k(x,\mathbf X)(\mathbf
 K+\sigma^2I_{qn})^{-1}\mathbf k(x',\mathbf X)^\top$, where $\mathbf K=(\mathbf k(X_l,X_{l'}))_{l,l'}\in\R^{qn\times
 qn}$, $\mathbf k(x,\mathbf X)=[\mathbf k(x,X_1),\dots,\mathbf k(x,X_n)]$ and $\mathbf Y=(Y_1;\dots;Y_n)$. For $\mathbf
@@ -1143,7 +1164,8 @@ $\ddot y=y$, $y(0)=1$, $\dot y(0)=0$, of \emph{``location equal acceleration''} 
 $M=\cosh((\rho+\rho^{-1})/2)$ for every $\rho>1$. Optimized over $\rho$, the bound is $3.5\cdot10^{-3}$,
 $2.3\cdot10^{-5}$, $8.9\cdot10^{-8}$, $2.2\cdot10^{-10}$ for $n=4,6,8,10$; the errors observed on a grid of $20001$
 points are $7.0\cdot10^{-5}$, $4.0\cdot10^{-7}$, $1.0\cdot10^{-9}$, $2.1\cdot10^{-12}$: eleven samples at Chebyshev
-times determine the trajectory on the window to within $2.1\cdot10^{-12}$.
+times determine the trajectory on the window to within the guaranteed $2.2\cdot10^{-10}$, and in fact to about
+$2\cdot10^{-12}$.
 
 \Para{\thesection.7. Time series: delay embeddings, reservoirs and neural ordinary differential
 equations.} A time series enters a learner through its coefficients in a \emph{``temporal basis for
@@ -1235,16 +1257,18 @@ Nq^k$.
 \end{proof}
 
 For linear recurrent networks the same fading, and the memory window it permits, is
-\cite[Remark~5.23(a)]{FF1}. Jaeger's later erratum to \cite{Jaeger2001} states that one of the conditions of the
-report is too weak; Proposition~\ref{prop:dynamics:esp} uses the norm condition only, and a spectral radius below
-one does not suffice for the echo state property for all inputs.
+\cite[Remark~5.23(a)]{FF1}. Jaeger later reissued the report \cite{Jaeger2001} with an erratum note that corrects
+one of its claims on conditions for the echo state property; we rely on none of these claims.
+Proposition~\ref{prop:dynamics:esp} uses the norm condition only, and, as the next example shows, a spectral
+radius below one does not suffice for the echo state property for all inputs.
 
 \begin{example}[Spectral radius $\frac12$ without echo states]\label{ex:dynamics:esp}
 Let $N=2$, $K=1$, $W=\begin{psmallmatrix}1.5&1\\-1.5&-1\end{psmallmatrix}$ (trace $\frac12$, determinant $0$, so
 $\rho(W)=\frac12$, while $\norm W=\sqrt{6.5}$), $U=(-1,20)^\top$ and $u_t=1$; let $F=F_1$,
-$\epsilon_0=1-\tanh17.5\approx1.2\cdot10^{-15}$ and $R_\pm=\{x:\pm x_1\in[\frac12,1],\ x_2\in[1-\epsilon_0,1]\}$. On
-$R_\pm$, $-1.5x_1-x_2+20\ge17.5$, so $F_2(x)\in[1-\epsilon_0,1]$, and $1.5x_1+x_2-1$ lies in $[0.75-\epsilon_0,1.5]$
-on $R_+$ and in $[-1.5-\epsilon_0,-0.75]$ on $R_-$, so $\pm F_1(x)\in[\tanh(0.75-\epsilon_0),\tanh(1.5+\epsilon_0)]
+$\epsilon_0=1-\tanh17.5=2e^{-35}/(1+e^{-35})\approx1.26\cdot10^{-15}$ and $R_\pm=\{x:\pm x_1\in[\frac12,1],\ x_2\in[1-\epsilon_0,1]\}$. On
+$R_\pm$, $-1.5x_1-x_2+20\ge17.5$, so the second coordinate $F(x)_2$ lies in $[1-\epsilon_0,1]$, and
+$1.5x_1+x_2-1$ lies in $[0.75-\epsilon_0,1.5]$ on $R_+$ and in $[-1.5-\epsilon_0,-0.75]$ on $R_-$, so the first
+coordinate satisfies $\pm F(x)_1\in[\tanh(0.75-\epsilon_0),\tanh(1.5+\epsilon_0)]
 \subset[\frac12,1]$ on $R_\pm$ ($\tanh0.75=0.635$, $\tanh1.5=0.905$). By Brouwer's theorem $F$ has a fixed point
 $x^*_\pm$ in each of the disjoint rectangles $R_\pm$, and the constant sequences $x^*_+$ and $x^*_-$ are two state
 sequences compatible with the same input history. Numerically $x^*_\pm=(\pm0.8586,1-O(10^{-15}))$.
@@ -1415,7 +1439,8 @@ Lasso $\hat\beta_i\in\argmin_\beta\{\frac1{2T}\sum_{t<T}(x_{t+1,i}-\beta^\top x_
 design $\mathbf X=[x_0,\dots,x_{T-1}]^\top$ and noise $(w_{t,i})_{t<T}$. The proof of the oracle inequality
 \cite[Theorem~8.28]{FF2} uses only $Y=\mathbf X\beta^*+\varepsilon$, the event $\{\norm{\mathbf
 X^\top\varepsilon}_\infty/T\le\lambda/2\}$ and the compatibility condition \cite[Definition~8.26]{FF2} with constant
-$\phi_i$ for the support of size $s_i$; on these events it gives $\frac1T\norm{\mathbf X(\hat\beta_i-A_{i\cdot}^
+$\phi_i$ for the support of row $i$, of size $s_i\ge1$ (a zero row is not covered by that definition); on these
+events it gives $\frac1T\norm{\mathbf X(\hat\beta_i-A_{i\cdot}^
 \top)}^2\le9\lambda^2s_i/\phi_i^2$ and $\norm{\hat\beta_i-A_{i\cdot}^\top}_1\le4\lambda s_i/\phi_i^2$. For stable
 Gaussian vector autoregressions, Basu and Michailidis \cite{BasuMichailidis2015} show that such conditions hold
 with high probability, with constants governed by the spectral density, and obtain error bounds of order
@@ -1492,11 +1517,11 @@ Propositions~\ref{prop:dynamics:counting} and~\ref{prop:dynamics:rls}.
 Data & Identified object & Sufficient condition & Result\\
 \hline
 one trajectory & $A$ ($D^2$ entries) & $\rho(A)<1$, \iid{} noise, $\Omega\succ0$ & \ref{thm:dynamics:sysid}, \ref{prop:dynamics:counting}\\
-samples $x(k\Delta)$ & generator $G$ & $\abs{\Im\lambda}<\pi/\Delta$ known & \ref{prop:dynamics:nyquist}\\
+samples $x(k\Delta)$ & generator $aI_2+bE$ & $\abs b<\pi/\Delta$ known & \ref{prop:dynamics:nyquist}\\
 library, derivatives & sparse vector field & full column rank, threshold & \ref{prop:dynamics:stlsq}, \ref{prop:dynamics:sindyrank}\\
 snapshots, $Y=AX$ & $A$ and its Jordan form & $\rank X=D$ & \ref{thm:dynamics:dmd}\\
 dictionary values & Galerkin matrix $K_N$ & invertible Gram matrix & \ref{prop:dynamics:edmd}\\
-noisy snapshots & $A$ (by instruments) & $A$ invertible & \ref{prop:dynamics:eiv}\\
+noisy snapshots & $A$ (by instruments) & $\rho(A)<1$, $A$ invertible & \ref{prop:dynamics:eiv}\\
 four Fibonacci terms & recurrence, $\phi$, $-1/\phi$ & consecutive terms & \ref{prop:dynamics:fibhankel}\\
 Markov parameters & $(A,B,C)$ up to similarity & minimal, $L,L'\ge r$ & \ref{thm:dynamics:hokalman}, \ref{prop:dynamics:prony}\\
 input--output record & windows of length $L$ & controllable, persistently exciting & \ref{thm:dynamics:willems}, \ref{cor:dynamics:ddpred}\\
@@ -1518,15 +1543,15 @@ dimension $D=nd$, and without structure the results depend on $n$ and $d$ only t
 Least squares is strongly consistent (Theorem~\ref{thm:dynamics:sysid}), and the data requirements are linear in
 $D$: at least $D$ transitions for a general $A$ (Proposition~\ref{prop:dynamics:counting}), $m\ge D$ snapshots for
 exact DMD (Theorem~\ref{thm:dynamics:dmd}), $h_1,\dots,h_{2r}$ with $r\le D$ for realization
-(Theorem~\ref{thm:dynamics:hokalman}), $T\ge(m+1)(L+r)-1$ samples for the fundamental lemma
+(Theorem~\ref{thm:dynamics:hokalman}), $T\ge(m+1)(L+r)-1$ samples for the fundamental lemma with $m$ inputs
 (Theorem~\ref{thm:dynamics:willems}). \emph{(R2).} For uncoupled nodes, $A=\bigoplus_vA_v$, every result applies
 node by node with $d_v$ in place of $D$, uniformly in $n$; for sparse coupling the Lasso bounds hold row by row,
 and the high-probability bounds of order $\sqrt{k\log D/T}$ for stable Gaussian vector autoregressions depend on
 $n$ only through $\log(nd)$. A reservoir with $N$ units and $\norm W<1$ forgets inputs
 older than $k$ steps up to $2\sqrt N\norm W^k$ (Proposition~\ref{prop:dynamics:esp}), so the memory window
 $k\ge\ln(2\sqrt N/\varepsilon)/\ln(1/\norm W)$ grows logarithmically in $N$. If the data-nodes are $n$ drifters
-on $\mathbb T^q$, Corollary~\ref{cor:dynamics:drifters} with $n_s=n$ and the truncation level
-$N+1=\lceil n^{1/(2s+q)}\rceil$ of \cite[Theorem~5.47]{FF1} gives the mean squared error $\big(4^q((\norm w_{L^2}+\beta)^2+\sigma_p^2/\Delta^2)+
+on $\mathbb T^q$, Corollary~\ref{cor:dynamics:drifters} with $n_s=n$ and the truncation level $N$ (no longer the
+number of reservoir units) given by $N+1=\lceil n^{1/(2s+q)}\rceil$ as in \cite[Theorem~5.47]{FF1} bounds the mean squared error by $\big(4^q((\norm w_{L^2}+\beta)^2+\sigma_p^2/\Delta^2)+
 (2\pi)^{-2s}\abs w_{H^s}^2\big)n^{-2s/(2s+q)}+\beta^2$; the bias $\beta^2$ does not decrease with $n$ and is
 controlled by $\Delta$ alone. \emph{(R3).} For a random number $\mathsf n$ of drifters, independent of the launch
 points and recovery errors, the corollary holds conditionally on $\mathsf n=n\ge1$; with $\hat w=0$ if $\mathsf n=0$
