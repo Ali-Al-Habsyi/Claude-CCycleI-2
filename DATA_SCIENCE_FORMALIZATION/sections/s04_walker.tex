@@ -64,17 +64,12 @@ polytope of occupation measures \cite[Theorem~4.42]{FF1}, \cite[Theorem~4.48]{FF
 learners named by \FP, performance difference, policy gradient, clipping and the need of coverage
 offline \cite[Theorems~10.38, 10.39, Propositions~10.43, 10.45]{FF1}. These results are restated
 where they are used. The present section adds what makes the walker a \emph{learner} in the sense of
-statistical learning theory: how many interactions it needs (sample complexity with a generative
-model, \thesection.3), how much it loses while exploring (regret, \thesection.4), when its
-exploration may stop (\thesection.5), which learners converge or diverge with function approximation
-(\thesection.6), how gradients of the traversal policy are estimated (\thesection.7), how a policy
-is evaluated from another policy's data (\thesection.8), what imitation of navigation traces
-guarantees (\thesection.9), how occupation measures are estimated and durations on a hypersimplex
-are learned online (\thesection.10), what partial observability costs (\thesection.11), what several
-walkers can learn together (\thesection.12), how a policy transfers to other platforms
-(\thesection.13), and how obstacles, offline data, deterministic kernels, time-intervals and state
-representations enter the bounds (\thesection.14). Table~\ref{tab:walker:dictionary} is the
-dictionary. The engineering literature cited in \FP{} for deep-sea mining vehicles
+statistical learning theory: sample sizes and regret (\S\S\thesection.3--\thesection.4), the end of
+exploration (\S\thesection.5), function approximation, policy gradients, off-policy evaluation and
+imitation (\S\S\thesection.6--\thesection.9), occupation measures and durations (\S\thesection.10), partial
+observability, several walkers and transfer (\S\S\thesection.11--\thesection.13), and obstacles, offline
+data, determinism, time-intervals and representations (\S\thesection.14); Table~\ref{tab:walker:dictionary}
+is the dictionary. The engineering literature cited in \FP{} for deep-sea mining vehicles
 \cite{Chen2024mining}, vision-restricted path planning \cite{SansMuntadas2016,SansMuntadas2019} and
 pulsar-based navigation \cite{Deng2013} supplies instances of the walker; deep reinforcement learning
 systems that plan with learned models or learn by self-play \cite{Schrittwieser2020,Silver2017,
@@ -82,8 +77,8 @@ Silver2018,Vinyals2019} are empirical achievements, to which no theorem below is
 
 \begin{table}[htbp]
 \centering
-\small
-\begin{tabular}{|p{4.4cm}|p{5.0cm}|p{4.4cm}|}
+\footnotesize
+\begin{tabular}{|p{4.6cm}|p{5.2cm}|p{4.0cm}|}
 \hline
 \raggedright\arraybackslash Passage of \FP &
 \raggedright\arraybackslash Formal object &
@@ -239,11 +234,11 @@ estimate the value of a \emph{target policy}; in \emph{imitation} it receives tr
 \emph{expert policy}.
 \end{definition}
 
-\FP's \emph{``explorative simulation (e.g. by MC)''} is the generative model (i); its exploring starts
-provide $N$ successors of every pair, as in \cite[Corollary~4.26]{FF2}; \emph{``On-policy learned
-$\pi(a|s)$''} and \emph{``immediate exploration''} are the online protocol (ii); offline training is
-(iii); and \emph{``Navigation through observables is an observable learnable''} is closest to
-imitation (iv).
+\FP's \emph{``explorative simulation (e.g. by MC)''} \cite[p.~8]{FP} is the generative model (i); its
+exploring starts provide $N$ successors of every pair, as in \cite[Corollary~4.26]{FF2};
+\emph{``On-policy learned $\pi(a|s)$''} \cite[p.~8]{FP} and \emph{``immediate exploration''}
+\cite[p.~13]{FP} are the online protocol (ii); offline training is (iii); and \emph{``Navigation
+through observables is an observable learnable''} \cite[p.~2]{FP} is closest to imitation (iv).
 
 \Para{\thesection.2. Loss-configuration rewards and the dynamics of learning.} For a potential
 $\Phi\colon\Sp\to\R$ let $F_\Phi(s,s')=\gamma\Phi(s')-\Phi(s)$. \FFII{} proves that the
@@ -354,11 +349,10 @@ kernel $\hat P$ satisfies $0\le V^*-V^{\hat\pi}\le2\gamma\norm r_\infty\max_{s,a
 s,a)-\hat P(\cdot\mid s,a)}_1/(1-\gamma)^2$ \cite[Theorem~4.25(b)]{FF2}, \cite[Lemma~4.28]{FF1},
 and, by the $L^1$ deviation inequality $\Prob(\norm{\hat q-q}_1\ge\varepsilon)\le(2^{\abs\Sp}-2)e^{-N
 \varepsilon^2/2}$ for empirical laws of $N$ draws \cite{Weissman2003}, \cite[Lemma~4.24]{FF2},
-$N=\lceil8\gamma^2\norm r_\infty^2(\abs\Sp\ln2+\ln(\abs\Sp\abs\Ac/\delta))/(\eta^2(1-\gamma)^4)\rceil$
+$N=\lceil8\gamma^2\norm r_\infty^2(\abs\Sp\log2+\log(\abs\Sp\abs\Ac/\delta))/(\eta^2(1-\gamma)^4)\rceil$
 successors per pair make $\hat\pi$ $\eta$-optimal with probability at least $1-\delta$
-\cite[Corollary~4.26]{FF2}, \cite[Corollary~4.29]{FF1}; this is
-$N=O((\abs\Sp+\log(\abs\Sp\abs\Ac/\delta))/((1-\gamma)^4\eta^2))$ per pair. The factor $\abs\Sp$ comes
-from estimating every next-state law in $L^1$. It is avoidable: only the expectation of one fixed
+\cite[Corollary~4.26]{FF2}, \cite[Corollary~4.29]{FF1}. The factor $\abs\Sp$ comes from estimating every
+next-state law in $L^1$. It is avoidable: only the expectation of one fixed
 function, $V^*$, has to be estimated.
 
 \begin{algorithm}[htbp]
@@ -569,7 +563,7 @@ explore-then-commit is treated in \cite[Chapter~6]{LattimoreSzepesvari2020}.
 
 \begin{example}[Two observation spots]\label{ex:walker:etc}
 Let $K=2$, $\Delta=0.1$ and $n=10^4$. Proposition~\ref{prop:walker:etc}(b) takes $m=783$ visits of each
-spot and guarantees $R_n\le98.34$, about $1\%$ of the $n\Delta=1000$ lost by always choosing the
+spot and guarantees $R_n\le98.35$, about $1\%$ of the $n\Delta=1000$ lost by always choosing the
 worse spot; the bound of UCB1 is $8\log n/\Delta+(1+\pi^2/3)\Delta=737.26$. The comparison is not
 fair to UCB1, which does not know $\Delta$: explore-then-commit with an exploration length chosen
 without $\Delta$ has the worst-case guarantee of order $n^{2/3}$ of
@@ -585,10 +579,11 @@ near-optimal guarantees.
 Consider the online episodic protocol of Definition~\ref{def:walker:protocols}(ii) for an MDP with $S$
 states and $A$ actions, a kernel that does not depend on the step, rewards in $[0,1]$, horizon $H$
 and $K$ episodes, and let $T=KH$. With probability at least $1-\delta$, upper-confidence value
-iteration with Hoeffding-type exploration bonuses (UCBVI-CH) has $\Reg_K=\tilde O(H\sqrt{SAT})$, and
-with Bernstein-type bonuses (UCBVI-BF) $\Reg_K=\tilde O(\sqrt{HSAT}+H^2S^2A+H\sqrt T)$, where $\tilde
-O$ hides factors polylogarithmic in $S$, $A$, $T$ and $1/\delta$. For $T\ge H^3S^3A$ and $SA\ge H$
-the second bound is $\tilde O(\sqrt{HSAT})$, which matches the lower bound $\Omega(\sqrt{HSAT})$ up to
+iteration with Hoeffding-type exploration bonuses (UCBVI-CH) has $\Reg_K=\tilde O(H\sqrt{SAT})$ plus a
+lower-order term that is polynomial in $H$, $S$, $A$ and polylogarithmic in $T$, and with
+Bernstein-type bonuses (UCBVI-BF) $\Reg_K=\tilde O(\sqrt{HSAT}+H^2S^2A+H\sqrt T)$, where $\tilde O$
+hides factors polylogarithmic in $S$, $A$, $T$ and $1/\delta$. For $T\ge H^3S^3A$ and $SA\ge H$ the
+second bound is $\tilde O(\sqrt{HSAT})$, which matches the lower bound $\Omega(\sqrt{HSAT})$ up to
 logarithmic factors.
 \end{theorem}
 
@@ -601,10 +596,8 @@ $\log(1/\delta)$ and $(1-\gamma)^{-1}$, for the explicit-exploration algorithm $
 \cite{KearnsSingh2002}, for R-max \cite{BrafmanTennenholtz2002} and for the algorithms analysed in
 \cite{Strehl2009}. The learners named by \FP, PPO and SARSA($\lambda$), are covered by the asymptotic
 convergence results recalled in \cite[Remark~10.44]{FF1}, which do not bound the regret. The cost of
-\FP's \emph{``immediate exploration''} \cite[p.~13]{FP} is therefore measured by the regret of
-Theorem~\ref{thm:walker:ucbvi}: of order $\sqrt{HSAT}$, sublinear in the number $T$ of steps but
-polynomial in the number $S$ of states, which for a walker over $n$ data-nodes with $q$ values each
-is $q^n$.
+\FP's \emph{``immediate exploration''} \cite[p.~13]{FP} is measured by the regret of
+Theorem~\ref{thm:walker:ucbvi}, sublinear in $T$ but polynomial in $S$.
 
 \Para{\thesection.5. When is exploration complete?} \FP{} proposes: \emph{``Indication for completion
 exploration phase may lie in a detected circularity in random traversal.''} \cite[p.~7]{FP}. Let the
@@ -689,29 +682,6 @@ $\frac{1-\lambda\gamma}{1-\gamma}\norm{\Pi V-V}_d$ \cite{TsitsiklisVanRoy1997}. 
 the states are weighted by the stationary law $d$ of the evaluated policy is essential: with any other
 weighting, (a) may fail, and the iteration may diverge even when the true value function is
 representable.
-
-\begin{figure}[htbp]
-\centering
-\begin{tikzpicture}[>=Stealth,
-  st/.style={circle, draw, minimum size=11mm, inner sep=0pt, font=\scriptsize}]
-\foreach \i in {1,...,6} {
-  \node[st] (u\i) at ({(\i-3.5)*1.9},1.9) {$2w_{\i}{+}w_8$};
-}
-\node[st] (s7) at (0,-0.4) {$w_7{+}2w_8$};
-\foreach \i in {1,...,6} {
-  \draw[->] (u\i) -- (s7);
-}
-\draw[->, dashed] (s7) to[bend left=35] (u1);
-\draw[->, dashed] (s7) to[bend right=35] (u6);
-\draw[->] (s7) to[loop below] (s7);
-\node[font=\small] at (4.9,-0.4) {solid: to state $7$};
-\node[font=\small] at (-4.6,-0.4) {dashed: uniform on $1,\dots,6$};
-\end{tikzpicture}
-\caption{Baird's star (Example~\ref{ex:walker:baird}). Each node shows its approximate value
-$w^\top x(s)$; all rewards are $0$. Solid moves go to state $7$, dashed moves to a uniformly chosen
-upper state (dashed moves are available at every state; two are drawn).}
-\label{fig:walker:baird}
-\end{figure}
 
 \begin{example}[Baird's star: divergence off-policy]\label{ex:walker:baird}
 Following \cite{Baird1995} (in the form of \cite{SuttonBarto2018}), let $\Sp=\{1,\dots,7\}$, features
@@ -846,8 +816,7 @@ the actions, and $0$ before. Then $J\equiv1$ and $\nabla J=0$, the score is $\ps
 every return-to-go equals $1$, and the likelihood-ratio estimator without baseline is
 $\hat g=\sum_{t<H}(a_t-\sigma(\theta))$, a centred sum of $H$ independent terms: $\Var\hat g=H\sigma(\theta)(1-\sigma(\theta))$.
 For $H=100$ and $\theta=0$ the variance is $25$ while the gradient is $0$; an accuracy of $0.1$ in
-root-mean-square needs $N=2500$ trajectories (a simulation with $\theta=0.3$ and $2\cdot10^5$
-trajectories gave an empirical variance of $24.51$ against the exact $24.45$). The baseline $b_t\equiv1=\E G_t$
+root-mean-square needs $N=2500$ trajectories. The baseline $b_t\equiv1=\E G_t$
 makes the estimator $\sum_t(G_t-b_t)\psi_\theta(a_t)$ identically $0$: here the baseline removes all the
 variance, in line with \cite[Example~10.40]{FF2}.
 \end{example}
@@ -929,14 +898,14 @@ $\E_\mu W_{0:H-1}=1$ and $\E_\mu W_{0:H-1}^2=4^H2^{-H}=2^H$.
 
 In (d) a single trajectory of $\pi$ itself would give $V^\pi=1$ without error; with $H=20$ the
 importance-sampling estimator from uniform behaviour has variance $1\,048\,575$, and a standard error
-of $0.1$ needs $1.05\cdot10^8$ trajectories, of which a fraction $2^{-20}$ carries nonzero weight. The
-per-decision estimator coincides with $\hat V_{\mathrm{IS}}$ here, since the reward comes at the end. If
+of $0.1$ needs $1.05\cdot10^8$ trajectories, of which a fraction $2^{-20}$ carries nonzero weight. If
 $\hat Q_t=Q^\pi_t$, each correction term of (c) has conditional mean zero given $(s_t,a_t)$, and the
 doubly robust estimator removes the part of the variance explained by the critic; it cannot remove
 the variance of the weights themselves. For the walker of \FP, this is the quantitative form of the
 remark that offline training \emph{``will take much time before convergence''} \cite[p.~4]{FP}: the
 cost grows exponentially in the horizon when the behaviour and target policies differ at every step,
-and coverage is necessary even with infinitely many samples (Corollary~\ref{cor:walker:offline}).
+and without coverage no amount of data suffices (\cite[Proposition~10.45]{FF1} and
+Corollary~\ref{cor:walker:offline}).
 
 \Para{\thesection.9. Imitation and inverse reinforcement learning.} \emph{``Navigation through
 observables is an observable learnable by, e.g., RNN constructed by Chip placement.''} \cite[p.~2]{FP}:
@@ -1003,12 +972,12 @@ $\abs{J(\hat\pi)-J(\pi^*)}\le H^2\log(\abs\Pi/\delta)/n$.
 
 \begin{proof}
 For deterministic policies, $\bar\varepsilon(\pi)=\Prob(\pi_t(s)\ne\pi^*_t(s))$ for $(t,s)$ drawn as the
-data, which is the risk of $\pi$ under the $0$--$1$ loss in a realizable problem. By the realizable
-finite-class bound (Theorem~\ref{thm:prelim:finite}: $n\ge(\log\abs\Pi+\log(1/\delta))/\eta$ examples
-suffice for every consistent element to have risk at most $\eta$ with probability at least $1-\delta$),
-$\bar\varepsilon(\hat\pi)\le\log(\abs\Pi/\delta)/n$ with probability at least $1-\delta$; directly, a fixed
-$\pi$ with $\bar\varepsilon(\pi)>\eta$ is consistent with probability at most $(1-\eta)^n\le e^{-n\eta}$, and a
-union bound over $\Pi$ gives the same. Theorem~\ref{thm:walker:bc} concludes.
+data. The classifiers $h_\pi(t,s)=\ind\{\pi_t(s)\ne\pi^*_t(s)\}$, $\pi\in\Pi$, form a finite binary class,
+realizable with all labels $0$, in which $h_\pi$ has risk $\bar\varepsilon(\pi)$ and $h_{\hat\pi}$ is consistent. By
+the realizable finite-class bound (Theorem~\ref{thm:prelim:finite}(a): for $n\ge(\log\abs\Pi+\log(1/\delta))/\eta$,
+with probability at least $1-\delta$ every consistent element has risk at most $\eta$),
+$\bar\varepsilon(\hat\pi)\le\log(\abs\Pi/\delta)/n$ with probability at least $1-\delta$, and
+Theorem~\ref{thm:walker:bc} concludes.
 \end{proof}
 
 The factor $H^2$ is the price of training on the expert's state distribution and testing on the
@@ -1072,7 +1041,9 @@ output of Algorithm~\ref{alg:walker:occupancy}.
 \item[(a)] $X_1,\dots,X_K$ are independent with law $\mu$; in particular $\E\hat\mu_K=\mu$. Each episode
 has expected length $\E(T_k+1)=(1-\gamma)^{-1}$.
 \item[(b)] With probability at least $1-\delta$,
-$\max_{(s,a)}\abs{\hat\mu_K(s,a)-\mu(s,a)}\le\sqrt{\log(2M/\delta)/(2K)}$.
+\[
+\max_{(s,a)\in\mathsf K}\abs{\hat\mu_K(s,a)-\mu(s,a)}\le\sqrt{\log(2M/\delta)/(2K)}.
+\]
 \item[(c)] $\Prob(\norm{\hat\mu_K-\mu}_1\ge\varepsilon)\le(2^M-2)e^{-K\varepsilon^2/2}$; hence with probability at least
 $1-\delta$, $\norm{\hat\mu_K-\mu}_1\le\big(\frac2K(M\log2+\log\frac1\delta)\big)^{1/2}$.
 \item[(d)] $\sup\{\abs{\ip r{\hat\mu_K}-\ip r\mu}:r\colon\mathsf K\to[0,1]\}=\frac12\norm{\hat\mu_K-\mu}_1$: on the event of
@@ -1080,13 +1051,11 @@ $1-\delta$, $\norm{\hat\mu_K-\mu}_1\le\big(\frac2K(M\log2+\log\frac1\delta)\big)
 discounted obstacle occupancies, are estimated simultaneously to within
 $\varepsilon/(2(1-\gamma))$. For one fixed such $r$, $\abs{\ip r{\hat\mu_K}-\ip r\mu}\le\sqrt{\log(2/\delta)/(2K)}$ with
 probability at least $1-\delta$.
-\item[(e)] \emph{(Truncation and Rao--Blackwellization.)} If the episodes are stopped after $H$ steps and
-$T_k\ge H$ is recorded as no pair, then $\E\hat\mu_K=\mu_H$ with $\mu_H(s,a)=(1-\gamma)\sum_{t<H}\gamma^t\Prob^\pi_\nu(s_t=s,
-a_t=a)$, a measure of total mass $1-\gamma^H$, and $\norm{\mu-\mu_H}_1=\gamma^H$. The estimator
-$\tilde\mu_K=K^{-1}\sum_{k\le K}(1-\gamma)\sum_{t<H}\gamma^t\delta_{(s^k_t,a^k_t)}$, computed from the same
-episodes run for $H$ steps, is the conditional expectation of this truncated $\hat\mu_K$ given the
-episodes, so it is unbiased for $\mu_H$, has no larger variance in each coordinate, and satisfies (b)
-with $\mu_H$ in place of $\mu$.
+\item[(e)] \emph{(Truncation.)} If the episodes are stopped after $H$ steps and $T_k\ge H$ is recorded
+as no pair, then $\E\hat\mu_K=\mu_H$, where $\mu_H(s,a)=(1-\gamma)\sum_{t<H}\gamma^t\Prob^\pi_\nu(s_t=s,a_t=a)$ has
+mass $1-\gamma^H$ and $\norm{\mu-\mu_H}_1=\gamma^H$. Its conditional expectation given the episodes,
+$\tilde\mu_K=K^{-1}\sum_{k\le K}(1-\gamma)\sum_{t<H}\gamma^t\delta_{(s^k_t,a^k_t)}$, is unbiased for $\mu_H$, has no
+larger coordinate variances, and satisfies (b) with $\mu_H$ in place of $\mu$.
 \end{enumerate}
 \end{theorem}
 
@@ -1102,12 +1071,12 @@ for the empirical law of $K$ independent draws from a law on $M\ge2$ points, $\P
 $2^Me^{-K\varepsilon^2/2}=\delta$ gives the second claim. (d) As $\hat\mu_K$ and $\mu$ are probabilities,
 $\ip r{\hat\mu_K-\mu}\le\sum(\hat\mu_K-\mu)_+=\frac12\norm{\hat\mu_K-\mu}_1$ for $r$ with values in $[0,1]$, with equality for
 $r=\ind\{\hat\mu_K>\mu\}$, and symmetrically for $-\ip r{\hat\mu_K-\mu}$. For a fixed $r$, $\ip r{\hat\mu_K}$ is a mean of
-the $K$ independent variables $r(X_k)\in[0,1]$, and Hoeffding's inequality applies. (e) With the cemetery
-convention, $\Prob(T_k<H,X_k=(s,a))=\mu_H(s,a)$ as in (a), and the total mass is
-$\sum_{t<H}(1-\gamma)\gamma^t=1-\gamma^H$, which is also $\norm{\mu-\mu_H}_1$ because $\mu\ge\mu_H$. Given the
-episode, $\Prob(T_k<H,X_k=(s,a)\mid\text{episode})=(1-\gamma)\sum_{t<H}\gamma^t\ind\{(s^k_t,a^k_t)=(s,a)\}$, which is
-the summand of $\tilde\mu_K$; the conditional variance formula gives the comparison of variances, and the
-coordinates of each summand lie in $[0,1]$, so the proof of (b) applies.
+the $K$ independent variables $r(X_k)\in[0,1]$, and Hoeffding's inequality applies. (e) As in (a),
+$\Prob(T_k<H,X_k=(s,a))=\mu_H(s,a)$; the mass of $\mu_H$ is $\sum_{t<H}(1-\gamma)\gamma^t=1-\gamma^H$, and
+$\norm{\mu-\mu_H}_1=1-(1-\gamma^H)=\gamma^H$ as $\mu\ge\mu_H$. Given the episode,
+$\Prob(T_k<H,X_k=(s,a)\mid\text{episode})=(1-\gamma)\sum_{t<H}\gamma^t\ind\{(s^k_t,a^k_t)=(s,a)\}$, the summand of
+$\tilde\mu_K$; the conditional variance formula compares the variances, and as the summands lie in
+$[0,1]$ the proof of (b) applies.
 \end{proof}
 
 \begin{example}[Occupation measures of a walker with fifty pairs]\label{ex:walker:occupation}
@@ -1126,7 +1095,9 @@ and total duration $kc$, the convex hull of the $\binom mk$ vectors $c\ind_A$, $
 realizable in expectation by a walker are projections of the occupation polytope, and capped durations
 need little randomization \cite[Proposition~4.50]{FF2}. The illustration defines the actions by
 \emph{``direction of shrinkage, direction of expansion, fluctuation of hypersimplex (restricted to those
-with sum bounded by constant L), length of expansion''} and the loss by \emph{``error in generation''}.
+with sum bounded by constant L), length of expansion''}, the loss by \emph{``error in generation''} and
+the reward by a configuration over losses, \emph{``one simple example is Loss reduction''}
+\cite[p.~10]{FP}.
 A formal reading: in round $t$ the walker uses the durations $y_t\in c\Delta(k,m)$ (total $kc=L$), the
 environment reveals the generation errors $g_t(i)\in[0,1]$ per unit of time spent in $\varsigma_i$, the
 loss is $\ip{g_t}{y_t}$, and the action is a step $-\eta g_t$ (its negative coordinates shrink, its
@@ -1187,8 +1158,7 @@ Let $m=4$, $k=2$, $c=1$: $K_c=\Delta(2,4)$ is an octahedron with the six vertice
 diameter $2$. The projection of $x=(1.6,0.7,0.4,-0.5)$ has $\tau=0.05$ and equals $(1,0.65,0.35,0)$: the
 first duration is capped, the last is shrunk to zero, and the middle two are shifted down by $\tau$.
 For $T=10^4$ rounds, $\eta=2/(2\cdot100)=0.01$, and Proposition~\ref{prop:walker:hypersimplex}(c) bounds the
-regret by $2\cdot2\cdot100=400$, an average excess generation error of at most $0.04$ per round. In a
-simulation with independent uniform errors the regret was $40.3$ (an empirical observation).
+regret by $2\cdot2\cdot100=400$, an average excess generation error of at most $0.04$ per round.
 \end{example}
 
 \Para{\thesection.11. Partial observability.} \emph{``$\WalkerDRL$ requires care in definition space S,
@@ -1254,9 +1224,10 @@ let $\mathrm{val}(M)=\max_{p}\min_{q}p^\top Mq$ be the value of a matrix game, a
 $M_V(s)$ be the matrix with entries $r^1(s,a^1,a^2)+\gamma\sum_{s'}P(s'\mid s,a^1,a^2)V(s')$.
 
 \begin{proposition}[Shapley's operator]\label{prop:walker:shapley}
-(a) $\abs{\mathrm{val}(M)-\mathrm{val}(M')}\le\max_{ij}\abs{M_{ij}-M'_{ij}}$, so $(\mathcal SV)(s)=\mathrm{val}(M_V(s))$ is a
-$\gamma$-contraction in the supremum norm, and value iteration $V_{k+1}=\mathcal SV_k$ converges geometrically
-to its fixed point $V^\star$. (b) $V^\star$ is the value of the zero-sum game, and stationary strategies that
+(a) For matrices $M,M'$ of equal size, $\abs{\mathrm{val}(M)-\mathrm{val}(M')}\le\max_{ij}\abs{M_{ij}-M'_{ij}}$.
+Hence the operator $\mathcal S$ with $(\mathcal SV)(s)=\mathrm{val}(M_V(s))$ is a $\gamma$-contraction in the
+supremum norm, and value iteration $V_{k+1}=\mathcal SV_k$ converges geometrically to its fixed point
+$V^\star$. (b) $V^\star$ is the value of the zero-sum game, and stationary strategies that
 play at every $s$ optimal mixed strategies of $M_{V^\star}(s)$ are optimal for both walkers
 \cite{Shapley1953stochastic}.
 \end{proposition}
@@ -1273,12 +1244,12 @@ $Q(s',\cdot,\cdot)$, a stochastic-approximation scheme for the fixed point of th
 $\mathcal S$; a fitted, deep-network version for zero-sum Markov games is analysed in \cite{Fan2020}. For
 general-sum games, Nash Q-learning converges under restrictive conditions on the stage games
 \cite{HuWellman2003}. Walkers that learn \emph{independently}, each treating the others as part of the
-environment, face a non-stationary environment: walker $1$ facing $\pi^2_t$ sees the rewards
+environment, face non-stationarity: walker $1$ facing $\pi^2_t$ sees the rewards
 $\sum_{a^2}\pi^2_t(a^2\mid s)r^1(s,a^1,a^2)$, which change as walker $2$ learns, so the convergence theorems for
 single walkers do not apply. In matching pennies ($r^1=1$ if the two actions agree, $-1$ otherwise,
 $r^2=-r^1$), walkers that alternately best-respond to each other's last action cycle through the four
 action pairs with period $4$ and never settle. Responding to empirical frequencies instead converges in
-the sense of values.
+value.
 
 \begin{algorithm}[htbp]
 \caption{Fictitious play for a zero-sum matrix game}\label{alg:walker:fp}
@@ -1306,15 +1277,14 @@ Let $A=\begin{pmatrix}2&-1\\-1&1\end{pmatrix}$. The value is $v=1/5$, with optim
 both walkers. Algorithm~\ref{alg:walker:fp} from $i_1=j_1=1$, with ties broken towards the first index,
 gives the brackets $[0.12,0.29]$, $[0.1938,0.2105]$ and $[0.1984,0.2001]$ after $T=10^2$, $10^4$ and $10^6$
 rounds, with $\bar p_{10^4}=(0.4031,0.5969)$ and $\bar q_{10^4}=(0.4035,0.5965)$; every bracket contains
-$v$, as it must. In these runs the width of the bracket decreased roughly like $T^{-1/2}$; this is an
-observation, not a theorem.
+$v$, as it must.
 \end{example}
 
-Mean-field multi-agent reinforcement learning approximates the interaction of a walker with many
-others by its interaction with their mean action \cite{Yang2018meanfield}; the variation of the number
+Mean-field multi-agent reinforcement learning replaces the interaction of a walker with many
+others by that with their mean action \cite{Yang2018meanfield}; the variation of the number
 of nodes is the subject of Section~\ref{sec:count}. Self-play and league training systems for games
-\cite{Silver2017,Silver2018,Vinyals2019} are empirical achievements, outside the scope of the
-theorems above.
+\cite{Silver2017,Silver2018,Vinyals2019} are empirical achievements, not covered by these
+theorems.
 
 \Para{\thesection.13. Transfer across platforms and robust walkers.} \emph{``Deep Sea deployment of Deep
 Sea Mining Vehicle is reconstructible in traversal over every other platform if given the required
@@ -1328,10 +1298,10 @@ worst case over an uncertainty set of kernels \cite{Iyengar2005,NilimElGhaoui200
 $\mathcal P=\prod_{(s,a)\in\mathsf K}\mathcal P_{s,a}$, with nonempty closed $\mathcal P_{s,a}$ in the simplex of
 laws on $\Sp$, is called \emph{$(s,a)$-rectangular}; a kernel $P$ belongs to $\mathcal P$ if
 $P(\cdot\mid s,a)\in\mathcal P_{s,a}$ for all pairs. Let
-\[
-(T_{\mathcal P}V)(s)=\max_{a\in\Ac(s)}\Big[r(s,a)+\gamma\min_{p\in\mathcal P_{s,a}}\ip pV\Big],\qquad
-(T^\pi_{\mathcal P}V)(s)=\sum_a\pi(a\mid s)\Big[r(s,a)+\gamma\min_{p\in\mathcal P_{s,a}}\ip pV\Big].
-\]
+\begin{align*}
+(T_{\mathcal P}V)(s)&=\max_{a\in\Ac(s)}\Big[r(s,a)+\gamma\min_{p\in\mathcal P_{s,a}}\ip pV\Big],\\
+(T^\pi_{\mathcal P}V)(s)&=\sum_a\pi(a\mid s)\Big[r(s,a)+\gamma\min_{p\in\mathcal P_{s,a}}\ip pV\Big].
+\end{align*}
 
 \begin{proposition}[Robust walkers]\label{prop:walker:robust}
 (a) $T_{\mathcal P}$ and $T^\pi_{\mathcal P}$ are monotone $\gamma$-contractions in the supremum norm; let $V^*_{\mathcal P}$
@@ -1369,5 +1339,288 @@ $0.8/(1-0.9\cdot0.99)=7.339$ (slow) on the drone, and $5.263$ (fast) and $6.780$
 drone-optimal policy transferred to the vehicle loses $6.780-5.263=1.517$. With the hull sets of
 Proposition~\ref{prop:walker:robust}(d) (crash probabilities in $[0.02,0.10]$ and $[0.01,0.02]$), the robust
 policy is \emph{slow}, with guarantee $V^*_{\mathcal P}(g)=6.780$ on both platforms; it loses $8.475-7.339=1.136$ on the
-drone. The guarantee is bought by conservatism on the more benign platform.
+drone: the guarantee is bought by conservatism on the more benign platform.
 \end{example}
+
+\Para{\thesection.14. Constraints, coverage, time and representation.} Four further groups of passages
+constrain the walker: obstacle detection and circumvention \cite[p.~1]{FP}, quoted above; data,
+\emph{``Learning may occur online or offline, and the assumption of data availability is essential.''}
+\cite[p.~4]{FP}; the device, \emph{``Stochasticity in $p(a|s)$ stems from
+device imperfection or action stochasticity, although determinism in $p(a|s)$ is no obstacle.''} and
+intervals of \emph{``4 seconds to 4 days''} \cite[p.~8]{FP}; and representations, \emph{``Vision-adequacy.
+Assurance of threshold crossing by movement over environment of deployment can be granted by movement
+over environment, to give encodings for state-space S by and for $\WalkerDRL$.''} \cite[p.~7]{FP}. The
+\emph{``pseudospectral control for unknown ocean currents''} of \cite[p.~1]{FP} is data-driven control,
+treated in Section~\ref{sec:dynamics}.
+
+\emph{Obstacles.} Let $\mathsf O\subseteq\Sp$ be a set of obstacle states, e.g.\ where a sensor reads an
+obstacle distance below a safety margin \cite[Definition~4.37]{FF2}. For a kernel
+$Q$, the initial law $\nu$ and a stationary $\pi$, let $V^\pi_Q$ be the value $V^\pi_\nu$ under $Q$ and
+$C^\pi_Q=\E^\pi_{\nu,Q}\sum_{t\ge0}\gamma^t\ind_{\mathsf O}(s_t)$ the \emph{discounted obstacle occupancy}, the
+value of the reward $o(s,a)=\ind_{\mathsf O}(s)$. As $(1-\gamma)C^\pi_Q=\ip o{\mu^\pi_\nu}$, the constraint
+$C^\pi_Q\le c$ is linear in occupation measures (\S\thesection.10); reaching a target before an obstacle is the
+reach--avoid problem of \cite[Theorem~4.38]{FF2}.
+
+\begin{proposition}[Safe walkers from estimated kernels]\label{prop:walker:obstacle}
+Let $r\colon\mathsf K\to[0,1]$, $\mathsf O\subseteq\Sp$ and $c\in\R$, let $P,\hat P$ be kernels,
+$\varepsilon=\max_{(s,a)\in\mathsf K}\norm{P(\cdot\mid s,a)-\hat P(\cdot\mid s,a)}_1$ and
+$\vartheta=\gamma\varepsilon/(1-\gamma)^2$.
+\begin{enumerate}
+\item[(a)] For every stationary $\pi$, $\abs{C^\pi_P-C^\pi_{\hat P}}\le\vartheta$ and
+$\abs{V^\pi_P-V^\pi_{\hat P}}\le\vartheta$; hence $C^\pi_{\hat P}\le c-\vartheta$ implies $C^\pi_P\le c$.
+\item[(b)] Let $\vartheta'\ge\vartheta$, and let some stationary $\pi^\circ$ satisfy
+$C^{\pi^\circ}_P\le c-2\vartheta'$. Maximizing $V^\pi_{\hat P}$ over stationary $\pi$ subject to
+$C^\pi_{\hat P}\le c-\vartheta'$ is a feasible linear program over the occupation measures of $\hat P$;
+it has maximizers, and every maximizer $\hat\pi$ satisfies $C^{\hat\pi}_P\le c$ and
+$V^{\hat\pi}_P\ge\sup\{V^\pi_P:\pi\text{ stationary},\ C^\pi_P\le c-2\vartheta'\}-2\vartheta'$.
+\item[(c)] If $\hat P$ is the empirical kernel of $N$ independent successors of every pair, then
+$\varepsilon<\varepsilon_N:=\big(\frac2N\big(\abs\Sp\log2+\log\frac{\abs{\mathsf K}}\delta\big)\big)^{1/2}$ with
+probability at least $1-\delta$, and on this event (b) applies with the computable margin
+$\vartheta'=\gamma\varepsilon_N/(1-\gamma)^2$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) By the simulation lemma \cite[Theorem~4.25(a)]{FF2}, for every reward $\tilde r$ and stationary $\pi$,
+$\norm{V^\pi_{P,\tilde r}-V^\pi_{\hat P,\tilde r}}_\infty\le\gamma\norm{\tilde r}_\infty\varepsilon/(1-\gamma)^2$;
+apply it to $\tilde r=o$ and $\tilde r=r$ and integrate over $\nu$. (b) By (a),
+$C^{\pi^\circ}_{\hat P}\le c-2\vartheta'+\vartheta\le c-\vartheta'$. By \cite[Theorem~4.48]{FF2} the
+occupation measures of the stationary policies under $\hat P$ form a polytope $\hat{\mathcal Q}_\nu$, each
+$\mu\in\hat{\mathcal Q}_\nu$ being that of the policy $\pi_\mu$; as $V^\pi_{\hat P}=(1-\gamma)^{-1}\ip
+r{\mu^\pi_\nu}$ and $C^\pi_{\hat P}=(1-\gamma)^{-1}\ip o{\mu^\pi_\nu}$, the problem is the maximization of
+$\ip r\mu$ over the nonempty compact polytope $\{\mu\in\hat{\mathcal Q}_\nu:\ip o\mu\le(1-\gamma)(c-
+\vartheta')\}$, which has a maximizer $\hat\mu$, and $\pi_{\hat\mu}$ is a maximizer. For any maximizer
+$\hat\pi$, (a) gives $C^{\hat\pi}_P\le c-\vartheta'+\vartheta\le c$; and if $C^\pi_P\le c-2\vartheta'$, then
+$\pi$ is feasible as $\pi^\circ$ is, so $V^{\hat\pi}_P\ge V^{\hat\pi}_{\hat P}-\vartheta\ge V^\pi_{\hat
+P}-\vartheta\ge V^\pi_P-2\vartheta$. (c) By the $L^1$ deviation inequality recalled in \S\thesection.3,
+\cite[Lemma~4.24]{FF2}, a pair has $\norm{\hat P(\cdot\mid s,a)-P(\cdot\mid s,a)}_1\ge\varepsilon_N$ with
+probability at most $2^{\abs\Sp}e^{-N\varepsilon_N^2/2}=\delta/\abs{\mathsf K}$; take a union bound.
+\end{proof}
+
+\emph{Offline data.} Offline learning needs coverage \cite[Proposition~10.45]{FF1}: in the protocol of
+Definition~\ref{def:walker:protocols}(iii) on $\Sp\times\Ac$ with $\abs\Ac\ge2$, logging law $\mu$ and
+initial law $\rho$, for every offline learner $\hat\pi=\Psi(D_N,\xi)$, with $\xi$ independent of the data,
+and every pair $(\bar s,\bar a)$ there is a reward $r\colon\Sp\times\Ac\to[0,1]$ with
+$\E[(1-\gamma)(V^*(\rho)-V^{\hat\pi}(\rho))]\ge\frac14w^*(1-\mu(\bar s,\bar a))^N$, where
+$w^*=\max_\pi d^\pi_\rho(\bar s)\pi(\bar a\mid\bar s)$ over stationary $\pi$.
+
+\begin{corollary}[Uniform logs below and above the size of the space]\label{cor:walker:offline}
+Let $\Sp,\Ac$ be finite, $\abs\Ac\ge2$, $M=\abs\Sp\abs\Ac$, and let $\mu$ be uniform on $\Sp\times\Ac$.
+(a) If $N\le M$, then for every offline learner, initial law $\rho$ and pair $(\bar s,\bar a)$ some reward
+$r\colon\Sp\times\Ac\to[0,1]$ forces $\E[(1-\gamma)(V^*(\rho)-V^{\hat\pi}(\rho))]\ge w^*/16\ge(1-\gamma)
+\rho(\bar s)/16$. (b) If $N\ge M\log(M/\delta)$, every pair occurs in the data with probability at least
+$1-\delta$.
+\end{corollary}
+
+\begin{proof}
+(a) Here the bound of \cite[Proposition~10.45]{FF1} is $\frac14w^*(1-1/M)^N\ge\frac14w^*(1-1/M)^M$. As
+$x\mapsto\log(1-x)/x=-\sum_{j\ge0}x^j/(j+1)$ decreases on $(0,1)$, $(1-1/M)^M\ge(1-\frac12)^2=\frac14$ for
+$M\ge2$. The policy that plays $\bar a$ at $\bar s$ shows $w^*\ge d^\pi_\rho(\bar s)\ge(1-\gamma)\rho(\bar s)$
+\cite[Lemma~10.37]{FF1}. (b) A fixed pair is missed with probability $(1-1/M)^N\le e^{-N/M}\le\delta/M$;
+take a union bound over the $M$ pairs.
+\end{proof}
+
+\FP{} expects offline training to \emph{``take much time before convergence due to space's breadth''}
+\cite[p.~4]{FP}. Corollary~\ref{cor:walker:offline} makes this specific: below $M$ logged samples no
+learner is good for all rewards; the obstacle is coverage, not computation, and an online walker meets it as well (Theorem~\ref{thm:walker:ucbvi}). Conversely, if every
+pair occurs at least $N_0$ times, the first $N_0$ successors of every pair are, conditionally on the logged
+pairs, the output of a generative model, and Theorem~\ref{thm:walker:generative}(i) applies with $N=N_0$:
+\FP's assumption of data availability is an assumption of coverage. \emph{Deterministic kernels} remove
+the statistical problem.
+
+\begin{proposition}[Deterministic kernels]\label{prop:walker:deterministic}
+Let $P(\cdot\mid s,a)=\delta_{f(s,a)}$ for an unknown $f\colon\mathsf K\to\Sp$, and let $r(s,a)$ be revealed
+with the successor of $(s,a)$. (a) With a generative model, $\abs{\mathsf K}$ queries, one per pair, give
+$\hat P=P$ and an exactly optimal greedy policy, with probability one and for every $\gamma$. (b) Online, if
+every state can be reached from every state, the walker that repeatedly walks along tried pairs to a
+nearest state with an untried action and tries it has tried every pair within $\abs{\mathsf K}\abs\Sp$
+steps, and can then play an optimal policy.
+\end{proposition}
+
+\begin{proof}
+(a) $\hat Q^*=Q^*$; apply Theorem~\ref{thm:walker:bellman}. (b) Let $R$ be the set of states reachable
+from the current one along tried pairs. If a state of $R$ has an untried action, the nearest is at most
+$\abs\Sp-1$ steps away, so a new pair costs at most $\abs\Sp$ steps. Otherwise $R$ is closed under all
+actions, so $R=\Sp$ by reachability, and every pair is tried.
+\end{proof}
+
+For stochastic kernels the requirement at one informative pair grows like
+$\varepsilon^{-2}(1-\gamma)^{-3}$ (Theorem~\ref{thm:walker:generative}(ii)). Offline, determinism does not
+remove the need of coverage: for $P(\cdot\mid s,a)=\delta_s$, a learner with expected normalized
+suboptimality below $\frac18$ for all rewards in $[0,1]$ and all initial states needs more than
+$(\abs\Sp\abs\Ac-1)\log2$ samples \cite[Proposition~10.45]{FF1}. Determinism is thus \emph{``no
+obstacle''} \cite[p.~8]{FP} for the simulating and the exploring walker, not for the walker learning from logs.
+
+\emph{Time-intervals.} A walker whose interval between movements depends on the activity, possibly at
+random, is a semi-Markov decision process \cite{Puterman1994,SuttonPrecupSingh1999}. Let $\gamma\in(0,1)$
+be the discount per unit of time,
+$\tau_{\min}>0$, and for every pair let $G(\cdot\mid s,a)$ be a law of the holding time and the next state
+$(\tau,s')\in[\tau_{\min},\infty)\times\Sp$, and $r(s,a)\in[0,1]$ the reward at the decision. Under a
+stationary $\pi$ the decision epochs are $T_0=0$, $T_{k+1}=T_k+\tau_k$, where, given the past,
+$a_k\sim\pi(\cdot\mid s_k)$ and $(\tau_k,s_{k+1})\sim G(\cdot\mid s_k,a_k)$, and
+$V^\pi(s)=\E^\pi_s\sum_{k\ge0}\gamma^{T_k}r(s_k,a_k)$. Let $m(s'\mid s,a)=\int\gamma^t\,G(\dd t\times\{s'\}\mid
+s,a)$, $(mV)(s,a)=\sum_{s'}m(s'\mid s,a)V(s')$, $\beta(s,a)=\E[\gamma^\tau\mid s,a]$, $\beta_{\max}=\max_{\mathsf
+K}\beta$, $(T^\pi V)(s)=\sum_a\pi(a\mid s)[r(s,a)+(mV)(s,a)]$ and $(TV)(s)=\max_a[r(s,a)+(mV)(s,a)]$; for a
+deterministic interval $\Delta(s)$ these are the operators of \cite[Remark~4.8]{FF1}.
+
+\begin{proposition}[Semi-Markov walkers]\label{prop:walker:smdp}
+\begin{enumerate}
+\item[(a)] $\beta_{\max}\le\gamma^{\tau_{\min}}<1$, and $T$ and $T^\pi$ are monotone contractions of modulus
+$\beta_{\max}$ in the supremum norm.
+\item[(b)] For stationary $\pi$, $V^\pi$ is the unique fixed point of $T^\pi$; the fixed point $V^*$ of $T$
+equals $\max_\pi V^\pi$ over stationary $\pi$, attained by every greedy $\pi^*(s)\in\argmax_a[r(s,a)+
+(mV^*)(s,a)]$, and $0\le V^\pi\le V^*\le(1-\beta_{\max})^{-1}$.
+\item[(c)] \emph{(Generative model.)} Let $\hat m$ be formed as $m$ from the empirical law of $N$ independent
+draws from $G(\cdot\mid s,a)$ for every pair, and $\hat\pi$ greedy for the optimal action values $\hat Q^*$ of
+$(r,\hat m)$. With probability at least $1-\delta$,
+\[
+\norm{V^*-V^{\hat\pi}}_\infty\le\frac{2\gamma^{\tau_{\min}}}{(1-\gamma^{\tau_{\min}})(1-\beta_{\max})^2}
+\sqrt{\frac{\log(2\abs{\mathsf K}/\delta)}{2N}}.
+\]
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) As $\tau\ge\tau_{\min}$, $\gamma^\tau\le\gamma^{\tau_{\min}}$. As $m\ge0$, $T$ and $T^\pi$ are monotone, and
+$\abs{(mV)(s,a)-(mW)(s,a)}\le\beta(s,a)\norm{V-W}_\infty$. (b) Let $m_\pi(s,s')=\sum_a\pi(a\mid s)m(s'\mid s,a)$ and
+$r_\pi(s)=\sum_a\pi(a\mid s)r(s,a)$. Conditioning on the past at the $k$-th decision gives
+$\E^\pi_s[\gamma^{T_{k+1}}g(s_{k+1})]=\E^\pi_s[\gamma^{T_k}(m_\pi g)(s_k)]$; by induction
+$\E^\pi_s[\gamma^{T_k}g(s_k)]=(m_\pi^kg)(s)$, so $V^\pi=\sum_km_\pi^kr_\pi$, dominated by $\sum_k\beta_{\max}^k$.
+Thus $V^\pi=T^\pi V^\pi\in[0,(1-\beta_{\max})^{-1}]$. Let $V^*=TV^*$. A greedy $\pi^*$ has
+$T^{\pi^*}V^*=TV^*=V^*$, so $V^{\pi^*}=V^*$; for stationary $\pi$, $T^\pi V^*\le V^*$, hence
+$(T^\pi)^kV^*\le V^*$ by monotonicity, and $V^\pi\le V^*$. (c) Let $\bar\beta=\gamma^{\tau_{\min}}$.
+The empirical law has holding times at least $\tau_{\min}$, so (a) and (b) apply to it, and as in the
+proof of Theorem~\ref{thm:walker:generative}(i), with $Q^*=r+mV^*$ and $\hat Q^*=r+\hat m\hat V^*$,
+$\norm{Q^*-\hat Q^*}_\infty\le\norm{(m-\hat m)V^*}_\infty/(1-\bar\beta)$. For a fixed pair,
+$(\hat mV^*)(s,a)=N^{-1}\sum_{j\le N}\gamma^{\tau_j}V^*(s'_j)$ is a mean of $N$ independent variables in
+$[0,\bar\beta/(1-\beta_{\max})]$ with mean $(mV^*)(s,a)$. Hoeffding's inequality and a union bound give,
+with probability at least $1-\delta$,
+\[
+\norm{(m-\hat m)V^*}_\infty\le\bar\beta(1-\beta_{\max})^{-1}\sqrt{\log(2\abs{\mathsf K}/\delta)/(2N)}.
+\]
+The proof of Lemma~\ref{lem:walker:greedy}, with $\gamma P$ replaced by $m$, gives
+$\norm{V^*-V^{\hat\pi}}_\infty\le2\norm{\hat Q^*-Q^*}_\infty/(1-\beta_{\max})$.
+\end{proof}
+
+For $\tau\equiv1$, (c) is Theorem~\ref{thm:walker:generative}(i). The bound is governed by the shortest
+intervals: a walker moving every few seconds where activity is intense has $\beta_{\max}$ close to $1$.
+
+\emph{Representations.} An encoding of states, \FP's \emph{``encodings for state-space S''}
+\cite[p.~7]{FP}, is a map $\phi$ from $\Sp$ onto a finite set $\Sp_\phi$.
+
+\begin{proposition}[Coarse representations: approximation against estimation]\label{prop:walker:abstraction}
+Let $\Ac(s)=\Ac$ for all $s$, $r$ take values in $[0,1]$, and $\phi\colon\Sp\to\Sp_\phi$ be onto.
+\begin{enumerate}
+\item[(a)] If $\sup_{s,a}\abs{Q^*(s,a)-\tilde Q(\phi(s),a)}\le\varepsilon$ for a function $\tilde Q$ on
+$\Sp_\phi\times\Ac$, then the greedy policy $\pi(s)\in\argmax_a\tilde Q(\phi(s),a)$ satisfies
+$0\le V^*-V^\pi\le2\varepsilon/(1-\gamma)$.
+\item[(b)] Let $\Mc_\phi$ be an MDP with states $\Sp_\phi$, actions $\Ac$, kernel $P_\phi$, rewards $r_\phi$ in
+$[0,1]$ and discount $\gamma$, such that for all $(s,a)$
+\[
+\abs{r(s,a)-r_\phi(\phi(s),a)}\le\varepsilon_r,\qquad\sum_{x\in\Sp_\phi}\abs{P(\phi^{-1}(x)\mid s,a)-P_\phi(x\mid\phi(s),a)}\le\varepsilon_P.
+\]
+Then $\abs{Q^*(s,a)-Q^*_\phi(\phi(s),a)}\le\varepsilon_\phi:=\varepsilon_r/(1-\gamma)+\gamma\varepsilon_P/(2(1-\gamma)^2)$
+for all $(s,a)$; for $\varepsilon_r=\varepsilon_P=0$ (a \emph{model-irrelevant} $\phi$), $Q^*=Q^*_\phi\circ\phi$.
+\item[(c)] Let (b) hold with $r_\phi(x,a)=r(s_x,a)$ and $P_\phi(\cdot\mid x,a)=P(\phi^{-1}(\cdot)\mid s_x,a)$ for
+fixed $s_x\in\phi^{-1}(x)$. Let the learner draw $N$ successors $s'_j$ of every $(s_x,a)$, record
+$\phi(s'_j)$, and play $\hat\pi\circ\phi$ for a greedy policy $\hat\pi$ of the optimal action values of the
+empirical encoded model. With probability at least $1-\delta$,
+\[
+\norm{V^*-V^{\hat\pi\circ\phi}}_\infty\le\frac2{1-\gamma}\Big(\varepsilon_\phi+\frac\gamma{(1-\gamma)^2}
+\sqrt{\frac{\log(2\abs{\Sp_\phi}\abs\Ac/\delta)}{2N}}\Big).
+\]
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) is Lemma~\ref{lem:walker:greedy} for $Q=\tilde Q\circ\phi$. (b) Let $D=\sup_{s,a}\abs{Q^*(s,a)-
+Q^*_\phi(\phi(s),a)}$ and $x=\phi(s)$. By the Bellman equations,
+\begin{align*}
+Q^*(s,a)-Q^*_\phi(x,a)={}&r(s,a)-r_\phi(x,a)+\gamma\sum_{s'}P(s'\mid s,a)\big(V^*(s')-V^*_\phi(\phi(s'))\big)\\
+&+\gamma\sum_{x'}\big(P(\phi^{-1}(x')\mid s,a)-P_\phi(x'\mid x,a)\big)V^*_\phi(x').
+\end{align*}
+The first difference is at most $\varepsilon_r$. The middle term is at most $\gamma D$, as
+$f\mapsto\max_af(a)$ is $1$-Lipschitz in the supremum norm. In the last term the differences of probabilities sum to zero, so $V^*_\phi$, which takes values in
+$[0,(1-\gamma)^{-1}]$, may be replaced by $V^*_\phi-\frac1{2(1-\gamma)}$; the term is at most
+$\gamma\varepsilon_P/(2(1-\gamma))$. Hence $D\le\varepsilon_r+\gamma D+\gamma\varepsilon_P/(2(1-\gamma))$.
+(c) The $\phi(s'_j)$ are $N$ independent successors of $(x,a)$ in $\Mc_\phi$.
+Theorem~\ref{thm:walker:generative}(i) for $\Mc_\phi$ and (b) bound
+$\abs{Q^*(s,a)-\hat Q^*_\phi(\phi(s),a)}$ by $\varepsilon_\phi+\gamma(1-\gamma)^{-2}
+\sqrt{\log(2\abs{\Sp_\phi}\abs\Ac/\delta)/(2N)}$ with probability at least $1-\delta$; apply (a).
+\end{proof}
+
+For a budget of $B=\abs{\Sp_\phi}\abs\Ac N$ queries the estimation term of (c) is
+$\gamma(1-\gamma)^{-2}(\abs{\Sp_\phi}\abs\Ac\log(2\abs{\Sp_\phi}\abs\Ac/\delta)/(2B))^{1/2}$, increasing in the
+size of the representation, while $\varepsilon_\phi$ vanishes for $\phi=\mathrm{id}$ and is small only if
+$\phi$ merges states that the environment treats alike: this is the trade-off behind \FP's warning that
+complication in state-representation must correspond to complexity in the area of deployment
+\cite[p.~1]{FP}. Exact abstractions are ordered by what they preserve, from the model through the optimal
+action values to the optimal actions \cite{LiWalshLittman2006}; the
+combination lock (Proposition~\ref{prop:walker:lock}) shows what is lost when an encoding forgets the
+progress of the walker. Navigation traces are supervised data for behaviour cloning
+(Theorem~\ref{thm:walker:bc}, Corollary~\ref{cor:walker:bcsample}), and the settling rule of \cite[p.~8]{FP}
+is treated in Remark~\ref{rem:walker:shapingscope} with \cite[Proposition~4.15, Corollary~4.43]{FF1}
+and \cite[Theorem~4.8]{FF2}.
+
+\begin{example}[Margins, logs and intervals]\label{ex:walker:constraints}
+(i) Let $\abs\Sp=100$, $\abs\Ac=4$, $\gamma=0.9$ and $\delta=0.05$. With $N=10^6$ successors per pair,
+$\varepsilon_N=0.0125$, and the obstacle margin $\gamma\varepsilon_N/(1-\gamma)^2$ of
+Proposition~\ref{prop:walker:obstacle}(c) is $1.13$ on the occupancy scale $[0,10]$; with $N=10^7$ it is
+$0.36$. (ii) For $10$ binary data-nodes and three actions, $M=3072$: with $N\le3072$ uniform logs some reward
+leaves an expected normalized suboptimality of at least $(1-\gamma)\rho(\bar s)/16$, and $N=33\,872$ logs see
+every pair with probability at least $0.95$. (iii) Let the walker discount at the rate $0.25$ per day, as in \cite[Example~4.5]{FF2}, with
+a deterministic interval $\Delta$, so that $\beta_{\max}=e^{-0.25\Delta}$, and ask for accuracy
+$0.01/(1-\beta_{\max})$, one percent of the value scale, with $\abs{\mathsf K}=3000$ and $\delta=0.05$.
+Proposition~\ref{prop:walker:smdp}(c) asks for $198\,268$ draws per pair for $\Delta=4$ days,
+$7.76\cdot10^{10}$ for $4$ hours and $1.30\cdot10^{25}$ for $4$ seconds. The upper bound is loose, but the
+growth is genuine: with a fixed interval the walker is an MDP with discount $\beta_{\max}$, and
+Theorem~\ref{thm:walker:generative}(ii) gives walkers for which this accuracy requires at least
+$(1-2\delta)^2\beta_{\max}^2/(4096\cdot10^{-4}(1-\beta_{\max}))$ draws at the informative pair: $45$ for $4$ hours
+and $170\,857$ for $4$ seconds.
+\end{example}
+
+\Para{Variation over the count of data-nodes and high dimensionality.} Let the walker's state be the
+configuration of $n$ data-nodes, node $v$ carrying $d_v$ coordinates with $q$ values each, so that
+$\abs\Sp=q^D$ with $D=\sum_vd_v$ and $\abs{\mathsf K}\le\abs\Ac q^D$ (\FP's pixel-value sets: $D$ pixels with $q$
+intensities). (R1) For fixed $n$, and (D1) for observations of fixed dimension $d$, with $\abs\Sp=q^d$,
+every statement above applies with these sizes. (R2) For arbitrary $n$, the per-pair requirement
+\eqref{eq:walker:nupper}, affine in $D$ (Example~\ref{ex:walker:generative}), the lower bound of
+Theorem~\ref{thm:walker:generative}(ii), Propositions~\ref{prop:walker:truncation} and~\ref{prop:walker:lock},
+Theorems~\ref{thm:walker:ope} and~\ref{thm:walker:bc}, and Theorem~\ref{thm:walker:occupation}(d) for a fixed
+reward depend on $n$ at most through $\log\abs{\mathsf K}$. Exponential in $n$ are the total $N\abs{\mathsf
+K}$ of queries, the regret $\tilde O(\sqrt{HSAT})$ of Theorem~\ref{thm:walker:ucbvi} with $S=q^D$, the $L^1$
+accuracy of Theorem~\ref{thm:walker:occupation}(c) and the coverage size $M\log(M/\delta)$ of
+Corollary~\ref{cor:walker:offline}, both through $M=\abs{\mathsf K}$, the obstacle margin through
+$\varepsilon_N\ge(2q^D\log2/N)^{1/2}$ (Proposition~\ref{prop:walker:obstacle}), the exploration time
+$\abs{\mathsf K}\abs\Sp$ of Proposition~\ref{prop:walker:deterministic}(b), and the joint action set
+$\prod_i\abs{\Ac^i}$ of coordinated walkers (\S\thesection.12). Structure restores polynomial dependence: if
+every node's next value depends on at most $k$ nodes, the plug-in policy is $\eta$-optimal from
+$Nn\abs\Ac\bar q^{\,k}$ samples with $N$ of order $n^2(\bar q\log2+\log(n\abs\Ac\bar q^{\,k}/\delta))/
+((1-\gamma)^4\eta^2)$, $\bar q=q^{\max_vd_v}$ \cite[Proposition~4.49]{FF1}, and, given the structure and an
+approximate planner, exploration runs in time polynomial in the number of model parameters
+\cite{KearnsKoller1999}; mean-field methods replace many walkers by one facing their mean action
+\cite{Yang2018meanfield}; and if the expert reads at each step only $k_0$ of the $D$ coordinates, the class
+$\Pi$ of such policies has $\log\abs\Pi\le H(k_0\log D+q^{k_0}\log\abs\Ac)$, and
+Corollary~\ref{cor:walker:bcsample} bounds the loss of behaviour cloning from $n_{\mathrm{tr}}$ samples by
+$H^2(\log\abs\Pi+\log(1/\delta))/n_{\mathrm{tr}}$, logarithmic in $D$. (R3) If $n$ is random, independent of
+the data, and $d_v=d$, the sufficient size $2\gamma^2(\log(2\abs\Ac/\delta)+nd\log q)/((1-\gamma)^6
+\varepsilon^2)$ in \eqref{eq:walker:nupper} is affine in $n$ and has finite expectation if $\E n<\infty$; for
+geometric $n$, $\Prob(n=j)=p(1-p)^{j-1}$, the expected coverage size is infinite as soon as $(1-p)q^d\ge1$,
+and the expected regret bound $\E\sqrt{HSAT}$ as soon as $(1-p)q^{d/2}\ge1$. (R4) If nodes arrive and the
+walker re-plans at stages $t=1,2,\dots$ with $n_t$ nodes, confidence $\delta_t=\delta/(t(t+1))$
+makes all stage guarantees hold simultaneously with probability at least $1-\delta$, at the price of a
+factor $t(t+1)$ inside the logarithm of \eqref{eq:walker:nupper}.
+(R5) For $n=\infty$ the tabular bounds are void; those of Theorems~\ref{thm:walker:ope}, \ref{thm:walker:bc},
+Corollary~\ref{cor:walker:bcsample} and Theorem~\ref{thm:walker:occupation}(d) involve no quantity of the
+state space, and their proofs carry over to standard Borel state spaces with finitely many actions;
+Proposition~\ref{prop:walker:abstraction} replaces $\abs\Sp$ by the size of a finite encoding at the price
+$\varepsilon_\phi$. (D2) As $d\to\infty$ with $d/N\to c\in(0,\infty]$, the right-hand side of
+\eqref{eq:walker:qerror} with $\abs{\mathsf K}=\abs\Ac q^d$ tends to $\gamma(1-\gamma)^{-2}(c\log q/2)^{1/2}$ (to
+$\infty$ if $c=\infty$): the tabular guarantee does not vanish. The structural routes of \S\thesection.6
+replace $\abs\Sp$ by a feature dimension $d_\phi$, with regret $\tilde O(\sqrt{d_\phi^3H^3T})$ for linear
+MDPs; realizability alone needs a number of queries exponential in $\min\{d_\phi,H\}$ in the fixed-horizon setting \cite{Weisz2021}; and off-policy
+temporal differences may diverge in any dimension (Example~\ref{ex:walker:baird}). (D3) For
+function-valued observations, $d=\infty$, the guarantees of (R5) remain, with
+Proposition~\ref{prop:walker:truncation} for a policy with bounded score and
+Proposition~\ref{prop:walker:hypersimplex}, whose regret involves the number $m$ of states carrying
+durations, not the dimension of the observations; rates for fitted Q-iteration with deep networks hold under smoothness assumptions \cite{Fan2020}.

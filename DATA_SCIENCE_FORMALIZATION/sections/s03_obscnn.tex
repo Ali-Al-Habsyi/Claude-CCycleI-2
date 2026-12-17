@@ -746,3 +746,1139 @@ quantities such as the norms in Theorem~\ref{thm:obscnn:rademacher} and
 Corollary~\ref{cor:obscnn:cnn}; whether those norms are small after training is, again, an
 empirical question.
 \end{remark}
+
+\Para{\thesection.6. Recurrent networks, the Conv3D--RNN and spectral learning of hidden Markov
+models.} \FP{} asks for \emph{``Feature-collection with considered history of feature observation
+for capture of feature-movement.''} \cite[p.~7]{FP}: the representation at time $t$ must depend on
+the observations before $t$. A recurrent network achieves this with a state of fixed dimension
+updated by the same map at every time step: weight sharing in time, as convolution is weight sharing
+in space.
+
+\begin{definition}[Recurrent network; Conv3D--RNN; LSTM]\label{def:obscnn:rnn}
+Let $m,d_x\ge1$ and let $\sigma\colon\R\to\R$ act coordinatewise.
+\textup{(a)} A \emph{recurrent network} with $m$ units, recurrent weights $W\in\R^{m\times m}$, input
+weights $U\in\R^{m\times d_x}$, bias $b\in\R^m$ and initial state $h_0\in\R^m$ maps an input sequence
+$x_1,\dots,x_T\in\R^{d_x}$ to the states
+\begin{equation}\label{eq:obscnn:rnn}
+h_t=\sigma(a_t),\qquad a_t=Wh_{t-1}+Ux_t+b\qquad(t=1,\dots,T),
+\end{equation}
+and to the outputs $y_t=Vh_t+c$ of a linear readout. It has $p=m^2+md_x+m$ recurrent parameters for
+every length $T$. The state $h_t$ is a function of $h_0$ and $x_{1:t}$ of fixed dimension $m$: the
+\emph{``state history''} $h_s$ of \cite[p.~13]{FP}.
+\textup{(b)} Let $G=\Z_M^2$, let a video be a sequence of frames $x_1,\dots,x_T\in(\R^G)^{C_i}$, and
+put $x_t:=0$ for $t\le0$. A \emph{causal Conv3D layer} with temporal size $K_t$ and spatial size $K$
+has kernels $w_{s,o,c}\in\R^G$ supported in $W_K$ $(0\le s<K_t$, $o\le C_o$, $c\le C_i)$, biases
+$\beta\in\R^{C_o}$ and an activation $\rho$, and computes
+\[
+(z_t)_o:=\rho\Big(\beta_o\ind+\sum_{s=0}^{K_t-1}\sum_{c=1}^{C_i}w_{s,o,c}*(x_{t-s})_c\Big),
+\qquad o\le C_o .
+\]
+The \emph{Conv3D--RNN} feeds the pooled features
+$\bar z_t:=(\abs G^{-1}\sum_{g\in G}(z_t)_o(g))_{o\le C_o}\in\R^{C_o}$ into \eqref{eq:obscnn:rnn}
+with $d_x=C_o$. It has $C_oC_iK_tK^2+C_o$ convolutional and $m^2+mC_o+m$ recurrent parameters,
+independently of the frame size $M$ and of the length $T$.
+\textup{(c)} A \emph{long short-term memory} (LSTM) cell with $m$ units has the input, forget and
+output gates $\iota_t=\mathrm s(W_\iota h_{t-1}+U_\iota x_t+b_\iota)$,
+$\phi_t=\mathrm s(W_\phi h_{t-1}+U_\phi x_t+b_\phi)$,
+$\omega_t=\mathrm s(W_\omega h_{t-1}+U_\omega x_t+b_\omega)$ with $\mathrm s(u)=1/(1+e^{-u})$, the
+candidate $\tilde c_t=\tanh(W_ch_{t-1}+U_cx_t+b_c)$, the cell
+$c_t=\phi_t\odot c_{t-1}+\iota_t\odot\tilde c_t$ and the state $h_t=\omega_t\odot\tanh(c_t)$
+($\odot$ the coordinatewise product); it has $4(m^2+md_x+m)$ parameters.
+\end{definition}
+
+\noindent Part (b) is the instruction \emph{``attach Conv3D Network to RNN-Network''}
+\cite[p.~3]{FP}. By Theorem~\ref{thm:obscnn:equivariance}, applied frame by frame, a common
+translation of all frames translates every $z_t$, so $\bar z_t$ and all $h_t$ are invariant under it
+(Proposition~\ref{prop:obscnn:pool}); and the temporal kernel detects motion: with $C_i=C_o=1$,
+$K_t=2$, $\rho=\mathrm{id}$, $\beta=0$, $w_0=\delta_0$ and $w_1=-\delta_v$, $v\in W_K$, the layer
+computes $z_t=x_t-\tau_vx_{t-1}$, which vanishes for all $t\ge2$ if and only if one pattern moves with
+velocity $v$ (Figure~\ref{fig:obscnn:conv3drnn}). Linear recurrences with noise are the state-space
+models of \FFII{} (ARMA processes \cite[Proposition~3.42]{FF2}, the Kalman filter
+\cite[Theorem~3.35]{FF2}, the filter of a hidden Markov model \cite[Proposition~3.39]{FF2}); we do
+not treat them again.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth,
+  bx/.style={draw,rounded corners=2pt,minimum height=8mm,minimum width=17mm,align=center,font=\small},
+  lb/.style={font=\footnotesize}]
+\node[bx] (f1) at (0,0) {$x_{t-1}$};
+\node[bx] (f2) at (0,-1.2) {$x_{t}$};
+\node[bx,minimum width=24mm] (c) at (3.0,-0.6) {causal\\ Conv3D};
+\node[bx] (p) at (5.7,-0.6) {pool\\ $\bar z_t\in\R^{C_o}$};
+\node[bx] (r) at (8.4,-0.6) {RNN\\ $h_t=\sigma(a_t)$};
+\node[bx] (o) at (11.0,-0.6) {readout\\ $y_t$};
+\draw[->] (f1) -- (c); \draw[->] (f2) -- (c);
+\draw[->] (c) -- node[above,lb]{$z_t$} (p);
+\draw[->] (p) -- (r);
+\draw[->] (r) -- (o);
+\draw[->] (r.north) .. controls +(0,0.9) and +(0.9,0.9) .. node[above,lb]{$h_{t-1}\mapsto h_t$} (r.east);
+\end{tikzpicture}
+\caption{The Conv3D--RNN of Definition~\ref{def:obscnn:rnn}(b) with $K_t=2$: a causal
+spatio-temporal convolution, global pooling over the frame, and a recurrent state. The parameter
+count does not depend on the frame size or on the length of the video.}
+\label{fig:obscnn:conv3drnn}
+\end{figure}
+
+\begin{example}[Parameter counts of a Conv3D--RNN]\label{ex:obscnn:conv3drnn}
+For colour frames ($C_i=3$), $C_o=16$ filters of size $K_t\times K\times K=3\times3\times3$ and
+$m=32$ units, the convolutional part has $16\cdot3\cdot27+16=1312$ and the recurrent part
+$32^2+32\cdot16+32=1568$ parameters, $2880$ in total, for frames of every size and videos of every
+length. A dense layer from a single $3\times64\times64$ frame to $32$ units alone has
+$32\cdot(3\cdot4096+1)=393248$ parameters.
+\end{example}
+
+The gradients of recurrent networks were analysed in \FFI; we restate what we use.
+
+\begin{proposition}[Gradients of recurrent networks; restated from {\cite[Propositions~3.39 and~5.22]{FF1}}]\label{prop:obscnn:gradfacts}
+Let $W\in\R^{m\times m}$ and let $\norm\cdot$ be the spectral norm. \textup{(a)} For the linear
+recurrence $h_t=Wh_{t-1}+Ux_t$ and $\mathcal L=\sum_{t\le T}\ell_t(h_t)$ with differentiable $\ell_t$,
+$\partial h_t/\partial h_s=W^{t-s}$ for $s\le t$; with the adjoints $\bar h_{T+1}:=0$,
+$\bar h_t:=\nabla\ell_t(h_t)+W^\top\bar h_{t+1}$, one has $\nabla_W\mathcal L=\sum_t\bar
+h_th_{t-1}^\top$ and $\nabla_U\mathcal L=\sum_t\bar h_tx_t^\top$ \cite[Proposition~3.39(a)]{FF1}.
+\textup{(b)} If $\varrho=\varrho(W)>0$ and $q$ is the largest size of a Jordan block of $W$ for an
+eigenvalue of modulus $\varrho$, there are constants $0<c\le C<\infty$ with
+$c\,k^{q-1}\varrho^k\le\norm{W^k}\le C\,k^{q-1}\varrho^k$ for all $k\in\N$: the Jacobians $W^k$ of lag
+$k$ vanish exponentially if $\varrho<1$ and explode exponentially if $\varrho>1$
+\cite[Proposition~5.22(a)]{FF1}. \textup{(c)} For the Jordan block $W=J_q(\lambda)$ with $q\ge2$,
+$\lambda\in\R$ and $\frac14<\abs\lambda<1$, $W^k\to0$ but $\norm{W^{2q-2}}\ge(4\abs\lambda)^{q-1}/(2q-1)$
+(transient growth) \cite[Proposition~3.39(c)]{FF1}. \textup{(d)} For $h_t=\sigma(Wh_{t-1}+Ux_t)$
+with differentiable $\sigma$ and $\abs{\sigma'}\le1$, $\partial h_t/\partial h_s=D_tW\cdots
+D_{s+1}W$ with $D_u=\diag(\sigma'(Wh_{u-1}+Ux_u))$, and $\norm{\partial h_t/\partial h_s}\le\norm
+W^{t-s}$ \cite[Proposition~3.39(d)]{FF1}.
+\end{proposition}
+
+\noindent We do not reproduce the proofs. Part (d) requires $\abs{\sigma'}\le1$; rescaled
+activations may have larger slopes, and the bound extends as follows.
+
+\begin{proposition}[Jacobian bound for a general slope]\label{prop:obscnn:jacobian}
+Let $\sigma$ be differentiable with $\gamma_\sigma:=\sup_{u\in\R}\abs{\sigma'(u)}<\infty$ and let
+$(h_t)$ follow \eqref{eq:obscnn:rnn}. For $0\le t\le T$,
+\[
+\frac{\partial h_T}{\partial h_t}=D_TW\,D_{T-1}W\cdots D_{t+1}W,\quad D_u:=\diag(\sigma'(a_u)),
+\qquad\Big\|\frac{\partial h_T}{\partial h_t}\Big\|\le(\gamma_\sigma\norm W)^{T-t},
+\]
+uniformly in the inputs, the bias and the initial state. Consequently the contribution
+$(\partial h_{t+k}/\partial h_t)^\top\nabla\ell_{t+k}(h_{t+k})$ of the loss at time $t+k$ to the
+gradient with respect to $h_t$ has norm at most $(\gamma_\sigma\norm W)^k\norm{\nabla\ell_{t+k}(h_{t+k})}$:
+it vanishes exponentially in the lag $k$ if $\gamma_\sigma\norm W<1$, and the Jacobians can grow with
+the lag only if $\gamma_\sigma\norm W>1$.
+\end{proposition}
+
+\begin{proof}
+For fixed inputs, $h_u=\sigma(Wh_{u-1}+Ux_u+b)$ is a differentiable function of $h_{u-1}$ with
+Jacobian $D_uW$, and the chain rule gives the product. The spectral norm of a diagonal matrix is the
+largest modulus of its entries, so $\norm{D_u}\le\gamma_\sigma$ and $\norm{D_uW}\le\gamma_\sigma\norm
+W$; submultiplicativity gives the bound, and $\norm{A^\top g}\le\norm A\norm g$ the consequence. If
+$\gamma_\sigma\norm W\le1$, all Jacobians have norm at most $1$.
+\end{proof}
+
+\begin{example}[The bound is one-sided]\label{ex:obscnn:tanh}
+Let $m=1$, $\sigma=\tanh$ (so $\gamma_\sigma=1$), $W=2$, $U=0$, $b=0$ and $h_0=1$; the bound of
+Proposition~\ref{prop:obscnn:jacobian} is $2^{T-t}$. The states $h_t=\tanh(2h_{t-1})$ decrease to the
+fixed point $h^*=\tanh(2h^*)\approx0.9575$, and the factors of
+$\partial h_T/\partial h_t=\prod_{u=t+1}^T2(1-h_u^2)$ tend to $2(1-h^{*2})\approx0.166$: numerically
+$\partial h_{10}/\partial h_0\approx1.34\cdot10^{-8}$, against the bound $2^{10}=1024$. Saturation
+makes the gradient vanish although $\gamma_\sigma\norm W=2>1$; in the linear case explosion is
+characterized by Proposition~\ref{prop:obscnn:gradfacts}(b).
+\end{example}
+
+\noindent Bounds of this kind and the resulting difficulty of learning long-range dependencies by
+gradient descent are analysed in \cite{BengioSimardFrasconi1994}; \cite{Pascanu2013} relate
+vanishing and exploding gradients to the norm of $W$ and the bound on $\sigma'$, and propose to
+rescale gradients whose norm exceeds a threshold. The LSTM was designed against vanishing
+gradients: at fixed gate values, $\partial c_t/\partial c_{t-1}=\diag(\phi_t)$, the identity if
+$\phi_t\equiv\mathbf 1$; the original architecture \cite{HochreiterSchmidhuber1997} has no forget gate
+but a memory cell with a self-connection of fixed weight one, the ``constant error carousel''.
+The gradient can be accumulated forwards or backwards in time; \FP{} lists both methods among its
+references \cite{Williams1989learning,BirdPolivoda2021,Irie2024,Javed2023}, and the linear case, with
+the forward recursion of the sensitivities, is described after \cite[Proposition~3.39]{FF1}.
+
+\begin{theorem}[Forward and reverse accumulation of the gradient]\label{thm:obscnn:rtrl}
+In \eqref{eq:obscnn:rnn} let $\sigma$ be differentiable, $h_0$ fixed and $\ell_1,\dots,\ell_T\colon
+\R^m\to\R$ differentiable; let $\mathcal L(\theta):=\sum_{t=1}^T\ell_t(h_t)$ with
+$\theta=(W,U,b)\in\R^p$, $p=m^2+md_x+m$, $g_t:=\nabla\ell_t(h_t)$, $D_t:=\diag(\sigma'(a_t))$, and let
+$G_t\in\R^{m\times p}$ be the matrix of the linear map $(\dot W,\dot U,\dot b)\mapsto\dot
+Wh_{t-1}+\dot Ux_t+\dot b$.
+\textup{(a)} \textup{(Real-time recurrent learning.)} The sensitivities $S_t:=\partial h_t/\partial
+\theta\in\R^{m\times p}$ satisfy $S_0=0$ and $S_t=D_t(WS_{t-1}+G_t)$, and
+$\nabla\mathcal L=\sum_{t=1}^TS_t^\top g_t$.
+\textup{(b)} \textup{(Back-propagation through time.)} Let $\bar h_{T+1}:=0$, $D_{T+1}:=I$,
+$\bar h_t:=g_t+W^\top D_{t+1}\bar h_{t+1}$ for $t=T,\dots,1$, and $\delta_t:=D_t\bar h_t$. Then
+$\nabla\mathcal L=\sum_{t=1}^TG_t^\top\delta_t$, that is,
+$\nabla_W\mathcal L=\sum_t\delta_th_{t-1}^\top$, $\nabla_U\mathcal L=\sum_t\delta_tx_t^\top$ and
+$\nabla_b\mathcal L=\sum_t\delta_t$. Moreover $\bar h_t=\sum_{u=t}^T(\partial h_u/\partial h_t)^\top
+g_u$, so that $\norm{\bar h_t}\le\sum_{u\ge t}(\gamma_\sigma\norm W)^{u-t}\norm{g_u}$ if
+$\gamma_\sigma<\infty$.
+\textup{(c)} \textup{(Costs.)} Let $d_x\le m$ and count arithmetic operations other than evaluations of
+$\sigma$, $\sigma'$, $\nabla\ell_t$. The recursion (a) costs $m^2p+O(mp)=O(m^4)$ operations per time
+step, stores the $mp=\Theta(m^3)$ entries of $S_t$ for every $T$, and delivers the partial gradient
+$\sum_{s\le t}S_s^\top g_s$ at every time $t$; the recursion (b) costs $O(m^2)$ operations per step,
+forwards and backwards, and stores the $O(mT)$ numbers $h_{0:T}$, $a_{1:T}$ before the first gradient
+is available.
+\end{theorem}
+
+\begin{proof}
+(a) The state $h_t=\sigma(a_t)$ depends on $\theta$ directly through $a_t$ and through $h_{t-1}$; by
+the chain rule $\partial h_t/\partial\theta=D_t(W\,\partial h_{t-1}/\partial\theta+G_t)$, and $S_0=0$
+because $h_0$ is fixed. $\mathcal L$ is a composition of differentiable maps, and
+$\nabla\mathcal L=\sum_t(\partial h_t/\partial\theta)^\top\nabla\ell_t(h_t)$.
+
+(b) By definition, $g_t=\bar h_t-W^\top D_{t+1}\bar h_{t+1}$ for $t\le T$, and by (a),
+$S_t^\top\bar h_t=S_{t-1}^\top W^\top D_t\bar h_t+G_t^\top\delta_t$. Hence
+\[
+\sum_{t=1}^TS_t^\top g_t=\sum_{t=1}^TS_{t-1}^\top W^\top D_t\bar h_t+\sum_{t=1}^TG_t^\top\delta_t
+-\sum_{t=2}^{T+1}S_{t-1}^\top W^\top D_t\bar h_t=\sum_{t=1}^TG_t^\top\delta_t,
+\]
+because the two sums of the terms $S_{t-1}^\top W^\top D_t\bar h_t$ differ by the terms $t=1$ and
+$t=T+1$, which vanish as $S_0=0$ and $\bar h_{T+1}=0$. For $\delta\in\R^m$,
+$\ip\delta{\dot Wh_{t-1}+\dot Ux_t+\dot b}=\tr((\delta h_{t-1}^\top)^\top\dot W)
++\tr((\delta x_t^\top)^\top\dot U)+\ip\delta{\dot b}$, which identifies $G_t^\top\delta$ with
+$(\delta h_{t-1}^\top,\delta x_t^\top,\delta)$. Unrolling the recursion gives
+$\bar h_t=\sum_{u\ge t}W^\top D_{t+1}\cdots W^\top D_ug_u$, and
+$W^\top D_{t+1}\cdots W^\top D_u=(D_uW\cdots D_{t+1}W)^\top=(\partial h_u/\partial h_t)^\top$ by
+Proposition~\ref{prop:obscnn:jacobian}, whose norm is at most $(\gamma_\sigma\norm W)^{u-t}$.
+
+(c) In (a), $WS_{t-1}$ costs $m^2p$ multiplications, while $G_t$, which has $m(m+d_x+1)=p$ nonzero
+entries, the multiplication by $D_t$ and the product $S_t^\top g_t$ cost $O(mp)$; as $m^3\le mp\le
+m^2(2m+1)$ for $d_x\le m$, this is $O(m^4)$ operations, and only $S_{t-1}$ and $S_t$, with
+$\Theta(m^3)$ entries, are kept. In (b), a forward step costs $m^2+md_x$ multiplications and a
+backward step $2m^2+md_x+O(m)$, for $W^\top(D_{t+1}\bar h_{t+1})$, $\delta_t$ and the accumulation of
+$\delta_th_{t-1}^\top$, $\delta_tx_t^\top$ and $\delta_t$, using the $h_{t-1}$ and $a_t$ stored in the
+forward pass.
+\end{proof}
+
+\noindent For $m=d_x=100$, $p=20100$: $S_t$ has $2.01\cdot10^6$ entries and $WS_{t-1}$ costs
+$2.01\cdot10^8$ multiplications per step, against about $5\cdot10^4$ for a step of back-propagation
+through time. Real-time recurrent learning \cite{Williams1989learning} needs no storage of the past
+and is the method for online learning; its cost is the obstacle. \cite{Javed2023} make it scale
+linearly in the number of parameters by restricting the architecture, \cite{Irie2024} study it in
+reinforcement learning for element-wise recurrences, for which it is tractable without
+approximation, and \cite{BirdPolivoda2021} propose an exact forward-sensitivity method for long-term
+dependencies. Back-propagation as a product of Jacobian matrices is explained in \cite{Damadi2023};
+for parametrized quantum models, \cite{Abbas2023} show that the scaling of back-propagation is
+impossible without access to multiple copies of the quantum state.
+
+\begin{remark}[Approximation and computational power]\label{rem:obscnn:rnnpower}
+For continuous-time linear recurrent networks learning linear functionals of an input path,
+\cite{Li2022approximation} prove universal approximation with rates and show that targets with long
+memory require many units and slow down gradient training (a ``curse of memory''). Recurrent
+networks with rational weights and the saturated-linear activation simulate every Turing machine in
+linear time, and a fixed network with of the order of a thousand units computes a universal partial
+recursive function \cite{SiegelmannSontag1995}; the construction uses rational states of unbounded
+precision. Reservoir computing and the learning of dynamical systems by recurrent networks are in
+Section~\ref{sec:dynamics}.
+\end{remark}
+
+\noindent\emph{Spectral learning of hidden Markov models.} When the state is a probability vector
+and the update is linear, the model can be learned from low-order moments by linear algebra alone. A
+\emph{hidden Markov model} with $m$ hidden states and $d$ observation symbols is a process
+$(z_t,x_t)_{t\ge1}$ in $[m]\times[d]$ with the finite-dimensional laws
+\begin{equation}\label{eq:obscnn:hmmlaw}
+\Prob(z_{1:t}=j_{1:t},\,x_{1:t}=y_{1:t})=\pi_{j_1}\prod_{s=1}^tO_{y_sj_s}\prod_{s=1}^{t-1}\Gamma_{j_{s+1}j_s},
+\end{equation}
+where $\pi$ is the initial law and the column-stochastic matrices $\Gamma\in\R^{m\times m}$,
+$\Gamma_{ij}=\Prob(z_{s+1}=i\mid z_s=j)$, and $O\in\R^{d\times m}$, $O_{yj}=\Prob(x_s=y\mid z_s=j)$, are
+the transition and observation matrices. The \emph{observable operators} are
+$A_y:=\Gamma\diag(O_{y1},\dots,O_{ym})$, $y\in[d]$, and the low-order moments are $P_1\in\R^d$,
+$P_{2,1},P_{3,y,1}\in\R^{d\times d}$ with $(P_1)_x=\Prob(x_1=x)$, $(P_{2,1})_{xx'}=\Prob(x_2=x,x_1=x')$
+and $(P_{3,y,1})_{xx'}=\Prob(x_3=x,x_2=y,x_1=x')$.
+
+\begin{proposition}[Observable operators]\label{prop:obscnn:oom}
+\textup{(a)} For all $t\ge1$ and $y_{1:t}\in[d]^t$,
+\[
+\Prob(x_{1:t}=y_{1:t})=\mathbf 1^\top A_{y_t}\cdots A_{y_1}\pi,\qquad
+\Prob(x_{1:t}=y_{1:t},\,z_{t+1}=i)=(A_{y_t}\cdots A_{y_1}\pi)_i .
+\]
+\textup{(b)} $P_1=O\pi$, $P_{2,1}=O\Gamma\diag(\pi)O^\top$ and $P_{3,y,1}=OA_y\Gamma\diag(\pi)O^\top$.
+\end{proposition}
+
+\begin{proof}
+(a) Apply \eqref{eq:obscnn:hmmlaw} with $t+1$ in place of $t$ and sum over $j_{1:t}$ and over
+$y_{t+1}$, using $\sum_yO_{yj}=1$:
+$\Prob(x_{1:t}=y_{1:t},z_{t+1}=i)=\sum_{j_{1:t}}\Gamma_{ij_t}O_{y_tj_t}\Gamma_{j_tj_{t-1}}
+O_{y_{t-1}j_{t-1}}\cdots\Gamma_{j_2j_1}O_{y_1j_1}\pi_{j_1}$, which is the $i$-th entry of
+$A_{y_t}\cdots A_{y_1}\pi$ because $(A_y)_{ij}=\Gamma_{ij}O_{yj}$. Summing over $i$ gives the first
+identity. (b) In the same way, $\Prob(x_1=x)=\sum_jO_{xj}\pi_j$,
+$\Prob(x_2=x,x_1=x')=\sum_{i,j}O_{xi}\Gamma_{ij}O_{x'j}\pi_j$ and
+$\Prob(x_3=x,x_2=y,x_1=x')=\sum_{k,i,j}O_{xk}\Gamma_{ki}O_{yi}\Gamma_{ij}O_{x'j}\pi_j$, which are the
+entries of the three matrix products.
+\end{proof}
+
+\noindent Thus $\alpha_t=A_{x_t}\cdots A_{x_1}\pi$ is the state of a linear recurrent network whose
+weight matrix $A_{x_t}$ is selected by the input; normalized, it is the predictive law
+$\Prob(z_{t+1}=\cdot\mid x_{1:t})$ of the forward recursion of \cite[Proposition~3.39]{FF2}. The
+$A_y$ involve the unobserved $\Gamma$ and $O$; the next theorem replaces them by similar matrices
+computed from moments. For the Moore--Penrose inverse $Y^+$ and invertible $S$, $(SY)^+=Y^+S^{-1}$ if
+$Y$ has full row rank, $(XS)^+=S^{-1}X^+$ if $X$ has full column rank, and then $YY^+=I$, $X^+X=I$.
+
+\begin{theorem}[Observable representation; Hsu, Kakade and Zhang]\label{thm:obscnn:spectralhmm}
+Assume that $\pi_j>0$ for all $j$ and that $\rank O=\rank\Gamma=m$.
+\textup{(a)} $\rank P_{2,1}=m$ and $\operatorname{range}P_{2,1}=\operatorname{range}O$; hence, if the
+columns of $U\in\R^{d\times m}$ are the top $m$ left singular vectors of $P_{2,1}$, then $U^\top O$ is
+invertible.
+\textup{(b)} Let $U\in\R^{d\times m}$ be any matrix with $U^\top O$ invertible, and put
+\[
+b_1:=U^\top P_1,\qquad b_\infty:=(P_{2,1}^\top U)^+P_1,\qquad
+B_y:=U^\top P_{3,y,1}(U^\top P_{2,1})^+\quad(y\in[d]).
+\]
+Then $B_y=(U^\top O)A_y(U^\top O)^{-1}$, $b_1=(U^\top O)\pi$, $b_\infty^\top=\mathbf 1^\top(U^\top
+O)^{-1}$, and for all $t\ge1$ and $y_{1:t}\in[d]^t$,
+\[
+\Prob(x_{1:t}=y_{1:t})=b_\infty^\top B_{y_t}\cdots B_{y_1}b_1 .
+\]
+In particular the right-hand side is the same for $U$ and for $UQ$ with any invertible $Q$.
+\end{theorem}
+
+\begin{proof}
+Put $C:=\Gamma\diag(\pi)O^\top\in\R^{m\times d}$. As $\Gamma$ and $\diag(\pi)$ are invertible and
+$O^\top$ has rank $m$, $C$ has full row rank $m$, so $CC^+=I_m$ and $C$ maps $\R^d$ onto $\R^m$. By
+Proposition~\ref{prop:obscnn:oom}(b), $P_{2,1}=OC$, whose range is $\operatorname{range}O$, of
+dimension $m$. If $U$ has orthonormal columns spanning $\operatorname{range}P_{2,1}$, then $UU^\top
+O=O$, and $U^\top Ov=0$ implies $Ov=UU^\top Ov=0$, hence $v=0$: this proves (a). For (b) let
+$S:=U^\top O$. Then $U^\top P_{2,1}=SC$ has full row rank and $(SC)^+=C^+S^{-1}$, so
+$B_y=SA_y\Gamma\diag(\pi)O^\top C^+S^{-1}=SA_yCC^+S^{-1}=SA_yS^{-1}$, and $b_1=U^\top O\pi=S\pi$.
+Next, $P_{2,1}^\top U=C^\top S^\top$, where $C^\top$ has full column rank, so
+$(C^\top S^\top)^+=S^{-\top}(C^\top)^+=S^{-\top}(C^+)^\top$ and $b_\infty^\top=P_1^\top C^+S^{-1}$.
+Since $\mathbf 1^\top\Gamma=\mathbf 1^\top$, $\mathbf 1^\top C=\mathbf 1^\top\diag(\pi)O^\top=\pi^\top
+O^\top=P_1^\top$, hence $P_1^\top C^+=\mathbf 1^\top CC^+=\mathbf 1^\top$ and $b_\infty^\top=\mathbf
+1^\top S^{-1}$. Therefore $b_\infty^\top B_{y_t}\cdots B_{y_1}b_1=\mathbf 1^\top S^{-1}SA_{y_t}S^{-1}
+\cdots SA_{y_1}S^{-1}S\pi=\mathbf 1^\top A_{y_t}\cdots A_{y_1}\pi$, which is
+$\Prob(x_{1:t}=y_{1:t})$ by Proposition~\ref{prop:obscnn:oom}(a). If $Q$ is invertible, $(UQ)^\top
+O=Q^\top S$ is invertible, and the identity holds for $UQ$ as well.
+\end{proof}
+
+\begin{algorithm}[htbp]
+\caption{Spectral learning of a hidden Markov model}\label{alg:obscnn:spectral}
+\KwIn{independent triples $(x^{(s)}_1,x^{(s)}_2,x^{(s)}_3)$, $s\le N$, of the first three observations
+of the HMM; the number $m$ of hidden states}
+\KwOut{$\hat b_1,\hat b_\infty\in\R^m$, $\hat B_y\in\R^{m\times m}$ $(y\in[d])$ and the estimator
+$\hat\Prob(y_{1:t})=\hat b_\infty^\top\hat B_{y_t}\cdots\hat B_{y_1}\hat b_1$}
+compute the empirical frequencies $\hat P_1$, $\hat P_{2,1}$ and $\hat P_{3,y,1}$, $y\in[d]$\;
+$\hat U\leftarrow$ the matrix of the top $m$ left singular vectors of $\hat P_{2,1}$\;
+$\hat b_1\leftarrow\hat U^\top\hat P_1$ and $\hat b_\infty\leftarrow(\hat P_{2,1}^\top\hat U)^+\hat P_1$\;
+\For{$y\in[d]$}{$\hat B_y\leftarrow\hat U^\top\hat P_{3,y,1}(\hat U^\top\hat P_{2,1})^+$\;}
+\Return{$(\hat b_1,\hat b_\infty,(\hat B_y)_{y\in[d]})$; evaluate $\hat\Prob(y_{1:t})$ by $t$ matrix--vector products} $\square$
+\end{algorithm}
+
+\begin{corollary}[Guarantee of Algorithm~\ref{alg:obscnn:spectral}]\label{cor:obscnn:spectral}
+Under the hypotheses of Theorem~\ref{thm:obscnn:spectralhmm}, Algorithm~\ref{alg:obscnn:spectral}
+applied to the population moments $P_1,P_{2,1},P_{3,y,1}$ returns $\hat\Prob(y_{1:t})=\Prob(x_{1:t}=y_{1:t})$
+for all $t$ and $y_{1:t}$; besides the moments, it costs one singular value decomposition of a
+$d\times d$ matrix and $O(d^3m)$ operations.
+\end{corollary}
+
+\begin{proof}
+The identity is Theorem~\ref{thm:obscnn:spectralhmm}. As $m=\rank O\le d$, the products $\hat
+U^\top\hat P_{3,y,1}$ and their products with $(\hat U^\top\hat P_{2,1})^+$ cost $O(d^2m)$ for each
+of the $d$ symbols, and the two pseudo-inverses of $m\times d$ and $d\times m$ matrices $O(dm^2)$.
+\end{proof}
+
+\noindent With empirical moments, \cite{HsuKakadeZhang2012} prove a finite-sample guarantee: with
+probability at least $1-\eta$ the estimated probabilities of all sequences of length $t$ have total
+$\ell_1$-error at most $\varepsilon$ once $N$ exceeds a bound polynomial in $t$, $m$,
+$1/\varepsilon$, $\log(1/\eta)$, $1/\sigma_m(O)$, $1/\sigma_m(P_{2,1})$ and a measure of how many
+symbols carry most of the mass, without explicit dependence on the number $d$ of symbols. Learning
+hidden Markov models is hard in general under cryptographic assumptions, as recalled there; the rank
+conditions of Theorem~\ref{thm:obscnn:spectralhmm} are the conditions under which the spectral
+method is efficient and correct. For $m=2$, $d=3$, $\pi=(0.6,0.4)^\top$,
+$\Gamma=\big(\begin{smallmatrix}0.9&0.2\\0.1&0.8\end{smallmatrix}\big)$ and
+$O=\big(\begin{smallmatrix}0.7&0.1\\0.2&0.3\\0.1&0.6\end{smallmatrix}\big)$, for instance,
+$\Prob(x_1=2,x_2=3)=\mathbf 1^\top A_3A_2\pi=0.078$, and with $N=10^5$ and $10^6$ simulated triples
+Algorithm~\ref{alg:obscnn:spectral} estimated this value within $10^{-3}$ in our runs.
+
+\Para{\thesection.7. Attention: permutation equivariance, kernel smoothing and the number of
+tokens.} The \emph{``Input sensor interpreter other than convolutional neural network''}
+\cite[p.~14]{FP} that has displaced convolutions and recurrences in many domains is attention
+\cite{Vaswani2017}. Its input is a set or a sequence of $n$ tokens $x_1,\dots,x_n\in\R^d$, the rows
+of a matrix $X\in\R^{n\times d}$: patches of an image, frames of a video, words, residues of a
+protein, or the data-nodes of \FP.
+
+\begin{definition}[Attention; transformer]\label{def:obscnn:attention}
+Let $d,d_k,d_v\ge1$, $W_Q,W_{\mathsf K}\in\R^{d\times d_k}$ and $W_V\in\R^{d\times d_v}$. The
+\emph{queries}, \emph{keys} and \emph{values} of the tokens are $q_i=W_Q^\top x_i$,
+$k_i=W_{\mathsf K}^\top x_i$ and $v_i=W_V^\top x_i$, and the \emph{attention head} is
+\begin{equation}\label{eq:obscnn:attention}
+\mathrm{Att}(X)_i:=\sum_{j=1}^n\frac{\exp(\ip{q_i}{k_j}/\sqrt{d_k})}{\sum_{l=1}^n\exp(\ip{q_i}{k_l}/\sqrt{d_k})}\,v_j\qquad(i\le n),
+\end{equation}
+the $i$-th row of $\softmax(XW_QW_{\mathsf K}^\top X^\top/\sqrt{d_k})\,XW_V$, with the softmax taken
+row by row. \emph{Multi-head attention} $\mathrm{MHA}$ concatenates $H$ heads and multiplies by
+$W_O\in\R^{Hd_v\times d}$; a \emph{transformer block} is $X\mapsto Y+F(Y)$ with $Y=X+\mathrm{MHA}(X)$
+and a feed-forward network $F$ applied to every row, usually with a row-wise normalization. A
+\emph{positional encoding} is a fixed matrix $E\in\R^{n\times d}$ added to $X$ before the first
+block. A block has $Hd(2d_k+d_v)+Hd_vd$ attention parameters, plus those of $F$, independently of
+$n$; one head costs $O(nd(2d_k+d_v)+n^2(d_k+d_v))$ operations.
+\end{definition}
+
+\begin{proposition}[Equivariance and kernel smoothing]\label{prop:obscnn:attention}
+\textup{(a)} For every $n\times n$ permutation matrix $P$, $\mathrm{Att}(PX)=P\,\mathrm{Att}(X)$. The
+same holds for multi-head attention, for row-wise maps and for residual connections, hence for every
+composition of transformer blocks without positional encoding. With a positional encoding,
+$\mathrm{Att}(PX+E)=P\,\mathrm{Att}(X+P^\top E)$, so that the output depends on the order of the
+tokens through $E$.
+
+\textup{(b)} Let $q\in\R^{d_k}$, let $(k_j,v_j)\in\R^{d_k}\times\R^{d_v}$, $j\le n$, and
+$\beta>0$. The weighted average $\sum_jw_j^\beta(q)v_j$ with
+$w_j^\beta(q)=e^{\beta\ip q{k_j}}/\sum_le^{\beta\ip q{k_l}}$ is the Nadaraya--Watson estimator
+\[
+\hat m(q)=\frac{\sum_j\kappa(q,k_j)v_j}{\sum_l\kappa(q,k_l)}
+\]
+of the regression of the values on the keys, evaluated at $q$, with the kernel
+$\kappa(q,k)=e^{\beta\ip qk}$. If all keys have the same norm, the weights are those of the
+Gaussian kernel $e^{-\beta\norm{q-k}^2/2}$ with bandwidth $\beta^{-1/2}$. As $\beta\to\infty$ the
+weights converge to the uniform distribution on $\argmax_j\ip q{k_j}$.
+\end{proposition}
+
+\begin{proof}
+(a) $(PX)W=P(XW)$ for every weight matrix, so the score matrix
+$S=XW_QW_{\mathsf K}^\top X^\top/\sqrt{d_k}$ becomes $PSP^\top$; a row-wise softmax commutes with a
+permutation of the rows and with the same permutation of the columns, so $\softmax(PSP^\top)
+=P\softmax(S)P^\top$ and $\mathrm{Att}(PX)=P\softmax(S)P^\top PXW_V=P\,\mathrm{Att}(X)$.
+Concatenation of heads, $W_O$, row-wise maps and sums commute with $P$, and compositions of
+equivariant maps are equivariant. Finally $PX+E=P(X+P^\top E)$. (b) The first claim is the
+definition of the estimator. Since $\beta\ip qk=-\frac\beta2\norm{q-k}^2+\frac\beta2\norm
+q^2+\frac\beta2\norm k^2$, keys of equal norm contribute the same factor
+$e^{\beta(\norm q^2+\norm k^2)/2}$ to numerator and denominator. If $\mu=\max_j\ip q{k_j}$ is
+attained at $a$ indices, then $w_j^\beta(q)=e^{\beta(\ip q{k_j}-\mu)}/\sum_le^{\beta(\ip
+q{k_l}-\mu)}\to\ind\{\ip q{k_j}=\mu\}/a$.
+\end{proof}
+
+\noindent In \eqref{eq:obscnn:attention}, $\beta=d_k^{-1/2}$: a head is a kernel smoother over the
+tokens whose kernel, bandwidth included, is learned through $W_Q$ and $W_{\mathsf K}$. Transformers
+are universal: for $1\le p<\infty$, every continuous permutation-equivariant sequence-to-sequence
+function with compact support is an $L^p$-limit of transformers whose attention layers have a fixed
+width, and with positional encodings the same holds for every continuous sequence-to-sequence
+function with compact support \cite{Yun2020}. The architecture of \cite{Jumper2021}, \FP's example
+of a specialized observer, combines attention over a multiple sequence alignment and over pairs of
+residues with a structure module that respects rigid motions: equivariance
+(Remark~\ref{rem:obscnn:groups}) adapted to one data type.
+
+The next result is the bridge to the variation over the number of tokens. Fix a query $q$ and
+radii $R,R_v>0$, let $\mathsf K:=\bar B_R\times\bar B_{R_v}\subset\R^{d_k}\times\R^{d_v}$ with the
+metric $\varrho((k,v),(k',v'))=\norm{k-k'}+\norm{v-v'}$, let $\Pc(\mathsf K)$ carry the Wasserstein
+distance $\Wass_1$ for $\varrho$, and define, for $\mu\in\Pc(\mathsf K)$,
+\begin{equation}\label{eq:obscnn:attmeasure}
+A_q(\mu):=\frac{\int v\,e^{\ip qk}\,\mu(\dd k,\dd v)}{\int e^{\ip qk}\,\mu(\dd k,\dd v)}\in\R^{d_v}.
+\end{equation}
+
+\begin{proposition}[Attention is a function of the empirical measure]\label{prop:obscnn:attmeasure}
+\textup{(a)} For key--value pairs $(k_j,v_j)\in\mathsf K$, $j\le n$, the output of one head at the
+query $q$ is $A_q(\frac1n\sum_j\delta_{(k_j,v_j)})$; it is symmetric in the tokens and unchanged
+when every token is replicated $r$ times.
+
+\textup{(b)} For all $\mu,\nu\in\Pc(\mathsf K)$,
+\[
+\norm{A_q(\mu)-A_q(\nu)}\le L_q\,\Wass_1(\mu,\nu),\qquad
+L_q:=e^{2\norm qR}\big(\max\{1,R_v\norm q\}+R_v\norm q\big).
+\]
+Hence, by Theorem~\ref{thm:count:deepsets}(d) applied coordinatewise, $A_q$ is the unique continuous extension to
+$\Pc(\mathsf K)$ of attention over finitely many tokens: one head is defined for every number of
+tokens, for countably many tokens with summable weights and for a continuum of tokens (a probability
+measure of key--value pairs).
+
+\textup{(c)} If the pairs $(k_j,v_j)$ are \iid\ with law $P$ on $\mathsf K$ and
+$P_n=\frac1n\sum_{j\le n}\delta_{(k_j,v_j)}$, then
+\[
+\E\norm{A_q(P_n)-A_q(P)}\le\frac{2R_ve^{2\norm qR}}{\sqrt n},
+\]
+in every dimension $d_k$, $d_v$.
+\end{proposition}
+
+\begin{proof}
+Write $a(\mu)=\int ve^{\ip qk}\,\dd\mu$ and $b(\mu)=\int e^{\ip qk}\,\dd\mu$. On $\bar B_R$,
+$e^{-\norm qR}\le e^{\ip qk}\le e^{\norm qR}$, so $b(\mu)\ge e^{-\norm qR}$, and $A_q(\mu)$ is a mean of
+$v$ under a probability measure, so $\norm{A_q(\mu)}\le R_v$. (a) Divide numerator and denominator of
+\eqref{eq:obscnn:attention} (with $\beta=1$) by $n$; replication does not change the empirical
+measure. (b) As $\nabla_ke^{\ip qk}=qe^{\ip qk}$ has norm at most $\norm qe^{\norm qR}$ on the convex
+set $\bar B_R$,
+\[
+\norm{ve^{\ip qk}-v'e^{\ip q{k'}}}\le e^{\norm qR}\norm{v-v'}+R_v\norm qe^{\norm
+qR}\norm{k-k'}\le e^{\norm qR}\max\{1,R_v\norm q\}\,\varrho((k,v),(k',v')).
+\]
+Integrating against a coupling of $\mu$ and $\nu$ and taking the infimum gives $\norm{a(\mu)-a(\nu)}\le
+e^{\norm qR}\max\{1,R_v\norm q\}\Wass_1(\mu,\nu)$, and likewise $\abs{b(\mu)-b(\nu)}\le\norm qe^{\norm
+qR}\Wass_1(\mu,\nu)$. Now
+\begin{equation}\label{eq:obscnn:ratio}
+A_q(\mu)-A_q(\nu)=\frac{a(\mu)-a(\nu)}{b(\mu)}+A_q(\nu)\,\frac{b(\nu)-b(\mu)}{b(\mu)},
+\end{equation}
+with $1/b(\mu)\le e^{\norm qR}$ and $\norm{A_q(\nu)}\le R_v$, which gives the bound. On the finitely
+supported measures with rational weights, which are dense in $\Pc(\mathsf K)$, the finite-token
+heads form, coordinatewise, a family as in Theorem~\ref{thm:count:deepsets}(c) with $F=A_q$, and the
+Lipschitz map $A_q$ is their unique continuous extension. (c) By \eqref{eq:obscnn:ratio},
+$\norm{A_q(P_n)-A_q(P)}\le e^{\norm qR}(\norm{a(P_n)-a(P)}+R_v\abs{b(P_n)-b(P)})$. The \iid\ vectors
+$Z_j=v_je^{\ip q{k_j}}$ have $\norm{Z_j}\le R_ve^{\norm qR}$, so $\E\norm{a(P_n)-a(P)}^2\le
+R_v^2e^{2\norm qR}/n$, likewise $\E\abs{b(P_n)-b(P)}^2\le e^{2\norm qR}/n$, and Jensen's inequality
+completes the proof.
+\end{proof}
+
+\noindent The constants grow like $e^{2\norm qR}$: at low temperature attention approaches a hard
+maximum (Proposition~\ref{prop:obscnn:attention}(b)), which is not continuous in $\Wass_1$, and the
+number of tokens needed for a given accuracy grows accordingly. For $\norm q=R=R_v=1$ one gets
+$L_q=2e^2\approx14.78$ and the rate $14.78/\sqrt n$.
+
+\Para{\thesection.8. Multi-view learning: canonical correlations, co-training and contrastive
+learning.} \emph{``Conduct Cross-observation''} \cite[p.~2]{FP} and \emph{``Multiple observers,
+multi-agent RL''} \cite[p.~13]{FP} produce several views of one target: two lenses on the same
+scene, two sensors, or two augmentations of one observation. The views are dependent through the
+target, and this dependence can be learned without labels. Let $X\in\R^{d_1}$ and $Y\in\R^{d_2}$ be
+two views with finite second moments, centred for simplicity, with $\Sigma_{11}=\E XX^\top$,
+$\Sigma_{22}=\E YY^\top$ and $\Sigma_{12}=\E XY^\top=\Sigma_{21}^\top$, and let $r:=\min\{d_1,d_2\}$.
+
+\begin{definition}[Canonical correlations]\label{def:obscnn:cca}
+Let $\Sigma_{11}\succ0$ and $\Sigma_{22}\succ0$. The \emph{first canonical correlation} is
+$\rho_1:=\sup\{a^\top\Sigma_{12}b:a^\top\Sigma_{11}a=b^\top\Sigma_{22}b=1\}$, attained at a pair
+$(a_1,b_1)$; recursively, for $2\le j\le r$,
+\[
+\rho_j:=\sup\{a^\top\Sigma_{12}b:\ a^\top\Sigma_{11}a=b^\top\Sigma_{22}b=1,\ a^\top\Sigma_{11}a_i=0,\
+b^\top\Sigma_{22}b_i=0\ (i<j)\},
+\]
+attained at a pair $(a_j,b_j)$. The \emph{canonical variables} $a_j^\top X$ and $b_j^\top Y$ have unit
+variance and are uncorrelated with the earlier ones, and $\rho_j=\Corr(a_j^\top X,b_j^\top Y)$.
+\end{definition}
+
+\begin{theorem}[Canonical correlations are singular values; Hotelling]\label{thm:obscnn:cca}
+Let $\Sigma_{11}\succ0$, $\Sigma_{22}\succ0$ and $M:=\Sigma_{11}^{-1/2}\Sigma_{12}\Sigma_{22}^{-1/2}$,
+with singular values $s_1\ge\dots\ge s_r\ge0$ and singular vector pairs $(u_j,w_j)$.
+\textup{(a)} Whatever maximizers are chosen at the earlier steps, $\rho_j=s_j$ for $j\le r$; the
+choice $a_j=\Sigma_{11}^{-1/2}u_j$, $b_j=\Sigma_{22}^{-1/2}w_j$ at every step gives maximizers;
+and $s_1\le1$.
+\textup{(b)} If $(X,Y)$ is Gaussian with a nonsingular covariance matrix, then all $s_j<1$ and
+\[
+I(X;Y)=-\frac12\sum_{j=1}^r\log(1-s_j^2).
+\]
+\end{theorem}
+
+\begin{proof}
+(a) The substitution $\alpha=\Sigma_{11}^{1/2}a$, $\beta=\Sigma_{22}^{1/2}b$ turns step $j$ into the
+maximization of $\alpha^\top M\beta$ over unit vectors $\alpha\perp\alpha_i$, $\beta\perp\beta_i$
+$(i<j)$, where $\alpha_i=\Sigma_{11}^{1/2}a_i$, $\beta_i=\Sigma_{22}^{1/2}b_i$, that is, of
+$\alpha^\top M_j\beta$ over unit vectors, where $M_j:=\Pi_jM\Pi_j'$ and $\Pi_j$, $\Pi_j'$ are the
+orthogonal projections onto $\{\alpha_i:i<j\}^\perp$ and $\{\beta_i:i<j\}^\perp$; the maximum is
+$\norm{M_j}$. We show by induction that the singular values of $M_j$ are $s_j,\dots,s_r$ and zeros.
+For $j=1$, $M_1=M$. If $s_j=0$, then $M_j=0$. If $s_j>0$, equality in $\alpha_j^\top
+M_j\beta_j\le\norm{M_j\beta_j}\le s_j$ forces $M_j\beta_j=s_j\alpha_j$, and by symmetry
+$M_j^\top\alpha_j=s_j\beta_j$; hence $M_{j+1}=(\Pi_j-\alpha_j\alpha_j^\top)M(\Pi_j'-\beta_j\beta_j^\top)
+=M_j-s_j\alpha_j\beta_j^\top$ and $M_{j+1}^\top M_{j+1}=M_j^\top M_j-s_j^2\beta_j\beta_j^\top$, whose
+eigenvalues are those of $M_j^\top M_j$ with one copy of $s_j^2$ removed. If $(u_i,w_i)$ was chosen
+for $i<j$, then $(u_j,w_j)$ is admissible at step $j$ and attains $s_j$. Finally $a^\top\Sigma_{12}b
+=\Cov(a^\top X,b^\top Y)\le1$ under the constraints, by the Cauchy--Schwarz inequality.
+(b) The covariance matrix $\Sigma$ of $(X,Y)$ satisfies, by the Schur complement,
+$\det\Sigma=\det\Sigma_{11}\det(\Sigma_{22}-\Sigma_{21}\Sigma_{11}^{-1}\Sigma_{12})
+=\det\Sigma_{11}\det\Sigma_{22}\det(I-M^\top M)$, and the eigenvalues of $M^\top M$ are the $s_j^2$
+and zeros; so $\det\Sigma>0$ forces $s_j<1$. For Gaussian vectors,
+$I(X;Y)=\frac12\log\frac{\det\Sigma_{11}\det\Sigma_{22}}{\det\Sigma}$, from the differential
+entropy $\frac12\log((2\pi e)^k\det\Sigma)$ of a nonsingular $k$-dimensional Gaussian
+\cite{CoverThomas2006}, and the formula follows.
+\end{proof}
+
+\noindent The theorem goes back to Hotelling \cite{Hotelling1936}. The top canonical pairs are the
+linear features of two views that agree best, and by (b) they carry all the information shared by
+jointly Gaussian views.
+
+\begin{example}[Canonical correlations exceed coordinate correlations]\label{ex:obscnn:cca}
+Let $d_1=d_2=2$, $\Sigma_{11}=\begin{pmatrix}1&0.5\\0.5&1\end{pmatrix}$, $\Sigma_{22}=I$ and
+$\Sigma_{12}=\diag(0.6,0.3)$, so that the coordinate correlations are $0.6$ and $0.3$. The squared
+canonical correlations are the eigenvalues of $\Sigma_{11}^{-1}\Sigma_{12}\Sigma_{22}^{-1}\Sigma_{21}$,
+whose trace is $0.6$ and whose determinant is $0.0432$; so $s_{1,2}^2=0.3\pm\sqrt{0.0468}$, that is
+$s_1\approx0.7186$ and $s_2\approx0.2893$, with $a_1\propto(1.146,-0.694)^\top$ and
+$b_1\propto(0.957,-0.290)^\top$. The best linear agreement between the views, $0.7186$, exceeds
+every coordinate correlation, and if $(X,Y)$ is Gaussian, $I(X;Y)\approx0.4069$ nats.
+\end{example}
+
+\noindent In high dimension the sample version degenerates. For data matrices
+$\mathbf X\in\R^{N\times d_1}$ and $\mathbf Y\in\R^{N\times d_2}$ the first sample canonical
+correlation is $\hat\rho_1:=\sup\{\ip{\mathbf Xa}{\mathbf Yb}/(\norm{\mathbf Xa}\norm{\mathbf Yb}):
+\mathbf Xa\ne0,\ \mathbf Yb\ne0\}$, computed without centring; the centred version uses
+$H\mathbf X$, $H\mathbf Y$ with $H=I-\frac1N\mathbf 1\mathbf 1^\top$.
+
+\begin{proposition}[Canonical correlation one when $d_1+d_2>N$]\label{prop:obscnn:ccahd}
+\textup{(a)} If $\rank\mathbf X+\rank\mathbf Y>N$, there are $a,b$ with $\mathbf Xa=\mathbf Yb\ne0$,
+and $\hat\rho_1=1$. If $\rank(H\mathbf X)+\rank(H\mathbf Y)>N-1$, the centred first canonical
+correlation equals $1$. \textup{(b)} If the rows of $\mathbf X$ are \iid\ with a law on $\R^{d_1}$
+that gives mass zero to every hyperplane through $0$, and likewise for $\mathbf Y$, then
+$\rank\mathbf X=\min\{N,d_1\}$ and $\rank\mathbf Y=\min\{N,d_2\}$ almost surely; hence $\hat\rho_1=1$
+almost surely whenever $d_1+d_2>N$, whatever the joint law of the two views, in particular when they
+are independent.
+\end{proposition}
+
+\begin{proof}
+(a) The column spaces of $\mathbf X$ and $\mathbf Y$ lie in $\R^N$, so
+$\dim(\operatorname{col}\mathbf X\cap\operatorname{col}\mathbf Y)\ge\rank\mathbf X+\rank\mathbf Y-N>0$; a
+nonzero vector $\mathbf Xa=\mathbf Yb$ of the intersection has correlation $1$ with itself. The
+centred columns lie in the hyperplane $\mathbf 1^\perp$ of dimension $N-1$, and the same argument
+applies. (b) For $j<\min\{N,d_1\}$, the span of the first $j$ rows lies in a hyperplane through $0$,
+and the $(j+1)$-st row is independent of them; by Fubini's theorem it lies outside this span almost
+surely. So the first $\min\{N,d_1\}$ rows are linearly independent almost surely. If $d_1\ge N$,
+then $\rank\mathbf X=N$ and $\rank\mathbf Y\ge1$; otherwise $\rank\mathbf X+\rank\mathbf
+Y\ge\min\{d_1+d_2,\,d_1+N\}>N$.
+\end{proof}
+
+\noindent For instance, $N=5$ samples of two independent three-dimensional standard Gaussian views
+give $\hat\rho_1=1$, and two centred canonical correlations equal to $1$, although the population
+canonical correlations vanish: with $d_1+d_2>N$ canonical correlation analysis requires
+regularization, e.g.\ $\hat\Sigma_{ii}+\lambda I$ in place of $\hat\Sigma_{ii}$, or sparsity
+(Section~\ref{sec:highdim}).
+
+\noindent\emph{Co-training.} Blum and Mitchell \cite{BlumMitchell1998} consider two views that are
+each sufficient for the label and conditionally independent given it, and show that the pair is
+then learnable from unlabelled data, given a weakly useful initial predictor $h$ on the first view,
+if the class on the second view is learnable in the PAC model with classification noise. The
+mechanism: conditional independence gives $\Prob(h(X^{(1)})=1\mid X^{(2)},Y)=\Prob(h(X^{(1)})=1\mid Y)$
+almost surely, so $h(X^{(1)})$ labels $X^{(2)}$ with class-conditional flip probabilities that do not
+depend on $X^{(2)}$.
+
+\noindent\emph{Contrastive learning.} Instead of labels, contrastive learning uses the pairing of
+the views: a critic $f$ is trained to recognize the true partner $Y_1$ of $X$ among $M$ candidates.
+Let $(\Xc,\Yc)$ be Polish spaces, $P_{XY}$ a law on $\Xc\times\Yc$ with marginals $P_X,P_Y$, $M\ge1$,
+$(X,Y_1)\sim P_{XY}$ and $Y_2,\dots,Y_M\iidsim P_Y$ independent of $(X,Y_1)$. For a measurable critic
+$f\colon\Xc\times\Yc\to\R$ the \emph{InfoNCE loss} is
+\begin{equation}\label{eq:obscnn:infonce}
+\mathcal L_M(f):=-\E\log\frac{e^{f(X,Y_1)}}{\sum_{j=1}^Me^{f(X,Y_j)}}\in[0,\infty],
+\end{equation}
+the cross-entropy of identifying the positive among the $M$ candidates.
+
+\begin{theorem}[InfoNCE bounds mutual information]\label{thm:obscnn:infonce}
+For every measurable critic $f$,
+\[
+\log M-\mathcal L_M(f)\le\min\{I(X;Y),\,\log M\}.
+\]
+In particular, a contrastive loss can certify at most $\log M$ nats of shared information, and
+certifying $I(X;Y)$ by this bound requires batches with $M\ge e^{I(X;Y)}$ candidates.
+\end{theorem}
+
+\begin{proof}
+The bound by $\log M$ holds because the fraction in \eqref{eq:obscnn:infonce} is at most $1$. If
+$I(X;Y)=\infty$ or $\mathcal L_M(f)=\infty$ there is nothing else to prove; so let $I(X;Y)<\infty$.
+Then $P_{XY}\ll P_X\otimes P_Y$ with a density $r$, and $I(X;Y)=\E\log r(X,Y_1)$. Let $Q$ be the law
+of $(X,Y_1,\dots,Y_M)$ and $R:=P_X\otimes P_Y^{\otimes M}$; then $Q\ll R$ with $\dd Q/\dd
+R(x,y_{1:M})=r(x,y_1)$. Put
+\[
+g(x,y_{1:M}):=\log\frac{Me^{f(x,y_1)}}{\sum_{j=1}^Me^{f(x,y_j)}}\le\log M .
+\]
+Under $R$, the $Y_j$ are \iid\ and independent of $X$, so the $M$ variables
+$e^{f(X,Y_i)}/\sum_je^{f(X,Y_j)}$ have the same expectation and sum to $1$; hence $\E_Re^g=1$ and
+$\tilde R:=e^gR$ is a probability measure with $Q\ll\tilde R$ and $\dd Q/\dd\tilde R=re^{-g}$. The
+negative part of $\log r-g$ is $Q$-integrable, because $g\le\log M$ and $\E_Q(\log r)^-=\E_R[r(\log
+r)^-]\le e^{-1}$. Therefore
+\[
+0\le\KL(Q\Vert\tilde R)=\E_Q[\log r-g]=I(X;Y)-\E_Qg=I(X;Y)-\log M+\mathcal L_M(f),
+\]
+which is the assertion.
+\end{proof}
+
+\noindent The bound is due to van den Oord, Li and Vinyals \cite{Oord2018}; its place among
+variational bounds of mutual information, and its bias for large $I(X;Y)$, are analysed by Poole et
+al.\ \cite{Poole2019}. The proof shows that the gap is $\KL(Q\Vert\tilde R)$, which vanishes only if
+$r=e^g$ $Q$-almost surely.
+
+\begin{example}[Gaussian views]\label{ex:obscnn:infonce}
+Let $(X,Y)$ be standard bivariate Gaussian with correlation $0.8$, so that
+$I(X;Y)=-\frac12\log0.36\approx0.5108$ nats (Theorem~\ref{thm:obscnn:cca}(b)), and use the optimal
+critic $f=\log r$. For $M=1$ the bound is $0$; Monte Carlo evaluation of $\log M-\mathcal L_M(\log r)$
+gives approximately $0.224$, $0.430$, $0.498$ and $0.51$ for $M=2,8,64,512$ (with standard errors
+below $0.003$), approaching $I(X;Y)$ as the batch grows. For $I(X;Y)=10$ nats the bound
+could reach $I(X;Y)$ only with $M\ge e^{10}\approx22026$ candidates.
+\end{example}
+
+\noindent The spectral contrastive loss of HaoChen et al.\ \cite{HaoChen2021} replaces the logarithm
+by a quadratic form; its minimizers are, up to a linear map, the top eigenvectors of the normalized
+adjacency matrix of the graph that connects augmentations of the same observation, with guarantees
+for linear classifiers on the representation under a connectivity condition. Saunshi et al.\
+\cite{Arora2019contrastive} prove, when positive pairs share a latent class, that the contrastive
+loss of a representation bounds the supervised loss of a linear classifier on it.
+
+\Para{\thesection.9. Kernel mean embeddings: two-sample discrepancies and dependence between
+views.} \FP{} assumes \emph{``that data-entanglement with $\Df$ occurs near $\Df$''}
+\cite[p.~5]{FP}; a nonparametric measure of entanglement, i.e.\ of dependence, between two views or
+between a view and the target, and a discrepancy between two data laws (real and generated data in
+\S\thesection.11), are both provided by kernel mean embeddings. Since Section~\ref{sec:highdim}
+comes later, we restate the facts of \FFI{} that we use.
+
+\begin{proposition}[Kernel mean embeddings; restated from {\cite[Definition~8.47, Theorem~8.48, Proposition~8.50 and Theorem~7.12]{FF1}}]\label{prop:obscnn:rkhs}
+Let $\Xc$ be a measurable space and $k\colon\Xc\times\Xc\to\R$ symmetric with
+$\sum_{i,j\le N}a_ia_jk(x_i,x_j)\ge0$ for all $N$, $x_i\in\Xc$, $a_i\in\R$ \textup{(}a
+positive-definite kernel\textup{)}, jointly measurable, with $\bar k:=\sup_xk(x,x)<\infty$.
+\textup{(a)} There is exactly one Hilbert space $\Hc_k$ of functions on $\Xc$ with $k(x,\cdot)\in\Hc_k$
+and $f(x)=\ip f{k(x,\cdot)}_{\Hc_k}$ for all $f\in\Hc_k$, $x\in\Xc$ \textup{(}the RKHS\textup{)}, and
+$\operatorname{span}\{k(x,\cdot):x\in\Xc\}$ is dense in it.
+\textup{(b)} For every probability measure $P$ on $\Xc$ there is a unique $\mu_P\in\Hc_k$, the
+\emph{mean embedding}, with $\ip f{\mu_P}=\E_Pf$ for all $f\in\Hc_k$, and $\mu_P(x)=\E k(X,x)$ for
+$X\sim P$.
+\textup{(c)} If $X,X',X_1,\dots,X_N$ are \iid\ $P$ and $\hat\mu_P:=\frac1N\sum_{i\le N}k(X_i,\cdot)$,
+then $\E\norm{\hat\mu_P-\mu_P}^2_{\Hc_k}=(\E k(X,X)-\E k(X,X'))/N\le\bar k/N$, and for every
+$\delta\in(0,1)$, with probability at least $1-\delta$,
+\[
+\norm{\hat\mu_P-\mu_P}_{\Hc_k}\le\sqrt{\bar k/N}\,\big(1+\sqrt{2\log(1/\delta)}\big).
+\]
+\end{proposition}
+
+\noindent These are the Moore--Aronszajn theorem \cite[Definition~8.47 and Theorem~8.48]{FF1},
+\cite[Proposition~8.50(a)]{FF1}, the identity of \cite[Theorem~7.12]{FF1} and the tail bound of
+\cite[Proposition~8.50(b)]{FF1} with $\kappa^2=\bar k$, where $\Delta_N=\sup_{\norm
+f\le1}\abs{\frac1N\sum_if(X_i)-\E f(X)}=\norm{\hat\mu_P-\mu_P}$; we do not reproduce the proofs. The
+\emph{maximum mean discrepancy} is $\MMD_k(P,Q):=\sup_{\norm f_{\Hc_k}\le1}\abs{\E_Pf-\E_Qf}$, and $k$
+is \emph{characteristic} if $P\mapsto\mu_P$ is injective.
+
+\begin{theorem}[Maximum mean discrepancy and its estimation]\label{thm:obscnn:mmd}
+Let $k$ be as in Proposition~\ref{prop:obscnn:rkhs}, let $X,X'\sim P$ and $Y,Y'\sim Q$ be
+independent, and let $X_1,\dots,X_m\iidsim P$ and $Y_1,\dots,Y_n\iidsim Q$ with $m,n\ge2$.
+\textup{(a)} $\MMD_k(P,Q)=\norm{\mu_P-\mu_Q}_{\Hc_k}$ and
+$\MMD_k^2(P,Q)=\E k(X,X')+\E k(Y,Y')-2\E k(X,Y)$. If $k$ is characteristic, $\MMD_k(P,Q)=0$ if
+and only if $P=Q$.
+\textup{(b)} The $U$-statistic
+\[
+\MMD_u^2:=\frac{1}{m(m-1)}\sum_{i\ne i'}k(X_i,X_{i'})+\frac1{n(n-1)}\sum_{j\ne j'}k(Y_j,Y_{j'})
+-\frac2{mn}\sum_{i,j}k(X_i,Y_j)
+\]
+is unbiased, $\E\MMD_u^2=\MMD_k^2(P,Q)$, while the plug-in estimator
+$\MMD_b:=\norm{\hat\mu_P-\hat\mu_Q}_{\Hc_k}$ satisfies
+$\E\MMD_b^2=\MMD_k^2(P,Q)+\frac{\E k(X,X)-\E k(X,X')}m+\frac{\E k(Y,Y)-\E k(Y,Y')}n$.
+\textup{(c)} $\abs{\MMD_b-\MMD_k(P,Q)}\le\norm{\hat\mu_P-\mu_P}_{\Hc_k}+\norm{\hat\mu_Q-\mu_Q}_{\Hc_k}$,
+and for every $\delta\in(0,1)$, with probability at least $1-\delta$,
+\[
+\abs{\MMD_b-\MMD_k(P,Q)}\le\sqrt{\bar k}\,\big(1+\sqrt{2\log(2/\delta)}\big)\big(m^{-1/2}+n^{-1/2}\big).
+\]
+\end{theorem}
+
+\begin{proof}
+(a) By Proposition~\ref{prop:obscnn:rkhs}(b), $\E_Pf-\E_Qf=\ip f{\mu_P-\mu_Q}$, whose supremum over
+the unit ball is $\norm{\mu_P-\mu_Q}$ by the Cauchy--Schwarz inequality, with equality at
+$f=(\mu_P-\mu_Q)/\norm{\mu_P-\mu_Q}$. Expanding the square and using
+$\ip{\mu_P}{\mu_Q}=\E_P\mu_Q=\E k(X,Y)$ (Fubini's theorem applies since $\abs{k(x,y)}\le
+\sqrt{k(x,x)k(y,y)}\le\bar k$) gives the second formula; the last statement is the definition of a
+characteristic kernel. (b) For $i\ne i'$, $\E k(X_i,X_{i'})=\E k(X,X')$, and $\E k(X_i,Y_j)=\E
+k(X,Y)$; linearity gives unbiasedness. The plug-in estimator is
+$\MMD_b^2=\frac1{m^2}\sum_{i,i'}k(X_i,X_{i'})+\frac1{n^2}\sum_{j,j'}k(Y_j,Y_{j'})-\frac2{mn}\sum_{i,j}
+k(X_i,Y_j)$, whose first sum contains $m$ diagonal terms with mean $\E k(X,X)$ and $m(m-1)$ terms
+with mean $\E k(X,X')$, and likewise for the second. (c) The first inequality is the triangle
+inequality in $\Hc_k$, $\abs{\norm{\hat\mu_P-\hat\mu_Q}-\norm{\mu_P-\mu_Q}}\le
+\norm{(\hat\mu_P-\mu_P)-(\hat\mu_Q-\mu_Q)}$. Apply Proposition~\ref{prop:obscnn:rkhs}(c) to each
+sample with $\delta/2$ in place of $\delta$, and the union bound.
+\end{proof}
+
+\noindent These estimators and tests are due to Gretton et al.\ \cite{Gretton2012}, whose bound for
+$0\le k\le K$ reads $2(\sqrt{K/m}+\sqrt{K/n})+\sqrt{2K(m+n)\log(2/\delta)/(mn)}$; the confidence term
+of (c) carries the factor $\sqrt{\bar k}$ as well. $\MMD_u^2$ is a two-sample $U$-statistic, whose
+theory is \cite[Theorem~3.22]{FF2}. A bounded continuous translation-invariant kernel $\psi(x-y)$ on
+$\R^d$ is characteristic if and only if the measure in the Bochner representation of $\psi$ has
+support $\R^d$, so the Gaussian kernel $k_h(x,y)=e^{-\norm{x-y}^2/(2h^2)}$ is characteristic
+\cite{Sriperumbudur2010}; a survey is \cite{Muandet2017}.
+
+\begin{example}[Deviation versus signal in high dimension]\label{ex:obscnn:mmd}
+For the Gaussian kernel, $\bar k=1$. With $m=n=1000$ and $\delta=0.05$, Theorem~\ref{thm:obscnn:mmd}(c)
+gives $\abs{\MMD_b-\MMD_k(P,Q)}\le(1+\sqrt{2\log40})\cdot2/\sqrt{1000}\approx0.235$ in every dimension,
+against $0.248$ for the bound of \cite{Gretton2012} with $K=1$. The signal, however, depends on $d$.
+For $P=\Nor(0,I_d)$ and $Q=\Nor(\theta,I_d)$, the difference of two independent draws is
+$\Nor(\cdot,2I_d)$, and Gaussian integration gives
+\[
+\MMD_{k_h}^2(P,Q)=2\Big(\frac{h^2}{h^2+2}\Big)^{d/2}\Big(1-e^{-\norm\theta^2/(2(h^2+2))}\Big).
+\]
+For $\norm\theta=1$ and a fixed bandwidth $h=1$ this is $0.177$ for $d=1$ and $4.3\cdot10^{-25}$ for
+$d=100$; with $h^2=d$ it is $0.0328$ for $d=10$ and $0.0036$ for $d=100$, approaching $e^{-1}/d$
+as $d$ grows. Since the deviation bound of (c) is of order $N^{-1/2}$ and the signal is
+$\MMD_{k_h}(P,Q)\approx(e^{-1}/d)^{1/2}$, the sample size at which the bound falls below the signal
+grows linearly in $d$.
+\end{example}
+
+\noindent\emph{Dependence between views.} For kernels $k$ on $\Xc$ and $l$ on $\Yc$,
+$(k\otimes l)((x,y),(x',y')):=k(x,x')l(y,y')$ is a positive-definite kernel bounded by $\bar k\bar l$
+(Schur product theorem), and the \emph{Hilbert--Schmidt independence criterion} is
+$\HSIC(X,Y):=\MMD^2_{k\otimes l}(P_{XY},P_X\otimes P_Y)$. If $k\otimes l$ is characteristic, for
+instance for Gaussian kernels with a common bandwidth, whose product is the Gaussian kernel on
+$\R^{d_1+d_2}$, then $\HSIC(X,Y)=0$ if and only if $X$ and $Y$ are independent, by
+Theorem~\ref{thm:obscnn:mmd}(a). For a sample $(X_i,Y_i)_{i\le N}$, the plug-in estimate, the
+discrepancy $\MMD^2_{k\otimes l}$ between the empirical joint law and the product of the empirical
+marginals, is
+\[
+\widehat\HSIC=\frac1{N^2}\tr(\mathbf KH\mathbf LH),\qquad\mathbf K_{ij}=k(X_i,X_j),\ \mathbf
+L_{ij}=l(Y_i,Y_j),\ H=I-\tfrac1N\mathbf 1\mathbf 1^\top,
+\]
+since by Theorem~\ref{thm:obscnn:mmd}(a) both sides equal $N^{-2}\tr(\mathbf K\mathbf
+L)-2N^{-3}\mathbf 1^\top\mathbf K\mathbf L\mathbf 1+N^{-4}(\mathbf 1^\top\mathbf K\mathbf 1)(\mathbf
+1^\top\mathbf L\mathbf 1)$, by the symmetry of $\mathbf K$, $\mathbf L$ and the cyclicity of the
+trace.
+
+\noindent HSIC and the estimate $(N-1)^{-2}\tr(\mathbf KH\mathbf LH)$ are due to Gretton et al.\
+\cite{Gretton2005}, who prove convergence at the rate $N^{-1/2}$ for bounded kernels. Under
+independence, permuting the $Y$-sample leaves the law of the data unchanged, so a permutation test
+based on $\widehat\HSIC$ has level at most $\alpha$ \cite[Theorem~3.26]{FF2}. In \FP's terms,
+``data-entanglement with $\Df$'' of a view $X$ can be read as $\HSIC(X,\Df)>0$ for a characteristic
+product kernel, and ``near $\Df$'' made quantitative by comparing $\HSIC$ across views or across the
+depths of an obs-CNN tree.
+
+\Para{\thesection.10. CombPer loss tensors as tensors: symmetry, low rank and identifiability.}
+The last arrow of the display of \cite[p.~6]{FP} produces losses indexed by tuples of data-nodes,
+and \FP{} reads the learning problem as
+$\CrossDL_{\Df}(\Dd_{\mathrm{data}})\xrightarrow{L'}(L_{(i_1,\dots,i_n)})_{\mathrm{Combper}(i_1,\dots,i_n)}$
+\cite[p.~5]{FP}. The statistical side of such tensors (Bayes loss tensors, uniform estimation,
+$U$-statistics) is in \FFI{} and \FFII; here we treat them as tensors.
+
+\begin{definition}[CombPer loss tensor]\label{def:obscnn:combper}
+Let $n,m\ge1$. An order-$m$ \emph{loss tensor} over $n$ data-nodes is an array
+$L=(L_{i_1\dots i_m})_{i\in[n]^m}\in\R^{[n]^m}\cong(\R^n)^{\otimes m}$ whose entry $L_i$ is the
+expected or empirical loss of a predictor that uses the data of the nodes $i_1,\dots,i_m$, as in
+\cite[Definition~3.20]{FF1} and \cite[Definition~3.20]{FF2}. The symmetric group $S_m$ acts by
+$(\sigma L)_i:=L_{\sigma^{-1}\cdot i}$, where $(\sigma\cdot i)_a:=i_{\sigma^{-1}(a)}$, and the
+\emph{CombPer symmetrization}
+\[
+\mathrm{CombPer}(L):=\frac1{m!}\sum_{\sigma\in S_m}\sigma L
+\]
+averages $L$ over the reorderings of the nodes; $L$ is \emph{CombPer-symmetric} if
+$\mathrm{CombPer}(L)=L$, i.e.\ $L\in\Sym^m(\R^n)$. The display of \cite[p.~6]{FP} is the case $m=n$,
+and the simplification $(L_{ij})_{i,j}$ the case $m=2$.
+\end{definition}
+
+\begin{proposition}[CombPer counts; restated from {\cite[Propositions~3.17 and~3.18]{FF1}} and {\cite[Proposition~3.21]{FF2}}]\label{prop:obscnn:combpercount}
+Let $n,m\ge1$.
+\textup{(a)} Two tuples in $[n]^m$ lie in the same $S_m$-orbit if and only if they have the same
+multiplicity vector $\alpha\in\N_0^n$, $\abs\alpha=m$; there are $\binom{n+m-1}m$ orbits, and the
+orbit of $\alpha$ has $m!/(\alpha_1!\cdots\alpha_n!)$ elements. There are $(n)_m=n(n-1)\cdots(n-m+1)$
+injective tuples and $\binom nm$ increasing ones.
+\textup{(b)} $\mathrm{CombPer}$ is the orthogonal projection of $\R^{[n]^m}$ onto $\Sym^m(\R^n)$, which
+has dimension $\binom{n+m-1}m$; the alternating tensors form a space of dimension $\binom nm$.
+\textup{(c)} For fixed $m$ and $n\to\infty$, $\binom{n+m-1}m\sim\binom nm\sim n^m/m!$, and
+$1-(n)_m/n^m\le\binom m2/n$; for $m=n$ there are $n^n$ tuples but $\binom{2n-1}n\le\frac124^n$
+orbits.
+\end{proposition}
+
+\noindent We do not reproduce the proofs. If the entries are means of $N$ independent losses in
+$[0,b]$ of predictors that do not depend on the data, all entries of a CombPer-symmetric loss tensor
+are estimated simultaneously within $b\big((m\log\frac{e(n+m-1)}m+\log\frac2\delta)/(2N)\big)^{1/2}$
+with probability at least $1-\delta$ \cite[Theorem~3.24]{FF1}: the statistical cost is logarithmic in
+$n$, the computational cost is the number $\binom{n+m-1}m$ of distinct entries, of order $4^n$ up to
+a polynomial factor for $m=n$. Low-rank models reduce storage and the number of entries to be
+evaluated.
+
+\begin{definition}[CP and Tucker decompositions]\label{def:obscnn:cp}
+A tensor $L\in\R^{n_1\times\dots\times n_m}$ has a \emph{CP decomposition} with $R$ terms if
+$L=\sum_{r=1}^Ra^{(1)}_r\otimes\dots\otimes a^{(m)}_r$ with $a^{(k)}_r\in\R^{n_k}$; the least such $R$
+is the \emph{rank} of $L$. A symmetric tensor may be written $L=\sum_{r=1}^R\lambda_ra_r^{\otimes m}$
+(a symmetric CP decomposition). A \emph{Tucker decomposition} with multilinear ranks
+$(R_1,\dots,R_m)$ is $L_i=\sum_{j}\mathcal G_{j_1\dots j_m}A^{(1)}_{i_1j_1}\cdots A^{(m)}_{i_mj_m}$
+with a core $\mathcal G\in\R^{R_1\times\dots\times R_m}$ and factors $A^{(k)}\in\R^{n_k\times R_k}$.
+These decompositions have $R\sum_kn_k$, $R(n+1)$ and $\prod_kR_k+\sum_kn_kR_k$ parameters,
+respectively \cite{KoldaBader2009}.
+\end{definition}
+
+\begin{table}[htbp]
+\centering
+\caption{Parameters of representations of a loss tensor over $n$ data-nodes
+(Proposition~\ref{prop:obscnn:combpercount}, Definition~\ref{def:obscnn:cp}).}
+\label{tab:obscnn:tensors}
+\begin{tabular}{|l|c|c|}
+\hline
+representation & $n=10$, $m=3$ & $n=m=10$\\
+\hline
+all entries, $n^m$ & $1000$ & $10^{10}$\\
+CombPer-symmetric, $\binom{n+m-1}m$ & $220$ & $92378$\\
+CP with $R=3$ terms, $3mn$ & $90$ & $300$\\
+symmetric CP with $R=3$, $3(n+1)$ & $33$ & $33$\\
+Tucker with ranks $(3,\dots,3)$, $3^m+3mn$ & $117$ & $59349$\\
+\hline
+\end{tabular}
+\end{table}
+
+\noindent A CP decomposition of order three is far more rigid than a matrix factorization, which is
+determined only up to an invertible change of basis. For a matrix $A$ let $k_A$, its \emph{Kruskal
+rank}, be the largest $k$ such that every $k$ columns of $A$ are linearly independent.
+
+\begin{theorem}[Kruskal's uniqueness theorem]\label{thm:obscnn:kruskal}
+Let $T=\sum_{r=1}^Ra_r\otimes b_r\otimes c_r$ with factor matrices $A=[a_1,\dots,a_R]$, $B$ and $C$. If
+$k_A+k_B+k_C\ge2R+2$, then every decomposition $T=\sum_{r=1}^R\bar a_r\otimes\bar b_r\otimes\bar c_r$
+into $R$ terms is obtained from the given one by a permutation $\pi$ of the terms and rescalings,
+$\bar a_r=\alpha_ra_{\pi(r)}$, $\bar b_r=\beta_rb_{\pi(r)}$, $\bar c_r=\gamma_rc_{\pi(r)}$ with
+$\alpha_r\beta_r\gamma_r=1$ \cite{Kruskal1977}.
+\end{theorem}
+
+\noindent We do not reproduce the proof. Since $k_B,k_C\le R$, the hypothesis forces $k_A\ge2$, so no
+column of $A$ vanishes, and padding a decomposition with fewer terms by zero terms would contradict
+uniqueness: $R$ is the rank of $T$. Cross-observation with three views is exactly the situation in
+which this rigidity becomes identifiability of a latent structure.
+
+\begin{proposition}[Three views identify a latent class model; two do not]\label{prop:obscnn:latentclass}
+Let $h\in[R]$ be a latent class with $\Prob(h=r)=w_r>0$, and let $x_1,x_2,x_3$ be views that are
+conditionally independent given $h$, with values in the standard basis $\{e_1,\dots,e_d\}$ of $\R^d$,
+and with the probability vectors $\mu^{(v)}_r=\E[x_v\mid h=r]$ as the columns of $M_v\in\R^{d\times
+R}$. \textup{(a)} $\E[x_1\otimes x_2\otimes x_3]=\sum_{r\le R}w_r\,\mu^{(1)}_r\otimes\mu^{(2)}_r
+\otimes\mu^{(3)}_r$ and $\E[x_1\otimes x_2]=M_1\diag(w)M_2^\top$. \textup{(b)} If $R\ge2$ and
+$k_{M_1}+k_{M_2}+k_{M_3}\ge2R+2$, in particular if $M_1$, $M_2$ have full column rank and no two
+columns of $M_3$ are proportional, then the law of $(x_1,x_2,x_3)$ determines
+$(w_r,\mu^{(1)}_r,\mu^{(2)}_r,\mu^{(3)}_r)_{r\le R}$ up to a common permutation of $[R]$.
+\textup{(c)} If $R\ge2$ and $M_1$, $M_2$ have positive entries and full column rank, every
+neighbourhood of $(w,M_1,M_2)$ contains parameters $(w',M_1',M_2')$ of latent class models, with
+$M_1'$ not a column permutation of $M_1$, that give the same law of $(x_1,x_2)$.
+\end{proposition}
+
+\begin{proof}
+(a) By conditional independence $\E[x_1\otimes x_2\otimes x_3\mid h=r]=\mu^{(1)}_r\otimes\mu^{(2)}_r
+\otimes\mu^{(3)}_r$; average over $r$. (b) For indicator vectors the law of $(x_1,x_2,x_3)$ is the
+array $T=\E[x_1\otimes x_2\otimes x_3]=\sum_r(w_r\mu^{(1)}_r)\otimes\mu^{(2)}_r\otimes\mu^{(3)}_r$, and
+$M_1\diag(w)$ has the Kruskal rank of $M_1$. If parameters $(w',M_1',M_2',M_3')$ give the same law,
+Theorem~\ref{thm:obscnn:kruskal} yields a permutation $\pi$ and scalars with
+$\alpha_r\beta_r\gamma_r=1$, $w_r'\mu'^{(1)}_r=\alpha_rw_{\pi(r)}\mu^{(1)}_{\pi(r)}$,
+$\mu'^{(2)}_r=\beta_r\mu^{(2)}_{\pi(r)}$ and $\mu'^{(3)}_r=\gamma_r\mu^{(3)}_{\pi(r)}$. The $\mu$'s are
+probability vectors, so comparing coordinate sums gives $\beta_r=\gamma_r=1$, hence $\alpha_r=1$,
+$w'_r=w_{\pi(r)}$ and $\mu'^{(1)}_r=\mu^{(1)}_{\pi(r)}$. If $M_1$, $M_2$ have full column rank and
+no two columns of $M_3$ are proportional, the Kruskal ranks are $R$, $R$ and at least $2$.
+(c) Let $G=I+\varepsilon(e_1-e_2)e_1^\top\in\R^{R\times R}$, so that $\mathbf 1^\top G=\mathbf 1^\top$,
+and put $M_1'=M_1G$, $w'=G^{-1}w$ and $M_2'=M_2\diag(w)G^{-\top}\diag(w')^{-1}$. For small
+$\varepsilon\ne0$ all their entries are positive, $\mathbf 1^\top M_1'=\mathbf 1^\top$, $\mathbf
+1^\top w'=1$, $\mathbf 1^\top M_2'=w^\top G^{-\top}\diag(w')^{-1}=\mathbf 1^\top$ and
+$M_1'\diag(w')M_2'^\top=M_1\diag(w)M_2^\top$; and $M_1'\ne M_1$, as $M_1$ has full column rank, is closer
+to $M_1$ than every nontrivial column permutation of $M_1$, whose columns are distinct.
+\end{proof}
+
+\noindent When $M_1$, $M_2$ have full column rank and no two columns of $M_3$ are proportional, the
+terms are computed by linear algebra: with $A=M_1\diag(w)$ and $D_\vartheta=\diag(\ip\vartheta{\mu^{(3)}_r})_r$,
+the slice combinations $T_\vartheta=\sum_k\vartheta_kT_{\cdot\cdot k}=AD_\vartheta M_2^\top$ give
+$T_\vartheta T_{\vartheta'}^+=AD_\vartheta D_{\vartheta'}^{-1}A^+$, whose eigenvectors for generic
+$\vartheta,\vartheta'$ are the columns of $A$ up to scaling; this simultaneous diagonalization is
+studied in \cite{Leurgans1993}. A hidden Markov model is a latent class model with $h=z_2$ and the
+views $x_1,x_2,x_3$; Anandkumar et al.\ \cite{Anandkumar2014} develop this method of moments for
+multi-view models, mixtures, topic models and hidden Markov models, with a robust tensor power method
+and perturbation bounds that give polynomial sample complexity.
+
+\Para{\thesection.11. Generative models: likelihood bounds, adversarial training, certificates of
+generation correctness, autoencoders and extrapolation.} \FP{} closes the loop
+\emph{``Reality $\leftrightarrows$ DGN''} \cite[p.~2]{FP}: a deep generative network is fitted to
+observations, and \emph{``To learn an environment is to enable accurate generation of extensions of
+the environment''} \cite[p.~4]{FP}. A generative model is a family $(P_\theta)_{\theta\in\Theta}$ of
+laws on the data space, usually push-forwards of a latent law by a network; the existence of an
+optimal generator for weakly lower semicontinuous discrepancies and the oracle inequality for
+minimum-$\MMD$ fitting are \cite[Theorem~2.40]{FF1}.
+
+\begin{theorem}[The evidence lower bound]\label{thm:obscnn:elbo}
+Let $p(z)$ be a prior density on a latent space $\Zc$ with respect to a $\sigma$-finite measure
+$\lambda$, let $p_\theta(x\mid z)$ be a likelihood, jointly measurable and a density in $x$ with
+respect to a $\sigma$-finite measure on $\Xc$, and let
+$p_\theta(x)=\int p_\theta(x\mid z)p(z)\,\lambda(\dd z)$. Fix $x$ with $0<p_\theta(x)<\infty$ and let
+$p_\theta(z\mid x)=p_\theta(x\mid z)p(z)/p_\theta(x)$. For every probability density $q$ on $\Zc$,
+the evidence lower bound
+\[
+\mathrm{ELBO}(q):=\E_{Z\sim q}\big[\log p_\theta(x\mid Z)+\log p(Z)-\log q(Z)\big]
+\]
+is well defined in $[-\infty,\infty)$, and
+\[
+\mathrm{ELBO}(q)=\log p_\theta(x)-\KL\big(q\Vert p_\theta(\cdot\mid x)\big),
+\]
+with both sides equal to $-\infty$ when the divergence is infinite. Hence $\mathrm{ELBO}(q)\le\log
+p_\theta(x)$, with equality if and only if $q=p_\theta(\cdot\mid x)$ $\lambda$-almost everywhere.
+\end{theorem}
+
+\begin{proof}
+On $\{q>0\}$ the integrand equals $\log p_\theta(x)+\log(p_\theta(z\mid x)/q(z))$, with the value
+$-\infty$ where $p_\theta(x\mid z)p(z)=0$. Since $\log^+t\le t$,
+$\E_q\log^+(p_\theta(Z\mid x)/q(Z))\le\int_{\{q>0\}}p_\theta(z\mid x)\,\lambda(\dd z)\le1$, so the
+positive part of the integrand is $q$-integrable and $\mathrm{ELBO}(q)\in[-\infty,\infty)$ is
+defined. Its value is $\log p_\theta(x)-\E_q\log(q(Z)/p_\theta(Z\mid x))$, and the last expectation
+is $\KL(q\Vert p_\theta(\cdot\mid x))\in[0,\infty]$, which vanishes exactly when the two densities
+agree almost everywhere.
+\end{proof}
+
+\noindent Kingma and Welling \cite{KingmaWelling2014} maximize $\sum_{i\le N}\mathrm{ELBO}_i$ jointly
+over $\theta$ and an encoder $q_\phi(z\mid x_i)$, with gradients through the reparametrization
+$Z=\mu_\phi(x)+s_\phi(x)\odot\varepsilon$, $\varepsilon\sim\Nor(0,I)$: a lower bound of the
+log-likelihood whose gap is the divergence of the encoder from the posterior. For
+$q=\Nor(\mu,\diag(s^2))$ and $p=\Nor(0,I_k)$, $\KL(q\Vert p)=\frac12\sum_{j\le k}(\mu_j^2+s_j^2-1-\log
+s_j^2)$.
+
+\begin{theorem}[Optimal discriminator; Goodfellow et al.]\label{thm:obscnn:gan}
+Let $P_{\mathrm{data}}$ and $P_g$ be probability measures on $\Xc$ with densities
+$p_{\mathrm{data}}$, $p_g$ with respect to a $\sigma$-finite measure $\lambda$ (e.g.\
+$\lambda=P_{\mathrm{data}}+P_g$). For measurable $D\colon\Xc\to[0,1]$ let
+\[
+V(D):=\E_{X\sim P_{\mathrm{data}}}\log D(X)+\E_{X\sim P_g}\log(1-D(X))\in[-\infty,0].
+\]
+Then $V(D)\le V(D^*)$ for $D^*:=p_{\mathrm{data}}/(p_{\mathrm{data}}+p_g)$ (defined as $\frac12$
+where both densities vanish), with equality if and only if $D=D^*$ almost everywhere on
+$\{p_{\mathrm{data}}+p_g>0\}$, and
+\[
+V(D^*)=-\log4+2\,\mathrm{JS}(P_{\mathrm{data}}\Vert P_g),\qquad
+\mathrm{JS}(P\Vert Q):=\tfrac12\KL\big(P\Vert\tfrac{P+Q}2\big)+\tfrac12\KL\big(Q\Vert\tfrac{P+Q}2\big).
+\]
+Since $\mathrm{JS}\ge0$ with equality if and only if $P_g=P_{\mathrm{data}}$, the generator that
+minimizes $V(D^*)$ is the data law, with value $-\log4$.
+\end{theorem}
+
+\begin{proof}
+$V(D)=\int(p_{\mathrm{data}}\log D+p_g\log(1-D))\,\dd\lambda$, with a nonpositive integrand. For
+$a,b\ge0$ with $a+b>0$, the function $y\mapsto a\log y+b\log(1-y)$ on $[0,1]$ (with $0\log0=0$) has
+the unique maximizer $y=a/(a+b)$: it is $y=1$ if $b=0$, $y=0$ if $a=0$, and otherwise the zero of the
+derivative $a/y-b/(1-y)$ of a strictly concave function. Hence the integrand is maximized pointwise
+by $D^*$. Moreover $V(D^*)=\int p_{\mathrm{data}}\log\frac{p_{\mathrm{data}}}{p_{\mathrm{data}}+p_g}
++p_g\log\frac{p_g}{p_{\mathrm{data}}+p_g}\,\dd\lambda=\KL(P_{\mathrm{data}}\Vert\bar
+P)+\KL(P_g\Vert\bar P)-2\log2$ with $\bar P=\frac12(P_{\mathrm{data}}+P_g)$, which is finite; so
+$V(D)=V(D^*)$ forces the nonnegative difference of the integrands to vanish almost everywhere.
+Each divergence vanishes if and only if $P_g=P_{\mathrm{data}}$.
+\end{proof}
+
+\noindent If $P_{\mathrm{data}}$ and $P_g$ have disjoint supports, then $\mathrm{JS}=\log2$ and
+$V(D^*)=0$ whatever the distance between the supports; this motivates Wasserstein GANs. The same pointwise argument gives the
+variational bound behind $f$-GANs \cite{Nowozin2016}: for a convex $f\colon[0,\infty)\to\R$ with
+conjugate $f^*$, $f(u)\ge ut-f^*(t)$, so that for $P\ll Q$ with $u=\dd P/\dd Q$ and every measurable
+$\tau$ for which the expectations exist, $D_f(P\Vert Q):=\E_Qf(u)\ge\E_P\tau-\E_Qf^*(\tau)$; the GAN
+value is the case $f(u)=u\log u-(u+1)\log(u+1)$ (with $0\log0=0$) and $\tau=\log D$, for which
+$D_f=2\,\mathrm{JS}-\log4$. Wasserstein GANs \cite{Arjovsky2017} replace the divergence by
+$\Wass_1(P,Q)=\sup\{\E_Ph-\E_Qh:\Lip(h)\le1\}$ (Kantorovich--Rubinstein duality \cite{Villani2009}),
+with a norm-constrained critic. In the example of parallel lines of \cite{Arjovsky2017}, $Z\sim
+\Unif[0,1]$ and $P_\theta$ is the law of $(\theta,Z)\in\R^2$: then $\Wass_1(P_0,P_\theta)=\abs\theta$,
+since the coupling of $(0,Z)$ with $(\theta,Z)$ attains the lower bound $\E\abs{U_1-V_1}=\abs\theta$
+valid for every coupling of $U\sim P_0$, $V\sim P_\theta$, while for $\theta\ne0$ the supports are
+disjoint, $\mathrm{JS}(P_0\Vert P_\theta)=\log2$ and $\KL(P_0\Vert P_\theta)=\infty$. Along $\theta\to0$
+only $\Wass_1$ decreases, and only it gives a training signal for generators whose laws are
+concentrated on low-dimensional sets.
+
+\noindent\emph{Generation correctness.} \emph{``Observation encoding/decoding is not necessary for
+functionality, but is necessary for generation correctness''} \cite[p.~14]{FP}. We make generation
+correctness a distributional, sample-based criterion.
+
+\begin{corollary}[A certificate of generation correctness]\label{cor:obscnn:certificate}
+Let $k$ be a bounded characteristic kernel on $\Xc$ with $\bar k=\sup_xk(x,x)$, let
+$X_1,\dots,X_m\iidsim P$ be real data and $Y_1,\dots,Y_n\iidsim P_g$ generated data, independent of
+each other. With probability at least $1-\delta$,
+\[
+\sup_{\norm f_{\Hc_k}\le1}\abs{\E_Pf-\E_{P_g}f}=\MMD_k(P,P_g)\le\MMD_b+\sqrt{\bar k}\,
+\big(1+\sqrt{2\log(2/\delta)}\big)\big(m^{-1/2}+n^{-1/2}\big),
+\]
+where $\MMD_b=\norm{\hat\mu_P-\hat\mu_{P_g}}_{\Hc_k}$ is computed from the two samples; and
+$\MMD_k(P,P_g)=0$ if and only if $P_g=P$.
+\end{corollary}
+
+\begin{proof}
+Theorem~\ref{thm:obscnn:mmd}(a) and (c).
+\end{proof}
+
+\noindent The certificate holds in every dimension; its weakness is that of
+Example~\ref{ex:obscnn:mmd}: for a fixed kernel the certified discrepancy can be small although the
+laws differ visibly. A certificate in $\Wass_1$ would control all $1$-Lipschitz test functions, but
+the empirical measure of $N$ uniform points on $[0,1]^d$ is at $\Wass_1$-distance at least
+$c_dN^{-1/d}$ from the uniform law (Theorem~\ref{thm:count:deepsets}(e),
+Theorem~\ref{thm:continuum:wrate}), so a plug-in certificate of accuracy $\varepsilon$ needs
+$N\ge(c_d/\varepsilon)^d$ samples. The generation of videos of variable length from open-domain
+textual descriptions, close to the \emph{``generation of extensions of the environment''}
+\cite[p.~4]{FP} in its most literal form, is reported as an empirical result in
+\cite{Villegas2023}; score-based and diffusion models are treated in Section~\ref{sec:continuum}.
+
+\noindent\emph{Autoencoders.} \FP{} asks for representations \emph{``so that the representable
+target may be reconstructed and extended''} \cite[p.~5]{FP}; an autoencoder learns an encoder
+$E\colon\R^d\to\R^k$ and a decoder $D\colon\R^k\to\R^d$ that minimize the reconstruction error
+\cite{Michelucci2022}. In the linear case the solution is principal component analysis, and the
+minimizers are characterized completely. Let $\mathbf X\in\R^{N\times d}$ have rows
+$x_1^\top,\dots,x_N^\top$, let $\Sigma=\mathbf X^\top\mathbf X$ have eigenvalues
+$\lambda_1\ge\dots\ge\lambda_d\ge0$ with orthonormal eigenvectors $u_1,\dots,u_d$, let $1\le k<d$,
+$U_k=[u_1,\dots,u_k]$ and $\Pi_k=U_kU_k^\top$.
+
+\begin{theorem}[Linear autoencoders]\label{thm:obscnn:linae}
+For $E\in\R^{k\times d}$ and $D\in\R^{d\times k}$ let
+$\mathcal E(D,E)=\sum_{i\le N}\norm{x_i-DEx_i}^2=\norm{\mathbf X-\mathbf XE^\top D^\top}_F^2$.
+\textup{(a)} $\min_{D,E}\mathcal E(D,E)=\sum_{j>k}\lambda_j$, attained at $D=U_k$, $E=U_k^\top$.
+\textup{(b)} If $\lambda_k>\lambda_{k+1}$ and $\mathbf X$ has full column rank, then $(D,E)$ is a
+minimizer if and only if $DE=\Pi_k$, that is, if and only if $D=U_kG$ and $E=G^{-1}U_k^\top$ for an
+invertible $G\in\R^{k\times k}$.
+\end{theorem}
+
+\begin{proof}
+Let $P=DE$, a matrix of rank at most $k$, let $\mathcal W$ be its range and $\Pi_{\mathcal W}$ the
+orthogonal projection onto $\mathcal W$. As $Px_i\in\mathcal W$,
+\[
+\norm{x_i-Px_i}^2=\norm{x_i-\Pi_{\mathcal W}x_i}^2+\norm{\Pi_{\mathcal W}x_i-Px_i}^2\ge\norm{x_i-\Pi_{\mathcal W}x_i}^2,
+\]
+and $\sum_i\norm{x_i-\Pi_{\mathcal W}x_i}^2=\tr\Sigma-\tr(\Pi_{\mathcal W}\Sigma)$. With
+$\omega_j:=\norm{\Pi_{\mathcal W}u_j}^2\in[0,1]$ and $\sum_j\omega_j=\tr\Pi_{\mathcal W}\le k$,
+\[
+\tr(\Pi_{\mathcal W}\Sigma)-\sum_{j\le k}\lambda_j=\sum_{j\le k}\lambda_j(\omega_j-1)+\sum_{j>k}\lambda_j\omega_j
+\le\lambda_k\Big(\sum_{j\le k}\omega_j-k\Big)+\lambda_{k+1}\Big(k-\sum_{j\le k}\omega_j\Big)
+=-(\lambda_k-\lambda_{k+1})\Big(k-\sum_{j\le k}\omega_j\Big)\le0 .
+\]
+Hence $\mathcal E(D,E)\ge\tr\Sigma-\sum_{j\le k}\lambda_j=\sum_{j>k}\lambda_j$, with equality for
+$D=U_k$, $E=U_k^\top$; this proves (a). (b) If $\lambda_k>\lambda_{k+1}$ and $\mathcal E(D,E)$ is
+minimal, all inequalities are equalities: $\sum_{j\le k}\omega_j=k$ forces $\omega_j=1$, i.e.\
+$u_j\in\mathcal W$, for $j\le k$, so $\mathcal W=\operatorname{span}(u_1,\dots,u_k)$ by dimension and
+$\Pi_{\mathcal W}=\Pi_k$; and $Px_i=\Pi_kx_i$ for every $i$. Thus $P\mathbf X^\top=\Pi_k\mathbf X^\top$,
+and as the columns of $\mathbf X^\top$ span $\R^d$, $P=\Pi_k$. Conversely $DE=\Pi_k$ gives the
+minimal value. If $DE=\Pi_k$, then $\rank D=k$ and $\operatorname{range}D\supseteq
+\operatorname{range}\Pi_k$, so $\operatorname{range}D=\operatorname{range}U_k$ and $D=U_kG$ with
+$G=U_k^\top D$ invertible; then $U_kGE=U_kU_k^\top$ gives $GE=U_k^\top$.
+\end{proof}
+
+\noindent Part (a) is the empirical form of Theorem~\ref{thm:highdim:pod}: $\mathbf XE^\top D^\top$ has
+rank at most $k$, so by the Eckart--Young--Schmidt theorem \cite{EckartYoung1936} its squared
+distance from $\mathbf X$ is at least $\sum_{j>k}\sigma_j(\mathbf X)^2=\sum_{j>k}\lambda_j$; the
+description (b) of all minimizers is not contained in that theorem. For centred data $\Pi_k$ projects
+onto the top-$k$ principal subspace, and the code $Ex=G^{-1}U_k^\top x$ is determined only up to $G$: a
+linear autoencoder identifies the principal subspace, not the principal directions.
+
+\noindent\emph{Observing beyond the plain.} \FP{} expects that \emph{``Results in deep generative
+network will serve as a basis for observing beyond the plain''} \cite[p.~14]{FP}. What a fitted
+generative model asserts outside the region where the data live is not determined by the data.
+
+\begin{proposition}[Likelihood does not identify extrapolation]\label{prop:obscnn:extrapolation}
+Let $P$ have density $p$ with respect to a $\sigma$-finite measure $\lambda$ on $\Xc$, let
+$S=\{p>0\}$, and let models $Q$ have densities $q$. Then $\KL(P\Vert Q)=\int_Sp\log(p/q)\,\dd\lambda$
+and $\E_P\log q(X)$ depend on $q$ only through its restriction to $S$, and so, with probability one,
+does the log-likelihood $\sum_{i\le N}\log q(X_i)$ of a sample from $P$. If $Q(S)>0$ and
+$Q_S:=Q(\cdot\cap S)/Q(S)$, then $\KL(P\Vert Q_S)=\KL(P\Vert Q)+\log Q(S)\le\KL(P\Vert Q)$: among models
+that agree on $S$ up to normalization, the forward divergence prefers the one without mass outside
+$S$, and given that mass it is indifferent to its distribution outside $S$.
+\end{proposition}
+
+\begin{proof}
+The integrand $p\log(p/q)$ vanishes off $S$, and $P(S)=1$, so almost surely all $X_i\in S$. $Q_S$ has
+density $q\ind_S/Q(S)$, so $\KL(P\Vert Q_S)=\int_Sp\log\frac{pQ(S)}q\,\dd\lambda=\KL(P\Vert Q)+\log
+Q(S)$, and $\log Q(S)\le0$.
+\end{proof}
+
+\noindent Two generators that agree on the support of the data and differ outside it have the same
+likelihood and the same forward divergence. What a deep generative network asserts ``beyond the
+plain'' is therefore determined by its architecture and training procedure, i.e.\ by an inductive
+bias, and can only be checked with new data from the region in question; the proposition is neutral
+on whether a given bias extrapolates well.
+
+\Para{Variation over the count of data-nodes and high dimensionality.} Here the data-nodes are
+pixels and grid sites, time steps, tokens, views and the indices of a loss tensor; the dimension is
+that of a field, a patch, a token or a view.
+
+(R1) For fixed $n$, a CombPer-symmetric loss tensor of order $m$ has $\binom{n+m-1}m$ distinct
+entries (Proposition~\ref{prop:obscnn:combpercount}), all estimated within
+$b\big((m\log\frac{e(n+m-1)}m+\log\frac2\delta)/(2N)\big)^{1/2}$; the obs-CNN tree of depth $m$ has
+$k^m$ leaves but $mkK^r$ shared weights (Proposition~\ref{prop:obscnn:treelearning}); and three views
+identify a latent class model, two do not (Proposition~\ref{prop:obscnn:latentclass}). (R2) A
+convolutional layer has $C_oC_iK^r+C_o$ parameters for every grid size $\abs G=M^r$
+\cite[Proposition~3.4]{FF1}, a dense layer from $\R^d$ to $\R^{m_1}$ has $m_1(d+1)$; the Rademacher
+bounds $R/\sqrt N$ and $2BR/\sqrt N$ of Theorem~\ref{thm:obscnn:sharing} and
+Corollary~\ref{cor:obscnn:cnn} do not depend on $\abs G$; a recurrent network has $m^2+md_x+m$
+parameters for every length $T$ and the Conv3D--RNN $C_oC_iK_tK^2+C_o+m^2+mC_o+m$ for every frame
+size and length (Example~\ref{ex:obscnn:conv3drnn}); an attention block has $Hd(2d_k+d_v)+Hd_vd$
+attention parameters for every number $n$ of tokens, at the cost $O(n^2)$ per head. CombPer counts
+are polynomial in $n$ for fixed $m$, $\binom{n+m-1}m\sim n^m/m!$, the sample size for uniform
+estimation grows like $m\log(en/m)$, and for $m=n$ the count grows like $4^n$ up to a polynomial
+factor. (R3) Attention is a function of the empirical measure of the tokens
+(Proposition~\ref{prop:obscnn:attmeasure}(a)), so $\E\norm{A_q(P_n)-A_q(P)}\le2R_ve^{2\norm qR}/\sqrt n$
+holds conditionally on a random number $n$ of \iid\ tokens independent of them. (R4) For a stream of
+tokens, numerator and denominator of \eqref{eq:obscnn:attmeasure} are updated in $O(d_k+d_v)$
+operations per token; for a stream of observations, real-time recurrent learning updates the
+gradient online with memory $\Theta(m^3)$, while back-propagation through time needs memory $O(mt)$
+at time $t$ (Theorem~\ref{thm:obscnn:rtrl}). (R5) Attention at a query extends uniquely and
+continuously to every probability measure of key--value pairs, with Lipschitz constant $L_q$ in
+$\Wass_1$ (Proposition~\ref{prop:obscnn:attmeasure}(b)); a continuum of nodes is summarized by its
+kernel mean embedding, estimated at the rate $\sqrt{\bar k/N}(1+\sqrt{2\log(1/\delta)})$
+(Proposition~\ref{prop:obscnn:rkhs}).
+
+(D1) For fixed dimension all results apply with constants that do not matter. (D2) As $d\to\infty$
+with $d/N\to\gamma$, the norm-based bounds of \S\thesection.5 stay free of $d$ given the input radius
+$R$, which may grow like $\sqrt d$, while bounds through the number of weights grow with $d$
+(Theorem~\ref{thm:obscnn:vc}); the sample canonical correlation equals $1$ once $d_1+d_2>N$
+(Proposition~\ref{prop:obscnn:ccahd}); the deviations of $\MMD_b$ and $\widehat\HSIC$ are free of $d$,
+but for a unit mean shift between Gaussians $\MMD^2_{k_h}=2\cdot3^{-d/2}(1-e^{-1/6})$ for $h=1$, and
+it approaches $e^{-1}/d$ for $h^2=d$ (Example~\ref{ex:obscnn:mmd}), so that the sample size at which
+the bound of Theorem~\ref{thm:obscnn:mmd}(c) falls below the signal grows linearly in $d$; the sample
+complexity of spectral learning of hidden Markov models has no explicit dependence on the number $d$
+of symbols \cite{HsuKakadeZhang2012}; and a linear autoencoder identifies the top-$k$ principal
+subspace of the sample, whose relation to the population subspace in the proportional regime is the
+subject of Section~\ref{sec:highdim}. (D3) For Hilbert-space or function-valued data, kernel mean
+embeddings, $\MMD$ and $\HSIC$ apply verbatim with Gaussian kernels, which are positive definite on
+every Hilbert space; Theorem~\ref{thm:obscnn:infonce} holds for views in Polish spaces and
+Theorems~\ref{thm:obscnn:elbo} and~\ref{thm:obscnn:gan} on measurable spaces; the attention rate of
+Proposition~\ref{prop:obscnn:attmeasure}(c) does not involve $d_k$ or $d_v$; and the certificate of
+Corollary~\ref{cor:obscnn:certificate} holds for images, videos and functions alike, while plug-in
+certificates in $\Wass_1$ deteriorate like $N^{-1/d}$.

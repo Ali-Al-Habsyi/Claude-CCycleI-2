@@ -51,13 +51,13 @@ labels or coordinates are acquired (Definition~\ref{def:lenses:lens}). The bluep
 directed graph of learnable modules with typed arrows, a data pipeline whose closed loop
 ``observe, learn'' makes the acquisition of data \emph{adaptive} (Definition~\ref{def:lenses:architecture},
 Figure~\ref{fig:lenses:blueprint}, Proposition~\ref{prop:lenses:adaptive}). Sharpening a lens and
-choosing an optimal lens are the design problems of compressed sensing (\thesection.3) and of optimal
-experimental design (\thesection.4); asking the right questions is active learning (\thesection.5);
-explainability and the worth of individual readings are measured by Shapley values (\thesection.6);
+choosing an optimal lens are the design problems of compressed sensing (\S\thesection.3) and of optimal
+experimental design (\S\thesection.4); asking the right questions is active learning (\S\thesection.5);
+explainability and the worth of individual readings are measured by Shapley values (\S\thesection.6);
 simulations, mirages, settings of sure expected functionality and setting-distances are importance
-weighting and domain adaptation (\thesection.7); encodings that lose information, and the choice
-between a setting-encoding network and interpretation after encoding, are the subject of \thesection.8;
-and \thesection.9 shows how all of this depends on the number of lenses and on the dimension. The
+weighting and domain adaptation (\S\thesection.7); encodings that lose information, and the choice
+between a setting-encoding network and interpretation after encoding, are the subject of \S\thesection.8;
+and \S\thesection.9 shows how all of this depends on the number of lenses and on the dimension. The
 decision theory of lenses (the Blackwell order, sufficiency, the value of a lens in a market,
 rational inattention) is developed in \FFI\ and \FFII; we cite it by number and develop the
 data-scientific side.
@@ -243,7 +243,7 @@ indicate the further links described in the legend, and the dots indicate extens
 \label{fig:lenses:blueprint}
 \end{figure}
 
-\begin{table}[htbp]
+\begin{table}[!tb]
 \centering\small
 \begin{tabular}{|>{\raggedright\arraybackslash}p{3.1cm}|>{\raggedright\arraybackslash}p{2.6cm}|>{\raggedright\arraybackslash}p{7.6cm}|}
 \hline
@@ -253,7 +253,7 @@ Link of \cite[pp.~2--3]{FP} & Types ($\to$ / $\leftarrow$) & Reading as a data p
 interpretation / representation &
 the learner acquires readings of the world by lenses
 (Definition~\ref{def:lenses:lens}) and returns an encoding; information lost by encodings:
-\thesection.8\\
+\S\thesection.8\\
 \hline
 (2), (3) cross-DL $\leftrightarrows$ Learner-calibration DRL
 $\leftrightarrows$ Scoper &
@@ -264,7 +264,7 @@ configuration of learners: Section~\ref{sec:config}\\
 (4) (simulated) World $\leftrightarrows$ Walker DRL &
 interpretation / navigation &
 the walker reads the (simulated) world and chooses where to look next:
-sequential sampling designs, Proposition~\ref{prop:lenses:adaptive}, active learning (\thesection.5),
+sequential sampling designs, Proposition~\ref{prop:lenses:adaptive}, active learning (\S\thesection.5),
 Section~\ref{sec:walker}\\
 \hline
 (5) Walker DRL $\leftrightarrows$ Walker-calibration DRL &
@@ -275,17 +275,17 @@ as for (2) and (3)\\
 $\leftrightarrows$ DGN &
 inspection / correction &
 a generator or a calibrated simulator is evaluated on held-out real data
-and its parameters are corrected: discrepancies of \thesection.7 and Section~\ref{sec:obscnn}\\
+and its parameters are corrected: discrepancies of \S\thesection.7 and Section~\ref{sec:obscnn}\\
 \hline
 (9) settings $\leftrightarrows$ learners &
 (no entry in Legend One) &
 simulated settings serve as training distributions of learners: domain
-adaptation and domain randomization, \thesection.7\\
+adaptation and domain randomization, \S\thesection.7\\
 \hline
 $\ast\ast$, $\ast\ast\ast$, $\ast\ast\ast\ast$ &
 navigation and interpretation; representation &
 the walker navigates over Reality and interprets it; the settings
-represent Reality and the learners represent Cross-DL: \thesection.5 and \thesection.7\\
+represent Reality and the learners represent Cross-DL: \S\thesection.5 and \S\thesection.7\\
 \hline
 \end{tabular}
 \caption{Legend One of \cite[p.~3]{FP} read as a data pipeline. The types are those of the legend;
@@ -1258,3 +1258,266 @@ it moves from $0.1$ to $0.357$, and weighting the augmented data by $1/w_r$ rest
 hypothesis with risk $\varepsilon$ on the randomized mixture has risk above $10\varepsilon$ on at most a
 fraction $0.1$ of the simulators, but (a) says nothing about the real setting unless it is close to some
 $P_\zeta$ in the sense of Theorem~\ref{thm:lenses:domain} or of $\Wass_1$.
+
+\Para{\thesection.8. Encodings, information loss and the setting-encoding network.} An \emph{encoding} is
+a measurable map $r\colon\Xc\to\mathcal K$ from the readings of a lens to a standard Borel space $\mathcal K$
+of codes, and a \emph{decoder} (an interpreter) is a measurable map $g\colon\mathcal K\to\hat\Yc$ that
+predicts the target from the code; Stage~1 deployment of \FP\ finds the encoding and Stage~2 deployment
+learns on it \cite[p.~4]{FP}. We restate the facts proved in \FFI\ and \FFII\ at the level of laws,
+writing $X$ for the reading and $Y$ for the target ($O$ and $\Df$ there).
+
+\begin{proposition}[Information loss of an encoding; restated]\label{prop:lenses:infoloss}
+Let $(X,Y)$ be a random element of $\Xc\times\Yc$, both standard Borel, let $r\colon\Xc\to\mathcal K$ be an
+encoding, and for a Polish action space $\Ac$ and a measurable loss $\lambda\colon\Yc\times\Ac\to[0,\infty]$
+let $\Risk^\ast_\lambda(X)$ and $\Risk^\ast_\lambda(r(X))$ be the Bayes risks over randomized decision rules
+(Markov kernels) based on $X$ and on $r(X)$.
+\begin{enumerate}
+\item[(a)] $\Risk^\ast_\lambda(r(X))\ge\Risk^\ast_\lambda(X)$: the code is a garbling of the reading
+\cite[Theorem~2.9]{FF2}.
+\item[(b)] Equality holds for every Polish $\Ac$ and every such $\lambda$ if and only if $r$ is
+\emph{sufficient}, $Y\perp X\mid r(X)$ \cite[Proposition~2.19]{FF1}.
+\item[(c)] (Log loss.) If $\Yc$ is countable and $H(Y)<\infty$, the Bayes risks of predicting $Y$ by a
+probability vector $q$ under the loss $-\log q(Y)$ are $H(Y\mid X)$ and $H(Y\mid r(X))$, and
+$H(Y\mid r(X))-H(Y\mid X)=I(Y;X)-I(Y;r(X))=I(Y;X\mid r(X))$ \cite[Proposition~2.30(b)]{FF1}; this excess
+vanishes if and only if $Y\perp X\mid r(X)$ \cite[Theorem~2.30(b)]{FF2}, so the log loss detects every
+loss of information.
+\item[(d)] (Squared loss.) If $\Yc=\R^q$ and $\E\abs Y^2<\infty$, then for every measurable $g\colon\mathcal
+K\to\R^q$ with $\E\abs{g(r(X))}^2<\infty$ the risk $\E\abs{Y-g(r(X))}^2$ is the sum of the Bayes risk
+$\E\abs{Y-\E[Y\mid X]}^2$, the excess Bayes risk $\E\abs{\E[Y\mid X]-\E[Y\mid r(X)]}^2$ of the encoding and the
+Stage-2 error $\E\abs{\E[Y\mid r(X)]-g(r(X))}^2$ \cite[Theorem~2.32]{FF2}, \cite[Proposition~2.30(a)]{FF1}.
+\item[(e)] (Bounded loss.) If $\lambda$ takes values in $[0,1]$, then $0\le\Risk^\ast_\lambda(r(X))-
+\Risk^\ast_\lambda(X)\le\sqrt{I(Y;X\mid r(X))/2}$ \cite[Proposition~2.30(c)]{FF1}.
+\end{enumerate}
+We do not reproduce the proofs.
+\end{proposition}
+
+A sufficient code with $q$ values forces $I(Y;X)\le\log q$, so no binary code is sufficient when
+$I(Y;X)>\log2$ \cite[Corollary~2.21]{FF1} (\emph{``more information than mere binary encoding''}
+\cite[p.~5]{FP}; numbers in \cite[Example~2.33]{FF2}). Decisions need only a sufficient code, whereas generating readings with the
+correct joint law with the target needs, in addition, the conditional law of the reading given the code
+\cite[Proposition~2.28]{FF1}, \cite[Proposition~2.34]{FF2}: the formal content of \emph{``Observation
+encoding/decoding is not necessary for functionality, but is necessary for generation correctness''}
+\cite[p.~14]{FP}. By (a) and (b), no encoding, fixed or learned, beats the raw reading at the level of
+laws \cite[Remark~2.33]{FF1}, and an encoder learned on independent data adds to its information loss the
+estimation error $\sqrt{2\log(2M/\delta)/N}$ of a class of $M$ decoders \cite[Theorem~2.31]{FF1}. The question
+\emph{``would a setting-encoding network be better than interpretation after encoding?''} \cite[p.~9]{FP}
+is therefore statistical. We use the notation of Definition~\ref{def:prelim:learning}, $\ell_h(x,y)=
+\ell(h(x),y)$, and the loss class $\ell_\Hc=\{\ell_h:h\in\Hc\}$.
+
+\begin{theorem}[Setting-encoding network versus interpretation after encoding]\label{thm:lenses:composed}
+Let $(X,Y)\sim P$ on $\Zc=\Xc\times\Yc$, let $\ell\colon\hat\Yc\times\Yc\to[0,\infty)$ be a measurable loss,
+let $\mathcal E$ be a nonempty set of encodings $r\colon\Xc\to\mathcal K$ with $r_0\in\mathcal E$, let $\mathcal G$
+be a nonempty set of decoders $g\colon\mathcal K\to\hat\Yc$, and let
+\[
+\Hc_{r_0}=\{g\circ r_0:g\in\mathcal G\}\subseteq\Hc_{\mathcal E}=\{g\circ r:g\in\mathcal G,\ r\in\mathcal E\}
+\]
+be the classes of interpretation after the fixed encoding $r_0$ and of a setting-encoding network, whose
+encoder is learned together with its decoder.
+\begin{enumerate}
+\item[(a)] (Approximation.) $\Risk^\ast_{P,\Hc_{\mathcal E}}\le\Risk^\ast_{P,\Hc_{r_0}}$ and
+$\Risk^\ast_{P,\Hc_{r_0}}\ge\Risk^\ast_P(r_0)\ge\Risk^\ast_P$, where $\Risk^\ast_P(r_0)=\inf_g\Risk_P(g\circ r_0)$,
+the infimum over all measurable $g\colon\mathcal K\to\hat\Yc$, is the Bayes risk of the code.
+\item[(b)] (Estimation.) Let $\ell$ take values in $[0,1]$, and let $\ell_{\Hc_{r_0}}$ and $\ell_{\Hc_{\mathcal E}}$
+satisfy condition (PM) of Section~\ref{sec:prelim} (for instance, $\mathcal G$ and $\mathcal E$ countable).
+Then $\Rad_N(\ell_{\Hc_{r_0}})\le\Rad_N(\ell_{\Hc_{\mathcal E}})$, and for $\Hc\in\{\Hc_{r_0},\Hc_{\mathcal E}\}$,
+every empirical risk minimizer $\hat h$ over $\Hc$ and every $\delta\in(0,1)$, with probability at least
+$1-\delta$,
+\begin{equation}\label{eq:lenses:composed}
+\Risk_P(\hat h)-\Risk^\ast_P\le\bigl(\Risk^\ast_{P,\Hc}-\Risk^\ast_P\bigr)+2\Rad_N(\ell_\Hc)+
+2\sqrt{\frac{\log(2/\delta)}{2N}} .
+\end{equation}
+\item[(c)] (Finite classes.) If $\ell$ takes values in $[0,1]$ and $\mathcal G$, $\mathcal E$ are finite, then
+$\Rad_N(\ell_{\Hc_{r_0}})\le\sqrt{2\log\abs{\mathcal G}/N}$ and $\Rad_N(\ell_{\Hc_{\mathcal E}})\le
+\sqrt{2\log(\abs{\mathcal G}\abs{\mathcal E})/N}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(a) Taking $r=r_0$ shows $\Hc_{r_0}\subseteq\Hc_{\mathcal E}$, and an infimum over a larger set is smaller.
+Every $h\in\Hc_{r_0}$ is of the form $g\circ r_0$ with a measurable $g$, so $\Risk_P(h)\ge\Risk^\ast_P(r_0)$,
+and every such $g\circ r_0$ is a measurable map $\Xc\to\hat\Yc$, so $\Risk^\ast_P(r_0)\ge\Risk^\ast_P$.
+
+(b) For every sample $s$ and every sign vector, the supremum defining $\hat\Rad_s$ is taken over the
+smaller set for $\ell_{\Hc_{r_0}}\subseteq\ell_{\Hc_{\mathcal E}}$; averaging gives the first claim. Let
+$\epsilon_N=\sqrt{\log(2/\delta)/(2N)}$, let $\eta>0$, and choose $h_\eta\in\Hc$ with $\Risk_P(h_\eta)\le
+\Risk^\ast_{P,\Hc}+\eta$, which is possible because the risks lie in $[0,1]$. Theorem~\ref{thm:prelim:rademacher},
+applied to $\ell_\Hc$ at level $\delta/2$, and Hoeffding's inequality \cite{Hoeffding1963} for the \iid\
+variables $\ell_{h_\eta}(Z_i)\in[0,1]$ give an event $E_\eta$ of probability at least $1-\delta$ on which
+$\sup_{f\in\ell_\Hc}(Pf-P_Nf)\le2\Rad_N(\ell_\Hc)+\epsilon_N$ and $P_N\ell_{h_\eta}-P\ell_{h_\eta}\le\epsilon_N$. On
+$E_\eta$, since $\hat h$ minimizes the empirical risk,
+\begin{align*}
+\Risk_P(\hat h)&\le\eRisk_N(\hat h)+2\Rad_N(\ell_\Hc)+\epsilon_N\le\eRisk_N(h_\eta)+2\Rad_N(\ell_\Hc)+\epsilon_N\\
+&\le\Risk^\ast_{P,\Hc}+\eta+2\Rad_N(\ell_\Hc)+2\epsilon_N .
+\end{align*}
+The event $E=\limsup_kE_{1/k}$ satisfies $\Prob(E)\ge\limsup_k\Prob(E_{1/k})\ge1-\delta$, and on $E$ the
+display holds with $\eta=1/k$ for infinitely many $k$, hence with $\eta=0$; subtracting $\Risk^\ast_P$ gives
+\eqref{eq:lenses:composed}.
+
+(c) For a sample $s=(z_1,\dots,z_N)$, the set $A=\{(\ell_h(z_i))_{i\le N}:h\in\Hc\}\subseteq[0,1]^N$ has at most
+$\abs\Hc$ elements, each of Euclidean norm at most $\sqrt N$, so Lemma~\ref{lem:prelim:massart} gives
+$\hat\Rad_s(\ell_\Hc)\le\sqrt N\sqrt{2\log\abs\Hc}/N=\sqrt{2\log\abs\Hc/N}$; moreover $\abs{\Hc_{r_0}}\le\abs{\mathcal
+G}$ and $\abs{\Hc_{\mathcal E}}\le\abs{\mathcal G}\abs{\mathcal E}$.
+\end{proof}
+
+The composed class is preferable when its gain in approximation,
+$\Risk^\ast_{P,\Hc_{r_0}}-\Risk^\ast_{P,\Hc_{\mathcal E}}$, which contains the information lost by the fixed
+code, exceeds its additional price of estimation. By (c) and $\sqrt{a+b}-\sqrt a\le\sqrt b$, the bound
+\eqref{eq:lenses:composed} for $\Hc_{\mathcal E}$ exceeds that for $\Hc_{r_0}$ in its complexity term by at
+most $2\sqrt{2\log\abs{\mathcal E}/N}$: choosing among $d$ candidate encodings, for instance among the $d$
+coordinates of a reading, costs a number of examples of order $\log d$. In the following example each
+choice wins.
+
+\begin{example}[Each choice can win]\label{ex:lenses:composed}
+Let $X$ be uniform on $\{0,1\}^d$ and $Y=X_{j^\ast}\oplus B$ with $B\sim\Ber(\eta)$ independent of $X$,
+$\eta\in(0,\frac12)$, and take the 0--1 loss, the coordinate lenses $r_j(x)=x_j$, $\mathcal E=\{r_1,\dots,
+r_d\}$, $r_0=r_1$, and $\mathcal G=\{z\mapsto z,\ z\mapsto1-z\}$. The Bayes classifier $x_{j^\ast}$ has risk
+$\eta$, $1-x_{j^\ast}$ has risk $1-\eta$, and the other $2d-2$ classifiers of $\Hc_{\mathcal E}$ have risk $\frac12$.
+Let $N$ be odd, so that $x_j$ and $1-x_j$ never tie, and break ties between coordinates uniformly at
+random. The error counts $K\sim\Bin(N,\eta)$ of $x_{j^\ast}$ and $M_j\sim\Bin(N,\frac12)$ of $x_j$, $j\ne j^\ast$,
+are independent, because given $(X_{ij^\ast},B_i)_{i\le N}$ the other coordinates are independent fair bits,
+and the composed minimizer picks a coordinate that minimizes $\min(M_j,N-M_j)$, respectively
+$\min(K,N-K)$; its expected excess risk is thus a finite sum, which we computed exactly with python3 and
+confirmed by simulating $2\cdot10^4$ complete data sets. Let $\eta=0.1$, $N=25$ and $d=1000$. (A) If
+$j^\ast=1$, the fixed code is sufficient; interpretation after encoding errs only if $K\ge13$, with
+expected excess risk $0.8\,\Prob(K\ge13)=1.3\cdot10^{-7}$, whereas the setting-encoding network picks a
+spurious coordinate with probability $0.167$ and has expected excess risk $0.0669$: the fixed encoding
+wins. (B) If $j^\ast=2$, the fixed code reads an irrelevant coordinate and interpretation after encoding
+has the excess risk $0.4$ whatever the sample, whereas the setting-encoding network has, by symmetry,
+the expected excess risk $0.0669$: it wins. Its expected excess risk is $0.00055$ for $N=51$, and $0.154$
+and $0.332$ for $N=25$ and $d=10^4,10^6$: it needs a sample size growing with $\log d$. Its bound
+$2\sqrt{2\log(2d)/N}+2\sqrt{\log(2/\delta)/(2N)}$ from Theorem~\ref{thm:lenses:composed} is $2.10$ for $N=25$,
+$d=1000$ and $\delta=0.05$, and it falls below $0.4$, certifying (B), only from $N=691$ on: the guarantee
+is conservative, the phenomenon is not.
+\end{example}
+
+\Para{The information bottleneck.} When $I(Y;X)<\infty$, the information bottleneck of Tishby, Pereira
+and Bialek \cite{Tishby1999} chooses a randomized code $T$ of $X$, with $T\perp Y\mid X$, by minimizing
+$I(X;T)-\beta I(Y;T)$ for a $\beta>0$: a trade-off between the compression $I(X;T)$ and the relevance
+$I(Y;T)\le\min\{I(Y;X),I(X;T)\}$. For $\beta\le1$ constant codes are optimal, for $\beta<1$ every optimal code
+is independent of $X$, and among codes without information loss the posterior $\Prob(Y\in\cdot\mid X)$
+minimizes the compression \cite[Proposition~2.29]{FF1}. The bottleneck is a criterion on laws,
+Theorem~\ref{thm:lenses:composed} one on samples.
+
+\Para{\thesection.9. Many lenses and high dimension.} Let a parameter $\theta$ (the encounter $\Df$) be
+read by $n$ lenses, one per data-node, with readings $y_1,\dots,y_n$ conditionally independent given
+$\theta$. Fisher information adds: under the differentiability and integrability conditions of
+\cite[Proposition~2.71]{FF2}, lenses with Fisher informations $\mathcal I_v(\theta)$ have together the Fisher
+information $\sum_{v\le n}\mathcal I_v(\theta)$, and a random, observed number $\mathsf n$ of nodes with a
+$\theta$-free law and readings \iid\ given $\mathsf n$ has the information $\E[\mathsf n]\,\mathcal I_1(\theta)$
+\cite[Proposition~2.71(a),(b)]{FF2}. Mutual information about a common parameter does not add.
+
+\begin{proposition}[Information of many lenses]\label{prop:lenses:many}
+Let $\theta,y_1,\dots,y_n$ be random elements of standard Borel spaces, with $y_1,\dots,y_n$ conditionally
+independent given $\theta$, and $y_{<v}=(y_1,\dots,y_{v-1})$.
+\begin{enumerate}
+\item[(a)] $I(\theta;y_v\mid y_{<v})\le I(\theta;y_v)$ for every $v$, and $I(\theta;y_{1:n})\le\sum_{v\le n}I(\theta;y_v)$
+in $[0,\infty]$.
+\item[(b)] If $I(\theta;y_{1:n})<\infty$, then $I(\theta;y_v\mid y_{<v})=I(\theta;y_v)-I(y_v;y_{<v})$, hence
+\[
+I(\theta;y_{1:n})=\sum_{v\le n}I(\theta;y_v)-\sum_{2\le v\le n}I(y_v;y_{<v}),
+\]
+and equality holds in (a) if and only if $y_1,\dots,y_n$ are independent.
+\item[(c)] (Gaussian lenses.) Let $\theta\sim\Nor(0,\Sigma_0)$ on $\R^d$ with $\Sigma_0\succ0$, and $y_v=\Phi_v\theta+
+e_v$ with $\Phi_v\in\R^{m_v\times d}$ and independent $e_v\sim\Nor(0,\sigma_v^2I_{m_v})$, independent of $\theta$.
+Then the posterior law of $\theta$ given $y_{1:n}$ is Gaussian with precision $\Sigma_0^{-1}+S$, $S=\sum_{v\le
+n}\sigma_v^{-2}\Phi_v^\top\Phi_v$: posterior precisions add. Moreover
+$I(\theta;y_{1:n})=\frac12\log\det(I_d+\Sigma_0^{1/2}S\Sigma_0^{1/2})$.
+\item[(d)] (Identical lenses.) If $d=1$, $\Sigma_0=\tau^2$, $\Phi_v=1$ and $\sigma_v=\sigma$ for all $v$, then, with
+the signal-to-noise ratio $s=\tau^2/\sigma^2>0$, the posterior variance is $\tau^2/(1+ns)$,
+\[
+I(\theta;y_{1:n})=\tfrac12\log(1+ns)<\tfrac n2\log(1+s)=\sum_{v\le n}I(\theta;y_v)\qquad(n\ge2),
+\]
+and the $n$-th lens adds $I(\theta;y_n\mid y_{<n})=\frac12\log\bigl(1+\frac s{1+(n-1)s}\bigr)\le\frac
+s{2(1+(n-1)s)}$ nats.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) The chain rule \cite[Lemma~1.35(b)]{FF2}, applied to $I(y_v;(y_{<v},\theta))$ in the two orders of the
+pair, gives
+\[
+I(y_v;y_{<v})+I(\theta;y_v\mid y_{<v})=I(y_v;(y_{<v},\theta))=I(\theta;y_v)+I(y_v;y_{<v}\mid\theta)=I(\theta;y_v),
+\]
+because $I(y_v;y_{<v}\mid\theta)=0$ by conditional independence (same lemma). As $I(y_v;y_{<v})\ge0$, the
+first claim follows, and the chain rule $I(\theta;y_{1:n})=\sum_vI(\theta;y_v\mid y_{<v})$ gives the second.
+(b) By the display in (a) and data processing \cite[Lemma~1.36]{FF2}, $I(y_v;y_{<v})\le I(\theta;y_v)\le
+I(\theta;y_{1:n})<\infty$, so the display may be solved for $I(\theta;y_v\mid y_{<v})$; this is the gain identity of
+\cite[Theorem~10.30]{FF1}, and summing over $v$ gives the formula. Equality in (a) holds if and only if
+$I(y_v;y_{<v})=0$, i.e.\ $y_v$ is independent of $y_{<v}$, for every $v\ge2$, and by induction over $v$ this
+is the mutual independence of $y_1,\dots,y_n$.
+(c) The joint density of $(\theta,y_{1:n})$ is proportional to $\exp(-\frac12\theta^\top\Sigma_0^{-1}\theta-\frac12
+\sum_v\sigma_v^{-2}\abs{y_v-\Phi_v\theta}^2)$, which as a function of $\theta$ equals $\exp(-\frac12\theta^\top
+(\Sigma_0^{-1}+S)\theta+\theta^\top b)$ times a function of $y_{1:n}$, with $b=\sum_v\sigma_v^{-2}\Phi_v^\top y_v$; this is
+a Gaussian density with precision $\Sigma_0^{-1}+S$. The rescaled readings $\sigma_v^{-1}y_v$, a bijective
+function of $y_{1:n}$, form the lens of Theorem~\ref{thm:lenses:design}(i) with the stacked design of rows
+$\sigma_v^{-1}\Phi_v$ and unit noise variance, whose Gram matrix is $S$; this gives the information.
+(d) In (c), $S=n/\sigma^2$, so the posterior variance is $(\tau^{-2}+n\sigma^{-2})^{-1}=\tau^2/(1+ns)$ and
+$I(\theta;y_{1:n})=\frac12\log(1+ns)$; each lens alone has $\frac12\log(1+s)$. For $n\ge2$ the binomial theorem
+gives $(1+s)^n\ge1+ns+\binom n2s^2>1+ns$. The gain of the $n$-th lens is $\frac12\log\frac{1+ns}{1+(n-1)s}$, and
+$\log(1+u)\le u$ gives the bound.
+\end{proof}
+
+For $s=1$, ten lenses give $\frac12\log11=1.199$ nats ($1.730$ bits) about $\theta$, not the $5\log2=3.466$
+nats ($5$ bits) of their separate informations, and a hundred lenses give $2.308$ nats against $34.66$; the
+redundancy $\sum_vI(y_v;y_{<v})$ of (b) is $2.267$ and $32.35$ nats, and the second, tenth and hundredth lens
+add $0.2027$, $0.0477$ and $0.00498$ nats, below the bounds $0.25$, $0.05$ and $0.005$ of (d). Lenses
+reading independent components of $\theta$ attain equality in (a) \cite[Theorem~11.52(c)]{FF2}.
+
+In high dimension, importance weighting degrades geometrically. If $Q=\bigotimes_{j\le d}Q_j$ and
+$P=\bigotimes_{j\le d}P_j$ with $Q_j\ll P_j$, then $w=\dd Q/\dd P$ is the product of the weights
+$w_j=\dd Q_j/\dd P_j$ of the coordinates, which are independent under $P$, so $1+\chi^2(Q\Vert P)=\E_Pw^2=
+\prod_{j\le d}\E_{P_j}w_j^2=\prod_{j\le d}(1+\chi^2(Q_j\Vert P_j))$. A shift of the mean of each of $d$ independent standard Gaussian coordinates by $\mu=(\log1.1)^{1/2}=0.309$
+has $1+\chi^2(Q_j\Vert P_j)=e^{\mu^2}=1.1$, so the variance bound $N\Var T_N\le1+\chi^2(Q\Vert P)$ of
+Lemma~\ref{lem:lenses:iw}(b) is $2.59$ for $d=10$, $117.4$ for $d=50$ and $1.38\cdot10^4$ for $d=100$: the
+effective sample size $N/(1+\chi^2)$ (\S\thesection.7) decays exponentially in the dimension.
+
+\Para{Variation over the count of data-nodes and high dimensionality.} (R1) For a fixed number $n$ of
+lenses that are conditionally independent given the parameter, mutual information is subadditive, with
+equality for independent readings (Proposition~\ref{prop:lenses:many}), and Fisher
+information is additive \cite[Proposition~2.71(a)]{FF2}; the greedy choice of $k$ among $n$ candidate Gaussian lenses is
+$(1-1/e)$-optimal with $O(knd^2)$ operations (Algorithm~\ref{alg:lenses:greedy}); and the closed loop of an
+architecture (Algorithm~\ref{alg:lenses:loop}) collects adaptive data, whose sample means need the
+correction of Proposition~\ref{prop:lenses:adaptive}(b). (R2) Several bounds are uniform in $n$: the
+information-gain bound \eqref{eq:lenses:igbound} holds for every number of readings and every sequential
+design; \eqref{eq:lenses:domain} and Proposition~\ref{prop:lenses:randomization}(a) do not involve the
+number of settings or simulators; and the Shapley values of $n$ players are $t$-accurate with probability
+at least $1-\delta$ after $\rho^2\log(2n/\delta)/(2t^2)$ orderings of $n+1$ evaluations each ($64\,497$ orderings
+for $n=10^4$, $\rho=1$, $t=0.01$, $\delta=0.05$; Proposition~\ref{prop:lenses:mcshapley}). (R3) For a random,
+observed number $\mathsf n$ of the identical lenses of Proposition~\ref{prop:lenses:many}(d), independent of
+$\theta$ and of the noises, the chain rule \cite[Lemma~1.35(b)]{FF2}, $I(\theta;\mathsf n)=0$ and Jensen's
+inequality give $I(\theta;(\mathsf n,y_{1:\mathsf n}))=\E\frac12\log(1+\mathsf ns)\le\frac12\log(1+s\E\mathsf n)$:
+$1.177$ nats for $\mathsf n\sim\mathrm{Poisson}(10)$ and $s=1$, against $1.199$ for ten lenses, whereas the
+Fisher information $\E[\mathsf n]\,\mathcal I_1(\theta)$ ignores the randomness of the count; a data-dependent stopping
+time biases sample means (Proposition~\ref{prop:lenses:adaptive}(a)). (R4) For lenses arriving over time the Bayes risks decrease
+and converge \cite[Proposition~2.72(a)]{FF2}; for identical lenses the posterior variance $\tau^2/(1+ns)$
+decays like $1/n$, the information $\frac12\log(1+ns)$ grows like $\frac12\log n$, and the marginal gains, at
+most $s/(2(1+(n-1)s))$, decay like $1/(2n)$ (diminishing returns, Theorem~\ref{thm:lenses:design}(ii)); a
+growing pool of $M$ unlabeled points costs only $\lceil\log_2(M+1)\rceil$ labels
+for thresholds (Theorem~\ref{thm:lenses:active}). (R5) Countably many Gaussian lenses carry the finite information
+$\frac12\log\det(I_k+S)$ under the summability condition of \cite[Theorem~2.23]{FF1}; countably many
+readings $\theta+\sigma_ve_v$ determine $\theta$ if $\sum_v\sigma_v^{-2}=\infty$ and are otherwise equivalent to
+one reading of variance $(\sum_v\sigma_v^{-2})^{-1}$, and a continuum of white-noise nodes with intensity
+$\nu$ is equivalent to one reading of variance $\sigma^2/\nu(V)$ \cite[Proposition~2.72(b),(c)]{FF2}; a
+continuum of candidate lenses reduces to at most $p(p+1)/2+1$ of them (Theorem~\ref{thm:lenses:design}(iv)).
+
+(D1) For fixed $d$, identifiability needs at least $d$ readings (Proposition~\ref{prop:lenses:identify}), and
+$T$ readings carry at most $\frac d2\log(1+cT/d)$ nats (Theorem~\ref{thm:lenses:design}(iii)), of order $\frac
+d2\log T$ for well-spread designs \cite[Theorem~11.52(b)]{FF2}: at most $23.08$ nats for $d=10$, $T=1000$ and
+$c=1$. (D2) When $d\to\infty$ with $d/N\to\gamma$, $s$-sparse vectors are recovered exactly from $2s$ noiseless
+readings by a matrix of spark above $2s$ (Proposition~\ref{prop:lenses:spark}) and stably from a
+number of Gaussian readings of order $s\log(ed/s)$, which is optimal up to constants
+(\S\thesection.3): $2s=200$ and $s\log(ed/s)=1021$ for $d=10^6$ and $s=100$; selecting one of $d$ encodings costs
+an estimation term of order $\sqrt{\log d/N}$ (Theorem~\ref{thm:lenses:composed}(c)); homogeneous halfspaces in $\R^d$ need at least $d(1-2\varepsilon-2\delta)$
+labels even for active learners (Proposition~\ref{prop:lenses:vcactive}), and a number of order
+$d\log(1/\varepsilon)$, up to logarithmic factors, suffices under the uniform law on the sphere
+\cite{BalcanBroderZhang2007}; Shapley estimates of $d$ features need only $O(\log d)$ orderings; and the effective sample size of importance
+weighting decays geometrically in $d$ for product shifts (\S\thesection.9). (D3) For $d=\infty$, Gaussian
+lenses of a finite-dimensional target remain informative under the summability condition of
+\cite[Theorem~2.23]{FF1}; an infinite-dimensional parameter with prior variances $j^{-2\alpha}$, $\alpha>\frac12$,
+read $N$ times at noise level $\sigma$, carries between $K_\alpha c^{1/(2\alpha)}-\frac12\log(1+c)-\alpha$ and
+$K_\alpha c^{1/(2\alpha)}$ nats, $c=N/\sigma^2$, $K_\alpha=\pi/(2\sin(\pi/(2\alpha)))$, polynomial rather than logarithmic in
+$N$ \cite[Proposition~11.54]{FF2}: for $\alpha=2$ and $c=10^4$ the bounds are
+$15.61\le I\le22.21$, the exact series is $18.07$ nats, and $c^{1/(2\alpha)}=10$ coordinates have a prior
+variance at least the noise level $\sigma^2/N$; the transfer bound $L\,\Wass_1(P,Q)$ and the bound \eqref{eq:lenses:domain} hold
+whatever the dimension, and $d_{\Hc\Delta\Hc}$ can be estimated from samples when $\Hc\Delta\Hc$ has finite
+VC dimension \cite{BenDavid2010}.
