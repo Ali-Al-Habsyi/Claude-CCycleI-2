@@ -194,7 +194,8 @@ at times $t_1,\dots,t_m$. Each is a point of $\Hil=L^2(D;\R^3)$, an infinite-dim
 (regime (D3) of Definition~\ref{def:prelim:nodes}), represented on a grid of $M^3$ points by
 $d=3M^3$ numbers (regime (D2) when $m\ll d$). \emph{Proper orthogonal decomposition} (POD)
 \cite{Berkooz1993} finds the subspaces of given dimension that capture the largest part of the
-kinetic energy of the snapshots. Its optimality is Theorem~\ref{thm:highdim:pod}, whose population
+kinetic energy of the snapshots. Its optimality is Theorem~\ref{thm:highdim:pod}, the
+Eckart--Young--Schmidt theorem \cite{EckartYoung1936} in a Hilbert space, whose population
 form is the Karhunen--Lo\`eve theorem \cite[Theorem~8.12(c)]{FF1}; we apply it without re-proof
 and add what is specific to snapshots of incompressible flows.
 
@@ -647,7 +648,7 @@ measure $\lambda$ on a configuration space (Lebesgue measure on $\R^d$, or Haar 
 let $q$ be a density that can be sampled and evaluated exactly, for instance a normalizing flow, the
 law of $f_\theta(z)$ for a simple base variable $z$ and an invertible map $f_\theta$.
 
-\begin{proposition}[Reverse Kullback--Leibler training and independence Metropolis--Hastings]\label{prop:millennium:flow}
+\begin{proposition}[Reverse Kullback--Leibler training and the independence sampler]\label{prop:millennium:flow}
 Let $p$, $q$ and $S$ be as above.
 \begin{enumerate}
 \item[(a)] If $\E_q\abs{\log q+S}<\infty$, then $\KL(q\|p)=\mathcal F(q)+\log Z$ with
@@ -668,8 +669,8 @@ $\sup p_1/q_1=M_1$, then $\sup p/q=M_1^d$.
 
 \begin{proof}
 (a) $\KL(q\|p)=\int q\log(q/p)\,\dd\lambda=\int q(\log q+S+\log Z)\,\dd\lambda=\mathcal F(q)+\log Z$,
-and $\KL(q\|p)\ge0$ with equality if and only if $q=p$ almost everywhere (Gibbs' inequality, with
-$\KL$ as in \cite[Section~1]{FF2}). The expectation $\mathcal F(q)$ involves only $q$ and $S$, so its
+and $\KL(q\|p)\ge0$ with equality if and only if $q=p$ almost everywhere (Gibbs' inequality
+\cite[Lemma~1.33(a)]{FF2}, with $\KL$ as in \cite[Definition~1.32]{FF2}). The expectation $\mathcal F(q)$ involves only $q$ and $S$, so its
 Monte Carlo estimate $\frac1N\sum_i(\log q(Y_i)+S(Y_i))$, $Y_i\iidsim q$, needs no samples from $p$.
 
 (b) $M\ge1$ because $1=\int p\,\dd\lambda\le M\int q\,\dd\lambda=M$. Since $p\le Mq$, $p=0$ where $q=0$;
@@ -730,3 +731,760 @@ problem Yang--Mills existence and mass gap.''} \cite[p.~18]{FP} is recorded as a
 finitely many simulations at finitely many lattice sizes cannot establish a limit
 (Proposition~\ref{prop:millennium:universal}), and nothing here bears on the problem.
 \end{remark}
+
+
+\Para{\thesection.5. P versus NP and the computational limits of learning.} The fourth sub-problem
+asks whether every language whose members have short certificates that can be checked in polynomial
+time can also be decided in polynomial time. In learning from data the certificate is a hypothesis
+consistent with the sample: checking it is cheap, finding it may not be. We restate the problem and
+prove that efficient proper learning of a very simple class of Boolean functions would place an
+NP-complete problem in randomized polynomial time.
+
+\begin{definition}[P, NP, RP and reductions; restated]\label{def:millennium:np}
+Languages are sets of strings over finite alphabets, $\abs w$ is the length of a string $w$, and
+machines are the deterministic and the probabilistic Turing machines of
+\cite[Definition~12.14]{FF1} and \cite[Definition~12.42]{FF2}; a probabilistic machine flips an
+independent fair coin at every step.
+\textup{(a)} $\mathrm P$ is the class of languages decided by a deterministic machine that halts on
+every input $w$ after at most $\abs w^k+k$ steps, for some $k\in\N$.
+\textup{(b)} A language $L$ over $\Sigma$ is in $\mathrm{NP}$ if there are $k\in\N$, an alphabet
+$\Sigma_1$, a symbol $\#\notin\Sigma\cup\Sigma_1$ and a relation $R\subseteq\Sigma^*\times\Sigma_1^*$ with
+$\{w\#y:(w,y)\in R\}\in\mathrm P$ (a \emph{polynomial-time checking relation}) such that $w\in L$ if and
+only if $(w,y)\in R$ for some $y$ with $\abs y\le\abs w^k$.
+\textup{(c)} $L\in\mathrm{RP}$ if a probabilistic machine halts on every input $w$ after at most $\abs
+w^k+k$ steps almost surely, for some $k$, and accepts $w$ with probability at least $\frac12$ if $w\in
+L$ and with probability $0$ if $w\notin L$.
+\textup{(d)} $L\le_{\mathrm p}L'$ if $w\in L\iff g(w)\in L'$ for a map $g$ computed by a
+deterministic machine in polynomial time; $L'$ is \emph{NP-complete} if $L'\in\mathrm{NP}$ and
+$L\le_{\mathrm p}L'$ for every $L\in\mathrm{NP}$.
+The \emph{P versus NP problem} \cite{Cook2006} asks whether $\mathrm P=\mathrm{NP}$. It is open.
+\end{definition}
+
+Parts (a) and (b) restate \cite[Definition~12.14]{FF1} and \cite[Definition~12.42]{FF2}, and (c) the
+definition of $\mathrm{RP}$ given before \cite[Lemma~12.44]{FF2}, where $\mathrm P\subseteq\mathrm{RP}
+\subseteq\mathrm{NP}$ is recorded \cite{AroraBarak2009,Sipser1997}; the satisfiability problem is
+NP-complete by the Cook--Levin theorem \cite[Theorem~12.17]{FF1}. The transcription of
+\cite{Cook2006} in \FP{} loses the separator, \emph{``where the symbol is not in $\Sigma$''}
+\cite[p.~24]{FP}, does not name the object defined in \emph{``Now we define the calss NP iff''}
+\cite[p.~24]{FP}, and truncates \emph{``Note that M fails to terminate.''} \cite[p.~23]{FP}; the
+corrected statements, which (a) and (b) restate, are established in \cite[Remark~12.18]{FF1} and
+\cite[Remark~12.43]{FF2}. Two facts are used below: $\le_{\mathrm p}$ is transitive, and
+$\mathrm{RP}$ is closed under it (if $L\le_{\mathrm p}L'\in\mathrm{RP}$, compute $g(w)$, whose length is
+polynomial in $\abs w$, and run the machine for $L'$ on it). \emph{Graph $3$-colourability}, the
+language of the graphs whose vertices can be coloured with three colours so that adjacent vertices
+receive different colours, is NP-complete \cite{GareyJohnsonStockmeyer1976}.
+
+\begin{definition}[Efficient proper learning and the consistency problem]\label{def:millennium:efflearn}
+For $n\in\N$ let $\Hc_n$ be a nonempty set of functions $\{0,1\}^n\to\{0,1\}$, each given by a binary
+string, its \emph{representation}, of length at most $p_0(n)$ for a polynomial $p_0$, from which $h(x)$
+is computable in time polynomial in $n$; write $\Hc=(\Hc_n)_{n\ge1}$.
+\textup{(a)} An \emph{efficient proper PAC learner} for $\Hc$ is a probabilistic algorithm $\mathcal A$
+together with a polynomial $q$ such that for all $n\in\N$, $\varepsilon,\delta\in(0,1)$, every law $D$ on
+$\{0,1\}^n$ and every \emph{target} $h^\circ\in\Hc_n$ the following holds: given $n$, $\varepsilon$,
+$\delta$ and an oracle that returns at each call a labelled example $(X,h^\circ(X))$, with $X\sim D$
+independent of everything else, $\mathcal A$ halts after at most $q(n,1/\varepsilon,1/\delta)$ steps, an
+oracle call counting as one step, and outputs the representation of some $h\in\Hc_n$ such that
+$D(\{x:h(x)\ne h^\circ(x)\})\le\varepsilon$ with probability at least $1-\delta$.
+\textup{(b)} The \emph{consistency problem} $\mathrm{Cons}(\Hc)$ is the language of the encodings of
+the pairs $(1^n,S)$, $S=((x_1,y_1),\dots,(x_m,y_m))$ with $m\in\N_0$, $x_i\in\{0,1\}^n$ and $y_i\in\{0,1\}$,
+such that some $h\in\Hc_n$ is \emph{consistent} with $S$: $h(x_i)=y_i$ for all $i$.
+\textup{(c)} A \emph{term} is a conjunction of literals $x_j$ or $\bar x_j=1-x_j$ in which each variable
+occurs at most once, the empty term being the constant $1$; there are $3^n$ terms over
+$x_1,\dots,x_n$. $\mathrm{DNF}_{3,n}$ is the set of disjunctions $T_1\vee T_2\vee T_3$ of three terms. A
+\emph{$3$-clause} is the disjunction of a set of at most three literals, the empty clause being the
+constant $0$; there are $K_n=\sum_{k=0}^3\binom{2n}k$ of them, and $\mathrm{CNF}_{3,n}$ is the set of
+conjunctions of $3$-clauses.
+\end{definition}
+
+Definition~\ref{def:millennium:efflearn}(a) is PAC learnability in the realizable case
+(Definition~\ref{def:prelim:learning} and Section~\ref{sec:prelim}) with the hypothesis required to
+lie in $\Hc_n$ (\emph{proper} learning) and the running time, not only the number of examples,
+required to be polynomial \cite{Valiant1984}. A $3$-term DNF is represented by the three words in
+$\{\text{absent},\text{positive},\text{negative}\}^n$ of its terms, a string of $6n$ bits; as sets of
+functions, $\abs{\mathrm{DNF}_{3,n}}\le3^{3n}$ and $\abs{\mathrm{CNF}_{3,n}}\le2^{K_n}$.
+
+\begin{theorem}[Proper learning and the consistency problem]\label{thm:millennium:rp}
+Let $\Hc$ be as in Definition~\ref{def:millennium:efflearn}.
+\begin{enumerate}
+\item[(a)] If $\Hc$ has an efficient proper PAC learner, then $\mathrm{Cons}(\Hc)\in\mathrm{RP}$.
+\item[(b)] For a graph $G$ on the vertex set $[n]$ with edge set $E$ let $S_G$ consist of the positive
+examples $(e^{(i)},1)$, $i\in[n]$, and the negative examples $(e^{(ij)},0)$, $\{i,j\}\in E$, where
+$e^{(i)}\in\{0,1\}^n$ has its only zero at coordinate $i$ and $e^{(ij)}$ has zeros exactly at the
+coordinates $i$ and $j$. Then $G$ is $3$-colourable if and only if some element of
+$\mathrm{DNF}_{3,n}$ is consistent with $S_G$, and $G\mapsto(1^n,S_G)$ is computable in polynomial
+time.
+\item[(c)] If $\mathrm{RP}\ne\mathrm{NP}$, then $\mathrm{DNF}_3=(\mathrm{DNF}_{3,n})_{n\ge1}$ has no
+efficient proper PAC learner. If $\mathrm P=\mathrm{NP}$, it has one.
+\item[(d)] Every $3$-term DNF is equal, as a function, to a $3$-CNF.
+Algorithm~\ref{alg:millennium:elim} outputs, in time $O(mnK_n)$, a $3$-CNF consistent with every sample
+of size $m$ that is consistent with some $3$-CNF. Hence, for every law $D$ on $\{0,1\}^n$ and every
+target $h^\circ\in\mathrm{DNF}_{3,n}$, from $N\ge(K_n\log2+\log(1/\delta))/\varepsilon$ examples it
+returns, with probability at least $1-\delta$, a hypothesis $h$ with $D(h\ne h^\circ)\le\varepsilon$:
+$\mathrm{DNF}_3$ is learnable in polynomial time by an \emph{improper} learner, whose hypotheses lie in
+$\mathrm{CNF}_3$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(a) Let $(\mathcal A,q)$ be an efficient proper PAC learner and $(1^n,S)$ an input with $m$ examples.
+If $m=0$, the machine accepts. If $m\ge1$, let $k=\lceil\log_2m\rceil$, so that $2^{k-1}<m\le2^k$, and
+let $D$ be the law of $x_{\iota(U)}$, where $\iota(U)=1+(U\bmod m)$ and $U$ is uniform on
+$\{0,\dots,2^k-1\}$; a draw from $D$ costs $k$ coin flips, and $D(\{x_i\})\ge2^{-k}>1/(2m)$ for every
+$i$. The machine runs $\mathcal A$ with $\varepsilon=1/(2m)$ and $\delta=\frac12$, answers each oracle
+call by $(x_{\iota(U)},y_{\iota(U)})$ for a fresh $U$, stops $\mathcal A$ after $q(n,2m,2)$ steps, and
+accepts if and only if $\mathcal A$ has halted with the representation of some $h\in\Hc_n$ and
+$h(x_i)=y_i$ for every $i$. Its running time is polynomial in the input length, which is at least
+$\max(m,n)$. If no element of $\Hc_n$ is consistent with $S$, it never accepts. If $h^\circ\in\Hc_n$ is
+consistent with $S$, then $y_{\iota(U)}=h^\circ(x_{\iota(U)})$, so the simulated oracle is the oracle
+of Definition~\ref{def:millennium:efflearn}(a) for $D$ and $h^\circ$; with probability at least $\frac12$
+the output $h$ satisfies $D(h\ne h^\circ)\le1/(2m)<\min_iD(\{x_i\})$, hence $h(x_i)=h^\circ(x_i)=y_i$
+for all $i$, and the machine accepts.
+
+(b) The map is computable in time $O(n(n+\abs E))$. Let $c\colon[n]\to\{1,2,3\}$ be a proper colouring,
+and let $T_a=\bigwedge_{j:c(j)\ne a}x_j$ for $a=1,2,3$. For $i\in[n]$ the term $T_{c(i)}$ does not
+contain $x_i$, so $T_{c(i)}(e^{(i)})=1$. For $\{i,j\}\in E$ and each $a$, $c(i)\ne a$ or $c(j)\ne a$, so
+$T_a$ contains $x_i$ or $x_j$ and $T_a(e^{(ij)})=0$. Hence $T_1\vee T_2\vee T_3$ is consistent with
+$S_G$. Conversely, let $T_1\vee T_2\vee T_3$ be consistent with $S_G$, and colour $i$ by the least $a$ with
+$T_a(e^{(i)})=1$, which exists because $e^{(i)}$ is a positive example. Suppose that $\{i,j\}\in E$ and
+both $i$ and $j$ receive the colour $a$. Since $T_a(e^{(i)})=1$, the term $T_a$ contains neither $x_i$
+nor a literal $\bar x_l$ with $l\ne i$; since $T_a(e^{(j)})=1$, it contains neither $x_j$ nor $\bar x_l$
+with $l\ne j$. As $i\ne j$, $T_a$ contains no negative literal and neither $x_i$ nor $x_j$, so
+$T_a(e^{(ij)})=1$, contradicting the label $0$ of $e^{(ij)}$. The colouring is proper.
+
+(c) Assume that $\mathrm{DNF}_3$ has an efficient proper PAC learner. A $3$-term DNF is evaluated from its
+representation in time $O(n)$, so (a) applies and $\mathrm{Cons}(\mathrm{DNF}_3)\in\mathrm{RP}$. By (b),
+graph $3$-colourability reduces to $\mathrm{Cons}(\mathrm{DNF}_3)$, so it lies in $\mathrm{RP}$; being
+NP-complete, every $L\in\mathrm{NP}$ reduces to it, and $\mathrm{NP}\subseteq\mathrm{RP}$. With
+$\mathrm{RP}\subseteq\mathrm{NP}$, $\mathrm{RP}=\mathrm{NP}$. Now assume $\mathrm P=\mathrm{NP}$, and let
+$L'$ be the language of the pairs $((1^n,S),w)$, $w\in\{0,1\}^*$, such that $w$ is a prefix of the
+representation $z\in\{0,1\}^{6n}$ of a $3$-term DNF consistent with $S$. The relation ``$z$ extends
+$w$, represents a $3$-term DNF and is consistent with $S$'' is decidable in polynomial time and
+$\abs z=6n$ is at most six times the input length, so $L'\in\mathrm{NP}=\mathrm P$. If $S$ is consistent
+with some $3$-term DNF, the deterministic procedure that starts from the empty word and, $6n$ times,
+replaces $w$ by $w0$ if $((1^n,S),w0)\in L'$ and by $w1$ otherwise, keeps $((1^n,S),w)\in L'$ (a valid
+extension of $w$ extends $w0$ or $w1$) and ends with the representation of a consistent $3$-term DNF,
+in polynomial time. The learner draws $N=\lceil(3n\log3+\log(1/\delta))/\varepsilon\rceil$ examples,
+with which the target is consistent, and returns the output of this procedure. By
+Theorem~\ref{thm:prelim:finite}(a), applied to the at most $3^{3n}$ functions in $\mathrm{DNF}_{3,n}$,
+with probability at least $1-\delta$ every element of $\mathrm{DNF}_{3,n}$ consistent with the sample has
+error at most $\varepsilon$. The running time is polynomial in $n$, $1/\varepsilon$ and $\log(1/\delta)$.
+
+(d) If one of the terms is the empty term, $T_1\vee T_2\vee T_3=1$, the empty conjunction of clauses.
+Otherwise $T_1\vee T_2\vee T_3=\bigwedge_{u,v,w}(u\vee v\vee w)$, the conjunction over the literals $u$ of
+$T_1$, $v$ of $T_2$ and $w$ of $T_3$: if $x$ satisfies some $T_a$, it satisfies every literal of $T_a$
+and hence every clause; if it satisfies none, a choice in each $T_a$ of a literal false at $x$ gives a
+clause false at $x$. Each $u\vee v\vee w$ is a $3$-clause. Let $S$ be consistent with
+$f=\bigwedge_{c\in F}c\in\mathrm{CNF}_{3,n}$, and let $h_S$ be the output of
+Algorithm~\ref{alg:millennium:elim}, the conjunction of the set $\mathcal C_S$ of $3$-clauses true at
+every positive example. Every $c\in F$ is true at every positive example, so $F\subseteq\mathcal C_S$ and
+$h_S\le f$ pointwise; thus $h_S$ vanishes at the negative examples, where $f$ does, and equals $1$ at the
+positive ones by construction. The algorithm evaluates each of the $K_n$ clauses at each of the $m$
+examples. A sample from a target $h^\circ\in\mathrm{DNF}_{3,n}$ is consistent with the $3$-CNF equal to
+$h^\circ$, so $h_S$ has empirical risk $0$, and Theorem~\ref{thm:prelim:finite}(a), applied to the class
+$\mathrm{CNF}_{3,n}$ of at most $2^{K_n}$ functions, gives the bound.
+\end{proof}
+
+\begin{algorithm}[htbp]
+\caption{Improper learning of $3$-term DNF by elimination of clauses}\label{alg:millennium:elim}
+\KwIn{the number $n$ of Boolean features; a sample $(x_1,y_1),\dots,(x_N,y_N)$ in $\{0,1\}^n\times\{0,1\}$}
+\KwOut{a $3$-CNF $h$ consistent with the sample whenever some $3$-CNF is}
+$\mathcal C\leftarrow$ the set of all $K_n$ clauses with at most three literals over $x_1,\dots,x_n$\;
+\For{$i=1,\dots,N$}{
+\If{$y_i=1$}{remove from $\mathcal C$ every clause $c$ with $c(x_i)=0$\;}}
+\Return{$h=\bigwedge_{c\in\mathcal C}c$} $\square$
+\end{algorithm}
+
+\begin{example}[Small graphs, and the price of improper learning]\label{ex:millennium:dnf}
+For $n=4$ there are $3^4=81$ terms and $81^3=531\,441$ ordered triples of terms. Enumerating them, none
+is consistent with $S_{K_4}$, in accordance with Theorem~\ref{thm:millennium:rp}(b), since $K_4$ is not
+$3$-colourable; for $K_4$ with the edge $\{3,4\}$ removed, exactly $24$ ordered triples are consistent,
+four disjunctions in their $3!$ orders. One of them is the disjunction of the proof of (b) for the
+colouring $c(1)=1$, $c(2)=2$, $c(3)=c(4)=3$, namely $(x_2x_3x_4)\vee(x_1x_3x_4)\vee(x_1x_2)$; the other
+three replace $x_2x_3x_4$ by $\bar x_1x_2x_3x_4$, or $x_1x_3x_4$ by $x_1\bar x_2x_3x_4$, or both. For
+$\varepsilon=0.1$ and $\delta=0.05$ the sample sizes of the proofs of (c) and (d) are, for $n=4$,
+$\lceil(12\log3+\log20)/0.1\rceil=162$ for a consistent $3$-term DNF and, with $K_4=93$,
+$\lceil(93\log2+\log20)/0.1\rceil=675$ for Algorithm~\ref{alg:millennium:elim}; for $n=100$ they are
+$3\,326$ and, with $K_{100}=1\,333\,501$, $9\,243\,155$. The guarantee of the polynomial-time improper
+learner thus asks for about $2\,800$ times more examples at $n=100$; the guarantee for proper learning
+asks for few examples, but deciding whether a consistent $3$-term DNF exists is NP-complete by (b).
+\end{example}
+
+\begin{remark}[Hardness of learning from data; cited results]\label{rem:millennium:hardness}
+(i) \emph{Proper learning.} Pitt and Valiant \cite{PittValiant1988} proved that disjunctions of two
+monomials, Boolean threshold functions, and Boolean formulae in which each variable occurs at most once
+cannot be learned in the sense of Definition~\ref{def:millennium:efflearn}(a) unless
+$\mathrm{RP}=\mathrm{NP}$; Theorem~\ref{thm:millennium:rp}(b)--(c) is the analogous statement for three
+monomials. Blum and Rivest \cite{BlumRivest1992} proved that it is NP-complete to decide whether a
+network of two layers with three linear threshold units on $n$ inputs admits weights and thresholds
+consistent with a given training sample, i.e.\ that the consistency problem of this class is
+NP-complete.
+(ii) \emph{Hardness for every hypothesis class.} Theorem~\ref{thm:millennium:rp}(d) shows that the
+hardness of proper learning can disappear when the learner may output other hypotheses. Kearns and
+Valiant \cite{KearnsValiant1994} proved hardness results that hold whatever the representation of the
+hypotheses: a polynomial-time learner for Boolean formulae, deterministic finite automata or
+constant-depth threshold circuits, even one with only a slight advantage over random guessing, could be
+used to break the RSA cryptosystem, to factor Blum integers and to detect quadratic residues. Daniely
+\cite{Daniely2016} proved, assuming that random $K$-XOR formulae are hard to refute, that for every
+$c>0$ no efficient algorithm learning halfspaces agnostically on the Boolean cube returns hypotheses
+with error at most $\frac12-n^{-c}$, even when the best halfspace has error at most an arbitrarily small
+constant $\eta>0$.
+(iii) \emph{Statistical versus computational limits.} The sample sizes of
+Theorem~\ref{thm:prelim:finite} are information-theoretic and achieved by every consistent learner;
+Theorem~\ref{thm:millennium:rp} shows that finding a consistent hypothesis may be infeasible. The
+planted clique problem exhibits the same gap for a hidden community among $n$ data-nodes: for $n=10^6$
+a test that searches for cliques succeeds from clique size $41$ but is not polynomial, the degree test
+needs size at least $14\,869$, and it is conjectured that for clique size $\lceil n^\beta\rceil$,
+$\beta<\frac12$, the sum of the two error probabilities of every randomized polynomial-time test has
+limit inferior at least $1$ \cite[Conjecture~12.47, Proposition~12.48]{FF2}. Pseudorandom generators,
+whose existence would imply $\mathrm P\ne\mathrm{NP}$, produce laws at total variation distance at least
+$\frac12$ from uniform that no efficient test tells from uniform \cite[Definition~12.45,
+Proposition~12.46]{FF2}.
+(iv) \emph{Lower bounds and learning.} Razborov and Rudich \cite{RazborovRudich1997} isolated a common
+form of the known lower-bound arguments for Boolean circuits, \emph{natural proofs}, and showed that,
+under a hardness assumption (pseudorandom generators of exponential hardness), natural proofs cannot
+prove superpolynomial lower bounds for general circuits, and in particular cannot show that
+$\mathrm{NP}$ lacks polynomial-size circuits. Carmosino, Impagliazzo, Kabanets and Kolokolova
+\cite{Carmosino2016} showed conversely that a natural proof of a lower bound against a sufficiently
+powerful circuit class yields a learning algorithm for that class (PAC learning under the uniform
+distribution with membership queries), and obtained a quasipolynomial-time learner for constant-depth
+circuits with $\mathrm{MOD}_p$ gates, $p$ prime. Learning algorithms and circuit lower bounds are thus
+two sides of one question; none of these results decides the P versus NP problem.
+\end{remark}
+
+
+\Para{\thesection.6. The Hodge conjecture and learning on tables of varieties.} The fifth
+sub-problem concerns the rational cohomology classes of type $(p,p)$ of a complex projective manifold.
+
+\begin{definition}[Hodge classes and the Hodge conjecture; restated]\label{def:millennium:hodge}
+Let $X$ be a projective non-singular algebraic variety over $\C$ of complex dimension $n_X$, regarded
+as a compact complex manifold that admits a K\"ahler metric.
+\textup{(a)} For $k\ge0$, $H^k(X,\C)=\bigoplus_{p+q=k}H^{p,q}(X)$, where $H^{p,q}(X)$ is the space of the
+classes represented by closed forms of type $(p,q)$, and complex conjugation maps $H^{p,q}(X)$ onto
+$H^{q,p}(X)$ (Hodge decomposition and Hodge symmetry). The \emph{Hodge numbers} are
+$h^{p,q}=\dim_\C H^{p,q}(X)$.
+\textup{(b)} With $H^{2p}(X,\Q)$ the image of rational singular cohomology in $H^{2p}(X,\C)$, the group
+of \emph{Hodge classes} of degree $2p$ is $\mathrm{Hdg}^p(X)=H^{2p}(X,\Q)\cap H^{p,p}(X)$.
+\textup{(c)} An \emph{algebraic cycle} of codimension $p$ is a finite formal sum $\sum_jn_jZ_j$,
+$n_j\in\Z$, of closed irreducible subvarieties of codimension $p$; its class $\sum_jn_j\,\mathrm{cl}(Z_j)$
+lies in $\mathrm{Hdg}^p(X)$.
+\textup{(d)} The \emph{Hodge conjecture} \cite{Deligne2006} states that for every such $X$ and every
+$p$, every element of $\mathrm{Hdg}^p(X)$ is a rational linear combination of classes of algebraic
+cycles of codimension $p$. It is open.
+\end{definition}
+
+Definition~\ref{def:millennium:hodge} restates \cite[Definitions~12.20 and~12.22, Theorem~12.24,
+Conjecture~12.26]{FF1} and \cite[Definition~12.49, Remark~12.50, Conjecture~12.51]{FF2}, where (a) and
+the last assertion of (c) are cited \cite{Voisin2002hodge,Griffiths1978principles,Deligne2006}; we do
+not reproduce the proofs. The corrections of the transcription of \cite{Deligne2006} in
+\cite[pp.~24--25]{FP} are established in \cite[Remark~12.27]{FF1} and \cite[Remark~12.52]{FF2}: under
+\emph{``Assume X complex analytic.''} \cite[p.~24]{FP} alone the asserted decomposition fails (for
+$X=\C$ the form $\dd z$ is exact but defines a nonzero class of type $(1,0)$), so that compactness and a
+K\"ahler metric, as in (a), are needed; two differentials are lost in the local expression of a
+$(p,q)$-form; and the name \emph{``[ANDREW WILES]''} \cite[p.~25]{FP} after the reference for the Hodge
+conjecture is misplaced. For $p=1$ the conjecture is the Lefschetz theorem on $(1,1)$-classes; with
+the hard Lefschetz theorem this gives the case $p=n_X-1$, and the cases $p=0$ and $p=n_X$ are
+elementary, so that the conjecture holds whenever $n_X\le3$ \cite{Voisin2002hodge}.
+
+\emph{Tables of varieties as data.} A row of such a table is a variety, given by combinatorial data
+such as a lattice polytope or a configuration matrix, and its labels are numerical invariants such as
+Hodge numbers. Kreuzer and Skarke \cite{KreuzerSkarke2000} obtained all $473\,800\,776$ reflexive
+polyhedra in four dimensions; they encode Calabi--Yau threefolds that are hypersurfaces in toric
+varieties, with $30\,108$ distinct pairs of Hodge numbers $(h^{1,1},h^{2,1})$. He \cite{He2017string}
+proposed to train neural networks as classifiers and predictors on such databases (Calabi--Yau
+manifolds, vector bundles, quiver representations), recasting geometric data as images, and reported
+that relatively simple networks learn many quantities to high accuracy; Bull, He, Jejjala and Mishra
+\cite{Bull2018} trained neural networks and support vector machines to learn the Hodge numbers of
+complete intersection Calabi--Yau threefolds and reported improved accuracy. These are reported
+empirical findings. They bear on no instance of the conjecture: a Hodge number is the dimension of a
+space of classes and identifies no class, whereas the conjecture asks which rational classes of type
+$(p,p)$ are algebraic; moreover, the Calabi--Yau varieties of \cite{KreuzerSkarke2000,Bull2018} are
+threefolds, for which the conjecture holds. What a test sample from such a table does certify is the
+following.
+
+\begin{proposition}[A test sample from a finite table]\label{prop:millennium:table}
+Let a table of $K\ge2$ items carry losses $\ell_1,\dots,\ell_K\in[0,1]$ of a predictor that is fixed
+before the test items are drawn, with mean $\bar\ell=K^{-1}\sum_k\ell_k$ and
+$\sigma^2=K^{-1}\sum_k(\ell_k-\bar\ell)^2$. Let $I_1,\dots,I_m$, $1\le m<K$, be drawn uniformly without
+replacement from $[K]$, and $\hat\ell=m^{-1}\sum_{j\le m}\ell_{I_j}$.
+\begin{enumerate}
+\item[(a)] $\E\hat\ell=\bar\ell$ and $\Var\hat\ell=\frac{K-m}{K-1}\,\frac{\sigma^2}m\le\frac{K-m}{K-1}\,
+\frac{\bar\ell(1-\bar\ell)}m$.
+\item[(b)] For $t\ge0$, $\Prob(\hat\ell-\bar\ell\ge t)\le e^{-2mt^2/\rho}$ and
+$\Prob(\hat\ell-\bar\ell\le-t)\le e^{-2mt^2/\rho}$, where
+\[
+\rho=\frac1m\sum_{j=1}^m\Big(\frac{K-m}{K-j}\Big)^2\le\min\Big\{1,\ \frac{(K-m)^2}{(K-m-\frac12)(K-\frac12)}\Big\}.
+\]
+\item[(c)] With probability at least $1-\delta$, $\abs{\hat\ell-\bar\ell}\le\sqrt{\rho\log(2/\delta)/(2m)}$.
+The guarantee concerns the table mean $\bar\ell$ and no item outside the table.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) Each $I_j$ is uniform on $[K]$, so $\E\ell_{I_j}=\bar\ell$ and $\Var\ell_{I_j}=\sigma^2$; for $j\ne j'$
+the pair $(I_j,I_{j'})$ is uniform on the ordered pairs of distinct indices, so
+$\Cov(\ell_{I_j},\ell_{I_{j'}})=\frac1{K(K-1)}\big((\sum_k(\ell_k-\bar\ell))^2-\sum_k(\ell_k-\bar\ell)^2\big)
+=-\frac{\sigma^2}{K-1}$. Hence $\Var\hat\ell=\frac1{m^2}\big(m\sigma^2-m(m-1)\frac{\sigma^2}{K-1}\big)=
+\frac{K-m}{K-1}\frac{\sigma^2}m$, the case of simple random sampling of
+Theorem~\ref{thm:count:ht}(a). As $\ell_k^2\le\ell_k$, $\sigma^2=K^{-1}\sum_k\ell_k^2-\bar\ell^2\le
+\bar\ell-\bar\ell^2$.
+
+(b) Let $S_j=\sum_{i\le j}\ell_{I_i}$, $T=\sum_k\ell_k$, $\Fc_j=\sigma(I_1,\dots,I_j)$ and
+$M_j=\E[S_m\mid\Fc_j]$. Given $\Fc_j$, each of the remaining $m-j$ draws is uniform on the $K-j$ unused
+indices, so $M_j=S_j+(m-j)\frac{T-S_j}{K-j}$, a martingale with $M_0=m\bar\ell$ and $M_m=S_m$. Given
+$\Fc_{j-1}$, $M_j=A_j+\frac{K-m}{K-j}\,\ell_{I_j}$ with $A_j=S_{j-1}+(m-j)\frac{T-S_{j-1}}{K-j}$
+$\Fc_{j-1}$-measurable, so the increment $M_j-M_{j-1}$ lies in an interval of length
+$c_j=\frac{K-m}{K-j}$ whose left end $A_j-M_{j-1}$ is $\Fc_{j-1}$-measurable. The Azuma--Hoeffding
+inequality \cite[Lemma~1.46]{FF2}, which under this condition gives $\Prob(M_m-M_0\ge s)\le
+e^{-2s^2/c^2}$ and $\Prob(M_m-M_0\le-s)\le e^{-2s^2/c^2}$ for $s\ge0$ and $c^2=\sum_jc_j^2>0$, with
+$s=mt$ and $c^2=m\rho$ yields (b). Each $c_j\le1$, so $\rho\le1$; and since $i^{-2}\le(i-\frac12)^{-1}-
+(i+\frac12)^{-1}$, $\sum_{j=1}^m(K-j)^{-2}=\sum_{i=K-m}^{K-1}i^{-2}\le\frac1{K-m-\frac12}-\frac1{K-\frac12}
+=\frac m{(K-m-\frac12)(K-\frac12)}$.
+
+(c) Take $t=\sqrt{\rho\log(2/\delta)/(2m)}$ in both bounds of (b).
+\end{proof}
+
+For a table of $K=10^4$ items and $m=5\,000$ test items, $\rho=0.5001$, and the half-width of (c) at
+$\delta=0.05$ is $0.0136$, against $0.0192$ for $\rho=1$, the value for sampling with replacement; for
+the $K=473\,800\,776$ polyhedra of \cite{KreuzerSkarke2000} and $m=10^4$, $\rho=1.0000$ to four decimals
+and the half-width is $0.0136$. Proposition~\ref{prop:millennium:table} is
+Proposition~\ref{prop:millennium:universal} for averages instead of counterexamples: the accuracy of a
+predictor on a finite table can be certified from a test sample, but a statement about varieties
+outside the table needs a law from which the table is a sample, and the conjecture concerns all
+varieties.
+
+\begin{remark}[Analogy: two Hodge decompositions]\label{rem:millennium:hodgeanalogy}
+Section~\ref{sec:star} decomposes pairwise comparison data $Y\in\R^E$ on a graph into gradient, curl
+and harmonic flows, $\R^E=\operatorname{im}B\oplus\operatorname{im}B_2\oplus\ker L_1$, with $\dim\ker L_1$ the
+first Betti number of the clique complex (Theorem~\ref{thm:star:hodge}(a),(c)). This is the
+combinatorial Hodge decomposition of a cochain complex with respect to its Laplacian, a
+finite-dimensional analogue of the Hodge--de Rham decomposition of real forms on a compact Riemannian
+manifold, in which harmonic representatives correspond to cohomology classes. The Hodge conjecture
+concerns another decomposition, by type $(p,q)$, of the complex cohomology of a projective variety,
+and the rational classes of type $(p,p)$; types, rational structure and algebraic cycles have no
+counterpart in the graph decomposition. The two share a name and the principle of orthogonal
+decomposition with respect to a Laplacian. This is an analogy: nothing in Section~\ref{sec:star}
+bears on the conjecture, as already noted in \cite[Remark~12.53]{FF2}.
+\end{remark}
+
+
+\Para{\thesection.7. The Birch and Swinnerton-Dyer conjecture and tables of curves.} The sixth
+sub-problem relates the rank of an elliptic curve to its $L$-series; we write $E$ for the curve ($C$ in
+\FP) and $\mathbb F_p=\Z/p\Z$.
+
+\begin{definition}[Elliptic curves, ranks and the incomplete $L$-series; restated]\label{def:millennium:bsd}
+Let $E:y^2=x^3+ax+b$ with $a,b\in\Z$ and $\Delta=-16(4a^3+27b^2)\ne0$.
+\textup{(a)} The set $E(\Q)$ of rational solutions together with a point at infinity is a finitely
+generated abelian group under the chord-and-tangent law (Mordell--Weil),
+$E(\Q)\cong\Z^r\oplus E(\Q)_{\mathrm{tors}}$ with $E(\Q)_{\mathrm{tors}}$ finite; $r$ is the \emph{rank}.
+\textup{(b)} For a prime $p$, $N_p=\#\{(x,y)\in\mathbb F_p^2:y^2=x^3+ax+b\}$ and $a_p=p-N_p$. For
+$p\nmid2\Delta$ the reduction of $E$ modulo $p$ is an elliptic curve over $\mathbb F_p$ with $N_p+1$
+points, the point at infinity included, and $\abs{a_p}\le2\sqrt p$ (Hasse).
+\textup{(c)} The \emph{incomplete $L$-series}
+$L(E,s)=\prod_{p\nmid2\Delta}(1-a_pp^{-s}+p^{1-2s})^{-1}$ converges absolutely for $\operatorname{Re}s>
+\frac32$ and continues holomorphically to $\C$ (modularity).
+\textup{(d)} The \emph{Birch and Swinnerton-Dyer conjecture} \cite{Wiles2006} states that for every
+such $E$, $L(E,s)=c(s-1)^r+O((s-1)^{r+1})$ as $s\to1$, with $c\ne0$ and $r$ the rank of $E$. It is open.
+\end{definition}
+
+Definition~\ref{def:millennium:bsd} restates \cite[Definition~12.29, Theorem~12.30,
+Proposition~12.31, Conjecture~12.33]{FF1} and \cite[Definition~12.54, Remarks~12.55 and~12.56,
+Conjecture~12.57]{FF2}, where (a), Hasse's bound and modularity are cited and the convergence in (c)
+is proved. The corrections of the transcription of \cite{Wiles2006} in \cite[pp.~25--26]{FP}, among them
+\emph{``$C:y^2=x^3+ac+b$''} \cite[p.~25]{FP} for $y^2=x^3+ax+b$, the product printed over $p\mid2\Delta$
+instead of $p\nmid2\Delta$, the missing relation sign in \emph{``converge for Re(s) 3/2''} and
+\emph{``homomorphic continuation''} \cite[p.~26]{FP} for holomorphic continuation, are established in
+\cite[Remark~12.34]{FF1} and \cite[Remark~12.58]{FF2}.
+
+\emph{Tables of curves as data.} Cremona \cite{Cremona1997} computed tables of elliptic curves over
+$\Q$ ordered by conductor, with their ranks, torsion and further invariants. In a data-scientific
+reading a row is a curve, its features are the coefficients and the sequence $(a_p)_p$, and its label
+is the rank; the conjecture relates the label to the analytic behaviour, at $s=1$, of a function built
+from the features. For $p\nmid2\Delta$ the Euler factor at $s=1$ is
+$(1-a_p/p+1/p)^{-1}=p/(N_p+1)$, so the reciprocal of the partial product of the Euler factors, formally
+evaluated at $s=1$, is
+\begin{equation}\label{eq:millennium:partial}
+P_E(x)=\prod_{p\le x,\ p\nmid2\Delta}\frac{N_p+1}p ,\qquad x\ge2 ,
+\end{equation}
+a feature computable from finitely many point counts. The point $s=1$ lies outside the half-plane of
+convergence in Definition~\ref{def:millennium:bsd}(c). \emph{Heuristic:} if the partial products
+behaved at $s=1$ as at points of convergence, a zero of order $r$ at $s=1$ would make $P_E(x)$ grow, in
+the form $\log P_E(x)\approx r\log\log x+C_E$. The conjecture grew out of computations of such partial
+products \cite{Wiles2006}, \cite[paragraph after Conjecture~12.57]{FF2}; the heuristic is not a theorem,
+and no result below depends on it.
+
+\begin{example}[Partial Euler products of three curves]\label{ex:millennium:euler}
+Let $E_0:y^2=x^3-x$, with $\Delta=2^6$; $E_1:y^2=x^3-16x+16$, with $\Delta=2^{12}\cdot37$; and
+$E_2:y^2=x^3-3024x+46224$, with $\Delta=2^{12}\cdot3^{12}\cdot389$. They are models of the curves of
+conductor $32$, $37$ and $389$ with coefficient vectors $[0,0,0,-1,0]$, $[0,0,1,-1,0]$ and
+$[0,1,1,-2,0]$ in the tables of \cite{Cremona1997}, of ranks $0$, $1$ and $2$. Counting points
+modulo every prime $p\le10^5$, $p\nmid2\Delta$ (there are $9\,592$ primes below $10^5$), gives, for
+example, $a_5=-2$, $a_{13}=6$ and $a_p=0$ for $p\equiv3\pmod4$ on $E_0$, and $(a_3,a_5,a_7,a_{11})=
+(-3,-2,-1,-5)$ on $E_1$; Hasse's bound holds at every prime counted, as it must. The values of
+\eqref{eq:millennium:partial} are in Table~\ref{tab:millennium:euler}. Between $x=10^2$ and $x=10^5$,
+$\log\log x$ grows by $0.916$, and $\log P_E(x)$ by $0.21$, $1.11$ and $1.70$: the ratios $0.23$,
+$1.21$ and $1.85$ are ordered as the ranks but are not close to them. Finitely many Euler factors
+determine neither $L(E,1)$ nor the order of vanishing at $s=1$: a table of this kind is consistent with
+the conjecture and certifies nothing about it (Proposition~\ref{prop:millennium:universal}(c)).
+\end{example}
+
+\begin{table}[htbp]
+\centering\small
+\begin{tabular}{|l|c|c|c|c|c|c|}
+\hline
+Curve & rank & $P_E(10^2)$ & $P_E(10^3)$ & $P_E(10^4)$ & $P_E(10^5)$ & ratio \\
+\hline
+$E_0:y^2=x^3-x$ & $0$ & $1.649$ & $2.240$ & $2.291$ & $2.039$ & $0.23$ \\
+$E_1:y^2=x^3-16x+16$ & $1$ & $12.23$ & $18.27$ & $29.90$ & $36.93$ & $1.21$ \\
+$E_2:y^2=x^3-3024x+46224$ & $2$ & $30.29$ & $65.73$ & $127.6$ & $165.6$ & $1.85$ \\
+\hline
+\end{tabular}
+\caption{The partial products \eqref{eq:millennium:partial} for the curves of
+Example~\ref{ex:millennium:euler}, computed from exact point counts modulo all primes $p\le x$ with
+$p\nmid2\Delta$. The last column is $(\log P_E(10^5)-\log P_E(10^2))/(\log\log10^5-\log\log10^2)$; the
+heuristic $\log P_E(x)\approx r\log\log x+C_E$ would make it close to the rank $r$ for large $x$.}
+\label{tab:millennium:euler}
+\end{table}
+
+\emph{Averages over families.} He, Lee, Oliver and Pozdnyakov \cite{HeLeeOliverPozdnyakov2025}
+investigated the average of $a_p$ over the elliptic curves with conductor in a fixed range and given
+rank, observed that, plotted against $p$, it oscillates in a pattern whose details vary with the rank
+(\emph{murmurations}), and used such data in experiments that classify curves by rank. These are
+reported empirical findings about finite families. For a family $\mathcal F$ of $K$ curves and a prime $p$
+of good reduction for all of them, the family mean $\bar a_{\mathcal F}(p)=K^{-1}\sum_{E\in\mathcal F}
+a_p(E)$ is a table mean; by Hasse's bound, $\ell_E=(a_p(E)+2\sqrt p)/(4\sqrt p)\in[0,1]$, so by
+Proposition~\ref{prop:millennium:table}(c) the mean of $a_p$ over $m$ curves drawn without replacement
+lies within $4\sqrt p\,\sqrt{\rho\log(2/\delta)/(2m)}$ of $\bar a_{\mathcal F}(p)$ with probability at
+least $1-\delta$, for one fixed $p$, and simultaneously for $J$ primes with $\delta$ replaced by
+$\delta/J$. The statement concerns $\mathcal F$, not curves outside it, and not ranks. For curves ordered
+by height, Bhargava and Shankar proved that the average size of the $2$-Selmer group tends to $3$,
+whence the limit superior of the average rank is at most $\frac32$ \cite{BhargavaShankar2015},
+\cite[Theorem~12.59, Corollary~12.60]{FF2}; Poonen and Rains \cite{PoonenRains2012} proposed a law for
+Selmer groups as intersections of random maximal isotropic subspaces, a conjecture restated in
+\cite[Conjecture~12.61]{FF2} with its moments in \cite[Proposition~12.62]{FF2}. A finite table of ranks
+is a sample in the sense of Proposition~\ref{prop:millennium:universal} only once a law on curves, such
+as the uniform law on the curves of height below a bound, is specified.
+
+
+\Para{\thesection.8. The Poincar\'e conjecture, homology from samples, and the curvature of data
+graphs.} The one solved problem of the list is the starting point of \FP: \emph{``Consider exemplary
+Millennium Prize Problem Poincar\'e Conjecture.''} \cite[p.~17]{FP}.
+
+\begin{problem}[Poincar\'e conjecture; solved]\label{prob:millennium:poincare}
+Is every closed (compact and without boundary), connected, simply connected three-dimensional manifold
+homeomorphic to the sphere $S^3$?
+\end{problem}
+
+The answer is affirmative: Perelman \cite{Perelman2002,Perelman2003} proved it by Hamilton's Ricci flow
+$\partial_tg=-2\operatorname{Ric}(g)$ \cite{Hamilton1982} continued through singularities by surgery; see
+\cite{Morgan2007ricci} for a complete exposition, and \cite[Theorem~12.52]{FF1} and
+\cite[Problem~12.64]{FF2} for the statement; we do not reproduce the proof. \FP{} quotes the question as
+\emph{``If a compact three-dimensional manifold $M^3$ has the property that every simple closed curve
+within the manifold can be deformed continuously to a point, does it follow that $M^3$ is homeomorphic
+to the sphere $S^3$?''} \cite[p.~21]{FP}; as established in \cite[Remark~12.53]{FF1}, ``compact'' must be
+read as closed and connected, since the ball $D^3$ and the disjoint union $S^3\sqcup S^3$ are compact,
+every closed curve in them can be contracted, and neither is homeomorphic to $S^3$. Perelman's entropy,
+read as a Shannon and Fisher information functional, is treated in \cite[Definition~12.65 to
+Corollary~12.67]{FF2}.
+
+\emph{Homology from samples.} Section~\ref{sec:continuum} develops the estimation of topological
+invariants from finitely many points: \v Cech and Vietoris--Rips complexes
+(Proposition~\ref{prop:continuum:ripcech}), persistence and its stability
+(Theorem~\ref{thm:continuum:stability}), and the theorem of Niyogi, Smale and Weinberger
+\cite{NiyogiSmaleWeinberger2008} that the homology of a compact submanifold of $\R^D$ with positive
+reach is recovered with high confidence from sufficiently many independent uniform samples. Such
+procedures cannot test the hypothesis of Problem~\ref{prob:millennium:poincare}: Poincar\'e's homology
+sphere is a closed connected $3$-manifold with the homology of $S^3$ and a nontrivial fundamental group
+\cite{Milnor2006}, so any procedure whose output is a function of the homology returns the same output
+for samples of it and of $S^3$. Simple connectivity is a property of the fundamental group, which
+homology does not determine.
+
+\emph{Curvature of data graphs.} A notion of Ricci curvature that can be computed from data was
+introduced by Ollivier \cite{Ollivier2009} for Markov chains on metric spaces; we use it for graphs.
+Let $G=(V,E)$ be a finite connected graph without loops or multiple edges, with graph distance $d$ and
+degrees $d_x$, and let $m_x$ be the uniform law on the neighbours of $x$, the step law $P(x,\cdot)$ of
+the simple random walk. For laws $\mu,\nu$ on $V$, $\Wass_1(\mu,\nu)=\min_\pi\sum_{u,v}\pi(u,v)d(u,v)$
+over the couplings $\pi$ of $\mu$ and $\nu$ (a finite linear program, whose minimum is attained), and
+for $x\ne y$ the \emph{coarse Ricci curvature} is $\kappa(x,y)=1-\Wass_1(m_x,m_y)/d(x,y)$.
+
+\begin{proposition}[Coarse Ricci curvature: contraction, diameter and three families]\label{prop:millennium:ollivier}
+Let $G$ be as above.
+\begin{enumerate}
+\item[(a)] If $\kappa(x,y)\ge k$ for every edge $\{x,y\}$, then $\kappa(x,y)\ge k$ for all $x\ne y$, and
+$\Wass_1(\mu P,\nu P)\le(1-k)\Wass_1(\mu,\nu)$ for all laws $\mu,\nu$ on $V$. If moreover $k>0$, then
+$\operatorname{diam}G\le2/k$, and the stationary law $\pi$ of $P$ satisfies $\Wass_1(\mu P^t,\pi)\le
+(1-k)^t\operatorname{diam}G$ for every $\mu$ and $t\in\N$.
+\item[(b)] On the complete graph $K_n$, $n\ge3$, $\kappa(x,y)=\frac{n-2}{n-1}$ for all $x\ne y$.
+\item[(c)] On the cycle $C_n$, $n\ge4$, $\kappa=0$ on every edge.
+\item[(d)] If $G$ is a tree and $\{x,y\}$ an edge, $\kappa(x,y)=-2\big(1-\frac1{d_x}-\frac1{d_y}\big)_+$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Two facts are used. $\Wass_1$ satisfies the triangle inequality (glue optimal couplings along the
+common marginal; on a finite set this is elementary). And $\Wass_1(\mu,\nu)\ge\TV(\mu,\nu)$, because
+$d(u,v)\ge\ind\{u\ne v\}$ and, for a coupling $(U,W)$ and every $A\subseteq V$,
+$\Prob(U\in A)-\Prob(W\in A)\le\Prob(U\ne W)$.
+
+(a) For $x\ne y$ choose a geodesic $x=z_0,z_1,\dots,z_L=y$, $L=d(x,y)$; by the triangle inequality,
+$\Wass_1(m_x,m_y)\le\sum_{i<L}\Wass_1(m_{z_i},m_{z_{i+1}})\le(1-k)L$. Given laws $\mu,\nu$, let $\gamma$
+be an optimal coupling of $\mu$ and $\nu$ and, for each pair $(u,v)$, $\gamma_{uv}$ an optimal coupling of
+$m_u$ and $m_v$. Then $\Gamma=\sum_{u,v}\gamma(u,v)\gamma_{uv}$ is a coupling of $\mu P=\sum_u\mu(u)m_u$
+and $\nu P$, of cost $\sum_{u,v}\gamma(u,v)\Wass_1(m_u,m_v)\le(1-k)\sum_{u,v}\gamma(u,v)d(u,v)=
+(1-k)\Wass_1(\mu,\nu)$. If $k>0$, then for all $x,y$, as $\Wass_1(\delta_x,m_x)=1$,
+$d(x,y)=\Wass_1(\delta_x,\delta_y)\le1+\Wass_1(m_x,m_y)+1\le2+(1-k)d(x,y)$, so $d(x,y)\le2/k$. As $\pi P=\pi$,
+$\Wass_1(\mu P^t,\pi)=\Wass_1(\mu P^t,\pi P^t)\le(1-k)^t\Wass_1(\mu,\pi)\le(1-k)^t\operatorname{diam}G$.
+
+(b) Here $d(u,v)=1$ for $u\ne v$. The laws $m_x$ and $m_y$ are uniform on $V\setminus\{x\}$ and
+$V\setminus\{y\}$ and differ only at $x$ and $y$, so $\TV(m_x,m_y)=\frac1{n-1}$; moving the mass
+$\frac1{n-1}$ from $y$ to $x$ and leaving the rest in place is a coupling of cost $\frac1{n-1}$. So
+$\Wass_1(m_x,m_y)=\frac1{n-1}$.
+
+(c) Let $x'$ be the other neighbour of $x$ and $y'$ that of $y$. Then $m_x=\frac12(\delta_{x'}+\delta_y)$
+and $m_y=\frac12(\delta_x+\delta_{y'})$; moving $x'$ to $x$ and $y$ to $y'$ costs $1$. As $n\ge4$, $x'\ne y'$,
+the supports $\{x',y\}$ and $\{x,y'\}$ are disjoint, $\TV(m_x,m_y)=1$ and $\Wass_1(m_x,m_y)\ge1$.
+
+(d) Let $A=N(x)\setminus\{y\}$ and $B=N(y)\setminus\{x\}$, where $N(z)$ is the set of neighbours of $z$, and
+$\beta=1-\frac1{d_x}-\frac1{d_y}$. In a tree, $m_x$ is supported by $A\cup\{y\}$ and $m_y$ by $B\cup\{x\}$,
+these sets are disjoint, and $d(a,x)=d(y,b)=d(y,x)=1$ and $d(a,b)=3$ for $a\in A$, $b\in B$. If $\beta\ge0$,
+send the mass $\frac1{d_y}$ from $A$ to $x$, the remaining mass $\beta$ of $A$ to $B$, and the mass
+$\frac1{d_x}$ of $y$ to $B$; the cost is $\frac1{d_y}+3\beta+\frac1{d_x}=1+2\beta$. If $\beta<0$, send all of
+$A$ to $x$, the missing mass $-\beta$ of $x$ from $y$, and the rest of $y$ to $B$; the cost is $1$. So
+$\Wass_1(m_x,m_y)\le1+2\beta_+$. Conversely, $\Wass_1\ge\TV=1$ by disjointness, and the function $f$ with
+$f(z)=1-d(z,x)$ for $z$ in the component of $x$ in $G$ minus the edge $\{x,y\}$ and $f(z)=1+d(z,x)$ in the
+component of $y$ changes by exactly $1$ along every edge, hence is $1$-Lipschitz for $d$; for every
+coupling $(U,W)$ of $m_x$ and $m_y$, $\E d(U,W)\ge\E f(W)-\E f(U)=\big(\frac1{d_y}+3(1-\frac1{d_y})\big)-
+\frac2{d_x}=1+2\beta$, since $f=0$ on $A$, $f(x)=1$, $f(y)=2$ and $f=3$ on $B$.
+\end{proof}
+
+\begin{example}[Curvatures, computed and proved]\label{ex:millennium:curvature}
+By Proposition~\ref{prop:millennium:ollivier}, $\kappa=\frac34$ on $K_5$, $\kappa=0$ on $C_6$, and on a
+tree $\kappa=-\frac23$ on an edge between two vertices of degree $3$, $\kappa=-\frac{14}{15}$ between
+degrees $3$ and $5$, and $\kappa=0$ on an edge at a leaf or between two vertices of degree $2$. Solving
+the transport linear programs numerically reproduces these values, and gives $\kappa=0$ on the
+$6\times6$ discrete torus and on the cube graph $\{0,1\}^3$. For two copies of $K_5$ joined by one edge,
+the linear programs give $\kappa=-\frac65$ on the joining edge $\{x,y\}$, $\frac35$ on the other edges
+at its endpoints and $\frac34$ on the edges away from it. By hand, $m_x$ and $m_y$ put mass $\frac15$ on
+the four other vertices of their own copy and on the other endpoint; moving the mass of $y$ to a
+neighbour of $y$, that of one neighbour of $x$ to $x$, and the other three at distance $3$ costs
+$\frac{11}5$, and the $1$-Lipschitz function equal to $0$, $1$, $2$, $3$ on the other neighbours of $x$,
+on $x$, on $y$ and on the other neighbours of $y$ shows, as in the proof of (d), that no transport is
+cheaper. Negative curvature marks the edges that bridge communities and positive curvature the
+dense communities; in this sense $\kappa$ is a feature of a data graph, and by (a) a positive lower bound
+on it bounds the diameter and makes the random walk contract.
+\end{example}
+
+\begin{remark}[Analogy: Ricci curvature and Ricci flow]\label{rem:millennium:ricci}
+Part (a) is the discrete counterpart of two consequences of a positive lower bound on the Ricci
+curvature of a Riemannian manifold, the contraction of transport distances under the heat flow and the
+Bonnet--Myers bound on the diameter; this is the sense of Ollivier's definition \cite{Ollivier2009}.
+\FP's direction \emph{``In the plain can new realms be discovered by considering continuity (Ricci
+Flow).''} \cite[p.~16]{FP} refers to Hamilton's flow, which deforms a Riemannian metric on a fixed
+manifold. Computing $\kappa$ on a data graph deforms nothing and proves nothing about $3$-manifolds:
+the relation between the two is an analogy of name and of the sign convention (positive curvature
+contracts), labelled as such.
+\end{remark}
+
+
+\Para{\thesection.9. The Collatz conjecture: drift and stopping times as data.} Sub-problem~7 of
+\cite[p.~19]{FP} is not a Millennium Prize Problem, but it is the purest instance of a statement about
+orbits that data can illustrate and cannot settle.
+
+\begin{definition}[Collatz map, odd-to-odd map and stopping times; restated]\label{def:millennium:collatz}
+For $n\in\N$ let $C(n)=n/2$ for even and $C(n)=3n+1$ for odd $n$, and $T(n)=n/2$ for even and
+$T(n)=(3n+1)/2$ for odd $n$. For odd $n$ let $\mathrm{Syr}(n)=(3n+1)/2^{\nu_2(3n+1)}$, where $\nu_2(a)$ is
+the exponent of $2$ in $a$; $\mathrm{Syr}$ maps odd numbers to odd numbers. Let $s_j(n)$ be the number of
+odd numbers among $n,T(n),\dots,T^{j-1}(n)$, let $\sigma(n)=\inf\{j\ge1:T^j(n)<n\}$ be the \emph{stopping
+time} and $\tau(n)=\inf\{j\ge1:3^{s_j(n)}<2^j\}$ the \emph{coefficient stopping time}. The \emph{Collatz
+conjecture} states that for every $n\in\N$ some iterate $C^j(n)$ equals $1$. It is open.
+\end{definition}
+
+This restates \cite[Definition~12.56, Conjecture~12.57]{FF1} and \cite[Definition~12.69,
+Conjecture~12.70]{FF2}; the conjecture is equivalent to $\sigma(n)<\infty$ for all $n\ge2$
+\cite[paragraph after Conjecture~12.70]{FF2}. We use the following facts, proved in
+\cite[Proposition~12.71]{FF2} (Terras; see also \cite[Proposition~12.58]{FF1}): for $j\ge0$,
+$2^jT^j(n)=3^{s_j(n)}n+c_j(n)$ with $c_j(n)=0$ if $s_j(n)=0$ and $0\le c_j(n)<3^{s_j(n)-1}2^j$ otherwise;
+and the parity vector $(T^i(n)\bmod2)_{0\le i<k}$ depends only on $n\bmod2^k$, the induced map
+$\Z/2^k\Z\to\{0,1\}^k$ being a bijection. The set of $n$ with $\sigma(n)<\infty$ has natural density $1$
+(Terras, Everett; \cite[Theorem~12.72]{FF2}), and Tao proved that almost all orbits attain almost
+bounded values: for every $f$ with $f(n)\to\infty$, $\min_jC^j(n)<f(n)$ outside a set of logarithmic
+density zero \cite{Tao2022}, \cite[Remark~12.74(b)]{FF2}. Computational verification of convergence for
+all initial values below a bound, as in \cite{Barina2021}, is the exhaustive case (c) of
+Proposition~\ref{prop:millennium:universal}. \emph{Heuristic} \cite{Lagarias1985}: by
+Proposition~\ref{prop:millennium:onestep}(a) below, $\nu_2(3n+1)=j$ for exactly one of the $2^j$ odd
+residue classes modulo $2^{j+1}$; if the successive values of $\mathrm{Syr}$ behaved like independent
+odd numbers drawn uniformly modulo high powers of $2$, $\nu_2$ would be geometric with mean
+$\sum_jj2^{-j}=2$, and $\log\mathrm{Syr}(n)-\log n\approx\log3-\nu_2\log2$ would have mean
+$\log3-2\log2=\log\frac34=-0.2877$ per step; as a step of $\mathrm{Syr}$ comprises $\nu_2(3n+1)$ steps of
+$T$, two on average, this matches the drift $\frac12\log\frac34$ per step of $T$ derived in
+\cite[Remark~12.74(a)]{FF2} and \cite[Remark~12.59(a)]{FF1}. This is a heuristic, not a proof. What data do establish is the following.
+
+\begin{proposition}[Drift and stopping times as window statistics]\label{prop:millennium:onestep}
+\begin{enumerate}
+\item[(a)] For $j\ge1$, the odd $n$ with $\nu_2(3n+1)=j$ form exactly one residue class modulo $2^{j+1}$.
+\item[(b)] Let $n_1<\dots<n_M$ be consecutive odd numbers with $n_M\le X$. Then
+$\abs{M^{-1}\sum_{i\le M}\nu_2(3n_i+1)-2}<\log_2(3X+1)/M$.
+\item[(c)] Under (b), $\abs{M^{-1}\sum_{i\le M}\log(\mathrm{Syr}(n_i)/n_i)-\log\frac34}<\log(3X+1)/M+
+1/(3n_1)$.
+\item[(d)] $\tau(n)\le\sigma(n)$ for every $n\ge1$, and whether $\tau(n)=k$ depends only on $n\bmod2^k$. If
+$n\ge4^k/3$ and $\tau(n)=k$, then $\sigma(n)=k$. Consequently, if $Q_k$ is the number of residues
+modulo $2^k$ with $\tau=k$, then for every $K$ and every set of $M$ consecutive integers not smaller than
+$4^K/3$, the frequency of $\{\sigma=k\}$ in the set differs from $Q_k2^{-k}$ by less than $Q_k/M$, for
+each $k\le K$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) For odd $n$, $\nu_2(3n+1)=j$ if and only if $3n+1\equiv2^j\pmod{2^{j+1}}$; as $3$ is invertible modulo
+$2^{j+1}$, this is one residue class of $n$, and it consists of odd numbers because $3n\equiv2^j-1$ is odd.
+
+(b) For $j\ge1$ let $A_j$ be the number of $i$ with $\nu_2(3n_i+1)\ge j$. As in (a), $2^j\mid3n+1$ if and
+only if $n$ lies in one residue class modulo $2^j$, consisting of odd numbers. Since $n_i=n_1+2(i-1)$
+with $n_1$ odd, this is one residue class of $i$ modulo $2^{j-1}$, which contains $M2^{1-j}+\theta_j$ of
+$M$ consecutive integers with $\abs{\theta_j}<1$, and $\theta_1=0$. Let $J=\lfloor\log_2(3X+1)\rfloor$; as
+$3n_i+1\le3X+1<2^{J+1}$, $A_j=0$ for $j>J$, and
+$\sum_i\nu_2(3n_i+1)=\sum_{j=1}^JA_j=2M-M2^{1-J}+\sum_{j=2}^J\theta_j$. Here $M2^{1-J}<4M/(3X+1)\le1$,
+because $2^J>(3X+1)/2$ and $M\le(X+1)/2$; so $\abs{\sum_i\nu_2(3n_i+1)-2M}<1+(J-1)=J\le\log_2(3X+1)$.
+
+(c) $\log(\mathrm{Syr}(n)/n)=\log3+\log(1+\frac1{3n})-\nu_2(3n+1)\log2$ and $0<\log(1+\frac1{3n})\le\frac1{3n}
+\le\frac1{3n_1}$; combine with (b), multiplied by $\log2$.
+
+(d) If $T^j(n)<n$, then $3^{s_j}n\le2^jT^j(n)<2^jn$, so $3^{s_j}<2^j$ and $\tau(n)\le j$; take $j=\sigma(n)$.
+Whether $\tau(n)=k$ depends on $s_1(n),\dots,s_k(n)$, hence on the parity vector of length $k$, hence on
+$n\bmod2^k$. Let $\tau(n)=k$, $n\ge4^k/3$ and $s=s_k(n)$. If $s=0$, $T^k(n)=n/2^k<n$. If $s\ge1$, then
+$2^k-3^s\ge1$ and $c_k(n)<3^{s-1}2^k<4^k/3\le n\le(2^k-3^s)n$, so $2^kT^k(n)=3^sn+c_k(n)<2^kn$. In both
+cases $\sigma(n)\le k$, hence $\sigma(n)=k$. For $n\ge4^K/3$ and $k\le K$: if $\tau(n)=k$ then $\sigma(n)=k$;
+if $\sigma(n)=k$ then $k'=\tau(n)\le k$, so $\sigma(n)=k'$ and $k'=k$. Thus $\{\sigma=k\}$ is the union of
+$Q_k$ residue classes modulo $2^k$ within the set, and each class contains $M2^{-k}+\theta$ of $M$
+consecutive integers, $\abs\theta<1$.
+\end{proof}
+
+\begin{example}[One million consecutive numbers]\label{ex:millennium:collatz}
+For the $M=500\,000$ odd $n\in[10^6,2\cdot10^6)$, $n_1=10^6+1$ and $X=2\cdot10^6-1$, the mean of
+$\nu_2(3n+1)$ is $2.000006$, within the bound $4.5\cdot10^{-5}$ of
+Proposition~\ref{prop:millennium:onestep}(b), the largest value being $22=\lfloor\log_2(3X+1)\rfloor$; the
+odd $n$ with $\nu_2(3n+1)=1,2,3,4,5$ are those congruent to $3\bmod4$, $1\bmod8$, $13\bmod16$, $5\bmod32$
+and $53\bmod64$. The mean of $\log(\mathrm{Syr}(n)/n)$ is $-0.287686$, against $\log\frac34=-0.287682$
+and the bound $3.2\cdot10^{-5}$ of (c): the drift of the heuristic is, over this window, a theorem about
+one step from uniformly distributed starting points, and says nothing about the later steps of a
+single orbit. Table~\ref{tab:millennium:stopping} compares the frequencies of the stopping times among all
+$10^6$ integers $n\in[10^6,2\cdot10^6)$ with the exact densities $Q_k2^{-k}$, obtained by enumerating
+parity vectors. Since $4^{10}/3<10^6<4^{11}/3$, (d) guarantees agreement within $Q_k/10^6$ for $k\le10$,
+and exact agreement for $k\le6$, where $2^k$ divides $10^6$; for $11\le k\le24$ the observed differences
+are also below $Q_k/10^6$. In fact $\sigma(n)=\tau(n)$ for every $n$ in the window and for every
+$2\le n<2\cdot10^5$, a finite check. The largest stopping time in the window is $\sigma=224$, at
+$n=1\,126\,015$.
+\end{example}
+
+\begin{table}[htbp]
+\centering\small
+\begin{tabular}{|r|r|c|c|c|}
+\hline
+$k$ & $Q_k$ & density $Q_k2^{-k}$ & frequency of $\{\sigma=k\}$ in $[10^6,2\cdot10^6)$ & bound $Q_k/10^6$ \\
+\hline
+$1$ & $1$ & $0.500000$ & $0.500000$ & $1\cdot10^{-6}$ \\
+$2$ & $1$ & $0.250000$ & $0.250000$ & $1\cdot10^{-6}$ \\
+$4$ & $1$ & $0.062500$ & $0.062500$ & $1\cdot10^{-6}$ \\
+$5$ & $2$ & $0.062500$ & $0.062500$ & $2\cdot10^{-6}$ \\
+$7$ & $3$ & $0.023438$ & $0.023436$ & $3\cdot10^{-6}$ \\
+$8$ & $7$ & $0.027344$ & $0.027345$ & $7\cdot10^{-6}$ \\
+$10$ & $12$ & $0.011719$ & $0.011718$ & $1.2\cdot10^{-5}$ \\
+$12$ & $30$ & $0.007324$ & $0.007325$ & --- \\
+$13$ & $85$ & $0.010376$ & $0.010376$ & --- \\
+$15$ & $173$ & $0.005280$ & $0.005276$ & --- \\
+$16$ & $476$ & $0.007263$ & $0.007263$ & --- \\
+$18$ & $961$ & $0.003666$ & $0.003676$ & --- \\
+$20$ & $2\,652$ & $0.002529$ & $0.002536$ & --- \\
+$21$ & $8\,045$ & $0.003836$ & $0.003846$ & --- \\
+$23$ & $17\,637$ & $0.002102$ & $0.002083$ & --- \\
+$24$ & $51\,033$ & $0.003042$ & $0.003109$ & --- \\
+\hline
+$>24$ & & $0.017082$ & $0.017011$ & \\
+\hline
+\end{tabular}
+\caption{Stopping times as data. $Q_k$ is the number of residues modulo $2^k$ with coefficient stopping
+time $k$ (zero for the $k\le25$ not listed); the frequencies are over the $10^6$ consecutive integers
+$n\in[10^6,2\cdot10^6)$. The bound of Proposition~\ref{prop:millennium:onestep}(d) applies for $k\le10$.
+The last row compares $1-\sum_{k\le24}Q_k2^{-k}$ with the frequency of $\{\sigma>24\}$.}
+\label{tab:millennium:stopping}
+\end{table}
+
+
+\Para{\thesection.10. The curriculum data, and sub-problem 8.} Each description reproduced in \FP{}
+is followed by a script-count, the number of texts in the reference list of the essay, which \FP{}
+regards as curriculum (the passage of p.~20 quoted at the beginning of this section); a supplementary
+list is announced as \emph{``Script-Count 30. A list of textbooks to serve as a Student's Introduction to
+Mathematics.''} \cite[p.~27]{FP}. Table~\ref{tab:millennium:scripts} records these data, checked
+against the text of \FP, together with the status of each problem and the paragraph of this section
+that treats it. As data they are the sizes of seven reading lists, $219$ texts in all; their use as data
+for a plan of script-coverage, a problem of curriculum learning and information retrieval, is in
+Section~\ref{sec:plan}. Observations on the quoted sources, among them the absence of a reproduced
+description of the Riemann hypothesis and quotations attached to the wrong essay, are in
+\cite[Remark~12.61]{FF1} and \cite[Remark~12.75]{FF2}.
+
+\begin{table}[htbp]
+\centering\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{|>{\raggedright\arraybackslash}p{4.0cm}|>{\raggedright\arraybackslash}p{2.7cm}|>{\raggedright\arraybackslash}p{1.1cm}|>{\raggedright\arraybackslash}p{1.3cm}|>{\raggedright\arraybackslash}p{1.9cm}|>{\raggedright\arraybackslash}p{1.9cm}|}
+\hline
+Problem description reproduced in \FP & Essay \cite{CMI2006} & \FP, pp. & Script-count & Status & Here \\
+\hline
+The Poincar\'e conjecture & J.~Milnor & 21 & 54 & theorem (Perelman) & \thesection.8 \\
+Navier--Stokes existence and smoothness & C.~L.~Fefferman & 21--22 & 9 & open & \thesection.2 \\
+Yang--Mills existence and mass gap & A.~Jaffe, E.~Witten & 23 & 50 & open & \thesection.4 \\
+The P versus NP problem & S.~Cook & 23--24 & 38 & open & \thesection.5 \\
+The Hodge conjecture & P.~Deligne & 24--25 & 11 & open & \thesection.6 \\
+The Birch and Swinnerton-Dyer conjecture & A.~Wiles & 25--26 & 27 & open & \thesection.7 \\
+\hline
+Supplementary referential (textbooks) & --- & 27 & 30 & --- & Section~\ref{sec:plan} \\
+\hline
+\end{tabular}
+\caption{The script-counts of \cite[pp.~21--27]{FP}. The six counts of the problem descriptions sum to
+$189$, and to $219$ with the supplementary list. The Riemann hypothesis (sub-problem~2) has no reproduced
+description and no count, and is treated in \thesection.3; the Collatz conjecture (sub-problem~7),
+treated in \thesection.9, is not a Millennium Prize Problem.}
+\label{tab:millennium:scripts}
+\end{table}
+
+Sub-problem~8, \emph{``Specification definition '$\Df$ as a continuum'{}''} \cite[p.~19]{FP}, with its
+stochastic counterpart \emph{``Stochastics $\to$ Specification definition 'Statistics of the continuum
+$\Df$'.''} \cite[p.~19]{FP}, asks for a definition rather than a proof. It is made in
+Section~\ref{sec:continuum}: Definition~\ref{def:continuum:statcont} specifies a problem of the
+statistics of the continuum by a model of laws of a functional datum $\Df$, an acquisition scheme that
+observes it through finitely many noisy functionals or points, a target in a space of functions,
+operators or measures, and a loss.
+
+\Para{Variation over the count of data-nodes and high dimensionality.} The data of this section are of
+three kinds, and the regimes of Definition~\ref{def:prelim:nodes} apply to each. \emph{Instances}
+(zeros, curves, varieties, integers, graphs, flow snapshots) play the role of data-nodes, and their
+number $N$ is the node count. In regimes (R1) and (R2) every guarantee above is explicit in $N$ and
+uniform over the instance space: a counterexample frequency below $\log(1/\delta)/N$
+(Proposition~\ref{prop:millennium:universal}), a band of half-width $\sqrt{\log(2/\delta)/(2N)}$ for a
+spacing distribution, whatever the length of the list of zeros (Theorem~\ref{thm:millennium:dkw}), a
+table mean to within $\sqrt{\rho\log(2/\delta)/(2m)}$ whatever the size $K$ of the table
+(Proposition~\ref{prop:millennium:table}), and window averages to within $\log(3X+1)/M$
+(Proposition~\ref{prop:millennium:onestep}). Larger $N$ sharpens statements about frequencies and
+averages at the rates $N^{-1}$ and $N^{-1/2}$, but the strength of a conclusion is capped by its type:
+no $N$ turns a frequency bound into a universal statement. In regime (R4), where instances arrive over
+time, as when verification proceeds to larger bounds or more zeros are computed, each stage is again
+case (c) of Proposition~\ref{prop:millennium:universal}; regime (R5), infinitely many instances, is the
+domain of the problems themselves (all initial data, all zeros, all varieties, all curves, all
+integers), where finite data certify nothing universal. Among the nodes of a graph, the coarse curvature
+of $K_n$ is $\frac{n-2}{n-1}\to1$, so the walk contracts by the factor $\frac1{n-1}$ per step
+(Proposition~\ref{prop:millennium:ollivier}), and for a hidden community among $n=10^6$ data-nodes the
+community sizes from which the exhaustive clique test and the polynomial-time degree test are
+guaranteed to work differ by a factor of more than $300$ (Remark~\ref{rem:millennium:hardness}(iii)).
+
+\emph{Coordinates} of one instance give the dimension $d$. In regime (D1), $n$ Boolean features cost
+$3n\log3$ in the sample-size bound of a proper learner of $3$-term DNF and $K_n\log2=O(n^3)$ for the
+improper learner of Algorithm~\ref{alg:millennium:elim}, polynomial either way, so that the obstacle of
+Theorem~\ref{thm:millennium:rp} is computational, not statistical. In regime (D2), a lattice gauge
+configuration has $d=4\abs\Lambda\dim G$ coordinates, $2\,097\,152$ for $\mathrm{SU}(3)$ on $16^4$
+sites, and an independence sampler whose proposal misses each coordinate by a factor $M_1$ converges
+at the rate $1-M_1^{-d}$ (Proposition~\ref{prop:millennium:flow}(c)), while the effective mass is a
+function of a few correlator values whatever $d$ (Proposition~\ref{prop:millennium:effmass}). In regime
+(D3), velocity fields are elements of $L^2(D;\R^3)$; the method of snapshots needs only the $m\times m$
+Gram matrix of $m$ snapshots, whatever the resolution ($98\,304$ coordinates on a $32^3$ grid), and the
+captured energy is a statement about the snapshots (Theorem~\ref{thm:millennium:pod}). \emph{Tables}
+finally are finite populations: Kreuzer and Skarke's $473\,800\,776$ polyhedra, Cremona's curves, the
+$219$ scripts of Table~\ref{tab:millennium:scripts}. For them sampling without replacement improves the
+constant of the deviation bound by $\rho\approx1-m/K$, and exhaustive computation is possible and
+certifies the table; neither reaches outside it.

@@ -110,8 +110,9 @@ $d=C\abs G=CM^r$ with $\norm x^2=\sum_c\sum_gx_c(g)^2$; translations act by $(\t
 with $r=1$, an image a field with $r=2$ and $C$ colour or depth channels, and a video or a
 volume a field with $r=3$ (the ``Conv3D'' case of \cite[p.~3]{FP}). The spectrogram
 $(a,\xi)\mapsto\abs{\sum_{t\in\Z_M}x(t)w(t-a)e^{-2\pi\mathrm i\xi t/M}}^2$ of a sound $x$ with
-a window $w$ is an image on $\Z_M^2$; this is the short-time Fourier lens of
-\cite[Definition~3.32]{FF1} and \cite[Definition~3.58]{FF2}, and it makes a sound
+a real window $w$ is an image on $\Z_M^2$; up to normalization it is the squared modulus of the
+short-time Fourier lens of \cite[Definition~3.32]{FF1} and the spectrogram of
+\cite[Definition~3.58]{FF2}, and it makes a sound
 ``convertible to Image''. An \emph{image generator} is a measurable map
 $g\colon\R^q\to\R^{C\times G}$ (\S\thesection.11).
 \end{definition}
@@ -122,7 +123,7 @@ $W_\ell\in\R^{m_\ell\times m_{\ell-1}}$, $b_\ell\in\R^{m_\ell}$, and an activati
 $\sigma\colon\R\to\R$ acting coordinatewise. The \emph{network} with parameter
 $\theta=(W_\ell,b_\ell)_{\ell\le L}\in\R^p$ is
 $f_\theta=A_L\circ\sigma\circ A_{L-1}\circ\dots\circ\sigma\circ A_1$; it has $L-1$ hidden
-layers, $\sum_{\ell<L}m_\ell$ units and
+layers, $\sum_{\ell=1}^{L-1}m_\ell$ hidden units and
 \begin{equation}\label{eq:obscnn:pcount}
 p=\sum_{\ell=1}^Lm_\ell(m_{\ell-1}+1)
 \end{equation}
@@ -228,10 +229,10 @@ is constant on $G$ in every channel. Thus equivariance alone reduces the
 $C_oC_iM^{2r}$ weights of a dense linear map to $C_oC_iM^r$, and only locality reduces them to
 $C_oC_iK^r$. A stack of layers with kernel sizes $K_\ell$ and strides $s_\ell$ reads its input
 through the receptive field of $1+\sum_\ell(K_\ell-1)\prod_{j<\ell}s_j$ sites per axis
-\cite[Proposition~3.8]{FF1}, and a single-channel layer on $\Z$ driven by a centred weakly
-stationary input, with additive noise uncorrelated with the input, is identified by the second
-moments of input and output if and only if the $K\times K$ Toeplitz matrix of autocovariances of
-the input is nonsingular \cite[Proposition~3.5]{FF2}.
+\cite[Proposition~3.8]{FF1}, and a single-channel layer on $\Z$ driven by a real centred weakly
+stationary input, with additive real centred weakly stationary noise uncorrelated with the input,
+is identified by the second moments of input and output if and only if the $K\times K$ Toeplitz
+matrix of autocovariances of the input is nonsingular \cite[Proposition~3.5]{FF2}.
 
 \begin{example}[Parameter counts with explicit numbers]\label{ex:obscnn:params}
 For an RGB image of $224\times224$ pixels ($C_i=3$, $M=224$, $r=2$, $\abs G=50176$) and the layer
@@ -266,10 +267,12 @@ rotations by multiples of $\pi/2$, the linear maps between signals on $\Gamma$ t
 translations of $\Gamma$ are the group convolutions on $\Gamma$ \cite[Theorem~3.6]{FF1}; Cohen and
 Welling \cite{CohenWelling2016} built group-equivariant networks by lifting images to signals on such
 a group and stacking group convolutions, and the blueprint for grids, groups, graphs and manifolds is
-\cite{Bronstein2021}. Dilations do not act by permutations of a finite grid, so scale equivariance is
-at best approximate on sampled images. That averaging a predictor over a group under which the data
-law is invariant never increases its squared-loss risk \cite{Elesedy2021} is proved in
-Section~\ref{sec:highdim}; here we quantify the benefit of weight sharing itself.
+\cite{Bronstein2021}. Dilations of the plane do not map a sampling grid onto itself (multiplication by
+a unit of $\Z_M$ permutes $\Z_M$, but it scatters neighbouring sites and is no zoom), so scale
+equivariance is at best approximate on sampled images. That averaging a predictor over a finite group
+under which the joint law of input and response is invariant never increases its squared-loss risk
+\cite{Elesedy2021} is proved in Section~\ref{sec:highdim}; here we quantify the benefit of weight
+sharing itself.
 \end{remark}
 
 \noindent The bounds below use the contraction principle in the following form.
@@ -385,8 +388,9 @@ if $k>s^r$.
 
 \noindent This is \cite[Proposition~3.11]{FF1} and \cite[Proposition~3.9]{FF2}; we do not
 reproduce the proof. It confirms that $\Dd$ ``is indexable to an order that is exponential to the
-amount of applications of obs-CNN'': the depth-$m$ layer is indexed by $k^m$ words, $n^n$ in the
-last line of the display. Neither \FFI{} nor \FFII{} records an incorrect count in \FP, and we
+amount of applications of obs-CNN'' as soon as $k\ge2$: the depth-$m$ layer is indexed by $k^m$
+words, $n^n$ in the last line of the display; a single filter per node gives a chain of $m+1$
+nodes, and with subsampling the number of coordinates grows only if $k>s^r$. Neither \FFI{} nor \FFII{} records an incorrect count in \FP, and we
 found none. The learning-theoretic consequences are the following.
 
 \begin{proposition}[Exponential indices, few weights, and the need for norm control]\label{prop:obscnn:treelearning}
@@ -423,10 +427,11 @@ serves all depths. The number of feature maps is $\abs{[k]^{\le m}}$
 $\Psi w=y$ form $w^\dagger+\ker\Psi$, and since $w^\dagger\in\operatorname{range}\Psi^\top=
 (\ker\Psi)^\perp$, $\norm{w^\dagger+z}^2=\norm{w^\dagger}^2+\norm z^2$ for $z\in\ker\Psi$; the
 norm formula follows from $\norm{w^\dagger}^2=y^\top(\Psi\Psi^\top)^{-1}\Psi\Psi^\top
-(\Psi\Psi^\top)^{-1}y$. For $y\in\{\pm1\}^N$ the interpolant has the sign pattern $y$. (d)
-\cite[Theorem~3.29]{FF1} states that for a map $\Phi$ into a Hilbert space and
-$\Fcl_B=\{\ip w{\Phi(\cdot)}:\norm w\le B\}$, $\hat\Rad_S(\Fcl_B)\le\frac BN(\sum_i
-\norm{\Phi(x_i)}^2)^{1/2}$; apply it with $\Phi=W_m$. Under the tight-frame condition,
+(\Psi\Psi^\top)^{-1}y$. For $y\in\{\pm1\}^N$ the interpolant has the sign pattern $y$. (d) The
+proof of \cite[Theorem~3.29]{FF1} uses no property of the feature map: with $z_i:=W_m\Dd^{(i)}$,
+$N$ times the complexity is $\E_\epsilon\sup_{\norm w\le B}\ip w{\sum_i\epsilon_iz_i}=B\,\E_\epsilon
+\norm{\sum_i\epsilon_iz_i}\le B(\sum_i\norm{z_i}^2)^{1/2}\le BR\sqrt N$ by Jensen's inequality and
+$\E\epsilon_i\epsilon_j=\delta_{ij}$. Under the tight-frame condition,
 \cite[Theorem~3.12]{FF1} states that $\sum_{\abs p=m}\norm{U[p]\Dd}^2=\norm\Dd^2$ for the tree of
 one bank with the modulus, which is $\norm{W_m\Dd}=\norm\Dd$.
 \end{proof}
@@ -514,11 +519,12 @@ $C_f:=\int\norm\omega\abs{\tilde f(\omega)}\dd\omega<\infty$, then for every pro
 $\mu$ on the ball $B_r=\{\norm x\le r\}$ and every $u\in\N$ there is a one-hidden-layer network
 $f_u$ with $u$ sigmoidal units and an output bias such that $\int_{B_r}(f-f_u)^2\dd\mu\le
 (2rC_f)^2/u$: the exponent of the rate $u^{-1/2}$ does not depend on $d$, although $C_f$ may.
-Yarotsky \cite{Yarotsky2017} proved that for the unit ball of the Sobolev space
-$W^{s,\infty}([0,1]^d)$ and every $\varepsilon\in(0,1)$ there is a $\ReLU$ architecture of depth
-at most $c(\log(1/\varepsilon)+1)$ with at most $c\,\varepsilon^{-d/s}(\log(1/\varepsilon)+1)$
+Yarotsky \cite{Yarotsky2017} proved that for an integer smoothness $s\ge1$, the unit ball of the
+Sobolev space $W^{s,\infty}([0,1]^d)$ and every $\varepsilon\in(0,1)$ there is a $\ReLU$ architecture
+of depth at most $c(\log(1/\varepsilon)+1)$ with at most $c\,\varepsilon^{-d/s}(\log(1/\varepsilon)+1)$
 weights and units, $c=c(d,s)$, that approximates every function of the ball within $\varepsilon$
-uniformly; his construction composes the tent map of the next theorem. We do not reproduce these
+uniformly, with weights depending on the function; his construction composes the tent map of the
+next theorem. We do not reproduce these
 proofs.
 
 \begin{theorem}[Depth separation]\label{thm:obscnn:depth}
@@ -530,7 +536,8 @@ network with $m$ hidden layers of two units. It is continuous and piecewise line
 exactly $2^m$ linear pieces $[j2^{-m},(j+1)2^{-m}]$, on which its slope is $\pm2^m$, and
 $f_m(j2^{-m})$ is $0$ for even $j$ and $1$ for odd $j$.
 \item[(b)] Every $g\colon\R\to\R$ computed by a $\ReLU$ network with $L$ hidden layers of widths
-$w_1,\dots,w_L$ \textup{(}Definition~\ref{def:obscnn:ffn} with $d=1$\textup{)} is continuous and
+$w_1,\dots,w_L$ \textup{(}Definition~\ref{def:obscnn:ffn} with $d=1$, $L+1$ affine maps and
+$m_\ell=w_\ell$ for $\ell\le L$\textup{)} is continuous and
 piecewise linear with at most $\prod_{\ell=1}^L(w_\ell+1)$ pieces; with one hidden layer of $u$
 units, at most $u+1$ pieces.
 \item[(c)] For every such $g$,
@@ -718,9 +725,8 @@ diagonal, and $c:=A^{-1}y$ gives $f(x_i)=(Ac)_i=y_i$.
 \end{proof}
 
 \begin{remark}[Memorization in practice; empirical]\label{rem:obscnn:memorization}
-Proposition~\ref{prop:obscnn:memorize} is the construction of \cite{Zhang2017rethinking}, where it
-is shown that $2N+d$ weights suffice to represent any function on a sample of size $N$ in $d$
-dimensions. The same work reports, as an experimental finding, that standard convolutional
+Proposition~\ref{prop:obscnn:memorize} is the construction of \cite{Zhang2017rethinking}. The same
+work reports, as an experimental finding, that standard convolutional
 architectures trained by stochastic gradient descent reach zero training error on image
 benchmarks even when the labels are replaced by random labels, and then generalize at chance
 level. This is an empirical regularity, not a theorem. It shows that bounds which are uniform over
@@ -1135,9 +1141,10 @@ A_q(\mu):=\frac{\int v\,e^{\ip qk}\,\mu(\dd k,\dd v)}{\int e^{\ip qk}\,\mu(\dd k
 \end{equation}
 
 \begin{proposition}[Attention is a function of the empirical measure]\label{prop:obscnn:attmeasure}
-\textup{(a)} For key--value pairs $(k_j,v_j)\in\mathsf K$, $j\le n$, the output of one head at the
-query $q$ is $A_q(\frac1n\sum_j\delta_{(k_j,v_j)})$; it is symmetric in the tokens and unchanged
-when every token is replicated $r$ times.
+\textup{(a)} For key--value pairs $(k_j,v_j)\in\mathsf K$, $j\le n$, the output
+$\sum_jw_j^1(q)v_j$ of one head at the query $q$ \textup{(}the scale $d_k^{-1/2}$ of
+\eqref{eq:obscnn:attention} absorbed into $q$\textup{)} is $A_q(\frac1n\sum_j\delta_{(k_j,v_j)})$;
+it is symmetric in the tokens and unchanged when every token is replicated $r$ times.
 
 \textup{(b)} For all $\mu,\nu\in\Pc(\mathsf K)$,
 \[
@@ -1161,9 +1168,8 @@ in every dimension $d_k$, $d_v$.
 Write $a(\mu)=\int ve^{\ip qk}\,\dd\mu$ and $b(\mu)=\int e^{\ip qk}\,\dd\mu$. On $\bar B_R$,
 $e^{-\norm qR}\le e^{\ip qk}\le e^{\norm qR}$, so $b(\mu)\ge e^{-\norm qR}$, and $A_q(\mu)$ is a mean of
 $v$ under a probability measure, so $\norm{A_q(\mu)}\le R_v$. (a) Divide numerator and denominator of
-\eqref{eq:obscnn:attention} (with $\beta=1$) by $n$; replication does not change the empirical
-measure. (b) As $\nabla_ke^{\ip qk}=qe^{\ip qk}$ has norm at most $\norm qe^{\norm qR}$ on the convex
-set $\bar B_R$,
+$\sum_jw_j^1(q)v_j$ by $n$; replication does not change the empirical measure. (b) As
+$\nabla_ke^{\ip qk}=qe^{\ip qk}$ has norm at most $\norm qe^{\norm qR}$ on the convex set $\bar B_R$,
 \begin{align*}
 \norm{ve^{\ip qk}-v'e^{\ip q{k'}}}&\le e^{\norm qR}\norm{v-v'}+R_v\norm qe^{\norm qR}\norm{k-k'}\\
 &\le e^{\norm qR}\max\{1,R_v\norm q\}\,\varrho((k,v),(k',v')).
@@ -1358,9 +1364,11 @@ could reach $I(X;Y)$ only with $M\ge e^{10}\approx22026$ candidates.
 \end{example}
 
 \noindent The spectral contrastive loss of HaoChen et al.\ \cite{HaoChen2021} replaces the logarithm
-by a quadratic form; its minimizers are, up to a linear map, the top eigenvectors of the normalized
-adjacency matrix of the graph that connects augmentations of the same observation, with guarantees
-for linear classifiers on the representation under a connectivity condition. Saunshi et al.\
+by a quadratic form; its population minimizers perform a spectral decomposition of the normalized
+adjacency matrix of the graph that connects augmentations of the same observation (up to a linear
+map and a positive factor for each point, a point is embedded by its row in the matrix of top
+eigenvectors), with guarantees for linear classifiers on the representation under a connectivity
+condition. Saunshi et al.\
 \cite{Arora2019contrastive} prove, when positive pairs share a latent class, that the contrastive
 loss of a representation bounds the supervised loss of a linear classifier on it.
 
@@ -1783,10 +1791,12 @@ minimal value. If $DE=\Pi_k$, then $\rank D=k$ and $\operatorname{range}D\supset
 $G=U_k^\top D$ invertible; then $U_kGE=U_kU_k^\top$ gives $GE=U_k^\top$.
 \end{proof}
 
-\noindent Part (a) is the empirical form of Theorem~\ref{thm:highdim:pod}: $\mathbf XE^\top D^\top$ has
-rank at most $k$, so by the Eckart--Young--Schmidt theorem \cite{EckartYoung1936} its squared
-distance from $\mathbf X$ is at least $\sum_{j>k}\sigma_j(\mathbf X)^2=\sum_{j>k}\lambda_j$; the
-description (b) of all minimizers is not contained in that theorem. For centred data $\Pi_k$ projects
+\noindent The theorem is also a corollary of Theorem~\ref{thm:highdim:pod}: $\mathbf XE^\top D^\top$
+has rank at most $k$, and by the Eckart--Young--Schmidt theorem \cite{EckartYoung1936} the nearest
+matrices of rank at most $k$ to $\mathbf X$ are at squared distance $\sum_{j>k}\lambda_j$, the
+truncated singular value decomposition $\mathbf X\Pi_k$ being the only one if
+$\lambda_k>\lambda_{k+1}$; for $\mathbf X$ of full column rank, $\mathbf XE^\top D^\top=\mathbf
+X\Pi_k$ forces $DE=\Pi_k$. For centred data $\Pi_k$ projects
 onto the top-$k$ principal subspace, and the code $Ex=G^{-1}U_k^\top x$ is determined only up to $G$: a
 linear autoencoder identifies the principal subspace, not the principal directions.
 
@@ -1820,7 +1830,7 @@ on whether a given bias extrapolates well.
 pixels and grid sites, time steps, tokens, views and the indices of a loss tensor; the dimension is
 that of a field, a patch, a token or a view. (R1) For fixed $n$, a CombPer-symmetric loss tensor of
 order $m$ has $\binom{n+m-1}m$ distinct entries (Proposition~\ref{prop:obscnn:combpercount}), all
-estimated within $b\big((m\log\frac{e(n+m-1)}m+\log\frac2\delta)/(2N)\big)^{1/2}$; the obs-CNN tree of
+estimated uniformly by \cite[Theorem~3.24]{FF1}; the obs-CNN tree of
 depth $m$ has $k^m$ leaves but $mkK^r$ shared weights (Proposition~\ref{prop:obscnn:treelearning});
 and three views identify a latent class model, two do not (Proposition~\ref{prop:obscnn:latentclass}).
 (R2) A convolutional layer has $C_oC_iK^r+C_o$ parameters for every grid size $\abs G=M^r$

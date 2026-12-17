@@ -67,8 +67,9 @@ performance.''}, and refers to a code repository for implementations \cite[p.~16
 data, baseline, performance measure or protocol, and no performance claim is formalized in this
 section. That one configuration performs better than another is a statement about a mean loss
 differential; once both are graded on the same fresh evaluation episodes it is tested by the paired
-test of \cite[Proposition~10.69]{FF2}, which has asymptotic level $\alpha$, is consistent, and keeps
-its level when the configuration is selected from a finite set on independent data.
+test of \cite[Proposition~10.69]{FF2}, which has asymptotic level $\alpha$, is consistent, keeps its
+asymptotic level when the configuration is selected from a finite set on independent data, and has a
+version of level $\alpha$ for every number of episodes when the losses lie in $[0,1]$.
 \end{remark}
 
 \Para{\thesection.1. The DL-StarSystem as graph data.} Throughout this section
@@ -103,7 +104,7 @@ lags); (iii) \emph{group-valued pairwise data} $g_{uv}$ in a group $\mathcal G$ 
 $g_{vu}=g_{uv}^{-1}$ (the circle $\R/T\Z$ for time offsets known modulo a period $T$, the
 orthogonal group $O(d)$ for orientations); (iv) \emph{node features} $x_v\in\R^{d_0}$ (summaries
 of $S_v$, such as empirical moments or learned embeddings). The \emph{Starlink Order~5} of \FP{} is
-the case $n=5$.
+the case $n=5$ (Figure~\ref{fig:star:system}).
 \end{definition}
 
 \begin{figure}[htbp]
@@ -395,8 +396,8 @@ independence, $\Prob(X_\tau=u)=\sum_k\Prob(\tau=k)\Prob(X_k=u)=\sum_k(1-\alpha)\
 \alpha^kvP^k$ is nonnegative with total mass $(1-\alpha)\sum_{k\ge K}\alpha^k=\alpha^K$.
 \end{proof}
 
-For the personalized law $v=e_s$, part (c) reads $\pi_t=(1-\alpha)\sum_{k\ge0}\alpha^k(P^k)_{st}$:
-the score of $D_t$ is the sum, over \emph{all} walks from $D_s$ to $D_t$, of the products of the
+For the personalized law $v=e_s$, part (c) reads $\pi_u=(1-\alpha)\sum_{k\ge0}\alpha^k(P^k)_{su}$:
+the score of $D_u$ is the sum, over \emph{all} walks from $D_s$ to $D_u$, of the products of the
 transition probabilities along the walk, weighted by $(1-\alpha)\alpha^{\text{length}}$. The four
 inquiry paths of \FP{} towards $D_5$ are among these walks, together with all longer walks, and
 part (d) quantifies the total weight $\alpha^K$ of the walks of length at least $K$. In contrast to
@@ -405,8 +406,9 @@ once form the matrix $(1-\alpha)(I-\alpha P)^{-1}$, computable with $O(n^3)$ ari
 and by (b) the power iteration reaches accuracy $\varepsilon$ in $\ell^1$ after
 $\lceil\log(2/\varepsilon)/\log(1/\alpha)\rceil$ multiplications by $P$, a number independent of $n$,
 each costing $O(n+\abs{\{(u,v):P_{uv}>0\}})$ operations. For the simple random walk on a connected
-graph the commute time between two nodes is $2\abs E$ times their effective resistance
-\cite[Theorem~4.34(b)]{FF2}; the same effective resistance governs the precision of rankings in
+graph the \emph{expected} commute time between two nodes $u\ne v$, that is, the expected number of
+steps of the walk started at $u$ until it has visited $v$ and returned to $u$, is $2\abs E$ times their
+effective resistance \cite[Theorem~4.34(b)]{FF2}; the same effective resistance governs the precision of rankings in
 Proposition~\ref{prop:star:resistance} below. The virtual agent itself is a Monte Carlo method.
 
 \begin{proposition}[Virtual agents]\label{prop:star:agents}
@@ -680,8 +682,9 @@ $12$ lies only in the first, the edge $34$ only in the second), so $\rank B_2=2$
 $\beta_1=5-4+1-2=0$.
 
 (e) This is \cite[Theorem~6.31(b),(c) and Proposition~6.32(a),(b)]{FF2} and
-\cite[Theorem~6.45(b)--(d)]{FF1}; we do not reproduce the proof. (It is also the special case of
-(a)--(c) in which every cycle is a sum of triangle boundaries.)
+\cite[Theorem~6.45(b)--(d)]{FF1}; we do not reproduce the proof. (The statement $\beta_1=0$ is also
+the case of (c) in which every cycle is a sum of triangle boundaries, and the variance follows from
+(b), because $L_0=nI-J$ and $L_0^+=\frac1n(I-\frac1nJ)$ on $K_n$.)
 \end{proof}
 
 The least-squares potential is the HodgeRank estimator of Jiang, Lim, Yao and Ye \cite{Jiang2011};
@@ -865,7 +868,8 @@ then holds because the coordinates of the gradient sum to zero. The real root is
 1.33794$, so $\hat\theta\approx(0.2911,0,-0.2911)$, and the fitted preference probabilities are
 $s(\hat\theta_1-\hat\theta_2)\approx0.5723$ and $s(\hat\theta_1-\hat\theta_3)\approx0.6416$. If instead
 $D_1$ had won all its comparisons, the win digraph would have no arc into $D_1$, and
-$\ell(t,0,0)$ would increase strictly towards its supremum as $t\to\infty$: no estimator exists.
+$\ell(t,0,0)$ would increase strictly towards its supremum as $t\to\infty$: no maximum likelihood
+estimate exists.
 \end{example}
 
 \begin{algorithm}[htbp]
@@ -1067,29 +1071,36 @@ symmetric, and $\varphi=1-p$. Take $p=\frac12$, so that half of all lags are wor
 $n=1000$ and $\delta=0.01$, i.e.\ $A=\log(2\cdot10^5)\approx12.21$. Theorem~\ref{thm:star:modt}(b)
 gives $\norm W_{\mathrm{op}}\le147.4$, the bound $2\sqrt2\norm W_{\mathrm{op}}/(\varphi n)$ of the proof
 of (c) is $0.834$, and $\eta_{1000}\approx0.857$; for $n=10^4$ the first bound is $0.272$, and for
-$n=10^5$ and $p=0.7$ ($\varphi=0.3$) it is $0.166$. In five simulated replications with $n=1000$,
+$n=10^5$ and $p=0.7$ ($\varphi=0.3$) it is $0.166$. In $20$ simulated replications with $n=1000$,
 $p=\frac12$ and offsets drawn uniformly on $[0,24)$, Algorithm~\ref{alg:star:sync} achieved phase
-errors $\min_c\norm{\hat v-cz/\sqrt n}$ between $0.053$ and $0.056$, the median error of the
-estimated offsets (after the common shift) was about $0.08$ hours and the largest between $0.34$ and
-$0.41$ hours, and $\norm W_{\mathrm{op}}$ was about $54$, close to $2\sqrt{n(1-\varphi^2)}\approx54.8$: the guarantee
-is valid but conservative by about one order of magnitude, the loss coming from the logarithm in the
-matrix Bernstein inequality and the constant of Lemma~\ref{lem:star:dk}.
+errors $\min_c\norm{\hat v-cz/\sqrt n}$ between $0.053$ and $0.057$; the median error of the
+estimated offsets (after the common shift) was between $0.078$ and $0.090$ hours and the largest
+between $0.35$ and $0.53$ hours; and $\norm W_{\mathrm{op}}$ was between $54.1$ and $54.8$, close to
+$2\sqrt{n(1-\varphi^2)}\approx54.8$. The guarantee is valid but conservative by a factor of about
+$15$. The observed phase error is close to $\sqrt{(1-\varphi^2)/n}/\varphi\approx0.055$, the typical
+norm of the first-order term $(I-\frac1nzz^*)Wz/(\varphi n^{3/2})$ of the eigenvector perturbation;
+the bound loses a factor of about $2.7$ in the matrix Bernstein inequality ($147.4$ against $54$), a
+factor of about $2$ by using $\norm W_{\mathrm{op}}$ in place of $\norm{Wz}/\sqrt n\approx
+\sqrt{n(1-\varphi^2)}\approx27$, and a factor $2\sqrt2$ in the constants of
+Lemma~\ref{lem:star:dk}.
 \end{example}
 
 \begin{remark}[Pulsar timing as clock synchronization]\label{rem:star:pulsar}
 Navigation \emph{``based on X-ray pulsar capture''} \cite[p.~2]{FP} measures arrival-time offsets of
 periodic signals, each known only modulo the pulse period, so that its measurements live on a circle
 $\R/P\Z$ as in Theorem~\ref{thm:star:modt}. By \cite[Proposition~3.52]{FF2}, a Poisson photon stream
-with intensity $b+a\,g(t-\theta)$, $g$ being $P$-periodic, observed during $K$ periods carries the
-Fisher information $KJ$ about $\theta$, with a constant $J$ determined by $a$, $b$, $g$ and $P$, so
-every unbiased estimator of the offset has variance at least $1/(KJ)$; for pulsars in the directions
+with intensity $b+a\,g(t-\theta)$, where $a\ge0$, $b>0$ and the pulse profile $g\ge0$ is $P$-periodic
+and continuously differentiable, observed during $K$ periods carries the Fisher information $KJ$
+about $\theta$, with a constant $J$ determined by $a$, $b$, $g$ and $P$; if $J>0$, every estimator of
+the offset with finite second moment that is unbiased in a neighbourhood of the true offset has
+variance at least $1/(KJ)$. For pulsars in the directions
 $u_1,\dots,u_k\in\R^3$ with offsets $\theta_j(x)=\theta_j^0+\ip{u_j}x/\mathsf c$ depending on the
 position $x\in\R^3$, the Fisher information matrix for $x$ is positive definite if and only if the
 directions with positive information span $\R^3$, and if the directions do not span $\R^3$, positions
 differing by a vector orthogonal to all of them induce the same law of the observations. Spanning
 does not give global identification: as the intensities are periodic, $x$ and $x+w$ also induce the
 same law whenever each $\ip{u_j}w/\mathsf c$ is an integer multiple of the period $P_j$ of pulsar $j$. For
-three linearly independent directions these $w$ form a lattice $\Lambda$ of rank $3$, and $x$ is
+three pulsars with linearly independent directions these $w$ form a lattice $\Lambda$ of rank $3$, and $x$ is
 identified only modulo $\Lambda$, as the offsets of Theorem~\ref{thm:star:modt} are identified only up
 to a common shift modulo $T$, unless $x$ is a priori known to lie in a set that meets every coset
 $y+\Lambda$ at most once. Spacecraft navigation with pulsars is studied in \cite{Deng2013}.
@@ -1208,11 +1219,13 @@ $\gamma=n\min\{q,\frac12(p-q)\}$; inserting this into \eqref{eq:star:bisection} 
 $\mathrm{err}/n=O(\log n/n)$.
 \end{proof}
 
-In the logarithmic regime $p=a\log n/n$, $q=b\log n/n$ of Theorem~\ref{thm:star:sbm}(a), the
-elementary bound \eqref{eq:star:bisection} yields only a misclassified fraction of order
-$a/\min\{b,\frac12(a-b)\}^2$, which is small when the contrast is large but does not tend to zero; the
-logarithmic factor of the matrix Bernstein inequality is the reason, and the sharper concentration of
-$\norm{A-\E A}_{\mathrm{op}}$ used in \cite{LeiRinaldo2015} removes it.
+In the logarithmic regime $p=a\log n/n$, $q=b\log n/n$ of Theorem~\ref{thm:star:sbm}(a), the same
+computation ($\norm{A-\E A}_{\mathrm{op}}^2\le(12a+8)\log^2n$ and $\gamma=\log n\,\min\{b,\frac12(a-b)\}$)
+bounds the misclassified fraction, with probability at least $1-1/n$, only by
+$8(12a+8)/\min\{b,\frac12(a-b)\}^2$, which is small when $b$ and $a-b$ are both large compared with
+$\sqrt a$ but does not tend to zero; the logarithmic factor of the matrix Bernstein inequality is the
+reason, and the sharper concentration of $\norm{A-\E A}_{\mathrm{op}}$ used in \cite{LeiRinaldo2015}
+removes it.
 
 \begin{example}[Thresholds in numbers]\label{ex:star:sbm}
 For $p=9\log n/n$ and $q=\log n/n$, $(\sqrt9-\sqrt1)^2=4>2$, and the two communities can be recovered
@@ -1364,9 +1377,13 @@ B^{\lambda+1}=I$.
 \end{proof}
 
 Part (b) connects message passing with the two other inquiries of this section: with
-$\mathbf B=\alpha P^\top$ and $x=(1-\alpha)v^\top$ the iteration is the power iteration of
-Theorem~\ref{thm:star:pagerank}, transposed, and with $\mathbf B$ the coefficient matrix of a linear
-structural equation model it computes the path sums of Theorem~\ref{thm:star:pathtracing} below. A
+$\mathbf B=\alpha P^\top$ and $x=(1-\alpha)v^\top$ the iterates are the transposed truncated walk sums,
+$h^{(\ell)}=(\pi^{(\ell+1)})^\top$ in the notation of Theorem~\ref{thm:star:pagerank}(d), which
+converge to $\pi^\top$ with $\ell^1$-error exactly $\alpha^{\ell+1}$ (this is the Jacobi iteration for
+the linear system $\pi(I-\alpha P)=(1-\alpha)v$; unlike the power iteration of
+Theorem~\ref{thm:star:pagerank}(b), its iterates have total mass $1-\alpha^{\ell+1}<1$), and with
+$\mathbf B$ the coefficient matrix of a linear structural equation model it computes the path sums of
+Theorem~\ref{thm:star:pathtracing} below. A
 learned inquiry is a message passing network whose maps are estimated from data, and its depth must be
 at least the length of the longest path that is to carry information. Polynomial filters and the graph
 Fourier transform defined by the eigenvectors of $L$ are the subject of graph signal processing
@@ -1398,8 +1415,14 @@ $\mu'$; a minimizing $\gamma$ is a soft matching of the data-nodes of the two en
 if there is a bijection $\pi$ with $\mu'_{\pi(u)}=\mu_u$ and $d'_{\pi(u)\pi(v)}=d_{uv}$ (take $\gamma$
 concentrated on the graph of $\pi$). For metric measure spaces, M\'emoli \cite{Memoli2011} shows that
 (a constant multiple of) $\mathrm{GW}_p$ is a metric on isomorphism classes, so that it vanishes only
-for spaces related by a measure-preserving isometry, and he develops its use for object matching; the
-optimization over $\gamma$ is a nonconvex quadratic program for $p=2$.
+for spaces related by a measure-preserving isometry, and he develops its use for object matching. For
+every $p$ the $p$-th power of the objective is a quadratic function of $\gamma$, so that the
+minimization is a quadratic program over the polytope $\Pi(\mu,\mu')$; its matrix of coefficients
+$(\abs{d_{uv}-d'_{u'v'}}^p)$ has zero diagonal when $d$ and $d'$ vanish on the diagonal and is then
+indefinite unless it vanishes, and the program is nonconvex in general: for two nodes on each side with
+$d_{12}=d'_{12}=1$ and uniform $\mu=\mu'$, the couplings are the matrices with diagonal entries
+$a\in[0,\frac12]$ and off-diagonal entries $\frac12-a$, and the $p$-th power of the objective equals
+$4a-8a^2$, a strictly concave function minimized at the two bijections $a=0$ and $a=\frac12$.
 
 \Para{\thesection.9. Causal structure on the star: inquiry paths as path coefficients.} Granger
 networks and Gaussian graphical models \cite[Propositions~6.38 and~6.43]{FF2} describe how data-nodes
@@ -1694,7 +1717,9 @@ K_5$ and by at most $8$ paths of a DAG; $1431$ held-out observations select amon
 \emph{(R2) Arbitrary $n$.} Candidate inquiry paths number $\lfloor e(n-2)!\rfloor$, super-exponential in $n$; held-out selection
 needs $O(n\log n)$ observations \cite[Corollary~6.35(a)]{FF1}, and total effects cost
 $O(n+\abs{A_{\mathcal G}})$ operations. PageRank to $\ell^1$-accuracy $\rho$ needs $\lceil\log(2/\rho)/
-\log(1/\alpha)\rceil$ iterations whatever $n$, or $\lceil\log(2n/\delta)/(2\eta^2)\rceil$ agents. On $K_n$ a
+\log(1/\alpha)\rceil$ iterations whatever $n$; to entrywise accuracy $\eta$ with probability at least
+$1-\delta$, it needs $\lceil\log(2n/\delta)/(2\eta^2)\rceil$ agents, a number growing only
+logarithmically in $n$. On $K_n$ a
 HodgeRank contrast has variance $2\sigma^2/n$; with $m$ comparisons the mean contrast variance is
 $\ge\sigma^2(n-1)/m$ by \eqref{eq:star:aopt}, so budgets must grow linearly in $n$, and the star design
 loses a factor tending to $2$. The bound \eqref{eq:star:phaseerror} is $O(\varphi^{-1}\sqrt{\log n/n})$:
@@ -1727,7 +1752,10 @@ sparse or low-rank structure (Section~\ref{sec:highdim}); over $O(d)$ the averag
 synchronization error is $O(\sigma^2d/n)$ (Theorem~\ref{thm:star:sync}(a)); the parent regressions of
 Proposition~\ref{prop:star:parents} need $N>\abs{\mathrm{pa}(w)}$, a sparsity condition on the DAG, not on
 $n$, and causal discovery in high dimension rests on sparsity
-\cite{KalischBuhlmann2007,Maathuis2009intervention}. For $d=\infty$, the least-squares potential on $K_n$
-has mean squared error $\sigma^2\varrho^2(n-1)/n^2$ at every node, with $\varrho^2$ the trace of the
-covariance operator of the standardized noise \cite[Proposition~6.47(b)]{FF1}; Theorem~\ref{thm:star:wl} holds for features in arbitrary sets; and
+\cite{KalischBuhlmann2007,Maathuis2009intervention}. For $d=\infty$, Hilbert-space valued pairwise data
+$\phi_v-\phi_u+\sigma\epsilon_{uv}$ on $K_n$, $n\ge3$, with independent centred errors
+$\epsilon_{uv}$ and $\E\norm{\epsilon_{uv}}^2=\varrho^2<\infty$ (the trace of the covariance operator of
+$\epsilon_{uv}$) give a least-squares potential with mean squared error
+$\sigma^2\varrho^2(n-1)/n^2$ at every node \cite[Proposition~6.47(b)]{FF1}; Theorem~\ref{thm:star:wl}
+holds for features in arbitrary sets; and
 Gromov--Wasserstein matching needs only dissimilarities, such as $L^2$ distances.

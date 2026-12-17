@@ -14,7 +14,8 @@ parameters, leaving no room for human intuition in tweaking hyperparameters.''} 
 three preliminary algorithms make the calibrating agents concrete. The first learns the environment by
 \emph{``Environment Learning: Exploring Starts (e.g.)''} and the navigation by \emph{``Navigation
 Learning: PPO (e.g.)''}; the second ends with \emph{``Re-define $\{s_2,a_2,r_2\}$ and vary over
-loss-configuration.''}; the third is a \emph{``Reinforcement Learning Configuror''}, and \emph{``To learn
+loss-configuration.''}; the third is a \emph{``Reinforcement Learning Configuror with state-space ($s_3$, $a_3$,
+loss-configuration($r$))''}, and \emph{``To learn
 the proper configuration of [NavigationDRL] deploy the following and iterate until threshold criterion
 or (near) guaranteed eventual convergence.''} \cite[p.~6]{FP}. The same request recurs for the
 loss-configuration, \emph{``For positive r, seek optimal loss-configuration, via, e.g. an
@@ -29,17 +30,17 @@ algorithm can however come with excessive computational cost.''} \cite[p.~8]{FP}
 \emph{``configurors for optimization over improvement dimensions''} \cite[p.~8]{FP}. The reinforcement
 learning route is preferred to grid search: \emph{``The RL-route gives leeway for continuous or
 discrete, (pre-learned) iterative sharpening, an attribute that is not shared with manual
-initialization or basic grid-search automated within time-intervals.''} \cite[p.~9]{FP}. Lenses are
-built by \emph{``layer-after-layer assembly of a convolutional neural network according to a trained
-reinforcement learning agent that steers the type and specification and depth of each layer in the
-network''}, and \emph{``A similar demonstration would have to show the same effectivity for lens
-construction.''} \cite[p.~9]{FP}; the opening page asserts that \emph{``Convolutional Neural Network
+initialization or basic grid-search automated within time-intervals.''} \cite[p.~9]{FP}. For the
+lenses \FP{} states that \emph{``Lens construction occurs by layer-after-layer assembly of a convolutional
+neural network according to a trained reinforcement learning agent that steers the type and specification
+and depth of each layer in the network.''} and that \emph{``A similar demonstration would have to show the
+same effectivity for lens construction.''} \cite[p.~9]{FP}; the opening page asserts that \emph{``Convolutional Neural Network
 construction by Deep Reinforcement Learning and Chip-placement by Deep Reinforcement Learning are
 one-to-one translatable.''} \cite[p.~1]{FP}, and the first algorithmic set-up proposes \emph{``Conv3D
 network assembly in stages defined by distance between network specifications with assembly
 procedure by AlphaChip chip-placement DRL.''} and \emph{``Conv3D Network Chip placement assembly
-possible by calibrating on one time-varying variable''} \cite[p.~3]{FP}; for a single variable,
-\emph{``Under Algorithm 3, value for variable in calibration is set under oculary's initial position,
+possible by calibrating on one time-varying variable''} \cite[p.~3]{FP}; for a single variable, under the heading
+\emph{``Hyperparametric consideration''}, \emph{``Under Algorithm 3, value for variable in calibration is set under oculary's initial position,
 e.g., or is searched by orientation''} \cite[p.~4]{FP}. The legends over hyperparameters list
 \emph{``Test architectures by deployment, i.e.\ grade constructions by simulation''}, and twice the
 same description, for $r'$ and for $\lambda_n$, \emph{``Consideration trade-off training multiple small
@@ -47,8 +48,9 @@ networks versus training one big network''} \cite[p.~12]{FP}; the optimization h
 \emph{``Examples Defintion Loss measure, hyperparameters in optimization algorithm (velocity,
 parameters).''} \cite[p.~13]{FP}. Finally, the proposal asks for \emph{``Monitoring Learner activity
 and performance''}, notes that \emph{``Evaluation performance implicit in (D)RL and DL losses.''}
-\cite[p.~14]{FP}, decides added complexity by \emph{``whether this is good is to be observed from
-performance monitoring''}, observes that \emph{``Lens construction is setting-dependent and
+\cite[p.~14]{FP}, considers \emph{``Addition or subtraction of complexity in Learner's construction,
+more powerful device can give and run more complex learner in the same framework current, whether this
+is good is to be observed from performance monitoring''}, observes that \emph{``Lens construction is setting-dependent and
 setting-distances are readily defined, or learned''}, and asks to \emph{``Improve machines if
 improvement found by abnormality in Engine capacity or monitored results or new inspiration.''}
 \cite[p.~15]{FP}. The bibliography of \FP{} lists the survey of online learning \cite{Hoi2021}, the
@@ -120,7 +122,8 @@ Let $\mathcal C$ be a set, the \emph{configuration space}. A \emph{configured le
 every $c\in\mathcal C$ a learning algorithm $\mathcal A_c$ in the sense of Definition~\ref{def:prelim:learning},
 which maps a training sample $S_{\mathrm{tr}}$ (and possibly an independent internal randomization,
 such as the order of stochastic gradients) to a predictor $\hat h_c=\mathcal A_c(S_{\mathrm{tr}})\in\hat\Yc^{\Xc}$.
-Given $S_{\mathrm{tr}}$, the \emph{configured risk} is $R(c)=\Risk(\hat h_c)$. A \emph{validation
+Given $S_{\mathrm{tr}}$ and the internal randomization, the \emph{configured risk} is $R(c)=\Risk(\hat
+h_c)$; below, ``conditionally on $S_{\mathrm{tr}}$'' includes the internal randomization. A \emph{validation
 sample} is a sample $S_{\mathrm{val}}=(Z'_1,\dots,Z'_{N_{\mathrm{val}}})$ independent of $S_{\mathrm{tr}}$ and of the
 internal randomizations, with $Z'_j\sim P$ i.i.d.; $\hat R_{\mathrm{val}}(c)$ denotes the empirical risk of
 $\hat h_c$ on it. A \emph{configuror} is a rule, possibly randomized and possibly adaptive, which
@@ -254,8 +257,10 @@ $4L(F(\theta_0)-F^*)/T+2\sqrt{2L(F(\theta_0)-F^*)\sigma^2/T}$, the rate of Ghadi
 point; the survey \cite{Bottou2018} discusses minibatches, which divide $\sigma^2$ by the batch size,
 and the practice of step-size schedules. A small gradient certifies approximate stationarity only, not
 optimality; global guarantees need structure such as convexity or the Polyak--{\L}ojasiewicz inequality
-below. The almost sure convergence of stochastic gradient ascent under the Robbins--Monro conditions
-$\sum\eta_t=\infty$, $\sum\eta_t^2<\infty$ is \cite[Theorems~10.31 and~10.37]{FF2}.
+below. Under the Robbins--Monro conditions $\sum\eta_t=\infty$, $\sum\eta_t^2<\infty$, the iterates
+converge almost surely for strongly monotone fields \cite[Theorem~10.31]{FF2}, and for smooth objectives
+bounded from below, with bounded second moments of the gradient estimates, the objective values
+converge almost surely and $\liminf_t\norm{\nabla F(\theta_t)}=0$ \cite[Theorem~10.37]{FF2}.
 
 \begin{remark}[Adaptive step sizes and saddle points]\label{rem:config:adaptive}
 AdaGrad \cite{DuchiHazanSinger2011} replaces $\eta$ by per-coordinate step sizes computed from the
@@ -497,8 +502,10 @@ same in the full and in the reduced problem. With the normalized objective
 $N^{-1}\sum_j(y_j-f(x_j))^2+\lambda\norm f^2$ of Proposition~\ref{prop:highdim:krr}(b) and a fixed
 $\lambda$, the reduced problem $(N-1)^{-1}\sum_{j\ne i}(y_j-f(x_j))^2+\lambda\norm f^2$ corresponds to the
 unnormalized penalty $(N-1)\lambda$, not $N\lambda$, and the identity with $H=K(K+N\lambda I)^{-1}$ is not
-exact; on random data with $N=12$, $\lambda=0.7$ and a Gaussian kernel, for instance, the two sides
-differ by up to $0.011$, whereas for the unnormalized objective they agree to machine precision. With
+exact. For instance, with $N=12$ inputs drawn from $\Nor(0,I_3)$, independent $\Nor(0,1)$ responses,
+$\lambda=0.7$ and the kernel $\exp(-\norm{x-x'}^2/2)$, the largest difference over $i$ between the two
+sides had median $0.012$ over $1000$ independent draws and lay between $0.006$ and $0.020$ in $90\%$ of
+them, whereas for the unnormalized objective the two sides agree to machine precision. With
 \eqref{eq:config:loo}, the leave-one-out risk $N^{-1}\sum_i(y_i-\hat y_{-i})^2$ of every ridge parameter
 costs one fit and the diagonal of $H$, also when $p\gg N$ or $p=\infty$.
 
@@ -595,7 +602,7 @@ queries queries all $\abs{\mathbb X}$ points on the input $R\equiv0$ \cite[Propo
 $L$-Lipschitz criteria of $p$ hyperparameters on $[0,1]^p$ with the maximum metric, a deterministic search
 with worst-case error at most $\varepsilon$ needs $N+1\ge(L/(2\varepsilon))^p$ evaluations, while on a
 strictly unimodal criterion on $\{1,\dots,M\}$ bisection needs at most $2\lceil\log_2M\rceil$ evaluations
-against at least $\lfloor M/2\rfloor$ for every non-adaptive search \cite[Proposition~10.20]{FF1}. This
+against at least $\lfloor M/2\rfloor$ for every non-adaptive deterministic search \cite[Proposition~10.20]{FF1}. This
 is the precise content of \FP's warning that a brute-force approach \emph{``can however come with
 excessive computational cost''} \cite[p.~8]{FP}: without structure no search is cheap, and every
 improvement on grid search uses structure. Data science uses three kinds of structure: few relevant
@@ -703,8 +710,8 @@ Srinivas et al.\ \cite{Srinivas2010,Srinivas2012} prove that with probability at
 cumulative regret satisfies $\sum_{t\le T}(\max J-J(x_t))\le\sqrt{C_1T\beta_T\gamma_T}$ for all $T\ge1$, with
 $C_1=8/\log(1+\sigma^{-2})$ and the maximal information gain $\gamma_T$ of $T$ observations; they bound
 $\gamma_T=O((\log T)^{d+1})$ for the squared-exponential kernel on a compact convex subset of $\R^d$, and
-Section~\ref{sec:lenses} gives $\gamma_T\le\frac d2\log(1+T/(d\sigma^2))$ for the linear kernel on the unit
-ball. For hyperparameter search, $d$ is the number $D$ of hyperparameters; the guarantee deteriorates with
+Theorem~\ref{thm:lenses:design}(iii) with $\tau=1$ gives $\gamma_T\le\frac d2\log(1+T/(d\sigma^2))$ for the
+linear kernel on the unit ball. For hyperparameter search, $d$ is the number $D$ of hyperparameters; the guarantee deteriorates with
 $D$, whereas Proposition~\ref{prop:config:randomsearch} does not depend on $D$ but needs the low effective
 dimension. Snoek, Larochelle and Adams \cite{Snoek2012} report empirically that Bayesian optimization
 with suitable kernels and acquisition rules reaches or exceeds the performance of expert-tuned
@@ -950,7 +957,8 @@ accepted trial, so its law is the law of $\theta$ in one trial conditioned on ac
 $\Prob(\theta\in A\mid\text{accept})=q^{-1}\int_AP_\theta(\mathsf S(Y)=s_{\mathrm{obs}})\,\pi(\dd\theta)$. (b) By
 sufficiency $P_\theta(\mathsf S(Y)=s_{\mathrm{obs}})=\sum_{y:\mathsf S(y)=s_{\mathrm{obs}}}g(s_{\mathrm{obs}},\theta)k(y)=
 g(s_{\mathrm{obs}},\theta)\kappa$ with $\kappa=\sum_{y:\mathsf S(y)=s_{\mathrm{obs}}}k(y)$, and $P_\theta(\{y_{\mathrm{obs}}\})=
-g(s_{\mathrm{obs}},\theta)k(y_{\mathrm{obs}})$ with $k(y_{\mathrm{obs}})>0$, as $m(y_{\mathrm{obs}})>0$. The two
+g(s_{\mathrm{obs}},\theta)k(y_{\mathrm{obs}})$ with $k(y_{\mathrm{obs}})>0$, as $m(y_{\mathrm{obs}})>0$; so
+$g(s_{\mathrm{obs}},\theta)>0$ for some $\theta$, and $g(s_{\mathrm{obs}},\theta)\kappa\le1$ gives $\kappa<\infty$. The two
 densities with respect to $\pi$ are proportional, so the normalized laws coincide.
 \end{proof}
 
@@ -1043,7 +1051,10 @@ with $j=n+1-J$, this has probability at most $1-(n+1-J)/(n+1)=J/(n+1)\le\alpha$,
 scores. The last claim follows by linearity of expectation.
 \end{proof}
 
-This is anomaly detection with a guaranteed false-alarm rate, the formal content of \FP's
+For instance, with $n=99$ calibration scores and $\alpha=0.01$ we have $J=1$: a new point is flagged if and
+only if its score exceeds all $99$ calibration scores, and for distinct scores the false-alarm probability is
+exactly $0.01$; with $n=150$ it is $\lfloor1.51\rfloor/151=1/151\approx0.0066$, so the guarantee is
+conservative unless $\alpha(n+1)$ is an integer. This is anomaly detection with a guaranteed false-alarm rate, the formal content of \FP's
 \emph{``abnormality in Engine capacity or monitored results''} \cite[p.~15]{FP}: any score, for instance
 the loss of a deployed learner or the reconstruction error of an encoder, becomes a test once it is
 calibrated on normal data. For a stream of evaluation statistics in which a change is to be detected as
@@ -1252,7 +1263,7 @@ greedy feature-identifier selection''} \cite[p.~7]{FP} is greedy selection. When
 features is monotone and (weakly) submodular, greedy selection is within the factor $1-1/e$ (or its weak
 version) of the best subset of the same size \cite[Theorem~10.28]{FF2}, \cite[Theorems~10.30
 and~10.32]{FF1}. A sharper, exact statement holds for sparse linear structure. Let
-$\Phi\in\R^{n\times K}$ be a dictionary with columns $\phi_1,\dots,\phi_K$ of unit norm and \emph{mutual
+$\Phi\in\R^{m\times K}$ be a dictionary with columns $\phi_1,\dots,\phi_K$ of unit norm and \emph{mutual
 coherence} $\mu=\max_{j\ne l}\abs{\ip{\phi_j}{\phi_l}}$. Orthogonal matching pursuit (OMP) starts from the
 residual $r_0=y$ and the empty support, and at step $t$ adds an index $j_t\in\argmax_j\abs{\ip{\phi_j}{r_{t-1}}}$
 to the support $\Lambda_t$, computes the least-squares fit $z_t$ of $y$ on the columns in $\Lambda_t$ and sets
@@ -1375,7 +1386,8 @@ A_{\mathrm{cross}}(\mathcal D_{\mathrm{gen}})$ (generation)\;
 \end{algorithm}
 
 \begin{proposition}[What Algorithm~\ref{alg:config:first} guarantees]\label{prop:config:algfirst}
-Algorithm~\ref{alg:config:first} makes $N\abs{\mathsf K}$ calls of the simulator. For $\delta\in(0,1)$, with
+Algorithm~\ref{alg:config:first} makes $N\abs{\mathsf K}$ calls of the simulator to estimate the kernel. For
+$\delta\in(0,1)$, with
 probability at least $1-\delta$, $\norm{Q^*-\hat Q^*}_\infty\le\frac\gamma{(1-\gamma)^2}\sqrt{\log(2\abs{\mathsf
 K}/\delta)/(2N)}$, and $\hat\pi$ is $\varepsilon$-optimal as soon as $N\ge2\gamma^2\log(2\abs{\mathsf
 K}/\delta)/((1-\gamma)^6\varepsilon^2)$. Conversely, for $\gamma\in[3/4,1)$, $\delta\in(0,1/2)$ and
@@ -1432,7 +1444,7 @@ Theorem~\ref{thm:config:conformal}.
 With $\abs{\mathcal C}=100$ configurations, $N_{\mathrm{val}}=5000$ and $\delta=0.05$ the selection loses at most
 $0.058$ in risk. The separation of the three samples matters: calibrating the prediction sets on
 $S_{\mathrm{val}}$, the sample that selected $\hat c$, breaks the independence used in (b). For reinforcement
-learners, $R(c)$ is one minus the normalized reference value of the policy learned under $c$, estimated by
+learners, $R(c)$ is one minus the expected reference score in $[0,1]$ of the policy learned under $c$, estimated by
 $N_{\mathrm{val}}$ independent evaluation episodes, as in \cite[Proposition~10.55]{FF2}. The third
 algorithm is the configuror of \FP, which proposes configurations adaptively and is to \emph{``iterate
 until threshold criterion or (near) guaranteed eventual convergence''} \cite[p.~6]{FP}. Because its
@@ -1468,22 +1480,23 @@ $s$; in particular, $\Prob(\text{a configuration }\hat c\text{ is returned and }
 returns a configuration almost surely.
 \item[(c)] Let the configuror propose i.i.d.\ configurations from a law $\nu$, independently of the history,
 let $\bar r>0$ and $N_s=\lceil\log(1/(w_s\delta))/(2\bar r^2)\rceil$, so that $r_s\le\bar r$, and let
-$v=\nu(\{c:R(c)\le\tau-2\bar r\})>0$ \textup(given $S_{\mathrm{tr}}$\textup). With $p=v(1-\delta\max_sw_s)$, the
-probability that nothing is returned within $S$ rounds is at most $(1-p)^S$, and the expected number of rounds
+$v=\nu(\{c:R(c)\le\tau-2\bar r\})>0$ \textup(given $S_{\mathrm{tr}}$ and the internal randomization\textup). With $p=v(1-\delta\max_sw_s)$, the
+probability that nothing is returned within $k$ rounds is at most $(1-p)^k$, and the expected number of rounds
 is at most $1/p$.
 \end{enumerate}
 \end{proposition}
 
 \begin{proof}
-Let $\mathcal F_{s}$ be generated by $S_{\mathrm{tr}}$, the configuror's randomization up to round $s$ and the
-batches $V_1,\dots,V_{s-1}$. Given $\mathcal F_s$, the configuration $c_s$ and the predictor $\hat h_{c_s}$ are
+Let $\mathcal F_{s}$ be generated by $S_{\mathrm{tr}}$, the internal randomization, the configuror's
+randomization up to round $s$ and the batches $V_1,\dots,V_{s-1}$. Given $\mathcal F_s$, the configuration $c_s$ and the predictor $\hat h_{c_s}$ are
 fixed and $V_s$ is an independent i.i.d.\ sample, so by Hoeffding's inequality both
 $\Prob(R(c_s)-\hat R_s>r_s\mid\mathcal F_s)$ and $\Prob(\hat R_s-R(c_s)>r_s\mid\mathcal F_s)$ are at most
 $e^{-2N_sr_s^2}=w_s\delta$. (a) Take expectations and use the union bound over $s$; a returned $\hat c=c_s$ has
 $\hat R_s+r_s\le\tau$. (b) As $\sum_sw_s\delta<\infty$, the Borel--Cantelli lemma shows that almost surely
 $\hat R_s\le R(c_s)+r_s$ for all but finitely many $s$; at any of the infinitely many $s$ with
 $R(c_s)\le\tau-2r_s$ beyond them, $\hat R_s+r_s\le\tau$. (c) Let $\mathcal G_s\subseteq\mathcal F_s$ be
-generated by $S_{\mathrm{tr}}$, the configuror's randomization before round $s$ and $V_1,\dots,V_{s-1}$. Given
+generated by $S_{\mathrm{tr}}$, the internal randomization, the configuror's randomization before round $s$
+and $V_1,\dots,V_{s-1}$. Given
 $\mathcal G_s$, the proposal $c_s$ has the law $\nu$, so $R(c_s)\le\tau-2\bar r$ with conditional probability
 $v$; on this $\mathcal F_s$-measurable event $R(c_s)+2r_s\le\tau$, and the criterion fails only if $\hat
 R_s>R(c_s)+r_s$, which has conditional probability at most $w_s\delta$ given $\mathcal F_s$. So round $s$
@@ -1493,7 +1506,7 @@ given that no earlier round has returned, and the two bounds follow.
 
 With $w_s=1/(s(s+1))$, $\delta=0.05$ and $\bar r=0.02$, the batch sizes are $N_1=4612$, $N_{10}=9621$ and
 $N_{100}=15\,271$; if $5\%$ of the configurations proposed by random search have risk at most $\tau-0.04$, then
-$p\ge0.04875$, at most $20.6$ rounds are needed on average, and the probability that $100$ rounds do not
+$p\ge0.04875$, at most $20.52$ rounds are needed on average, and the probability that $100$ rounds do not
 suffice is below $0.0068$. Part (a) is the formal content of \FP's \emph{``threshold criterion''}: its validity
 does not depend on how the configuror learns, which is why a reinforcement-learning configuror, for which no
 general convergence guarantee is available, can be used safely. The \emph{``(near) guaranteed eventual
@@ -1531,10 +1544,11 @@ $\int\Risk_{P_\vartheta}\,\dd\Lambda$ the target; pooled conformal coverage rema
 $\Lambda$, whereas coverage at every node cannot be certified with finitely many calibration points, since
 each certified node needs at least $1/\alpha-1$ of its own; and the wide-network limits of \thesection.4 are
 limits in the number of neurons, not of nodes. In regime (D1), with a fixed dimension, the rates of
-Theorem~\ref{thm:config:sgd} depend on $d$ only through $R$, $G$, $L$ and $\sigma$; grid search over $D$
-hyperparameters needs of the order of $(L/(2\varepsilon))^D$ evaluations \cite[Proposition~10.20]{FF1}, random
+Theorem~\ref{thm:config:sgd} depend on $d$ only through $R$, $G$, $L$ and $\sigma$; every deterministic search
+over $D$ hyperparameters in $[0,1]^D$, grid search included, needs at least $(L/(2\varepsilon))^D-1$
+evaluations for the worst-case error $\varepsilon$ over $L$-Lipschitz criteria \cite[Proposition~10.20]{FF1}, random
 search succeeds with probability $1-(1-v)^T$ independently of $D$ when one hyperparameter matters
-(Proposition~\ref{prop:config:randomsearch}), and the information gain of GP-UCB grows with the input
+(Proposition~\ref{prop:config:randomsearch}), and the bound on the information gain of GP-UCB grows with the input
 dimension, as $(\log T)^{d+1}$ for the squared-exponential kernel \cite{Srinivas2010}. In regime (D2), with
 $d/N\to\gamma$, the leave-one-out identity of Proposition~\ref{prop:config:loo} is exact for every $p$ and $N$ and
 makes leave-one-out selection of the ridge penalty cost one fit; the PL inequality of least squares
@@ -1543,8 +1557,8 @@ makes leave-one-out selection of the ridge penalty cost one fit; the PL inequali
 Example~\ref{ex:config:rf}, where the joint fit loses and the ensemble wins, is the threshold $d\approx N$ of
 Theorem~\ref{thm:highdim:minnorm}. In regime (D3), with infinite-dimensional features, part (a) of
 Theorem~\ref{thm:config:sgd} holds verbatim in a real Hilbert space, its proof using only inner products and
-the projection, and part (b) does as well in a separable Hilbert space when $F$ is bounded on $\Theta$ and
-attains its minimum there;
+the projection, and part (b) does as well in a separable Hilbert space when $F$ is continuous, bounded on
+$\Theta$ and attains its minimum on $\Theta$;
 kernel ridge regression and its leave-one-out identity need only the $N\times N$ Gram matrix
 (Proposition~\ref{prop:config:loo}(b)); the proof of Theorem~\ref{thm:config:omp} applies to unit-norm atoms in
 any Hilbert space; and conformal prediction, the Brier decomposition and the threshold rules are

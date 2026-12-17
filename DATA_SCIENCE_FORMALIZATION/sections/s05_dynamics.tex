@@ -32,9 +32,9 @@ Law. For focus of learning on the unknown, comparable to temporal basis for time
 obstacle to synchronization over indices that include a time-index. The synchronization exists
 between input and output realizations, and histories may be used since chronology bears more
 importance to functionality.''} and \emph{``It is the evolution in its entirety that must be
-defined.''} \cite[p.~8]{FP}; the state history is \emph{``hs (definition state history, either
+defined.''} \cite[p.~8]{FP}; the state history is \emph{``$h_s$ (definition state history, either
 static past observations over time intervals, or past sequences of static observation within one
-time-frame, corresponds to definition s)''} \cite[p.~13]{FP}, and constructions are to be graded
+time-frame, corresponds to definition $s$)''} \cite[p.~13]{FP}, and constructions are to be graded
 by simulation: \emph{``Test architectures by deployment, i.e. grade constructions by simulation''}
 \cite[p.~12]{FP}. The reading list of the Proposal begins its analysis with \emph{``'ODE': An
 Introduction to Dynamical Systems; Continuous and Discrete, Second Edition. R. Clark Robinson.''}
@@ -168,8 +168,10 @@ A_T=A+(M_T/T)(S_T/T)^{-1}\to A+0\cdot\Gamma^{-1}=A$.
 
 Neither Gaussianity nor stationarity of $x_0$ is needed. For $D=1$, \cite[Theorem~5.15]{FF2}
 completes the picture: $\sqrt T(\hat A_T-A)\convd\Nor(0,1-A^2)$ in the stationary regime, the
-Dickey--Fuller law at a unit root and a Cauchy limit in the explosive regime; the asymptotic
-normality of least squares in stationary vector autoregressions is classical \cite{Lutkepohl2005}.
+Dickey--Fuller law of $T(\hat A_T-1)$ at the unit root $A=1$ with $x_0=0$, and the standard Cauchy
+limit of $A^T(\hat A_T-A)/(A^2-1)$ in the explosive regime $\abs A>1$ with $x_0=0$ and Gaussian
+innovations; the asymptotic normality of least squares in stationary vector autoregressions is
+classical \cite{Lutkepohl2005}.
 
 \begin{remark}[Finite-sample rates without mixing]\label{rem:dynamics:rates}
 Simchowitz, Mania, Tu, Jordan and Recht \cite{Simchowitz2018} prove that the ordinary least-squares
@@ -230,7 +232,7 @@ in the limit, as turning at $8-4\pi\approx-4.566$, in the opposite sense. A drif
 unknown current must therefore be sampled faster than twice its fastest rotation frequency, or the
 frequency must be bounded a priori; this is the identification-theoretic part of
 \emph{``Time-interval between movements tweakable, e.g. 4 seconds to 4 days depending on
-activity-intensity over S''} \cite[p.~8]{FP}.
+activity-intensity over $\mathcal S$''} \cite[p.~8]{FP}.
 
 \Para{\thesection.2. Location equals acceleration: sparse identification of a vector field.} Item Two
 asks for the solution of $\ddot y=y$; the data-scientific question is the converse one: given
@@ -240,23 +242,23 @@ time derivatives on a library of candidate functions and keeps few terms.
 
 \begin{definition}[Library regression and sequentially thresholded least squares]\label{def:dynamics:sindy}
 Let $f\colon\R^D\to\R^D$ be the unknown vector field of $\dot x=f(x)$, let
-$\theta=(\theta_1,\dots,\theta_q)^\top$ be a vector of candidate functions $\theta_i\colon\R^D\to\R$
+$\theta=(\theta_1,\dots,\theta_N)^\top$ be a vector of candidate functions $\theta_i\colon\R^D\to\R$
 (the \emph{library}), and say that $f$ lies in the span of the library if $f(x)^\top=\theta(x)^\top\Xi$
-for a coefficient matrix $\Xi\in\R^{q\times D}$. For sample points $x^{(1)},\dots,x^{(m)}$, the rows of
+for a coefficient matrix $\Xi\in\R^{N\times D}$. For sample points $x^{(1)},\dots,x^{(m)}$, the rows of
 $X\in\R^{m\times D}$, and derivative data $\dot X\in\R^{m\times D}$ (exact or estimated), the
-\emph{library matrix} $\Theta(X)\in\R^{m\times q}$ has the entries $\theta_i(x^{(j)})$. The
+\emph{library matrix} $\Theta(X)\in\R^{m\times N}$ has the entries $\theta_i(x^{(j)})$. The
 least-squares estimator is $\hat\Xi=\Theta(X)^+\dot X$; \emph{sequentially thresholded least squares}
 (STLSQ) with threshold $\lambda>0$ is Algorithm~\ref{alg:dynamics:stlsq}, applied to each column of
 $\dot X$.
 \end{definition}
 
 \begin{algorithm}[htbp]
-\caption{Sequentially thresholded least squares (STLSQ) for one column}\label{alg:dynamics:stlsq}
-\KwIn{library matrix $\Theta\in\R^{m\times q}$; derivative data $b\in\R^m$ (one column of $\dot X$); threshold $\lambda>0$}
-\KwOut{a sparse coefficient vector $\xi\in\R^q$}
+\caption{Sequentially thresholded least squares (STLSQ)}\label{alg:dynamics:stlsq}
+\KwIn{library matrix $\Theta\in\R^{m\times N}$; a column $b\in\R^m$ of $\dot X$; threshold $\lambda>0$}
+\KwOut{a sparse coefficient vector $\xi\in\R^N$}
 $\xi^0\leftarrow\Theta^+b$;\quad $S^0\leftarrow\{i:\abs{\xi^0_i}\ge\lambda\}$;\quad $k\leftarrow0$\;
 \Repeat{$S^k=S^{k-1}$}{
-  $\xi^{k+1}\leftarrow0\in\R^q$;\quad $\xi^{k+1}_{S^k}\leftarrow(\Theta_{S^k})^+b$ \tcp*{least squares on the columns in $S^k$}
+  $\xi^{k+1}\leftarrow0\in\R^N$;\quad $\xi^{k+1}_{S^k}\leftarrow(\Theta_{S^k})^+b$ \tcp*{refit on $S^k$}
   $S^{k+1}\leftarrow\{i:\abs{\xi^{k+1}_i}\ge\lambda\}$;\quad $k\leftarrow k+1$\;
 }
 \Return{$\xi^k$} $\square$
@@ -266,11 +268,11 @@ $\xi^0\leftarrow\Theta^+b$;\quad $S^0\leftarrow\{i:\abs{\xi^0_i}\ge\lambda\}$;\q
 In the setting of Definition~\ref{def:dynamics:sindy}, let $\dot X=\Theta(X)\Xi+E$ with an error matrix
 $E$ \textup{(}$E=0$ for exact derivatives of a field in the span of the library\textup{)}.
 \begin{enumerate}
-\item[(a)] If $E=0$ and $\Theta(X)$ has full column rank $q$, then $\Theta(X)^+\dot X=\Xi$. If $E=0$
-and $\rank\Theta(X)<q$, every $\Xi+Z$ with $\Theta(X)Z=0$ fits the data exactly, and the
+\item[(a)] If $E=0$ and $\Theta(X)$ has full column rank $N$, then $\Theta(X)^+\dot X=\Xi$. If $E=0$
+and $\rank\Theta(X)<N$, every $\Xi+Z$ with $\Theta(X)Z=0$ fits the data exactly, and the
 minimum-norm solution $\Theta(X)^+\dot X$ equals $\Xi$ if and only if every column of $\Xi$ is
 orthogonal to $\ker\Theta(X)$.
-\item[(b)] Algorithm~\ref{alg:dynamics:stlsq} terminates after at most $q+1$ passes through its loop;
+\item[(b)] Algorithm~\ref{alg:dynamics:stlsq} terminates after at most $N+1$ passes through its loop;
 its supports are nested, $S^0\supseteq S^1\supseteq\cdots$, and its output $\xi$ vanishes off the
 final support $S$, is the least-squares solution on $S$, and satisfies $\abs{\xi_i}\ge\lambda$ for
 $i\in S$.
@@ -284,11 +286,11 @@ for exact data ($e=0$) it returns $\xi^*$ for every $0<\lambda\le\min_{i\in S^*}
 \end{proposition}
 
 \begin{proof}
-(a) Full column rank gives $\Theta^+\Theta=I_q$, so $\Theta^+\dot X=\Theta^+\Theta\Xi=\Xi$. In general the
+(a) Full column rank gives $\Theta^+\Theta=I_N$, so $\Theta^+\dot X=\Theta^+\Theta\Xi=\Xi$. In general the
 solutions of $\Theta Z'=\dot X$ are $\Xi+\ker\Theta$ (columnwise), and the minimum-norm one is the unique
 solution whose columns lie in $(\ker\Theta)^\perp=\operatorname{range}\Theta^\top$; it is $\Xi$ if and
 only if the columns of $\Xi$ lie there. (b) $\xi^{k+1}$ vanishes off $S^k$, so $S^{k+1}\subseteq S^k$;
-while the loop continues the support loses at least one index, and $\abs{S^0}\le q$. At termination
+while the loop continues the support loses at least one index, and $\abs{S^0}\le N$. At termination
 $S^k=S^{k-1}=\{i:\abs{\xi^k_i}\ge\lambda\}$ and $\xi^k$ is the least-squares fit on $S^{k-1}$. (c) As
 $\Theta^+\Theta=I$, $\xi^0=\xi^*+\Theta^+e$; for $i\notin S^*$, $\abs{\xi^0_i}\le\delta<\lambda$, and for
 $i\in S^*$, $\abs{\xi^0_i}\ge\abs{\xi^*_i}-\delta\ge\lambda$, so $S^0=S^*$. The columns of $\Theta_{S^*}$ are
@@ -320,7 +322,7 @@ Figure~\ref{fig:dynamics:saddle}, and the eigenlines $x_1=\pm x_2$ form the leve
 \foreach \t in {0,0.2,0.4,0.6,0.8,1.0,1.2,1.4} \fill ({cosh(\t)},{sinh(\t)}) circle (1.6pt);
 \draw[->,thick] ({cosh(0.9)},{sinh(0.9)}) -- ({cosh(1.0)},{sinh(1.0)});
 \node[right] at (2.2,1.6) {$q=1$};
-\node[above] at (0.35,1.55) {$q=-1$};
+\node[above] at (-0.75,1.75) {$q=-1$};
 \node[below right] at (1.0,0) {$x(0)$};
 \end{tikzpicture}
 \caption{Trajectories of \emph{``location equal acceleration''}, $\dot x=Mx$, lie on the level sets of
@@ -367,7 +369,7 @@ symmetric.
 
 \begin{example}[Identifying $\ddot y=y$ from one trajectory]\label{ex:dynamics:sindy}
 Take the trajectory $x(t)=(\cosh t,\sinh t)$ from $x(0)=(1,0)$, sampled at $t_j=j/10$, $0\le j\le20$,
-with exact derivatives, and the cubic library ($p=3$, $q=10$, in the order $1,x_1,x_2,x_1^2,x_1x_2,x_2^2,
+with exact derivatives, and the cubic library ($p=3$, $N=10$, in the order $1,x_1,x_2,x_1^2,x_1x_2,x_2^2,
 x_1^3,x_1^2x_2,x_1x_2^2,x_2^3$). By Proposition~\ref{prop:dynamics:sindyrank}, $\rank\Theta_3=7$; the kernel
 consists of the coefficient vectors of $(q-c)g$ with $c=1$ and $g\in\operatorname{span}\{1,x_1,x_2\}$.
 The true columns of $\Xi$ (the monomials $x_2$ and $x_1$) are not orthogonal to the kernel vectors of
@@ -527,13 +529,13 @@ state, which is the persistency of excitation of \thesection.6.
 
 Nonlinear dynamics require nonlinear observables. Extended dynamic mode decomposition
 \cite{Williams2015edmd} fixes a dictionary $\Psi=(\psi_1,\dots,\psi_N)^\top$ of real observables,
-evaluates it on sample pairs $(x_j,y_j=F(x_j))$, $1\le j\le M$, and returns
+evaluates it on sample pairs $(x_j,y_j=F(x_j))$, $1\le j\le m$, and returns
 \begin{equation}\label{eq:dynamics:edmd}
-\hat K_M=\hat G_M^+\hat A_M,\qquad \hat G_M=\frac1M\sum_{j=1}^M\Psi(x_j)\Psi(x_j)^\top,\qquad
-\hat A_M=\frac1M\sum_{j=1}^M\Psi(x_j)\Psi(y_j)^\top ,
+\hat K_m=\hat G_m^+\hat A_m,\qquad \hat G_m=\frac1m\sum_{j=1}^m\Psi(x_j)\Psi(x_j)^\top,\qquad
+\hat A_m=\frac1m\sum_{j=1}^m\Psi(x_j)\Psi(y_j)^\top ,
 \end{equation}
 a matrix acting on coefficient vectors $a$ of observables $\Psi^\top a$. With the coordinate dictionary
-$\Psi(x)=x$ it is $\hat K_M=(XX^\top)^{-1}XY^\top=(YX^+)^\top$ whenever $XX^\top$ is invertible: exact DMD
+$\Psi(x)=x$ it is $\hat K_m=(XX^\top)^{-1}XY^\top=(YX^+)^\top$ whenever $XX^\top$ is invertible: exact DMD
 in the transposed (coefficient) convention.
 
 \begin{proposition}[Extended DMD is a Galerkin method]\label{prop:dynamics:edmd}
@@ -541,13 +543,13 @@ Let $\mu$ be a probability measure on $\Omega\subseteq\R^D$ \textup{(}not necess
 measurable, and $\psi_1,\dots,\psi_N$ linearly independent elements of $L^2(\mu)$ with $\psi_i\circ F\in
 L^2(\mu)$. Let $x_1,x_2,\dots$ be \iid{} with law $\mu$ and $y_j=F(x_j)$.
 \begin{enumerate}
-\item[(a)] Almost surely, $\hat G_M\to G=\E[\Psi(x_1)\Psi(x_1)^\top]$, which is positive definite,
-$\hat A_M\to A=\E[\Psi(x_1)\Psi(F(x_1))^\top]$, and $\hat K_M\to K_N=G^{-1}A$.
+\item[(a)] Almost surely, as $m\to\infty$, $\hat G_m\to G=\E[\Psi(x_1)\Psi(x_1)^\top]$, which is positive
+definite, $\hat A_m\to A=\E[\Psi(x_1)\Psi(F(x_1))^\top]$, and $\hat K_m\to K_N=G^{-1}A$.
 \item[(b)] $K_N$ is the matrix of the Galerkin approximation of $\mathcal K$: if $P_N$ is the
 $L^2(\mu)$-orthogonal projection onto $\operatorname{span}\Psi$, then
 $P_N\mathcal K(\Psi^\top a)=\Psi^\top(K_Na)$ for every $a\in\R^N$.
 \item[(c)] If $\operatorname{span}\Psi$ is $\mathcal K$-invariant, i.e.\ $\Psi(F(x))^\top=\Psi(x)^\top C$
-for a matrix $C$, then $\hat K_M=C=K_N$ whenever $\hat G_M$ is invertible, and
+for a matrix $C$, then $\hat K_m=C=K_N$ whenever $\hat G_m$ is invertible, and
 $\mathcal K(\Psi^\top a)=\Psi^\top(Ca)$: the eigenvalues of $C$ are Koopman eigenvalues, with
 eigenfunctions $\Psi^\top a$ for the eigenvectors $a$ of $C$.
 \end{enumerate}
@@ -556,11 +558,11 @@ eigenfunctions $\Psi^\top a$ for the eigenvectors $a$ of $C$.
 \begin{proof}
 (a) The entries of $\Psi\Psi^\top$ and of $\Psi(\Psi\circ F)^\top$ are integrable by the
 Cauchy--Schwarz inequality, so the strong law of large numbers applies entrywise; $a^\top Ga=
-\norm{\Psi^\top a}_{L^2(\mu)}^2>0$ for $a\ne0$ by linear independence, hence $\hat G_M$ is invertible
-for large $M$, $\hat G_M^+=\hat G_M^{-1}\to G^{-1}$, and $\hat K_M\to G^{-1}A$. (b) $P_N\mathcal
+\norm{\Psi^\top a}_{L^2(\mu)}^2>0$ for $a\ne0$ by linear independence, hence $\hat G_m$ is invertible
+for large $m$, $\hat G_m^+=\hat G_m^{-1}\to G^{-1}$, and $\hat K_m\to G^{-1}A$. (b) $P_N\mathcal
 K(\Psi^\top a)=\Psi^\top b$, where $b$ is characterized by $\E[\Psi(x_1)(\Psi(F(x_1))^\top
 a-\Psi(x_1)^\top b)]=0$, i.e.\ $Aa=Gb$. (c) The data satisfy $\Psi(y_j)^\top=\Psi(x_j)^\top C$, so
-$\hat A_M=\hat G_MC$; and $\mathcal K(\Psi^\top a)=\Psi(F(\cdot))^\top a=\Psi^\top Ca$.
+$\hat A_m=\hat G_mC$; and $\mathcal K(\Psi^\top a)=\Psi(F(\cdot))^\top a=\Psi^\top Ca$.
 \end{proof}
 
 Korda and Mezi\'c \cite{KordaMezic2018} prove, under their hypotheses, that as the number of
@@ -570,9 +572,9 @@ topology. Williams, Kevrekidis and Rowley \cite{Williams2015edmd} introduced the
 Galerkin interpretation.
 
 \begin{example}[Extended DMD finds the first integral]\label{ex:dynamics:edmdsaddle}
-For $F=e^{\Delta M}$ with $\Delta=0.1$, the quadratic dictionary $1,x_1,x_2,x_1^2,x_1x_2,x_2^2$ and $M=200$
+For $F=e^{\Delta M}$ with $\Delta=0.1$, the quadratic dictionary $1,x_1,x_2,x_1^2,x_1x_2,x_2^2$ and $m=200$
 points drawn from the standard normal law on $\R^2$, $\operatorname{span}\Psi=\mathcal P_2$ is invariant
-(Proposition~\ref{prop:dynamics:koopman}(d)) and $\hat G_M$ is invertible, so extended DMD is exact. Its
+(Proposition~\ref{prop:dynamics:koopman}(d)) and $\hat G_m$ is invertible, so extended DMD is exact. Its
 eigenvalues, computed numerically, are $e^{0.2}=1.2214$, $e^{0.1}=1.1052$, $1$, $1$, $e^{-0.1}=0.9048$
 and $e^{-0.2}=0.8187$, as Proposition~\ref{prop:dynamics:koopman}(e) predicts, and the eigenspace of
 the eigenvalue $1$ consists of the coefficient vectors of $\alpha+\beta(x_1^2-x_2^2)$: the conserved
@@ -637,9 +639,9 @@ $\Gamma=\begin{psmallmatrix}27650/729&500/81\\500/81&25/9\end{psmallmatrix}\appr
 \begin{psmallmatrix}37.93&6.17\\6.17&2.78\end{psmallmatrix}$, and by
 Proposition~\ref{prop:dynamics:eiv}(a) the DMD matrix of the noisy snapshots converges to
 $\begin{psmallmatrix}0.829&0.688\\0.045&0.514\end{psmallmatrix}$, with the distinct eigenvalues $0.908$
-and $0.435$: the Jordan structure is destroyed and replaced by two spurious modes. A simulation with
-$T=2\cdot10^6$ reproduced these entries to three decimals, and the instrumental-variable estimator of
-part (b) returned $J$ to two decimals. In dimension one, $a=0.9$ and $\sigma_w=\sigma_v=1$ give
+and $0.435$: the Jordan structure is destroyed and replaced by two spurious modes. In ten simulations
+with $T=2\cdot10^6$ the noisy DMD matrix reproduced these entries to within $2\cdot10^{-3}$, and the
+instrumental-variable estimator of part (b) returned $J$ to within $5\cdot10^{-3}$. In dimension one, $a=0.9$ and $\sigma_w=\sigma_v=1$ give
 $\gamma_x(0)=5.263$ and the attenuated limit $0.756$.
 \end{example}
 
@@ -694,9 +696,10 @@ $z^2-z-1=(z-\phi)(z-\psi)$.
 The terms $F_7,\dots,F_{10}=13,21,34,55$ give the system $21\alpha+13\beta=34$, $34\alpha+21\beta=55$ of
 determinant $441-442=-1$, with the unique solution $\alpha=\beta=1$; the snapshot matrix
 $X=\begin{psmallmatrix}21&34\\13&21\end{psmallmatrix}$ has determinant $-1$, and $YX^{-1}=\mathbf F$ has
-the eigenvalues $1.618034$ and $-0.618034$. A double eigenvalue $\phi$, as in item Four, would mean the
-recurrence $u_{k+2}=2\phi u_{k+1}-\phi^2u_k$ of the Jordan block $J_2(\phi)$; after $1,2$ it predicts
-$4\phi-\phi^2=3\phi-1\approx3.854$, not $3$, so four data points refute it. The rank is a fragile
+the eigenvalues $1.618034$ and $-0.618034$. A double eigenvalue $\phi$, as in item Four, would mean, by
+the Cayley--Hamilton theorem, the recurrence $u_{k+2}=2\phi u_{k+1}-\phi^2u_k$ for every sequence
+$u_k=c^\top\mathbf F^kz$, in particular for $F_k=e_2^\top\mathbf F^ke_1$; after $1,2$ it predicts
+$4\phi-\phi^2=3\phi-1\approx3.854$, not $3$: already three data points refute it. The rank is a fragile
 statistic, however: the singular values of the $4\times4$ section $H_7^{4\times4}$ are $368.98$,
 $0.0244$ and two below $10^{-14}$ (zero up to rounding); the second mode, which decays like $\psi^k$, carries a fraction
 $6.6\cdot10^{-5}$ of the leading singular value, so measurement errors of size $0.03$ in the entries can
@@ -738,13 +741,14 @@ $x_0=(0,1)$ one step gives $Jx_0=(1,\lambda)$, not $(0,\lambda)$ (Example~\ref{e
 $e^{tJ_2(\lambda)}=e^{\lambda t}(I+tN_2)$. The display is what the uncorrected power formula gives at
 $t=1$ when it is also used for $k=0$: $\sum_{k\ge0}(k-1)\lambda^{k-1}/k!=e^\lambda-e^\lambda/\lambda$ for
 $\lambda\ne0$; it is undefined at $\lambda=0$, where $e^{tJ_2(0)}=I+tN_2$.
-(e) For $\tilde A=\lambda I+N_m$, \FP{} replaces $\lambda I$ by the block diagonal matrix of copies of the
-Jordan block $A$, which equals $\lambda I$ only if $A$ is read as the $1\times1$ matrix $(\lambda)$; passes
-from $\tilde A$ directly to the third power; and asserts that $\tilde A^k$ has diagonal $\lambda^k$, first
-superdiagonal $\lambda^{k-1}$ and no other nonzero entries. Correct is $\tilde A^k=\sum_{j=0}^{\min\{k,m-1\}}
-\binom kj\lambda^{k-j}N_m^j$ (binomial formula for the commuting $\lambda I$ and $N_m$, with $N_m^j$ the
-matrix of ones on the $j$-th superdiagonal and $N_m^m=0$, \cite[Lemma~5.1]{FF2}): the $j$-th superdiagonal
-is $\binom kj\lambda^{k-j}$, nonzero for $2\le j\le\min\{k,m-1\}$ when $\lambda\ne0$; and the $j$-th
+(e) For $\tilde A=\lambda I+N_m$, \FP{} replaces $\lambda I$ by the block diagonal matrix $\diag(A,\dots,A)$,
+which equals $\lambda I$ only if $A=\lambda I_k$ for some $k$ (e.g.\ the $1\times1$ matrix $(\lambda)$), not
+for the Jordan block $A$ of item Three; passes from $\tilde A$ directly to the third power; and asserts
+that $\tilde A^k$ has diagonal $\lambda^k$, first superdiagonal $\lambda^{k-1}$ and no other nonzero entries.
+Correct is $\tilde A^k=\sum_{j=0}^{\min\{k,m-1\}}\binom kj\lambda^{k-j}N_m^j$ (binomial formula for the
+commuting $\lambda I$ and $N_m$, with $N_m^j$ the matrix of ones on the $j$-th superdiagonal and $N_m^m=0$,
+\cite[Lemma~5.1]{FF2}): the first superdiagonal is $k\lambda^{k-1}$, not $\lambda^{k-1}$, and the $j$-th
+superdiagonal is $\binom kj\lambda^{k-j}$, nonzero for $2\le j\le\min\{k,m-1\}$ when $\lambda\ne0$; and the $j$-th
 superdiagonal of $e^{t\tilde A}$ is $e^{\lambda t}t^j/j!$ for $0\le j\le m-1$, not the single superdiagonal
 $\frac{\lambda-1}\lambda e^\lambda$ displayed on \cite[p.~12]{FP}.
 These corrected entries are exactly what realization from data recovers: they are the Markov parameters
@@ -840,10 +844,10 @@ balanced realization up to a desired accuracy with high probability.
 
 \begin{algorithm}[htbp]
 \caption{Ho--Kalman realization from Markov parameters}\label{alg:dynamics:hokalman}
-\KwIn{Markov parameters $h_1,\dots,h_{L+L'}\in\R^{p\times m}$; an order $r\le\min\{pL,mL'\}$}
+\KwIn{$h_1,\dots,h_{L+L'}\in\R^{p\times m}$; an order $r\le\min\{pL,mL'\}$}
 \KwOut{a realization $(\hat A,\hat B,\hat C)$ of order $r$}
 form $H=H_{L,L'}$ and $H^\uparrow=H^\uparrow_{L,L'}$\;
-compute a singular value decomposition $H=U\Sigma V^\top$ and keep the $r$ leading singular triplets $(U_r,\Sigma_r,V_r)$\;
+compute a singular value decomposition $H=U\Sigma V^\top$; keep its $r$ leading triplets $(U_r,\Sigma_r,V_r)$\;
 $\mathcal O\leftarrow U_r\Sigma_r^{1/2}$;\quad $\mathcal C\leftarrow\Sigma_r^{1/2}V_r^\top$\;
 $\hat A\leftarrow\mathcal O^+H^\uparrow\mathcal C^+$;\quad $\hat B\leftarrow$ first $m$ columns of $\mathcal C$;\quad $\hat C\leftarrow$ first $p$ rows of $\mathcal O$\;
 \Return{$(\hat A,\hat B,\hat C)$} $\square$
@@ -881,18 +885,20 @@ $(a_i)$ has this invertible matrix, read row by row.
 (i) The system $A=J_2(\frac12)$, $B=e_2$, $C=e_1^\top$ has the Markov parameters $h_k=e_1^\top
 J_2(\frac12)^{k-1}e_2=(k-1)2^{2-k}$, i.e.\ $0,1,1,\frac34,\frac12,\frac5{16},\frac3{16},\dots$: the
 upper-right entries $k\lambda^{k-1}$ of the corrected powers in Remark~\ref{rem:dynamics:jordancorr}(c)
-(the asserted formula of \FP{} would give $h_2=0$). The Hankel matrix $H_{3,3}=\begin{psmallmatrix}0&1&1\\1&1&
-\frac34\\1&\frac34&\frac12\end{psmallmatrix}$ has determinant $0$ and singular values $2.3702$,
+(the asserted formula of \FP{} would give $h_2=0$). The Hankel matrix $H_{3,3}$, with the rows $(0,1,1)$, $(1,1,\frac34)$
+and $(1,\frac34,\frac12)$, has determinant $0$ and singular values $2.3702$,
 $0.8702$, $0$; Algorithm~\ref{alg:dynamics:hokalman} with $r=2$ returns $\hat A=\begin{psmallmatrix}
-0.9050&0.4050\\-0.4050&0.0950\end{psmallmatrix}$ (four decimals), with the double eigenvalue $\frac12$ and
+0.9050&0.4050\\-0.4050&0.0950\end{psmallmatrix}$ (four decimals, for one choice of the signs of the singular
+vectors), with the double eigenvalue $\frac12$ and
 $\hat A-\frac12I\ne0=(\hat A-\frac12I)^2$: a Jordan block, similar to $A$, and $(\hat A,\hat B,\hat C)$
-reproduces $h_1,\dots,h_8$ to $10^{-15}$. (ii) Location only: the solution of $\ddot y=y$ with $y(0)=1$,
+reproduces $h_1,\dots,h_8$ up to rounding errors of order $10^{-15}$. (ii) Location only: the solution of $\ddot y=y$ with $y(0)=1$,
 $\dot y(0)=2$, sampled at $\Delta=0.1$, gives $y_0,\dots,y_3=1,1.205338,1.422739,1.654379$. By
 Proposition~\ref{prop:dynamics:prony} with $r=2$, these four values determine $y_{k+2}=2.010008\,y_{k+1}-
 1.000000\,y_k$, i.e.\ $a_1=2\cosh0.1$ and $a_2=-1$; the roots $1.105171$ and $0.904837$ are $e^{\pm0.1}$,
 distinct and positive, so their logarithms divided by $\Delta$, $\pm1$, are the unique real exponents
-(\cite[Proposition~5.23(b)]{FF2}), and the generator of the delay vector $(y,y')$ has characteristic
-polynomial $s^2-1$: the law $\ddot y=y$ of item Two is recovered from four positions.
+(\cite[Proposition~5.23(b)]{FF2}), and the continuous-time generator of the delay vector
+$(y(t),y(t+\Delta))$ has the characteristic polynomial $s^2-1$: the law $\ddot y=y$ of item Two is
+recovered from four positions.
 \end{example}
 
 A delay is no obstacle to realization: if a sensor records $y'_t=y_{t-\tau}$ with an integer delay
@@ -1034,7 +1040,8 @@ Let $A=J_2(\frac12)$, $B=e_2$, $C=e_1^\top$, $D=0$ ($r=2$, $m=p=1$, $\ell=2$). (
 standard normal inputs (persistently exciting of order $L+2$ for $L\le6$, as checked numerically) the data
 matrices $\begin{psmallmatrix}H_L(u)\\H_L(y)\end{psmallmatrix}$ have the ranks $2,4,5,6,7,8$ for $L=1,\dots,6$,
 i.e.\ $L+\min\{L,2\}=\dim\mathcal B_L$, and $\rank\begin{psmallmatrix}H_L(u)\\X\end{psmallmatrix}=L+2$; for the
-constant input $u_t=1$, not persistently exciting of order $2$, the ranks are $2,3,3,3,3,3$. (ii) With the
+constant input $u_t=1$ from $x_0=0$, not persistently exciting of order $2$, the ranks are $2,3,3,3,3,3$.
+(ii) With the
 random record, $T_{\mathrm{ini}}=2$, $T_{\mathrm f}=3$, $u_{\mathrm{ini}}=(0,0)$, $y_{\mathrm{ini}}=(1,\frac12)$ and
 $u_{\mathrm f}=(1,0,0)$, the system of Corollary~\ref{cor:dynamics:ddpred} has $36$ unknowns and rank $7$, and all
 its solutions give $Y_{\mathrm f}g=(\frac14,\frac18,\frac{17}{16})$ to machine precision, the outputs of the model
@@ -1107,8 +1114,8 @@ Y_{1:n}]$.
 \end{definition}
 
 The $qn$ scalar data $Y_{li}=f(X_l,i)+\varepsilon_{li}$ are noisy evaluations of the scalar process $f$, so the
-posterior formulas of Theorem~\ref{thm:continuum:gp}, valid on an arbitrary index set, apply on
-$\mathcal X\times\{1,\dots,q\}$: given the data, $v$ is a Gaussian vector field with mean $\bar v(x)=\mathbf
+posterior formulas of Theorem~\ref{thm:continuum:gp}(a), valid on an arbitrary index set for a fixed design
+$X_1,\dots,X_n$, apply on $\mathcal X\times\{1,\dots,q\}$: given the data, $v$ is a Gaussian vector field with mean $\bar v(x)=\mathbf
 k(x,\mathbf X)(\mathbf K+\sigma^2I_{qn})^{-1}\mathbf Y$ and covariance $\mathbf k(x,x')-\mathbf k(x,\mathbf X)(\mathbf
 K+\sigma^2I_{qn})^{-1}\mathbf k(x',\mathbf X)^\top$, where $\mathbf K=(\mathbf k(X_l,X_{l'}))_{l,l'}\in\R^{qn\times
 qn}$, $\mathbf k(x,\mathbf X)=[\mathbf k(x,X_1),\dots,\mathbf k(x,X_n)]$ and $\mathbf Y=(Y_1;\dots;Y_n)$. For $\mathbf
@@ -1382,8 +1389,8 @@ convergence at the rate $N_e^{-1/2}$ to a limit which is the Kalman filter in th
 nonlinear state equation with linear observations, differs from the Bayesian filter. For $x^f\sim\Nor(0,1)$,
 $C=R=1$ and $y=2$ the posterior is $\Nor(1,\frac12)$, and omitting the perturbation would give the variance
 $\frac14$; in $2000$ simulated analysis steps the root mean squared deviation of the ensemble mean from $1$ was
-$0.33$, $0.10$, $0.031$ for $N_e=10,100,1000$, and the average analysis sample variance was $0.466$, $0.497$,
-$0.4999$.
+about $0.33$, $0.10$, $0.03$ for $N_e=10,100,1000$, and the average analysis sample variance about $0.47$, $0.50$,
+$0.50$.
 
 \Para{\thesection.9. Many data-nodes, high dimension and streams of snapshots.} For $n$ data-nodes with
 $d$-dimensional states the stacked state has dimension $D=nd$, and a linear transition matrix has $D^2=(nd)^2$
@@ -1463,9 +1470,11 @@ A continuum of coupled nodes (R5) is a probability space $(V,\mathcal V,\nu)$ wi
 $a\colon V\times V\to\R$, $\abs a\le\bar a$, and the evolution $f_{t+1}=\mathcal Af_t$, $(\mathcal
 Af)(v)=\int_Va(v,v')f(v')\,\nu(\dd v')$, of node states $f_t\in L^2(V,\nu)$. Sampling $n$ nodes $v_j$ \iid{} from
 $\nu$ gives its \emph{Nystr\"om discretization} $x_{t+1}=A_nx_t$, $A_n=(a(v_i,v_j)/n)_{i,j}$, a system on $n$
-nodes: $(A_n(f(v_j))_j)_i=(\mathcal A_nf)(v_i)$ for $(\mathcal A_nf)(v)=\frac1n\sum_ja(v,v_j)f(v_j)$, an average of $n$
-\iid{} terms with mean $(\mathcal Af)(v)$, so $\E\abs{(\mathcal A_nf)(v)-(\mathcal Af)(v)}^2\le\bar a^2\norm
-f_\infty^2/n$. For the spectra, von Luxburg, Belkin and Bousquet \cite{vonLuxburgBelkinBousquet2008} prove that the
+nodes: $(A_n(f(v_j))_j)_i=(\mathcal A_nf)(v_i)$ for $(\mathcal A_nf)(v)=\frac1n\sum_ja(v,v_j)f(v_j)$. For bounded
+measurable $f$ and a fixed $v\in V$ this is an average of $n$ \iid{} terms with mean $(\mathcal Af)(v)$, so
+$\E\abs{(\mathcal A_nf)(v)-(\mathcal Af)(v)}^2\le\bar a^2\norm f_\infty^2/n$; at a sampled node $v_i$ the term $j=i$
+contributes at most $2\bar a\norm f_\infty/n$, the others are conditionally \iid{} given $v_i$, and the bound
+becomes $\bar a^2\norm f_\infty^2(n+3)/n^2$. For the spectra, von Luxburg, Belkin and Bousquet \cite{vonLuxburgBelkinBousquet2008} prove that the
 eigenvectors of graph Laplacians built from $n$ sampled points converge to eigenvectors of certain limit operators
 as $n\to\infty$: for normalized Laplacians under very general conditions, for unnormalized ones only under strong
 additional assumptions which are not always satisfied. For $a(v,v')=\min\{v,v'\}$ on $[0,1]$,
@@ -1513,11 +1522,11 @@ exact DMD (Theorem~\ref{thm:dynamics:dmd}), $h_1,\dots,h_{2r}$ with $r\le D$ for
 (Theorem~\ref{thm:dynamics:willems}). \emph{(R2).} For uncoupled nodes, $A=\bigoplus_vA_v$, every result applies
 node by node with $d_v$ in place of $D$, uniformly in $n$; for sparse coupling the Lasso bounds hold row by row,
 and the high-probability bounds of order $\sqrt{k\log D/T}$ for stable Gaussian vector autoregressions depend on
-$n$ only through $\log(nd)$. A reservoir with $N$ units and $\norm W=q<1$ forgets inputs
-older than $k$ steps up to $2\sqrt Nq^k$ (Proposition~\ref{prop:dynamics:esp}), so the memory window
-$k\ge\ln(2\sqrt N/\varepsilon)/\ln(1/q)$ grows logarithmically in $N$. If the data-nodes are $n$ drifters,
-Corollary~\ref{cor:dynamics:drifters} with $n_s=n$ and the choice $N+1=\lceil n^{1/(2s+q)}\rceil$ of
-\cite[Theorem~5.47]{FF1} gives the mean squared error $\big(4^q((\norm w_{L^2}+\beta)^2+\sigma_p^2/\Delta^2)+
+$n$ only through $\log(nd)$. A reservoir with $N$ units and $\norm W<1$ forgets inputs
+older than $k$ steps up to $2\sqrt N\norm W^k$ (Proposition~\ref{prop:dynamics:esp}), so the memory window
+$k\ge\ln(2\sqrt N/\varepsilon)/\ln(1/\norm W)$ grows logarithmically in $N$. If the data-nodes are $n$ drifters
+on $\mathbb T^q$, Corollary~\ref{cor:dynamics:drifters} with $n_s=n$ and the truncation level
+$N+1=\lceil n^{1/(2s+q)}\rceil$ of \cite[Theorem~5.47]{FF1} gives the mean squared error $\big(4^q((\norm w_{L^2}+\beta)^2+\sigma_p^2/\Delta^2)+
 (2\pi)^{-2s}\abs w_{H^s}^2\big)n^{-2s/(2s+q)}+\beta^2$; the bias $\beta^2$ does not decrease with $n$ and is
 controlled by $\Delta$ alone. \emph{(R3).} For a random number $\mathsf n$ of drifters, independent of the launch
 points and recovery errors, the corollary holds conditionally on $\mathsf n=n\ge1$; with $\hat w=0$ if $\mathsf n=0$
@@ -1528,7 +1537,7 @@ stream in while nodes join, $D_t=n_td$, each snapshot between arrivals costs $O(
 (Proposition~\ref{prop:dynamics:counting}): a node set with $n_td>t$ is never identified without structure, whereas the sparse bounds of order $\sqrt{k\log(n_td)/t}$ (with
 their spectral constants held fixed) tend to zero whenever $k\log(n_td)/t\to0$. \emph{(R5).} A continuum of nodes
 evolves by an integral operator on $L^2(V,\nu)$; $n$ sampled nodes give its Nystr\"om discretization with one-step
-root mean squared error at most $\bar a\norm f_\infty n^{-1/2}$. \emph{(D2).} If $D/T\to\gamma>1$,
+root mean squared error at most $2\bar a\norm f_\infty n^{-1/2}$, at fixed and at sampled nodes. \emph{(D2).} If $D/T\to\gamma>1$,
 Proposition~\ref{prop:dynamics:counting} excludes unstructured identification; least-squares errors of Frobenius
 order $nd\,T^{-1/2}$ in an isotropic example are noted in \cite[Remark~8.30]{FF2}; sparsity reduces the dependence to
 $\log D$, and low rank reduces DMD to an $r\times r$ eigenproblem after an $O(Dm^2)$ singular value decomposition

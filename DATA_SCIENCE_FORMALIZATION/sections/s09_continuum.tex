@@ -326,9 +326,9 @@ $\varepsilon\in(0,1)$ let $\Hc_\varepsilon\subseteq\mathcal L_d$ be the set of c
 Theorem~\ref{thm:continuum:lipentropy}(a) at radius $\varepsilon/2$. For $\delta\in(0,1)$, with
 probability at least $1-\delta$ over a sample of size $N$, every empirical risk minimizer $\hat h$
 over $\Hc_\varepsilon$ satisfies
-\[\Risk_P(\hat h)\le\inf_{f\in\mathcal L_d}\Risk_P(f)+\frac\varepsilon2+\sqrt{\frac{2\log(2\abs
-{\Hc_\varepsilon}/\delta)}N},\qquad\log\abs{\Hc_\varepsilon}\le(\lceil4/\varepsilon\rceil+1)^d\log3+
-\log(2\lceil4/\varepsilon\rceil+1).\]
+\begin{gather*}\Risk_P(\hat h)\le\inf_{f\in\mathcal L_d}\Risk_P(f)+\frac\varepsilon2+\sqrt{\frac{2\log(2\abs
+{\Hc_\varepsilon}/\delta)}N},\\\log\abs{\Hc_\varepsilon}\le(\lceil4/\varepsilon\rceil+1)^d\log3+
+\log(2\lceil4/\varepsilon\rceil+1).\end{gather*}
 Consequently $N\ge8\log(2\abs{\Hc_\varepsilon}/\delta)/\varepsilon^2=O(\varepsilon^{-(d+2)})$
 samples give excess risk at most $\varepsilon$.
 \end{corollary}
@@ -677,8 +677,8 @@ $\lambda_j$, $X=\sum_j\xi_je_j$ almost surely, $\E\norm{X-\sum_{j\le K}\xi_je_j}
 From \iid{} copies $X_1,\dots,X_N$ of $X$ (with mean $m$, not assumed zero for the moment) and
 $\E\norm X^4<\infty$, the empirical covariance operators $\hat C_0=N^{-1}\sum_i(X_i-m)\otimes(X_i-m)$
 and $\hat C=N^{-1}\sum_i(X_i-\bar X)\otimes(X_i-\bar X)$ satisfy
-\[\E\norm{\hat C_0-C}_{\mathrm{HS}}^2=\frac{\E\norm{X-m}^4-\norm C_{\mathrm{HS}}^2}N,\qquad
-\E\norm{\hat C-C}_{\mathrm{HS}}^2\le\Big(\frac1{\sqrt N}+\frac{\sqrt3}N\Big)^2\E\norm{X-m}^4\]
+\begin{gather*}\E\norm{\hat C_0-C}_{\mathrm{HS}}^2=\frac{\E\norm{X-m}^4-\norm C_{\mathrm{HS}}^2}N,\\
+\E\norm{\hat C-C}_{\mathrm{HS}}^2\le\Big(\frac1{\sqrt N}+\frac{\sqrt3}N\Big)^2\E\norm{X-m}^4\end{gather*}
 \cite[Proposition~8.47]{FF2}. With $\kappa_N=(N^{-1/2}+\sqrt3N^{-1})^2\E\norm{X-m}^4$, every
 eigenvalue satisfies $\E\abs{\lambda_j(\hat C)-\lambda_j(C)}^2\le\kappa_N$, and if $\lambda_j(C)$ is
 simple with distance $\delta_j>0$ to the rest of the spectrum (the point $0$ included if
@@ -699,7 +699,7 @@ longitudinal designs, with covariance surfaces smoothed from off-diagonal raw pr
 predicted by conditional expectation, in \cite{YaoMullerWang2005}. We add two facts that justify
 the practice.
 
-\begin{theorem}[Empirical FPCA as dimension reduction; raw covariances under sparse designs]\label{thm:continuum:fpca}
+\begin{theorem}[Empirical FPCA; sparse designs]\label{thm:continuum:fpca}
 \begin{enumerate}
 \item[(a)] Let $X,X_1,\dots,X_N$ be \iid{} centred random elements of $\Hil$ with $\E\norm X^4<
 \infty$ and covariance operator $C$ with eigenvalues $\lambda_j$; let $\hat C$ be $N^{-1}\sum_iX_i
@@ -736,8 +736,8 @@ $\eta$ an independent uniform random sign, is centred with covariance operator $
 \cite[Theorem~8.12(c)]{FF1} applied to $\tilde X$ shows $\tr\hat C-\tr(P\hat C)\ge\sum_{j>K}\lambda_j
 (\hat C)=\tr\hat C-\tr(\hat P_K\hat C)$, i.e.\ $\tr(P\hat C)\le\tr(\hat P_K\hat C)$, for every
 orthogonal projection $P$ of rank $K$. Hence
-\[\tr(P_KC)-\tr(\hat P_KC)=\tr(P_K(C-\hat C))+\big[\tr(P_K\hat C)-\tr(\hat P_K\hat C)\big]+
-\tr(\hat P_K(\hat C-C))\le2\sqrt K\norm{\hat C-C}_{\mathrm{HS}},\]
+\begin{multline*}\tr(P_KC)-\tr(\hat P_KC)=\tr(P_K(C-\hat C))+\big[\tr(P_K\hat C)-\tr(\hat P_K\hat C)\big]\\+
+\tr(\hat P_K(\hat C-C))\le2\sqrt K\norm{\hat C-C}_{\mathrm{HS}},\end{multline*}
 because the bracket is $\le0$ and $\abs{\tr(PA)}\le\norm P_{\mathrm{HS}}\norm A_{\mathrm{HS}}=\sqrt
 K\norm A_{\mathrm{HS}}$ for self-adjoint Hilbert--Schmidt $A$. The bounds in expectation follow from
 $\E\norm{\hat C-C}_{\mathrm{HS}}\le(\E\norm{\hat C-C}^2_{\mathrm{HS}})^{1/2}$ and
@@ -858,3 +858,988 @@ interpolation of the data and $k_3(0.75,0.75)=0.125$ is the Brownian-bridge vari
 $(0.75-0.5)(1-0.75)/0.5$ (computed with python3).
 \end{example}
 
+\Para{\thesection.7. Optimal transport: distances between the laws of data-nodes.} When the datum of
+a node is a probability law, ``the statistics of the continuum'' compares laws. Let $(S,\rho)$ be a
+Polish metric space, $\Pc_1(S)$ the Borel probability measures with finite first moment, and
+$\Pi(\mu,\nu)$ the set of couplings of $\mu,\nu\in\Pc_1(S)$. The Kantorovich problem and the
+Wasserstein distances are
+\[\Wass_p(\mu,\nu)=\Big(\inf_{\gamma\in\Pi(\mu,\nu)}\int\rho(x,y)^p\,\gamma(\dd x,\dd y)\Big)^{1/p}
+\qquad(p\ge1);\]
+the infimum is attained, $\Wass_1$ is a metric on $\Pc_1(S)$, and by the Kantorovich--Rubinstein
+duality $\Wass_1(\mu,\nu)=\sup\{\int f\,\dd(\mu-\nu):\Lip(f)\le1\}$
+\cite{Villani2009,Santambrogio2015}. This duality is what turns a bound on $\Wass_1(P_n,P)$ into a
+bound for Lipschitz functionals of a node's empirical law, as in
+Theorem~\ref{thm:count:deepsets}(e). For laws $a=\sum_ia_i\delta_{x_i}$ and $b=\sum_jb_j\delta_{y_j}$
+with $a\in\R^m$, $b\in\R^n$ positive and summing to $1$, and a cost matrix $C\in\R^{m\times n}$
+(for instance $C_{ij}=\rho(x_i,y_j)^p$), the problem is the linear programme
+$\mathrm{OT}(a,b)=\min\{\ip C\pi:\pi\in\Pi(a,b)\}$ over the transport polytope $\Pi(a,b)=\{\pi\in
+\R^{m\times n}_{\ge0}:\pi\mathbf 1_n=a,\ \pi^\top\mathbf 1_m=b\}$, with $\ip C\pi=\sum_{ij}C_{ij}
+\pi_{ij}$ \cite{PeyreCuturi2019}. Its entropic regularization \cite{Cuturi2013} replaces it, for
+$\varepsilon>0$, by
+\begin{equation}\label{eq:continuum:entropic}
+\min_{\pi\in\Pi(a,b)}F_\varepsilon(\pi),\qquad F_\varepsilon(\pi)=\ip C\pi-\varepsilon
+\mathrm H(\pi),\qquad\mathrm H(\pi)=-\sum_{i,j}\pi_{ij}(\log\pi_{ij}-1),
+\end{equation}
+with $0\log0=0$. On $\Pi(a,b)$, $\mathrm H(\pi)=1+\mathrm H_{\mathrm S}(\pi)$, where $\mathrm
+H_{\mathrm S}(\pi)=-\sum\pi_{ij}\log\pi_{ij}$ is the Shannon entropy of $\pi$ as a law on $[m]\times[n]$.
+Let $K=(e^{-C_{ij}/\varepsilon})_{ij}\in\R^{m\times n}$ be the Gibbs kernel (an entrywise exponential, not a matrix exponential; $C$ need not be square) and $\oslash$ the entrywise quotient.
+
+\begin{theorem}[Entropic optimal transport and Sinkhorn's algorithm]\label{thm:continuum:sinkhorn}
+Let $a\in\R^m$, $b\in\R^n$ have positive entries summing to $1$, $C\in\R^{m\times n}$ and
+$\varepsilon>0$.
+\begin{enumerate}
+\item[(a)] Problem \eqref{eq:continuum:entropic} has a unique minimizer $\pi^\varepsilon$. It has
+positive entries and is of the form $\pi^\varepsilon=\diag(u)K\diag(v)$ with $u\in\R^m$,
+$v\in\R^n$ positive, unique up to $(u,v)\mapsto(cu,v/c)$; conversely, every matrix of this form in
+$\Pi(a,b)$ equals $\pi^\varepsilon$.
+\item[(b)] For $f\in\R^m$, $g\in\R^n$ let $D(f,g)=\ip fa+\ip gb-\varepsilon\sum_{i,j}
+e^{(f_i+g_j-C_{ij})/\varepsilon}$. Then $D(f,g)\le F_\varepsilon(\pi)$ for all $f,g$ and all
+$\pi\in\Pi(a,b)$, with equality for $\pi=\pi^\varepsilon$, $f=\varepsilon\log u$,
+$g=\varepsilon\log v$; $D$ is concave, and the Sinkhorn updates $u\leftarrow a\oslash(Kv)$,
+$v\leftarrow b\oslash(K^\top u)$ are exact maximizations of $D$ in $f=\varepsilon\log u$ for fixed $g$
+and in $g=\varepsilon\log v$ for fixed $f$. Hence $D$ does not decrease along the iterations.
+\item[(c)] $0\le\ip C{\pi^\varepsilon}-\mathrm{OT}(a,b)\le\varepsilon\min(\mathrm H_{\mathrm S}(a),
+\mathrm H_{\mathrm S}(b))\le\varepsilon\log\min(m,n)$.
+\item[(d)] The iterates $\pi^{(\ell)}=\diag(u^{(\ell)})K\diag(v^{(\ell)})$ of Sinkhorn's iteration
+started at $v^{(0)}=\mathbf 1_n$ converge to $\pi^\varepsilon$ \cite{Sinkhorn1967,FranklinLorenz1989}.
+Consequently Algorithm~\ref{alg:continuum:sinkhorn} stops for every $\tau>0$, and its output
+$\pi$ satisfies $\pi^\top\mathbf 1_m=b$ and $\norm{\pi\mathbf 1_n-a}_1\le\tau$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(a) $\Pi(a,b)$ is compact and contains $ab^\top$, and $F_\varepsilon$ is continuous and strictly
+convex, because $x\mapsto x\log x$ is strictly convex on $[0,\infty)$; so a unique minimizer
+$\pi=\pi^\varepsilon$ exists. If $\pi_{ij}=0$ for some $(i,j)$, then along $\pi_t=(1-t)\pi+tab^\top
+\in\Pi(a,b)$ the difference quotient $(F_\varepsilon(\pi_t)-F_\varepsilon(\pi))/t$ contains the term
+$\varepsilon a_ib_j\log(ta_ib_j)\to-\infty$ as $t\downarrow0$, while the terms of the positive
+entries stay bounded; hence $F_\varepsilon(\pi_t)<F_\varepsilon(\pi)$ for small $t$, a contradiction.
+So $\pi>0$, $F_\varepsilon$ is differentiable at $\pi$, and minimality on the affine set $\{\pi\mathbf
+1=a,\pi^\top\mathbf 1=b\}$, of which $\pi$ is a relative interior point of $\Pi(a,b)$, forces the
+gradient $(C_{ij}+\varepsilon\log\pi_{ij})_{ij}$ to be orthogonal to $T=\{\Delta:\Delta\mathbf
+1=0,\Delta^\top\mathbf1=0\}$. The orthogonal complement of $T$ is the range of the adjoint of
+$\Delta\mapsto(\Delta\mathbf1,\Delta^\top\mathbf1)$, i.e.\ the matrices $(f_i+g_j)_{ij}$; thus
+$\pi_{ij}=e^{f_i/\varepsilon}K_{ij}e^{g_j/\varepsilon}$. Conversely, if $\pi'=\diag(u)K\diag(v)\in
+\Pi(a,b)$ with $u,v>0$, the gradient of $F_\varepsilon$ at $\pi'$ is $(\varepsilon\log u_i+
+\varepsilon\log v_j)_{ij}$, orthogonal to $\pi''-\pi'\in T$ for every $\pi''\in\Pi(a,b)$; the
+convexity inequality $\phi(y)\ge\phi(x)+\phi'(x)(y-x)$ for $\phi(x)=x\log x$, $x>0$, $y\ge0$, gives
+$F_\varepsilon(\pi'')\ge F_\varepsilon(\pi')$, so $\pi'=\pi^\varepsilon$. If $u_iK_{ij}v_j=u'_i
+K_{ij}v'_j$ for all $i,j$, then $u_i/u'_i=v'_j/v_j$ is constant.
+(b) For $\pi\in\Pi(a,b)$, $\ip fa+\ip gb=\sum_{ij}\pi_{ij}(f_i+g_j)$, so
+$F_\varepsilon(\pi)-\ip fa-\ip gb=\sum_{ij}\psi_{ij}(\pi_{ij})$ with $\psi_{ij}(x)=x(C_{ij}-f_i-g_j)+
+\varepsilon x(\log x-1)$. The convex function $\psi_{ij}$ is minimized on $[0,\infty)$ at
+$x=e^{(f_i+g_j-C_{ij})/\varepsilon}$, with minimum $-\varepsilon e^{(f_i+g_j-C_{ij})/\varepsilon}$;
+this gives $D\le F_\varepsilon$, with equality when $\pi_{ij}=e^{(f_i+g_j-C_{ij})/\varepsilon}$ for
+all $i,j$, which is the case for $\pi^\varepsilon$, $f=\varepsilon\log u$, $g=\varepsilon\log v$.
+$D$ is a linear function minus a sum of convex functions. For fixed $g$, $\partial D/\partial f_i=
+a_i-e^{f_i/\varepsilon}(Kv)_i$ with $v=e^{g/\varepsilon}$ vanishes exactly at $e^{f_i/\varepsilon}=
+a_i/(Kv)_i$, the $u$-update; symmetrically for $g$.
+(c) Let $\pi^*$ attain $\mathrm{OT}(a,b)$. By minimality, $\ip C{\pi^\varepsilon}-\varepsilon
+\mathrm H(\pi^\varepsilon)\le\ip C{\pi^*}-\varepsilon\mathrm H(\pi^*)$, so
+$\ip C{\pi^\varepsilon}-\mathrm{OT}(a,b)\le\varepsilon(\mathrm H_{\mathrm S}(\pi^\varepsilon)-
+\mathrm H_{\mathrm S}(\pi^*))$, and the left side is $\ge0$ since $\pi^\varepsilon\in\Pi(a,b)$. For
+a law on $[m]\times[n]$ with marginals $a,b$ the joint entropy is at most $\mathrm H_{\mathrm S}(a)+
+\mathrm H_{\mathrm S}(b)$ and at least $\max(\mathrm H_{\mathrm S}(a),\mathrm H_{\mathrm S}(b))$; and
+$\mathrm H_{\mathrm S}(a)\le\log m$.
+(d) The convergence is proved in \cite{Sinkhorn1967} for square matrices scaled to doubly
+stochastic form and in \cite{FranklinLorenz1989} for positive matrices and arbitrary positive
+marginals, with linear convergence in Hilbert's projective metric; we do not reproduce the proof.
+After each $v$-update the column sums equal $b$ exactly; the row sums $\pi^{(\ell)}\mathbf 1_n$
+converge to $\pi^\varepsilon\mathbf 1_n=a$, so the stopping rule is met after finitely many steps.
+\end{proof}
+
+\begin{algorithm}[htbp]
+\caption{Sinkhorn's algorithm for entropic optimal transport}\label{alg:continuum:sinkhorn}
+\KwIn{positive $a\in\R^m$, $b\in\R^n$ with $\sum_ia_i=\sum_jb_j=1$; a cost matrix $C\in\R^{m\times
+n}$; $\varepsilon>0$; a tolerance $\tau>0$}
+\KwOut{a plan $\pi$ with $\pi^\top\mathbf 1_m=b$ and $\norm{\pi\mathbf 1_n-a}_1\le\tau$
+(Theorem~\ref{thm:continuum:sinkhorn}(d)), approximating $\pi^\varepsilon$}
+$K\leftarrow(e^{-C_{ij}/\varepsilon})_{i\le m,j\le n}$; $v\leftarrow\mathbf 1_n$\;
+\Repeat{$\norm{\pi\mathbf 1_n-a}_1\le\tau$}{
+$u\leftarrow a\oslash(Kv)$\;
+$v\leftarrow b\oslash(K^\top u)$\;
+$\pi\leftarrow\diag(u)K\diag(v)$\;
+}
+\Return{$\pi$} $\square$
+\end{algorithm}
+
+Each iteration costs $O(mn)$ operations, against the $O(n^3\log n)$ of exact network-flow solvers
+for $m=n$ \cite{PeyreCuturi2019}; the price is the bias (c) and a number of iterations that grows as
+$\varepsilon$ decreases.
+
+\begin{example}[Sinkhorn on three points]\label{ex:continuum:sinkhorn}
+Let $x=(0,1,2)$ and $y=(0.5,1.5,3)$ carry the uniform weights $a=b=(\frac13,\frac13,\frac13)$, and
+$C_{ij}=\abs{x_i-y_j}$. Of the six permutation plans the identity costs $\frac13(0.5+0.5+1)=\frac23$
+and every other one at least $1$; by Birkhoff's theorem the identity is the unique optimal plan and
+$\mathrm{OT}(a,b)=\frac23$. With python3, Algorithm~\ref{alg:continuum:sinkhorn} with $\tau=10^{-9}$
+stops after $13$, $27$ and $1242$ iterations for $\varepsilon=1$, $0.5$ and $0.1$, with
+$\ip C{\pi^\varepsilon}=0.9844$, $0.8574$ and $0.6711$; the gaps $0.3178$, $0.1907$ and $0.0045$
+lie below the bounds $\varepsilon\log3=1.0986$, $0.5493$ and $0.1099$ of
+Theorem~\ref{thm:continuum:sinkhorn}(c). For $\varepsilon=1$ the primal value
+$F_1(\pi^1)$ and the dual value $D(\log u,\log v)$ agree to six decimals, at $-2.101989$, as (b)
+asserts, and $\pi^1$ spreads its mass (diagonal entries $0.1908$, $0.1364$, $0.1908$); for
+$\varepsilon=0.1$ the diagonal entries are $0.3311$, $0.3289$, $0.3311$ and the others are at most
+$0.0022$. For $\varepsilon=0.05$ the algorithm needs $128905$ iterations: small $\varepsilon$ buys
+accuracy at the price of computation.
+\end{example}
+
+The rate at which data-nodes reveal their laws is governed by the dimension. For $P\in\Pc_1(\R^d)$
+let $P_N$ be the empirical law of $N$ \iid{} samples, and $\omega_d$ the volume of the Euclidean unit
+ball.
+
+\begin{theorem}[Wasserstein rates for empirical laws]\label{thm:continuum:wrate}
+\begin{enumerate}
+\item[(a)] \textup{(Fournier and Guillin \cite[Theorem~1]{FournierGuillin2015}.)} For each $d\ge3$
+there is a constant $C_d$ such that $\E\Wass_1(P_N,P)\le C_dRN^{-1/d}$ for every $N\ge1$ and every
+$P$ supported in a closed ball of radius $R$; for $d=1$ and $d=2$ the corresponding rates are
+$N^{-1/2}$ and $N^{-1/2}\log(1+N)$.
+\item[(b)] \textup{(Restated from \cite[Proposition~7.11]{FF1}.)} If $P$ has a density bounded by
+$M$, every $\nu$ supported on at most $N$ points satisfies $\Wass_1(P,\nu)\ge\frac12(2M\omega_d
+N)^{-1/d}$.
+\item[(c)] Under the hypothesis of (b), every $\nu$ supported on a set $\{x_1,\dots,x_N\}$ satisfies
+\[\Wass_1(P,\nu)\ge\int\min_{i\le N}\norm{x-x_i}\,P(\dd x)\ge\frac d{d+1}(M\omega_dN)^{-1/d}.\]
+In particular $\Wass_1(P_N,P)\ge\frac d{d+1}(M\omega_dN)^{-1/d}$ surely, and for $d\ge3$ and $P$ with
+bounded support and bounded density, $\E\Wass_1(P_N,P)$ is of exact order $N^{-1/d}$.
+\item[(d)] For $P,Q\in\Pc_1(S)$ on any Polish space and any empirical laws $P_N$, $Q_{N'}$ of
+samples of $P$ and $Q$, $\abs{\Wass_1(P_N,Q_{N'})-\Wass_1(P,Q)}\le\Wass_1(P_N,P)+\Wass_1(Q_{N'},Q)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(a) is \cite[Theorem~1]{FournierGuillin2015}, applied with $p=1$ and all moments of order $q$
+bounded by $R^q$ after a translation, which does not change $\Wass_1$; we do not reproduce the proof.
+(b) is \cite[Proposition~7.11]{FF1}, which is superseded by (c). (c) Every coupling $\gamma$ of $P$
+and $\nu$ is carried by $\R^d\times\{x_1,\dots,x_N\}$, so $\int\norm{x-y}\dd\gamma\ge\int\varphi\,\dd
+P$ with $\varphi(x)=\min_i\norm{x-x_i}$. For $r>0$, $P(\varphi\le r)\le\sum_iP(B(x_i,r))\le
+NM\omega_dr^d$; with $r_0=(NM\omega_d)^{-1/d}$,
+\[\int\varphi\,\dd P=\int_0^\infty P(\varphi>r)\,\dd r\ge\int_0^{r_0}(1-NM\omega_dr^d)\,\dd r=
+r_0-\frac{r_0}{d+1}=\frac d{d+1}r_0.\]
+Together with (a) this gives the exact order. (d) is the triangle inequality for the metric
+$\Wass_1$.
+\end{proof}
+
+The constant of (c) for the uniform law on $[0,1]^d$, $\frac d{d+1}\omega_d^{-1/d}$, equals $0.2500$,
+$0.3761$, $0.4653$ and $0.8278$ for $d=1,2,3,10$, against $c_d=\frac12(2\omega_d)^{-1/d}=0.1250$,
+$0.1995$, $0.2462$ and $0.4248$ in \cite[Proposition~7.11]{FF1}; asymptotically it is
+$\sqrt{d/(2\pi e)}$ instead of $\sqrt{d/(8\pi e)}$. For $N=10^6$ it gives $\Wass_1(P_N,P)\ge0.0047$ for
+$d=3$ and $\ge0.2079$ for $d=10$: a million samples of a ten-dimensional uniform law are, in
+$\Wass_1$, at distance more than a fifth of the side from their law. In a simulation with python3
+the mean nearest-sample distance $\int\varphi\,\dd P$ was $0.0538$ for $d=2$, $N=100$ and $0.1008$ for
+$d=3$, $N=200$, above the bounds $0.0376$ and $0.0796$ of (c).
+
+The exponent is not that of the ambient space but that of the support. Weed and Bach
+\cite{WeedBach2019} show that the rate is governed by an intrinsic dimension of $P$; the following
+elementary version suffices for data on curves, surfaces and other images of cubes, and for a
+continuum of nodes parametrized by $m$ real parameters (regime (R5)). The rate $N^{-1/d}$ itself goes
+back to Dudley \cite{Dudley1969}.
+
+\begin{proposition}[Multiscale bound at intrinsic dimension $m$]\label{prop:continuum:multiscale}
+Let $(S,\rho)$ be a metric space with $\operatorname{diam}S\le1$, and let $A\ge1$ and $m>0$ be such
+that for every integer $k\ge0$ every subset of $S$ whose points are pairwise at distance $>2^{-k}$
+has at most $A2^{km}$ points. Let $P$ be a Borel probability measure on $S$ and $P_N$ the empirical
+law of $N$ \iid{} samples. Then
+\[\E\Wass_1(P_N,P)\le\begin{cases}N^{-1/m}\Big(1+\dfrac{\sqrt A\,2^{3m/2-1}}{1-2^{1-m/2}}\Big),
+&m>2,\\[2ex]N^{-1/2}\big(1+4\sqrt A(1+\tfrac12\log_2N)\big),&m=2,\\[1ex]
+\dfrac{\sqrt A\,2^m}{2^{1-m/2}-1}\,N^{-1/2},&m<2.\end{cases}\]
+If $S=F([0,1]^m)$ for a map $F$ that is $L$-Lipschitz from the maximum norm, the hypothesis holds for
+the metric $\rho/\max(1,L)$ with $A=1$, so the bounds hold for $(S,\rho)$ after multiplication by
+$\max(1,L)$, whatever the ambient space of $S$.
+\end{proposition}
+
+\begin{proof}
+\emph{Partitions.} For $j\ge1$ let $\eta_j=2^{-(j+2)}$ and let $E_j$ be a maximal subset of $S$ with
+points pairwise at distance $>\eta_j$; then $\abs{E_j}\le A2^{(j+2)m}$, and every $x\in S$ is within
+$\eta_j$ of $E_j$. Fix $J\ge1$. Let $\mathcal Q_J$ consist of the nonempty Voronoi cells of $E_J$
+(each $x$ assigned to a nearest point of $E_J$, ties broken by a fixed order); give each $e\in
+E_{j+1}$ a parent $p(e)\in E_j$ with $\rho(e,p(e))\le\eta_j$, and for $j<J$ let the cell of $e'\in
+E_j$ in $\mathcal Q_j$ be the union of the cells of $\mathcal Q_{j+1}$ whose centres have parent
+$e'$ (empty cells dropped). Then $\mathcal Q_J,\dots,\mathcal Q_1$ are finite Borel partitions, each
+refining the next coarser one, and $\abs{\mathcal Q_j}\le A2^{(j+2)m}$. If $x$ lies in the cell of
+$e'\in E_j$, the chain of centres from $x$'s cell in $\mathcal Q_J$ up to $e'$ gives $\rho(x,e')\le
+\eta_J+\sum_{i=j}^{J-1}\eta_i\le\sum_{i\ge j}\eta_i=2^{-(j+1)}$, so cells of $\mathcal Q_j$ have
+diameter at most $r_j=2^{-j}$; put $\mathcal Q_0=\{S\}$ and $r_0=1$.
+\emph{Coupling.} Let $\mu,\nu$ be Borel probability measures on $S$. Match mass from the finest
+level up: in each $Q\in\mathcal Q_J$ couple the fractions $\min(\mu(Q),\nu(Q))$ of $\mu|_Q$ and
+$\nu|_Q$ by a scaled product measure; then, in each cell of $\mathcal Q_{J-1}$, couple the largest
+equal amounts of the unmatched masses, and so on up to $\mathcal Q_0$. By induction on the level,
+after the matching at level $j$ the unmatched masses in $Q\in\mathcal Q_j$ are $(\mu(Q)-\nu(Q))_+$
+and $(\nu(Q)-\mu(Q))_+$: the unmatched masses entering a cell $R\in\mathcal Q_j$ differ by
+$\sum_{Q\subseteq R}(\mu(Q)-\nu(Q))=\mu(R)-\nu(R)$. Hence everything is matched at level $0$, the
+mass matched at level $j<J$ is at most $\sum_{Q\in\mathcal Q_{j+1}}(\mu(Q)-\nu(Q))_+=\frac12\sum_{Q
+\in\mathcal Q_{j+1}}\abs{\mu(Q)-\nu(Q)}$, and mass matched within a cell of $\mathcal Q_j$ moves at
+most $r_j$. The sum of the couplings is a coupling of $\mu$ and $\nu$, and
+\[\Wass_1(\mu,\nu)\le r_J+\sum_{j=1}^Jr_{j-1}\cdot\frac12\sum_{Q\in\mathcal Q_j}\abs{\mu(Q)-\nu(Q)}.\]
+\emph{Expectation.} $\E\abs{P_N(Q)-P(Q)}\le\sqrt{P(Q)/N}$, and by the Cauchy--Schwarz inequality
+$\sum_{Q\in\mathcal Q_j}\sqrt{P(Q)}\le\abs{\mathcal Q_j}^{1/2}$. Therefore
+\[\E\Wass_1(P_N,P)\le2^{-J}+\sum_{j=1}^J2^{-j}\Big(\frac{A2^{(j+2)m}}N\Big)^{1/2}=2^{-J}+
+\sqrt{\frac AN}\,2^m\sum_{j=1}^J2^{j(m/2-1)}.\]
+For $m>2$ take $J=\lceil\log_2N/m\rceil$ (the bound $\Wass_1\le1$ covers $N=1$): then $2^{-J}\le
+N^{-1/m}$ and $2^J<2N^{1/m}$, and the sum is at most $2^{J(m/2-1)}/(1-2^{1-m/2})<2^{m/2-1}
+N^{1/2-1/m}/(1-2^{1-m/2})$. For $m=2$ the sum is $J\le1+\frac12\log_2N$. For $m<2$ the series
+converges to at most $1/(2^{1-m/2}-1)$, and we let $J\to\infty$.
+\emph{Images of cubes.} Let $L'=\max(1,L)$. Points of $S$ pairwise at $\rho/L'$-distance $>2^{-k}$
+have preimages pairwise at maximum-norm distance $>2^{-k}L'/L\ge2^{-k}$, and the $2^{km}$ closed
+dyadic cubes of side $2^{-k}$ cover $[0,1]^m$ and contain at most one preimage each; and
+$\operatorname{diam}_{\rho/L'}S\le L/L'\le1$. As $\Wass_1$ scales with the metric, the last
+assertion follows.
+\end{proof}
+
+Thus a node whose data lie on an $m$-dimensional curved patch in $\R^d$, or $n$ nodes drawn from a
+continuum of node types with $m$ parameters, are learned in $\Wass_1$ at the rate $N^{-1/m}$ (or
+$n^{-1/m}$), not $N^{-1/d}$; for $m=3$ and $A=1$ the constant is $39.6$, for $m=1$ it is $4.83$.
+Projections reduce the cost further: on the line, $\Wass_1$ is the $L^1$ distance of the
+distribution functions, and the sliced Wasserstein distance averages one-dimensional distances of
+projections over directions \cite{Bonneel2015sliced}.
+
+\Para{\thesection.8. Persistent homology: the shape of a point cloud.} Among the
+\emph{``Mathematics of the continuum''} \FP{} lists \emph{``Analysis on Manifolds: Greene's Theorem.
+Algebra of differentials $d$''}, and among the forms of data capture \emph{``Manifold-encoding''}
+\cite[p.~17]{FP}. Topological data analysis is their finite-sample counterpart: from a point cloud
+sampled near a continuum it recovers the homology of the continuum, at all scales at once
+\cite{Carlsson2009,Ghrist2008,ChazalMichel2021}. Homology is the algebra of a boundary operator
+$\partial$ with $\partial\circ\partial=0$, the combinatorial counterpart of $\dd\circ\dd=0$
+\cite[Proposition~9.36]{FF1}; on graphs and their triangles it is the calculus of HodgeRank
+(Theorem~\ref{thm:star:hodge}). Throughout, $(E,\rho)$ is a metric space, $X\subseteq E$ is finite,
+$\bar B(x,r)=\{z\in E:\rho(z,x)\le r\}$, $\operatorname{diam}\sigma=\max_{x,y\in\sigma}\rho(x,y)$, and
+$\mathbb F$ is a field.
+
+\begin{definition}[Complexes, persistence modules and barcodes]\label{def:continuum:complexes}
+\begin{enumerate}
+\item[(a)] A \emph{simplicial complex} on a finite set $V$ is a set $K$ of nonempty subsets of $V$
+that contains every nonempty subset of each of its members; $\sigma\in K$ with $\abs\sigma=q+1$ is a
+\emph{$q$-simplex}. For a total order of $V$, $C_q(K)$ is the $\mathbb F$-vector space with basis
+the $q$-simplices, $\partial_q[v_0,\dots,v_q]=\sum_{i=0}^q(-1)^i[v_0,\dots,\hat v_i,\dots,v_q]$ for
+$v_0<\dots<v_q$ and $\partial_0=0$; then $\partial_{q-1}\partial_q=0$, and $H_q(K)=\ker\partial_q/
+\operatorname{im}\partial_{q+1}$, $\beta_q(K)=\dim H_q(K)$. A map of vertex sets that sends
+simplices of $K$ to simplices of $K'$ is \emph{simplicial}; it induces linear maps on homology.
+\item[(b)] For $r\ge0$ the \emph{\v{C}ech complex} is $\check C_r(X)=\{\sigma\subseteq X:\sigma\ne
+\emptyset,\ \bigcap_{x\in\sigma}\bar B(x,r)\ne\emptyset\}$ and the \emph{Vietoris--Rips complex} is
+$\mathrm{VR}_r(X)=\{\sigma\subseteq X:\sigma\ne\emptyset,\ \operatorname{diam}\sigma\le2r\}$; for
+$r<0$ both are empty. Both increase with $r$.
+\item[(c)] A \emph{persistence module} $\mathbb V$ consists of finite-dimensional vector spaces
+$V_r$, $r\in\R$, and linear maps $v_r^s\colon V_r\to V_s$, $r\le s$, with $v_r^r=\mathrm{id}$ and
+$v_s^tv_r^s=v_r^t$. It is of \emph{finite type} if there are $c_1<\dots<c_L$ such that $V_r=0$ for
+$r<c_1$ and $v_r^s$ is an isomorphism whenever $(r,s]$ contains no $c_l$. For simplicial complexes
+$K_r$ increasing in $r\in\R$, the spaces $H_q(K_r)$ and the maps induced by the inclusions form the
+\emph{$q$-dimensional persistent homology} of $(K_r)_r$.
+\item[(d)] For $b<d\le\infty$ the \emph{interval module} $\mathbb F[b,d)$ has $V_r=\mathbb F$ for
+$r\in[b,d)$, $V_r=0$ otherwise, and identity maps within $[b,d)$. By the structure theorem
+\cite{ZomorodianCarlsson2005} (see \cite{Chazal2016structure} for general index sets), a module of
+finite type is isomorphic to a finite direct sum of interval modules, and the multiset
+$\mathrm{Bar}(\mathbb V)$ of their intervals, the \emph{barcode}, is unique, being determined by the
+ranks: $\#\{[b,d)\in\mathrm{Bar}(\mathbb V):b\le r,\ s<d\}=\rank v_r^s$ for $r\le s$.
+\item[(e)] A \emph{matching} of barcodes $B,B'$ is a bijection between sub-multisets of $B$ and $B'$;
+its cost is the largest of the numbers $\max(\abs{b-b'},\abs{d-d'})$ over matched pairs
+$([b,d),[b',d'))$ (with $\infty-\infty=0$) and $(d-b)/2$ over unmatched intervals, and the
+\emph{bottleneck distance} $d_B(B,B')$ is the infimum of the costs of all matchings. Modules
+$\mathbb V,\mathbb W$ are \emph{$\varepsilon$-interleaved}, $\varepsilon\ge0$, if there are linear maps
+$\varphi_r\colon V_r\to W_{r+\varepsilon}$ and $\psi_r\colon W_r\to V_{r+\varepsilon}$ with
+$w_{r+\varepsilon}^{s+\varepsilon}\varphi_r=\varphi_sv_r^s$, $v_{r+\varepsilon}^{s+\varepsilon}\psi_r=
+\psi_sw_r^s$, $\psi_{r+\varepsilon}\varphi_r=v_r^{r+2\varepsilon}$ and $\varphi_{r+\varepsilon}\psi_r=
+w_r^{r+2\varepsilon}$ for all $r\le s$.
+\end{enumerate}
+\end{definition}
+
+A bar $[b,d)$ is a feature, a component, a loop or a cavity, born at scale $b$ and dead at scale
+$d$. The persistent homology of $(\mathrm{VR}_r(X))_r$ is of finite type, with critical values $0$
+and the half-distances $\rho(x,y)/2$: if $\sigma\in\mathrm{VR}_s(X)\setminus\mathrm{VR}_r(X)$, then
+$\frac12\operatorname{diam}\sigma\in(r,s]$. In $E=\R^D$ the same holds for $(\check C_r(X))_r$, whose
+critical values are the radii of the smallest closed balls containing subsets of $X$.
+
+\begin{proposition}[\v{C}ech and Vietoris--Rips complexes]\label{prop:continuum:ripcech}
+Let $X$ be a finite subset of a metric space $(E,\rho)$ and $r\ge0$.
+\begin{enumerate}
+\item[(a)] $\check C_r(X)\subseteq\mathrm{VR}_r(X)\subseteq\check C_{2r}(X)$. The two complexes
+$\check C_r(X)$ and $\mathrm{VR}_r(X)$ have the same vertices and, if $E=\R^D$ with the Euclidean
+metric, the same edges.
+\item[(b)] $\mathrm{VR}_r(X)$ is the clique complex of the graph $G_{2r}$ on $X$ with the edges
+$\{x,y\}$, $x\ne y$, $\rho(x,y)\le2r$: a nonempty $\sigma\subseteq X$ is a simplex if and only if all
+pairs in $\sigma$ are edges. Hence $\mathrm{VR}_r(X)$ depends only on the distances within $X$, while
+$\check C_r(X)$ depends on the ambient space.
+\item[(c)] With the other common convention $\mathrm{VR}'_r(X)=\{\sigma:\operatorname{diam}\sigma\le
+r\}=\mathrm{VR}_{r/2}(X)$, (a) reads $\check C_{r/2}(X)\subseteq\mathrm{VR}'_r(X)\subseteq\check
+C_r(X)$, and $\check C_r(X)\subseteq\mathrm{VR}'_r(X)$ fails in general: for the vertex set $X$ of an
+equilateral triangle of side $1$ in the Euclidean plane, $X\in\check C_{0.6}(X)\setminus
+\mathrm{VR}'_{0.6}(X)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) If $z\in\bigcap_{x\in\sigma}\bar B(x,r)$, then $\rho(x,y)\le\rho(x,z)+\rho(z,y)\le2r$ for
+$x,y\in\sigma$. If $\operatorname{diam}\sigma\le2r$ and $x_0\in\sigma$, then $\rho(x_0,x)\le2r$ for
+$x\in\sigma$, so $x_0\in\bigcap_{x\in\sigma}\bar B(x,2r)$. Singletons lie in both complexes; in
+$\R^D$, if $\abs{x-y}\le2r$, the midpoint of $x$ and $y$ lies in $\bar B(x,r)\cap\bar B(y,r)$.
+(b) $\operatorname{diam}\sigma\le2r$ if and only if $\rho(x,y)\le2r$ for all $x,y\in\sigma$.
+(c) The chain is (a) at $r/2$. The centroid of the triangle is at distance $1/\sqrt3=0.5774<0.6$
+from each vertex, while $\operatorname{diam}X=1>0.6$.
+\end{proof}
+
+For $X\subseteq\R^D$ the nerve theorem \cite{EdelsbrunnerHarer2010} (the nerve of a finite family of
+closed convex sets has the homotopy type of their union) shows that $\check C_r(X)$ has the homotopy
+type of $\bigcup_{x\in X}\bar B(x,r)=\{z:d_X(z)\le r\}$, the sublevel set of the distance function
+$d_X(z)=\min_{x\in X}\abs{z-x}$: \v{C}ech persistence is the persistent homology of the offsets of
+the data, and Proposition~\ref{prop:continuum:ripcech} sandwiches the cheaper Rips filtration, which
+needs only pairwise distances, between \v{C}ech filtrations. Persistence was introduced in
+\cite{EdelsbrunnerLetscherZomorodian2002}; the barcode of a filtration with $m$ simplices is
+computed by Gaussian elimination of the boundary matrix, its columns ordered by filtration value, in
+$O(m^3)$ field operations \cite{EdelsbrunnerLetscherZomorodian2002,ZomorodianCarlsson2005,
+EdelsbrunnerHarer2010}. The number of simplices is therefore the cost, and in dimension zero none of
+this machinery is needed.
+
+\begin{theorem}[Size of Rips complexes; zero-dimensional persistence is single linkage]\label{thm:continuum:h0}
+Let $X\subseteq E$ consist of $n\ge2$ points.
+\begin{enumerate}
+\item[(a)] For every $q\ge0$ and $r$, $\mathrm{VR}_r(X)$ has at most $\sum_{i=1}^{q+1}\binom ni\le
+n^{q+1}$ simplices of dimension at most $q$, with equality in the first inequality if $r\ge
+\frac12\operatorname{diam}X$.
+\item[(b)] Let $T$ be a minimum spanning tree of the complete graph on $X$ with edge weights
+$\rho(x,y)$, with edge lengths $\ell_1\le\dots\le\ell_{n-1}$. For every $h\ge0$ the connected
+components of the graph $G_h$ with the edges $\{x,y\}$, $x\ne y$, $\rho(x,y)\le h$, are those of the
+forest of edges of $T$ of length at most $h$; there are $n-\#\{k:\ell_k\le h\}$ of them. Thus the
+single-linkage clustering of $X$, the partition into the components of $G_h$, merges clusters
+exactly at the heights $\ell_1,\dots,\ell_{n-1}$, counted with multiplicity.
+\item[(c)] Over every field, the barcode of the zero-dimensional persistent homology of
+$(\mathrm{VR}_r(X))_r$ consists of $[0,\infty)$ and the $n-1$ bars $[0,\ell_k/2)$, $k\le n-1$: the
+finite bars die at half the single-linkage merge heights. If $E=\R^D$, the same holds for
+$(\check C_r(X))_r$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(a) Map a simplex $\{x_{i_1},\dots,x_{i_j}\}$, $i_1<\dots<i_j$, $j\le q+1$, to the word $(i_1,\dots,
+i_j,i_j,\dots,i_j)\in\{1,\dots,n\}^{q+1}$; the set of letters recovers the simplex, so the map is
+injective. For $r\ge\frac12\operatorname{diam}X$ every nonempty subset is a simplex.
+(b) Edges of $T$ of length at most $h$ are edges of $G_h$. Conversely, let $\{x,y\}$ be an edge of
+$G_h$ and $e$ an edge of the path from $x$ to $y$ in $T$. If $e$ were longer than $h\ge\rho(x,y)$,
+removing $e$ would split $T$ into two trees, one containing $x$ and the other $y$, and adding
+$\{x,y\}$ would give a spanning tree of smaller weight. So the path uses only edges of length at
+most $h$, and $x,y$ lie in the same component of the forest $T_h=\{e\in T:\ell_e\le h\}$. A forest
+on $n$ vertices with $\abs{T_h}$ edges has $n-\abs{T_h}$ components.
+(c) $H_0(K)$ has a basis indexed by the components of the $1$-skeleton of $K$, the class of a
+vertex being that of its component, and the $1$-skeleton of $\mathrm{VR}_r(X)$ is $G_{2r}$
+(Proposition~\ref{prop:continuum:ripcech}(b)); so $\dim V_r=n-\#\{k:\ell_k\le2r\}$ for $r\ge0$ by
+(b), and $V_r=0$ for $r<0$. Each map $v_r^s$ sends the class of a vertex to the class of the same
+vertex, hence is surjective. By Definition~\ref{def:continuum:complexes}(d), $\rank v_0^s=\#\{[b,d):
+b\le0,\ d>s\}$ equals $\dim V_s=\#\{[b,d):b\le s<d\}$, so no bar is born at a time $b>0$; all bars
+are $[0,d)$, $n$ in number since $\dim V_0=n$, and $\#\{\text{bars with }d\le s\}=n-\dim V_s=\#\{k:
+\ell_k/2\le s\}$ for every $s\ge0$. Hence the finite ends are the $\ell_k/2$ and one bar is infinite.
+In $\R^D$, $\check C_r(X)$ has the same $1$-skeleton by Proposition~\ref{prop:continuum:ripcech}(a).
+\end{proof}
+
+By (b) the zero-dimensional barcode costs a minimum spanning tree, $O(n^2\log n)$ operations by
+Kruskal's algorithm on the complete graph \cite{Cormen2001}, whereas by (a) the one-dimensional
+barcode, which needs the triangles, involves up to $\binom n1+\binom n2+\binom n3$ simplices:
+$298$ for $n=12$ and $166\,667\,500$ for $n=1000$.
+
+\begin{theorem}[Stability of persistence]\label{thm:continuum:stability}
+\begin{enumerate}
+\item[(a)] \textup{(Cohen-Steiner, Edelsbrunner and Harer
+\cite{CohenSteinerEdelsbrunnerHarer2007}.)} Let $T$ be a triangulable space and $f,g\colon T\to\R$
+continuous and tame (finitely many homological critical values, finite-dimensional homology of every
+sublevel set). For every $q$, the persistence diagrams of the sublevel-set filtrations
+$(\{f\le r\})_r$ and $(\{g\le r\})_r$ in dimension $q$ are at bottleneck distance at most
+$\norm{f-g}_\infty$.
+\item[(b)] \textup{(Algebraic stability \cite{Chazal2009proximity,Chazal2016structure}.)} If two
+persistence modules of finite type are $\varepsilon$-interleaved, their barcodes are at bottleneck
+distance at most $\varepsilon$. Conversely, the bottleneck distance of the barcodes equals the
+interleaving distance, the infimum of the $\varepsilon$ for which the modules are
+$\varepsilon$-interleaved (the isometry theorem \cite{Chazal2016structure}).
+\end{enumerate}
+We do not reproduce the proofs.
+\end{theorem}
+
+We write $\mathrm{Bar}_q^{\mathrm{VR}}(X)$ and $\mathrm{Bar}_q^{\check C}(X)$ for the barcodes of
+the $q$-dimensional persistent homology of $(\mathrm{VR}_r(X))_r$ and $(\check C_r(X))_r$, and
+$d_H$ for the Hausdorff distance, $d_H(A,B)=\max\{\sup_{a\in A}\rho(a,B),\,\sup_{b\in
+B}\rho(b,A)\}$.
+
+\begin{corollary}[Stability for point clouds]\label{cor:continuum:pointcloud}
+Let $q\ge0$.
+\begin{enumerate}
+\item[(a)] For finite subsets $X,Y$ of $(E,\rho)$, $d_B(\mathrm{Bar}_q^{\mathrm{VR}}(X),
+\mathrm{Bar}_q^{\mathrm{VR}}(Y))\le d_H(X,Y)$, and, if $E=\R^D$, $d_B(\mathrm{Bar}_q^{\check C}(X),
+\mathrm{Bar}_q^{\check C}(Y))\le d_H(X,Y)$.
+\item[(b)] For finite metric spaces $X,Y$, $d_B(\mathrm{Bar}_q^{\mathrm{VR}}(X),
+\mathrm{Bar}_q^{\mathrm{VR}}(Y))\le d_{GH}(X,Y)$, the Gromov--Hausdorff distance, i.e.\ the infimum of
+$d_H(i(X),j(Y))$ over all metric spaces $Z$ and isometric embeddings $i\colon X\to Z$, $j\colon Y\to
+Z$. With the convention $\mathrm{VR}'$ of Proposition~\ref{prop:continuum:ripcech}(c) the bounds of
+(a) and (b) become $2d_H(X,Y)$ and $2d_{GH}(X,Y)$.
+\item[(c)] Let $P$ and $Q$ be Borel probability measures on $\R^D$ with a common support $M$ that
+both satisfy the hypothesis of \cite[Proposition~8.40]{FF1}, recalled in \thesection.2, with the
+same $m,c,h_0$; let $X$ and $Y$ be the sets of points of samples of sizes $N,N'\ge3$ from $P$ and
+$Q$, and $h_N,h_{N'}\le h_0$ as there, for a given $\delta$. With probability at least $1-2\delta$,
+$d_B(\mathrm{Bar}_q^{\mathrm{VR}}(X),\mathrm{Bar}_q^{\mathrm{VR}}(Y))\le2h_N+2h_{N'}$.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+(a) Let $\varepsilon=d_H(X,Y)$ and choose maps $f\colon X\to Y$, $g\colon Y\to X$ with
+$\rho(x,f(x))\le\varepsilon$ and $\rho(y,g(y))\le\varepsilon$. If $\operatorname{diam}\sigma\le2r$,
+then $\operatorname{diam}f(\sigma)\le2(r+\varepsilon)$, so $f$ is simplicial from $\mathrm{VR}_r(X)$ to
+$\mathrm{VR}_{r+\varepsilon}(Y)$ for every $r$; these maps commute with the inclusions, and so do
+those of $g$. For $\sigma\in\mathrm{VR}_r(X)$ and $x,x'\in\sigma$, $\rho(x,gf(x'))\le\rho(x,x')+
+\rho(x',f(x'))+\rho(f(x'),gf(x'))\le2r+2\varepsilon$ and $\rho(gf(x),gf(x'))\le2r+4\varepsilon$, so
+$\sigma\cup gf(\sigma)\in\mathrm{VR}_{r+2\varepsilon}(X)$: the simplicial maps $gf$ and the inclusion
+$\mathrm{VR}_r(X)\to\mathrm{VR}_{r+2\varepsilon}(X)$ are \emph{contiguous}. Contiguous simplicial
+maps induce the same maps on homology: the straight-line homotopy between their geometric
+realizations stays in the closed simplex spanned by $\sigma\cup gf(\sigma)$ on the realization of
+$\sigma$, homotopic maps induce equal maps in singular homology, and the isomorphism between
+simplicial and singular homology is natural \cite{Hatcher2002algebraic}. Hence $\varphi_r=H_q(f)$
+and $\psi_r=H_q(g)$ satisfy $\psi_{r+\varepsilon}\varphi_r=v_r^{r+2\varepsilon}$, symmetrically
+$\varphi_{r+\varepsilon}\psi_r=w_r^{r+2\varepsilon}$, and the modules, of finite type, are
+$\varepsilon$-interleaved (with zero maps where $r<0$); Theorem~\ref{thm:continuum:stability}(b) applies. For the \v{C}ech
+complexes, a point $z$ with $\rho(z,x)\le r$ for $x\in\sigma$ satisfies $\rho(z,f(x))\le r+\varepsilon$
+and $\rho(z,gf(x))\le r+2\varepsilon$, and the same argument applies.
+(b) $\mathrm{VR}_r$ depends only on the distances, so $\mathrm{VR}_r(X)$ and $\mathrm{VR}_r(i(X))$
+are isomorphic for all $r$, compatibly with inclusions; apply (a) in $Z$ and take the infimum. Under
+$\mathrm{VR}'_r=\mathrm{VR}_{r/2}$ the ends of all bars double, and so do bottleneck distances.
+(c) $X\subseteq M$ almost surely, because the support of a Borel probability measure on $\R^D$ has
+full measure; on the event of \cite[Proposition~8.40]{FF1} every point of $M$ is within $2h_N$ of
+$X$, so $d_H(X,M)\le2h_N$, and likewise $d_H(Y,M)\le2h_{N'}$. The Hausdorff distance satisfies the
+triangle inequality, and (a) and the union bound give the claim.
+\end{proof}
+
+Long bars are therefore certified features: a bar of length greater than $2d_H$ cannot be matched to
+the diagonal. A single outlier, however, can make $d_H$ large, which is why filtrations built from
+the distance to a measure are used in practice \cite{ChazalMichel2021}. For a compact smooth
+submanifold $M\subseteq\R^D$ of positive reach $\tau$ (every point at distance less than $\tau$ from
+$M$ has a unique nearest point in $M$; $1/\tau$ is the condition number of
+\cite{NiyogiSmaleWeinberger2008}), Niyogi, Smale and Weinberger \cite{NiyogiSmaleWeinberger2008}
+prove two statements: if a finite $X\subseteq M$ is $\frac\varepsilon2$-dense in $M$ and
+$\varepsilon$ is smaller than a fixed multiple of $\tau$, the union of the open balls of radius
+$\varepsilon$ around the points of $X$ deformation-retracts onto $M$, so that it has the homology of
+$M$; and for an \iid{} sample from the normalized volume measure of $M$, a sample size of the form
+$n>\beta_1(\log\beta_2+\log(1/\delta))$, with $\beta_1,\beta_2$ explicit in $\operatorname{vol}(M)$, the
+dimension of $M$ and $\varepsilon/\tau$, makes the sample $\frac\varepsilon2$-dense with probability
+greater than $1-\delta$. The sample size is governed by the intrinsic dimension, as in
+\cite[Proposition~8.40]{FF1}. Fasy et al.\ \cite{Fasy2014} construct, from subsampling, the bootstrap
+and kernel density estimates, confidence sets $\{D:d_B(D,\hat D)\le c_N\}$ for persistence diagrams
+with asymptotic coverage at least $1-\alpha$, so that bars of length at most $2c_N$ are not
+distinguished from noise. Mapper \cite{SinghMemoliCarlsson2007} summarizes $X$ by the nerve of the
+cover of $X$ by the clusters of the preimages $f^{-1}(U_\alpha)$, for a filter function $f\colon
+X\to\R^k$ and a cover $(U_\alpha)$ of its range.
+
+\begin{example}[Barcode of a noisy circle]\label{ex:continuum:circle}
+Let $X=\{x_0,\dots,x_{11}\}\subseteq\R^2$ consist of $(0.90,0.10)$, $(0.96,0.47)$, $(0.52,0.97)$,
+$(-0.09,1.05)$, $(-0.53,0.80)$, $(-0.96,0.40)$, $(-0.95,-0.10)$, $(-0.84,-0.63)$, $(-0.59,-0.75)$,
+$(-0.02,-1.06)$, $(0.54,-0.95)$ and $(0.87,-0.67)$, obtained by perturbing the angles and radii of
+the vertices $y_k=(\cos(k\pi/6),\sin(k\pi/6))$ of a regular $12$-gon $Y$ and rounding. Kruskal's
+algorithm (python3) gives the minimum-spanning-tree edge lengths $0.2773$, $0.3748$, $0.4328$,
+$0.5001$, $0.5061$, $0.5413$, $0.5707$, $0.5873$, $0.6152$, $0.6488$, $0.6660$; by
+Theorem~\ref{thm:continuum:h0}(c) the zero-dimensional barcode consists of $[0,\infty)$ and eleven
+bars ending at $0.1387$, $0.1874$, $0.2164$, $0.2500$, $0.2530$, $0.2706$, $0.2854$, $0.2936$,
+$0.3076$, $0.3244$ and $0.3330$, which a reduction of the boundary matrix over $\mathbb F_2$
+reproduces. The reduction of the $2$-skeleton, with $12+66+220=298$ simplices, gives a single
+one-dimensional bar $[0.3853,0.8577)$: the loop is born when the widest gap, the edge
+$\{x_0,x_{11}\}$ of length $0.7706$, enters, and it dies when the first triangles of diameter
+$1.7154$ fill it (Figure~\ref{fig:continuum:circle}). For $Y$ the bars are eleven copies of
+$[0,\sin(\pi/12))=[0,0.2588)$, $[0,\infty)$ and the loop $[0.2588,\sin(\pi/3))=[0.2588,0.8660)$. Here
+$d_H(X,Y)=0.1700$, and the bottleneck distances are $0.1202$ in dimension $0$ and $0.1265$ in
+dimension $1$, as Corollary~\ref{cor:continuum:pointcloud}(a) requires. Conversely, without computing
+the barcode of $Y$, the corollary certifies the loop: every finite $Y'\subseteq\R^2$ with
+$d_H(X,Y')\le0.17$ has a one-dimensional bar $[b,d)$ with $b\le0.5553$ and $d\ge0.6877$, because
+leaving $[0.3853,0.8577)$ unmatched costs its half-length $0.2362>0.17$, and an optimal matching
+exists since the barcodes are finite. No finite bar of dimension $0$ is certified, their
+half-lengths being at most $0.1665$.
+\end{example}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=1.45]
+\foreach \n/\xx/\yy in {0/0.90/0.10,1/0.96/0.47,2/0.52/0.97,3/-0.09/1.05,4/-0.53/0.80,5/-0.96/0.40,
+6/-0.95/-0.10,7/-0.84/-0.63,8/-0.59/-0.75,9/-0.02/-1.06,10/0.54/-0.95,11/0.87/-0.67}
+  \coordinate (p\n) at (\xx,\yy);
+\draw[dotted] (0,0) circle (1);
+\fill[gray!35] (p6)--(p7)--(p8)--cycle;
+\draw (p0)--(p1)--(p2)--(p3)--(p4)--(p5)--(p6)--(p7)--(p8)--(p9)--(p10)--(p11)--cycle;
+\draw (p6)--(p8);
+\foreach \n in {0,...,11} \fill (p\n) circle (1.1pt);
+\node[right] at (p0) {\scriptsize $x_0$};
+\node[right] at (p11) {\scriptsize $x_{11}$};
+\node[left] at (p6) {\scriptsize $x_6$};
+\node[below left] at (p8) {\scriptsize $x_8$};
+\end{tikzpicture}
+\hspace{0.7cm}
+\begin{tikzpicture}[x=6.2cm,y=0.22cm]
+\draw[->] (0,0)--(1.06,0) node[right] {\scriptsize $r$};
+\foreach \tk in {0,0.2,0.4,0.6,0.8,1} \draw (\tk,0)--(\tk,-0.5) node[below] {\scriptsize $\tk$};
+\draw[line width=1.2pt] (0.3853,1.5)--(0.8577,1.5);
+\draw[line width=1.2pt,gray] (0.2588,2.5)--(0.8660,2.5);
+\node[left] at (0,2) {\scriptsize $H_1$};
+\foreach \dd [count=\i] in {0.1387,0.1874,0.2164,0.2500,0.2530,0.2706,0.2854,0.2936,0.3076,0.3244,0.3330}
+  \draw[line width=0.8pt] (0,3.5+\i)--(\dd,3.5+\i);
+\draw[line width=0.8pt,->] (0,15.5)--(1.04,15.5);
+\node[left] at (0,10) {\scriptsize $H_0$};
+\draw[dashed] (0.39,0)--(0.39,16.5);
+\node[above] at (0.39,16.5) {\scriptsize $r=0.39$};
+\end{tikzpicture}
+\caption{Left: the complex $\mathrm{VR}_{0.39}(X)$ of Example~\ref{ex:continuum:circle}, the twelve
+edges between consecutive points, the chord $\{x_6,x_8\}$ and the filled triangle
+$\{x_6,x_7,x_8\}$ (all pairs at distance at most $0.78$); the dotted curve is the unit circle. Right:
+the barcode of the Rips filtration of $X$: twelve bars of dimension $0$, the infinite one drawn as an
+arrow, and the bar $[0.3853,0.8577)$ of dimension $1$ (black), with the bar $[0.2588,0.8660)$ of the
+regular $12$-gon $Y$ (grey); the dashed line marks $r=0.39$, where $X$ is connected and has one loop.}
+\label{fig:continuum:circle}
+\end{figure}
+
+\Para{\thesection.9. Data on manifolds: Fr\'echet means.} For \emph{``Line $\rightarrow$
+Manifolds, Stochastic processes $\rightarrow$ Manifold Stochastic Fluctuation processes for
+initialization modeling $\Df$''} \cite[p.~18]{FP}, \cite[Definition~9.74]{FF2} takes a Brownian motion
+on a complete Riemannian manifold, or a diffusion with generator $\frac12\Delta_g+V$, with its initial
+law as the initialization (on closed manifolds, \cite[Definition~9.27]{FF1}). The data-side question
+is the statistics of samples of such processes. Directions, rotations, shapes and covariance matrices
+are points of manifolds; the Euclidean mean of manifold-valued data leaves the manifold, and the
+Fr\'echet mean replaces it. Let $(\mathsf M,\rho)$ be a metric space and $P$ a Borel probability
+measure on it with $\int\rho(x,p_0)^2P(\dd x)<\infty$ for some $p_0\in\mathsf M$. The \emph{Fr\'echet
+function} is $F(p)=\int\rho(x,p)^2P(\dd x)$, its minimizers are the \emph{Fr\'echet means}, and for a
+sample $X_1,\dots,X_N$ of $P$ the minimizers of $F_N(p)=\frac1N\sum_i\rho(X_i,p)^2$ are the
+\emph{sample Fr\'echet means}. On a Riemannian manifold the geodesic distance gives the
+\emph{intrinsic} means; on a submanifold $\mathsf M\subseteq\R^D$ the Euclidean distance gives the
+\emph{extrinsic} means. Since $\int\abs{x-p}^2P(\dd x)=\int\abs{x-m}^2P(\dd x)+\abs{m-p}^2$ for the
+Euclidean mean $m$ of $P$ (if $\int\abs x^2\dd P<\infty$), the extrinsic means are the points of
+$\mathsf M$ nearest to $m$. Bhattacharya and Patrangenaru \cite{BhattacharyaPatrangenaru2003} prove
+strong consistency: if closed bounded subsets of $\mathsf M$ are compact and the Fr\'echet mean of $P$
+is unique, every measurable choice of sample Fr\'echet means converges to it almost surely. We do not
+reproduce the proof. Uniqueness is a genuine condition: for the uniform law on a sphere $F$ is
+constant, by rotation invariance, so every point is an intrinsic and an extrinsic mean. On the
+sphere the extrinsic mean, its estimation error and its value for Brownian motion are explicit.
+
+\begin{proposition}[Extrinsic means on the sphere]\label{prop:continuum:sphere}
+Let $d\ge2$ and let $P$ be a Borel probability measure on $S^{d-1}\subseteq\R^d$ with Euclidean mean
+$m=\int x\,P(\dd x)$.
+\begin{enumerate}
+\item[(a)] For $p\in S^{d-1}$, $F(p)=\int\abs{x-p}^2P(\dd x)=2-2\ip pm$. If $m\ne0$, the extrinsic
+mean is unique and equals $m/\abs m$; if $m=0$, every point of $S^{d-1}$ is an extrinsic mean.
+\item[(b)] Let $m\ne0$, let $X_1,\dots,X_N$ be \iid{} $P$, $\bar X=\frac1N\sum_iX_i$, and
+$\hat\mu_N=\bar X/\abs{\bar X}$ if $\bar X\ne0$, $\hat\mu_N=e_1$ otherwise. Then $\hat\mu_N$ is a
+sample extrinsic mean and
+\[\E\abs{\hat\mu_N-m/\abs m}\le\frac2{\abs m}\sqrt{\frac{1-\abs m^2}N}.\]
+\item[(c)] The Brownian motion $X$ on $S^{d-1}$ of \cite[Proposition~9.75]{FF2}, $\dd X_t=(I-X_tX_t^\top)
+\dd W_t-\frac{d-1}2X_t\dd t$, started at $x_0\in S^{d-1}$, satisfies $\E X_t=e^{-(d-1)t/2}x_0$. Hence
+$x_0$ is the extrinsic mean of $\Law(X_t)$ for every $t\ge0$, and for $N$ independent copies, (b)
+gives $\E\abs{\hat\mu_N-x_0}\le2\sqrt{(e^{(d-1)t}-1)/N}$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) $\abs{x-p}^2=2-2\ip xp$ for unit vectors; integrate. If $m\ne0$, $\ip pm\le\abs m$ with
+equality only for $p=m/\abs m$, by the Cauchy--Schwarz inequality. (b) $\hat\mu_N$ minimizes
+$F_N(p)=2-2\ip p{\bar X}$ by (a) applied to the empirical law. For $y\ne0$ and $x\ne0$,
+$\abs{x/\abs x-y/\abs y}\le\abs{x/\abs x-x/\abs y}+\abs{x/\abs y-y/\abs y}=(\abs{\abs y-\abs x}+
+\abs{x-y})/\abs y\le2\abs{x-y}/\abs y$, and for $x=0$, with $x/\abs x$ read as $e_1$, the left side
+is at most $2=2\abs{0-y}/\abs y$. Hence $\E\abs{\hat\mu_N-m/\abs m}\le2\E\abs{\bar X-m}/\abs m\le
+2(\E\abs{\bar X-m}^2)^{1/2}/\abs m$, and $\E\abs{\bar X-m}^2=(\E\abs{X_1}^2-\abs m^2)/N=
+(1-\abs m^2)/N$. (c) In $X_t=x_0+\int_0^t(I-X_sX_s^\top)\dd W_s-\frac{d-1}2\int_0^tX_s\dd s$ the
+integrand of the stochastic integral is bounded, since $\abs{X_s}=1$, so the integral has mean zero;
+$g(t)=\E X_t$ is continuous and satisfies $g(t)=x_0-\frac{d-1}2\int_0^tg(s)\dd s$, whose unique
+solution is $e^{-(d-1)t/2}x_0$. Then $m/\abs m=x_0$ and $(1-\abs m^2)/\abs m^2=e^{(d-1)t}-1$.
+\end{proof}
+
+\begin{example}[Mean direction of spherical Brownian particles]\label{ex:continuum:sphere}
+For $d=3$ and $t=1$, $\abs{\E X_1}=e^{-1}=0.3679$: after one unit of time the particles have largely
+forgotten their common origin, and the bound of Proposition~\ref{prop:continuum:sphere}(c) is
+$2\sqrt{(e^2-1)/N}$, that is $0.5055$ for $N=100$ and $0.1599$ for $N=1000$. In a simulation with
+python3 (Euler steps of the projected equation followed by renormalization, $2000$ steps, $20\,000$
+paths), $\abs{\E X_1}$ was estimated as $0.3723$, and the mean error $\abs{\hat\mu_N-x_0}$ over $200$
+estimates with $N=1000$ paths each was $0.0585$, within the bound.
+\end{example}
+
+When the manifold is unknown and only a sample is given, graph Laplacians and diffusion maps estimate
+the Laplace--Beltrami operator, the generator of the Brownian motion of \cite[Definition~9.74]{FF2},
+from the data (Section~\ref{sec:highdim}); and when the manifold has positive reach its homology is
+inferred as in \thesection.8.
+
+\Para{\thesection.10. Operator learning: the Mathematical Machine learned from data.} \FP{} asks to
+\emph{``Define Mathematical Machine in mathematical terms, and deduce all further.''} and names
+\emph{``Continuum Learning: Learning over the continuum''} \cite[p.~17]{FP}; the Mathematical Machine
+is defined in \cite[Definition~9.41]{FF1}, a machine of Blum, Shub and Smale over $\R$, and read
+stochastically in \cite[Definition~9.57]{FF2}. In data science a machine acting on a continuum is
+\emph{learned}: the data are pairs of functions, for instance coefficients and solutions of a partial
+differential equation (\emph{``Differential Equations $\rightarrow$ Navier-Stokes Equation''}
+\cite[p.~18]{FP}), and the object learned is a map between function spaces.
+
+\begin{definition}[Operator learning]\label{def:continuum:operator}
+Let $\mathcal U,\mathcal V$ be separable Banach spaces of functions, $\mathcal G\colon\mathcal U\to
+\mathcal V$ a Borel map and $\mu$ a Borel probability measure on $\mathcal U$ with $\int\norm{\mathcal
+G(u)}^2_{\mathcal V}\mu(\dd u)<\infty$.
+\begin{enumerate}
+\item[(a)] The \emph{operator learning problem} is to construct, from pairs $(u_i,\mathcal G(u_i))$
+with $u_i\iidsim\mu$, a map $\hat{\mathcal G}$ with small error $\hat{\mathcal E}=(\int\norm{\mathcal
+G(u)-\hat{\mathcal G}(u)}^2_{\mathcal V}\mu(\dd u))^{1/2}$, or with small error uniformly on a compact
+set.
+\item[(b)] An \emph{encoder--approximator--reconstructor} is $\hat{\mathcal G}=\mathcal R\circ\mathcal
+A\circ\mathcal E$ with Borel maps $\mathcal E\colon\mathcal U\to\R^p$ (for instance the sensor values
+$(u(x_1),\dots,u(x_p))$), $\mathcal A\colon\R^p\to\R^q$ (a neural network) and $\mathcal R\colon
+\R^q\to\mathcal V$ (for instance $\mathcal R(\beta)=\sum_{k\le q}\beta_k\tau_k$). Given a
+\emph{decoder} $\mathcal D\colon\R^p\to\mathcal U$ and a \emph{projector} $\mathcal P\colon\mathcal
+V\to\R^q$, both Borel, its \emph{encoding}, \emph{approximation} and \emph{reconstruction errors} are
+$\hat{\mathcal E}_{\mathcal E}=(\int\norm{\mathcal D\mathcal E(u)-u}^2_{\mathcal U}\dd\mu)^{1/2}$,
+$\hat{\mathcal E}_{\mathcal A}=(\int\abs{\mathcal A\mathcal E(u)-\mathcal P\mathcal G\mathcal D\mathcal
+E(u)}^2\dd\mu)^{1/2}$ and $\hat{\mathcal E}_{\mathcal R}=(\int\norm{\mathcal R\mathcal P\mathcal
+G(u)-\mathcal G(u)}^2_{\mathcal V}\dd\mu)^{1/2}$. A \emph{DeepONet} \cite{Lu2021deeponet} has a sensor
+encoder, a neural network $\mathcal A$ (the \emph{branch net}) and $\mathcal R(\beta)(y)=\sum_k
+\beta_k\tau_k(y)$ with a neural network $\tau=(\tau_1,\dots,\tau_q)$ (the \emph{trunk net}).
+\item[(c)] Let $\Omega$ be a compact domain, $\mathcal U_0$ a set of continuous functions on $\Omega$,
+and $\Omega_M\subseteq\Omega$ finite grids, $M\ge1$. Maps $\hat{\mathcal G}_M\colon\R^{\Omega_M}\to
+\R^{\Omega_M}$ are \emph{discretization invariant} on $\mathcal U_0$ if there is a map $\hat{\mathcal
+G}\colon\mathcal U_0\to C(\Omega)$ with $\max_{x\in\Omega_M}\abs{\hat{\mathcal
+G}_M(u|_{\Omega_M})(x)-\hat{\mathcal G}(u)(x)}\to0$ as $M\to\infty$ for every $u\in\mathcal U_0$: the
+same parameters, used at every resolution, define one operator on the continuum.
+\end{enumerate}
+\end{definition}
+
+\begin{theorem}[Universal approximation of operators]\label{thm:continuum:operator}
+\begin{enumerate}
+\item[(a)] \textup{(Chen and Chen \cite{ChenChen1995}; in this form \cite{Lu2021deeponet}.)} Let
+$\sigma\colon\R\to\R$ be continuous and not a polynomial, $X$ a Banach space, $K_1\subseteq X$ and
+$K_2\subseteq\R^{d}$ compact, $V\subseteq C(K_1)$ compact and $\mathcal G\colon V\to C(K_2)$
+continuous. For every $\varepsilon>0$ there are integers $n,p,q\ge1$, points $x_1,\dots,x_p\in K_1$,
+real numbers $c_i^k,\xi_{ij}^k,\theta_i^k,\zeta_k$ and vectors $w_k\in\R^{d}$ ($i\le n$, $j\le p$,
+$k\le q$) such that for all $u\in V$ and $y\in K_2$
+\[\Big|\mathcal G(u)(y)-\sum_{k=1}^q\sum_{i=1}^nc_i^k\,\sigma\Big(\sum_{j=1}^p\xi_{ij}^ku(x_j)+
+\theta_i^k\Big)\,\sigma(w_k\cdot y+\zeta_k)\Big|<\varepsilon.\]
+\item[(b)] \textup{(Kovachki, Lanthaler and Mishra \cite{Kovachki2021fno}.)} Let $s,s'\ge0$. For every
+continuous operator $\mathcal G\colon H^s(\mathbb T^d;\R^{d_a})\to H^{s'}(\mathbb T^d;\R^{d_u})$, every
+compact $K\subseteq H^s(\mathbb T^d;\R^{d_a})$ and every $\varepsilon>0$ there is a Fourier neural
+operator \cite{Li2021fno} $\mathcal N$, with an activation function as in the standing assumptions of
+\cite{Kovachki2021fno}, such that $\sup_{a\in K}\norm{\mathcal G(a)-\mathcal N(a)}_{H^{s'}}\le
+\varepsilon$.
+\item[(c)] \textup{(Kovachki et al.\ \cite{Kovachki2023}.)} Neural operators, compositions of
+pointwise nonlinearities with integral operators $v\mapsto\int\kappa_\theta(\cdot,y)v(y)\,\dd y$, are
+universal approximators of continuous operators between the function spaces considered there,
+uniformly on compact sets.
+\end{enumerate}
+We do not reproduce the proofs.
+\end{theorem}
+
+In (a) the network sees $u$ only through $p$ sensor values, so the encoder of
+Definition~\ref{def:continuum:operator}(b) is point evaluation, the trunk functions are
+$\sigma(w_k\cdot y+\zeta_k)$ and the branch net has one hidden layer; the theorem asserts existence
+only, with no bound on $n,p,q$ in terms of $\varepsilon$. Errors are analysed through the
+decomposition of Lanthaler, Mishra and Karniadakis \cite{LanthalerMishraKarniadakis2022}.
+
+\begin{proposition}[Encoding, approximation and reconstruction]\label{prop:continuum:ear}
+In Definition~\ref{def:continuum:operator}(b), let $\mathcal G$ be $L_{\mathcal G}$-Lipschitz on a
+Borel set $\mathcal U_1$ with $\mu(\mathcal U_1)=1$ and $\mathcal D\mathcal E(\mathcal U_1)\subseteq
+\mathcal U_1$, let $\mathcal R\mathcal P$ be $L_{\mathcal R\mathcal P}$-Lipschitz on $\mathcal V$ and
+$\mathcal R$ be $L_{\mathcal R}$-Lipschitz. Then
+\[\hat{\mathcal E}\le\hat{\mathcal E}_{\mathcal R}+L_{\mathcal R\mathcal P}L_{\mathcal G}\,
+\hat{\mathcal E}_{\mathcal E}+L_{\mathcal R}\,\hat{\mathcal E}_{\mathcal A}.\]
+If $\mathcal V$ is a Hilbert space, $\mathcal G_\#\mu$ is centred with covariance eigenvalues
+$\lambda_1\ge\lambda_2\ge\dots$, and the range of $\mathcal R$ lies in a subspace of dimension at most
+$q$, then $\hat{\mathcal E}_{\mathcal R}^2\ge\sum_{k>q}\lambda_k$ whatever $\mathcal P$.
+\end{proposition}
+
+\begin{proof}
+For $u\in\mathcal U_1$, $\hat{\mathcal G}(u)-\mathcal G(u)=[\mathcal R\mathcal P\mathcal G(u)-\mathcal
+G(u)]+[\mathcal R\mathcal P\mathcal G(\mathcal D\mathcal E(u))-\mathcal R\mathcal P\mathcal G(u)]+
+[\mathcal R(\mathcal A\mathcal E(u))-\mathcal R(\mathcal P\mathcal G\mathcal D\mathcal E(u))]$, and the
+norms of the three terms are at most $\norm{\mathcal R\mathcal P\mathcal G(u)-\mathcal G(u)}$,
+$L_{\mathcal R\mathcal P}L_{\mathcal G}\norm{\mathcal D\mathcal E(u)-u}$ and $L_{\mathcal R}
+\abs{\mathcal A\mathcal E(u)-\mathcal P\mathcal G\mathcal D\mathcal E(u)}$; Minkowski's inequality in
+$L^2(\mu)$ gives the bound. If the range of $\mathcal R$ lies in a subspace $W$ of dimension at most
+$q$, then $\norm{\mathcal R\mathcal P\mathcal G(u)-\mathcal G(u)}\ge\norm{\mathcal G(u)-\Pi_W\mathcal
+G(u)}$ for the orthogonal projection $\Pi_W$, and Theorem~\ref{thm:highdim:pod}(a) gives
+$\int\norm{v-\Pi_Wv}^2\,\mathcal G_\#\mu(\dd v)\ge\sum_{k>q}\lambda_k$.
+\end{proof}
+
+For a sensor encoder the encoding error is the reconstruction error of \thesection.4: on the unit
+ball of a reproducing-kernel Hilbert space no decoder using $p$ linear functionals has worst-case
+error below $\sigma_{p+1}$ (Theorem~\ref{thm:continuum:optinfo}), and kernel interpolation at the
+sensors attains the power function (Proposition~\ref{prop:continuum:power}). Architectures differ in
+how they treat resolution. Let $\mathbb T=\R/\Z$ and $\hat v_k=\int_0^1v(x)e^{-2\pi ikx}\dd x$ for
+$v\in L^2(\mathbb T;\R^c)$. A \emph{Fourier layer} with $K$ modes and matrices $R_k\in\C^{c\times c}$,
+$R_{-k}=\overline{R_k}$, is $(\mathcal Kv)(x)=\sum_{\abs k\le K}R_k\hat v_ke^{2\pi ikx}$
+\cite{Li2021fno}. On the grid $\Omega_M=\{j/M:0\le j<M\}$, $M\ge2K+1$, it is implemented by
+$\mathcal K_M$, which uses the discrete coefficients $\hat v^M_k=\frac1M\sum_{j<M}v(j/M)e^{-2\pi
+ikj/M}$ in place of $\hat v_k$. A \emph{Fourier neural operator} of depth $L$ maps $u\colon\mathbb
+T\to\R$ to $\hat{\mathcal G}(u)=Qv_L$, where $v_0=Pu$, $v_{t+1}=\sigma(W_tv_t+\mathcal K_tv_t+b_t)$,
+$P\in\R^c$, $Q\in\R^{1\times c}$, $W_t\in\R^{c\times c}$, $b_t\in\R^c$, the $\mathcal K_t$ are Fourier
+layers and $\sigma$ is a Lipschitz function applied to each component; its grid implementation
+$\hat{\mathcal G}_M$ acts on grid values and uses $\mathcal K_{t,M}$.
+
+\begin{proposition}[Discretization invariance of Fourier layers]\label{prop:continuum:fno}
+\begin{enumerate}
+\item[(a)] If $v$ is continuous and $\sum_k\abs{\hat v_k}<\infty$, then $\hat v^M_k=\sum_{l\in\Z}
+\hat v_{k+lM}$ for every $k$, and
+\[\sup_{x\in\mathbb T}\abs{(\mathcal K_Mv)(x)-(\mathcal Kv)(x)}\le\max_{\abs k\le K}\norm{R_k}
+\sum_{\abs j\ge M-K}\abs{\hat v_j};\]
+in particular $\mathcal K_Mv=\mathcal Kv$ for trigonometric polynomials $v$ of degree less than
+$M-K$.
+\item[(b)] The grid implementations of a Fourier neural operator are discretization invariant on the
+Sobolev space $H^1(\mathbb T)$, with the continuous limit $\hat{\mathcal G}(u)=Qv_L$.
+\item[(c)] A stencil $(S_Mv)(j/M)=\sum_{\abs l\le l_0}w_lv((j+l)/M)$ with fixed weights satisfies
+$\max_j\abs{(S_Mv)(j/M)-(\sum_lw_l)v(j/M)}\to0$ for every continuous $v$: its limit is a multiple of
+the identity, whatever operator it approximates at a given resolution.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) The Fourier series of $v$ converges absolutely and uniformly to a continuous function equal to
+$v$ almost everywhere, hence everywhere. Inserting it into $\hat v^M_k$ and using $\frac1M\sum_{j<M}
+e^{2\pi i(k'-k)j/M}=\ind\{k'\equiv k\bmod M\}$ gives the aliasing formula. For $\abs k\le K$ and
+$l\ne0$, $\abs{k+lM}\ge M-K$, and the indices $k+lM$ are distinct for distinct pairs $(k,l)$ because
+$2K<M$; hence $\sum_{\abs k\le K}\abs{\hat v^M_k-\hat v_k}\le\sum_{\abs j\ge M-K}\abs{\hat v_j}$, and
+$\abs{(\mathcal K_Mv-\mathcal Kv)(x)}\le\sum_{\abs k\le K}\norm{R_k}\abs{\hat v^M_k-\hat v_k}$.
+(b) Functions in $H^1(\mathbb T;\R^c)$ are continuous with $\sum_k\abs{\hat v_k}\le(\sum_k(1+
+4\pi^2k^2)\abs{\hat v_k}^2)^{1/2}(\sum_k(1+4\pi^2k^2)^{-1})^{1/2}<\infty$, and $H^1$ is preserved by
+$W_t$, by adding the trigonometric polynomial $\mathcal K_tv+b_t$, and by the componentwise Lipschitz
+map $\sigma$ (which preserves absolute continuity and multiplies derivatives by at most its Lipschitz
+constant $\Lambda_\sigma$). So $v_t\in H^1$ for all $t$ when $u\in H^1(\mathbb T)$. Let
+$\delta^M_t=\max_{x\in\Omega_M}\abs{v^M_t(x)-v_t(x)}$, $v^M_t$ the grid values computed by
+$\hat{\mathcal G}_M$; $\delta^M_0=0$. The discrete coefficients of $v^M_t$ and of $v_t|_{\Omega_M}$
+differ by at most $\delta^M_t$, and by (a) those of $v_t|_{\Omega_M}$ differ from $\hat v_{t,k}$ by at
+most $\tau_t(M)=\sum_{\abs j\ge M-K}\abs{\hat v_{t,j}}$, which tends to $0$. Hence
+$\delta^M_{t+1}\le\Lambda_\sigma\big(\norm{W_t}\delta^M_t+\sum_{\abs k\le K}\norm{R_{t,k}}(\delta^M_t+
+\tau_t(M))\big)\to0$ by induction, and $\max_{x\in\Omega_M}\abs{\hat{\mathcal
+G}_M(u|_{\Omega_M})(x)-Qv_L(x)}\le\norm Q\delta^M_L\to0$.
+(c) The difference is at most $\sum_l\abs{w_l}\,\omega_v(l_0/M)$, where $\omega_v$ is the modulus
+of continuity of $v$ on $\mathbb T$.
+\end{proof}
+
+By (c), a convolutional layer \emph{``of dimension $C_i\times C_o\times K\times K$, where $K$ defines
+the kernel size''} \cite[p.~7]{FP} is tied to the resolution at which it was trained: refining the
+grid shrinks its receptive field. Fourier layers parametrize the kernel in frequency, which is why
+their weights can be reused across resolutions; that this transfers to higher resolutions in practice
+(``zero-shot super-resolution'') is an empirical finding of \cite{Li2021fno}, not a theorem.
+
+\begin{example}[Aliasing in a Fourier layer]\label{ex:continuum:aliasing}
+Let $u(x)=1/(2-\cos2\pi x)$, whose Fourier coefficients are $\hat u_k=(2-\sqrt3)^{\abs k}/\sqrt3$, and
+let $\mathcal K$ keep the modes $\abs k\le K=4$ ($R_k=1$). The tail in
+Proposition~\ref{prop:continuum:fno}(a) is $\sum_{\abs j\ge M-4}\abs{\hat u_j}=2(2-\sqrt3)^{M-4}/
+(\sqrt3(\sqrt3-1))$, equal to $2.18\cdot10^{-3}$, $2.16\cdot10^{-7}$ and $1.5\cdot10^{-16}$ for $M=9$,
+$16$ and $32$. With python3 the largest coefficient errors $\abs{\hat u^M_k-\hat u_k}$, $\abs k\le4$,
+are $7.98\cdot10^{-4}$, $7.91\cdot10^{-8}$ and $1.1\cdot10^{-16}$; for $M=9$ and $16$ they agree with
+the aliasing formula to the digits shown, and for $M=32$ they are at machine precision. The grid
+implementation converges geometrically, at the rate of decay of the coefficients of the input.
+\end{example}
+
+Physics-informed neural networks \cite{Raissi2019} fit a network $u_\theta$ to a differential
+equation $\mathcal Nu=f$ in $\Omega$, $u=g$ on $\partial\Omega$, by minimizing an empirical residual
+$\frac1{N_r}\sum_i\abs{\mathcal Nu_\theta(z_i)-f(z_i)}^2+\frac{\lambda}{N_b}\sum_l\abs{u_\theta(z'_l)-
+g(z'_l)}^2$ over collocation points, without solution data. What is proved is conditional. Shin,
+Darbon and Karniadakis \cite{Shin2020pinn} show, for linear second-order elliptic and parabolic
+equations, that minimizers of suitably regularized residual losses converge to the solution as the
+number of collocation points grows. Mishra and Molinaro \cite{MishraMolinaro2023} bound the error of
+$u_\theta$ by a constant coming from a stability estimate of the equation times the training error
+plus a quadrature error that decreases with the number of collocation points; the bound is as good as
+the training error actually reached, which the theory does not control, the training problem being
+nonconvex (Section~\ref{sec:config}).
+
+\Para{\thesection.11. Diffusion models: a portal from noise to data.} The portal between the realms,
+\emph{``to transition from one to the other''} \cite[p.~17]{FP}, has a generative reading. A
+continuum of noise levels connects a law $p_0$ on $\R^d$, known only through samples, to the standard
+Gaussian law, and the way back is learned. What is learned is the \emph{score} $\nabla\log p$ of the
+law at each noise level, and two identities make it learnable from samples alone. We write $\abs\cdot$
+for the Euclidean norm and $\operatorname{div}s=\sum_i\partial_is_i$.
+
+\begin{theorem}[Score matching]\label{thm:continuum:scorematching}
+\begin{enumerate}
+\item[(a)] \textup{(Hyv\"arinen's identity \cite{Hyvarinen2005}.)} Let $p$ be a positive $C^1$
+probability density on $\R^d$ with $\E\abs{\nabla\log p(X)}^2<\infty$ for $X\sim p$, and let
+$s\colon\R^d\to\R^d$ be $C^1$ with $\E\abs{s(X)}^2<\infty$ and $\E\abs{\partial_is_i(X)}<\infty$, and
+such that $p(x)s_i(x)\to0$ as $x_i\to\pm\infty$ with the other coordinates fixed, for each $i\le d$.
+Then
+\[\E\abs{s(X)-\nabla\log p(X)}^2=\E\big[\abs{s(X)}^2+2\operatorname{div}s(X)\big]+\E\abs{\nabla\log
+p(X)}^2.\]
+\item[(b)] \textup{(Gaussian smoothing; Tweedie's formula.)} Let $X$ have an arbitrary law on $\R^d$,
+let $Z\sim\Nor(0,I_d)$ be independent of $X$, $\sigma>0$ and $X_\sigma=X+\sigma Z$. Then $X_\sigma$ has
+the positive $C^\infty$ density $q_\sigma(y)=\E\varphi_\sigma(y-X)$, where $\varphi_\sigma$ is the
+$\Nor(0,\sigma^2I_d)$ density, and
+\[\nabla\log q_\sigma(y)=-\frac{\E[Z\mid X_\sigma=y]}\sigma=\frac{\E[X\mid X_\sigma=y]-y}{\sigma^2}
+\qquad(y\in\R^d)\]
+for the versions $\E[Z\mid X_\sigma=y]=\E[(y-X)\varphi_\sigma(y-X)]/(\sigma q_\sigma(y))$ and
+$\E[X\mid X_\sigma=y]=y-\sigma\E[Z\mid X_\sigma=y]$ of the conditional expectations.
+\item[(c)] \textup{(Denoising score matching \cite{Vincent2011}.)} In (b), every Borel
+$s\colon\R^d\to\R^d$ with $\E\abs{s(X_\sigma)}^2<\infty$ satisfies
+\begin{gather*}\E\abs{s(X_\sigma)+Z/\sigma}^2=\E\abs{s(X_\sigma)-\nabla\log q_\sigma(X_\sigma)}^2+
+C_\sigma,\\C_\sigma=\frac d{\sigma^2}-\E\abs{\nabla\log q_\sigma(X_\sigma)}^2\in\Big[0,\frac
+d{\sigma^2}\Big].\end{gather*}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(a) The three expectations on the right are finite, and by the Cauchy--Schwarz inequality so is
+the expectation of $\ip{s(X)}{\nabla\log p(X)}$. Expanding the square, it suffices to show $\int s_i\partial_ip\,\dd x=
+-\int p\,\partial_is_i\,\dd x$ for each $i$. Both integrands are integrable, since $\int\abs{s_i
+\partial_ip}\dd x=\E\abs{s_i(X)\partial_i\log p(X)}$. By Fubini's theorem, for almost every value of
+the other coordinates both are integrable along the line in the direction $e_i$, and on it
+$\int_a^bs_i\partial_ip\,\dd x_i=[ps_i]_a^b-\int_a^bp\,\partial_is_i\,\dd x_i$; the boundary term
+tends to $0$ as $a\to-\infty$, $b\to\infty$. Integrating over the other coordinates gives the claim.
+(b) Each derivative of $\varphi_\sigma$ is bounded, so differentiation under the expectation is
+allowed, $q_\sigma$ is $C^\infty$ and positive, and $\nabla q_\sigma(y)=-\E[(y-X)\varphi_\sigma(y-X)]
+/\sigma^2$. The stated formula is a version of $\E[Z\mid X_\sigma=y]$: for bounded Borel $h$, the
+substitution $y=x+\sigma z$ and Fubini's theorem give $\E[Zh(X_\sigma)]=\int h(y)\,\E[(y-X)
+\varphi_\sigma(y-X)]\,\sigma^{-1}\dd y$, which is $\E[h(X_\sigma)g(X_\sigma)]$ for the stated
+$g(y)=\E[Z\mid X_\sigma=y]$. Dividing $\nabla q_\sigma$ by $q_\sigma$ gives the first
+expression, and $X=X_\sigma-\sigma Z$ the second.
+(c) Let $S=\nabla\log q_\sigma(X_\sigma)=-\E[Z\mid X_\sigma]/\sigma$. By the conditional Jensen
+inequality $\E\abs S^2\le\E\abs Z^2/\sigma^2=d/\sigma^2$. With $D=s(X_\sigma)-S$, a square-integrable
+function of $X_\sigma$, and $\E[S+Z/\sigma\mid X_\sigma]=0$, the cross term in
+$\E\abs{D+(S+Z/\sigma)}^2$ vanishes, so $\E\abs{s(X_\sigma)+Z/\sigma}^2=\E\abs D^2+\E\abs{S+Z/\sigma}^2$.
+Finally $\E\ip SZ=\E\ip S{\E[Z\mid X_\sigma]}=-\sigma\E\abs S^2$, so $\E\abs{S+Z/\sigma}^2=\E\abs S^2-
+2\E\abs S^2+d/\sigma^2=C_\sigma$, which is nonnegative as the expectation of a square.
+\end{proof}
+
+The right side of (a) and the left side of (c) are computable from samples without knowing $p$:
+(a) is \emph{implicit} score matching, and (c) says that regressing the scaled noise $-Z/\sigma$ on
+the noisy point $X_\sigma$ is \emph{explicit} score matching for the smoothed law, up to the constant
+$C_\sigma$; its minimizers over a class containing $\nabla\log q_\sigma$ coincide with $\nabla\log
+q_\sigma$ almost everywhere for the law of $X_\sigma$, and by (b) the learned score is an optimal
+denoiser, $\E[X\mid X_\sigma=y]=y+\sigma^2\nabla\log q_\sigma(y)$. Diffusion models chain these
+objectives along a continuum of noise levels. For the Ornstein--Uhlenbeck process $\dd X_t=-X_t\dd t+
+\sqrt2\dd W_t$, $X_0\sim p_0$, the law $p_t$ of $X_t$ is that of $e^{-t}X_0+(1-e^{-2t})^{1/2}Z$, a
+Gaussian smoothing as in (b) of the law of $e^{-t}X_0$, and $p_t\to\Nor(0,I_d)$ as $t\to\infty$. Under
+regularity conditions, the time reversal $Y_t=X_{T-t}$ solves $\dd Y_t=(Y_t+2\nabla\log p_{T-t}(Y_t))
+\dd t+\sqrt2\dd B_t$ for a Brownian motion $B$ \cite{Anderson1982}. Score-based generative modelling
+\cite{Song2021sde} learns $s_\theta(t,\cdot)\approx\nabla\log p_t$ by (c), weighted over $t$, and
+integrates the reverse equation numerically from a Gaussian start; the denoising diffusion
+probabilistic models of \cite{Ho2020}, which go back to \cite{SohlDickstein2015}, are a discrete-time
+version, and noise-conditional score networks \cite{SongErmon2019} use the same objective with a
+decreasing sequence of noise levels and annealed Langevin dynamics. Given an accurate score, sampling
+is provably efficient. Chen et al.\ \cite{Chen2023sampling} assume that the score of $p_t$ is
+$L$-Lipschitz for every $t$, that $m_2^2=\E\abs{X_0}^2<\infty$, and that the score estimates at the
+times $kh$ of a discretization with step size $h$ (at most of order $1/L$) and horizon $T$ have
+mean-square errors $\E_{p_{kh}}\abs{s_{kh}-\nabla\log p_{kh}}^2\le\varepsilon_{\mathrm{score}}^2$; they
+prove that the output law $\hat p$ of the resulting sampler, started from $\Nor(0,I_d)$, satisfies
+\[\TV(\hat p,p_0)\lesssim\sqrt{\KL(p_0\Vert\Nor(0,I_d))}\,e^{-T}+(L\sqrt{dh}+Lm_2h)\sqrt T+
+\varepsilon_{\mathrm{score}}\sqrt T,\]
+where $\lesssim$ hides absolute constants. The number of steps $T/h$ needed for accuracy
+$\varepsilon$ is therefore polynomial in $d$, $L$, $m_2$ and $1/\varepsilon$, the horizon $T$ being
+logarithmic in $\KL(p_0\Vert\Nor(0,I_d))/\varepsilon^2$: the curse of dimensionality is not in the
+sampling but in learning the score, a function on $\R^d$ (\thesection.12). We do not reproduce the
+proof.
+
+\begin{example}[Denoising score matching for a Gaussian law]\label{ex:continuum:score}
+Let $d=1$, $X\sim\Nor(0,1)$ and $\sigma=\frac12$. Then $q_\sigma=\Nor(0,1.25)$, $\nabla\log
+q_\sigma(y)=-0.8y$, $\E\abs{\nabla\log q_\sigma(X_\sigma)}^2=0.64\cdot1.25=0.8$ and $C_\sigma=4-0.8=3.2$.
+For the model $s_\theta(y)=-\theta y$, Theorem~\ref{thm:continuum:scorematching}(c) gives
+$\E(s_\theta(X_\sigma)+Z/\sigma)^2=1.25(\theta-0.8)^2+3.2$, that is $3.3125$, $3.2$ and $3.25$ for
+$\theta=0.5$, $0.8$ and $1$; Monte Carlo estimates from $10^6$ pairs $(X,Z)$ (python3) are $3.3099$,
+$3.1993$ and $3.2504$, and the minimizer of the empirical objective is $0.7976$. By (b) the optimal
+denoiser is $\E[X\mid X_\sigma=y]=y-0.25\cdot0.8y=0.8y$, the regression of $X$ on $X_\sigma$ (Monte
+Carlo slope $0.8006$). For (a) with $p=\Nor(0,1)$ and $s_\theta(x)=-\theta x$:
+$\E[s_\theta(X)^2+2s_\theta'(X)]=\theta^2-2\theta$ and $\E(s_\theta(X)-\nabla\log p(X))^2=(\theta-1)^2$,
+which differ by $\E(\nabla\log p(X))^2=1$ for every $\theta$.
+\end{example}
+
+\Para{\thesection.12. Information density, throughput and the rate of the continuum.} \FP{} posits
+that \emph{``Information density $\Df$ is without bound.''} and that \emph{``Computation must have
+throughput-level $\infty$.''} \cite[p.~17]{FP}. In data terms, two facts answer this. First, finite
+power and noise give finite information. A noisy lens delivers at most $PT/(2\varsigma^2)$ nats in
+time $T$, and $n$ lenses at most $\sum_vP_vT/(2\varsigma_v^2)$ \cite[Theorem~9.71]{FF2}; $N$ noisy
+observations through $k$ Gaussian channels carry at most $\frac{kN}2\log(1+P/(k\sigma^2))$ nats
+\cite[Proposition~9.55]{FF1}; and a centred Gaussian continuum with covariance eigenvalues
+$\lambda_j$, observed through white noise of level $s$, carries exactly
+$\frac12\sum_j\log(1+\lambda_j/s^2)\le\tr C/(2s^2)$ nats \cite[Proposition~9.72]{FF2}, which is
+$\frac12\log\cosh(1/s)$ for Brownian motion on $[0,1]$, as computed there. The information is
+infinite only without noise, and the \emph{``$\infty$-information density''} of \cite[p.~16]{FP} is
+a hypothesis on the model class, measured in bits at a resolution \cite[Remark~9.10]{FF1}. Second, the
+resolution reached from $N$ noisy evaluations obeys a minimax rate, which we now make explicit for
+the Lipschitz class $\mathcal L_d$ of \thesection.2.
+
+A \emph{design with $N$ noisy evaluations} observes $y_j=f(x_j)+\sigma\xi_j$, $j\le N$, with
+$\xi_1,\dots,\xi_N\iidsim\Nor(0,1)$ and $\sigma>0$, where $x_1\in[0,1]^d$ is fixed and
+$x_j=\chi_j(y_1,\dots,y_{j-1})$ for Borel maps $\chi_j$ (adaptive designs are allowed); it outputs
+$\hat f=\phi(y_1,\dots,y_N)$, a bounded function on $[0,1]^d$, for a map $\phi$ such that
+$y\mapsto\norm{\phi(y)-f}_\infty$ is Borel for every $f\in\mathcal L_d$.
+
+\begin{theorem}[Learning a Lipschitz continuum from noisy evaluations]\label{thm:continuum:noisy}
+Let $d\ge1$, $\varepsilon\in(0,\frac12)$, $\sigma>0$ and $\delta\in(0,1)$.
+\begin{enumerate}
+\item[(a)] If a design with $N$ noisy evaluations satisfies $\Prob_f(\norm{\hat f-f}_\infty\le
+\varepsilon)\ge1-\delta$ for every $f\in\mathcal L_d$, then, with $k=\lceil1/(2\varepsilon)\rceil-1$,
+\[N\ge8\sigma^2k^2\big((1-\delta)k^d-1\big)\log2.\]
+\item[(b)] Let $m=\lceil1/\varepsilon\rceil$ and $r=\lceil8\sigma^2\log(2m^d/\delta)/\varepsilon^2
+\rceil$. The design that evaluates $f$ $r$ times at each of the $m^d$ centres of the cubes of side
+$1/m$ and returns at each $x$ the average of the observations at the centre nearest to $x$ in the
+norm $\norm\cdot_\infty$ (ties broken by a fixed order) satisfies $\Prob_f(\norm{\hat f-f}_\infty\le\varepsilon)\ge1-\delta$ for every
+$f\in\mathcal L_d$, with $N=m^dr$ evaluations.
+\end{enumerate}
+Hence, if $\sigma\ge\varepsilon$ and $(1-\delta)(4\varepsilon)^{-d}\ge2$, the least $N$ admitting a
+design as in (a) lies between $4^{-(d+1)}(1-\delta)\log2\cdot\sigma^2
+\varepsilon^{-(d+2)}$ and $2^{d+4}\log(2m^d/\delta)\cdot\sigma^2\varepsilon^{-(d+2)}$.
+\end{theorem}
+
+\begin{proof}
+(a) Let $\varepsilon'=1/(2k)>\varepsilon$ and let $f_\tau\in\mathcal L_d$, $\tau\in\{-1,1\}^{k^d}$, be
+the $M=2^{k^d}$ functions of the proof of Theorem~\ref{thm:continuum:lipentropy}(b), with
+$\abs{f_\tau}\le\varepsilon'$ and $\norm{f_\tau-f_{\tau'}}_\infty\ge2\varepsilon'$ for $\tau\ne\tau'$.
+Let $P_\tau$ be the law of $y=(y_1,\dots,y_N)$ under $f_\tau$ and $Q$ its law under $f=0$. Under
+$f_\tau$, given $y_1,\dots,y_{j-1}$, $y_j$ is $\Nor(f_\tau(x_j),\sigma^2)$ with
+$x_j=\chi_j(y_1,\dots,y_{j-1})$, and under $f=0$ it is $\Nor(0,\sigma^2)$; by the chain rule
+\cite[Lemma~1.35(a)]{FF2},
+\[\KL(P_\tau\Vert Q)=\sum_{j\le N}\E_{P_\tau}\KL\big(\Nor(f_\tau(x_j),\sigma^2)\Vert\Nor(0,\sigma^2)
+\big)=\sum_{j\le N}\frac{\E_{P_\tau}f_\tau(x_j)^2}{2\sigma^2}\le\frac{N\varepsilon'^2}{2\sigma^2}.\]
+Since $\Prob_{f_\tau}(\norm{\hat f-f_\tau}_\infty\ge\varepsilon')\le\Prob_{f_\tau}(\norm{\hat
+f-f_\tau}_\infty>\varepsilon)\le\delta$, Lemma~\ref{lem:prelim:fano}, applied to the bounded functions
+with the supremum distance and $s=\varepsilon'$, gives $\delta\ge1-(N\varepsilon'^2/(2\sigma^2)+\log
+2)/(k^d\log2)$, which rearranges to the claim because $2/\varepsilon'^2=8k^2$.
+(b) Every $x$ is within $1/(2m)\le\varepsilon/2$ of its centre $c(x)$ in the norm
+$\norm\cdot_\infty$, so $\abs{f(x)-f(c(x))}\le\varepsilon/2$. The average at a centre $c$ is $f(c)+
+\sigma\bar\xi_c$ with $\bar\xi_c\sim\Nor(0,1/r)$, and $\Prob(\sigma\abs{\bar\xi_c}>\varepsilon/2)\le
+2e^{-r\varepsilon^2/(8\sigma^2)}\le\delta/m^d$ by the Gaussian tail bound $\Prob(\abs{\Nor(0,1)}>t)\le
+2e^{-t^2/2}$. By the union bound, with probability at least $1-\delta$ all averages are within
+$\varepsilon/2$ of $f$ at their centres, and then $\norm{\hat f-f}_\infty\le\varepsilon$.
+Finally, if $(1-\delta)(4\varepsilon)^{-d}\ge2$ then $\varepsilon<1/4$, $k\ge1/(2\varepsilon)-1\ge
+1/(4\varepsilon)$ and $(1-\delta)k^d-1\ge(1-\delta)(4\varepsilon)^{-d}/2$, whence the lower bound by
+(a); if $\sigma\ge\varepsilon$ then $8\sigma^2\log(2m^d/\delta)/\varepsilon^2>1$, so
+$r\le16\sigma^2\log(2m^d/\delta)/\varepsilon^2$, and $m\le2/\varepsilon$, whence the upper bound.
+\end{proof}
+
+The resolution limit of noisy Oculars \cite[Corollary~9.56]{FF1}, which bounds $\log M(2\varepsilon,
+K)$ by $PN/\sigma^2+2\log2$ for observations of power $P$, gives for point evaluations of functions
+bounded by $1$ ($P=1$) a lower bound of order $\sigma^2\varepsilon^{-d}$ only; the localized
+alternatives $f_\tau$, of height about $\varepsilon$ and hence hard to tell from $0$, gain the factor
+$\varepsilon^{-2}$, and adaptivity does not help. Solved for $\varepsilon$, the theorem says that $N$
+noisy evaluations determine a Lipschitz continuum to accuracy of order $(\sigma^2/N)^{1/(d+2)}$, up to
+logarithmic factors. For random designs, Stone's theorem \cite[Theorem~8.39]{FF1}
+\cite{Stone1982} gives, for Lipschitz regression functions ($p=1$ there), the optimal rates
+$(N/\log N)^{-1/(d+2)}$ in the supremum norm and $N^{-1/(d+2)}$ in the $L^q$ norms, $q<\infty$;
+\cite{Tsybakov2009} develops the lower-bound techniques used here. Unbounded
+information density thus yields a polynomial rate degrading with the dimension.
+
+\begin{example}[The price of noise]\label{ex:continuum:noisy}
+For $d=1$, $\varepsilon=0.01$, $\sigma=0.1$ and $\delta=0.05$: $k=49$, and
+Theorem~\ref{thm:continuum:noisy}(a) requires $N\ge6065$ evaluations, while (b) succeeds with
+$m=100$, $r=6636$ and $N=663\,600$. Without noise, between $49$ and $50$ evaluations are necessary and
+sufficient (Theorem~\ref{thm:continuum:lipentropy}(c)), so noise of standard deviation $0.1$
+multiplies the cost by more than $120$. For $d=2$ and $\varepsilon=0.05$ the bounds are $N\ge342$ and
+$N=400\cdot310=124\,000$ (computed with python3).
+\end{example}
+
+\Para{Variation over the count of data-nodes and high dimensionality.} (R1) For a fixed number $n$ of
+data-nodes every result holds as stated. (R2) For arbitrary $n$ the costs are explicit in $n$:
+comparing the laws of $n$ nodes needs $\binom n2$ transport problems, each of cost $O(N^2)$ per
+Sinkhorn iteration for $N$ samples per node (Theorem~\ref{thm:continuum:sinkhorn}), and each
+comparison is accurate to $\Wass_1(P_N,P)+\Wass_1(Q_N,Q)$ (Theorem~\ref{thm:continuum:wrate}(d)); the
+zero-dimensional barcode of $n$ points costs $O(n^2\log n)$ and Rips complexes up to dimension $q$
+have at most $n^{q+1}$ simplices (Theorem~\ref{thm:continuum:h0}); kriging over $n$ nodes solves
+the $n\times n$ linear system of Theorem~\ref{thm:continuum:gp}, in $O(n^3)$ operations. (R3) For a random count $\mathsf n$ independent of the
+data, every statement holds conditionally on $\mathsf n$. (R4) For nodes arriving over time, the
+Gaussian-process posterior is updated by conditioning on one observation at a time, at cost
+$O(n_t^2)$ per arrival for the inverse kernel matrix, and the barcode bound of
+Corollary~\ref{cor:continuum:pointcloud}(c) holds at each time with $h_{n_t}$ in place of $h_N$. (R5) A
+continuum of nodes is a measure space of nodes (Definition~\ref{def:prelim:nodes},
+Remark~\ref{rem:continuum:assumptions}): sampling $n$ nodes from it, the empirical law of their types converges in $\Wass_1$ at the rate $n^{-1/d_{\mathrm{int}}}$
+for $d_{\mathrm{int}}>2$, with $d_{\mathrm{int}}$ the intrinsic dimension of the space of types
+(Proposition~\ref{prop:continuum:multiscale}), and no faster when the types have a bounded density
+in $\R^{d_{\mathrm{int}}}$ (Theorem~\ref{thm:continuum:wrate}(c)); a continuum of
+independent nodes with jointly measurable data is excluded by \cite[Proposition~9.66]{FF2}. (D1) For fixed dimension the
+continuum costs $\varepsilon^{-d}$ noise-free evaluations (Theorem~\ref{thm:continuum:lipentropy}),
+order $\varepsilon^{-(d+2)}$ noisy ones (Theorem~\ref{thm:continuum:noisy}), and $\Wass_1$ rates
+$N^{-1/d}$ (Theorem~\ref{thm:continuum:wrate}); on a manifold or another $m$-dimensional image of a
+cube, $m$ replaces $d$ (Proposition~\ref{prop:continuum:multiscale},
+Corollary~\ref{cor:continuum:pointcloud}(c)). (D2) As $d\to\infty$ the constant
+$\frac d{d+1}\omega_d^{-1/d}\approx\sqrt{d/(2\pi e)}$ of Theorem~\ref{thm:continuum:wrate}(c) grows,
+and $\Wass_1$-accuracy $\eta$ for a law with density at most $M$ needs at least
+$(d/((d+1)\eta))^d/(M\omega_d)$ samples, superexponentially many in $d$; the persistence
+computations see $d$ only through the $O(n^2d)$ cost of the distances; the sampling bound of
+\cite{Chen2023sampling} is polynomial in $d$, the difficulty residing in the score; and random
+projections (Theorem~\ref{thm:highdim:jl}) reduce $d$ to $O(\varepsilon^{-2}\log n)$ before distances
+are computed. (D3) For $d=\infty$ the data are functions: functional principal components
+(Theorem~\ref{thm:continuum:fpca}) and Gaussian processes on function spaces apply directly, and
+operator learning (\thesection.10) maps functions to functions, the encoder dimension $p$ or the grid
+size $M$ playing the role of $d$, with errors controlled by eigenvalue tails
+(Proposition~\ref{prop:continuum:ear}) and by the tails of Fourier coefficients
+(Proposition~\ref{prop:continuum:fno}).

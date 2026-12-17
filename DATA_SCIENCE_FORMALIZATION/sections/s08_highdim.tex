@@ -39,13 +39,17 @@ Theorem~\ref{thm:highdim:jl}); low-rank encodings have an exactly computable opt
 in expectation by randomized algorithms up to a constant factor (\thesection.3,
 Theorem~\ref{thm:highdim:pod}). We read ``Delayed addition'' as the requirement
 that a summary of data arriving later can be added to one formed earlier, a property of linear
-sketches (Proposition~\ref{prop:highdim:merge}). A feature that ``may barely be observable'' is a
-weak direction of excess variance, invisible to principal components below the
+sketches (Proposition~\ref{prop:highdim:merge}); sketches also shrink regressions, with an exact
+average price (Proposition~\ref{prop:highdim:gausssketch}). A feature that ``may barely be
+observable'' is a weak direction of excess variance, invisible to principal components below the
 Baik--Ben~Arous--P\'ech\'e threshold (\thesection.4, Theorem~\ref{thm:highdim:bbp});
 ``feature-identification'' is variable selection (\thesection.5); ``infer the rest as good as
-possible'' is matrix completion (\thesection.6, Theorem~\ref{thm:highdim:completion}) and
-interpolation (\thesection.9, Theorem~\ref{thm:highdim:minnorm}); nonlinear entanglement with $\Df$
-is handled by kernels (\thesection.7) and by a low intrinsic dimension (\thesection.8). The
+possible'' is matrix completion from random or from designed entries (\thesection.6,
+Theorem~\ref{thm:highdim:completion}, Proposition~\ref{prop:highdim:cross}) and interpolation
+(\thesection.9, Theorem~\ref{thm:highdim:minnorm}); nonlinear entanglement with $\Df$ is handled by
+kernels, whose cost in noise is an effective dimension (\thesection.7,
+Proposition~\ref{prop:highdim:krrrisk}), and by a low intrinsic dimension, which distances reveal
+(\thesection.8). The
 ``domain-constants'' become known parameters, pre-filters and invariances, whose exact value for
 learning we compute (\thesection.10, Definition~\ref{def:highdim:domainconst}).
 
@@ -412,6 +416,41 @@ $d=10^4$, $\varepsilon=0.25$ and $\beta=1$, so that $k=1\,221$, all $19\,900$ ra
 $\norm{Fx_a-Fx_b}^2/\norm{x_a-x_b}^2$ lay in $[0.855,1.167]\subseteq[0.75,1.25]$.
 \end{example}
 
+The number of records to be encoded is often itself random, regime (R3): records arrive as the
+points of a process, or the nodes report random numbers of records. Since the encoding is drawn
+independently of the records, the bound of Theorem~\ref{thm:highdim:jl}(o) can be averaged.
+
+\begin{corollary}[A random number of records]\label{cor:highdim:randomcount}
+Let $\mathsf n$ be a random variable with values in $\{0,1,2,\dots\}$, let $x_1,x_2,\dots$ be random
+records in $\R^d$, jointly distributed with $\mathsf n$ in an arbitrary way, let $G\in\R^{k\times d}$
+have \iid{} $\Nor(0,1)$ entries and be independent of $(\mathsf n,x_1,x_2,\dots)$, let $F=k^{-1/2}G$,
+$\varepsilon\in(0,1)$, and let $A$ be the event that $F$ is not $\varepsilon$-isometric on
+$\{x_1,\dots,x_{\mathsf n}\}$.
+\begin{enumerate}
+\item[(a)] $\Prob(A)\le\E[\mathsf n(\mathsf n-1)]\,e^{-kc_\varepsilon/2}$. If $\mathsf n$ has the
+Poisson law with mean $\lambda>0$, then $\E[\mathsf n(\mathsf n-1)]=\lambda^2$, and $\Prob(A)\le\delta$
+whenever $k\ge2c_\varepsilon^{-1}\log(\lambda^2/\delta)$.
+\item[(b)] For every $n_0\in\N$, $\Prob(A)\le\Prob(\mathsf n>n_0)+n_0(n_0-1)e^{-kc_\varepsilon/2}$.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+For fixed $n\in\{0,1,2,\dots\}$ and fixed records, let $\phi(n,x_1,\dots,x_n)$ be the probability that
+$F$ is not $\varepsilon$-isometric on $\{x_1,\dots,x_n\}$. By Theorem~\ref{thm:highdim:jl}(o),
+$\phi\le n(n-1)e^{-kc_\varepsilon/2}$ for $n\ge2$, and $\phi=0$ for $n\le1$, since
+\eqref{eq:highdim:jl} holds trivially for $x=x'$. As $G$ is independent of the records and their number,
+Fubini's theorem gives $\Prob(A)=\E\phi(\mathsf n,x_1,\dots,x_{\mathsf n})$. This proves the first
+claim of (a); for the Poisson law, $\E[\mathsf n(\mathsf n-1)]=\sum_{n\ge2}n(n-1)e^{-\lambda}
+\lambda^n/n!=\lambda^2$. For (b), split $A$ according to $\{\mathsf n>n_0\}$ and $\{\mathsf
+n\le n_0\}$, and use $\phi\le n_0(n_0-1)e^{-kc_\varepsilon/2}$ on the second event.
+\end{proof}
+
+For a Poisson count with mean $\lambda=10^6$, $\varepsilon=0.1$ and $\delta=10^{-6}$, part~(a) asks
+for the $k=17\,763$ coordinates of Example~\ref{ex:highdim:jlnumbers}, as for exactly $10^6$
+records. Part~(b) covers heavy tails, for which (a) is void: if only $\Prob(\mathsf n>n)\le1/n$ is
+known ($n\ge1$), so that $\mathsf n$ may have infinite mean, then $n_0=2\,000$ and $k=9\,773$ give
+$\Prob(A)\le5\cdot10^{-4}+4.99\cdot10^{-4}<10^{-3}$ at $\varepsilon=0.1$.
+
 \Para{\thesection.3. Low-rank encodings: principal subspaces, randomized range finders and
 mergeable sketches.} A linear encoding of rank $r$ stores, for each record, its coordinates in an
 $r$-dimensional subspace $E$ and decodes by the orthogonal projection $P_E$; its information loss
@@ -644,14 +683,112 @@ X\tilde\beta-y)}^2\le(1-\varepsilon)^{-1}\norm{S(\mathbf X\beta^\ast-y)}^2\le
 \frac{1+\varepsilon}{1-\varepsilon}\norm{\mathbf X\beta^\ast-y}^2$.
 \end{proof}
 
-Sketch-and-solve is due to Sarl\'os \cite{Sarlos2006}. A Gaussian matrix scaled by $k^{-1/2}$ with
-$k$ of order $\varepsilon^{-2}(p+\log(1/\delta))$ rows is such an embedding with probability at
-least $1-\delta$, and structured sketches are applied in time close to the number of nonzero
-entries of $\mathbf X$ (Woodruff \cite{Woodruff2014}, Mahoney \cite{Mahoney2011}). The exact
-summary $(\mathbf X^\top\mathbf X,\mathbf X^\top y)$ of $p(p+3)/2$ reals is mergeable too
-(Section~\ref{sec:count}), so for least squares the gain is computational; for low-rank encodings
-in high dimension the comparison reverses: $d(d+1)/2$ entries for the Gram matrix against $d\ell$
-for the sketch of Proposition~\ref{prop:highdim:merge}.
+Sketch-and-solve is due to Sarl\'os \cite{Sarlos2006}. Unlike Theorem~\ref{thm:highdim:jl}, a
+subspace embedding controls infinitely many vectors at once; a finite net of the unit sphere
+reduces it to finitely many (for nets see Vershynin \cite{Vershynin2018}, for subspace embeddings
+Woodruff \cite{Woodruff2014}).
+
+\begin{lemma}[Nets of a sphere]\label{lem:highdim:net}
+Let $U$ be a real inner-product space of finite dimension $p\ge1$, $\mathbb S_U$ its unit sphere, and
+$\eta\in(0,1)$.
+
+(a) There is a set $\mathcal N\subseteq\mathbb S_U$ with at most $(1+2/\eta)^p$ elements such that
+every $u\in\mathbb S_U$ satisfies $\norm{u-a}\le\eta$ for some $a\in\mathcal N$.
+
+(b) If $\eta<\frac12$, $\mathcal N$ is as in (a) and $A$ is a self-adjoint linear map of $U$, then
+$\norm A_{\mathrm{op}}\le(1-2\eta)^{-1}\max_{a\in\mathcal N}\abs{\ip{Aa}a}$.
+\end{lemma}
+
+\begin{proof}
+(a) Call $T\subseteq\mathbb S_U$ separated if $\norm{a-b}>\eta$ for all distinct $a,b\in T$. The
+open balls of radius $\eta/2$ about the points of a separated set are disjoint and contained in the
+ball of radius $1+\eta/2$ about $0$; comparing volumes in $U\cong\R^p$, a separated set has at most
+$(1+\eta/2)^p(\eta/2)^{-p}=(1+2/\eta)^p$ elements. Hence a separated set $\mathcal N$ of maximal
+cardinality exists, and every $u\in\mathbb S_U$ lies within distance $\eta$ of $\mathcal N$, since
+otherwise $\mathcal N\cup\{u\}$ would be separated. (b) By the spectral theorem,
+$\norm A_{\mathrm{op}}=\max_{u\in\mathbb S_U}\abs{\ip{Au}u}$; let $u$ attain the maximum and let
+$a\in\mathcal N$ with $\norm{u-a}\le\eta$. Then $\ip{Au}u-\ip{Aa}a=\ip{Au}{u-a}+\ip{A(u-a)}a$ has
+absolute value at most $2\eta\norm A_{\mathrm{op}}$, so that $\norm A_{\mathrm{op}}\le
+\max_{\mathcal N}\abs{\ip{Aa}a}+2\eta\norm A_{\mathrm{op}}$.
+\end{proof}
+
+\begin{proposition}[Gaussian sketches]\label{prop:highdim:gausssketch}
+Let $G\in\R^{k\times N}$ have \iid{} $\Nor(0,1)$ entries, $S=k^{-1/2}G$, and
+$\varepsilon,\delta\in(0,1)$.
+
+(a) \emph{(Subspace embedding.)} If $U\subseteq\R^N$ is a subspace of dimension $p\ge1$ and
+$k\ge24\varepsilon^{-2}(p\log9+\log(2/\delta))$, then $S$ is a $(1\pm\varepsilon)$ subspace
+embedding for $U$ with probability at least $1-\delta$.
+
+(b) \emph{(Worst case.)} Let $\mathbf X\in\R^{N\times p}$ and $y\in\R^N$ be fixed. If
+$k\ge24\varepsilon^{-2}((p+1)\log9+\log(2/\delta))$, then with probability at least $1-\delta$
+every minimizer $\tilde\beta$ of $\norm{S(\mathbf Xb-y)}$ satisfies $\norm{\mathbf X\tilde\beta-
+y}^2\le\frac{1+\varepsilon}{1-\varepsilon}\min_b\norm{\mathbf Xb-y}^2$.
+
+(c) \emph{(Average case.)} If moreover $\rank\mathbf X=p$ and $k\ge p+2$, then $S\mathbf X$ has rank
+$p$ almost surely, so that $\tilde\beta$ is unique, and
+\[\E\norm{\mathbf X\tilde\beta-y}^2=\Big(1+\frac p{k-p-1}\Big)\min_b\norm{\mathbf Xb-y}^2 .\]
+\end{proposition}
+
+\begin{proof}
+(a) Let $B\in\R^{N\times p}$ have orthonormal columns spanning $U$ and $A=B^\top S^\top SB-I_p$.
+For $u=Bc$ we have $\norm u=\norm c$ and $\norm{Su}^2-\norm u^2=c^\top Ac$, so the claim is
+$\norm A_{\mathrm{op}}\le\varepsilon$. Let $\mathcal N$ be a net of the unit sphere of $\R^p$ as in
+Lemma~\ref{lem:highdim:net}(a) with $\eta=\frac14$, so $\abs{\mathcal N}\le9^p$. For $a\in\mathcal
+N$ the vector $w=Ba$ is a unit vector, the entries of $Gw$ are \iid{} $\Nor(0,1)$, and
+$k\norm{Sw}^2=\norm{Gw}^2\sim\chi^2_k$. By \eqref{eq:highdim:chitail} with $\varepsilon/2$ in place
+of $\varepsilon$, $\abs{a^\top Aa}=\abs{\norm{Sw}^2-1}\ge\varepsilon/2$ with probability at most
+$2e^{-kc_{\varepsilon/2}/2}\le2e^{-k\varepsilon^2/24}$, since $c_{\varepsilon/2}-\varepsilon^2/12=
+\varepsilon^2(1-\varepsilon)/24\ge0$. By the union bound, with probability at least
+$1-2\cdot9^pe^{-k\varepsilon^2/24}\ge1-\delta$ every $a\in\mathcal N$ has $\abs{a^\top Aa}<
+\varepsilon/2$, and then $\norm A_{\mathrm{op}}<\varepsilon$ by Lemma~\ref{lem:highdim:net}(b).
+
+(b) The subspace $\operatorname{col}([\mathbf X\ y])$ has dimension $p'\le p+1$. If $p'=0$ there is
+nothing to prove; otherwise (a) applies with $p'$, since its condition on $k$ increases with the
+dimension, and Proposition~\ref{prop:highdim:sketch} concludes.
+
+(c) Let $\beta^\ast$ be the least-squares solution, $\rho=y-\mathbf X\beta^\ast$, so that
+$\rho\perp\operatorname{col}(\mathbf X)$ and $\norm\rho^2=\min_b\norm{\mathbf Xb-y}^2$, and write
+$\mathbf X=QR_0$ with $Q\in\R^{N\times p}$ having orthonormal columns and $R_0$ invertible. If
+$\rho\ne0$ put $q=\rho/\norm\rho$, otherwise let $q$ be any unit vector orthogonal to
+$\operatorname{col}(\mathbf X)$ (if there is none, $N=p$ and both sides vanish). As $[Q\ q]$ has
+orthonormal columns, $W=GQ\in\R^{k\times p}$ and $g=Gq\in\R^k$ are independent with \iid{}
+$\Nor(0,1)$ entries; $W^\top W\sim\mathrm W_p(k,I_p)$ is invertible almost surely, so $S\mathbf
+X=k^{-1/2}WR_0$ has rank $p$, and $\tilde\beta=(\mathbf X^\top S^\top S\mathbf X)^{-1}\mathbf
+X^\top S^\top Sy$. With $y=\mathbf X\beta^\ast+\norm\rho q$,
+\[\mathbf X(\tilde\beta-\beta^\ast)=\norm\rho\,Q(W^\top W)^{-1}W^\top g,\qquad
+\norm{\mathbf X\tilde\beta-y}^2=\norm{\mathbf X(\tilde\beta-\beta^\ast)}^2+\norm\rho^2,\]
+the second identity because $\mathbf X(\tilde\beta-\beta^\ast)\in\operatorname{col}(\mathbf X)\perp
+\rho$. Conditionally on $W$, $\E\norm{(W^\top W)^{-1}W^\top g}^2=\tr\big((W^\top
+W)^{-1}\big)$, and $\E(W^\top W)^{-1}=I_p/(k-p-1)$ by \eqref{eq:highdim:invwishart}.
+\end{proof}
+
+Part~(a) holds for all $u\in U$ simultaneously. Applied in $\R^d$ instead of $\R^N$, it shows that
+records filling a $p$-dimensional affine subspace $x_0+U$ of $\R^d$, a continuum of records as in
+regime (R5), keep all their mutual distances within factors $1\pm\varepsilon$, with probability at
+least $1-\delta$, under one Gaussian encoding with $k$ as in (a), because all their differences lie
+in $U$: the obstruction of Theorem~\ref{thm:highdim:jl}(o) concerns families that span infinitely many
+dimensions, not infinitely many records. Part~(c) shows that the guarantee of (b) is pessimistic on
+average.
+
+\begin{example}[Sketching a regression]\label{ex:highdim:sketchnumbers}
+For $p=50$ features, $\varepsilon=\frac12$ (the factor $3$) and $\delta=0.01$,
+Proposition~\ref{prop:highdim:gausssketch}(b) asks for $k=11\,267$ rows, whatever the number $N$ of
+records; by part~(c) the expected factor at this $k$ is $1.0045$, and at $k=2\,000$ it is still
+$1.0257$, although at $k=2\,000$ part~(a) guarantees no $\varepsilon<1$. In a simulation with
+$N=20\,000$ records, $p=50$, $k=2\,000$ and $200$ draws of $G$, the factor had mean $1.0261$ and
+maximum $1.039$, and the largest distortion $\abs{\norm{Su}^2/\norm u^2-1}$ over
+$\operatorname{col}([\mathbf X\ y])$ had mean $0.33$ and maximum $0.37$. Forming $S[\mathbf X\ y]$
+densely for $N=10^7$ and $k=11\,267$ costs $kN(p+1)\approx5.7\cdot10^{12}$ operations, more than the
+$Np^2=2.5\cdot10^{10}$ of the normal equations.
+\end{example}
+
+A computational gain thus requires structured sketches, applied in time close to the number of
+nonzero entries of $\mathbf X$ (Woodruff \cite{Woodruff2014}, Mahoney \cite{Mahoney2011}). As the
+exact summary $(\mathbf X^\top\mathbf X,\mathbf X^\top y)$ of $p(p+3)/2$ reals is mergeable too
+(Section~\ref{sec:count}), sketching serves computation, not communication, in least squares; for
+low-rank encodings in high dimension the comparison reverses: $d(d+1)/2$ entries for the Gram
+matrix against $d\ell$ for the sketch of Proposition~\ref{prop:highdim:merge}.
 
 \begin{example}[Numbers for low-rank encodings]\label{ex:highdim:lowrank}
 For records of dimension $d=10^5$ the Gram matrix is a mergeable summary of $5\,000\,050\,000$
@@ -965,6 +1102,72 @@ $1.05\cdot10^{10}$ exceeds the $10^9$ entries, so the theorem says nothing there
 necessary number is $10^6$.
 \end{example}
 
+Uniformly sampled entries are the hard case. If the holder of a generic $M$ may choose which entries
+to observe, the degrees of freedom of Proposition~\ref{prop:highdim:completionnec}(a) suffice and the
+logarithmic factor of part~(d) disappears; the coherence obstruction of part~(c), however, survives
+every choice.
+
+\begin{proposition}[Designed observations: completion from a cross]\label{prop:highdim:cross}
+Let $M\in\R^{d_1\times d_2}$ have rank $r\ge1$; for $I\subseteq\{1,\dots,d_1\}$ and
+$J\subseteq\{1,\dots,d_2\}$ let $M_{IJ}$ be the submatrix with rows in $I$ and columns in $J$,
+$M_{:J}$ the columns in $J$ and $M_{I:}$ the rows in $I$.
+
+(a) If $\abs I=\abs J=r$ and $M_{IJ}$ is invertible, then $M=M_{:J}M_{IJ}^{-1}M_{I:}$, and $M$ is
+the only matrix of rank at most $r$ that agrees with $M$ on the cross $(I\times\{1,\dots,d_2\})
+\cup(\{1,\dots,d_1\}\times J)$, which has $r(d_1+d_2-r)$ entries.
+
+(b) If $M=UV^\top$ with $U\in\R^{d_1\times r}$ and $V\in\R^{d_2\times r}$ such that any $r$ rows of
+$U$ are linearly independent and any $r$ rows of $V$ are, then every $r\times r$ submatrix of $M$ is
+invertible. This holds almost surely if $U$ and $V$ have \iid{} $\Nor(0,1)$ entries.
+
+(c) Let $(i^\ast,j^\ast)$ be uniformly distributed on $\{1,\dots,d_1\}\times\{1,\dots,d_2\}$, and
+let a procedure observe $m$ entries of $e_{i^\ast}e_{j^\ast}^\top$ one after the other, each
+location being a function of the values observed before and of randomness independent of
+$(i^\ast,j^\ast)$. With probability at least $1-m/(d_1d_2)$ all observed values vanish, and then
+the observations coincide with those of the same procedure applied to the zero matrix.
+\end{proposition}
+
+\begin{proof}
+(a) If $M_{:J}c=0$ then $M_{IJ}c=0$ and $c=0$; so the $r$ columns of $M_{:J}$ are linearly
+independent and form a basis of $\operatorname{col}(M)$. Hence $M=M_{:J}W$ for some $W\in
+\R^{r\times d_2}$; its rows in $I$ give $M_{I:}=M_{IJ}W$, i.e.\ $W=M_{IJ}^{-1}M_{I:}$. If $M'$ has
+rank at most $r$ and agrees with $M$ on the cross, then $M'_{IJ}=M_{IJ}$ is invertible, so $\rank
+M'=r$ and, by what precedes, $M'=M'_{:J}M_{IJ}^{-1}M'_{I:}=M_{:J}M_{IJ}^{-1}M_{I:}=M$. The cross
+has $rd_2+d_1r-r^2$ entries.
+
+(b) $M_{IJ}=U_IV_J^\top$, where $U_I$ and $V_J$ are the invertible $r\times r$ matrices formed by the
+rows of $U$ in $I$ and of $V$ in $J$. For Gaussian $U$, $\det U_I$ is a polynomial in the entries
+of $U_I$ that is not identically zero (it is $1$ at $I_r$), so its zero set is a Lebesgue null set
+and $\Prob(\det U_I=0)=0$, $U_I$ having a density; the same holds for $V_J$, and there are finitely
+many $I$ and $J$.
+
+(c) Given the randomness $\xi$ of the procedure, let $L(\xi)$ be the set of the at most $m$
+locations it observes when applied to the zero matrix. By induction over the steps, the procedure
+applied to $e_{i^\ast}e_{j^\ast}^\top$ observes the same locations and the same values as long as
+it has seen only zeros; hence it sees a nonzero value only if $(i^\ast,j^\ast)\in L(\xi)$, which has
+conditional probability at most $m/(d_1d_2)$ given $\xi$, by independence and uniformity.
+\end{proof}
+
+Part~(a) is the exact form of skeleton, or cross, approximation; Goreinov, Tyrtyshnikov and
+Zamarashkin \cite{GoreinovTyrtyshnikovZamarashkin1997} showed that matrices that are only close to
+rank $r$ admit pseudoskeleton approximations built from $r$ of their columns and $r$ of their
+rows, with errors controlled by the distance to rank $r$. By (b), for generic matrices any $r$ rows
+and $r$ columns will do; by (c), the matrix $e_{i^\ast}e_{j^\ast}^\top$, of rank one and coherence
+$\mu(U)=d_1$, is missed with probability at least $1-m/(d_1d_2)$ by every procedure, adaptive or
+not, and is then indistinguishable from the zero matrix, which also has rank at most one.
+
+\begin{example}[Completion from a cross]\label{ex:highdim:cross}
+The matrix $M$ with rows $(1,1,0)$, $(1,2,1)$, $(2,3,1)$, $(3,4,1)$ has rank $2$, and its block
+$M_{IJ}$, $I=J=\{1,2\}$, has determinant $1$ and inverse $\left(\begin{smallmatrix}2&-1\\-1&1
+\end{smallmatrix}\right)$. The cross consists of $r(d_1+d_2-r)=10$ of the $12$ entries, and
+$M_{IJ}^{-1}M_{I:}$ has rows $(1,0,-1)$ and $(0,1,1)$, so Proposition~\ref{prop:highdim:cross}(a)
+returns the unobserved entries $M_{33}=2\cdot(-1)+3\cdot1=1$ and $M_{43}=3\cdot(-1)+4\cdot1=1$. For
+$d_1=d_2=10^7$ and $r=10$ a cross has $199\,999\,900$ entries, a fraction $2.0\cdot10^{-6}$ of the
+matrix and about $18\,000$ times fewer than the $3.62\cdot10^{12}$ uniformly sampled entries of
+Example~\ref{ex:highdim:completion}; for $10^5$ nodes, $10^4$ features and $r=10$ it has
+$1\,099\,900$ entries, $0.11\%$ of the matrix.
+\end{example}
+
 \Para{\thesection.7. Kernels: nonlinear features at the price of an $N\times N$ matrix.} Features
 ``entangled with $\Df$'' in a nonlinear way are handled by a positive-definite kernel $k$ on the
 data space $\Xc$, i.e.\ a symmetric function with $\sum_{i,l}c_ic_lk(x_i,x_l)\ge0$ for all finite
@@ -1014,11 +1217,86 @@ and is the unique minimizer. (b) Multiplying by $N$ gives (a) with $N\lambda$ in
 $\lambda$.
 \end{proof}
 
+The parameter $\lambda$ decides along how many directions the noise is fitted. Let
+$K=\sum_{j\le N}\kappa_jv_jv_j^\top$ with $\kappa_j\ge0$ and $v_1,\dots,v_N$ orthonormal, and call
+\[N_\lambda=\tr\big(K(K+\lambda I_N)^{-1}\big)=\sum_{j\le N}\frac{\kappa_j}{\kappa_j+\lambda}
+\in[0,N)\]
+the \emph{effective dimension} of the kernel matrix at the level $\lambda$.
+
+\begin{proposition}[Fixed-design risk of kernel ridge regression]\label{prop:highdim:krrrisk}
+Let $x_1,\dots,x_N\in\Xc$ be fixed, $f\in\Hc_k$, $y_i=f(x_i)+\xi_i$ with $\E\xi=0$ and
+$\E\xi\xi^\top=\sigma^2I_N$ for $\xi=(\xi_i)_{i\le N}$, $f_\ast=(f(x_i))_{i\le N}$, $\lambda>0$, and
+let $\hat y=K(K+\lambda I_N)^{-1}y$ be the fitted values of Proposition~\ref{prop:highdim:krr}(a).
+Then
+\[\E\norm{\hat y-f_\ast}^2=\sum_{j\le N}\frac{\lambda^2(v_j^\top f_\ast)^2}{(\kappa_j+\lambda)^2}
++\sigma^2\sum_{j\le N}\frac{\kappa_j^2}{(\kappa_j+\lambda)^2}\le\frac\lambda4\norm f_{\Hc_k}^2+
+\sigma^2N_\lambda .\]
+\end{proposition}
+
+\begin{proof}
+With $H=K(K+\lambda I_N)^{-1}$ we have $I_N-H=\lambda(K+\lambda I_N)^{-1}$ and $\hat y-f_\ast=
+-(I_N-H)f_\ast+H\xi$, so $\E\norm{\hat y-f_\ast}^2=\norm{(I_N-H)f_\ast}^2+\sigma^2\tr(H^2)$; in the
+basis $(v_j)$, $I_N-H$ and $H$ are diagonal with entries $\lambda/(\kappa_j+\lambda)$ and
+$\kappa_j/(\kappa_j+\lambda)$. The variance term is at most $\sigma^2N_\lambda$, since
+$\kappa_j/(\kappa_j+\lambda)\le1$. For the bias term let $f_V$ be the orthogonal projection of $f$
+onto $V_N=\operatorname{span}\{k(x_i,\cdot):i\le N\}$; by the reproducing property
+$f(x_i)=f_V(x_i)$, and writing $f_V=\sum_i\alpha_ik(x_i,\cdot)$ we get $f_\ast=K\alpha$ and
+$\norm{f_V}^2=\alpha^\top K\alpha\le\norm f^2$. With $c_j=v_j^\top\alpha$, $v_j^\top f_\ast=
+\kappa_jc_j$ and
+\[\sum_j\frac{\lambda^2\kappa_j^2c_j^2}{(\kappa_j+\lambda)^2}\le\max_{\kappa\ge0}
+\frac{\lambda^2\kappa}{(\kappa+\lambda)^2}\sum_j\kappa_jc_j^2=\frac\lambda4\,\alpha^\top K\alpha,\]
+because $4\lambda\kappa\le(\kappa+\lambda)^2$.
+\end{proof}
+
+Per record, the risk is at most $\lambda\norm f_{\Hc_k}^2/(4N)+\sigma^2N_\lambda/N$: the noise is
+fitted along $N_\lambda$ effective directions, however large the dimension of $\Hc_k$. For the linear
+kernel $k(x,x')=x^\top x'$ on $\R^d$ and $f(x)=\beta^\top x$, letting $\lambda\downarrow0$ gives
+$N_\lambda\to\rank\mathbf X\le d$ and the in-sample risk $\sigma^2\rank\mathbf X/N$ of least squares;
+for the Gaussian kernel, whose space $\Hc_k$ is infinite dimensional (D3), only the spectrum of $K$
+matters. Zhang \cite{Zhang2005effdim} bounded the risk of kernel regression in terms of such an
+effective dimension.
+
+\begin{example}[Effective dimension of the Brownian kernel]\label{ex:highdim:effdim}
+On $\Xc=[0,1]$ the kernel $k(x,x')=\min(x,x')$ is positive definite, and $\Hc_k$ is the space of
+absolutely continuous $f$ with $f(0)=0$ and $f'\in L^2[0,1]$, with $\norm f_{\Hc_k}^2=\int_0^1
+f'(s)^2\,\dd s$: this space is a Hilbert space, isometric to $L^2[0,1]$ through $f\mapsto f'$, it
+contains $k(x,\cdot)$, whose derivative is $\ind_{[0,x)}$, and $\ip f{k(x,\cdot)}=\int_0^xf'(s)\,\dd
+s=f(x)$, so it is $\Hc_k$ by the uniqueness in the Moore--Aronszajn theorem. For the design
+$x_i=i/N$, $K=N^{-1}(\min(i,l))_{i,l\le N}$; its inverse is $N$ times the tridiagonal matrix with
+diagonal $(2,\dots,2,1)$ and off-diagonal entries $-1$, whose eigenvectors $(\sin(i\theta_j))_{i\le
+N}$, $\theta_j=(2j-1)\pi/(2N+1)$, give $\kappa_j=1/(4N\sin^2(\theta_j/2))$, $j\le N$. For $N=1000$,
+$\sigma=1$ and $f(x)=\sin(2\pi x)$, with $\norm f_{\Hc_k}^2=2\pi^2$, Table~\ref{tab:highdim:effdim}
+lists $N_\lambda$, the two terms of the exact risk of Proposition~\ref{prop:highdim:krrrisk} and
+its bound, all per record. Interpolation ($\lambda\downarrow0$, $H\to I_N$) has risk $\sigma^2=1$
+per record. At $\lambda=1$ the risk is $0.0091$ (simulated: $0.0093$ over $400$ draws of the
+noise), with $N_\lambda=15.8$ effective directions of an infinite-dimensional space; the best
+$\lambda$, about $1.38$, gives $0.0088$.
+\end{example}
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{|r|r|r|r|r|r|}
+\hline
+$\lambda$ & $N_\lambda$ & bias term$/N$ & variance term$/N$ & risk$/N$ & bound$/N$\\
+\hline
+$0.01$ & $156.24$ & $6.9\cdot10^{-7}$ & $0.0800$ & $0.0800$ & $0.1563$\\
+$0.1$ & $49.96$ & $2.7\cdot10^{-5}$ & $0.0250$ & $0.0251$ & $0.0505$\\
+$1$ & $15.82$ & $0.0012$ & $0.0079$ & $0.0091$ & $0.0208$\\
+$10$ & $5.00$ & $0.0388$ & $0.0025$ & $0.0413$ & $0.0544$\\
+$100$ & $1.58$ & $0.2622$ & $0.0008$ & $0.2630$ & $0.4951$\\
+\hline
+\end{tabular}
+\caption{Kernel ridge regression with the Brownian kernel, $N=1000$ equispaced records,
+$f(x)=\sin(2\pi x)$ and $\sigma=1$ (Example~\ref{ex:highdim:effdim}): effective dimension, the two
+terms of the exact risk of Proposition~\ref{prop:highdim:krrrisk}, their sum and the bound
+$\lambda\norm f_{\Hc_k}^2/4+\sigma^2N_\lambda$, all divided by $N$.}\label{tab:highdim:effdim}
+\end{table}
+
 If $\Xc$ is a compact metric space, $k$ is continuous and $\nu$ is a finite Borel measure of full
 support, Mercer's theorem \cite{Mercer1909} (see \cite{SteinwartChristmann2008} for this form) expands
 $k(x,x')=\sum_j\tau_j\psi_j(x)\psi_j(x')$, absolutely and uniformly, in the eigenvalues $\tau_j$ and
 eigenfunctions $\psi_j$ of the integral operator of $k$ on $L^2(\nu)$; the decay of the $\tau_j$
-governs the effective dimension of the hypothesis space. Caponnetto and De Vito
+governs the population analogue $\sum_j\tau_j/(\tau_j+\lambda)$ of the effective dimension. Caponnetto and De Vito
 \cite{CaponnettoDeVito2007} determined the minimax rates of regularized least squares in terms of
 this decay and of the smoothness of the regression function, and showed that kernel ridge
 regression with a suitable $\lambda=\lambda_N$ attains them. The price is the $N\times N$ matrix
@@ -1070,18 +1348,63 @@ Gaussian kernel ($h=1$, $d=50$) at two points at distance $1$, $2000$ draws of $
 gave errors of standard deviation $0.0065$ and maximum $0.023$: the bound is conservative.
 \end{example}
 
+Kernels also give the encodings of \thesection.3 without responses. Let $\Phi(x)=k(x,\cdot)\in
+\Hc_k$, $\bar\Phi=N^{-1}\sum_{i\le N}\Phi(x_i)$, and let $C_N=I_N-N^{-1}\mathbf 1\mathbf 1^\top$ be the
+centring matrix.
+
+\begin{corollary}[Kernel principal components]\label{cor:highdim:kpca}
+Let $\mu_1\ge\dots\ge\mu_N\ge0$ be the eigenvalues of $C_NKC_N$, with orthonormal eigenvectors
+$a_1,\dots,a_N$, and put $\varphi_j=\mu_j^{-1/2}\sum_{i\le N}(a_j)_i(\Phi(x_i)-\bar\Phi)$ when
+$\mu_j>0$. Among the affine subspaces $A$ of $\Hc_k$ of dimension at most $r$, the loss
+$\sum_{i\le N}\norm{\Phi(x_i)-P_A\Phi(x_i)}_{\Hc_k}^2$, $P_A$ the nearest-point map onto $A$, is
+minimal for $A_r=\bar\Phi+\operatorname{span}\{\varphi_j:j\le r,\ \mu_j>0\}$, with minimum
+$\sum_{j>r}\mu_j$. The coordinates of $x\in\Xc$ in this encoding are, for $j\le r$ with $\mu_j>0$,
+\[\ip{\Phi(x)-\bar\Phi}{\varphi_j}_{\Hc_k}=\mu_j^{-1/2}\sum_{i\le N}(a_j)_i\Big(k(x,x_i)-\frac1N
+\sum_{l\le N}k(x_l,x_i)\Big),\]
+and $\mu_j^{1/2}(a_j)_m$ at $x=x_m$; they require only $K$ and the values $k(x,x_i)$, whatever the
+dimension of $\Hc_k$.
+\end{corollary}
+
+\begin{proof}
+By the reproducing property, $\ip{\Phi(x_i)-\bar\Phi}{\Phi(x_l)-\bar\Phi}_{\Hc_k}=(C_NKC_N)_{il}$:
+the centred snapshots $\Phi(x_i)-\bar\Phi$ have the Gram matrix $C_NKC_N$. An affine subspace of
+dimension at most $r$ is $A=c+E$ with $\dim E\le r$, and $P_Au=c+P_E(u-c)$; so the first claim is
+Theorem~\ref{thm:highdim:pod}(d) and~(b) with $u_i=\Phi(x_i)$, applied in the finite-dimensional
+subspace of $\Hc_k$ spanned by $c$, $E$ and the $u_i$. For the coordinates,
+$\ip{\Phi(x)-\bar\Phi}{\Phi(x_i)-\bar\Phi}=k(x,x_i)-N^{-1}\sum_lk(x_l,x_i)-N^{-1}\sum_lk(x,x_l)
++N^{-2}\sum_{l,l'}k(x_l,x_{l'})$, where the last two terms do not depend on $i$ and are annihilated
+by $a_j$: $\mathbf 1^\top a_j=\mu_j^{-1}\mathbf 1^\top C_NKC_Na_j=0$, as $\mathbf 1^\top C_N=0$. At
+$x=x_m$ the sum equals $\mu_j^{-1/2}(C_NKa_j)_m=\mu_j^{-1/2}(C_NKC_Na_j)_m=\mu_j^{1/2}(a_j)_m$, since
+$C_Na_j=a_j$.
+\end{proof}
+
+Kernel principal component analysis is due to Sch\"olkopf, Smola and M\"uller
+\cite{ScholkopfSmolaMuller1998}. For the linear kernel it returns the principal component scores of
+\thesection.3; for the Gaussian kernel it is the snapshot form of Theorem~\ref{thm:highdim:pod} in an
+infinite-dimensional space (D3).
+
 \Para{\thesection.8. Intrinsic dimension and manifold structure.} The curse of
 \thesection.1 is a curse of the dimension of the support of the data, not of the ambient
 dimension: records that are images of few underlying parameters, such as neuro-images ``in
 higher-dimensions'' generated by a small number of physiological factors, lie near a set of low
 dimension $m$, to which nearest-neighbour methods adapt (Proposition~\ref{prop:highdim:empty},
-\cite{Kpotufe2011}). Structure can also be imposed on parameters: on a $d_1\times d_2\times d_3$
-neuro-image, a coefficient array of CP rank $R$, $\sum_{\varrho\le R}b^{(1)}_\varrho\circ
-b^{(2)}_\varrho\circ b^{(3)}_\varrho$, has at most $R(d_1+d_2+d_3)$ parameters instead of $d_1d_2d_3$ ($576$ instead of $262\,144$ for $64^3$ voxels
-and $R=3$), the basis of the tensor regression of Zhou, Li and Zhu \cite{ZhouLiZhu2013}; sparse
-coding of image patches in learned overcomplete dictionaries yields, empirically, receptive fields
-like those of simple cells \cite{OlshausenField1996}, and K-SVD \cite{AharonEladBruckstein2006}
-learns such dictionaries. The dimension $m$ can be estimated from distances alone.
+\cite{Kpotufe2011}).
+
+\begin{remark}[Neuro-images as tensors; sparse coding]\label{rem:highdim:tensor}
+Structure can also be imposed on parameters. On a $d_1\times d_2\times d_3$ neuro-image, a
+coefficient array of CP rank $R$, $\sum_{\varrho\le R}b^{(1)}_\varrho\circ b^{(2)}_\varrho\circ
+b^{(3)}_\varrho$, is described by $R(d_1+d_2+d_3)$ parameters instead of $d_1d_2d_3$ ($576$ instead
+of $262\,144$ for $64^3$ voxels and $R=3$), and the rescalings $b^{(1)}_\varrho\mapsto
+c_1b^{(1)}_\varrho$, $b^{(2)}_\varrho\mapsto c_2b^{(2)}_\varrho$, $b^{(3)}_\varrho\mapsto
+(c_1c_2)^{-1}b^{(3)}_\varrho$ leave it unchanged; this is the basis of the tensor regression of
+Zhou, Li and Zhu \cite{ZhouLiZhu2013}, the counterpart for arrays of the low-rank matrices of
+\thesection.6. Sparse coding of image patches in learned overcomplete dictionaries yields,
+empirically, receptive fields like those of simple cells \cite{OlshausenField1996}, and K-SVD
+\cite{AharonEladBruckstein2006} learns such dictionaries; these are empirical findings, not
+theorems.
+\end{remark}
+
+The dimension $m$ can be estimated from distances alone.
 
 \begin{proposition}[Nearest-neighbour estimation of the intrinsic dimension]\label{prop:highdim:intrinsic}
 Let the records near a point $x\in\R^d$ form a homogeneous Poisson process of intensity $\rho>0$ on
@@ -1108,17 +1431,162 @@ in this Poisson approximation, which holds for smooth positive densities on an $
 manifold only at small radii, noted that $(k-2)/S_k$ is unbiased, and averaged over records and
 over a range of $k$. With $N=20\,000$ records uniform on a $5$-dimensional cube embedded
 isometrically in $\R^{1000}$, the estimate with $k=20$ at $200$ interior records had mean $5.14$ and
-standard deviation $1.33$ (exact model: $5$ and $5/\sqrt{17}\approx1.21$). Laplacian eigenmaps
-\cite{BelkinNiyogi2003} embed the records by bottom eigenvectors of the graph Laplacian with weights
-$e^{-\norm{x_i-x_l}^2/t}$; for records sampled uniformly from a compact Riemannian submanifold of
-$\R^d$, the suitably rescaled graph Laplacian converges pointwise to the Laplace--Beltrami operator
-as $N\to\infty$ and $t\to0$ suitably \cite{BelkinNiyogi2008} (for other densities the limit involves
-the density), with a bias of order $t$ and a variance term of order $N^{-1/2}t^{-(1/2+m/4)}$
-\cite{Singer2006}. Diffusion maps \cite{CoifmanLafon2006} renormalize the kernel by a power $\alpha$
-of a density estimate; for $\alpha=1$ the limit is the Laplace--Beltrami operator regardless of the
-density, for $\alpha=\frac12$ a Fokker--Planck operator. Isomap \cite{Tenenbaum2000} (shortest-path
-estimates of geodesic distances, then multidimensional scaling) and locally linear embedding
-\cite{RoweisSaul2000} (preserving local reconstruction weights) are documented mainly empirically.
+standard deviation $1.33$ (exact model: $5$ and $5/\sqrt{17}\approx1.21$).
+
+Laplacian eigenmaps \cite{BelkinNiyogi2003} embed the records by bottom eigenvectors of the graph
+Laplacian with weights $e^{-\norm{x_i-x_l}^2/t}$. In the Poisson model of
+Proposition~\ref{prop:highdim:intrinsic} its action on a function can be computed exactly; we write
+the weights as $e^{-\norm{x_i-x_l}^2/(4t)}$, which matches the heat kernel.
+
+\begin{proposition}[The graph Laplacian of Poisson records]\label{prop:highdim:graphlap}
+Let the records form a homogeneous Poisson process $\Pi$ of intensity $\rho>0$ on an
+$m$-dimensional affine subspace $L$ of $\R^d$, let $x\in L$ and $t>0$, let $f\colon L\to\R$ be
+measurable with $\abs{f(z)}\le C(1+\norm z^q)$ for some $C,q\ge0$, and put
+\[\mathcal L_tf(x)=\sum_{X\in\Pi}\big(f(x)-f(X)\big)e^{-\norm{x-X}^2/(4t)},\qquad
+\hat\Delta_tf(x)=-\frac{\mathcal L_tf(x)}{\rho t(4\pi t)^{m/2}}.\]
+Let $Z$ be a standard Gaussian vector of the linear subspace $L-x$, $P_tf(x)=\E f(x+\sqrt{2t}Z)$,
+$\dd z$ the Lebesgue measure of $L$, and $\Delta$ the Laplacian of $L$.
+
+(a) $\E\hat\Delta_tf(x)=\big(P_tf(x)-f(x)\big)/t$ and $\Var\hat\Delta_tf(x)=\big(\rho
+t^2(4\pi t)^m\big)^{-1}\int_L(f(x)-f(z))^2e^{-\norm{x-z}^2/(2t)}\,\dd z$.
+
+(b) If $f$ is $G$-Lipschitz, then $\Var\hat\Delta_tf(x)\le G^2m2^{-m/2}/\big(\rho t(4\pi
+t)^{m/2}\big)$.
+
+(c) If $f$ is a polynomial of degree at most $3$, then $\E\hat\Delta_tf(x)=\Delta f(x)$. If $f\in
+C^4(L)$ has bounded partial derivatives of orders $1$ to $4$, then $\abs{\E\hat\Delta_tf(x)-\Delta
+f(x)}\le\frac t2\sup_L\abs{\Delta^2f}$.
+
+\noindent None of these quantities depends on $d$.
+\end{proposition}
+
+\begin{proof}
+(a) By Campbell's theorem \cite[Theorem~7.11(a),(c)]{FF2}, $\E\sum_{X\in\Pi}g(X)=\rho\int_Lg(z)\,\dd z$ and
+$\Var\sum_{X\in\Pi}g(X)=\rho\int_Lg(z)^2\,\dd z$ for every measurable $g$ with $\int\abs g+\int
+g^2<\infty$. We take $g(z)=(f(x)-f(z))e^{-\norm{x-z}^2/(4t)}$, which qualifies by the growth
+condition. Writing $z=x+w$ with $w\in L-x$, the function $w\mapsto(4\pi t)^{-m/2}e^{-\norm
+w^2/(4t)}$ is the density of $\sqrt{2t}Z$, so $\E\mathcal L_tf(x)=\rho(4\pi t)^{m/2}(f(x)-P_tf(x))$;
+dividing by $-\rho t(4\pi t)^{m/2}$ and by its square gives (a).
+
+(b) We have $(f(x)-f(z))^2\le G^2\norm{x-z}^2$, and $\int_{\R^m}\norm w^2e^{-\norm
+w^2/(2t)}\,\dd w=(2\pi t)^{m/2}mt$ by the second moment of $\Nor(0,tI_m)$. Hence the variance is
+at most $G^2mt(2\pi t)^{m/2}/(\rho t^2(4\pi t)^m)$, which is the bound.
+
+(c) For a polynomial of degree at most $3$, $f(x+h)=f(x)+\nabla f(x)^\top h+\frac12h^\top\nabla^2
+f(x)h+T(h)$ with $T$ a homogeneous cubic; for $h=\sqrt{2t}Z$ the odd moments vanish and $\E
+h^\top\nabla^2f(x)h=2t\tr\nabla^2f(x)$, so $P_tf(x)=f(x)+t\Delta f(x)$. In the second case let
+$u(s)=P_sf(x)$, $0\le s\le t$. For $s>0$, differentiation under the expectation (the derivatives of
+$f$ being bounded) and Gaussian integration by parts, $\E[Z_ih(Z)]=\E[\partial_ih(Z)]$ for
+$h(z)=\partial_if(x+\sqrt{2s}z)$, give
+\[u'(s)=(2s)^{-1/2}\,\E\ip{\nabla f(x+\sqrt{2s}Z)}Z=\E\Delta f(x+\sqrt{2s}Z)=P_s\Delta f(x).\]
+The same argument for $\Delta f$, whose derivatives of orders $1$ and $2$ are bounded, gives
+$(P_s\Delta f(x))'=P_s\Delta^2f(x)$, and $s\mapsto P_s\Delta f(x)$, $s\mapsto P_s\Delta^2f(x)$ are
+continuous on $[0,t]$ by dominated convergence. Hence $u\in C^2[0,t]$ with $u'(0)=\Delta f(x)$,
+and Taylor's formula $u(t)=u(0)+tu'(0)+\int_0^t(t-s)u''(s)\,\dd s$ gives $\abs{P_tf(x)-f(x)-t\Delta
+f(x)}\le\frac{t^2}2\sup\abs{\Delta^2f}$.
+\end{proof}
+
+The mean square error of $\hat\Delta_tf(x)$ is thus at most
+\[\frac{t^2}4\Big(\sup_L\abs{\Delta^2f}\Big)^2+\frac{G^2m2^{-m/2}}{\rho t(4\pi t)^{m/2}};\]
+the choice $t\propto\rho^{-2/(m+6)}$ balances the two terms and gives a root-mean-square error of
+order $\rho^{-2/(m+6)}$, at the intrinsic dimension $m$ whatever $d$. For records sampled uniformly from a compact Riemannian submanifold of $\R^d$, the suitably
+rescaled graph Laplacian converges pointwise to the Laplace--Beltrami operator as $N\to\infty$ and
+$t\to0$ suitably \cite{BelkinNiyogi2008} (for other densities the limit involves the density), and
+Singer \cite{Singer2006} found the same orders as above: a bias of order $t$ and a variance term of
+order $N^{-1/2}t^{-(1/2+m/4)}$, while the standard deviation in (b) is of order
+$\rho^{-1/2}t^{-(1/2+m/4)}$. Diffusion maps
+\cite{CoifmanLafon2006} renormalize the kernel by a power $\alpha$ of a density estimate; for
+$\alpha=1$ the limit is the Laplace--Beltrami operator regardless of the density, for
+$\alpha=\frac12$ a Fokker--Planck operator.
+
+\begin{example}[A graph Laplacian with numbers]\label{ex:highdim:graphlap}
+Let $m=2$, $\rho=10^6$ records per unit area on a plane $L$ in $\R^{1000}$, $f(z)=\cos z_1$ in
+orthonormal coordinates of $L$, $x=(\pi/4,0)$ and $t=0.01$. Then $f$ is $1$-Lipschitz, $\Delta^2f=f$
+and $P_tf(x)=e^{-t}\cos(\pi/4)$, so $\E\hat\Delta_tf(x)=-0.70358$ against $\Delta f(x)=-0.70711$: the
+bias $0.0035$ is below the bound $t/2$ of Proposition~\ref{prop:highdim:graphlap}(c). By (a) and
+$\E(\cos a-\cos(a+\sqrt tW))^2=1-e^{-t/2}$ for $a=\pi/4$, $W\sim\Nor(0,1)$, the standard deviation
+is $0.0141$, below the bound $0.0282$ of (b). In $1000$ simulated samples, with about $\rho\pi
+t\approx31\,416$ records within distance $\sqrt t$ of $x$, the estimate had mean $-0.70348$ and
+standard deviation $0.0142$. The bound on the mean square error is smallest at
+$t=(\pi\rho)^{-1/4}\approx0.0238$, where its root is $0.0168$.
+\end{example}
+
+Isomap \cite{Tenenbaum2000} estimates geodesic distances by shortest paths in a neighbourhood graph
+and then applies classical multidimensional scaling, which recovers a configuration from its
+distances. For a symmetric $n\times n$ matrix $D$ with zero diagonal let $B(D)=-\frac12C_nDC_n$,
+with the centring matrix $C_n=I_n-n^{-1}\mathbf 1\mathbf 1^\top$.
+
+\begin{proposition}[Classical scaling]\label{prop:highdim:mds}
+(a) If $D=(\norm{z_i-z_l}^2)_{i,l\le n}$ for points $z_1,\dots,z_n$ of a real Hilbert space, then
+$B(D)=(\ip{z_i-\bar z}{z_l-\bar z})_{i,l\le n}$, $\bar z=n^{-1}\sum_iz_i$; hence $B(D)\succeq0$ and
+$\rank B(D)=\dim\operatorname{span}\{z_i-\bar z:i\le n\}\le n-1$.
+
+(b) Conversely, if $B(D)=\sum_{j\le s}b_ja_ja_j^\top$ with $b_1\ge\dots\ge b_s>0$ and $a_1,\dots,
+a_s$ orthonormal, then the points $w_i=(b_j^{1/2}(a_j)_i)_{j\le s}\in\R^s$ satisfy
+$\norm{w_i-w_l}^2=D_{il}$ and $\sum_iw_i=0$. Hence $D$ is a matrix of squared Euclidean distances if
+and only if $B(D)\succeq0$, and then $\rank B(D)$ is the smallest dimension of a Euclidean space
+containing points with these distances.
+
+(c) Two families $z_1,\dots,z_n$ and $z_1',\dots,z_n'$ in real Hilbert spaces with the same matrix
+$D$ of squared distances differ by an isometry: there is a linear isometry $T$ of
+$\operatorname{span}\{z_i-\bar z\}$ onto $\operatorname{span}\{z'_i-\bar z'\}$ with
+$z_i'=\bar z'+T(z_i-\bar z)$ for all $i$.
+
+(d) In (b), for $r\le s$ the points $w^{(r)}_i=(b_j^{1/2}(a_j)_i)_{j\le r}$ minimize
+$\sum_{i,l}(B(D)_{il}-\ip{w_i}{w_l})^2$ over all $w_1,\dots,w_n\in\R^r$, with minimum
+$\sum_{r<j\le s}b_j^2$. If $D$ is as in (a), $w_i^{(r)}$ is the vector of coordinates of $z_i-\bar
+z$ in the principal subspace $E_r$ of Theorem~\ref{thm:highdim:pod}(b),(d), in the basis
+$\varphi_1,\dots,\varphi_r$.
+\end{proposition}
+
+\begin{proof}
+(a) $D=c\mathbf 1^\top+\mathbf 1c^\top-2\Gamma$ with $c_i=\norm{z_i}^2$ and $\Gamma=(\ip{z_i}
+{z_l})_{i,l}$; as $C_n\mathbf 1=0$, $B(D)=C_n\Gamma C_n$, and $(C_n\Gamma C_n)_{il}=\ip{\sum_a
+(C_n)_{ia}z_a}{\sum_b(C_n)_{lb}z_b}=\ip{z_i-\bar z}{z_l-\bar z}$. A Gram matrix is positive
+semi-definite, its kernel is that of $c\mapsto\sum_ic_i(z_i-\bar z)$, so its rank is the dimension
+of the span, and the $n$ vectors $z_i-\bar z$ sum to $0$.
+
+(b) The matrix with rows $w_i^\top$ is $W=[b_1^{1/2}a_1,\dots,b_s^{1/2}a_s]$, and $WW^\top=B(D)$.
+With the row means $\bar D_i=n^{-1}\sum_lD_{il}$ and $\bar D=n^{-2}\sum_{i,l}D_{il}$ we have
+$B(D)_{il}=-\frac12(D_{il}-\bar D_i-\bar D_l+\bar D)$, so $\norm{w_i-w_l}^2=B(D)_{ii}+B(D)_{ll}-
+2B(D)_{il}=D_{il}-\frac12(D_{ii}+D_{ll})=D_{il}$. As $B(D)\mathbf 1=0$, $\mathbf 1^\top a_j=
+b_j^{-1}\mathbf 1^\top B(D)a_j=0$, so $\sum_iw_i=0$. If points in $\R^k$ have the squared
+distances $D$, then $B(D)\succeq0$ and $\rank B(D)\le k$ by (a); with (b) this proves the
+equivalence and the minimality of $\rank B(D)$.
+
+(c) By (a) both centred families have the Gram matrix $B(D)$, so that for all $c\in\R^n$
+\[\Big\|\sum_ic_i(z_i-\bar z)\Big\|^2=c^\top B(D)c=\Big\|\sum_ic_i(z'_i-\bar z')\Big\|^2 .\]
+Hence $T(\sum_ic_i(z_i-\bar z))=\sum_ic_i(z'_i-\bar z')$ is well defined, linear, isometric and
+onto.
+
+(d) $\ip{w_i}{w_l}$ are the entries of a positive semi-definite matrix of rank at most $r$, and
+$B(D)$ has the singular values $b_1,\dots,b_s$; Theorem~\ref{thm:highdim:pod}(c) bounds the sum from
+below by $\sum_{r<j\le s}b_j^2$, attained by $\sum_{j\le r}b_ja_ja_j^\top$, the Gram matrix of the
+$w_i^{(r)}$. For $D$ as in (a), $B(D)$ is the Gram matrix of the centred snapshots $u_i-\bar u$,
+$u_i=z_i$, so $\varphi_j=b_j^{-1/2}\sum_i(a_j)_i(z_i-\bar z)$ in Theorem~\ref{thm:highdim:pod}(b),
+and $\ip{z_m-\bar z}{\varphi_j}=b_j^{-1/2}(B(D)a_j)_m=b_j^{1/2}(a_j)_m$.
+\end{proof}
+
+Part~(b) goes back to Young and Householder \cite{YoungHouseholder1938}; Torgerson
+\cite{Torgerson1952} made it a method of scaling, and Gower \cite{Gower1966} related it to
+principal components, which is (d). Shortest-path distances in a graph need not satisfy
+$B(D)\succeq0$; Isomap then uses the leading positive eigenvalues of $B(D)$. Locally linear embedding
+\cite{RoweisSaul2000} (preserving local reconstruction weights) is, like Isomap, documented mainly
+empirically.
+
+\begin{example}[Exact isometry, approximate isometry and non-Euclidean distances]\label{ex:highdim:mds}
+For $n$ orthonormal records, $D=2(\mathbf 1\mathbf 1^\top-I_n)$ and $B(D)=C_n$, of rank $n-1$; by
+Proposition~\ref{prop:highdim:mds}(b) an encoding that keeps all their distances exactly needs $n-1$
+coordinates, $999\,999$ for $n=10^6$, while $17\,763$ coordinates keep all squared distances within
+$\pm10\%$ with probability at least $1-10^{-6}$ (Example~\ref{ex:highdim:jlnumbers}). The path
+distances of the cycle with four vertices ($1$ between neighbours, $2$ between opposite vertices)
+give $D$ with entries $0$, $1$ and $4$, and $B(D)$ is the circulant matrix with first row
+$(0.75,0.25,-1.25,0.25)$ and eigenvalues $2,2,0,-1$: these distances are not Euclidean (vertices
+$2$ and $4$ would both be the midpoint of vertices $1$ and $3$, yet are at distance $2$). Keeping
+the two positive eigenvalues, as Isomap does, gives the points $w_i=(\sqrt2(a_1)_i,\sqrt2(a_2)_i)$
+at the corners of a square of circumradius $1$; the opposite distances $2$ are kept and the
+neighbouring distances become $\sqrt2$.
+\end{example}
 
 \Para{\thesection.9. Interpolation: least squares, the minimum-norm interpolator and double
 descent.} When $d\ge N$ a node can fit its records exactly and ``infer the rest'' by the
@@ -1333,22 +1801,33 @@ with probability at least $1-\delta$ once $d\ge L^4\log(n^2/\delta)/(2\varepsilo
 (Theorem~\ref{thm:highdim:concentration}(d)); at $\varepsilon=0.1$ even $n=10^{18}$ records, an
 exascale database, are encoded with $k=53\,289$ coordinates, whatever $d$. A matrix over $n$ nodes
 and $d$ features is completed from $32\max\{\mu_1^2,\mu_0\}r(n+d)\beta\log^2(2\max(n,d))$ random
-entries (Theorem~\ref{thm:highdim:completion}), and from no fewer than $r\max(n,d)$ by any method
-(Proposition~\ref{prop:highdim:completionnec}). In (R3) the guarantees hold conditionally on the
-random count $\mathsf n$, and a dimension chosen for an upper $(1-\delta')$-quantile of $\mathsf n$
-adds $\delta'$ to the failure probability. In (R4) arriving records are absorbed by the mergeable
+entries (Theorem~\ref{thm:highdim:completion}), from no fewer than $r\max(n,d)$ by any method
+(Proposition~\ref{prop:highdim:completionnec}), and from exactly $r(n+d-r)$ designed entries when
+it is generic, although no procedure overcomes coherence (Proposition~\ref{prop:highdim:cross}).
+In (R3) a Gaussian encoding fails with probability at most $\E[\mathsf n(\mathsf
+n-1)]e^{-kc_\varepsilon/2}$, the bound for $n=\lambda$ if the count is Poisson of mean $\lambda$, and
+heavy-tailed counts are handled through a quantile (Corollary~\ref{cor:highdim:randomcount}). In (R4) arriving records are absorbed by the mergeable
 sketches of Proposition~\ref{prop:highdim:merge}, and $k_t\ge2c_\varepsilon^{-1}\log(n_t^2t(t+1)/
 \delta)$ preserves the distances among the $n_t$ records present at time $t$, for all $t$
 simultaneously, with probability at least $1-\delta$ \cite[Corollary~8.9(c)]{FF1}. In (R5) no
 finite $k$ preserves the distances of an infinite orthonormal family
-(Theorem~\ref{thm:highdim:jl}(o)), and population statements such as
+(Theorem~\ref{thm:highdim:jl}(o)), while a continuum of records filling a $p$-dimensional affine
+subspace keeps all its distances, with probability at least $1-\delta$, under one Gaussian encoding
+with $k\ge24\varepsilon^{-2}(p\log9+\log(2/\delta))$ coordinates
+(Proposition~\ref{prop:highdim:gausssketch}(a)), and population statements such as
 Theorem~\ref{thm:highdim:pod}(a) take over. In (D1) least squares has risk $\sigma^2d/(N-d-1)$ and
 nonparametric regression the rate $N^{-2\beta/(2\beta+d)}$ (Theorem~\ref{thm:highdim:stone}). In
 (D2), $d/N\to\gamma$, a feature of strength $\theta$ is visible to principal components if and only
 if $\theta>\sqrt\gamma$ (Theorem~\ref{thm:highdim:bbp}), interpolation costs
 $\norm\beta^2(1-1/\gamma)+\sigma^2/(\gamma-1)$ for $\gamma>1$ (Theorem~\ref{thm:highdim:minnorm}),
 and sparsity replaces $d$ by $s\log(d-s)$ for the Lasso and by $k^2\log d$ for diagonal thresholding
-(Proposition~\ref{prop:highdim:diagthresh}). In (D3) random projections, proper orthogonal
-decomposition in $L^2(D;\R^3)$ and kernels on Hilbert spaces apply verbatim, functional data are
-treated in Section~\ref{sec:continuum}, and exact kernel methods cost $O(N^3)$ operations, the
-sketches $d(k+p)$ reals per node whatever the number of records.
+(Proposition~\ref{prop:highdim:diagthresh}), and for records near an $m$-dimensional set the errors
+of Propositions~\ref{prop:highdim:intrinsic} and~\ref{prop:highdim:graphlap} depend on $m$, not on
+$d$. In (D3) random
+projections, proper orthogonal decomposition in $L^2(D;\R^3)$, kernel principal components
+(Corollary~\ref{cor:highdim:kpca}) and classical scaling of Hilbert-space records
+(Proposition~\ref{prop:highdim:mds}) apply verbatim; kernel ridge regression fits the noise along
+$N_\lambda$ effective directions of an infinite-dimensional space
+(Proposition~\ref{prop:highdim:krrrisk}); functional data are treated in
+Section~\ref{sec:continuum}; and exact kernel methods cost $O(N^3)$ operations, the sketches
+$d(k+p)$ reals per node whatever the number of records.

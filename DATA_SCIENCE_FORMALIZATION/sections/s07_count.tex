@@ -344,7 +344,7 @@ accuracy.
 \begin{figure}[htbp]
 \centering
 \begin{tikzpicture}[x=0.36cm,y=12cm]
-\draw[->] (0,0.45) -- (31.5,0.45) node[below left] {$E$};
+\draw[->] (0,0.45) -- (31.5,0.45) node[right] {$E$};
 \draw[->] (0,0.45) -- (0,0.85) node[left] {$\bar x$};
 \foreach \e in {1,5,10,15,20,25,30} {\draw (\e,0.45) -- (\e,0.443) node[below] {\small $\e$};}
 \foreach \y in {0.5,0.6,0.7,0.8} {\draw (0,\y) -- (-0.3,\y) node[left] {\small $\y$};}
@@ -670,8 +670,8 @@ time-varying topologies and exhibit the trade-off between accuracy and number of
 Yuan, Ling and Yin \cite{YuanLingYin2016} show that decentralized gradient descent with a fixed step
 size converges to a neighbourhood of the optimum of size proportional to the step size, linearly in
 the strongly convex case, under a step condition of the form of Proposition~\ref{prop:count:dgd}(a);
-the proposition shows the bias exactly for quadratics, and the factor $1/(1-\lambda_2)$ makes it
-grow like $n^2$ on a cycle. Lian, Zhang, Zhang, Hsieh, Zhang and Liu \cite{Lian2017} show that
+the proposition shows the bias exactly for quadratics, and the factor $1/(1-\lambda_2)$ makes the
+bound of (c) grow like $n^2$ on a cycle. Lian, Zhang, Zhang, Hsieh, Zhang and Liu \cite{Lian2017} show that
 decentralized parallel stochastic gradient descent has total computational complexity comparable to
 its centralized counterpart while requiring much less communication on the busiest node: per round
 the coordinator of Table~\ref{tab:count:topologies} carries a load $2nd$, a node of the cycle $4d$.
@@ -909,20 +909,92 @@ cost $(1-\lambda)s^2/n$ of not knowing the centre, more observations per task re
 counts enter separately.
 \end{example}
 
-Baxter \cite{Baxter2000} models a learner embedded in an environment of related tasks and shows,
-under restrictions on the family of hypothesis spaces, that a hypothesis space that performs well on a
-sufficiently large number of training tasks also performs well on novel tasks of the same environment,
-with explicit bounds showing that learning multiple tasks can give much better generalization than
-learning a single task. Maurer, Pontil and Romera-Paredes \cite{MaurerPontilRomeraParedes2016} justify
-learning a shared representation from many tasks and derive, for half-space learning, the regime in
-which multitask representation learning is beneficial over independent task learning, as a function
-of the sample size, the number of tasks and the intrinsic dimension; we do not restate their bounds.
 Model-agnostic meta-learning \cite{Finn2017} learns an initialization from which a few gradient steps
 adapt to a new task; Proposition~\ref{prop:count:meta} is an exactly solvable instance of this
 mechanism, while the performance of the method on deep networks is an empirical finding. The
 empirical Bayes viewpoint, in which the prior is estimated from the many parallel problems, goes
 back to Robbins \cite{Robbins1956}; for large-scale inference with thousands of parallel nodes see
 Efron \cite{Efron2010}.
+
+Beyond the Gaussian model, the two counts meet in learning-to-learn bounds. Baxter \cite{Baxter2000}
+models a learner embedded in an environment of related tasks and shows, under restrictions on the
+family of hypothesis spaces, that a hypothesis space that performs well on a sufficiently large number
+of training tasks also performs well on novel tasks of the same environment, with explicit bounds
+showing that learning multiple tasks can give much better generalization than learning a single task.
+Maurer, Pontil and Romera-Paredes \cite{MaurerPontilRomeraParedes2016} justify learning a shared
+representation from many tasks and derive, for half-space learning, the regime in which multitask
+representation learning is beneficial over independent task learning, as a function of the sample
+size, the number of tasks and the intrinsic dimension; we do not restate their bounds. The next
+proposition is an elementary finite-class instance of this setting, with complete proofs, not a
+restatement of their results.
+
+\begin{proposition}[Multi-task learning and learning to learn with finite classes]\label{prop:count:l2l}
+Let $\Phi$ (representations) and $\mathcal G$ (heads) be finite nonempty sets with measurable losses
+$\ell_{\varphi,g}\colon\Zc\to[0,1]$, e.g.\ $\ell(g(\varphi(x)),y)$; let $Q$ (the \emph{environment}) be a
+probability measure on a measurable space $\mathsf T$ of tasks, $\tau\mapsto P_\tau$ a Markov kernel from
+$\mathsf T$ to $\Zc$, $\Risk_\tau(\varphi,g)=\int\ell_{\varphi,g}\,\dd P_\tau$ and $\delta\in(0,1)$. Let
+$\tau_1,\dots,\tau_n$ be \iid\ from $Q$ and, given them, let task $v\in[n]$ have $N$ samples \iid\ from
+$P_{\tau_v}$, independent across tasks, with empirical risks $\eRisk_v(\varphi,g)$.
+\begin{enumerate}
+\item[(a)] (Multi-task learning.) With probability at least $1-\delta$, for all $\varphi\in\Phi$ and
+$(g_v)_{v\le n}\in\mathcal G^n$, also for arbitrary fixed tasks,
+\[
+\Big|\frac1n\sum_{v=1}^n\big(\eRisk_v(\varphi,g_v)-\Risk_{\tau_v}(\varphi,g_v)\big)\Big|\le
+r_{\mathrm{mt}}=\sqrt{\frac{\log\abs{\mathcal G}}{2N}+\frac{\log\abs\Phi+\log(2/\delta)}{2nN}}.
+\]
+\item[(b)] (Learning to learn.) Let $\Risk_Q(\varphi)=\int\min_{g\in\mathcal G}\Risk_\tau(\varphi,g)\,
+Q(\dd\tau)$ (the \emph{transfer risk}), $\eRisk_Q(\varphi)=\frac1n\sum_v\min_g\eRisk_v(\varphi,g)$,
+$t_n=\sqrt{\log(2\abs\Phi/\delta)/(2n)}$ and $s_N=\sqrt{\log\abs{\mathcal G}/(2N)}$. With probability
+at least $1-\delta$, $-t_n-s_N\le\eRisk_Q-\Risk_Q\le t_n$ on $\Phi$, and then every minimizer
+$\hat\varphi$ of $\eRisk_Q$ has $\Risk_Q(\hat\varphi)\le\min_\Phi\Risk_Q+2t_n+s_N$.
+\item[(c)] (A new task.) If a new task $\tau_0\sim Q$ with $N_0$ samples \iid\ from $P_{\tau_0}$ is
+independent of the old data and $\hat g_0$ minimizes $\eRisk_0(\hat\varphi,\cdot)$ (ties broken in a
+fixed order), then $\E[\Risk_{\tau_0}(\hat\varphi,\hat g_0)\mid\text{old data}]\le\Risk_Q(\hat\varphi)+
+\sqrt{2\log(2\abs{\mathcal G})/N_0}$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+By Hoeffding's lemma \cite[Lemma~1.45]{FF2}, the centred mean $X$ of $N$ independent $[0,1]$-valued
+variables has $\E e^{\lambda X}\le e^{\lambda^2/(8N)}$ for $\lambda\in\R$, and $\Prob(\abs X\ge t)\le
+2e^{-2Nt^2}$ by the Azuma--Hoeffding inequality \cite[Lemma~1.46]{FF2} restated in the proof of
+Proposition~\ref{prop:count:mom}. If $X_1,\dots,X_m$ have this moment bound, then $\E\max_iX_i\le
+\sqrt{\log m/(2N)}$, by the computation of Lemma~\ref{lem:prelim:massart}: Jensen's inequality and
+$e^{\lambda\max_iX_i}\le\sum_ie^{\lambda X_i}$ give $e^{\lambda\E\max_iX_i}\le me^{\lambda^2/(8N)}$, so
+$\E\max_iX_i\le\log m/\lambda+\lambda/(8N)$ for $\lambda>0$; take $\lambda=\sqrt{8N\log m}$, or let
+$\lambda\to\infty$ if $m=1$.
+(a) Given the tasks, for fixed $\varphi$ and $(g_v)$ the left side is $\abs X$ for the centred mean of
+$nN$ independent $[0,1]$-valued losses, and $2e^{-2nNr_{\mathrm{mt}}^2}=\delta/(\abs\Phi\abs{\mathcal
+G}^n)$; take the union bound over the $\abs\Phi\abs{\mathcal G}^n$ choices.
+(b) The pairs formed by a task and its sample are \iid\ over $v$, hence so are the variables
+$Y_v(\varphi)=\min_g\eRisk_v(\varphi,g)\in[0,1]$, with mean $\mu(\varphi)$, say; by Azuma--Hoeffding and
+the union bound over $\Phi$, $\abs{\eRisk_Q-\mu}\le t_n$ on $\Phi$ with probability at least $1-\delta$.
+Given $\tau_1=\tau$, $\E[Y_1(\varphi)\mid\tau_1]\le\min_g\E[\eRisk_1(\varphi,g)\mid\tau_1]=
+\min_g\Risk_\tau(\varphi,g)$, and $\min_g\Risk_\tau(\varphi,g)-Y_1(\varphi)\le\max_g(\Risk_\tau(\varphi,g)
+-\eRisk_1(\varphi,g))$ has conditional expectation at most $s_N$; integrating over $\tau\sim Q$ gives
+$0\le\Risk_Q-\mu\le s_N$, hence the two-sided bound. For $\varphi^*\in\argmin\Risk_Q$,
+$\Risk_Q(\hat\varphi)\le\eRisk_Q(\hat\varphi)+t_n+s_N\le\eRisk_Q(\varphi^*)+t_n+s_N\le
+\Risk_Q(\varphi^*)+2t_n+s_N$.
+(c) Given the old data and $\tau_0$, let $X_g=\eRisk_0(\hat\varphi,g)-\Risk_{\tau_0}(\hat\varphi,g)$.
+Then $\Risk_{\tau_0}(\hat\varphi,\hat g_0)\le\min_g\Risk_{\tau_0}(\hat\varphi,g)+2\max_g\abs{X_g}$, and the
+maximal bound for the $2\abs{\mathcal G}$ variables $\pm X_g$ bounds the conditional expectation of
+$2\max_g\abs{X_g}$ by $2\sqrt{\log(2\abs{\mathcal G})/(2N_0)}$; integrate over $\tau_0\sim Q$.
+\end{proof}
+
+\begin{example}[Thirty bits of representation, five bits of head]\label{ex:count:l2l}
+Let $\abs\Phi=2^{30}$, $\abs{\mathcal G}=2^5$, $\delta=0.05$ and $N=N_0=500$. Learning $n$ tasks
+separately in $\Phi\times\mathcal G$ with a guarantee at all of them (the agnostic bound of
+Theorem~\ref{thm:prelim:finite} at level $\delta/n$) has radius $\sqrt{\log(2n\abs\Phi\abs{\mathcal
+G}/\delta)/(2N)}$, equal to $0.1804$ for $n=100$ and $0.2044$ for $n=10^6$; $r_{\mathrm{mt}}$ is $0.0609$
+for $n=100$ and decreases to $s_N=0.0589$: sharing the representation divides its cost by $n$. In (b),
+$2t_n+s_N=0.280$ for $n=10^3$ and $0.129$ for $n=10^4$ tasks; the new task adds $0.129$ by (c),
+whereas the argument of (c) gives $0.316$ for ERM over $\Phi\times\mathcal G$ on the new task alone,
+relative to its best pair. The representation is paid for by the tasks and the heads by the samples
+per task, and $s_N$ remains as $n\to\infty$, necessarily: if $\abs{\mathcal G}=2$ and under every task the losses of the two heads are
+independent fair coin flips, then $\Risk_Q(\varphi)=\frac12$, while $\eRisk_Q(\varphi)\to
+\E\min(\bar B_1,\bar B_2)$ almost surely, $\bar B_1,\bar B_2$ independent means of $N$ fair coin flips;
+the limit is $\frac14$ for $N=1$ and $0.4718$ for $N=100$, where $\frac12-s_{100}=0.4411$.
+\end{example}
 
 \Para{\thesection.7. Inputs with a variable number of nodes.} A learner that serves
 \emph{``DL-StarSystems of the n'th order''} \cite[p.~16]{FP} for every $n$ is a function on finite multisets of node
@@ -1166,7 +1238,7 @@ count-min and $k$-th minimum value sketches can moreover be merged across coordi
 counters of sketches with shared hash functions and by Proposition~\ref{prop:count:kmv}, and so can
 the Misra--Gries summary.
 
-\begin{algorithm}[htbp]
+\begin{algorithm}[tb]
 \caption{Reservoir sampling (Algorithm R)}\label{alg:count:reservoir}
 \KwIn{a stream $x_1,x_2,\dots$ of node records of unknown length; a sample size $k\ge1$; independent uniform random choices}
 \KwOut{after $t\ge k$ arrivals, a reservoir $R$ of $k$ records}
@@ -1178,7 +1250,7 @@ the Misra--Gries summary.
 \Return{$R$ (whenever queried)} $\square$
 \end{algorithm}
 
-\begin{algorithm}[htbp]
+\begin{algorithm}[tb]
 \caption{Misra--Gries summary with $k$ counters}\label{alg:count:mg}
 \KwIn{a stream $x_1,\dots,x_N$ of node identifiers; a number $k\ge1$ of counters}
 \KwOut{a set $T$ of at most $k$ identifiers with counters $\hat f_x$ ($\hat f_x=0$ for $x\notin T$)}
@@ -1463,10 +1535,10 @@ two-point lower bound.
 Let $\Xc=\{0,1\}$, $n\ge1$, $\varepsilon\in(0,1]$ with $n\varepsilon\ge1$, $k=\lceil1/\varepsilon\rceil$, and
 let $\bar x(D)$ be the mean of the records of $D$. Every $\varepsilon$-differentially private mechanism $M$
 with values in $\R$ satisfies
-\[
-\max_{D\in\{0,1\}^n}\Prob\Big(\abs{M(D)-\bar x(D)}\ge\frac k{2n}\Big)\ge\frac1{1+e^{k\varepsilon}}\ge\frac1{1+e^2},
-\qquad\max_{D\in\{0,1\}^n}\E\abs{M(D)-\bar x(D)}\ge\frac1{2(1+e^2)n\varepsilon},
-\]
+\begin{gather*}
+\max_{D\in\{0,1\}^n}\Prob\Big(\abs{M(D)-\bar x(D)}\ge\frac k{2n}\Big)\ge\frac1{1+e^{k\varepsilon}}\ge\frac1{1+e^2},\\
+\max_{D\in\{0,1\}^n}\E\abs{M(D)-\bar x(D)}\ge\frac1{2(1+e^2)n\varepsilon},
+\end{gather*}
 and $e^2$ may be replaced by $e$ when $1/\varepsilon$ is an integer. The Laplace mechanism of
 Theorem~\ref{thm:count:laplace}(d) has $\E\abs{M(D)-\bar x(D)}=\frac1{n\varepsilon}$ for every $D$; it is
 optimal up to the factor $2(1+e^2)<16.8$, and $2(1+e)<7.5$ when $1/\varepsilon$ is an integer.
@@ -1541,9 +1613,15 @@ $0.387$. In (R2) all bounds are explicit and uniform in $n$: the efficiency loss
 the bias $\sigma^2/m$ that no number of nodes removes, the client drift of order $(E-1)\eta$, the factor
 $\frac dk$ of random sparsification, the mixing time of order $n^2$ on a cycle against the lower bound
 $\operatorname{diam}(G)$ for every protocol, the exponents $n/8$ and $2n(p-\frac12)^2$, the excess
-$d(1-\lambda)s^2/n$ of meta-learning, the Rademacher bound $WB/\sqrt N$ free of set sizes, and the privacy errors
-$\sqrt2/(n\varepsilon)$ (central, optimal up to a constant factor by Proposition~\ref{prop:count:dplower})
-and $e^{\varepsilon/2}/(\sqrt n(e^\varepsilon-1))$ (local). In (R3), the results hold conditionally on $n$
+$d(1-\lambda)s^2/n$ of meta-learning and the rate $\sqrt{\log\abs\Phi/n}+\sqrt{\log\abs{\mathcal G}/N}$ of
+learning to learn (Proposition~\ref{prop:count:l2l}), the Rademacher bound $WB/\sqrt N$ free of set
+sizes, and the privacy errors $\sqrt2/(n\varepsilon)$ (central, optimal up to a constant factor by
+Proposition~\ref{prop:count:dplower}) and $e^{\varepsilon/2}/(\sqrt n(e^\varepsilon-1))$ (local). A
+guarantee at all $n$ nodes at once costs a factor $\log n$ under the square root: if node $v$ holds
+$N_v=km$ \iid\ observations of variance $\sigma_v^2$ with $k=\lceil8\log(n/\delta)\rceil$,
+Proposition~\ref{prop:count:mom}(a) and the union bound put all $n$ local medians of means within
+$2\sigma_v\sqrt{k/N_v}$ of their means with probability at least $1-\delta$, and $n$ tasks learned separately pay $\log(2n/\delta)$ under the square
+root (Example~\ref{ex:count:l2l}). In (R3), the results hold conditionally on $n$
 and are then averaged over its law: if the number $N$ of observers is Poisson with mean $\lambda$ and
 independent of their votes, Theorem~\ref{thm:count:majority}(a) and $\E s^N=e^{-\lambda(1-s)}$ bound the
 error of the majority vote, an empty vote counting as an error, by
@@ -1575,7 +1653,7 @@ sparsification are not.
 
 \begin{table}[htbp]
 \centering
-\small
+\footnotesize
 \begin{tabular}{|>{\raggedright\arraybackslash}p{3.7cm}|>{\raggedright\arraybackslash}p{5.9cm}|>{\raggedright\arraybackslash}p{4.0cm}|}
 \hline
 Result & Dependence on $n$ & Dependence on $d$\\
@@ -1590,7 +1668,7 @@ Compression, Prop.~\ref{prop:count:sparsify} & error $\frac{\sigma^2+(d/k-1)M^2}
 \hline
 Gossip, locality, Thm~\ref{thm:count:gossip}, Prop.~\ref{prop:count:locality} & cycle $\Theta(n^2\log\frac1\varepsilon)$ rounds; every protocol $\ge\operatorname{diam}G$, flooding $\lfloor\frac n2\rfloor$ on $C_n$; $K_n$ one round & $d$ reals per message\\
 \hline
-DGD, Prop.~\ref{prop:count:dgd} & bias $\le\frac{2(1+\kappa)\alpha\Gamma}{1-\lambda_2}=O(\alpha n^2)$ on a cycle & ---\\
+DGD, Prop.~\ref{prop:count:dgd} & bias $\le\frac{2(1+\kappa)\alpha\Gamma}{1-\lambda_2}=O(\alpha\Gamma n^2)$ on a cycle & ---\\
 \hline
 Median of means, Prop.~\ref{prop:count:mom} & failure $e^{-n/8}$; $c<n/4$ Byzantine nodes & $6\sqrt{\tr\Sigma/m}$, free of $d$\\
 \hline
@@ -1598,7 +1676,7 @@ Breakdown, Prop.~\ref{prop:count:breakdown} & median $\lfloor\frac{n+1}2\rfloor/
 \hline
 Votes, Thm~\ref{thm:count:majority} & $e^{-2n(p-1/2)^2}$; $\frac12\prod_v2\sqrt{p_v(1-p_v)}$; Poisson count: $e^{-\lambda(1-e^{-2(p-1/2)^2})}$ & ---\\
 \hline
-Meta-learning, Prop.~\ref{prop:count:meta} & $ds^2(\lambda+\frac{1-\lambda}n)$ & linear in $d$\\
+Meta-learning, Props.~\ref{prop:count:meta}, \ref{prop:count:l2l} & $ds^2(\lambda+\frac{1-\lambda}n)$; transfer $2t_n+s_N=O(\sqrt{\frac{\log\abs\Phi}n}+\sqrt{\frac{\log\abs{\mathcal G}}N})$ & linear in $d$; $\log\abs\Phi$, $\log\abs{\mathcal G}$\\
 \hline
 Sets, Thm~\ref{thm:count:deepsets}, Prop.~\ref{prop:count:poolrad} & $\Wass_1$: $n^{-1/d}$; mean pooling $B/\sqrt n$; $WB/\sqrt N$ & latent dimension $\ge nd$\\
 \hline

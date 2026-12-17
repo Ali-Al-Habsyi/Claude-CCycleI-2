@@ -103,9 +103,13 @@ Blahut--Arimoto type, is \cite[Proposition~2.50]{FF2}.
 \begin{example}[The lenses of \FP]\label{ex:lenses:kinds}
 A thermolens that reads a discretized temperature field $x\in\R^d$ through $m$ spectral channels with
 response vectors $\phi_1,\dots,\phi_m$ and detector noise is a linear measurement lens
-(Definition~\ref{def:lenses:lens}(b)). A thermolens \emph{``captured by HDR lens''} is the composition
-$\kappa_1\kappa_2$ of the thermolens $\kappa_1$ with a lens $\kappa_2$ that reads the image, i.e.\ a
-garbling of $\kappa_1$; by \cite[Theorem~2.9]{FF2} it is never sharper than $\kappa_1$. An
+(Definition~\ref{def:lenses:lens}(b)). A thermolens \emph{``captured by HDR lens''} \cite[p.~5]{FP} is
+the composition $\kappa_1\kappa_2$ of the thermolens $\kappa_1$ with a lens $\kappa_2$ that reads the
+image, i.e.\ a garbling of $\kappa_1$. By \cite[Definition~2.6]{FF2}, $\kappa_1$ is sharper than
+$\kappa_1\kappa_2$, so $\kappa_1\kappa_2$ is never strictly sharper than $\kappa_1$, and by
+\cite[Theorem~2.9]{FF2} reading through the HDR lens never lowers a Bayes risk below that of
+$\kappa_1$; the two lenses are
+Blackwell equivalent when, for instance, $\kappa_2$ is a measurable bijective recoding of the image. An
 indicator-measurement such as a thermostat with set point $t_0$ is the deterministic one-bit lens
 $\kappa(w,\cdot)=\delta_{\ind[w\ge t_0]}$ on $\mathcal W=\R$, and a pH reading is a monotone
 transformation of a concentration plus noise. A virtual data-collector over a virtual DataSpace is a
@@ -123,10 +127,11 @@ For $\Phi\in\R^{m\times d}$ and $\sigma>0$ let $\kappa_{\Phi,\sigma}(x,\cdot)=\N
 \item[(a)] If $\Phi'$ consists of a subset of the rows of $\Phi$, then $\kappa_{\Phi,\sigma}$ is sharper
 than $\kappa_{\Phi',\sigma}$.
 \item[(b)] If $0<\sigma\le\sigma'$, then $\kappa_{\Phi,\sigma}$ is sharper than $\kappa_{\Phi,\sigma'}$.
-\item[(c)] In both cases, for every prior law of $x$ and every loss, the Bayes risk based on the sharper
-lens is at most that based on the other one; for a prior $\Nor(0,\Sigma_0)$ with $\Sigma_0\succ0$, the
-posterior covariance $(\Sigma_0^{-1}+\sigma^{-2}\Phi^\top\Phi)^{-1}$ is nonincreasing in the Loewner order
-under both operations.
+\item[(c)] In both cases, for every prior law of $x$, every Polish action space and every measurable loss
+$L\ge0$, the Bayes risk based on the sharper lens is at most that based on the other one; for a prior
+$\Nor(0,\Sigma_0)$ with $\Sigma_0\succ0$, the posterior covariance
+$(\Sigma_0^{-1}+\sigma^{-2}\Phi^\top\Phi)^{-1}$ of the sharper lens is at most that of the other one in
+the Loewner order.
 \end{enumerate}
 \end{proposition}
 
@@ -295,7 +300,7 @@ the readings in the last column are ours.}
 
 \Para{Adaptive acquisition.} Through the navigation arrows, what a lens acquires at round $t$ depends
 on the data acquired before $t$, and the number of readings may itself depend on the data (the device
-observes and learns \emph{``until reached terminal criterion''}). Classical estimators then lose
+observes and learns \emph{``until reached terminal criterion''} \cite[p.~5]{FP}). Classical estimators then lose
 their properties, and logged acquisition probabilities restore them over a fixed horizon.
 
 \begin{proposition}[Adaptive acquisition: bias and its correction]\label{prop:lenses:adaptive}
@@ -375,8 +380,8 @@ $\mathsf{Learn}(\mathcal L_t)$ \quad (learn)\;
 $\hat\mu_a\leftarrow T^{-1}\sum_{t\le T}\ind[A_t=a]\,Y_t/\pi_t(a)$\;
 }
 \KwOut{the record $\mathcal L_T$, the learned state and the estimates $(\hat\mu_a)_{a\in\Ac}$, unbiased
-by Proposition~\ref{prop:lenses:adaptive}(b) whenever the potential readings satisfy its conditional
-mean condition} $\square$
+by Proposition~\ref{prop:lenses:adaptive}(b) whenever the potential readings satisfy its integrability
+and conditional-mean conditions and the fresh randomness makes \eqref{eq:lenses:propensity} hold} $\square$
 \end{algorithm}
 
 \Para{\thesection.3. Compressed sensing: lenses for sparse worlds.} If the world state is a vector
@@ -450,9 +455,10 @@ at most $2s$ nonzero entries, we could split its support into disjoint sets $S,S
 a contradiction; Proposition~\ref{prop:lenses:spark}(a) then gives $m\ge2s$.
 \end{proof}
 
-The equivalence and its stable versions are due to the analysis of best $s$-term approximation in
-\cite{CohenDahmenDeVore2009}; see \cite{FoucartRauhut2013} for a systematic treatment. In
-\cite{CohenDahmenDeVore2009} it is also shown that the $\ell_2$ analogue of instance optimality, with
+The null space property and its stable versions are studied in connection with best $s$-term
+approximation and instance optimality in \cite{CohenDahmenDeVore2009}; see \cite{FoucartRauhut2013}
+for a systematic treatment and for the history of the equivalence. In \cite{CohenDahmenDeVore2009} it
+is also shown that the $\ell_2$ analogue of instance optimality, with
 $\sigma_s(x)_2$ in place of $\sigma_s(x)_1/\sqrt s$, forces a number of measurements proportional to
 $d$. Stability under noise is governed by a stronger, metric property of the lens.
 
@@ -476,20 +482,23 @@ see \cite{FoucartRauhut2013} for refinements. We do not reproduce the proof.
 \end{theorem}
 
 In \eqref{eq:lenses:rip} the lens is sharpened in exactly the two ways of
-Proposition~\ref{prop:lenses:sharpen}: less noise lowers $\varepsilon$, and more measurements lower the
-restricted isometry constants of random lenses. Random Gaussian lenses have the property with an
-almost minimal number of measurements: by \cite{Baraniuk2008}, for every $\delta\in(0,1)$ there are
-constants $c_1,c_2>0$ depending only on $\delta$ such that a matrix $\Phi\in\R^{m\times d}$ with
-\iid\ $\Nor(0,1/m)$ entries satisfies $\delta_k(\Phi)\le\delta$ with probability at least
-$1-2e^{-c_2m}$ whenever $k\le c_1m/\log(d/k)$ (we do not reproduce the proof). With $k=2s$ and
-$\delta<\delta_\ast$, a number of Gaussian measurements of order $s\log(d/s)$ therefore yields
+Proposition~\ref{prop:lenses:sharpen}: less noise lowers $\varepsilon$, and more measurements make
+small restricted isometry constants of random lenses attainable with high probability. Random Gaussian
+lenses have the property with an almost minimal number of measurements: by the union-bound argument of
+\cite{Baraniuk2008}, for every $\delta\in(0,1)$ there are constants $c_1,c_2>0$ depending only on
+$\delta$ such that a matrix $\Phi\in\R^{m\times d}$ with \iid\ $\Nor(0,1/m)$ entries satisfies
+$\delta_k(\Phi)\le\delta$ with probability at least $1-2e^{-c_2m}$ whenever $k\le c_1m/\log(ed/k)$
+(whether the restricted isometry inequality is written with or without squares does not matter here:
+the two forms differ by a change of $\delta$, which changes only the constants; we do not reproduce the
+proof). With $k=2s$ and $\delta<\delta_\ast$, a number of Gaussian
+measurements of order $s\log(ed/s)$ therefore yields
 \eqref{eq:lenses:rip} simultaneously for all $x\in\R^d$ with probability close to one. This order cannot
 be improved for stable recovery: for every $C>0$ there is $c_C>0$ such that, if a matrix
 $\Phi\in\R^{m\times d}$ and a decoder $\Delta$ satisfy $\norm{x-\Delta(\Phi x)}_2\le C\sigma_s(x)_1/\sqrt s$
 for all $x\in\R^d$, then $m\ge c_Cs\log(ed/s)$, in the range of $s$ stated in \cite{FoucartRauhut2013},
 where the bound is derived from the Gelfand widths of $\ell_1$-balls; we do not reproduce the proof.
 Exact recovery of the $s$-sparse vectors alone needs only $m=2s$ (Proposition~\ref{prop:lenses:spark}),
-so stability costs the factor $\log(ed/s)/2$.
+so stability costs a factor of order $\log(ed/s)$.
 
 \Para{Phase transitions.} For Gaussian lenses, $\ell_1$ recovery changes from failure to success within
 a narrow window of measurement numbers. For a closed convex cone $C\subseteq\R^d$ let $\delta(C)=\E
@@ -500,12 +509,17 @@ Tropp \cite{AmelunxenLotzMcCoyTropp2014} proved: for every $\eta\in(0,1)$ there 
 (explicit in the source) such that, if $\Phi\in\R^{m\times d}$ has \iid\ standard Gaussian entries and
 $x\in\R^d$ is fixed, basis pursuit with data $y=\Phi x$ has $x$ as its unique solution with probability
 at most $\eta$ when $m\le\delta(\mathcal D(x))-a_\eta\sqrt d$, and with probability at least $1-\eta$ when
-$m\ge\delta(\mathcal D(x))+a_\eta\sqrt d$. For $s$-sparse $x$ the statistical dimension depends only on
-$s$ and $d$ and is computed in the source by a one-dimensional minimization; we do not reproduce the
-proofs. Donoho and Tanner \cite{DonohoTanner2009} observed in extensive experiments that the location of
-this transition is the same for many non-Gaussian random lenses; this universality is an empirical
-finding there. Section~\ref{sec:highdim} uses these transitions for convex recovery problems in high
-dimension.
+$m\ge\delta(\mathcal D(x))+a_\eta\sqrt d$. The source states this for the minimization of any proper
+convex function in place of the $\ell_1$ norm, with the descent cone of that function at $x$ in place of
+$\mathcal D(x)$; for the nuclear norm on $\R^{d_1\times d_2}\cong\R^{d_1d_2}$ it locates the number
+of Gaussian measurements at which the recovery of a low-rank matrix switches from failure to success.
+For $x$ with exactly $s$ nonzero entries, $\mathcal D(x)$ depends only on the support and the signs of
+$x$, so by the symmetries of the $\ell_1$ norm and of the Gaussian law $\delta(\mathcal D(x))$ depends
+only on $s$ and $d$; the source approximates it, with an explicit error bound, by a one-dimensional
+minimization. We do not reproduce the proofs. Donoho and Tanner \cite{DonohoTanner2009} observed in
+extensive experiments that the location of this transition is the same for many non-Gaussian random
+lenses; this universality is an empirical finding there. The statistical relatives of these recovery
+problems, sparse regression and low-rank matrix completion, are treated in Section~\ref{sec:highdim}.
 
 \begin{example}[Sparse lenses with numbers]\label{ex:lenses:cs}
 For $d=3$, $s=1$ and $\Phi=\bigl(\begin{smallmatrix}1&0&1\\0&1&1\end{smallmatrix}\bigr)$, the kernel is
@@ -513,7 +527,8 @@ spanned by $v=(1,1,-1)$, and $\abs{v_i}=1<2=\sum_{j\ne i}\abs{v_j}$ for every $i
 Theorem~\ref{thm:lenses:nsp} every $1$-sparse vector is recovered by basis pursuit. For instance,
 $x=(0,0,2)$ gives $y=(2,2)$, the feasible points are $x+tv=(t,t,2-t)$, and $\norm{x+tv}_1=2\abs t+\abs{2-t}
 >2$ for $t\ne0$. With one measurement, $\Phi=(1\ 1\ 1)$ and $m=1<2s$, recovery fails as in
-Proposition~\ref{prop:lenses:spark}(a): $x=(1,0,0)$ and $z=(\frac12,\frac12,0)$ have the same reading and
+Proposition~\ref{prop:lenses:spark}(a): $x=(1,0,0)$ and $x'=(0,1,0)$ are $1$-sparse with the same reading,
+and basis pursuit does not single out $x$, since $z=(\frac12,\frac12,0)$ has the same reading and
 $\norm z_1=\norm x_1=1$. For $d=1000$ and $s=10$, exact recovery needs $2s=20$ measurements, stable
 recovery needs a multiple of $s\log(ed/s)=56.05$ measurements, and without the sparsity of the world
 $d=1000$ measurements are needed for identifiability (Proposition~\ref{prop:lenses:identify} below).
@@ -674,12 +689,15 @@ $M(\xi)=\sum_{k\le D+1}w_kf(x_k)f(x_k)^\top$ with weights $w_k\ge0$ summing to o
 \delta_{x_k}$ is the required design.
 \end{proof}
 
-For optimal designs, whose information matrices lie on the boundary of the set of information matrices,
-$p(p+1)/2$ support points suffice \cite{Pukelsheim2006}. Part (iii) bounds the maximal information gain
+For D-, A- and E-optimal designs, whose information matrices lie on the boundary of the compact convex
+set $\conv\mathcal S$ of information matrices (otherwise $M+\varepsilon I_p$ would be a better
+information matrix for small $\varepsilon>0$), $p(p+1)/2$ support points suffice \cite{Pukelsheim2006}.
+Part (iii) bounds the maximal information gain
 $\gamma_T$ of the linear kernel $k(x,x')=x^\top x'$ on the unit ball of $\R^d$, the quantity that
 governs the regret of GP-UCB \cite{Srinivas2010} (Section~\ref{sec:config}): with $\tau=1$,
-$\gamma_T\le\min\{\frac d2\log(1+T/(d\sigma^2)),\frac T2\log(1+\sigma^{-2})\}$, with equality for $T\le d$ and
-for $d\mid T$. Algorithm~\ref{alg:lenses:greedy} implements the greedy design of part (ii); its update
+$\gamma_T\le\min\{\frac d2\log(1+T/(d\sigma^2)),\frac T2\log(1+\sigma^{-2})\}$, with equality for $T\le d$ and,
+when the $T$ readings may be taken at repeated points as in part (iii), for $d\mid T$.
+Algorithm~\ref{alg:lenses:greedy} implements the greedy design of part (ii); its update
 is the Sherman--Morrison formula $(\Sigma^{-1}+\sigma^{-2}xx^\top)^{-1}=\Sigma-\Sigma xx^\top\Sigma/(\sigma^2+
 x^\top\Sigma x)$, and the gain of a reading is increasing in $x_g^\top\Sigma_Ax_g$. Greedy sensor placement
 in Gaussian processes, with guarantees of this kind, is developed in \cite{KrauseGuestrin2005,
@@ -733,15 +751,15 @@ rows span $\R^4$, i.e.\ if and only if $n_1,\dots,n_K$ do not lie in a common af
 pulsars are needed, and three suffice for $r$ when $b$ is known and $n_1,n_2,n_3$ are linearly
 independent. For the four directions $n_k=(\pm1,\pm1,\pm1)/\sqrt3$ with an even number of minus signs
 (a regular tetrahedron), $\sum_kn_k=0$ and $\sum_kn_kn_k^\top=\frac43I_3$, so with independent noises of
-variance $\sigma^2$ the least-squares estimator of $r$ has covariance $\frac34c^2\sigma^2I_3$, whatever the
-offset $b$.
+variance $\sigma^2$ the least-squares estimator of $r$, with $b$ estimated jointly, has covariance
+$\frac34c^2\sigma^2I_3$, the same as when $b$ is known: the design is orthogonal.
 \end{example}
 
 \begin{example}[Designs with numbers]\label{ex:lenses:design}
 Let $d=3$, $T=6$ and $\tau=\sigma=1$, so $c=1$. The bound \eqref{eq:lenses:igbound} is
 $\min\{\frac32\log3,3\log2\}=\min\{1.648,2.079\}=1.648$ nats, attained by reading each coordinate
 twice; reading the first coordinate six times gives only $\frac12\log7=0.973$ nats, and every sequential
-design, however clever, stays below $1.648$ nats. For $T=2$ the bound is $\min\{\frac32\log\frac53,
+design, however clever, cannot exceed $1.648$ nats. For $T=2$ the bound is $\min\{\frac32\log\frac53,
 \log2\}=\min\{0.766,0.693\}=0.693$ nats, attained by two orthonormal readings.
 \end{example}
 
@@ -829,10 +847,13 @@ first inequality in \eqref{eq:lenses:passive}; the second follows from $\log\fra
 \frac{u^k}k\le\frac u{1-u}$ for $u\in[0,1)$, and the third from $1-3\varepsilon\ge\frac12$.
 \end{proof}
 
-The active learner thus needs $O(\log(1/\varepsilon)+\log\log(1/\delta))$ labels, against
-$\Omega(\varepsilon^{-1}\log(1/\delta))$ for every passive learner. Binary search is optimal among learners
-with binary answers, and answers with more than two values shorten the search exactly by the factor
-$\log_2q$, our reading of \emph{``more information than mere binary encoding''} \cite[p.~5]{FP}.
+For $\delta\le1/e$ the active learner thus needs $O(1+\log(1/\varepsilon)+\log\log(1/\delta))$ labels,
+against $\Omega(\varepsilon^{-1}\log(1/\delta))$ for every passive learner when $\varepsilon\le\frac16$ and
+$\delta\le\frac14$ (then $\log\frac1{2\delta}\ge\frac12\log\frac1\delta$ in \eqref{eq:lenses:passive}).
+Among deterministic learners with binary answers that identify the labels of the whole pool, binary
+search is optimal (Lemma~\ref{lem:lenses:tree}), and answers with $q$ values shorten the search by the
+factor $\log_2q$, up to rounding, our reading of \emph{``more information than mere binary encoding''}
+\cite[p.~5]{FP}.
 
 \begin{lemma}[Decision-tree counting]\label{lem:lenses:tree}
 Let $\Lambda$ be a set of $L\ge1$ elements and $q\ge2$. Consider a deterministic procedure that asks
@@ -871,8 +892,10 @@ For thresholds under a continuous $F$ this gives $t\ge\log_2\bigl((1-\delta)(\lf
 
 \begin{proof}
 Let $\omega$ collect the pool and the internal randomization; its law does not depend on the target.
-For fixed $\omega$ the learner is a deterministic procedure with at most $2^t$ answer words, hence at
-most $2^t$ distinct outputs as the target ranges over $h_1,\dots,h_K$. An output $h$ with
+For fixed $\omega$ the learner is a deterministic procedure whose complete answer words form a
+prefix-free set of binary words of length at most $t$ (whether to stop is decided from the answers so
+far), so there are at most $2^t$ of them, hence at most $2^t$ distinct outputs as the target ranges over
+$h_1,\dots,h_K$. An output $h$ with
 $P_X(h\ne h_i)\le\varepsilon$ and $P_X(h\ne h_j)\le\varepsilon$ would give $P_X(h_i\ne h_j)\le2\varepsilon$, so each
 output is $\varepsilon$-good for at most one target, and at most $2^t$ targets are learned for each $\omega$.
 Integrating over $\omega$, $\sum_{i\le K}\Prob_i(\Risk(\hat h)\le\varepsilon)\le2^t$, while the left side is at
@@ -907,15 +930,19 @@ Hence some target has $\E\Risk(\hat h)\ge(D-t)/(2D)$, while $\Prob(\Risk(\hat h)
 $\Risk\le1$ give $\E\Risk(\hat h)\le\varepsilon+\delta$.
 \end{proof}
 
-Under the uniform distribution on the unit sphere, a margin-based active learner learns homogeneous
-halfspaces in $\R^d$ in the realizable case with a number of labels of order $d\log(1/\varepsilon)$ up to
-logarithmic factors \cite{BalcanBroderZhang2007}, against order $d/\varepsilon$ examples for passive
-learning \cite{EhrenfeuchtHaussler1989}. In general, the algorithm of Cohn, Atlas and Ladner
+Under the uniform distribution on the unit ball (for homogeneous halfspaces equivalently on the unit
+sphere), a margin-based active learner learns homogeneous halfspaces in $\R^d$ in the realizable case
+with a number of labels of order $d\log(1/\varepsilon)$ up to logarithmic factors
+\cite{BalcanBroderZhang2007}, whereas a passive learner of a class of VC dimension $d$ (such as the
+homogeneous halfspaces in $\R^d$) needs, in the worst case over the marginal law and the target, a
+number of examples of order $(d+\log(1/\delta))/\varepsilon$ \cite{EhrenfeuchtHaussler1989}.
+In general, the algorithm of Cohn, Atlas and Ladner
 \cite{CohnAtlasLadner1994} requests the label of a pool point only if it lies in the \emph{disagreement
 region} $\mathrm{DIS}(V)=\{x:\exists h,h'\in V,\ h(x)\ne h'(x)\}$ of the current version space $V$ of
 hypotheses consistent with the labels so far, and infers all other labels. Its label complexity is
-controlled by the \emph{disagreement coefficient} $\theta(\varepsilon)=\sup_{r>\varepsilon}P_X(\mathrm{DIS}(
-B(h_{a^\ast},r)))/r$, $B(h,r)=\{h'\in\Hc:P_X(h'\ne h)\le r\}$: in the realizable case the number of
+controlled by the \emph{disagreement coefficient} $\theta(\varepsilon)=\max\{1,\sup_{r>\varepsilon}
+P_X(\mathrm{DIS}(B(h^\ast,r)))/r\}$ of the target $h^\ast$, where $B(h,r)=\{h'\in\Hc:P_X(h'\ne h)\le
+r\}$: in the realizable case the number of
 requests is bounded by $\theta(\varepsilon)$ times a factor polynomial in the VC dimension, $\log(1/\varepsilon)$
 and $\log(1/\delta)$, given explicitly in \cite{Hanneke2014}. For thresholds under a continuous $F$,
 $\mathrm{DIS}(B(h_{a^\ast},r))$ is an interval of $P_X$-probability at most $2r$, so $\theta(\varepsilon)\le2$.
@@ -930,9 +957,9 @@ For $\varepsilon=0.01$ and $\delta=0.05$, Algorithm~\ref{alg:lenses:bisect} draw
 \lceil299.57\rceil=300$ unlabeled points and requests at most $\lceil\log_2301\rceil=9$ labels (as
 $2^8=256<301\le512$). Every passive learner needs $N\ge\log10/\log(1/0.97)=75.6$, i.e.\ at least $76$
 labels, by \eqref{eq:lenses:passive}, and every active learner needs at least $6$ labels by
-Lemma~\ref{lem:lenses:packing}, since $(1-\delta)(\lfloor1/(3\varepsilon)\rfloor+1)=0.95\cdot34=32.3>2^5$. An
-arbitrary consistent output requires the pool size $\lceil100\log40\rceil=369$ of
-Theorem~\ref{thm:lenses:active}(b). For uniform $P_X$ the proof shows that the failure probability
+Lemma~\ref{lem:lenses:packing}, since $(1-\delta)(\lfloor1/(3\varepsilon)\rfloor+1)=0.95\cdot34=32.3>2^5$. The
+guarantee of Theorem~\ref{thm:lenses:active}(b) for arbitrary consistent outputs asks for the pool size
+$\lceil100\log40\rceil=369$. For uniform $P_X$ the proof shows that the failure probability
 equals $(1-\varepsilon)^M=0.0490$ for every $a^\ast<1-\varepsilon$ and vanishes for $a^\ast\ge1-\varepsilon$; for
 $a^\ast$ drawn uniformly it is $0.99\cdot0.0490=0.0486$, and a simulation of
 Algorithm~\ref{alg:lenses:bisect} over $200000$ such runs gave $0.0488$ (standard error $0.0005$).
@@ -1047,14 +1074,17 @@ i.e.\ $958$ orderings, whereas the exact computation needs only the $3!=6$ order
 estimate matters for large $n$. All values were checked by exact rational computation.
 \end{example}
 
-\Para{Explainability.} For a model $f\colon\R^d\to\R$, an input $x$ and a random input $X$, the
-\emph{observational feature game} on the features $N=[d]$ is $v_x(S)=\E[f(X)\mid X_S=x_S]$, and the
+\Para{Explainability.} For a model $f\colon\R^d\to\R$, an input $x$ and a random input $X$ (all
+expectations below assumed finite), the \emph{observational feature game} on the features $N=[d]$ is
+$v_x(S)=\E[f(X)\mid X_S=x_S]$, and the
 \emph{interventional game} is $v_x^{\mathrm{int}}(S)=\E f(x_S,X_{S^c})$, with $X_{S^c}$ drawn from its
 marginal law. Theorem~\ref{thm:lenses:shapley} applied to either game gives the unique attribution of
 $f(x)-\E f(X)$ to the features satisfying the axioms; Shapley values of feature games are the SHAP
 attributions of \cite{LundbergLee2017}. The attribution depends on the game. Let $X_1=X_2\sim\Nor(0,1)$
-(a feature read twice) and $f(x)=x_1$. The observational game has $v_x(\emptyset)=0$ and $v_x(\{1\})=
-v_x(\{2\})=v_x(\{1,2\})=x_1$, so $\varphi=(\frac{x_1}2,\frac{x_1}2)$; the interventional game has
+(a feature read twice) and $f(x)=x_1$. For an input with $x_1=x_2$ (the only inputs that occur), and
+with the conditional laws $\Law(X\mid X_j=x_j)=\delta_{(x_j,x_j)}$, the observational game has
+$v_x(\emptyset)=0$ and $v_x(\{1\})=v_x(\{2\})=v_x(\{1,2\})=x_1$, so $\varphi=(\frac{x_1}2,\frac{x_1}2)$; the
+interventional game has
 $v^{\mathrm{int}}_x(\{2\})=\E X_1=0$, so $\varphi=(x_1,0)$. Both are Shapley values of legitimate games, and a
 statement on the importance of a feature has a meaning only relative to the game chosen.
 
@@ -1135,8 +1165,12 @@ $\Risk_Q(\hat h)\le\eRisk_w(\hat h)+u_0\le\eRisk_w(h^\ast)+u_0\le\Risk_Q(h^\ast)
 
 The shift costs the factor $(1+\chi^2(Q_X\Vert P_X))^{1/2}$ in the leading term, that is, the
 \emph{effective sample size} is $N/(1+\chi^2(Q_X\Vert P_X))$. For instance, $\abs\Hc=100$, $\delta=0.05$,
-$N=10^4$, $\chi^2=1$ and $\bar w=10$ give $L=\log4000=8.294$ and $u_0=0.0576+0.0055=0.0631$, against
-$\sqrt{L/(2N)}=0.0204$ for unweighted data without shift (Theorem~\ref{thm:prelim:finite}).
+$N=10^4$, $\chi^2=1$ and $\bar w=10$ give $L=\log4000=8.294$ and $u_0=0.0576+0.0055=0.0631$. Without
+shift ($w\equiv1$, $\chi^2=0$, $\bar w=1$) the same bound is $0.0407+0.0006=0.0413$, so the shift costs
+the factor $\sqrt2$ in the leading term; Hoeffding's inequality for unweighted data without shift gives
+$\sqrt{L/(2N)}=0.0204$ (Theorem~\ref{thm:prelim:finite}), the remaining factor $2$ being the price of the
+crude bound $\E Z_i^2\le V$, which is $1$ for $w\equiv1$, whereas a loss with values in $[0,1]$ has
+variance at most $\frac14$.
 
 \Para{The oculary and the landscape.} By \cite[Proposition~3.46(b)]{FF2}, a lens moving with velocity
 $v$ over a landscape that moves with velocity $u$ reads exactly what a lens moving with velocity $v-u$
@@ -1152,9 +1186,10 @@ two movements of \FP\ is an analogy. Weighting corrects only the first.
 \begin{enumerate}
 \item[(a)] Under covariate shift with $Q_X\ll P_X$, $\E\,\eRisk_w(h)=\Risk_Q(h)$ for every $h$ and every
 loss $\ell\ge0$, where $\eRisk_w$ is the weighted empirical risk of Proposition~\ref{prop:lenses:covshift}.
-\item[(b)] Let $Q$ and $Q'$ be laws with $Q_X=Q'_X\ll P_X$, and let $T=t((X_i,Y_i)_{i\le N},w,U)$ be any
-integrable estimator computed from a sample of $P$, the weight function $w=\dd Q_X/\dd P_X$ and an
-independent randomization $U$. Then $T$ has the same law whether the target is $Q$ or $Q'$, and
+\item[(b)] Let $Q$ and $Q'$ be laws with $Q_X=Q'_X\ll P_X$, let $w=\dd Q_X/\dd P_X$, and let
+$T=t((X_i,Y_i)_{i\le N},U)$ be any integrable estimator computed from a sample of $P$ and an independent
+randomization $U$ by a measurable map $t$ that may depend on $w$. Then $T$ has the same law whether the
+target is $Q$ or $Q'$, and for every $h$ with $\Risk_Q(h),\Risk_{Q'}(h)<\infty$,
 $\max\{\abs{\E T-\Risk_Q(h)},\abs{\E T-\Risk_{Q'}(h)}\}\ge\frac12\abs{\Risk_Q(h)-\Risk_{Q'}(h)}$.
 \item[(c)] For $\Xc=\Yc=\{0,1\}$, $P$ with $X\sim\Ber(\frac12)$ and $Y=X$, and $Q$ with $X\sim\Ber(\frac12)$ and
 $Y=1-X$, the weight is $w\equiv1$; for $h(x)=x$ and the $0$--$1$ loss the weighted empirical risk is $0$
@@ -1164,7 +1199,7 @@ for every sample, whereas $\Risk_Q(h)=1$ and $\Risk_P(h)=0$.
 
 \begin{proof}
 (a) is Lemma~\ref{lem:lenses:iw}(a) applied to each summand. (b) The sample has the law $P^{\otimes N}$ and
-$w$ is the same function under both targets, so $T$ has the same law, and the triangle inequality gives
+$w$, hence $t$, is the same under both targets, so $T$ has the same law, and the triangle inequality gives
 $\abs{\Risk_Q(h)-\Risk_{Q'}(h)}\le\abs{\E T-\Risk_Q(h)}+\abs{\E T-\Risk_{Q'}(h)}$. (c) Both marginals are
 $\Ber(\frac12)$, so $w\equiv1$; under $P$, $h(X_i)=Y_i$ for all $i$, while under $Q$, $h(X)\ne Y$ always.
 Part (b) with $Q'=P$ shows that every estimator errs by at least $\frac12$ for one of the two targets.
@@ -1206,8 +1241,9 @@ The factor $2$ in $d_{\Hc\Delta\Hc}$ follows \cite{BenDavid2010}; with the supre
 $\frac12$ in \eqref{eq:lenses:domain} becomes $1$. In \cite{BenDavid2010} it is also shown that, when
 $\Hc\Delta\Hc$ has finite VC dimension, $d_{\Hc\Delta\Hc}$ can be estimated from finite unlabeled samples
 of the two settings, by training a classifier to tell them apart: a setting-distance that is learned.
-If $\lambda^\ast$ is large, no hypothesis is good in both settings and no anchoring is possible. For
-losses that are $L$-Lipschitz in the data point, $\abs{\Risk_{P}(h)-\Risk_{Q}(h)}\le L\,\Wass_1(P,Q)$
+If $\lambda^\ast$ is large, no hypothesis of $\Hc$ is good in both settings, and the bound certifies no
+anchoring. For losses that are $L$-Lipschitz in the data point and laws $P,Q$ with finite first moments,
+$\abs{\Risk_{P}(h)-\Risk_{Q}(h)}\le L\,\Wass_1(P,Q)$
 \cite[Proposition~2.61(a)]{FF2}, \cite[Proposition~2.50(a)]{FF1}, sharp by the Kantorovich--Rubinstein
 duality \cite{Villani2009}; along a ladder of settings $P_0,\dots,P_m$ the distances add
 \cite[Proposition~2.50(c)]{FF1}, our reading of \emph{``Simple settings will serve as foundations for
@@ -1225,8 +1261,8 @@ Let $\ell\ge0$ be a measurable loss.
 \begin{enumerate}
 \item[(a)] Let $(P_\zeta)_{\zeta\in\Xi}$ be a Markov kernel from a measurable space $\Xi$ of simulator
 parameters to laws on $\Zc=\Xc\times\Yc$, let $\mu\in\Pc(\Xi)$, and let $P_\mu=\int P_\zeta\,\mu(\dd\zeta)$.
-Then $\Risk_{P_\mu}(h)=\int\Risk_{P_\zeta}(h)\,\mu(\dd\zeta)$; consequently, if $\Risk_{P_\mu}(h)\le\varepsilon$,
-then $\mu(\{\zeta:\Risk_{P_\zeta}(h)>\varepsilon/\eta\})\le\eta$ for every $\eta\in(0,1]$.
+Then $\Risk_{P_\mu}(h)=\int\Risk_{P_\zeta}(h)\,\mu(\dd\zeta)$; consequently, if $\Risk_{P_\mu}(h)\le\varepsilon$
+with $\varepsilon>0$, then $\mu(\{\zeta:\Risk_{P_\zeta}(h)>\varepsilon/\eta\})\le\eta$ for every $\eta\in(0,1]$.
 \item[(b)] Let $A\subseteq\Zc$ be measurable with $p=P(A)\in(0,1)$, $r>0$, $w_r=r\ind_A+\ind_{A^c}$, and let
 $P^{(r)}=w_rP/\E_Pw_r$ amplify $A$ by the factor $r$. Then
 \[
@@ -1252,7 +1288,8 @@ numerator and denominator divided by $N$ converge a.s.\ by the strong law of lar
 claim is Lemma~\ref{lem:lenses:iw}(d) with $\varphi=\mathrm{id}$ and $\mathsf w=w_r$.
 \end{proof}
 
-Amplification changes the target of empirical risk minimization. With $Y=\ind_A(X)$ and the squared loss,
+Amplification changes the target of empirical risk minimization. With $A=A_{\Xc}\times\Yc$ for a
+measurable $A_{\Xc}\subseteq\Xc$, labels $Y=\ind_{A_{\Xc}}(X)$ and the squared loss,
 the best constant predictor is $P(A)=p$ under $P$ and $rp/(rp+1-p)$ under $P^{(r)}$; for $p=0.1$ and $r=5$
 it moves from $0.1$ to $0.357$, and weighting the augmented data by $1/w_r$ restores $0.1$. By (a), a
 hypothesis with risk $\varepsilon$ on the randomized mixture has risk above $10\varepsilon$ on at most a
@@ -1361,9 +1398,10 @@ G}$ and $\abs{\Hc_{\mathcal E}}\le\abs{\mathcal G}\abs{\mathcal E}$.
 
 The composed class is preferable when its gain in approximation,
 $\Risk^\ast_{P,\Hc_{r_0}}-\Risk^\ast_{P,\Hc_{\mathcal E}}$, which contains the information lost by the fixed
-code, exceeds its additional price of estimation. By (c) and $\sqrt{a+b}-\sqrt a\le\sqrt b$, the bound
-\eqref{eq:lenses:composed} for $\Hc_{\mathcal E}$ exceeds that for $\Hc_{r_0}$ in its complexity term by at
-most $2\sqrt{2\log\abs{\mathcal E}/N}$: choosing among $d$ candidate encodings, for instance among the $d$
+code, exceeds its additional price of estimation. By $\sqrt{a+b}-\sqrt a\le\sqrt b$, the bound for
+$\Hc_{\mathcal E}$ obtained from \eqref{eq:lenses:composed} and (c) exceeds the one for $\Hc_{r_0}$ in its
+complexity term by at most $2\sqrt{2\log\abs{\mathcal E}/N}$: choosing among $d$ candidate encodings,
+for instance among the $d$
 coordinates of a reading, costs a number of examples of order $\log d$. In the following example each
 choice wins.
 
@@ -1477,11 +1515,13 @@ independent readings (Proposition~\ref{prop:lenses:many}), and additive Fisher i
 \cite[Proposition~2.71(a)]{FF2}; the greedy choice of $k$ among $n$ candidate Gaussian lenses is
 $(1-1/e)$-optimal with $O(knd^2)$ operations (Algorithm~\ref{alg:lenses:greedy}); and the closed loop of an
 architecture (Algorithm~\ref{alg:lenses:loop}) collects adaptive data, whose sample means need the
-correction of Proposition~\ref{prop:lenses:adaptive}(b). (R2) Several bounds are uniform in $n$: the
-information-gain bound \eqref{eq:lenses:igbound} holds for every number of readings and every sequential
+correction of Proposition~\ref{prop:lenses:adaptive}(b). (R2) For arbitrary $n$ the bounds are explicit,
+and several are uniform in $n$: the information-gain bound \eqref{eq:lenses:igbound} holds for every
+number of readings and every sequential
 design; \eqref{eq:lenses:domain} and Proposition~\ref{prop:lenses:randomization}(a) do not involve the
 number of settings or simulators; and the Shapley values of $n$ players are $t$-accurate with probability
-at least $1-\delta$ after $\rho^2\log(2n/\delta)/(2t^2)$ orderings of $n+1$ evaluations each ($64\,497$ orderings
+at least $1-\delta$ after $\rho^2\log(2n/\delta)/(2t^2)$ orderings of $n+1$ evaluations each, a number of
+orderings that grows only like $\log n$ ($64\,497$ orderings
 for $n=10^4$, $\rho=1$, $t=0.01$, $\delta=0.05$; Proposition~\ref{prop:lenses:mcshapley}). (R3) For a random,
 observed number $\mathsf n$ of the identical lenses of Proposition~\ref{prop:lenses:many}(d), independent of
 $\theta$ and of the noises, the chain rule \cite[Lemma~1.35(b)]{FF2}, $I(\theta;\mathsf n)=0$ and Jensen's
@@ -1508,10 +1548,11 @@ $c=1$. (D2) When $d\to\infty$ with $d/N\to\gamma$, $s$-sparse vectors are recove
 readings by a matrix of spark above $2s$ (Proposition~\ref{prop:lenses:spark}) and stably from a
 number of Gaussian readings of order $s\log(ed/s)$, which is optimal up to constants
 (\S\thesection.3): $2s=200$ and $s\log(ed/s)=1021$ for $d=10^6$ and $s=100$; selecting one of $d$ encodings costs
-an estimation term of order $\sqrt{\log d/N}$ (Theorem~\ref{thm:lenses:composed}(c)); homogeneous halfspaces in $\R^d$ need at least $d(1-2\varepsilon-2\delta)$
-labels even for active learners (Proposition~\ref{prop:lenses:vcactive}), and a number of order
-$d\log(1/\varepsilon)$, up to logarithmic factors, suffices under the uniform law on the sphere
-\cite{BalcanBroderZhang2007}; Shapley estimates of $d$ features need only $O(\log d)$ orderings; and the effective sample size of importance
+an estimation term of order $\sqrt{\log d/N}$ (Theorem~\ref{thm:lenses:composed}(c)); homogeneous
+halfspaces in $\R^d$ need, for some marginal law (the uniform law on $\{e_1,\dots,e_d\}$), at least
+$d(1-2\varepsilon-2\delta)$ labels even for active learners (Proposition~\ref{prop:lenses:vcactive}), and a
+number of order $d\log(1/\varepsilon)$, up to logarithmic factors, suffices under the uniform law on the
+unit ball \cite{BalcanBroderZhang2007}; Shapley estimates of $d$ features need only $O(\log d)$ orderings; and the effective sample size of importance
 weighting decays geometrically in $d$ for product shifts (\S\thesection.9). (D3) For $d=\infty$, Gaussian
 lenses of a finite-dimensional target remain informative under the summability condition of
 \cite[Theorem~2.23]{FF1}; an infinite-dimensional parameter with prior variances $j^{-2\alpha}$, $\alpha>\frac12$,
