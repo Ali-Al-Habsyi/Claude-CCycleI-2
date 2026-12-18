@@ -23,7 +23,9 @@ red-shift and blue-shift as utilized in the LOFAR-Sky Survey.)''} \cite[p.~1]{FP
 \emph{``Applications in financial time-series owe their origin in databases on elementary trade.
 Delayed addition. Correctness check and efficiency consideration by fixing constant nature, such
 as constant Hubble's Law. For focus of learning on the unknown, comparable to temporal basis for
-time-series.''} \cite[p.~2]{FP}. Finally, the data are incomplete and their scale is unbounded:
+time-series.''} \cite[p.~2]{FP}, and a learner is to serve a changed setting at the moment it is
+queried: \emph{``Intantaneous setting transformation upon retrieval''} \cite[p.~14]{FP}. Finally,
+the data are incomplete and their scale is unbounded:
 \emph{``Having access to all that surely knows currently, infer the rest as good as possible.
 Features, settings, assumed. Microscale $\rightarrow$ Exascale.''} \cite[p.~16]{FP}.
 
@@ -37,10 +39,10 @@ distances among $n$ records up to factors $1\pm\varepsilon$, and inner products 
 neighbours up to corresponding errors, whatever the dimension (\thesection.2,
 Theorem~\ref{thm:highdim:jl}); low-rank encodings have an exactly computable optimal loss, attained
 in expectation by randomized algorithms up to a constant factor (\thesection.3,
-Theorem~\ref{thm:highdim:pod}). We read ``Delayed addition'' as the requirement
-that a summary of data arriving later can be added to one formed earlier, a property of linear
-sketches (Proposition~\ref{prop:highdim:merge}); sketches also shrink regressions, with an exact
-average price (Proposition~\ref{prop:highdim:gausssketch}). A feature that ``may barely be
+Theorem~\ref{thm:highdim:pod}). Records that arrive at many nodes and over time, at every scale
+from ``Microscale'' to ``Exascale'', are summarized by linear sketches, which merge in any order
+(Proposition~\ref{prop:highdim:merge}) and also shrink regressions, with an exact average price
+(Proposition~\ref{prop:highdim:gausssketch}). A feature that ``may barely be
 observable'' is a weak direction of excess variance, invisible to principal components below the
 Baik--Ben~Arous--P\'ech\'e threshold (\thesection.4, Theorem~\ref{thm:highdim:bbp});
 ``feature-identification'' is variable selection (\thesection.5); ``infer the rest as good as
@@ -51,7 +53,20 @@ kernels, whose cost in noise is an effective dimension (\thesection.7,
 Proposition~\ref{prop:highdim:krrrisk}), and by a low intrinsic dimension, which distances reveal
 (\thesection.8). The
 ``domain-constants'' become known parameters, pre-filters and invariances, whose exact value for
-learning we compute (\thesection.10, Definition~\ref{def:highdim:domainconst}).
+learning we compute (\thesection.10, Definition~\ref{def:highdim:domainconst}). In \FP{} the words
+``Delayed addition.'' are a bold run-in heading, like ``Substance first. Rewrite later.''
+\cite[p.~1]{FP}; we read them as announcing a passage added later, not as a statement about data.
+The passage they head is formalized in \thesection.10: its ``Correctness check'' is the test of a
+domain constant (Definition~\ref{def:highdim:domainconst}), its ``efficiency consideration by
+fixing constant nature'' and its ``focus of learning on the unknown'' are the exact gain of
+Corollary~\ref{cor:highdim:fixing}, and its ``constant Hubble's Law'' is
+Example~\ref{ex:highdim:hubble}; its ``temporal basis for time-series'' is formalized by the
+paragraph on time series of Section~\ref{sec:dynamics}, which begins with
+Proposition~\ref{prop:dynamics:delay}. The ``setting
+transformation upon retrieval'' becomes the transport of a trained learner along a known
+transformation of its inputs, which needs no new data, and the averaging of its predictions over a
+known group of transformations at query time (\thesection.10,
+Propositions~\ref{prop:highdim:transport} and~\ref{prop:highdim:invariance}).
 
 Results of \FFI{} and \FFII{} are restated where they are used and are not proved again; the
 stochastic side of high-dimensional nodes is only cited: the Marchenko--Pastur law
@@ -639,12 +654,15 @@ cost is one product $A\Omega$, one product $Q^\top A$ and $O((m+n)(k+p)^2)$ furt
 provided the outputs are kept in the factored forms $Q\cdot B$ and $(QU_k)\cdot\Sigma_kV_k^\top$,
 $[B]_k=U_k\Sigma_kV_k^\top$; multiplying them out costs $O(mn(k+p))$ more.
 
-We now make ``Delayed addition'' precise. Let the records of all nodes form the columns of
+Records reach a node system at many nodes and over time, in regimes (R2)--(R4) of
+Definition~\ref{def:prelim:nodes}, and at every scale from ``Microscale'' to ``Exascale''
+\cite[p.~16]{FP}; a summary formed early, or at one node, must then be combinable with the
+summaries formed later or elsewhere. Let the records of all nodes form the columns of
 $A=\mathbf X^\top=[x_1,\dots,x_N]\in\R^{d\times N}$, and attach to record $i$, at the node that
 holds it, a vector $\omega_i\in\R^{\ell}$ with \iid{} $\Nor(0,1)$ entries, independent of
 everything else; then $A\Omega=\sum_i x_i\omega_i^\top$ is a sum over records.
 
-\begin{proposition}[Delayed addition: linear sketches merge, truncated decompositions do not]\label{prop:highdim:merge}
+\begin{proposition}[Mergeable summaries: linear sketches merge, truncated decompositions do not]\label{prop:highdim:merge}
 (a) For a finite set $D$ of records let $Y_D=\sum_{i\in D}x_i\omega_i^\top\in\R^{d\times\ell}$.
 Then $Y_{D\cup D'}=Y_D+Y_{D'}$ for disjoint $D,D'$; hence the sketch of all records is the sum of
 the sketches formed by the nodes, in any order and at any times, each node transmitting $d\ell$
@@ -1753,8 +1771,80 @@ $\mathbf X^\top\mathbf X\sim\mathrm W_d(N,\Sigma)$. In the second case write $x_
 error of mean square $(\sigma^2+(1-\rho^2)\Delta^2)\E(1/\chi^2_N)=(\sigma^2+(1-\rho^2)\Delta^2)/(N-2)$.
 \end{proof}
 
-The third kind of domain constant acts by averaging. For a finite group $G$ acting measurably on
-the input space and $f$ with $\E f(X)^2<\infty$, let $\bar f(x)=\abs G^{-1}\sum_{g\in G}f(gx)$.
+A known transformation can also act after learning, when the learner is queried. \FP{} lists among
+its avenues of pursuit an \emph{``Intantaneous setting transformation upon retrieval''}
+\cite[p.~14]{FP}. We read it as a learner trained in one setting that serves a second setting,
+whose inputs are those of the first moved by a known transformation $T$, by applying $T^{-1}$ to
+each query at the moment of retrieval.
+
+\begin{proposition}[Transport of a learner along a known setting transformation]\label{prop:highdim:transport}
+Let $\Xc$, $\Xc'$, $\Yc$, $\hat\Yc$ be measurable spaces, $\ell\colon\hat\Yc\times\Yc\to[0,\infty)$
+a measurable loss, $(X,Y)\sim P$ on $\Xc\times\Yc$, $T\colon\Xc\to\Xc'$ measurable, and $Q$ the law
+of $(T(X),Y)$, the transformed setting. As in Definition~\ref{def:prelim:learning}, let
+$\Risk_P(h)=\E\,\ell(h(X),Y)$ for measurable $h\colon\Xc\to\hat\Yc$ and
+$\Risk_Q(g)=\int\ell(g(x'),y)\,Q(\dd x',\dd y)$ for measurable $g\colon\Xc'\to\hat\Yc$, with values in
+$[0,\infty]$, and let $\Risk_P^\ast$ and $\Risk_Q^\ast$ be their infima over all such predictors.
+\begin{enumerate}
+\item[(a)] $\Risk_Q(g)=\Risk_P(g\circ T)$ for every measurable $g\colon\Xc'\to\hat\Yc$; hence
+$\Risk_Q^\ast\ge\Risk_P^\ast$.
+\item[(b)] If $T$ is a bijection with measurable inverse, then $\Risk_Q(h\circ T^{-1})=\Risk_P(h)$
+for every measurable $h\colon\Xc\to\hat\Yc$, the map $h\mapsto h\circ T^{-1}$ is a bijection from
+the measurable predictors on $\Xc$ onto those on $\Xc'$, and $\Risk_Q^\ast=\Risk_P^\ast$. In
+particular, a predictor $\hat h$ learned from any data, measurable for every realization of the
+data, satisfies $\Risk_Q(\hat h\circ T^{-1})=\Risk_P(\hat h)$ for every realization.
+\item[(c)] Let $T$ be as in \textup{(b)}, $\Hc$ a nonempty class of measurable predictors on $\Xc$,
+$\Hc\circ T^{-1}=\{h\circ T^{-1}:h\in\Hc\}$, $S=((x_i,y_i))_{i\le N}$ a sample,
+$T(S)=((T(x_i),y_i))_{i\le N}$, and $\eRisk_S(h)=N^{-1}\sum_{i\le N}\ell(h(x_i),y_i)$. Then
+$\eRisk_{T(S)}(h\circ T^{-1})=\eRisk_S(h)$ for every $h\in\Hc$, so that $h$ minimizes the empirical
+risk over $\Hc$ on $S$ if and only if $h\circ T^{-1}$ minimizes it over $\Hc\circ T^{-1}$ on $T(S)$;
+the loss classes $\ell_\Hc=\{\ell_h:h\in\Hc\}$ and $\ell_{\Hc\circ T^{-1}}$ satisfy
+$\hat\Rad_{T(S)}(\ell_{\Hc\circ T^{-1}})=\hat\Rad_S(\ell_\Hc)$; and if $\hat\Yc=\{0,1\}$, then
+$\Hc\circ T^{-1}$ and $\Hc$ have the same growth function and the same VC dimension.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) $Q$ is the image of $P$ under the measurable map $T\times\mathrm{id}_\Yc$, so the
+transformation formula for image measures, applied to the nonnegative measurable function
+$(x',y)\mapsto\ell(g(x'),y)$, gives $\Risk_Q(g)=\E\,\ell(g(T(X)),Y)=\Risk_P(g\circ T)$; and
+$g\circ T$ is a measurable predictor on $\Xc$. (b) The predictor $g=h\circ T^{-1}$ is measurable
+and $g\circ T=h$, so (a) gives the identity; the maps $h\mapsto h\circ T^{-1}$ and $g\mapsto g\circ
+T$ are mutually inverse, so the two infima are taken over the same set of values; the last claim is
+the identity for $h=\hat h$. (c) The $i$-th terms $\ell(h(T^{-1}(T(x_i))),y_i)$ and
+$\ell(h(x_i),y_i)$ of the two empirical risks coincide. By
+Definition~\ref{def:prelim:rademacher}, the empirical Rademacher complexity of a class on a sample
+depends only on the set of the value vectors of the class on the sample, and this set is the same
+for $\ell_\Hc$ on $S$ and for $\ell_{\Hc\circ T^{-1}}$ on $T(S)$. Finally, the value vectors of
+$\Hc\circ T^{-1}$ at $x_1',\dots,x_N'$ are those of $\Hc$ at $T^{-1}(x_1'),\dots,T^{-1}(x_N')$, and
+$(x_i')_{i\le N}\mapsto(T^{-1}(x_i'))_{i\le N}$ maps $(\Xc')^N$ onto $\Xc^N$; hence the growth
+functions coincide, and with them the VC dimensions.
+\end{proof}
+
+By (b), a learner moved along a known setting transformation needs neither new data nor
+retraining: each query $x'$ of the new setting is mapped to $T^{-1}(x')$ at retrieval and answered
+by the old predictor, and every guarantee for $\hat h$ in the old setting, in expectation or with a
+given probability, holds verbatim for $\hat h\circ T^{-1}$ in the new one; by (c) the same holds
+for empirical risk minimization and for the complexity terms of its bounds. Nothing depends on the
+dimension, and records in a Hilbert space ($d=\infty$) are covered. The transformation must be
+known. For $X\sim\Unif[0,1]$, $Y=\ind\{X>\frac12\}$, $T(x)=x+1$, the $0$--$1$ loss and the
+thresholds $h_a=\ind_{(a,\infty)}$, $a\in\R$, the predictor $h_{1/2}$ has risk $0$ under $P$ and
+$\frac12$ under $Q$, whereas its transport $h_{1/2}\circ T^{-1}=h_{3/2}$ has risk $0$ under $Q$.
+The bound of Theorem~\ref{thm:lenses:domain}, which does not use $T$, gives only $\frac32$ for
+$h_{1/2}$: the input laws $\Unif[0,1]$ and $\Unif[1,2]$ are at the largest possible distance
+$d_{\Hc\Delta\Hc}=2$ for the thresholds (compare $h_0$ with $h_1$), and $\lambda^\ast=\frac12$. For
+a general measurable $T$, (a) is the analogue for deterministic predictors of the garbling
+inequality of Proposition~\ref{prop:lenses:infoloss}(a), and when $T$ is not injective it can be
+strict: for $X$ uniform on $\{-1,1\}$, $Y=X$, $T(x)=x^2$ and the $0$--$1$ loss,
+$\Risk_P^\ast=0$ and $\Risk_Q^\ast=\frac12$.
+
+The third kind of domain constant also acts at retrieval, by averaging. If the setting is invariant
+under a finite group $G$ acting measurably on the input space
+(Definition~\ref{def:highdim:domainconst}(iii)), each query $x$ can be transformed by all $g\in G$
+and the predictions averaged: for $f$ with $\E f(X)^2<\infty$ let $\bar f(x)=\abs
+G^{-1}\sum_{g\in G}f(gx)$, which, for a trained $f$, is \emph{test-time augmentation}, at the price
+of $\abs G$ evaluations of $f$ per query. The next proposition shows that this never increases the
+squared-loss risk when the law of the input and the regression function are $G$-invariant, and
+that without the invariance of the input law it can raise the excess risk from $0$ to $2500$.
 
 \begin{proposition}[Averaging over a known invariance]\label{prop:highdim:invariance}
 Let $gX$ have the law of $X$ for every $g\in G$, let $\E Y^2<\infty$, and let the regression
@@ -1842,7 +1932,10 @@ of Propositions~\ref{prop:highdim:intrinsic} and~\ref{prop:highdim:graphlap} dep
 $d$. In (D3) random
 projections, proper orthogonal decomposition in $L^2(D;\R^3)$, kernel principal components
 (Corollary~\ref{cor:highdim:kpca}) and classical scaling of Hilbert-space records
-(Proposition~\ref{prop:highdim:mds}) apply verbatim; kernel ridge regression fits the noise along
+(Proposition~\ref{prop:highdim:mds}) apply verbatim, and so do the transport of a learner along a
+known setting transformation and the averaging over a known invariance, which hold on arbitrary
+measurable input spaces (Propositions~\ref{prop:highdim:transport}
+and~\ref{prop:highdim:invariance}); kernel ridge regression fits the noise along
 $N_\lambda$ effective directions of an infinite-dimensional space
 (Proposition~\ref{prop:highdim:krrrisk}); functional data are treated in
 Section~\ref{sec:continuum}; and exact kernel methods cost $O(N^3)$ operations, the sketches

@@ -55,7 +55,9 @@ follows. The linear evolution of item One becomes least-squares system identific
 (\thesection.1); \emph{``location equal acceleration''} and item Two become the sparse
 identification of a vector field from a library (\thesection.2); the Jordan blocks of item Three
 and of the sample computations become Koopman operators and dynamic mode decomposition
-(\thesection.3); item Four becomes the Fibonacci recurrence read off four data points, with the
+(\thesection.3), where the \emph{``efficiency gains for software-encoding of movement''} become data,
+memory and computation counts for a learned linear encoding of a walker's motion against a tabular one
+(Proposition~\ref{prop:dynamics:encoding}); item Four becomes the Fibonacci recurrence read off four data points, with the
 corrections of items One--Four (\thesection.4); input--output data are realized as state-space
 systems (\thesection.5); \emph{``pseudospectral control for unknown ocean currents''} becomes
 data-driven control, the learning of a current from drifters and Chebyshev approximation of
@@ -533,6 +535,98 @@ being computed from a known $A$; with the continuous-time exponents $\log\lambda
 ambiguity of the logarithm discussed before Proposition~\ref{prop:dynamics:nyquist} reappears. Part (c)
 is the first instance of a recurring theme: a single experiment must excite all directions of the
 state, which is the persistency of excitation of \thesection.6.
+
+The Proposal names the use of solving \emph{``location equal acceleration''}: \emph{``efficiency gains for
+software-encoding of movement reinforcement-learning agent''} \cite[p.~10]{FP}. We count these gains for a
+learned linear law against a table of the finite Markov decision process (Definition~\ref{def:walker:mdp})
+of the same walker on a grid.
+
+\begin{proposition}[Encoding the law of motion]\label{prop:dynamics:encoding}
+Let a walker in $\R^D$ move by $x_{k+1}=\Phi_ax_k$ while it takes the action $a$ of a finite set $\Ac$
+\textup{(}$\abs\Ac=1$: an uncontrolled motion\textup{)}, with unknown $\Phi_a\in\R^{D\times D}$, e.g.\
+$\Phi_a=e^{\Delta G_a}$ for a law of motion $\dot x=G_ax$ and a time step $\Delta>0$.
+\begin{enumerate}
+\item[(a)] \emph{(Linear encoding: data.)} Under a fixed action $a$, the states $x_0,\dots,x_D$ of a
+trajectory from a cyclic vector $x_0$ of $\Phi_a$ determine $\Phi_a=YX^{-1}$, where
+$X=[x_0,\dots,x_{D-1}]$ and $Y=[x_1,\dots,x_D]$, whereas $x_0,\dots,x_{D-1}$ never determine $\Phi_a$. A
+\emph{generative model} returns $\Phi_ax$ for a queried pair $(x,a)\in\R^D\times\Ac$: $D$ queries with the
+action $a$ and linearly independent states determine $\Phi_a$, and a deterministic learner that identifies
+every such walker makes at least $D$ queries with every action, on every walker.
+\item[(b)] \emph{(Linear encoding: memory and computation.)} The encoding consists of $D^2\abs\Ac$ numbers,
+and for $k\ge1$ and $x\in\R^D$ repeated squaring computes $\Phi_a^kx$ with $\lfloor\log_2k\rfloor$ products
+of $D\times D$ matrices and at most $\lfloor\log_2k\rfloor+1$ matrix--vector products, i.e.\ with at most
+$D(2D-1)\big((D+1)\lfloor\log_2k\rfloor+1\big)=O(D^3(1+\log k))$ additions and multiplications, fewer than
+the $kD(2D-1)$ of $k$ steps of the recursion whenever $(D+1)\lfloor\log_2k\rfloor+1<k$.
+\item[(c)] \emph{(Tabular encoding.)} Let $\Mc_q$ be a finite MDP with rewards in $[0,1]$ whose states are
+the $q^D$ cells of a partition of a box in $\R^D$ into $q\ge2$ intervals per coordinate
+\textup{(}$\abs\Sp=q^D$, as in the closing paragraph of Section~\ref{sec:walker}\textup{)}, all actions
+being admissible everywhere, so that $\abs{\mathsf K}=q^D\abs\Ac$. If its kernel is deterministic,
+$P(\cdot\mid s,a)=\delta_{f(s,a)}$, then $q^D\abs\Ac$ queries, one per pair, determine $f$
+\textup{(}Proposition~\ref{prop:walker:deterministic}(a)\textup{)}, and a deterministic learner that
+identifies every $f\colon\mathsf K\to\Sp$ queries every pair, on every $f$. For a general kernel,
+Algorithm~\ref{alg:walker:plugin} makes $Nq^D\abs\Ac$ queries, and the least $N$ allowed by
+\eqref{eq:walker:nupper} in Theorem~\ref{thm:walker:generative}(i) is the ceiling of an affine function of
+$D$, since $\log(2\abs{\mathsf K}/\delta)=\log(2\abs\Ac/\delta)+D\log q$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) The first claim is Theorem~\ref{thm:dynamics:dmd}(b),(c) with $m=D$. If states $x$ given with their
+images $\Phi_ax$ span a subspace $\mathcal V\ne\R^D$, pick $u\ne0\ne w$ with $w\perp\mathcal V$; then
+$\Phi'_a=\Phi_a+uw^\top\ne\Phi_a$ agrees with $\Phi_a$ on $\mathcal V$. For
+$\mathcal V=\operatorname{span}\{x_0,\dots,x_{D-2}\}$ this gives a second matrix that generates
+$x_0,\dots,x_{D-1}$ (Proposition~\ref{prop:dynamics:counting} below counts all of them). For the span of
+the fewer than $D$ states that a deterministic learner, run on $\Phi_a$, queries with the action $a$, it
+gives $\Phi'_a$ under which, by induction over the queries, the learner makes the same queries and receives
+the same answers, and so returns the same output for two different walkers. The answers to
+$D$ queries form $\Phi_aX$ with $X=[x^{(1)},\dots,x^{(D)}]$ invertible, and $\Phi_a=(\Phi_aX)X^{-1}$.
+(b) A product of $D\times D$ matrices takes $D^2(2D-1)$ operations, a matrix--vector product $D(2D-1)$.
+With $j_k=\lfloor\log_2k\rfloor$ and $k=\sum_{j\in J}2^j$, $J\subseteq\{0,\dots,j_k\}$, $j_k$ squarings give
+the powers $\Phi_a^{2^j}$, $j\le j_k$, and $\abs J\le j_k+1$ matrix--vector products apply those with $j\in
+J$ to $x$. (c) If a deterministic learner, run on $f$, never queries $(s,a)$, let $f'$ differ from $f$ only
+at $(s,a)$, as $\abs\Sp\ge2$ allows; it makes the same queries and receives the same answers under $f'$, so
+it returns the same table, which is wrong for $f$ or for $f'$. Algorithm~\ref{alg:walker:plugin} draws $N$
+successors of each of the $\abs{\mathsf K}=\abs\Sp\abs\Ac$ pairs.
+\end{proof}
+
+\begin{example}[Three states against a table]\label{ex:dynamics:encoding}
+(i) For \emph{``location equal acceleration''}, $D=2$ and $\Phi=e^{\Delta M}=\begin{psmallmatrix}\cosh\Delta&
+\sinh\Delta\\\sinh\Delta&\cosh\Delta\end{psmallmatrix}$, whose powers express location in terms of time,
+$y(k\Delta)=y(0)\cosh k\Delta+\dot y(0)\sinh k\Delta$; a squaring is the pair of doubling formulas
+$\cosh2t=\cosh^2t+\sinh^2t$, $\sinh2t=2\sinh t\cosh t$, and every $x_0$ off the eigenlines $x_1=\pm x_2$ is
+cyclic. For $\Delta=0.1$ and $x_0=(1,0)$, the states $x_1=(1.0050042,0.1001668)$ and
+$x_2=(1.0200668,0.2013360)$ give $\det[x_0,x_1]=\sinh0.1$ and $[x_1,x_2][x_0,x_1]^{-1}=e^{0.1M}$; the location
+$y(10)=\cosh10=11013.23292$, the first coordinate of $\Phi^{100}x_0$, takes $6$ squarings and $3$
+matrix--vector products ($100=2^6+2^5+2^2$), $90$ operations against $600$ for the recursion ($144$
+against $6000$ for $k=1000$). In the modal form of Theorem~\ref{thm:dynamics:dmd}(e), item One's solution,
+a diagonalizable $\Phi$ with a known eigendecomposition costs $O(D^2+D\log k)$ operations per time
+$k\Delta$. (ii) With $\abs\Ac=3$ linear laws and $D=2$, the linear encoding takes $6$ generative queries (or
+$9$ states) and $12$ numbers. A table with $q=100$ has $3\cdot10^4$ pairs, each of which a deterministic
+learner of all deterministic kernels on it must query; at the accuracy of Example~\ref{ex:walker:generative}
+($\gamma=0.9$, $\varepsilon=0.5$, $\delta=0.05$), part (c) gives $N=90\,705\,953$ and about
+$2.72\cdot10^{12}$ queries. (iii) For $n=10$ data-nodes with a location and a velocity each, $D=20$: $60$
+queries and $1200$ numbers, against $3\cdot10^{20}$ pairs, $N=329\,437\,975$ and about $9.9\cdot10^{28}$
+queries for $q=10$.
+\end{example}
+
+The two routes carry different guarantees: (a) identifies the motion exactly from noise-free states, after
+which planning is computation; (c) certifies an $\varepsilon$-optimal policy of the table by one algorithm,
+and for stochastic tables we claim no lower bound of order $q^D\abs\Ac$, the lower bound of
+Theorem~\ref{thm:walker:generative}(ii) concerning one pair of a four-state model. The gain is that of a
+smaller hypothesis class, $D^2\abs\Ac$ parameters instead of all kernels on $q^D\abs\Ac$ pairs, and it
+requires the motion to be linear in the recorded state; nonlinear motions need the lifted encodings of
+extended DMD below. A learned encoding is also a simulator: if the kernel of $\Mc_q$ is the law of the cell
+of $\Phi_aU$, $U$ uniform on the cell $s$ (with a fixed rule for points leaving the box), each draw of
+Algorithm~\ref{alg:walker:plugin} costs one uniform point, one matrix--vector product and the location of
+one cell, so the factor $q^D$ moves from the data to the computation; it does not disappear. With process
+noise, $x_{k+1}=\Phi x_k+w_k$ under the hypotheses of Theorem~\ref{thm:dynamics:sysid} (in particular
+$\rho(\Phi)<1$), the least-squares encoding \eqref{eq:dynamics:ls} is strongly consistent and costs $O(D^2)$
+operations per new state
+(Proposition~\ref{prop:dynamics:rls}); finite-sample rates from one trajectory without mixing-time arguments
+are those of \cite{Simchowitz2018} (Remark~\ref{rem:dynamics:rates}). The saddle $\ddot y=y$, with
+$\rho(e^{\Delta M})=e^\Delta>1$, lies outside Theorem~\ref{thm:dynamics:sysid}; least squares with stable,
+marginally stable and explosive eigenvalues, and its possible inconsistency, are analysed in
+\cite{SarkarRakhlin2019}.
 
 Nonlinear dynamics require nonlinear observables. Extended dynamic mode decomposition
 \cite{Williams2015edmd} fixes a dictionary $\Psi=(\psi_1,\dots,\psi_N)^\top$ of real observables,
@@ -1520,6 +1614,7 @@ one trajectory & $A$ ($D^2$ entries) & $\rho(A)<1$, \iid{} noise, $\Omega\succ0$
 samples $x(k\Delta)$ & generator $aI_2+bE$ & $\abs b<\pi/\Delta$ known & \ref{prop:dynamics:nyquist}\\
 library, derivatives & sparse vector field & full column rank, threshold & \ref{prop:dynamics:stlsq}, \ref{prop:dynamics:sindyrank}\\
 snapshots, $Y=AX$ & $A$ and its Jordan form & $\rank X=D$ & \ref{thm:dynamics:dmd}\\
+walker queries $(x,a)$ & laws $\Phi_a$, $D^2\abs\Ac$ numbers & $D$ independent states per action & \ref{prop:dynamics:encoding}\\
 dictionary values & Galerkin matrix $K_N$ & invertible Gram matrix & \ref{prop:dynamics:edmd}\\
 noisy snapshots & $A$ (by instruments) & $\rho(A)<1$, $A$ invertible & \ref{prop:dynamics:eiv}\\
 four Fibonacci terms & recurrence, $\phi$, $-1/\phi$ & consecutive terms & \ref{prop:dynamics:fibhankel}\\
@@ -1544,7 +1639,9 @@ Least squares is strongly consistent (Theorem~\ref{thm:dynamics:sysid}), and the
 $D$: at least $D$ transitions for a general $A$ (Proposition~\ref{prop:dynamics:counting}), $m\ge D$ snapshots for
 exact DMD (Theorem~\ref{thm:dynamics:dmd}), $h_1,\dots,h_{2r}$ with $r\le D$ for realization
 (Theorem~\ref{thm:dynamics:hokalman}), $T\ge(m+1)(L+r)-1$ samples for the fundamental lemma with $m$ inputs
-(Theorem~\ref{thm:dynamics:willems}). \emph{(R2).} For uncoupled nodes, $A=\bigoplus_vA_v$, every result applies
+(Theorem~\ref{thm:dynamics:willems}), and $D\abs\Ac$ generative queries for a walker with $\abs\Ac$ linear laws
+of motion, against a number exponential in $D$ for an unstructured table of it
+(Proposition~\ref{prop:dynamics:encoding}). \emph{(R2).} For uncoupled nodes, $A=\bigoplus_vA_v$, every result applies
 node by node with $d_v$ in place of $D$, uniformly in $n$; for sparse coupling the Lasso bounds hold row by row,
 and the high-probability bounds of order $\sqrt{k\log D/T}$ for stable Gaussian vector autoregressions depend on
 $n$ only through $\log(nd)$. A reservoir with $N$ units and $\norm W<1$ forgets inputs

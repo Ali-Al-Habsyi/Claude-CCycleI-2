@@ -13,8 +13,8 @@ indeed, lays bears the possiblity of mathematical optimization over all of a neu
 parameters, leaving no room for human intuition in tweaking hyperparameters.''} \cite[p.~2]{FP}. The
 three preliminary algorithms make the calibrating agents concrete. The first learns the environment by
 \emph{``Environment Learning: Exploring Starts (e.g.)''} and the navigation by \emph{``Navigation
-Learning: PPO (e.g.)''}; the second ends with \emph{``Re-define $\{s_2,a_2,r_2\}$ and vary over
-loss-configuration.''}; the third is a \emph{``Reinforcement Learning Configuror with state-space ($s_3$, $a_3$,
+Learning: PPO (e.g.)''}; the second ends with \emph{``Re-define $\{s^2,a^2,r^2\}$ and vary over
+loss-configuration.''}; the third is a \emph{``Reinforcement Learning Configuror with state-space ($s^3$, $a^3$,
 loss-configuration($r$))''}, and \emph{``To learn
 the proper configuration of [NavigationDRL] deploy the following and iterate until threshold criterion
 or (near) guaranteed eventual convergence.''} \cite[p.~6]{FP}. The same request recurs for the
@@ -46,9 +46,11 @@ e.g., or is searched by orientation''} \cite[p.~4]{FP}. The legends over hyperpa
 same description, for $r'$ and for $\lambda_n$, \emph{``Consideration trade-off training multiple small
 networks versus training one big network''} \cite[p.~12]{FP}; the optimization hyperparameters are
 \emph{``Examples Defintion Loss measure, hyperparameters in optimization algorithm (velocity,
-parameters).''} \cite[p.~13]{FP}. Finally, the proposal asks for \emph{``Monitoring Learner activity
-and performance''}, notes that \emph{``Evaluation performance implicit in (D)RL and DL losses.''}
-\cite[p.~14]{FP}, considers \emph{``Addition or subtraction of complexity in Learner's construction,
+parameters).''} \cite[p.~13]{FP}, and the speculative avenues include \emph{``Observer sophistication and
+device complexity''} and \emph{``Output-type numeric encoding for alignment with convention''}
+\cite[p.~13]{FP}. Finally, the proposal asks for \emph{``Specification of objectives''} and
+\emph{``Monitoring Learner activity and performance''}, notes that \emph{``Evaluation performance implicit
+in (D)RL and DL losses.''} \cite[p.~14]{FP}, considers \emph{``Addition or subtraction of complexity in Learner's construction,
 more powerful device can give and run more complex learner in the same framework current, whether this
 is good is to be observed from performance monitoring''}, observes that \emph{``Lens construction is setting-dependent and
 setting-distances are readily defined, or learned''}, and asks to \emph{``Improve machines if
@@ -77,10 +79,16 @@ isomorphisms of MDPs \cite[Definition~10.60, Theorem~10.61]{FF2} and change dete
 results by number and add what data science contributes: rates of stochastic gradient methods and the
 role of momentum (\thesection.2--\thesection.4), leave-one-out and cross-validation
 (\thesection.5), hyperparameter search (\thesection.6--\thesection.7), calibrated probabilistic
-prediction and simulator calibration (\thesection.8--\thesection.9), conformal prediction and
-monitoring (\thesection.10), ensembles and boosting (\thesection.11--\thesection.12), greedy
-recovery of features (\thesection.13), the transport of learned constructions
-(\thesection.14), and the three preliminary algorithms in data-science form (\thesection.15).
+prediction, numeric encodings of outputs and simulator calibration (\thesection.8--\thesection.9),
+conformal prediction and monitoring (\thesection.10), ensembles and boosting
+(\thesection.11--\thesection.12), greedy recovery of features (\thesection.13), the transport of learned
+constructions (\thesection.14), and the three preliminary algorithms in data-science form
+(\thesection.15). The specification of objectives is the choice of the reference loss by which
+configurations are compared (\thesection.1); the sophistication of an observer against the complexity of
+its device, like the addition or subtraction of complexity in a learner, is selection among learners of
+increasing complexity by validated risk and by structural risk minimization (\thesection.5); and the
+numeric encoding of outputs is the choice of a code and a loss whose Bayes predictor is the conventional
+answer for the type of output (\thesection.8).
 
 \begin{figure}[htbp]
 \centering
@@ -461,7 +469,9 @@ R_{\mathrm{val}}(c)+r_c)$, $r_c=\sqrt{\log(2/(\pi(c)\delta))/(2N_{\mathrm{val}})
 c)\le\inf_c(R(c)+2r_c)$ with probability at least $1-\delta$; no independence across configurations is
 needed. Structural risk minimization \cite{Vapnik1998} applies the same weighted union bound to a nested
 sequence of hypothesis classes, with the uniform deviation bounds of Theorem~\ref{thm:prelim:vc} or
-Theorem~\ref{thm:prelim:rademacher} in place of the hold-out deviation. The price of a hold-out sample is
+Theorem~\ref{thm:prelim:rademacher} in place of the hold-out deviation; the choice between learners of
+increasing complexity, such as the more complex learners that a more powerful device can run, is a
+selection of this kind. The price of a hold-out sample is
 that $N_{\mathrm{val}}$ points are not used for training. Leave-one-out uses every point for both
 purposes, and for linear smoothers it costs one fit.
 
@@ -931,6 +941,84 @@ constant, because its resolution exceeds its reliability.
 \label{tab:config:brier}
 \end{table}
 
+Among its avenues \FP{} lists the \emph{``Output-type numeric encoding for alignment with convention''}
+\cite[p.~13]{FP}. We read it as the choice of a numeric code for a categorical output, together with the
+loss applied to the code, such that the Bayes predictor is the conventional answer for the type of output:
+the class probabilities and the most probable class for nominal outputs, a median class for ordinal ones.
+Code and loss are coordinates of the configuration $c$ of Definition~\ref{def:config:learner}. Let $Y$
+take values in $K\ge2$ classes numbered $1,\dots,K$, let $q(x)=(q_1(x),\dots,q_K(x))$ be a version, with
+values in the probability simplex, of the conditional class probabilities $q_k(x)=\Prob(Y=k\mid X=x)$, and
+let $e_1,\dots,e_K$ be the standard basis of $\R^K$. A scoring rule $\mathsf S(p,y)$, $p$ a law on $[K]$,
+is \emph{strictly proper} if $\E_{Y\sim q}\mathsf S(p,Y)>\E_{Y\sim q}\mathsf S(q,Y)$ whenever $p\ne q$, as in
+Definition~\ref{def:config:calibration}.
+
+\begin{proposition}[Numeric encodings of outputs]\label{prop:config:encoding}
+\textup{(a)} \emph{(One-hot code, squared loss.)} For every $p\in\R^K$ and every $x$,
+\[
+\E\bigl[\norm{p-e_Y}^2\bigm|X=x\bigr]=\norm{p-q(x)}^2+1-\norm{q(x)}^2 .
+\]
+Hence the multiclass Brier score $\mathsf B_K(p,y)=\norm{p-e_y}^2$ is strictly proper, the Bayes predictor of
+$e_Y$ under the squared loss is $q(X)$, and the smallest index maximizing $q_k(X)$ is a Bayes classifier for
+the 0--1 loss. If $h$ takes finitely many distinct values $p_1,\dots,p_m\in\R^K$ with
+$\pi_j=\Prob(h(X)=p_j)>0$, $o_j=\E[e_Y\mid h(X)=p_j]$ and $\bar o=\E e_Y$, then
+\[
+\E\norm{h(X)-e_Y}^2=\sum_j\pi_j\norm{p_j-o_j}^2-\sum_j\pi_j\norm{o_j-\bar o}^2+1-\norm{\bar o}^2 .
+\]
+\textup{(b)} \emph{(Integer code, squared loss.)} The Bayes predictor of $Y\in\{1,\dots,K\}\subseteq\R$ under
+the squared loss is $\E[Y\mid X]=\sum_kkq_k(X)$. For $K=2$, rounding it to the nearest class, with ties
+broken by a fixed rule, gives a Bayes classifier for the 0--1 loss. For every $K\ge3$ there is a law for
+which the rounded value is a class of conditional probability $0$, so that it errs with probability $1$,
+whereas the Bayes risk is $1/2$.
+\textup{(c)} \emph{(Integer code, absolute loss.)} Under the loss $\abs{\hat y-y}$ on $\R$, every
+conditional median of $Y$ given $X$ is a Bayes predictor, and $m(x)=\min\{k:\sum_{j\le k}q_j(x)\ge1/2\}$
+is one; hence $m$ is a Bayes classifier for the ordinal cost $\abs{k-j}$ of predicting $k$ when the class is
+$j$. For every strictly increasing $\phi\colon[K]\to\R$, $m$ is also a Bayes classifier for the cost
+$\abs{\phi(k)-\phi(j)}$: it depends on the order of the codes, not on their spacing.
+\end{proposition}
+
+\begin{proof}
+(a) As $\norm{e_Y}=1$ and $\E[e_Y\mid X=x]=q(x)$, the left-hand side is $\norm p^2-2\ip p{q(x)}+1$, which is
+the identity. With $X$ constant it gives $\E_{Y\sim q}\mathsf B_K(p,Y)-\E_{Y\sim q}\mathsf B_K(q,Y)=\norm{p-q}^2$,
+so $\mathsf B_K$ is strictly proper. The loss $\norm{h(X)-e_Y}^2=\sum_k(h_k(X)-\ind\{Y=k\})^2$ is a sum of $K$
+squared losses, and Proposition~\ref{prop:prelim:bayes}(a), applied to each $\ind\{Y=k\}$, whose regression
+function is $q_k$, shows that the risk is minimized by $h=q$, uniquely up to $P_X$-null sets;
+Proposition~\ref{prop:prelim:bayes}(c) gives the classifier. The same computation conditionally on
+$\{h(X)=p_j\}$, with $o_j$ in place of $q(x)$, gives $\E\norm{h(X)-e_Y}^2=\sum_j\pi_j(\norm{p_j-o_j}^2+1-
+\norm{o_j}^2)$, and $\sum_j\pi_j\norm{o_j}^2=\norm{\bar o}^2+\sum_j\pi_j\norm{o_j-\bar o}^2$ since
+$\sum_j\pi_jo_j=\bar o$.
+(b) The first claim is Proposition~\ref{prop:prelim:bayes}(a), $Y$ being bounded. For $K=2$,
+$\E[Y\mid X=x]=1+q_2(x)$ is nearer to $2$ if $q_2(x)>1/2$ and nearer to $1$ if $q_2(x)<1/2$, as is the Bayes
+classifier of Proposition~\ref{prop:prelim:bayes}(b) applied to $Y-1$; where $q_2(x)=1/2$ both classes have
+conditional error $1/2$. For $K\ge3$ let $X$ be constant and $q=(\frac12,0,\frac12,0,\dots,0)$: then $\E Y=2$
+and $\Prob(Y=2)=0$, while class $1$ errs with probability $1/2$.
+(c) Let $Y'$ be a random variable with finitely many values, $\mathsf m$ a median of it
+($\Prob(Y'\ge\mathsf m)\ge\frac12$, $\Prob(Y'\le\mathsf m)\ge\frac12$) and $c<\mathsf m$. The three cases $y\le c$,
+$c<y<\mathsf m$ and $y\ge\mathsf m$ give $\abs{c-y}-\abs{\mathsf m-y}\ge(\mathsf m-c)(\ind\{y\ge\mathsf m\}-
+\ind\{y<\mathsf m\})$, so $\E\abs{c-Y'}-\E\abs{\mathsf m-Y'}\ge(\mathsf m-c)(2\Prob(Y'\ge\mathsf m)-1)\ge0$; the
+case $c>\mathsf m$ is symmetric. As $\E[\abs{h(X)-Y}\mid X=x]=\sum_kq_k(x)\abs{h(x)-k}$, a conditional median
+minimizes the risk. With $F_x(k)=\sum_{j\le k}q_j(x)$ and $F_x(0)=0$, we have $F_x(m(x))\ge\frac12$ and
+$\Prob(Y\ge m(x)\mid X=x)=1-F_x(m(x)-1)>\frac12$, so $m(x)$ is a conditional median, and $m$ is measurable;
+as $m$ takes values in $[K]$, it is optimal also among class-valued predictions. Finally
+$\{\phi(Y)\le\phi(m)\}=\{Y\le m\}$ and $\{\phi(Y)\ge\phi(m)\}=\{Y\ge m\}$, so $\phi(m(x))$ is a conditional
+median of $\phi(Y)$, and the same argument applies to $\phi(Y)$.
+\end{proof}
+
+For $K=2$ and a law $p$ on $[2]$, $\mathsf B_2(p,y)=2(p_2-\ind\{y=2\})^2$ is twice the Brier score of
+Definition~\ref{def:config:calibration} for the event $\{Y=2\}$, and
+$\mathsf B_K$ is the form, for several classes, in which Brier introduced the score \cite{Brier1950}; the
+decomposition in (a) is Murphy's vector partition \cite{Murphy1973}, with the uncertainty
+$1-\norm{\bar o}^2=\sum_k\bar o_k(1-\bar o_k)$.
+
+\begin{example}[Nominal or ordinal]\label{ex:config:encoding}
+Let $K=3$ and $q(x)=(0.45,0.10,0.45)$ at some $x$. The one-hot Bayes prediction is $q(x)$, with expected
+multiclass Brier score $1-\norm{q(x)}^2=0.585$, and the most probable classes $1$ and $3$ err with
+probability $0.55$. The integer code has $\E[Y\mid X=x]=2$, whose rounding predicts the least probable class,
+which errs with probability $0.90$. Under the ordinal cost $\abs{k-j}$, however, class $2$ is the conditional
+median and the Bayes prediction, with expected cost $0.90$ against $1.00$ for classes $1$ and $3$. Which
+prediction is right depends on whether the output is nominal or ordinal, i.e.\ on the convention with which
+its code is to be aligned.
+\end{example}
+
 \Para{\thesection.9. Calibrating simulators.} \FP{} grades constructions by simulation, asks for
 \emph{``virtuality/reality synchronization for simulation pre-deploy''} \cite[p.~1]{FP}, and places a
 \emph{``(simulated) World''} in front of the walker \cite[p.~2]{FP}. A simulator with parameters $\theta$
@@ -1394,7 +1482,8 @@ a cross-dimensional learner $\mathcal A_{\mathrm{cross}}$}
   $\hat P(\cdot\mid s,a)\leftarrow N^{-1}\sum_{j\le N}\delta_{s'_j}$\;
 }
 compute the optimal action-value function $\hat Q^*$ of $(\Sp,\Ac,\hat P,r,\gamma)$ (environment learning)\;
-$\hat\pi(s)\leftarrow$ an action in $\argmax_a\hat Q^*(s,a)$ for every $s$ (navigation learning)\;
+$\hat\pi(s)\leftarrow$ an action in $\argmax_a\hat Q^*(s,a)$ for every $s$ (navigation learning; for an
+actor--critic learner see Corollary~\ref{cor:config:ppobranch})\;
 run $\hat\pi$, record the observations $\mathcal D_{\mathrm{gen}}$ and set $\hat h\leftarrow\mathcal
 A_{\mathrm{cross}}(\mathcal D_{\mathrm{gen}})$ (generation)\;
 \Return{$(\hat P,\hat\pi,\hat h)$} $\square$
@@ -1418,11 +1507,86 @@ empirical kernel of the $N$ independent successors of every admissible pair.
 
 For example, with $\abs{\mathsf K}=1000$, $\delta=0.05$ and $\varepsilon=0.1$, the sufficient sample size is
 $N\ge33\,910$ successors per pair for $\gamma=0.5$, about $3.4\cdot10^7$ simulator calls, and
-$N\ge1.72\cdot10^9$ for $\gamma=0.9$: the horizon $1/(1-\gamma)$, not the size of the state space, dominates. The
-generation step inherits the guarantees of the cross-dimensional learner under the law of the data that
-$\hat\pi$ generates, and the shift between simulated and real data is treated in Section~\ref{sec:lenses}. The
-second algorithm varies the configuration (\emph{``Re-define $\{s_2,a_2,r_2\}$ and vary over
-loss-configuration.''} \cite[p.~6]{FP}) and selects on held-out data.
+$N\ge1.72\cdot10^9$ for $\gamma=0.9$: the horizon $1/(1-\gamma)$, not the size of the state space, dominates.
+
+\FP's own navigation step returns a pair of networks, \emph{``$(\pi_A,\pi_C)\leftarrow$ Navigation Learning:
+PPO (e.g.)''}, followed by \emph{``Gen.\ $\leftarrow$ Generation$(\pi_A,\pi_C,\CrossDL_{\Df}))$''}
+\cite[p.~6]{FP}. We identify $\pi_A$ with the actor, a parametrized policy $\pi_\theta$, and $\pi_C$ with the
+critic, which Section~\ref{sec:walker} reads as the secondary network $Q_w$ of \cite[p.~1]{FP} (a compatible
+critic does not bias the actor's gradient, Corollary~\ref{cor:walker:compatible}); \cite[Algorithm~9]{FF1},
+with a critic $V_\phi$, and \cite[Algorithm~4]{FF2}, with a baseline, read the pair in the same way.
+Algorithm~\ref{alg:config:first} instantiates \FP's \emph{``(e.g.)''} by
+certainty-equivalent planning because that step has the finite-sample guarantee of
+Proposition~\ref{prop:config:algfirst}. An actor trained in the estimated model inherits a guarantee of the
+same kind once its own optimization error is accounted for.
+
+\begin{corollary}[The PPO branch of Algorithm~\ref{alg:config:first}]\label{cor:config:ppobranch}
+In Algorithm~\ref{alg:config:first}, with independent successors as in
+Proposition~\ref{prop:config:algfirst}, let $\delta\in(0,1)$ and
+$\varepsilon_1=\bigl(2(\abs\Sp\log2+\log(\abs{\mathsf K}/\delta))/N\bigr)^{1/2}$. With probability at least
+$1-\delta$ the event
+\[
+E_1:\quad\norm{\hat P(\cdot\mid s,a)-P(\cdot\mid s,a)}_1<\varepsilon_1\quad\text{for all }(s,a)\in\mathsf K
+\]
+occurs, and on $E_1$ every stationary policy $\pi_A$ that is $\varepsilon_{\mathrm{opt}}$-optimal in the
+estimated model $(\Sp,\Ac,(\Ac(s))_{s\in\Sp},\hat P,r,\gamma)$ satisfies, in the true model,
+$V^*-V^{\pi_A}\le\varepsilon_{\mathrm{opt}}+2\gamma\varepsilon_1/(1-\gamma)^2$ on $\Sp$. The event does not depend
+on $\pi_A$, so the bound holds for an actor computed from the data, by PPO in the estimated model for
+instance, whatever its dependence on them.
+\end{corollary}
+
+\begin{proof}
+For $(s,a)\in\mathsf K$, $\hat P(\cdot\mid s,a)$ is the empirical law of $N$ independent draws from
+$P(\cdot\mid s,a)$ on $\Sp$. The $L^1$ deviation inequality $\Prob(\norm{\hat q-q}_1\ge\varepsilon)\le
+(2^{\abs E}-2)e^{-N\varepsilon^2/2}$ for the empirical law $\hat q$ of $N$ independent draws from a law $q$ on a
+finite set $E$ \cite[Lemma~4.24]{FF2}, \cite[Lemma~4.27]{FF1}, \cite{Weissman2003} gives
+$\Prob(\norm{\hat P(\cdot\mid s,a)-P(\cdot\mid s,a)}_1\ge\varepsilon_1)\le2^{\abs\Sp}e^{-N\varepsilon_1^2/2}=
+\delta/\abs{\mathsf K}$, and a union bound over $\mathsf K$ gives the first claim. On the event, apply
+Corollary~\ref{cor:config:transport} with $\mathfrak M$ the estimated model, $\mathfrak M'$ the true model, the
+identity maps as bijections, $\varepsilon=\varepsilon_{\mathrm{opt}}$ and $\varepsilon_P<\varepsilon_1$, and use
+$\norm r_\infty\le1$. The two models have the same admissible pairs and rewards, and the proof of
+Corollary~\ref{cor:config:transport} uses the kernels only at pairs charged by the policies, i.e.\ at
+admissible pairs.
+\end{proof}
+
+With $\varepsilon_{\mathrm{opt}}=0$ the corollary applies to $\hat\pi$ and complements
+Proposition~\ref{prop:config:algfirst}: $\hat\pi$ is $\varepsilon$-optimal once
+$N\ge8\gamma^2(\abs\Sp\log2+\log(\abs{\mathsf K}/\delta))/((1-\gamma)^4\varepsilon^2)$, the size of
+\cite[Corollary~4.26]{FF2} with $\abs{\mathsf K}$ in place of $\abs\Sp\abs\Ac$, with the horizon factor $(1-\gamma)^{-4}$ instead of $(1-\gamma)^{-6}$ but with the
+term $\abs\Sp\log2$, the price of a bound valid for all policies at once. For $\abs\Sp=100$ states with ten
+admissible actions each, $\delta=0.05$ and $\varepsilon=0.1$, this size is about $2.53\cdot10^5$ for $\gamma=0.5$
+and $5.13\cdot10^8$ for $\gamma=0.9$, against $33\,910$ and $1.72\cdot10^9$ above: neither bound dominates.
+
+The navigation learner enters only through $\varepsilon_{\mathrm{opt}}$. As $\hat P$ is known,
+$\varepsilon_{\mathrm{opt}}=\max_s(\hat V^*(s)-\hat V^{\pi_A}(s))$ can be computed after training, by value
+iteration and by solving the linear Bellman equation of $\pi_A$ in the estimated model, and the bound then
+becomes a certificate. In advance less is known. With exact gradients, available in the known model,
+softmax and natural policy gradient converge to an optimal policy at the rates recalled in
+Section~\ref{sec:walker} \cite{Agarwal2021pg,Mei2020softmax}; these rates bound $V^*_\mu-V^{\pi_t}_\mu$ for an
+initial law $\mu$, and as $V^*-V^\pi\ge0$ pointwise they give $\varepsilon_{\mathrm{opt}}\le(V^*_\mu-
+V^{\pi_t}_\mu)/\min_s\mu(s)$ when $\mu$ has full support. Stochastic policy-gradient ascent of a softmax actor
+with a baseline as critic and Robbins--Monro step sizes, in a fixed kernel, guarantees
+$\liminf_n\norm{\nabla J(\theta_n)}=0$ almost surely
+\cite[Proposition~10.54(b)]{FF2}, stationarity rather than a value of $\varepsilon_{\mathrm{opt}}$. For PPO
+\cite{Schulman2017} the improvement of a step equals the unclipped surrogate divided by $1-\gamma$ up to an
+error quadratic in the largest total-variation distance between new and old action laws, which clipping does
+not bound \cite[Proposition~10.43]{FF1}, \cite[Proposition~10.42]{FF2}: neither monotone improvement nor a bound
+on $\varepsilon_{\mathrm{opt}}$ follows. Holzleitner et al.\ \cite{Holzleitner2020} prove the convergence of
+actor--critic methods that include PPO under two-time-scale stochastic-approximation assumptions, for episodic
+samples and policies that become greedy, which gives no value of $\varepsilon_{\mathrm{opt}}$ either. For the
+PPO branch the guarantee is thus conditional on an optimization error that must be measured, and the known
+model makes this possible. In \FP's generation step the data are the observations along trajectories of the actor: their law
+is determined by $\pi_A$, the kernel and the initial law, while the critic $\pi_C$ enters through the training
+of $\pi_A$ (and, in \cite[Algorithm~9]{FF1}, as values recorded along the trajectory) without changing the
+law of the visited states. The generation step thus inherits the guarantees of the cross-dimensional learner
+under the law of the data that the actor generates, and the shift between simulated and real data is
+treated in Section~\ref{sec:lenses}. The second algorithm varies the configuration (\emph{``Re-define $\{s^2,a^2,r^2\}$ and vary over
+loss-configuration.''} \cite[p.~6]{FP}) and selects on held-out data. We read the superscripts of \FP{} as
+indices of the nesting: $(s^2,a^2,r^2)$ is the environment specification that the second algorithm varies,
+and $(s^3,a^3)$ are the state and action of the configuror of the third, a learner placed above the
+navigator whose state contains the loss-configuration of the lower-order learner (a tower in the sense of
+\cite[Definition~10.12]{FF1}); in Definition~\ref{def:config:learner} all of them are coordinates of the
+configuration $c$.
 
 \begin{algorithm}[htbp]
 \caption{Second preliminary algorithm: configuration search with validated selection and conformal
@@ -1547,7 +1711,11 @@ second moments of the stochastic subgradients at all nodes, independently of $n$
 Section~\ref{sec:count} (Theorem~\ref{thm:count:fedavg}). Guarantees at every node cost more: certifying all
 $n$ node risks by node-wise hold-out samples of size $N_v$ needs the radius $\sqrt{\log(2n\abs{\mathcal
 C}/\delta)/(2N_v)}$, logarithmic in $n$, and node-wise conformal sets need $n_v\ge1/\alpha-1$ calibration points
-at each node, in total at least $n(1/\alpha-1)$, linear in $n$. In regime (R3), with a random number of
+at each node, in total at least $n(1/\alpha-1)$, linear in $n$. For a walker whose state records $n$ binary
+data-nodes, $\abs\Sp=2^n$ and $\log\abs{\mathsf K}\le n\log2+\log\abs\Ac$: the sample size per pair of
+Proposition~\ref{prop:config:algfirst} grows linearly in $n$, whereas that of
+Corollary~\ref{cor:config:ppobranch}, which holds for every data-dependent actor, grows like $2^n\log2$. In
+regime (R3), with a random number of
 nodes, Proposition~\ref{prop:config:lono} holds conditionally on $n$ when the nodes are i.i.d.\ given $n$, and
 the node-wise statement of Proposition~\ref{prop:config:nodeconformal} is conditional on the node labels and
 holds whatever their number. In regime (R4), with nodes arriving over time, the rounds of
@@ -1580,5 +1748,6 @@ the projection, and part (b) does as well in a separable Hilbert space when $F$ 
 $\Theta$ and attains its minimum on $\Theta$;
 kernel ridge regression and its leave-one-out identity need only the $N\times N$ Gram matrix
 (Proposition~\ref{prop:config:loo}(b)); the proof of Theorem~\ref{thm:config:omp} applies to unit-norm atoms in
-any Hilbert space; and conformal prediction, the Brier decomposition and the threshold rules are
-dimension-free, since they involve only scores, forecasts and losses.
+any Hilbert space; and conformal prediction, the Brier decomposition, the numeric encodings of outputs of
+Proposition~\ref{prop:config:encoding} and the threshold rules are dimension-free, since they involve only
+scores, forecasts, codes of the output and losses.

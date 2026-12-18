@@ -13,8 +13,9 @@ static central control coordinator''}, \emph{``Every technological vehicle, unde
 its setting can function as an observer, either autonomous or not''}, \emph{``In every multi-agent
 deployment can a central coordinator steer over the above points''} and \emph{``Learners over
 virtual space, including IoT Networks''} \cite[p.~14]{FP}; \emph{``Deployment over IoT with or
-without external gadget''} and \emph{``Multi-agent extension towards first most general
-implementation''} \cite[p.~15]{FP}. The number of nodes is declared unbounded, \emph{``There,
+without external gadget''}, \emph{``Multi-agent extension towards first most general
+implementation''} and \emph{``Deployment on every usual task in data analysis''} \cite[p.~15]{FP}.
+The number of nodes is declared unbounded, \emph{``There,
 however, is no bound to the extent of data-collection, and so is the extent of scale boundless''}
 \cite[p.~20]{FP}, and the data are not assumed to be complete: \emph{``Learning may occur online or
 offline, and the assumption of data availability is essential''} \cite[p.~4]{FP} and \emph{``Having
@@ -35,8 +36,10 @@ number of rounds and number of transmitted reals are functions of $n$ and of $d_
 coordinator becomes gossip averaging and decentralized gradient descent over a communication graph
 (\thesection.3); the possibility that some of the many nodes are faulty or adversarial is met by
 robust aggregation (\thesection.4); \emph{``Every technological vehicle \dots\ can function as an
-observer''} \cite[p.~14]{FP} becomes the aggregation of many noisy annotators (\thesection.5); nodes that are tasks
-become multi-task and meta-learning (\thesection.6); the requirement that one learner serve
+observer''} \cite[p.~14]{FP} becomes the aggregation of many noisy annotators (\thesection.5);
+\emph{``Deployment on every usual task in data analysis''} \cite[p.~15]{FP} makes the nodes tasks,
+with simultaneous guarantees for a list of tasks, multi-task learning and meta-learning
+(\thesection.6); the requirement that one learner serve
 \emph{``DL-StarSystems of the n'th order''} \cite[p.~16]{FP} for every $n$ becomes the theory of functions of a variable
 number of nodes (\thesection.7); \emph{``Microscale $\rightarrow$ Exascale''} \cite[p.~16]{FP} and the boundless scale
 become sampling designs over a population of nodes (\thesection.8) and one-pass summaries of
@@ -862,10 +865,119 @@ act, the system is a multi-agent reinforcement learning problem, a Markov game
 (Definition~\ref{def:walker:markovgame}; see \cite{Albrecht2024}); the success of large-scale
 multi-agent training such as \cite{Vinyals2019} is an empirical finding, not a theorem.
 
-\Para{\thesection.6. Nodes that are tasks: multi-task learning, meta-learning, empirical Bayes.} When
-every node is a task with its own parameter, $n$ counts tasks, and the question is how much a new
-task gains from $n$ old ones. In the Gaussian hierarchical model the answers are exact and are in
-\FFII; we restate them without proofs. For $X\sim\Nor_d(\theta,I_d)$ and $d\ge3$, the James--Stein
+\Para{\thesection.6. Nodes that are tasks: multi-task learning, meta-learning, empirical Bayes.} Next
+to \emph{``Deployment over IoT with or without external gadget''}, \FP{} lists \emph{``Deployment on
+every usual task in data analysis''} \cite[p.~15]{FP}. We read it as a data-node system
+(Definition~\ref{def:prelim:nodes}) whose node $v$ is a task, a learning problem $(\Zc_v,P_v,\Hc_v,\ell_v)$
+of Definition~\ref{def:prelim:learning} with a sample of size $N_v$, risk $\Risk_v$ and empirical risk
+$\eRisk_v$.
+
+\begin{example}[The usual tasks of data analysis as learning problems]\label{ex:count:tasks}
+Let $B_d=\{x\in\R^d:\norm x\le1\}$, $\tau\in(0,1)$, $\rho_\tau(u)=\max(\tau u,(\tau-1)u)$ (the
+\emph{pinball loss}) and $0<a\le1\le b$, $a<b$. Unsupervised tasks are the case $\Xc=\{\ast\}$ of
+Definition~\ref{def:prelim:learning}: a hypothesis is one element of the prediction space, and the
+observation is $Z=Y$. Table~\ref{tab:count:tasks} writes six usual tasks as learning problems with losses
+in $[0,1]$, with the minimizers of the risk over all hypotheses. For regression and classification these
+are Proposition~\ref{prop:prelim:bayes}(a),(c). For quantile regression, $\rho_\tau(y-\hat y)\le
+\max(\tau,1-\tau)\abs{y-\hat y}\le1$, and the convex function $q\mapsto\E[\rho_\tau(Y-q)\mid X=x]$ has the
+right and left derivatives $\Prob(Y\le q\mid X=x)-\tau$ and $\Prob(Y<q\mid X=x)-\tau$, so its minimizers
+are the conditional $\tau$-quantiles. For density estimation the loss is affine in the log loss $-\log
+q(z)$, and if $P$ has a Lebesgue density $p$ with $a\le p\le b$, the risk of $q$ is $(\log b+H(p)+
+\KL(p\Vert q))/\log(b/a)$, $H(p)=-\int p\log p$, minimal exactly at $q=p$. For $k$-means, a minimizer
+exists by continuity on the compact set $B_d^k$; if the cell $A_j$ of $c_j$ (the $z$ for which $j$ is the
+smallest index minimizing $\norm{z-c_i}$) has positive probability and $c'_j=\E[Z\mid Z\in A_j]\ne c_j$,
+moving $c_j$ to $c'_j\in B_d$ lowers the risk by at least $\frac14\Prob(Z\in A_j)\norm{c_j-c'_j}^2$, which
+is impossible at a minimizer. For principal components, $\norm{z-\Pi z}^2=\norm z^2-\norm{\Pi z}^2\le1$, and the minimizer is
+Theorem~\ref{thm:highdim:pod}(a). These tasks recur in Theorem~\ref{thm:highdim:minnorm} (least squares in
+high dimension), Proposition~\ref{prop:star:ideal} ($k$-means in spectral clustering) and
+Definition~\ref{def:oagsi:env} (sequential log loss). Finite classes arise from parameters stored with
+$b_0$ bits each: $p$ real parameters with $2^{b_0}$ values each give at most $2^{b_0p}$ hypotheses. On
+$\Xc=B_d$, affine predictors $x\mapsto\ip wx+w_0$ (clipped to $[0,1]$, or thresholded at $0$ for two
+classes) have $p=d+1$, codebooks $p=kd$, and projections onto the span of $r$ vectors $p=rd$.
+\end{example}
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{|>{\raggedright\arraybackslash}p{2.3cm}|>{\raggedright\arraybackslash}p{4.0cm}|>{\raggedright\arraybackslash}p{3.2cm}|>{\raggedright\arraybackslash}p{3.5cm}|}
+\hline
+Task & Observation; predictions & Loss in $[0,1]$ & Minimizers of the risk\\
+\hline
+Regression & $(X,Y)$, $Y\in[0,1]$; $\hat\Yc=[0,1]$ & $(\hat y-y)^2$ & $\E[Y\mid X]$\\
+\hline
+Classification into $C$ classes & $(X,Y)$, $Y\in[C]$; $\hat\Yc=[C]$ & $\ind\{\hat y\ne y\}$ & a most probable class given $X$\\
+\hline
+Quantile regression at level $\tau$ & $(X,Y)$, $Y\in[0,1]$; $\hat\Yc=[0,1]$ & $\rho_\tau(y-\hat y)$ & the conditional $\tau$-quantiles of $Y$\\
+\hline
+Density estimation & $Z\in[0,1]^d$ with density $a\le p\le b$; densities $q$ with $a\le q\le b$ & $\frac{\log(b/q(z))}{\log(b/a)}$ & $q=p$\\
+\hline
+$k$-means clustering & $Z\in B_d$; codebooks $c\in B_d^k$ & $\frac14\min_{j\le k}\norm{z-c_j}^2$ & $c_j=\E[Z\mid Z\in A_j]$ if $\Prob(Z\in A_j)>0$\\
+\hline
+Principal components & $Z\in B_d$, $\E Z=0$; orthogonal projections $\Pi$ of rank $r$ & $\norm{z-\Pi z}^2$ & projection onto $r$ leading eigenvectors of $\Cov Z$\\
+\hline
+\end{tabular}
+\caption{Six usual tasks of data analysis as learning problems of Definition~\ref{def:prelim:learning}
+(Example~\ref{ex:count:tasks}); the last three have the one-point feature space $\Xc=\{\ast\}$.}\label{tab:count:tasks}
+\end{table}
+
+\begin{corollary}[All tasks of a list at once]\label{cor:count:tasks}
+Let the data-nodes $v\in V$ be tasks: node $v$ carries a learning problem $(\Zc_v,P_v,\Hc_v,\ell_v)$ of
+Definition~\ref{def:prelim:learning} with a finite nonempty class $\Hc_v$ and a loss $\ell_v$ with values
+in $[0,1]$, and a sample of $N_v\ge1$ observations \iid\ from $P_v$; the samples of different tasks may
+be dependent, and may coincide. Let $\delta\in(0,1)$ and let $w\colon V\to(0,1]$ satisfy
+$\sum_{v\in V}w(v)\le1$. With probability at least $1-\delta$, simultaneously for all $v\in V$ and
+$h\in\Hc_v$,
+\begin{equation}\label{eq:count:tasks}
+\abs{\eRisk_v(h)-\Risk_v(h)}\le\varepsilon_v=\sqrt{\frac{\log(2\abs{\Hc_v})+\log(1/(w(v)\delta))}{2N_v}},
+\end{equation}
+and on this event every ERM $\hat h_v$ of every task satisfies $\Risk_v(\hat h_v)\le\min_{h\in\Hc_v}
+\Risk_v(h)+2\varepsilon_v$. In particular:
+\begin{enumerate}
+\item[(a)] (Regimes (R1), (R2).) For $V=[n]$ and $w\equiv1/n$, the excess risk over the class is at
+most $2\sqrt{(\log(2\abs{\Hc_v})+\log(n/\delta))/(2N_v)}$ for all $n$ tasks at once.
+\item[(b)] (Regime (R4).) For a list $V=\N$ of tasks fixed in advance and $w(v)=1/(v(v+1))$,
+$\log(1/(w(v)\delta))\le2\log(v+1)+\log(1/\delta)$, and one event of probability at least $1-\delta$
+covers every initial segment of the list, i.e.\ the tasks present at every time when they arrive one by
+one.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+For task $v$, Theorem~\ref{thm:prelim:finite}(b) with the confidence parameter $w(v)\delta\in(0,1)$ shows
+that the uniform deviation over $\Hc_v$ exceeds $\varepsilon_v$ with probability at most $w(v)\delta$,
+since $\log(2\abs{\Hc_v}/(w(v)\delta))=\log(2\abs{\Hc_v})+\log(1/(w(v)\delta))$. By the union bound, which
+needs no independence, some task fails with probability at most $\delta\sum_vw(v)\le\delta$. On the
+complementary event, Proposition~\ref{prop:prelim:decomp} gives $\Risk_v(\hat h_v)-\min_{\Hc_v}\Risk_v\le
+2\varepsilon_v$ for every $v$. For (b), $\sum_{v\ge1}1/(v(v+1))=1$ and $v(v+1)\le(v+1)^2$.
+\end{proof}
+
+For one class and one loss at all nodes the corollary is Proposition~\ref{prop:prelim:manynodes}(a),(b)
+with the node-wise part of Proposition~\ref{prop:prelim:pooled}. With $b_0=16$, $d=10$, $N_v=10^5$ and
+$\delta=0.05$, the bound $2\varepsilon_v$ of (a) for the $n=6$ tasks of Table~\ref{tab:count:tasks} is at most $0.0505$ for affine predictors ($p=11$) and
+$0.106$ for $k=5$ centres ($p=50$); for $n=10^6$ tasks it is at most $0.0528$ and $0.107$, and for the
+$10^6$-th task of an unbounded list (b) at most $0.0554$ and $0.108$: the count of tasks enters only
+through $\log n$. If the tasks share a representation $\varphi\in\Phi$ and have heads $g_v\in\mathcal G$,
+the corollary with $\Hc_v=\Phi\times\mathcal G$ charges every task $\log\abs\Phi/(2N_v)$, whereas for the
+average risk over $n$ tasks with $N$ samples each Proposition~\ref{prop:count:l2l}(a) charges
+$\log\abs\Phi/(2nN)$ (Example~\ref{ex:count:l2l}).
+
+\begin{remark}[Every task requires an inductive bias]\label{rem:count:everytask}
+Corollary~\ref{cor:count:tasks} compares each task with the best hypothesis of its class $\Hc_v$, not
+with its Bayes risk, and this cannot be avoided: by Theorem~\ref{thm:prelim:nfl}, for every learner
+$\mathcal A$ and every $N$ with $2N\le\abs\Xc$ some binary classification task, realizable by a function
+$f\colon\Xc\to\{0,1\}$, has $\Risk_P(\mathcal A(S))\ge\frac18$ with probability at least $\frac17$ over
+samples of size $N$. Thus \emph{``every usual task in data analysis''} \cite[p.~15]{FP} has two precise
+readings: every task of a finite or countable list, each with its own bias $\Hc_v$
+(Corollary~\ref{cor:count:tasks}); or a new task drawn from an \emph{environment}, a probability measure
+$Q$ on tasks, with a bias learned from earlier tasks drawn from $Q$, as in Baxter's model of inductive
+bias learning \cite{Baxter2000} (described before Proposition~\ref{prop:count:l2l}, whose parts (b), (c) are a
+finite-class instance). An environment is regime (R5) of Definition~\ref{def:prelim:nodes}, with node
+types $\tau$ and the kernel $\tau\mapsto P_\tau$.
+\end{remark}
+
+When every task has its own parameter, the question is how much a new task gains from $n$ old ones.
+In the Gaussian hierarchical model the answers are exact and are in \FFII; we restate them without
+proofs. For $X\sim\Nor_d(\theta,I_d)$ and $d\ge3$, the James--Stein
 estimator $(1-\frac{d-2}{\norm X^2})X$ has risk $d-(d-2)^2\E_\theta\norm X^{-2}<d$ for every $\theta$
 \cite[Theorem~8.23]{FF2}. For $n\ge4$ nodes carrying one parameter each, observed as
 $X\sim\Nor_n(\theta,I_n)$, the estimator $\bar X\mathbf 1+(1-\frac{n-3}{\norm{PX}^2})PX$, $P=I_n-J/n$,
@@ -988,8 +1100,8 @@ $2\max_g\abs{X_g}$ by $2\sqrt{\log(2\abs{\mathcal G})/(2N_0)}$; integrate over $
 
 \begin{example}[Thirty bits of representation, five bits of head]\label{ex:count:l2l}
 Let $\abs\Phi=2^{30}$, $\abs{\mathcal G}=2^5$, $\delta=0.05$ and $N=N_0=500$. Learning $n$ tasks
-separately in $\Phi\times\mathcal G$ with a guarantee at all of them (the agnostic bound of
-Theorem~\ref{thm:prelim:finite} at level $\delta/n$) has radius $\sqrt{\log(2n\abs\Phi\abs{\mathcal
+separately in $\Phi\times\mathcal G$ with a guarantee at all of them (Corollary~\ref{cor:count:tasks}(a)
+with $\Hc_v=\Phi\times\mathcal G$) has radius $\sqrt{\log(2n\abs\Phi\abs{\mathcal
 G}/\delta)/(2N)}$, equal to $0.1804$ for $n=100$ and $0.2044$ for $n=10^6$; $r_{\mathrm{mt}}$ is $0.0609$
 for $n=100$ and decreases to $s_N=0.0589$: sharing the representation divides its cost by $n$. In (b),
 $2t_n+s_N=0.280$ for $n=10^3$ and $0.129$ for $n=10^4$ tasks; the new task adds $0.129$ by (c),
@@ -1628,56 +1740,6 @@ a moments accountant that is tighter than basic composition; the accuracies they
 Basic composition makes the privacy loss of $k$ rounds of a federated protocol grow linearly in $k$,
 which is one more reason to reduce the number of rounds (\thesection.2).
 
-\Para{Variation over the count of data-nodes and high dimensionality.}
-Table~\ref{tab:count:rates} collects how the results of this section depend on the number $n$ of nodes
-and on the dimension $d$ of the node data. In regime (R1), every statement is exact at finite $n$; for
-the five nodes of \FP's first system, gossip on $C_5$ needs $23$ rounds for relative accuracy $10^{-6}$,
-flooding needs $\operatorname{diam}(C_5)=2$ rounds, the minimum for any protocol that outputs the
-average at every node (Proposition~\ref{prop:count:locality}), and $K_5$ one round of $20d$ reals; the median of five local
-means fails with probability at most $e^{-5/8}=0.54$ only, five observers of accuracy $0.7$ err with
-probability $0.163$ by majority, and randomized response at $\varepsilon=\log3$ has standard deviation
-$0.387$. In (R2) all bounds are explicit and uniform in $n$: the efficiency loss of one-shot averaging,
-the bias $\sigma^2/m$ that no number of nodes removes, the client drift of order $(E-1)\eta$, the factor
-$\frac dk$ of random sparsification, the mixing time of order $n^2$ on a cycle against the lower bound
-$\operatorname{diam}(G)$ for every protocol with outputs at all nodes, the exponents $n/8$ and $2n(p-\frac12)^2$, the excess
-$d(1-\lambda)s^2/n$ of meta-learning and the rate $\sqrt{\log\abs\Phi/n}+\sqrt{\log\abs{\mathcal G}/N}$ of
-learning to learn (Proposition~\ref{prop:count:l2l}), the Rademacher bound $WB/\sqrt N$ free of set
-sizes, and the privacy errors $\sqrt2/(n\varepsilon)$ (central, optimal up to a constant factor by
-Proposition~\ref{prop:count:dplower}) and $e^{\varepsilon/2}/(\sqrt n(e^\varepsilon-1))$ (local). A
-guarantee at all $n$ nodes at once costs a factor $\log n$ under the square root: if node $v$ holds
-$N_v=km$ \iid\ observations of variance $\sigma_v^2$ with $k=\lceil8\log(n/\delta)\rceil$,
-Proposition~\ref{prop:count:mom}(a) and the union bound put all $n$ local medians of means within
-$2\sigma_v\sqrt{k/N_v}$ of their means with probability at least $1-\delta$, and $n$ tasks learned separately pay $\log(2n/\delta)$ under the square
-root (Example~\ref{ex:count:l2l}). In (R3), the results hold conditionally on $n$
-and are then averaged over its law: if the number $N$ of observers is Poisson with mean $\lambda$ and
-independent of their votes, Theorem~\ref{thm:count:majority}(a) and $\E s^N=e^{-\lambda(1-s)}$ bound the
-error of the majority vote, an empty vote counting as an error, by
-$\E e^{-2N(p-1/2)^2}=\exp(-\lambda(1-e^{-2(p-1/2)^2}))$; for $p=0.7$ and $\lambda=25$ this is $0.1463$,
-against $0.1353$ for $25$ observers (the exact errors are $0.0263$ and $0.0175$), and by Jensen's
-inequality the bound for a random count is never below the bound for the fixed count $\lambda$. Random
-sums over a random count of nodes are \cite[Proposition~7.2]{FF2}, a random sample size is Poisson
-sampling in Theorem~\ref{thm:count:ht}(d), and an unknown $n$ is estimated with relative error
-$1/\sqrt{k-2}$ by Proposition~\ref{prop:count:kmv}. In (R4), reservoir sampling, the Misra--Gries
-summary, the count-min sketch and the $k$-th minimum value sketch use memory independent of the number
-of arrived nodes and merge across coordinators with unchanged guarantees, the last three of them, and
-the privacy loss of $k$ adaptive releases adds up
-to $\sum_i\varepsilon_i$. In (R5), the drift of federated averaging survives the continuum limit
-(Theorem~\ref{thm:count:fedavg}(f)), uniformly continuous functions of node configurations extend to
-$\Pc(K)$ and converge at rate $n^{-1/d}$ for Lipschitz functionals but $n^{-1/2}$ for mean pooling
-(Theorem~\ref{thm:count:deepsets}), and graphs on $n$ nodes converge to graphons
-\cite[Theorem~7.34]{FF2}.
-In dimension, (D1) is the setting of the scalar statements. In (D2), one-shot least squares requires
-$m\ge d+2$ and its covariance factor $1/(n(m-d-1))$ degrades as $d/m\to1$, exact pooling costs
-$d(d+3)/2$ reals per node, averaging $n$ vectors costs $nd$ reals per round, random sparsification lowers
-the upload of a node from $d$ to $2k$ numbers at the price of a variance at least $\frac dk$ times larger
-(Proposition~\ref{prop:count:sparsify}), the meta-learning risk is linear in $d$, a continuous
-sum-decomposition of $n$ points of $\R^d$ needs latent dimension $nd$, and for records in $[0,1]^d$ the
-$\ell_1$-sensitivity of the mean is $d/n$, so the Laplace mechanism adds noise of scale $d/(n\varepsilon)$
-to each coordinate. In (D3), the Horvitz--Thompson estimator, the selection rule of
-Proposition~\ref{prop:count:mom}(b) and mean pooling are dimension-free, controlled by $\tr\Sigma$ or by
-$\sup\norm\varphi$, whereas coordinatewise medians, Wasserstein rates and the factor $\frac dk$ of random
-sparsification are not.
-
 \begin{table}[htbp]
 \centering
 \footnotesize
@@ -1703,7 +1765,7 @@ Breakdown, Prop.~\ref{prop:count:breakdown} & median $\lfloor\frac{n+1}2\rfloor/
 \hline
 Votes, Thm~\ref{thm:count:majority} & $e^{-2n(p-1/2)^2}$; $\frac12\prod_v2\sqrt{p_v(1-p_v)}$; Poisson count: $e^{-\lambda(1-e^{-2(p-1/2)^2})}$ & ---\\
 \hline
-Meta-learning, Props.~\ref{prop:count:meta}, \ref{prop:count:l2l} & $ds^2(\lambda+\frac{1-\lambda}n)$; transfer $2t_n+s_N=O(\sqrt{\frac{\log\abs\Phi}n}+\sqrt{\frac{\log\abs{\mathcal G}}N})$ & linear in $d$; $\log\abs\Phi$, $\log\abs{\mathcal G}$\\
+Tasks, meta-learning, Cor.~\ref{cor:count:tasks}, Props.~\ref{prop:count:meta}, \ref{prop:count:l2l} & all $n$ tasks: $\log\frac n\delta$, $v$-th of a list: $2\log(v+1)$ under the root; $ds^2(\lambda+\frac{1-\lambda}n)$; transfer $2t_n+s_N=O(\sqrt{\frac{\log\abs\Phi}n}+\sqrt{\frac{\log\abs{\mathcal G}}N})$ & $\log\abs{\Hc_v}\le b_0p\log2$, $p$ linear in $d$; meta-risk linear in $d$; $\log\abs\Phi$, $\log\abs{\mathcal G}$\\
 \hline
 Sets, Thm~\ref{thm:count:deepsets}, Prop.~\ref{prop:count:poolrad} & $\Wass_1$: $n^{-1/d}$; mean pooling $B/\sqrt n$; $WB/\sqrt N$ & latent dimension $\ge nd$\\
 \hline
@@ -1719,3 +1781,58 @@ Privacy, Thm~\ref{thm:count:laplace}, Props.~\ref{prop:count:dplower}, \ref{prop
 \caption{Dependence on the number $n$ of data-nodes and on the dimension $d$ of the results of
 Section~\ref{sec:count}.}\label{tab:count:rates}
 \end{table}
+
+\Para{Variation over the count of data-nodes and high dimensionality.}
+Table~\ref{tab:count:rates} collects how the results of this section depend on the number $n$ of nodes
+and on the dimension $d$ of the node data. In regime (R1), every statement is exact at finite $n$; for
+the five nodes of \FP's first system, gossip on $C_5$ needs $23$ rounds for relative accuracy $10^{-6}$,
+flooding needs $\operatorname{diam}(C_5)=2$ rounds, the minimum for any protocol that outputs the
+average at every node (Proposition~\ref{prop:count:locality}), and $K_5$ one round of $20d$ reals; the median of five local
+means fails with probability at most $e^{-5/8}=0.54$ only, five observers of accuracy $0.7$ err with
+probability $0.163$ by majority, and randomized response at $\varepsilon=\log3$ has standard deviation
+$0.387$. In (R2) all bounds are explicit and uniform in $n$: the efficiency loss of one-shot averaging,
+the bias $\sigma^2/m$ that no number of nodes removes, the client drift of order $(E-1)\eta$, the factor
+$\frac dk$ of random sparsification, the mixing time of order $n^2$ on a cycle against the lower bound
+$\operatorname{diam}(G)$ for every protocol with outputs at all nodes, the exponents $n/8$ and $2n(p-\frac12)^2$, the excess
+$d(1-\lambda)s^2/n$ of meta-learning and the rate $\sqrt{\log\abs\Phi/n}+\sqrt{\log\abs{\mathcal G}/N}$ of
+learning to learn (Proposition~\ref{prop:count:l2l}), the Rademacher bound $WB/\sqrt N$ free of set
+sizes, and the privacy errors $\sqrt2/(n\varepsilon)$ (central, optimal up to a constant factor by
+Proposition~\ref{prop:count:dplower}) and $e^{\varepsilon/2}/(\sqrt n(e^\varepsilon-1))$ (local). A
+guarantee at all $n$ nodes at once costs a factor $\log n$ under the square root: if node $v$ holds
+$N_v=km$ \iid\ observations of variance $\sigma_v^2$ with $k=\lceil8\log(n/\delta)\rceil$,
+Proposition~\ref{prop:count:mom}(a) and the union bound put all $n$ local medians of means within
+$2\sigma_v\sqrt{k/N_v}$ of their means with probability at least $1-\delta$, and $n$ tasks pay
+$\log(n/\delta)$ under the square root (Corollary~\ref{cor:count:tasks}(a), Example~\ref{ex:count:l2l}). In (R3), the results hold conditionally on $n$
+and are then averaged over its law: if the number $N$ of observers is Poisson with mean $\lambda$ and
+independent of their votes, Theorem~\ref{thm:count:majority}(a) and $\E s^N=e^{-\lambda(1-s)}$ bound the
+error of the majority vote, an empty vote counting as an error, by
+$\E e^{-2N(p-1/2)^2}=\exp(-\lambda(1-e^{-2(p-1/2)^2}))$; for $p=0.7$ and $\lambda=25$ this is $0.1463$,
+against $0.1353$ for $25$ observers (the exact errors are $0.0263$ and $0.0175$), and by Jensen's
+inequality the bound for a random count is never below the bound for the fixed count $\lambda$. Random
+sums over a random count of nodes are \cite[Proposition~7.2]{FF2}, a random sample size is Poisson
+sampling in Theorem~\ref{thm:count:ht}(d), an unknown $n$ is estimated with relative error
+$1/\sqrt{k-2}$ by Proposition~\ref{prop:count:kmv}, and a random number of tasks is covered by
+Corollary~\ref{cor:count:tasks}(b). In (R4), reservoir sampling, the Misra--Gries
+summary, the count-min sketch and the $k$-th minimum value sketch use memory independent of the number
+of arrived nodes and merge across coordinators with unchanged guarantees, the last three of them, the
+privacy loss of $k$ adaptive releases adds up to $\sum_i\varepsilon_i$, and the $v$-th task of a growing
+list pays $2\log(v+1)$ in place of $\log n$ (Corollary~\ref{cor:count:tasks}(b)). In (R5), the drift of
+federated averaging survives the continuum limit
+(Theorem~\ref{thm:count:fedavg}(f)), uniformly continuous functions of node configurations extend to
+$\Pc(K)$ and converge at rate $n^{-1/d}$ for Lipschitz functionals but $n^{-1/2}$ for mean pooling
+(Theorem~\ref{thm:count:deepsets}), graphs on $n$ nodes converge to graphons
+\cite[Theorem~7.34]{FF2}, and an environment of tasks is a continuum of task types
+(Remark~\ref{rem:count:everytask}; transfer by Proposition~\ref{prop:count:l2l}(b),(c)).
+In dimension, (D1) is the setting of the scalar statements. In (D2), one-shot least squares requires
+$m\ge d+2$ and its covariance factor $1/(n(m-d-1))$ degrades as $d/m\to1$, exact pooling costs
+$d(d+3)/2$ reals per node, averaging $n$ vectors costs $nd$ reals per round, random sparsification lowers
+the upload of a node from $d$ to $2k$ numbers at the price of a variance at least $\frac dk$ times larger
+(Proposition~\ref{prop:count:sparsify}), the meta-learning risk is linear in $d$, the classes of
+Example~\ref{ex:count:tasks} cost $b_0p\log2$ with $p$ linear in $d$, a continuous
+sum-decomposition of $n$ points of $\R^d$ needs latent dimension $nd$, and for records in $[0,1]^d$ the
+$\ell_1$-sensitivity of the mean is $d/n$, so the Laplace mechanism adds noise of scale $d/(n\varepsilon)$
+to each coordinate. In (D3), the Horvitz--Thompson estimator, the selection rule of
+Proposition~\ref{prop:count:mom}(b) and mean pooling are dimension-free, controlled by $\tr\Sigma$ or by
+$\sup\norm\varphi$, whereas coordinatewise medians, Wasserstein rates and the factor $\frac dk$ of random
+sparsification are not.
+

@@ -34,7 +34,16 @@ deployment.)''} \cite[p.~1]{FP} and \emph{``$\WalkerDRL$ requires care in defini
 framework POMDP possible.''} \cite[p.~12]{FP}. Further passages concern time, determinism and
 settling, \emph{``Time-interval between movements tweakable, e.g. 4 seconds to 4 days depending on
 activity-intensity over S. Local optimum if any action results in negative reward, after which settle
-for optimal optimum.''} and \emph{``determinism in $p(a|s)$ is no obstacle''} \cite[p.~8]{FP};
+for optimal optimum.''} and \emph{``determinism in $p(a|s)$ is no obstacle''} \cite[p.~8]{FP}; the
+legend of hyperparameters names the movements, the kernel and the rewards once more, \emph{``type of
+movement for search preconceptualization, depends on search-space, and device of application''},
+$p(a|s)$ \emph{``deterministic mainly, stochasticity due to uncertainty in environment or device of
+application''} and \emph{``Definition reards, for example by specification of loss-configuration
+between current state and subsequent state, one example specification is the difference in Loss''}
+\cite[p.~13]{FP}, that is, the admissible sets $\Ac(s)$ of Definition~\ref{def:walker:mdp}, a kernel
+$P$ that carries all stochasticity and is mainly of the deterministic kind of
+Proposition~\ref{prop:walker:deterministic}, and the expected loss-configuration reward of
+\S\thesection.1 and Theorem~\ref{thm:walker:shaping};
 obstacles, platforms and a second network, \emph{``Obstacle detection and circumvention in motion
 through space of observables is computable and simulable in the framework of Deep Reinforcement
 Learning.''}, \emph{``Deep Sea deployment of Deep Sea Mining Vehicle is reconstructible in traversal
@@ -65,11 +74,12 @@ learners named by \FP, performance difference, policy gradient, clipping and the
 offline \cite[Theorems~10.38, 10.39, Propositions~10.43, 10.45]{FF1}. These results are restated
 where they are used. The present section adds what makes the walker a \emph{learner} in the sense of
 statistical learning theory: sample sizes and regret (\S\S\thesection.3--\thesection.4), the end of
-exploration (\S\thesection.5), function approximation, policy gradients, off-policy evaluation and
-imitation (\S\S\thesection.6--\thesection.9), occupation measures and durations (\S\thesection.10), partial
+exploration and re-estimation at the settled state (\S\thesection.5), function approximation, policy
+gradients, off-policy evaluation, imitation and warm starts from manual controllers
+(\S\S\thesection.6--\thesection.9), occupation measures and durations (\S\thesection.10), partial
 observability, several walkers and transfer (\S\S\thesection.11--\thesection.13), and obstacles, offline
-data, determinism, time-intervals and representations (\S\thesection.14); Table~\ref{tab:walker:dictionary}
-is the dictionary. The engineering literature cited in \FP{} for deep-sea mining vehicles
+data, determinism, time-intervals and representations by poses and pictures (\S\thesection.14);
+Table~\ref{tab:walker:dictionary} is the dictionary. The engineering literature cited in \FP{} for deep-sea mining vehicles
 \cite{Chen2024mining}, vision-restricted path planning \cite{SansMuntadas2016,SansMuntadas2019} and
 pulsar-based navigation \cite{Deng2013} supplies instances of the walker; deep reinforcement learning
 systems that plan with learned models or learn by self-play \cite{Schrittwieser2020,Silver2017,
@@ -84,7 +94,7 @@ Silver2018,Vinyals2019} are empirical achievements, to which no theorem below is
 \raggedright\arraybackslash Formal object &
 \raggedright\arraybackslash Results\\
 \hline
-\raggedright\arraybackslash S, A, R, $p(a|s)$, $\pi(a|s)$ \cite[p.~8]{FP} &
+\raggedright\arraybackslash S, A, R, $p(a|s)$, $\pi(a|s)$ \cite[pp.~8, 13]{FP} &
 \raggedright\arraybackslash finite MDP, learning protocols &
 \raggedright\arraybackslash Def.~\ref{def:walker:mdp}, Def.~\ref{def:walker:protocols}\\
 \hline
@@ -100,9 +110,9 @@ Silver2018,Vinyals2019} are empirical achievements, to which no theorem below is
 \raggedright\arraybackslash explore-then-commit, optimism, regret &
 \raggedright\arraybackslash Prop.~\ref{prop:walker:etc}, Thm.~\ref{thm:walker:ucbvi}\\
 \hline
-\raggedright\arraybackslash circularity in random traversal \cite[p.~7]{FP} &
-\raggedright\arraybackslash first revisit versus cover time, missing mass &
-\raggedright\arraybackslash Rem.~\ref{rem:walker:corrcirc}\\
+\raggedright\arraybackslash circularity in random traversal; reconsider all kernels at the settled state \cite[p.~7]{FP} &
+\raggedright\arraybackslash first revisit versus cover time, missing mass; successor tapes, re-planning &
+\raggedright\arraybackslash Rem.~\ref{rem:walker:corrcirc}, Lem.~\ref{lem:walker:tapes}, Cor.~\ref{cor:walker:replan}\\
 \hline
 \raggedright\arraybackslash DQN \cite[p.~7]{FP}, SARSA($\lambda$) \cite[p.~4]{FP} &
 \raggedright\arraybackslash temporal differences with function approximation &
@@ -116,9 +126,9 @@ Silver2018,Vinyals2019} are empirical achievements, to which no theorem below is
 \raggedright\arraybackslash off-policy evaluation, coverage &
 \raggedright\arraybackslash Thm.~\ref{thm:walker:ope}, Cor.~\ref{cor:walker:offline}\\
 \hline
-\raggedright\arraybackslash navigation as a learnable observable \cite[p.~2]{FP} &
-\raggedright\arraybackslash imitation, inverse reinforcement learning &
-\raggedright\arraybackslash Thm.~\ref{thm:walker:bc}, Cor.~\ref{cor:walker:bcsample}\\
+\raggedright\arraybackslash navigation as a learnable observable \cite[p.~2]{FP}; manual construction as starting point \cite[p.~1]{FP} &
+\raggedright\arraybackslash imitation, inverse reinforcement learning, warm starts &
+\raggedright\arraybackslash Thm.~\ref{thm:walker:bc}, Cor.~\ref{cor:walker:bcsample}, Prop.~\ref{prop:walker:warmstart}\\
 \hline
 \raggedright\arraybackslash hypersimplex of durations \cite[p.~10]{FP} &
 \raggedright\arraybackslash occupation measures, projected online gradient descent &
@@ -136,9 +146,9 @@ Silver2018,Vinyals2019} are empirical achievements, to which no theorem below is
 \raggedright\arraybackslash robust MDP over platforms &
 \raggedright\arraybackslash Prop.~\ref{prop:walker:robust}\\
 \hline
-\raggedright\arraybackslash obstacles \cite[p.~1]{FP}; determinism, 4 seconds to 4 days \cite[p.~8]{FP}; state-representation \cite[p.~1]{FP} &
-\raggedright\arraybackslash occupancy constraints, deterministic kernels, semi-Markov decisions, abstractions &
-\raggedright\arraybackslash Props.~\ref{prop:walker:obstacle}, \ref{prop:walker:deterministic}, \ref{prop:walker:smdp}, \ref{prop:walker:abstraction}\\
+\raggedright\arraybackslash obstacles \cite[p.~1]{FP}; determinism, 4 seconds to 4 days \cite[p.~8]{FP}; state-representation \cite[p.~1]{FP}; pictures, poses, mixtures \cite[pp.~4, 8]{FP} &
+\raggedright\arraybackslash occupancy constraints, deterministic kernels, semi-Markov decisions, abstractions, aliasing &
+\raggedright\arraybackslash Props.~\ref{prop:walker:obstacle}, \ref{prop:walker:deterministic}, \ref{prop:walker:smdp}, \ref{prop:walker:abstraction}, \ref{prop:walker:pose}\\
 \hline
 \end{tabular}
 \caption{Dictionary between passages of \FP{} on the walker and the formal objects and results of
@@ -337,7 +347,8 @@ admissible moves: a greedy walker stops there \cite[Proposition~4.15]{FF1}; with
 $\tilde r$ the payoff of settling is the telescoped sum $L(s_0)-L(s_t)$ of \cite[Theorem~4.8(a)]{FF2},
 and the settling decision is an optimal stopping problem \cite[Proposition~4.12]{FF1},
 \cite[Theorem~4.12 and Remark~4.13]{FF2}; on the lifted walker of occupation measures local optima are
-global \cite[Corollary~4.43]{FF1}.
+global \cite[Corollary~4.43]{FF1}. What the walker is to do once settled, re-estimate its kernels
+\cite[p.~7]{FP}, is Corollary~\ref{cor:walker:replan}.
 \end{remark}
 
 \Para{\thesection.3. Sample complexity with a generative model.} \FP's kernel is \emph{``to be
@@ -637,6 +648,124 @@ either: Theorem~\ref{thm:walker:generative} asks for $N$ successors of every pai
 of every state, and Theorem~\ref{thm:walker:ucbvi} shows that a walker need not complete its
 exploration before it starts to exploit.
 \end{remark}
+
+The sentence of \FP{} that precedes the circularity criterion prescribes what to do at the end:
+\emph{``At terminal, settled state, reconsider all kernels (circularities allowed and encouraged).''}
+\cite[p.~7]{FP}. We read it as the re-estimation of every transition law $P(\cdot\mid s,a)$ from the
+transitions observed along the walker's own trajectory, followed by re-planning. These data do not come
+from a generative model: the pairs are visited by a policy that reacts to what it has seen, the numbers
+of visits are random and data-dependent, and a sample mean taken at a data-dependent time can be biased
+(Proposition~\ref{prop:lenses:adaptive}(a)). The following construction, the analogue for transitions of
+the reward model of \S\thesection.4, in which the $j$-th play of arm $i$ yields $X_{i,j}$, removes the
+difficulty.
+
+\begin{lemma}[Successor tapes]\label{lem:walker:tapes}
+Let $\Mc$ be a finite MDP, $\nu$ an initial law and $\pi$ a policy, possibly history-dependent and
+randomized. Let $s_0\sim\nu$, let $U_0,U_1,\dots$ be uniform on $[0,1]$, and let $Z^{s,a}_k\sim P(\cdot\mid
+s,a)$ for $(s,a)\in\mathsf K$ and $k\ge1$, all these variables being independent. Choose maps $g_t$ such
+that $g_t(h_t,U)$ has law $\pi(\cdot\mid h_t)$ for every history $h_t=(s_0,a_0,\dots,s_t)$ when $U$ is
+uniform on $[0,1]$, and define recursively
+\[
+a_t=g_t(h_t,U_t),\qquad n_t(s,a)=\#\{u\le t:(s_u,a_u)=(s,a)\},\qquad s_{t+1}=Z^{s_t,a_t}_{n_t(s_t,a_t)}.
+\]
+\begin{enumerate}
+\item[(a)] The process $(s_t,a_t)_{t\ge0}$ has law $\Prob^\pi_\nu$, and the successor of the $k$-th visit
+to $(s,a)$ is $Z^{s,a}_k$.
+\item[(b)] Let $\hat P_n(\cdot\mid s,a)$ be the empirical law of $Z^{s,a}_1,\dots,Z^{s,a}_n$, let $T\in\N$,
+$\delta\in(0,1)$, and let $W\colon\Sp\to[0,(1-\gamma)^{-1}]$ be a fixed function. With probability at
+least $1-\delta$, simultaneously for all $(s,a)\in\mathsf K$ and $1\le n\le T$,
+\begin{gather}
+\norm{\hat P_n(\cdot\mid s,a)-P(\cdot\mid s,a)}_1<\varepsilon_n:=\Big(\frac2n\Big(\abs\Sp\log2+\log\frac{2\abs{\mathsf K}T}\delta\Big)\Big)^{1/2},\label{eq:walker:tapel1}\\
+\abs{((\hat P_n-P)W)(s,a)}\le\frac1{1-\gamma}\Big(\frac{\log(4\abs{\mathsf K}T/\delta)}{2n}\Big)^{1/2}.\label{eq:walker:tapew}
+\end{gather}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) Fix $h=(x_0,b_0,\dots,x_t,b_t)$ with $b_u\in\Ac(x_u)$, let $n^h_u(x,b)=\#\{v\le u:(x_v,b_v)=(x,b)\}$
+and $n^h_{-1}=0$. By induction over $t$, the event $E_h=\{(s_u,a_u)=(x_u,b_u)\text{ for }u\le t\}$ equals
+\[
+\{s_0=x_0\}\cap\bigcap_{u\le t}\{g_u((x_0,b_0,\dots,x_u),U_u)=b_u\}\cap\bigcap_{u<t}
+\{Z^{x_u,b_u}_{n^h_u(x_u,b_u)}=x_{u+1}\},
+\]
+so it is determined by $s_0$, $U_0,\dots,U_t$ and the entries $Z^{x,b}_k$ with $k\le n^h_{t-1}(x,b)$.
+On $E_h$ the next state is $s_{t+1}=Z^{x_t,b_t}_k$ with $k=n^h_{t-1}(x_t,b_t)+1$, an entry independent of
+$E_h$; hence $\Prob(E_h\cap\{s_{t+1}=x\})=\Prob(E_h)P(x\mid x_t,b_t)$. As $U_{t+1}$ is independent of
+$s_0$, $U_0,\dots,U_t$ and all entries,
+$\Prob(E_h\cap\{s_{t+1}=x,a_{t+1}=b\})=\Prob(E_h\cap\{s_{t+1}=x\})\,\pi(b\mid x_0,b_0,\dots,x_t,b_t,x)$, and
+$\Prob(s_0=x_0,a_0=b_0)=\nu(x_0)\pi(b_0\mid x_0)$. The probabilities of the cylinders $E_h$ are therefore
+the products $\nu(x_0)\prod_{u\le t}\pi(b_u\mid x_0,b_0,\dots,x_u)\prod_{u<t}P(x_{u+1}\mid x_u,b_u)$ that
+define $\Prob^\pi_\nu$, and a law on sequences is determined by its values on cylinders. The second
+claim holds by construction.
+(b) For fixed $(s,a)$ and $n$, $\hat P_n(\cdot\mid s,a)$ is the empirical law of $n$ independent draws
+from $P(\cdot\mid s,a)$, and $(\hat P_nW)(s,a)$ is the mean of the $n$ independent variables
+$W(Z^{s,a}_k)\in[0,(1-\gamma)^{-1}]$, with mean $(PW)(s,a)$. By the $L^1$ deviation inequality
+$\Prob(\norm{\hat q-q}_1\ge\varepsilon)\le(2^k-2)e^{-n\varepsilon^2/2}$ for the empirical law $\hat q$ of
+$n$ independent draws from a law $q$ on $k\ge2$ points \cite[Lemma~4.27]{FF1}, \cite[Lemma~4.24]{FF2}
+(for $\abs\Sp=1$ the deviation vanishes), \eqref{eq:walker:tapel1} fails with probability at most
+$2^{\abs\Sp}e^{-n\varepsilon_n^2/2}=\delta/(2\abs{\mathsf K}T)$; by Hoeffding's inequality
+\cite{Hoeffding1963}, \eqref{eq:walker:tapew} fails with probability at most
+$2\exp(-\log(4\abs{\mathsf K}T/\delta))=\delta/(2\abs{\mathsf K}T)$. A union bound over the
+$2\abs{\mathsf K}T$ events concludes.
+\end{proof}
+
+For $t\in\N$ let $m_t(s,a)=\#\{u<t:(s_u,a_u)=(s,a)\}$ be the number of visits of $(s,a)$ whose successor
+has been observed at time $t$, let $\hat P^{(t)}(\cdot\mid s,a)$ be the empirical law of these
+successors (any law if $m_t(s,a)=0$), and call $u$ a \emph{circularity} if
+$s_u\in\{s_0,\dots,s_{u-1}\}$.
+
+\begin{corollary}[Re-planning at the settled state]\label{cor:walker:replan}
+Let $\Mc$ be a finite MDP with rewards $r\colon\mathsf K\to[0,1]$, let the walker follow any policy from
+any initial law, and let $T,N\in\N$ and $\delta\in(0,1)$. With probability at least $1-\delta$ the following holds
+simultaneously for all $t\le T$ with $\min_{\mathsf K}m_t\ge N$, in particular at a settling time
+$\tau\le T$, however it is defined.
+\begin{enumerate}
+\item[(a)] $\max_{(s,a)\in\mathsf K}\norm{\hat P^{(t)}(\cdot\mid s,a)-P(\cdot\mid s,a)}_1<\varepsilon_N$, and for
+every reward $r'\colon\mathsf K\to[0,1]$ an optimal stationary policy of $(\Sp,\Ac,\hat P^{(t)},r',\gamma)$ is
+$2\gamma\varepsilon_N/(1-\gamma)^2$-optimal for $r'$ in $\Mc$.
+\item[(b)] The optimal action values $\hat Q^{(t)}$ of $(\Sp,\Ac,\hat P^{(t)},r,\gamma)$ satisfy
+$\norm{Q^*-\hat Q^{(t)}}_\infty\le\frac\gamma{(1-\gamma)^2}\big(\frac{\log(4\abs{\mathsf K}T/\delta)}{2N}\big)^{1/2}$,
+and their greedy policy is $\varepsilon$-optimal as soon as
+$N\ge2\gamma^2\log(4\abs{\mathsf K}T/\delta)/((1-\gamma)^6\varepsilon^2)$.
+\end{enumerate}
+Moreover, $\min_{\mathsf K}m_t\ge N$ implies, for every trajectory, $t\ge\abs{\mathsf K}N$ and at least
+$\abs{\mathsf K}N-\abs\Sp$ circularities among the times $u<t$.
+\end{corollary}
+
+\begin{proof}
+The event in question is a function of $(s_u,a_u)_{u\le T}$, so by Lemma~\ref{lem:walker:tapes}(a) its
+probability may be computed for the walker built from successor tapes. Consider the event of
+Lemma~\ref{lem:walker:tapes}(b) with $W=V^*$, whose values lie in $[0,(1-\gamma)^{-1}]$, and let $t\le T$
+with $\min_{\mathsf K}m_t\ge N$. The successors of the $m_t(s,a)$ visits before $t$ are
+$Z^{s,a}_1,\dots,Z^{s,a}_{m_t(s,a)}$, so $\hat P^{(t)}(\cdot\mid s,a)=\hat P_{m_t(s,a)}(\cdot\mid s,a)$
+with $N\le m_t(s,a)\le t\le T$, and $\varepsilon_{m_t(s,a)}\le\varepsilon_N$. This is the first claim of
+(a); the second follows from the simulation lemma \cite[Theorem~4.25(b)]{FF2}, recalled in
+\S\thesection.3, with $\norm{r'}_\infty\le1$. For (b), the identity
+$Q^*-\hat Q^{(t)}=\gamma(P-\hat P^{(t)})V^*+\gamma\hat P^{(t)}(V^*-\hat V^{(t)})$, $\hat V^{(t)}(s)=\max_a
+\hat Q^{(t)}(s,a)$, gives as in the proof of Theorem~\ref{thm:walker:generative}(i)
+$\norm{Q^*-\hat Q^{(t)}}_\infty\le\gamma\norm{(P-\hat P^{(t)})V^*}_\infty/(1-\gamma)$, and
+\eqref{eq:walker:tapew} with $n=m_t(s,a)\ge N$ bounds the right-hand side; Lemma~\ref{lem:walker:greedy}
+gives the rest. Finally, $t=\sum_{\mathsf K}m_t\ge\abs{\mathsf K}N$, and the times $u<t$ that are not
+circularities are the first visits of the at most $\abs\Sp$ distinct states.
+\end{proof}
+
+The corollary gives the sentence of \FP{} a precise content. Re-estimating \emph{all} kernels at the
+settled state is justified by (a): one event of probability $1-\delta$ controls every transition law, and
+with it the plans for every reward at once, for instance after a change of the loss configuration.
+Compared with \eqref{eq:walker:nupper}, the price of adaptively collected data is the factor $2T$ inside
+the logarithm; it buys uniformity over the data-dependent numbers of visits, which is what makes the
+guarantee hold at a settling time chosen by the walker itself. That circularities are
+\emph{``encouraged''} is the last statement: a single trajectory produces a second successor of a pair
+only by returning to its state, so $N$ successors of every pair require at least $\abs{\mathsf K}N-\abs\Sp$
+circularities. Remark~\ref{rem:walker:corrcirc} and Corollary~\ref{cor:walker:replan} are therefore
+complementary: the first circularity says nothing about completion, while many circularities are the
+data of re-estimation. For the numbers of Example~\ref{ex:walker:generative} ($\abs\Ac=3$, $\gamma=0.9$,
+$\varepsilon=0.5$, $\delta=0.05$) and $\abs\Sp=10$, a walker that settles within $T=10^{10}$ steps has,
+by (b) and with probability at least $0.95$, an $\varepsilon$-optimal re-planned policy as soon as every
+pair has $N=199\,642\,806$ observed successors, about $4.35$ times the $45\,943\,698$ draws per pair of a generative model; its trajectory then
+contains at least $5.99\cdot10^9$ circularities. By (a), with the same probability, $N=10^7$ observed
+successors of every pair suffice to plan every reward with values in $[0,1]$ to within $0.49$ on the
+value scale $[0,10]$.
 
 \Para{\thesection.6. Value-based learning with function approximation.} \FP{} names value-based
 learners: \emph{``Policy $\pi_\theta(a|s)$ to be learned by, e.g., DQN.''} \cite[p.~7]{FP} and
@@ -1024,6 +1153,66 @@ payoffs exactly up to potentials, and determine them uniquely once the payoff of
 is known \cite[Theorem~4.18]{FF2}. For the walker of \FP{} the loss-configuration rewards are fixed by
 the losses $L$, so the identification question does not arise for them; it arises when the losses
 themselves are to be inferred from observed traversals.
+
+\FP{} also names a hand-built controller as a point of departure: \emph{``Navigation control manual
+construction potential starting point in path planning for underactuated vehicle or roamer by
+sensor-induced state-representation restricted to vision captured by installed visual system.''}
+\cite[p.~1]{FP}. Controllers designed from a model rather than learned, such as the path-planning and
+guidance laws for underactuated vehicles with a restricted field of view in
+\cite{SansMuntadas2016,SansMuntadas2019}, are of this kind. A manual controller $\pi_0$ is a starting point
+in two senses. Its traversals can be cloned: Theorem~\ref{thm:walker:bc} does not assume that the expert
+is optimal, and with $\pi_0$ as the expert it bounds the cost gap $\abs{J(\hat\pi)-J(\pi_0)}$ by
+$H^2\bar\varepsilon$, so that the clone inherits the quality of $\pi_0$ up to this error: a starting
+point, not an optimum. And the states that $\pi_0$ visits can serve as the distribution on
+which a learner improves its policy locally, as in conservative policy iteration
+\cite{KakadeLangford2002} and in policy-gradient methods \cite{Agarwal2021pg}. The second use is governed
+by how well $\pi_0$ covers the states that an optimal policy visits.
+
+\begin{proposition}[A manual controller as a starting point]\label{prop:walker:warmstart}
+Let the MDP be finite, $\rho$ an initial law, $\pi^*$ an optimal deterministic stationary policy,
+$\pi_0$ a stationary policy, and
+$C_0=\max_sd^{\pi^*}_\rho(s)/d^{\pi_0}_\rho(s)\in[1,\infty]$, with $0/0=0$ and $c/0=\infty$ for $c>0$, the
+\emph{mismatch coefficient} of $\pi_0$.
+\begin{enumerate}
+\item[(a)] If $C_0<\infty$, then every stationary policy $\pi$ satisfies
+\[
+0\le V^*_\rho-V^\pi_\rho\le\frac{C_0}{1-\gamma}\,\E_{s\sim d^{\pi_0}_\rho}\max_{a\in\Ac(s)}A^\pi(s,a);
+\]
+in particular, $\pi$ is optimal from $\rho$ if $\max_aQ^\pi(s,a)=V^\pi(s)$ at every state $s$ with
+$d^{\pi_0}_\rho(s)>0$.
+\item[(b)] If $\rho(s)>0$ for all $s$, then $C_0\le1/((1-\gamma)\min_s\rho(s))$.
+\item[(c)] The hypothesis $C_0<\infty$ cannot be dropped: there are an MDP with two states, $\rho$,
+$\pi_0$ and $\pi$ with $\max_aA^\pi(s,a)=0$ at every state visited by $\pi_0$ and
+$V^*_\rho-V^\pi_\rho=\gamma/(1-\gamma)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) By Theorem~\ref{thm:walker:pg}(a) with $\pi'=\pi^*$, and $V^{\pi^*}=V^*$
+(Theorem~\ref{thm:walker:bellman}),
+$V^*_\rho-V^\pi_\rho=\frac1{1-\gamma}\sum_sd^{\pi^*}_\rho(s)A^\pi(s,\pi^*(s))\le\frac1{1-\gamma}\sum_s
+d^{\pi^*}_\rho(s)\max_aA^\pi(s,a)$. As $\sum_a\pi(a\mid s)A^\pi(s,a)=0$, $\max_aA^\pi(s,a)\ge0$, so
+$d^{\pi^*}_\rho\le C_0d^{\pi_0}_\rho$ gives the upper bound; the lower bound is the optimality of $V^*$.
+Summing $d^{\pi^*}_\rho\le C_0d^{\pi_0}_\rho$ over $s$ shows $C_0\ge1$.
+(b) $d^{\pi^*}_\rho\le1$ and $d^{\pi_0}_\rho\ge(1-\gamma)\rho$ \cite[Lemma~10.37]{FF1}.
+(c) Let $\Sp=\{1,2\}$ and $\rho=\delta_1$. At $1$, \emph{stay} keeps the walker at $1$ and \emph{go} moves
+it to $2$, both with reward $0$; at $2$ the walker stays, with reward $1$ under \emph{good} and $0$ under
+\emph{bad}. Let $\pi_0=\pi$ stay at $1$ and play \emph{bad} at $2$. Then $d^{\pi_0}_\rho=\delta_1$,
+$V^\pi\equiv0$ and $Q^\pi(1,\cdot)\equiv0$, so $\max_aA^\pi(1,a)=0$, while going and then playing
+\emph{good} gives $V^*(1)=\gamma/(1-\gamma)$; here $d^{\pi^*}_\rho(2)=\gamma>0=d^{\pi_0}_\rho(2)$, so
+$C_0=\infty$.
+\end{proof}
+
+Local improvement driven to stationarity on the states of a manual controller is thus globally
+effective when the controller covers the states that an optimal policy visits, and it may stall
+otherwise; in the example of (c) the controller is itself such a stalled point. The
+gradient-domination property of policy-gradient methods \cite{Agarwal2021pg} rests on the same estimate,
+with the occupancy of the current policy from an exploratory initial law in place of $d^{\pi_0}_\rho$;
+ratios of this form are called distribution-mismatch coefficients there. In the corridor $\{0,\dots,20\}$ whose end $20$ is absorbing
+and pays $1$ per step, with $\gamma=0.9$ and $\rho=\delta_0$, the optimal policy moves right; a hand-built
+controller that moves right with probability $p$ and left otherwise (staying at $0$) has $C_0=1.56$,
+$3.01$, $47.15$ and $853.28$ for $p=0.9$, $0.8$, $0.6$ and $0.5$, the maximum of the ratio being attained
+at the end: the less the controller drifts towards the goal, the weaker the guarantee.
 
 \Para{\thesection.10. Occupation measures, constrained walkers and the hypersimplex.} For a
 stationary policy $\pi$ and an initial law $\nu$ the \emph{occupation measure}
@@ -1604,12 +1793,108 @@ $(1-2\delta)^2\beta_{\max}^2/(4096\cdot10^{-4}(1-\beta_{\max}))$ draws at the in
 and $170\,857$ for $4$ seconds.
 \end{example}
 
+\emph{Pictures and poses.} \FP{} offers two kinds of states, \emph{``States may be defined by oculary
+picture(s), or oculary location and orientation, and actions may be defined by oculary-movement.''}
+\cite[p.~4]{FP}, and \emph{``Complication in transitions $p(a|s)$. State-space S may also be defined by
+location, or orientation, whence only rewards are derived from Vision observation.''} together with
+\emph{``For an extension, consider state-space mixtures in S.''} \cite[p.~8]{FP}; the
+\emph{``sensor-induced state-representation restricted to vision''} of \cite[p.~1]{FP}, quoted in
+\S\thesection.9, is of the first kind. Let $\mathsf X$ be a finite set of \emph{poses} (location and
+orientation of the oculary), $\Ac$ a finite set of oculary movements, all admissible at every pose, $P$ a
+kernel on $\mathsf X$, $\gamma\in[0,1)$, $\mathsf V$ a finite set of pixel values, $d\in\N$, and
+$O\colon\mathsf X\to\mathsf V^d$ the \emph{rendering map}, the picture seen from each pose in a static
+environment (a deterministic observation kernel in the sense of \S\thesection.11). Rewards derived from
+vision are $r(p,a)=\bar r(O(p),a)$ for some $\bar r\colon\mathsf V^d\times\Ac\to[0,1]$, and the \emph{pose
+walker} is the MDP $(\mathsf X,\Ac,P,r,\gamma)$: vision enters it only through the rewards, and the
+complication lies in the transitions on poses. A \emph{state definition} is an onto map
+$\phi\colon\mathsf X\to\Sp_\phi$: \emph{picture states} are $\phi=O$, onto $O(\mathsf X)$; \emph{pose
+states} are $\phi=\mathrm{id}$; and for a partition $\mathsf X=\mathsf X_1\sqcup\mathsf X_2$ the
+\emph{mixture} $\phi(p)=(1,p)$ for $p\in\mathsf X_1$, $\phi(p)=(2,O(p))$ for $p\in\mathsf X_2$, uses poses on
+$\mathsf X_1$ and pictures on $\mathsf X_2$. The \emph{aliasing defect}
+\[
+\varepsilon_P(\phi)=\max\big\{\norm{P(\phi^{-1}(\cdot)\mid p,a)-P(\phi^{-1}(\cdot)\mid p',a)}_1:\ a\in\Ac,\
+p,p'\in\mathsf X,\ \phi(p)=\phi(p')\big\}
+\]
+is the largest $L^1$ distance between the laws of the encoded successors of two poses that $\phi$ does
+not distinguish.
+
+\begin{proposition}[Pose states, picture states and mixtures]\label{prop:walker:pose}
+Let $\phi$ be a state definition such that $\phi(p)=\phi(p')$ implies $O(p)=O(p')$; picture states,
+pose states and mixtures qualify.
+\begin{enumerate}
+\item[(a)] The model $\Mc_\phi$ of Proposition~\ref{prop:walker:abstraction}(c), with representatives
+$p_x\in\phi^{-1}(x)$, satisfies Proposition~\ref{prop:walker:abstraction}(b) with $\varepsilon_r=0$ and
+$\varepsilon_P=\varepsilon_P(\phi)$. Hence $\abs{Q^*(p,a)-Q^*_\phi(\phi(p),a)}\le\gamma\varepsilon_P(\phi)/(2(1-\gamma)^2)$
+for all $(p,a)$, the greedy policy of $Q^*_\phi\circ\phi$ loses at most $\gamma\varepsilon_P(\phi)/(1-\gamma)^3$,
+and Proposition~\ref{prop:walker:abstraction}(c) holds with $\varepsilon_\phi=\gamma\varepsilon_P(\phi)/(2(1-\gamma)^2)$
+and $\abs{\Sp_\phi}\le\abs{\mathsf X}$.
+\item[(b)] If $\phi$ is injective (pose states, or picture states with an injective rendering), then
+$\varepsilon_P(\phi)=0$, $Q^*=Q^*_\phi\circ\phi$, and the encoded process $(\phi(p_t),a_t)$ is a Markov
+decision process isomorphic to the pose walker, with $\abs{\mathsf X}$ states whatever $d$ and
+$\abs{\mathsf V}$; Theorem~\ref{thm:walker:generative} applies to it with $\abs{\mathsf K}=\abs{\mathsf
+X}\abs\Ac$.
+\item[(c)] For a mixture, $\abs{\Sp_\phi}=\abs{\mathsf X_1}+\abs{O(\mathsf X_2)}$, only pairs $p\ne p'$ in
+$\mathsf X_2$ with $O(p)=O(p')$ enter $\varepsilon_P(\phi)$, and $\varepsilon_P(\phi)=0$ if $O$ is injective on
+$\mathsf X_2$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) For $x\in\Sp_\phi$ let $r_\phi(x,a)=r(p_x,a)$ and $P_\phi(\cdot\mid x,a)=P(\phi^{-1}(\cdot)\mid p_x,a)$.
+For a pose $p$ let $x=\phi(p)$; as $\phi(p)=\phi(p_x)$, the hypothesis gives $O(p)=O(p_x)$, so
+$r(p,a)=\bar r(O(p),a)=r_\phi(x,a)$, and
+$\sum_{x'}\abs{P(\phi^{-1}(x')\mid p,a)-P_\phi(x'\mid x,a)}\le\varepsilon_P(\phi)$ by the definition of
+$\varepsilon_P(\phi)$. Thus Proposition~\ref{prop:walker:abstraction}(b) applies with $\varepsilon_r=0$, its
+part (a) with $\tilde Q=Q^*_\phi$ bounds the loss of the greedy policy by $2\varepsilon_\phi/(1-\gamma)$,
+and its part (c) applies verbatim; $\abs{\Sp_\phi}\le\abs{\mathsf X}$ as $\phi$ is onto.
+(b) The classes of an injective $\phi$ are singletons, so $\varepsilon_P(\phi)=0$, and (a) gives
+$Q^*=Q^*_\phi\circ\phi$. As $\phi$ is a bijection of $\mathsf X$ onto $\Sp_\phi$, the encoded history
+determines the pose history, and the conditional law of $\phi(p_{t+1})$ given it is
+$P(\phi^{-1}(\cdot)\mid p_t,a_t)=P_\phi(\cdot\mid\phi(p_t),a_t)$: the encoded process is the pose walker
+relabelled by $\phi$.
+(c) The first coordinate of $\phi$ separates $\mathsf X_1$ from $\mathsf X_2$, and $\phi$ is injective on
+$\mathsf X_1$; so $\phi(p)=\phi(p')$ with $p\ne p'$ forces $p,p'\in\mathsf X_2$ and $O(p)=O(p')$.
+\end{proof}
+
+\begin{example}[Two featureless cells]\label{ex:walker:corridor}
+Let the poses be the cells $0,1,2,3$ of a corridor, with the movements \emph{left} and \emph{right} (a
+blocked movement keeps the cell), the pictures $O(0)=\mathsf a$, $O(1)=O(2)=\mathsf b$, $O(3)=\mathsf c$,
+the reward $1$ at the picture $\mathsf c$ and $0$ elsewhere, and $\gamma=0.9$. The pose walker has
+$V^*=(7.29,8.1,9,10)$, attained by moving right. Under picture states, a walker that moves right from
+cell $0$ sees $\mathsf a,\mathsf b,\mathsf b,\mathsf c,\dots$: the picture $\mathsf b$ and the movement
+\emph{right} are followed by $\mathsf b$ at time $1$ and by $\mathsf c$ at time $2$, so no kernel on
+pictures gives the law of the next picture at all times, and the picture process is not a Markov
+decision process. Here $\varepsilon_P(O)=2$, the encoded successors of the cells $1$ and $2$ under
+\emph{right} being $\delta_{\mathsf b}$ and $\delta_{\mathsf c}$, and the bound
+$\gamma\varepsilon_P(O)/(1-\gamma)^3=1800$ of Proposition~\ref{prop:walker:pose}(a) is void. The loss is
+real: with the representative cell $1$ for $\mathsf b$, the model $\Mc_O$ believes that \emph{right} leads
+from $\mathsf b$ back to $\mathsf b$, its optimal values vanish at $\mathsf a$ and $\mathsf b$, and its
+greedy policy, with ties broken towards \emph{left}, never reaches $\mathsf c$ and loses $9$ at cell $2$;
+with the representative cell $2$ its greedy policy happens to be optimal, although
+$\abs{Q^*-Q^*_O\circ O}$ reaches $1.539$. The mixture with poses on the featureless cells,
+$\mathsf X_1=\{1,2\}$, and pictures on $\mathsf X_2=\{0,3\}$ is injective, hence exact, by
+Proposition~\ref{prop:walker:pose}(b)--(c). At a larger scale, let a walker with $100$ locations,
+$4$ orientations and $3$ movements carry a camera of $64\times64$ pixels with $256$ grey levels: the
+pixel-value set has $256^{4096}=2^{32768}\approx10^{9864}$ elements, of which at most $400$ are realized.
+With the numbers of Example~\ref{ex:walker:generative}, \eqref{eq:walker:nupper} asks for
+$69\,847\,637$ draws for each of the $1200$ pairs of the pose walker, or of a picture walker with an
+injective rendering, $8.38\cdot10^{10}$ in all; indexed by the whole pixel-value set, it would ask for
+$1.47\cdot10^{11}$ draws per pair and about $6\cdot10^{9875}$ in all.
+\end{example}
+
+What makes picture states affordable is thus the number of realizable pictures, not their dimension
+$d$, and what makes them exact is the injectivity of the rendering; where pictures alias poses with
+different successor laws, a mixture that falls back on the pose there removes the defect, by
+Proposition~\ref{prop:walker:pose}(c), and the combination lock (Proposition~\ref{prop:walker:lock})
+shows how much a learner can lose when the observations do not reveal the walker's progress.
+
 \Para{Variation over the count of data-nodes and high dimensionality.} Let the walker's state be the
 configuration of $n$ data-nodes, node $v$ carrying $d_v$ coordinates with $q$ values each, so that
 $\abs\Sp=q^D$ with $D=\sum_vd_v$ and $\abs{\mathsf K}\le\abs\Ac q^D$ (\FP's pixel-value sets: $D$ pixels with $q$
 intensities). (R1) For fixed $n$, and (D1) for observations of fixed dimension $d$, with $\abs\Sp=q^d$,
 every statement above applies with these sizes. (R2) For arbitrary $n$, the per-pair requirement
-\eqref{eq:walker:nupper}, affine in $D$ (Example~\ref{ex:walker:generative}), the lower bound of
+\eqref{eq:walker:nupper}, affine in $D$ (Example~\ref{ex:walker:generative}), its version for one
+trajectory in Corollary~\ref{cor:walker:replan}(b), which adds $\log(2T)$, the lower bound of
 Theorem~\ref{thm:walker:generative}(ii), Propositions~\ref{prop:walker:truncation} and~\ref{prop:walker:lock},
 Theorems~\ref{thm:walker:ope} and~\ref{thm:walker:bc}, and Theorem~\ref{thm:walker:occupation}(d) for a fixed
 reward depend on $n$ at most through $\log\abs{\mathsf K}$. Exponential in $n$ are the total $N\abs{\mathsf
@@ -1617,8 +1902,12 @@ K}$ of queries, the regret $\tilde O(\sqrt{HSAT})$ of Theorem~\ref{thm:walker:uc
 accuracy of Theorem~\ref{thm:walker:occupation}(c) and the coverage size $M\log(M/\delta)$ of
 Corollary~\ref{cor:walker:offline}, both through $M=\abs{\mathsf K}$, the obstacle margin through
 $\varepsilon_N\ge(2q^D\log2/N)^{1/2}$ (Proposition~\ref{prop:walker:obstacle}), the exploration time
-$\abs{\mathsf K}\abs\Sp$ of Proposition~\ref{prop:walker:deterministic}(b), and the joint action set
-$\prod_i\abs{\Ac^i}$ of coordinated walkers (\S\thesection.12). Structure restores polynomial dependence: if
+$\abs{\mathsf K}\abs\Sp$ of Proposition~\ref{prop:walker:deterministic}(b), the number
+$\abs{\mathsf K}N-\abs\Sp$ of circularities that re-estimation from one trajectory requires
+(Corollary~\ref{cor:walker:replan}), the bound $q^D/(1-\gamma)$ that
+Proposition~\ref{prop:walker:warmstart}(b) gives for the mismatch coefficient of a manual controller
+under a uniform initial law, and the joint action set $\prod_i\abs{\Ac^i}$ of coordinated walkers
+(\S\thesection.12). Structure restores polynomial dependence: if
 every node's next value depends on at most $k$ nodes, the plug-in policy is $\eta$-optimal from
 $Nn\abs\Ac\bar q^{\,k}$ samples with $N$ of order $n^2(\bar q\log2+\log(n\abs\Ac\bar q^{\,k}/\delta))/
 ((1-\gamma)^4\eta^2)$, $\bar q=q^{\max_vd_v}$ \cite[Proposition~4.49]{FF1}, and, given the structure and an
@@ -1645,8 +1934,16 @@ $\infty$ if $c=\infty$): the tabular guarantee does not vanish. The structural r
 replace $\abs\Sp$ by a feature dimension $d_\phi$, with regret $\tilde O(\sqrt{d_\phi^3H^3T})$ for linear
 MDPs; realizability alone needs a number of queries exponential in $\min\{d_\phi,H\}$ in the fixed-horizon setting \cite{Weisz2021}; and off-policy
 temporal differences with linear features may diverge even when the value function is exactly
-representable (Example~\ref{ex:walker:baird}, eight features for seven states). (D3) For
-function-valued observations, $d=\infty$, the guarantees of (R5) remain, with
+representable (Example~\ref{ex:walker:baird}, eight features for seven states). If the
+high-dimensional observations are pictures of a finite set of poses, Proposition~\ref{prop:walker:pose}
+removes $d$ altogether: with an injective rendering every bound above holds with $\abs\Sp$ the number of
+poses, whatever the number $d$ of pixels ($400$ poses against $10^{9864}$ pictures in
+Example~\ref{ex:walker:corridor}), and aliasing costs at most $\gamma\varepsilon_P(\phi)/(1-\gamma)^3$,
+again free of $d$. (D3) For
+function-valued observations, $d=\infty$, Proposition~\ref{prop:walker:pose} and its proof hold
+verbatim for a rendering $O\colon\mathsf X\to\Hil$ into a Hilbert space of images and rewards
+$\bar r\colon\Hil\times\Ac\to[0,1]$, since only the finite set $O(\mathsf X)$ of realized pictures
+enters, and the guarantees of (R5) remain, with
 Proposition~\ref{prop:walker:truncation} for a policy with bounded score and
 Proposition~\ref{prop:walker:hypersimplex}, whose regret involves the number $m$ of states carrying
 durations, not the dimension of the observations; rates for fitted Q-iteration with deep networks hold under smoothness assumptions \cite{Fan2020}.
