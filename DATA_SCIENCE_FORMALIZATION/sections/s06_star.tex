@@ -47,7 +47,7 @@ Markov orders in \cite[Definition~6.17, Propositions~6.18 and~6.19]{FF1}, and da
 a mutual information in \cite[Definition~6.29]{FF1}; here links of links become the triangles of
 the clique complex of a graph learned from data, dependence is measured from data by edge weights,
 the ``Algebra of differentials d'' becomes the identity $B_1B_2=0$ and ``Greene's Theorem'' a
-discrete Green identity (paragraph~\thesection.4; the continuum versions are
+discrete Green identity (Propositions~\ref{prop:star:dd} and~\ref{prop:star:green}; the continuum versions are
 \cite[Proposition~9.36, Theorem~9.37]{FF1}). The virtual agent deployed over the graph is a random
 walk, and its deductions are PageRank and walk-sum scores (Theorem~\ref{thm:star:pagerank}).
 Comparisons along the interlinks are ranked by HodgeRank (Theorem~\ref{thm:star:hodge}), whose
@@ -85,12 +85,12 @@ $\ip ab=a^*b$ on $\C^n$.
 \begin{definition}[DL-StarSystem of order $n$ as graph data]\label{def:star:system}
 A \emph{DL-StarSystem of order $n$} consists of the following objects.
 \begin{enumerate}
-\item[(a)] The \emph{complete bidirected graph} $\vec K_n=(V,A)$ with arc set
-$A=\{(u,v)\in V\times V:u\ne v\}$, so that $\abs A=n(n-1)$.
+\item[(a)] The \emph{complete bidirected graph} $\vec K_n=(V,\vec E)$ with arc set
+$\vec E=\{(u,v)\in V\times V:u\ne v\}$, so that $\lvert\vec E\rvert=n(n-1)$.
 \item[(b)] For every node $v$ a data space $\Xc_v$ (a standard Borel space, typically $\R^{d_v}$ or a
 separable Hilbert space $\Hil_v$) and a local sample $S_v=(X_{v,i})_{i\le N_v}$ with values in
 $\Xc_v$: the \emph{intralink} of $v$.
-\item[(c)] For every arc $(u,v)\in A$ an \emph{interlink}, consisting of an aligned sample
+\item[(c)] For every arc $(u,v)\in\vec E$ an \emph{interlink}, consisting of an aligned sample
 $S_{uv}=((X_{u,i},X_{v,i}))_{i\in I_{uv}}$, where $I_{uv}$ is the set of indices at which the data of
 $u$ and $v$ are synchronized in index (Definition~\ref{def:prelim:asof} of Section~\ref{sec:prelim}),
 a hypothesis class $\Hc_{uv}\subseteq\Xc_v^{\Xc_u}$, a loss $\ell_v$ on $\Xc_v$, and a learned map
@@ -131,7 +131,8 @@ the inquiry of \FP{} towards $D_5$ with access to $D_1$ and $D_2$ are drawn thic
 In Definition~\ref{def:star:system} the intralinks are datasets and the node features of (iv) are
 computed from them; this is our reading of \emph{``Inquire into feature detection. Among the datasets
 are the vertex-intralinks.''} \cite[p.~16]{FP}: feature detection at a vertex is a map $S_v\mapsto
-x_v$, fixed (empirical moments) or learned (an encoder, Section~\ref{sec:obscnn}), and on the complete
+x_v$, fixed (empirical moments) or learned from $S_v$ (an encoder, such as the linear autoencoder of
+Theorem~\ref{thm:obscnn:linae}), and on the complete
 DL-StarSystem these features are all that message passing can use (Proposition~\ref{prop:star:knmp}).
 The interlinks of (c) are learned from the aligned samples $S_{uv}$, and only from them; this is the
 content of \emph{``Inquiring into $D_2$ requires some knowledge on $D_2$ to be extended from depoyment
@@ -229,7 +230,9 @@ interlink to the node laws. An inquiry into $D_w$, as the target or as an interm
 such as $D_1\to D_2\to D_5$, uses interlinks into $D_w$, each learned from the records at which $D_w$
 is co-observed with the preceding node; for the inquiry of \FP{} towards $D_5$ these are the records in
 $I_{15}$, $I_{25}$ and $I_{12}=I_{21}$. Beyond this point the interlinks are ordinary supervised
-learning problems, treated as such in Sections~\ref{sec:prelim} and~\ref{sec:obscnn}; the present
+learning problems on samples of size $\abs{I_{uv}}$, to which Theorems~\ref{thm:prelim:finite},
+\ref{thm:prelim:rademacher} and~\ref{thm:prelim:vc} (and Theorem~\ref{thm:obscnn:rademacher} for
+two-layer networks) apply under their hypotheses; the present
 section is concerned with the \emph{graph} that they form. The first fact about this graph is the count
 of its inquiry paths, proved in \FFI{} and \FFII.
 
@@ -246,7 +249,7 @@ T_n=\sum_{j=0}^{n-2}\frac{(n-2)!}{(n-2-j)!}=\bigl\lfloor e\,(n-2)!\bigr\rfloor\q
 equivalently $T_n=(n-2)T_{n-1}+1$ for $n\ge3$. In particular $T_2,\dots,T_6=1,2,5,16,65$ and
 $T_{10}=109601$.
 \item[(b)] For a target $t\in V$ and a set $S\subseteq V\setminus\{t\}$ of $s\ge1$ accessible nodes,
-the number of directed simple paths that end at $t$ and whose other nodes all lie in $S$ is
+the number of directed simple paths of positive length that end at $t$ and whose other nodes all lie in $S$ is
 $\lfloor e\,s!\rfloor-1$. For $t=5$ and $S=\{1,2\}$ these are the four inquiries $D_1\to D_5$,
 $D_2\to D_5$, $D_1\to D_2\to D_5$ and $D_2\to D_1\to D_5$ of \FP.
 \end{enumerate}
@@ -361,8 +364,10 @@ $L_{\mathrm{sym}}$ for its $k$ smallest eigenvalues, normalizes the rows of $U$ 
 clusters them by $k$-means; see \cite{vonLuxburg2007} for a tutorial account. When the nodes are
 sample points and the weights are kernel similarities, the \emph{normalized} versions are
 consistent as the sample size tends to infinity under general conditions, whereas the unnormalized
-version is consistent only under strong additional assumptions \cite{vonLuxburgBelkinBousquet2008}.
-The following proposition explains why the method works in the ideal case.
+version is consistent only under strong additional assumptions \cite{vonLuxburgBelkinBousquet2008};
+for records of a Poisson process on an affine subspace, the rescaled graph Laplacian with heat-kernel
+weights of bandwidth $t$ estimates the Laplacian of smooth functions on the subspace with a bias of
+order $t$ (Proposition~\ref{prop:highdim:graphlap}(c)). The following proposition explains why the method works in the ideal case.
 
 \begin{proposition}[Spectral clustering in the ideal case]\label{prop:star:ideal}
 Let all degrees be positive and let $G$ have exactly $k$ connected components $C_1,\dots,C_k$. Let
@@ -458,7 +463,7 @@ without outgoing weight (a \emph{dangling} node) is replaced by a fixed probabil
 \emph{Google matrix} $P_\alpha=\alpha P+(1-\alpha)\mathbf 1q$; probability vectors on $V$ are written as
 row vectors, $\Delta(V)\subseteq\ell^1(V)$ denotes their set, and $\norm\cdot_1$ the $\ell^1$-norm. (We
 write $P_\alpha$ and $q$ instead of the customary $G$ and $v$, which denote graphs and nodes in this
-section.) For the uniform $q$ this is the PageRank of Brin and Page \cite{BrinPage1998}; for $q=e_s$ it is the
+section.) For finite $V$ and the uniform $q$ this is the PageRank of Brin and Page \cite{BrinPage1998}; for $q=e_s$ it is the
 \emph{personalized PageRank} of the source $s$, the result of an inquiry started at $D_s$; see
 \cite{LangvilleMeyer2006} for the theory and its computation.
 
@@ -531,7 +536,7 @@ and the expected total number of moves is $M\alpha/(1-\alpha)$, independent of $
 By Theorem~\ref{thm:star:pagerank}(c) the stopping node of each agent has law $\pi$, and the
 stopping nodes of different agents are independent. For fixed $u$, $\hat\pi_u$ is the mean of $M$
 independent Bernoulli variables with mean $\pi_u$, so $\E\hat\pi_u=\pi_u$ and, by Hoeffding's
-inequality \cite{Hoeffding1963}, $\Prob(\abs{\hat\pi_u-\pi_u}>t)\le2e^{-2Mt^2}$. The union bound over
+inequality (Lemma~\ref{lem:prelim:hoeffding}), $\Prob(\abs{\hat\pi_u-\pi_u}>t)\le2e^{-2Mt^2}$. The union bound over
 the $n$ nodes gives probability at most $2ne^{-2Mt^2}$, which equals $\delta$ for the right-hand side
 of \eqref{eq:star:agents}. Finally $\E\tau_i=\sum_kk(1-\alpha)\alpha^k=\alpha/(1-\alpha)$.
 \end{proof}
@@ -826,7 +831,13 @@ The precision of the estimated contrasts is governed by the \emph{effective resi
 $R_{\mathrm{eff}}(u,v)=(e_u-e_v)^\top L^+(e_u-e_v)$ of the comparison graph viewed as an electrical
 network \cite{KleinRandic1993}, with conductances equal to the edge weights. The next proposition
 restates the unweighted statement of \FFII{} and proves the design consequence, the A-optimal choice
-of the pairs to compare (cf.\ the design criteria of Section~\ref{sec:lenses}).
+of the pairs to compare. In the terms of Section~\ref{sec:lenses}, a comparison of the pair $e$ is a
+measurement with regressor $f(e)=U^\top b_e$, where $b_e^\top$ is the row of $B$ indexed by $e$ and the
+columns of $U$ form an orthonormal basis of $\mathbf 1^\perp$ (only contrasts are identified); spending
+the fraction $w_e/m$ of $m$ comparisons on $e$ gives the information matrix $M=U^\top LU/m$, which is
+invertible if and only if the graph is connected, and then $\tr M^{-1}=m\tr L^+$. A-optimality (the
+minimization of $\tr M(\xi)^{-1}$, defined before Theorem~\ref{thm:lenses:kw}) thus minimizes $\tr L^+$;
+cf.\ Theorem~\ref{thm:lenses:design} and the D-, A- and E-optimal designs discussed after it.
 
 \begin{proposition}[Variance equals effective resistance; A-optimal comparison designs]\label{prop:star:resistance}
 Let $n\ge2$ and $\sigma>0$.
@@ -1093,14 +1104,15 @@ multiplicity $n-1$; Lemma~\ref{lem:star:dk} with $M=zz^*$, $k=1$ and $\delta=n$ 
 
 We now prove the reduction of synchronization modulo a period to Theorem~\ref{thm:star:sync}(b),
 with explicit constants. We write $d_T(a,b)=\min_{k\in\Z}\abs{a-b-kT}$ for the distance on
-$\R/T\Z$, and we use the matrix Bernstein inequality in the following form \cite{Tropp2015}: if
+$\R/T\Z$, and we use the matrix Bernstein inequality in the following form \cite[Chapter~6]{Tropp2015} (for real
+symmetric matrices it is Theorem~\ref{thm:prelim:matrixbernstein} with $d_1=d_2=n$): if
 $X_1,\dots,X_m$ are independent centred Hermitian $n\times n$ random matrices with
 $\norm{X_k}_{\mathrm{op}}\le\kappa$ almost surely and $s^2=\norm{\sum_k\E X_k^2}_{\mathrm{op}}$,
 then $\Prob(\norm{\sum_kX_k}_{\mathrm{op}}\ge t)\le2n\exp\bigl(-\frac{t^2/2}{s^2+\kappa t/3}\bigr)$
-for all $t\ge0$. Given $A>0$, the choice $t=\sqrt{2s^2A}+\frac23\kappa A$ makes the right-hand side at
-most $2ne^{-A}$: indeed $t$ exceeds the positive root
-$\frac13\kappa A+\sqrt{\frac19\kappa^2A^2+2s^2A}$ of $t^2-\frac23\kappa At-2s^2A$, so
-$t^2/2\ge A(s^2+\kappa t/3)$.
+for all $t\ge0$. Given $\iota>0$, the choice $t=\sqrt{2s^2\iota}+\frac23\kappa\iota$ makes the right-hand side at
+most $2ne^{-\iota}$: indeed $t$ is at least the positive root
+$\frac13\kappa\iota+\sqrt{\frac19\kappa^2\iota^2+2s^2\iota}$ of $t^2-\frac23\kappa\iota t-2s^2\iota$, so
+$t^2/2\ge\iota(s^2+\kappa t/3)$.
 
 \begin{theorem}[Synchronization in index modulo a period]\label{thm:star:modt}
 Let $T>0$, $n\ge2$, let $t_1,\dots,t_n\in\R$ be unknown offsets and $z_v=e^{2\pi it_v/T}$. For $u<v$
@@ -1113,17 +1125,17 @@ for $u\ne v$.
 \item[(a)] $H_{vu}=z_v\bar z_ue^{2\pi i\varepsilon_{uv}/T}$ for $u\ne v$, $\E H=\varphi zz^*+(1-\varphi)I$,
 and $H=\varphi zz^*+(1-\varphi)I+W$ with $W=H-\E H$; hence the unit eigenvectors of $H$ for its largest
 eigenvalue are those of $\varphi zz^*+W$.
-\item[(b)] For $\delta\in(0,1)$ and $A=\log(2n/\delta)$, with probability at least $1-\delta$,
-$\norm W_{\mathrm{op}}\le\sqrt{2(n-1)(1-\varphi^2)A}+\frac23(1+\varphi)A$.
+\item[(b)] For $\delta\in(0,1)$ and $\iota=\log(2n/\delta)$, with probability at least $1-\delta$,
+$\norm W_{\mathrm{op}}\le\sqrt{2(n-1)(1-\varphi^2)\iota}+\frac23(1+\varphi)\iota$.
 \item[(c)] On the event of (b), every unit eigenvector $\hat v$ of $H$ for its largest eigenvalue satisfies
 \begin{equation}\label{eq:star:phaseerror}
 \min_{\abs c=1}\Bigl\lVert\hat v-\frac{cz}{\sqrt n}\Bigr\rVert_2\le\eta_n:=\frac4\varphi
-\sqrt{\frac{(1-\varphi^2)A}n}+\frac{8\sqrt2}3\,\frac A{\varphi n}.
+\sqrt{\frac{(1-\varphi^2)\iota}n}+\frac{8\sqrt2}3\,\frac\iota{\varphi n}.
 \end{equation}
-\item[(d)] On the same event, let $c$ attain the minimum in (c), $s=\frac T{2\pi}\arg c$, and let
+\item[(d)] On the same event, let $c$ attain the minimum in (c), $t_0=\frac T{2\pi}\arg c$, and let
 $\hat t_v=\frac T{2\pi}\arg\hat v_v$ where $\hat v_v\ne0$. For every $\eta\in(0,1)$, all nodes $v$
 outside a set of at most $n\eta_n^2/\eta^2$ nodes satisfy $\hat v_v\ne0$ and
-$d_T(\hat t_v,t_v+s)\le\frac T{2\pi}\arcsin\eta$.
+$d_T(\hat t_v,t_v+t_0)\le\frac T{2\pi}\arcsin\eta$.
 \end{enumerate}
 \end{theorem}
 
@@ -1157,8 +1169,8 @@ $\sqrt n\,\hat v_v=cz_v\rho e^{i\psi}$ with $\rho>0$ and $\psi\in(-\pi,\pi]$, wh
 $\abs{\rho e^{i\psi}-1}=\abs{a_v}<\eta$. If $\abs\psi\ge\pi/2$, then $\abs{\rho e^{i\psi}-1}\ge1$, which is
 impossible; so $\abs\psi<\pi/2$, the distance from $1$ to the ray $\{\rho e^{i\psi}:\rho>0\}$ equals
 $\abs{\sin\psi}$, and $\abs{\sin\psi}<\eta$ gives $\abs\psi<\arcsin\eta$. Since
-$\arg\hat v_v\equiv\arg c+2\pi t_v/T+\psi\pmod{2\pi}$, we get $\hat t_v\equiv t_v+s+\frac
-T{2\pi}\psi\pmod T$ and $d_T(\hat t_v,t_v+s)\le\frac T{2\pi}\abs\psi$.
+$\arg\hat v_v\equiv\arg c+2\pi t_v/T+\psi\pmod{2\pi}$, we get $\hat t_v\equiv t_v+t_0+\frac
+T{2\pi}\psi\pmod T$ and $d_T(\hat t_v,t_v+t_0)\le\frac T{2\pi}\abs\psi$.
 \end{proof}
 
 \begin{algorithm}[htbp]
@@ -1182,14 +1194,14 @@ $\varphi=\sin(2\pi a/T)/(2\pi a/T)$; for $a=2$ this is $3/\pi\approx0.955$. If i
 independently with probability $p$, replaced by a value uniform on the circle (a gross error), then
 $\varepsilon_{uv}$ is $0$ with probability $1-p$ and uniform on $[-T/2,T/2)$ otherwise, its law is
 symmetric, and $\varphi=1-p$. Take $p=\frac12$, so that half of all lags are worthless,
-$n=1000$ and $\delta=0.01$, i.e.\ $A=\log(2\cdot10^5)\approx12.21$. Theorem~\ref{thm:star:modt}(b)
+$n=1000$ and $\delta=0.01$, i.e.\ $\iota=\log(2\cdot10^5)\approx12.21$. Theorem~\ref{thm:star:modt}(b)
 gives $\norm W_{\mathrm{op}}\le147.4$, the bound $2\sqrt2\norm W_{\mathrm{op}}/(\varphi n)$ of the proof
 of (c) is $0.834$, and $\eta_{1000}\approx0.857$; for $n=10^4$ the first bound is $0.272$, and for
 $n=10^5$ and $p=0.7$ ($\varphi=0.3$) it is $0.166$. In $20$ simulated replications with $n=1000$,
 $p=\frac12$ and offsets drawn uniformly on $[0,24)$, Algorithm~\ref{alg:star:sync} achieved phase
 errors $\min_c\norm{\hat v-cz/\sqrt n}$ between $0.053$ and $0.058$; the median error of the
 estimated offsets (after the common shift) was between $0.075$ and $0.090$ hours and the largest
-between $0.35$ and $0.57$ hours; and $\norm W_{\mathrm{op}}$ was between $54.0$ and $54.9$, close to
+between $0.35$ and $0.57$ hours; and $\norm W_{\mathrm{op}}$ was between $53.9$ and $54.9$, close to
 $2\sqrt{n(1-\varphi^2)}\approx54.8$ (these ranges cover several sets of $20$ replications with
 different random seeds). The guarantee is valid but conservative by a factor of about
 $15$. The observed phase error is close to $\sqrt{(1-\varphi^2)/n}/\varphi\approx0.055$, the typical
@@ -1313,7 +1325,7 @@ $\gamma=\min\{nq,\frac n2(p-q)\}$. Then
 \mathrm{err}\le\frac{8n\norm{A-\E A}_{\mathrm{op}}^2}{\gamma^2},
 \end{equation}
 and for every $\delta'\in(0,1)$, with probability at least $1-\delta'$,
-$\norm{A-\E A}_{\mathrm{op}}\le\sqrt{2(n-1)pA'}+\frac23A'$ with $A'=\log(2n/\delta')$. In particular,
+$\norm{A-\E A}_{\mathrm{op}}\le\sqrt{2(n-1)p\iota'}+\frac23\iota'$ with $\iota'=\log(2n/\delta')$. In particular,
 for fixed $p>q>0$, with probability at least $1-1/n$ the fraction $\mathrm{err}/n$ of misclassified
 nodes is $O(\log n/n)$.
 \end{proposition}
@@ -1322,16 +1334,16 @@ nodes is $O(\log n/n)$.
 By Proposition~\ref{prop:star:sbmspec}(b),(c), the second largest eigenvalue of $\E A$ is
 $\frac n2(p-q)-p$, it is simple with unit eigenvector $\sigma/\sqrt n$, and its distance to the other
 eigenvalues $\frac n2(p+q)-p$ and $-p$ is $\gamma$. Lemma~\ref{lem:star:dk} (real case, $k=2$) gives a
-sign $s\in\{-1,1\}$ with $\norm{\hat x-s\sigma/\sqrt n}^2\le2\sin^2\vartheta\le8\norm{A-\E
-A}_{\mathrm{op}}^2/\gamma^2$. If a node $u$ is misclassified with respect to the labelling $s\sigma$,
-then either $s\sigma_u=1$ and $\hat x_u<0$, or $s\sigma_u=-1$ and $\hat x_u\ge0$; in both cases
-$\abs{\hat x_u-s\sigma_u/\sqrt n}\ge1/\sqrt n$. Counting these nodes gives \eqref{eq:star:bisection}.
+sign $c\in\{-1,1\}$ with $\norm{\hat x-c\sigma/\sqrt n}^2\le2\sin^2\vartheta\le8\norm{A-\E
+A}_{\mathrm{op}}^2/\gamma^2$. If a node $u$ is misclassified with respect to the labelling $c\sigma$,
+then either $c\sigma_u=1$ and $\hat x_u<0$, or $c\sigma_u=-1$ and $\hat x_u\ge0$; in both cases
+$\abs{\hat x_u-c\sigma_u/\sqrt n}\ge1/\sqrt n$. Counting these nodes gives \eqref{eq:star:bisection}.
 For the noise, $A-\E A=\sum_{u<v}X_{uv}$ with the independent, centred, symmetric matrices
 $X_{uv}=(A_{uv}-\E A_{uv})(e_ue_v^\top+e_ve_u^\top)$, $\norm{X_{uv}}_{\mathrm{op}}\le1$ and
 $\sum_{u<v}\E X_{uv}^2=\diag\bigl(\sum_{v\ne u}\E A_{uv}(1-\E A_{uv})\bigr)_u\preceq(n-1)pI$; the
-matrix Bernstein inequality, with $\kappa=1$, $s^2\le(n-1)p$ and the choice of $t$ made before
+matrix Bernstein inequality (Theorem~\ref{thm:prelim:matrixbernstein}), with $\kappa=1$, $s^2\le(n-1)p$ and the choice of $t$ made before
 Theorem~\ref{thm:star:modt}, gives the bound on $\norm{A-\E A}_{\mathrm{op}}$. For $\delta'=1/n$ one has
-$A'=\log(2n^2)\le3\log n$ for $n\ge2$, so $\norm{A-\E A}_{\mathrm{op}}^2\le12np\log n+8\log^2n$, while
+$\iota'=\log(2n^2)\le3\log n$ for $n\ge2$, so $\norm{A-\E A}_{\mathrm{op}}^2\le12np\log n+8\log^2n$, while
 $\gamma=n\min\{q,\frac12(p-q)\}$; inserting this into \eqref{eq:star:bisection} gives
 $\mathrm{err}/n=O(\log n/n)$.
 \end{proof}
@@ -1465,7 +1477,8 @@ On the complete DL-StarSystem the graph therefore carries no information beyond 
 node features detected from the intralinks (Definition~\ref{def:star:system}(iv)): message passing
 reduces to functions of a node and of a multiset, the setting of permutation-invariant set functions
 treated in Section~\ref{sec:count} (Theorem~\ref{thm:count:deepsets}),
-where the transferability of such networks across numbers of nodes is also discussed. The information
+where the transferability of such networks across numbers of nodes is also discussed (after
+Proposition~\ref{prop:count:poolrad}). The information
 of the interlinks must enter as \emph{edge features}, for instance the validation losses of the learned
 interlinks of Definition~\ref{def:star:system}(c), through messages that depend on
 $(h_u,e_{uv})$ as in \cite{Gilmer2017}, or through a learned sparse graph.
@@ -1558,21 +1571,21 @@ K_n$ is the space of candidate arcs, and a causal model selects an acyclic subse
 matrices are written $\mathbf B$, as in Proposition~\ref{prop:star:local}(b).
 
 \begin{definition}[Structural causal models on the star]\label{def:star:scm}
-Let $\mathcal G=(V,A_{\mathcal G})$ be a directed acyclic graph (DAG), $A_{\mathcal G}\subseteq A$, with
-parent sets $\mathrm{pa}(v)=\{u:(u,v)\in A_{\mathcal G}\}$; $w$ is a \emph{descendant} of $u$ if $\mathcal
+Let $\mathcal G=(V,\vec E_{\mathcal G})$ be a directed acyclic graph (DAG), $\vec E_{\mathcal G}\subseteq\vec E$, with
+parent sets $\mathrm{pa}(v)=\{u:(u,v)\in \vec E_{\mathcal G}\}$; $w$ is a \emph{descendant} of $u$ if $\mathcal
 G$ has a directed path from $u$ to $w$ (of length $\ge0$).
 \begin{enumerate}
 \item[(a)] A \emph{structural causal model} (SCM) on $\mathcal G$ consists of standard Borel spaces
 $\Xc_v,\mathcal U_v$, independent \emph{exogenous noises} $U_v$ with values in $\mathcal U_v$, and
 measurable maps $f_v\colon\prod_{u\in\mathrm{pa}(v)}\Xc_u\times\mathcal U_v\to\Xc_v$. Solving the
 \emph{structural equations} $X_v=f_v(X_{\mathrm{pa}(v)},U_v)$ along a \emph{topological order} ($v_1,\dots,
-v_n$ with $i<j$ whenever $(v_i,v_j)\in A_{\mathcal G}$; it exists by \cite[Proposition~13.2]{FF1})
+v_n$ with $i<j$ whenever $(v_i,v_j)\in \vec E_{\mathcal G}$; it exists by \cite[Proposition~13.2]{FF1})
 defines their unique solution $X$; its law is the \emph{observational law}.
 \item[(b)] The \emph{intervention} $\doop(X_u=x)$, $x\in\Xc_u$, replaces the equation of $u$ by $X_u=x$; the solution
 $X^{\doop(u,x)}$ of the modified system has the \emph{interventional law} $\Prob(\,\cdot\mid\doop(X_u=
 x))$, with expectation $\E[\,\cdot\mid\doop(X_u=x)]$.
 \item[(c)] A \emph{linear structural equation model} (linear SEM) is an SCM with $\Xc_v=\R$ and
-$X=\mathbf BX+\varepsilon$, where $\mathbf B_{vu}=0$ unless $(u,v)\in A_{\mathcal G}$, and $\varepsilon$ has
+$X=\mathbf BX+\varepsilon$, where $\mathbf B_{vu}=0$ unless $(u,v)\in \vec E_{\mathcal G}$, and $\varepsilon$ has
 independent centred coordinates of finite variances $\omega_v$; $\Omega=\diag(\omega_v)_{v\in V}$. The
 \emph{direct effect} of $u$ on $v$ is $\mathbf B_{vu}$, and the \emph{total effect} is
 $\tau_{vu}=\frac{\dd}{\dd x}\E[X_v\mid\doop(X_u=x)]$, which exists by
@@ -1603,10 +1616,10 @@ G}(w,v)}\mathbf B^{[\pi]}\mathbf B^{[\pi']},
 a sum over the \emph{treks} between $u$ and $v$ (pairs of directed paths with a common source $w$, the
 top), each weighted by the noise variance at its top.
 \item[(d)] (Counting and computation.) For $u\ne v$, $\abs{\Gamma_{\mathcal G}(u,v)}\le2^{n-2}$, with
-equality for the transitive tournament $A_{\mathcal G}=\{(i,j):i<j\}$ and $(u,v)=(1,n)$. Along a
+equality for the transitive tournament $\vec E_{\mathcal G}=\{(i,j):i<j\}$ and $(u,v)=(1,n)$. Along a
 topological order, $\tau_{wu}=0$ for $w$ before $u$, $\tau_{uu}=1$, and $\tau_{wu}=\sum_{p\in
 \mathrm{pa}(w)}\mathbf B_{wp}\tau_{pu}$ for $w$ after $u$; this recursion yields all $\tau_{wu}$, $w\in V$,
-with $O(n+\abs{A_{\mathcal G}})$ operations.
+with $O(n+\lvert\vec E_{\mathcal G}\rvert)$ operations.
 \end{enumerate}
 \end{theorem}
 
@@ -1628,8 +1641,9 @@ order a path from $u$ to $v$ visits its nodes increasingly, so it is determined 
 intermediate nodes, a subset of the other $n-2$ nodes; for the transitive tournament every subset of
 $\{2,\dots,n-1\}$ gives a path from $1$ to $n$. The recursion is column $u$ of $M=I+\mathbf BM$, which
 follows from $(I-\mathbf B)M=I$, with $M_{wu}=0$ for $w$ before $u$ by (a) and $M_{uu}=1$ because no
-parent of $u$ is a descendant of $u$; each arc is used once, and a topological order is found with
-$O(n+\abs{A_{\mathcal G}})$ operations by repeatedly removing a node without remaining parents.
+parent of $u$ is a descendant of $u$ (it is the dynamic programming of Lemma~\ref{lem:prelim:dag} with
+$(\min,+)$ replaced by $(+,\times)$); each arc is used once, and a topological order is found with
+$O(n+\lvert\vec E_{\mathcal G}\rvert)$ operations by repeatedly removing a node without remaining parents.
 \end{proof}
 
 Parts (b) and (c) are a matrix form of the method of path coefficients of Wright
@@ -1652,7 +1666,8 @@ tops $D_1$ and $D_2$ give $\Sigma_{25}=0.8\cdot1.1+0.75=1.63$. The least-squares
 is $1.1=\tau_{51}$, but that of $X_5$ on $X_2$ is $163/164\approx0.994\ne\tau_{52}=0.75$: the trek
 $D_2\leftarrow D_1\to D_5$ adds covariance without effect. In $2000$ Gaussian data sets of each size,
 the plug-in estimate of $\tau_{51}$ of Proposition~\ref{prop:star:parents}(b) had root mean squared errors
-$0.127$, $0.039$, $0.012$ for $N=10^2,10^3,10^4$, close to $1.25/\sqrt N$ ($1.25$ is its asymptotic
+between $0.122$ and $0.128$, between $0.038$ and $0.041$, and between $0.0123$ and $0.0127$ for
+$N=10^2,10^3,10^4$ (over several sets of $2000$ data sets with different random seeds), close to $1.25/\sqrt N$ ($1.25$ is its asymptotic
 standard deviation by the delta method), and the slope of $X_5$ on $X_2$ adjusted for $X_1$
 (Proposition~\ref{prop:star:parents}) averaged $0.750$ for $N=10^4$. If instead
 $\mathbf B_{52}=-0.625$, then $\tau_{51}=0$ and $\Sigma_{15}=\omega_1\tau_{51}=0$: two routes cancel, and
@@ -1841,10 +1856,10 @@ K_5$ and by at most $8$ paths of a DAG; $1431$ held-out observations select amon
 
 \emph{(R2) Arbitrary $n$.} Candidate inquiry paths number $\lfloor e(n-2)!\rfloor$, super-exponential in $n$; for held-out selection
 $O(n\log n)$ observations suffice \cite[Corollary~6.35(a)]{FF1}, and the total effects of one node cost
-$O(n+\abs{A_{\mathcal G}})$ operations. With losses in $[0,1]$ and finite classes of size at most
-$\abs\Hc$, empirical risk minimization learns all $n(n-1)$ interlinks of $\vec K_n$ simultaneously, with
+$O(n+\lvert\vec E_{\mathcal G}\rvert)$ operations. With losses in $[0,1]$, finite classes $\Hc_{uv}$ of size at most
+$k$ and all $\abs{I_{uv}}\ge1$, empirical risk minimization learns all $n(n-1)$ interlinks of $\vec K_n$ simultaneously, with
 probability at least $1-\delta$, up to the excess risk
-$\sqrt{2\log(2n(n-1)\abs\Hc/\delta)/\min_{u\ne v}\abs{I_{uv}}}$ (Proposition~\ref{prop:star:coobs}(b)
+$\sqrt{2\log(2n(n-1)k/\delta)/\min_{u\ne v}\abs{I_{uv}}}$ (Proposition~\ref{prop:star:coobs}(b)
 and a union bound over the arcs): the price of $n$ is logarithmic, and it is paid in co-observed
 records. PageRank to $\ell^1$-accuracy $\rho$ is reached after
 $\lceil\log(2/\rho)/\log(1/\alpha)\rceil$ power iterations whatever $n$; for entrywise accuracy $\eta$ with
@@ -1871,23 +1886,35 @@ topological order of the causal DAG, the recursion of Theorem~\ref{thm:star:path
 total effects to a new node $w$ with $O(n\abs{\mathrm{pa}(w)})$ operations after one new regression.
 
 \emph{(R5) $n=\infty$.} Theorem~\ref{thm:star:pagerank} holds on countable node sets, and $M$ agents
-estimate one PageRank value to within $\sqrt{\log(2/\delta)/(2M)}$ with probability $\ge1-\delta$ (Hoeffding's
-inequality as in Proposition~\ref{prop:star:agents}); for a continuum of nodes, gradient flows in
+estimate one PageRank value to within $\sqrt{\log(2/\delta)/(2M)}$ with probability $\ge1-\delta$ (Lemma~\ref{lem:prelim:hoeffding},
+as in the proof of Proposition~\ref{prop:star:agents}); for a continuum of nodes, gradient flows in
 $L^2(\nu\otimes\nu)$ are characterized in \cite[Proposition~6.51(c)]{FF2}, and graph neural networks have
-graphon limits (Section~\ref{sec:count}).
+graphon limits (Section~\ref{sec:count}, after Proposition~\ref{prop:count:poolrad}).
 
-\emph{(D1)--(D3) Dimension.} For fixed $d$ the statements hold as given. If $d_u+d_v\ge\abs{I_{uv}}\ge2$,
-where $\abs{I_{uv}}$ is the number of co-observed records (Proposition~\ref{prop:star:coobs}), the first
-sample canonical correlation of two Gaussian nodes with nonsingular covariances is $1$ almost surely,
-whatever the interlink \cite[Proposition~6.51(d)]{FF2}, so dependence graphs must be learned under
-sparse or low-rank structure (Section~\ref{sec:highdim}); over $O(d)$ the averaged squared
-synchronization error is $O(\sigma^2d/n)$ (Theorem~\ref{thm:star:sync}(a)); the parent regressions of
-Proposition~\ref{prop:star:parents} need $N>\abs{\mathrm{pa}(w)}$, a sparsity condition on the DAG, not on
-$n$, and causal discovery in high dimension rests on sparsity
-\cite{KalischBuhlmann2007,Maathuis2009intervention}. For $d=\infty$, Hilbert-space valued pairwise data
-$\phi_v-\phi_u+\sigma\epsilon_{uv}$ on $K_n$, $n\ge3$, with independent centred errors
-$\epsilon_{uv}$ and $\E\norm{\epsilon_{uv}}^2=\varrho^2<\infty$ (the trace of the covariance operator of
-$\epsilon_{uv}$) give a least-squares potential with mean squared error
-$\sigma^2\varrho^2(n-1)/n^2$ at every node \cite[Proposition~6.47(b)]{FF1}; Theorem~\ref{thm:star:wl}
-holds for features in arbitrary sets; and
-Gromov--Wasserstein matching needs only dissimilarities, such as $L^2$ distances.
+\emph{(D1) Fixed $d$.} For fixed dimensions $d_v$ of the node data the statements hold as given; the
+results proved in paragraphs~\thesection.2--\thesection.5 and~\thesection.7 involve no feature dimension.
+For an interlink learned from $\abs{I_{uv}}\ge d_u+1$ co-observed records by a class of VC dimension
+$d_u+1$, such as the halfspaces on $\R^{d_u}$ for binary $X_v$ and the 0--1 loss,
+Theorem~\ref{thm:prelim:vc}(a) bounds the uniform deviation of the empirical risks, for fixed $\delta$,
+by a term of order $\sqrt{d_u\log\abs{I_{uv}}/\abs{I_{uv}}}$.
+
+\emph{(D2) $d\to\infty$ with $d/N\to\gamma$.} If $d_u+d_v\ge\abs{I_{uv}}\ge2$, where $\abs{I_{uv}}$ is the
+number of co-observed records (Proposition~\ref{prop:star:coobs}), the first sample canonical
+correlation of two Gaussian nodes with nonsingular covariances is $1$ almost surely, whatever the
+interlink \cite[Proposition~6.51(d)]{FF2}, so dependence graphs must be learned under sparse or
+low-rank structure (Section~\ref{sec:highdim}; e.g.\ Proposition~\ref{prop:highdim:irrep} for sparse
+and Theorem~\ref{thm:highdim:completion} for low-rank structure). Over $O(d)$ the averaged squared synchronization error is
+$O(\sigma^2d/n)$ for fixed $\delta$ (Theorem~\ref{thm:star:sync}(a)), small as long as $d$ is small
+compared with $n/\sigma^2$. The parent regressions of Proposition~\ref{prop:star:parents} need
+$N>\abs{\mathrm{pa}(w)}$, a sparsity condition on the DAG, not on $n$, and causal discovery in high
+dimension rests on sparsity \cite{KalischBuhlmann2007,Maathuis2009intervention}.
+
+\emph{(D3) $d=\infty$.} Hilbert-space valued pairwise data $\phi_v-\phi_u+\sigma\epsilon_{uv}$, $u<v$,
+on $K_n$, $n\ge3$, with independent centred errors $\epsilon_{uv}$ and
+$\E\norm{\epsilon_{uv}}^2=\varrho^2<\infty$ (the trace of the covariance operator of $\epsilon_{uv}$)
+give a centred least-squares potential $\hat\phi$, $\sum_v\hat\phi_v=0$, with
+$\E\norm{\hat\phi_v-(\phi_v-\bar\phi)}^2=\sigma^2\varrho^2(n-1)/n^2$ at every node
+\cite[Proposition~6.47(b)]{FF1}, free of any dimension. The finite-class bound of
+Proposition~\ref{prop:star:coobs}(b) holds for node data in arbitrary standard Borel spaces,
+Theorem~\ref{thm:star:wl} holds for features in arbitrary sets, and Gromov--Wasserstein matching needs
+only dissimilarities, such as $L^2$ distances.

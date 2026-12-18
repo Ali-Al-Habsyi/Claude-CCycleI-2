@@ -1175,8 +1175,8 @@ s05), `Papamarkou2024`, `Li2021braingnn` (topological and graph deep learning; s
   vonLuxburg2007) and its consistency (CITE vonLuxburgBelkinBousquet2008); Davis–Kahan (CITE
   DavisKahan1970, YuWangSamworth2015; state the version used).
 * `thm:star:pagerank` (PROVE: for damping $\alpha\in(0,1)$, a row-stochastic $P$ (rows of dangling
-  nodes replaced, e.g. by the teleportation law $v$) and $\pi_0$ a probability vector, the Google matrix
-  $G=\alpha P+(1-\alpha)\mathbf 1v^\top$ has a unique stationary
+  nodes replaced, e.g. by the teleportation law $q$) and $\pi_0$ a probability vector, the Google matrix
+  $P_\alpha=\alpha P+(1-\alpha)\mathbf 1q$ (notation of SPEC §2 and of the final s06; $q\in\Delta(V)$ a row vector) has a unique stationary
   distribution and power iteration converges geometrically, $\norm{\pi_t-\pi}_1\le\alpha^t\norm{\pi_0-\pi}_1$;
   CITE BrinPage1998, LangvilleMeyer2006); random-walk embeddings as matrix factorization (CITE
   Perozzi2014, GroverLeskovec2016, Qiu2018).
