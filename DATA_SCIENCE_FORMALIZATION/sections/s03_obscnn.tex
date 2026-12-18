@@ -81,7 +81,8 @@ validated threshold (Proposition~\ref{prop:config:threshold}); here they motivat
 depth--complexity trade-off of Proposition~\ref{prop:obscnn:treelearning}. Finally, \emph{``AlphaFold's architecture serves as
 one example for a specialized observer.''} \cite[p.~1]{FP}: the attention-based architecture of
 \cite{Jumper2021} is a representation learner specialized to one data type, in the sense of
-\S\thesection.7. \FFI{} treated the obs-CNN tree on finite grids, its energy and CombPer counts,
+\S\thesection.7, which also records the protein models AlphaMissense and AlphaProteo of the
+bibliography of \FP. \FFI{} treated the obs-CNN tree on finite grids, its energy and CombPer counts,
 and \FFII{} the stationary-process versions, $U$-statistics and filters; we cite their results
 by number and develop the learning-theoretic side. The count of \FP{} is correct
 (Proposition~\ref{prop:obscnn:count}), and no correction is needed in this section.
@@ -196,7 +197,12 @@ hence unbounded above as soon as it takes a positive value, unless the input is 
 is bounded above, summing the increases gives $\min_{t<T}\norm{\nabla a(x_t)}^2\le2\beta(\sup
 a-a(x_0))/T$, the case of exact gradients of Theorem~\ref{thm:config:sgd}(c) applied to $-a$; with
 noisy gradients, the same part (c) is the stationarity guarantee of stochastic gradient descent
-on a training objective whose gradient is Lipschitz.
+on a training objective whose gradient is Lipschitz. For a linear readout fitted by least squares,
+gradient descent converges linearly in the objective value whatever the rank of the design, by the
+Polyak--{\L}ojasiewicz inequality (Proposition~\ref{prop:config:pl}); and on a strongly convex
+quadratic with condition number $\kappa$, momentum replaces the contraction factor
+$(\kappa-1)/(\kappa+1)$ per step of gradient descent by $(\sqrt\kappa-1)/(\sqrt\kappa+1)$, up to a
+factor linear in the number of steps (Theorem~\ref{thm:config:heavyball}).
 
 \Para{\thesection.2. Convolution, equivariance and the statistical value of weight sharing.}
 Let $G=\Z_M^r$, $1\le K\le M$ and $S_K:=\{0,\dots,K-1\}^r\subseteq G$, and write
@@ -410,9 +416,9 @@ a group and stacking group convolutions, and the blueprint for grids, groups, gr
 a unit of $\Z_M$ permutes $\Z_M$, but it scatters neighbouring sites and is no zoom), so scale
 equivariance is at best approximate on sampled images. That averaging a predictor over a finite group
 under which the joint law of input and response is invariant never increases its squared-loss risk
-\cite{Elesedy2021} is Proposition~\ref{prop:highdim:invariance}, which needs only the invariance of
-the law of the input and of the regression function; here we quantify the benefit of weight sharing
-itself.
+\cite{Elesedy2021} is Proposition~\ref{prop:highdim:invariance} (for square-integrable responses and
+predictions), which needs only the invariance of the law of the input and of the regression function,
+both implied by that of the joint law; here we quantify the benefit of weight sharing itself.
 \end{remark}
 
 \noindent The bounds below use the contraction principle in the following form.
@@ -423,7 +429,8 @@ set containing the $i$-th coordinates of the points of $\mathcal T$, $i\le N$. T
 $\E\sup_{t\in\mathcal T}\sum_i\epsilon_i\phi_i(t_i)\le\Lambda\,\E\sup_{t\in\mathcal T}\sum_i\epsilon_it_i$.
 \end{lemma}
 
-\noindent This is a form of the contraction principle of Ledoux and Talagrand
+\noindent This is Proposition~\ref{prop:prelim:contraction}, restated with $\Lambda$ for the
+Lipschitz constant: a form of the contraction principle of Ledoux and Talagrand
 \cite[Ch.~4]{LedouxTalagrand1991}, proved in \cite[Lemma~3.30(b)]{FF1}; we do not reproduce the
 proof.
 
@@ -580,8 +587,12 @@ one bank with the modulus, which is $\norm{W_m\Dd}=\norm\Dd$.
 readout, for which the oracle inequality of the Lasso \cite[Theorem~8.28]{FF2}, recalled in
 Section~\ref{sec:highdim} before Proposition~\ref{prop:highdim:irrep}, involves the number
 $p=k^m\abs G$ of features only through $\log(2p)$, linear in $m$, and through a compatibility
-constant of the design. For isotropic Gaussian features, in place of the tree features, the risk of
-the minimum-norm interpolant $w^\dagger$ of (c) is computed exactly in
+constant of the design. Which tree features the Lasso selects is governed by the irrepresentable
+condition of Proposition~\ref{prop:highdim:irrep}: for noiseless labels of a sparse readout whose
+active feature columns are linearly independent, the Lasso recovers its signed support for all
+small $\lambda>0$ if the condition holds strictly, and for no $\lambda>0$ if it fails strictly. For
+isotropic Gaussian features, in place of the tree features, the risk of the minimum-norm
+interpolant $w^\dagger$ of (c) is computed exactly in
 Theorem~\ref{thm:highdim:minnorm}(b); for the tree features themselves no such formula is known to
 us, and we claim none.
 
@@ -1098,10 +1109,13 @@ For continuous-time linear recurrent networks learning linear functionals of an 
 memory require many units and slow down gradient training (a ``curse of memory''). Recurrent
 networks with rational weights and the saturated-linear activation simulate every Turing machine in
 linear time, using rational states of unbounded precision \cite{SiegelmannSontag1995}. A recurrent
-network \eqref{eq:obscnn:rnn} with $\sigma=\tanh$, $b=0$ and fixed weights $W$, $U$, of which only a
-linear readout is trained, is the echo state network of reservoir computing
+network \eqref{eq:obscnn:rnn} with $\sigma=\tanh$, $b=0$ and fixed weights $W$, $U$, of which only
+the readout $y_t=Vh_t$ is trained, is the echo state network of reservoir computing
 (Definition~\ref{def:dynamics:esn}); if $\norm W<1$ it has the echo state property, and its state
-forgets the input history exponentially fast (Proposition~\ref{prop:dynamics:esp}).
+forgets the input history exponentially fast (Proposition~\ref{prop:dynamics:esp}), whereas a
+spectral radius $\varrho(W)<1$ does not suffice: in Example~\ref{ex:dynamics:esp},
+$\varrho(W)=\frac12$, and two different state sequences are compatible with the same constant input
+history.
 \end{remark}
 
 \noindent\emph{Spectral learning of hidden Markov models.} When the state is a probability vector
@@ -1278,7 +1292,16 @@ width, and with positional encodings the same holds for every continuous sequenc
 function with compact support \cite{Yun2020}. The architecture of \cite{Jumper2021}, \FP's example
 of a specialized observer, combines attention over a multiple sequence alignment and over pairs of
 residues with a structure module that respects rigid motions: equivariance
-(Remark~\ref{rem:obscnn:groups}) adapted to one data type.
+(Remark~\ref{rem:obscnn:groups}) adapted to one data type. Two further models of protein data appear
+in the bibliography of \FP{} \cite[pp.~29 and~32]{FP}, which names \emph{``AlphaProteome''} among
+its sources \cite[p.~2]{FP}. AlphaMissense \cite{Cheng2023alphamissense}, an adaptation of AlphaFold
+fine-tuned on human and primate variant population frequency databases, predicts the pathogenicity
+of missense variants and provides predictions for all possible human single amino acid
+substitutions; AlphaProteo \cite{Zambaldi2024alphaproteo}, a family of machine learning models for
+protein design, designs protein binders de novo and reports, on seven target proteins, binding
+affinities better by factors of $3$ to $300$, and higher experimental success rates, than the best
+existing methods. Like AlphaFold, both are learners specialized to one data type; their performance
+is an empirical finding of these works, and no result of this section is claimed for them.
 
 The next result is the bridge to the variation over the number of tokens. Fix a query $q$ and
 radii $R,R_v>0$, let $\mathsf K:=\bar B_R\times\bar B_{R_v}\subset\R^{d_k}\times\R^{d_v}$ with the
@@ -1445,9 +1468,14 @@ Y\ge\min\{d_1+d_2,\,d_1+N\}>N$.
 
 \noindent For instance, $N=5$ samples of two independent three-dimensional standard Gaussian views
 give $\hat\rho_1=1$, and two centred canonical correlations equal to $1$, although the population
-canonical correlations vanish: with $d_1+d_2>N$ canonical correlation analysis requires
-regularization, e.g.\ $\hat\Sigma_{ii}+\lambda I$ in place of $\hat\Sigma_{ii}$, or sparsity, as for
-principal components in Proposition~\ref{prop:highdim:diagthresh}.
+canonical correlations vanish: with $d_1+d_2>N$ canonical correlation analysis needs
+regularization, e.g.\ $\hat\Sigma_{ii}+\lambda I$ in place of $\hat\Sigma_{ii}$, or structural
+assumptions such as sparsity of the canonical directions. For the latter we offer only an analogy,
+not a result: for principal components, the diagonal thresholding of
+Proposition~\ref{prop:highdim:diagthresh} selects the support of a flat $k$-sparse spike of strength
+$\theta$ in dimension $d$ with probability at least $1-\delta$ from
+$N\ge24(k+\theta)^2\theta^{-2}\log(d/\delta)$ records, and we prove no counterpart for canonical
+correlations.
 
 \noindent\emph{Co-training.} Blum and Mitchell \cite{BlumMitchell1998} consider two views that are
 each sufficient for the label and conditionally independent given it, and show that the pair is
@@ -2143,10 +2171,11 @@ learning of hidden Markov models has no explicit dependence on the number $d$ of
 sample whenever $k<N$ and $\lambda_k>\lambda_{k+1}$, at every aspect ratio
 (Theorem~\ref{thm:obscnn:linae}(b)),
 spanned by the top eigenvectors $u_1,\dots,u_k$ of $\mathbf X^\top\mathbf X$, whose relation to the
-population in the proportional regime is Theorem~\ref{thm:highdim:bbp}: for Gaussian data with
-spikes of strengths $\theta_1>\dots>\theta_k$ along orthonormal directions $v_j$ and $\gamma<\infty$,
-$\ip{u_j}{v_j}^2\to(1-\gamma/\theta_j^2)/(1+\gamma/\theta_j)$ if $\theta_j>\sqrt\gamma$ and $\to0$
-if $\theta_j<\sqrt\gamma$.
+population in the proportional regime is Theorem~\ref{thm:highdim:bbp}: for rows \iid\
+$\Nor(0,I_d+\sum_{j\le k}\theta_jv_jv_j^\top)$ with orthonormal $v_j$, fixed
+$\theta_1>\dots>\theta_k>0$ and $\gamma<\infty$, in probability
+$\ip{u_j}{v_j}^2\to(1-\gamma/\theta_j^2)/(1+\gamma/\theta_j)$ if $\theta_j>\sqrt\gamma$ and
+$\ip{u_j}{v_j}^2\to0$ if $\theta_j<\sqrt\gamma$.
 (D3) For Hilbert-space or function-valued data, kernel mean embeddings,
 $\MMD$ and $\HSIC$ apply verbatim with Gaussian kernels, which are positive definite on every Hilbert
 space; Theorem~\ref{thm:obscnn:infonce} holds for views in Polish spaces and
