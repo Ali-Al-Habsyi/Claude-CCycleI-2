@@ -19,6 +19,8 @@
 \usepackage[font=small,labelfont=bf]{caption}
 \usepackage[ruled,noline]{algorithm2e}% 'noline': the default 'lined' would be
 \DontPrintSemicolon%                      re-imposed at \begin{document}
+\SetArgSty{textup}% arguments of \Return, \While, \If in roman, as the algorithms of [FP]
+\usepackage{needspace}
 \usepackage{fancyhdr}
 \pagestyle{fancy}
 \fancyhf{}
@@ -54,16 +56,23 @@
 %  \Para{Run-in heading.} Text ...
 %      bold run-in heading preceded by one blank line, no indentation.
 % ---------------------------------------------------------------------
+%  A title is never split and never ends a page: the page may end before it (with up to four
+%  lines of stretch), and its first paragraph keeps at least two lines with it.  A run-in heading
+%  is moved to the next page when fewer than three lines would remain for it (needspace).
+\makeatletter
 \newcommand{\PartTitle}[2]{%
-  \par\addpenalty{-200}%
+  \par
+  \vskip 0pt plus 4\baselineskip\penalty-200\vskip 0pt plus -4\baselineskip\relax
   \vskip 14.5pt plus 4pt minus 1pt\relax
   \refstepcounter{section}%
   \phantomsection\addcontentsline{toc}{section}{\thesection.\ #1}%
-  {\centering\textbf{\thesection.\ #1}\ [#2]\par}%
-  \nobreak\vskip 8pt plus 2pt minus 2pt\relax\nobreak}
+  {\centering\interlinepenalty\@M\textbf{\thesection.\ #1}\ [#2]\par}%
+  \nobreak\vskip 8pt plus 2pt minus 2pt\relax\nobreak\@afterheading}
 \newcommand{\Para}[1]{\par
   \ifdim\lastskip<14.5pt\vskip-\lastskip\vskip 14.5pt plus 4pt minus 1pt\relax\fi
+  \if@nobreak\else\needspace{3\baselineskip}\fi
   \noindent\textbf{#1}}
+\makeatother
 \newcommand{\InPara}[1]{\textbf{#1}}
 
 % ---------------------------------------------------------------------
