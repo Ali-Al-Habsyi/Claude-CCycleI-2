@@ -454,27 +454,28 @@ countable. A \emph{transition matrix} $P=(P_{uv})_{u,v\in V}$ has nonnegative en
 summing to one; for a weighted graph one takes $P=D^{-1}A$, and for the DL-StarSystem
 $P_{uv}=w_{uv}/\sum_{v'}w_{uv'}$ with learned interlink strengths $w_{uv}\ge0$. A row of a node
 without outgoing weight (a \emph{dangling} node) is replaced by a fixed probability vector. A
-\emph{teleportation law} $v\in\Pc(V)$ and a \emph{damping factor} $\alpha\in(0,1)$ define the
-\emph{Google matrix} $G=\alpha P+(1-\alpha)\mathbf 1v$; probability vectors on $V$ are written as
-row vectors, $\Delta(V)\subseteq\ell^1(V)$ denotes their set, and $\norm\cdot_1$ the $\ell^1$-norm.
-For the uniform $v$ this is the PageRank of Brin and Page \cite{BrinPage1998}; for $v=e_s$ it is the
+\emph{teleportation law} $q\in\Pc(V)$ and a \emph{damping factor} $\alpha\in(0,1)$ define the
+\emph{Google matrix} $P_\alpha=\alpha P+(1-\alpha)\mathbf 1q$; probability vectors on $V$ are written as
+row vectors, $\Delta(V)\subseteq\ell^1(V)$ denotes their set, and $\norm\cdot_1$ the $\ell^1$-norm. (We
+write $P_\alpha$ and $q$ instead of the customary $G$ and $v$, which denote graphs and nodes in this
+section.) For the uniform $q$ this is the PageRank of Brin and Page \cite{BrinPage1998}; for $q=e_s$ it is the
 \emph{personalized PageRank} of the source $s$, the result of an inquiry started at $D_s$; see
 \cite{LangvilleMeyer2006} for the theory and its computation.
 
 \begin{theorem}[PageRank]\label{thm:star:pagerank}
-Let $V$ be finite or countable, $P$ a transition matrix on $V$, $v\in\Delta(V)$, $\alpha\in(0,1)$ and
-$G=\alpha P+(1-\alpha)\mathbf 1v$.
+Let $V$ be finite or countable, $P$ a transition matrix on $V$, $q\in\Delta(V)$, $\alpha\in(0,1)$ and
+$P_\alpha=\alpha P+(1-\alpha)\mathbf 1q$.
 \begin{enumerate}
-\item[(a)] $G$ is a transition matrix and has a unique stationary distribution $\pi\in\Delta(V)$,
-$\pi G=\pi$.
-\item[(b)] For every $\pi_0\in\Delta(V)$ the power iteration $\pi_t=\pi_{t-1}G$ satisfies
+\item[(a)] $P_\alpha$ is a transition matrix and has a unique stationary distribution $\pi\in\Delta(V)$,
+$\pi P_\alpha=\pi$.
+\item[(b)] For every $\pi_0\in\Delta(V)$ the power iteration $\pi_t=\pi_{t-1}P_\alpha$ satisfies
 $\norm{\pi_t-\pi}_1\le\alpha^t\norm{\pi_0-\pi}_1\le2\alpha^t$.
-\item[(c)] $\pi=(1-\alpha)\sum_{k\ge0}\alpha^kvP^k$, the series converging in $\ell^1(V)$; for finite
-$V$, $\pi=(1-\alpha)v(I-\alpha P)^{-1}$. Equivalently, $\pi$ is the law of $X_\tau$, where
-$(X_k)_{k\ge0}$ is a Markov chain with transition matrix $P$ and initial law $v$, and $\tau$ is
+\item[(c)] $\pi=(1-\alpha)\sum_{k\ge0}\alpha^kqP^k$, the series converging in $\ell^1(V)$; for finite
+$V$, $\pi=(1-\alpha)q(I-\alpha P)^{-1}$. Equivalently, $\pi$ is the law of $X_\tau$, where
+$(X_k)_{k\ge0}$ is a Markov chain with transition matrix $P$ and initial law $q$, and $\tau$ is
 independent of $(X_k)$ with $\Prob(\tau=k)=(1-\alpha)\alpha^k$, $k\ge0$.
-\item[(d)] $\pi_u\ge(1-\alpha)v_u$ for every $u$, and the walk sum truncated at length $K$,
-$\pi^{(K)}=(1-\alpha)\sum_{k<K}\alpha^kvP^k$, satisfies $\pi^{(K)}\le\pi$ entrywise and
+\item[(d)] $\pi_u\ge(1-\alpha)q_u$ for every $u$, and the walk sum truncated at length $K$,
+$\pi^{(K)}=(1-\alpha)\sum_{k<K}\alpha^kqP^k$, satisfies $\pi^{(K)}\le\pi$ entrywise and
 $\norm{\pi-\pi^{(K)}}_1=\alpha^K$.
 \end{enumerate}
 \end{theorem}
@@ -482,24 +483,24 @@ $\norm{\pi-\pi^{(K)}}_1=\alpha^K$.
 \begin{proof}
 For $x\in\ell^1(V)$, $\norm{xP}_1=\sum_{v'}\abs{\sum_ux_uP_{uv'}}\le\sum_u\abs{x_u}\sum_{v'}P_{uv'}=
 \norm x_1$ by Tonelli's theorem, so $x\mapsto xP$ is a linear contraction of $\ell^1(V)$.
-(a), (b) The entries of $G$ are nonnegative and its rows sum to $\alpha+(1-\alpha)=1$, so the map
-$T(\mu)=\mu G$ sends $\Delta(V)$ into itself. For $\mu,\nu\in\Delta(V)$ we have $\mu\mathbf
+(a), (b) The entries of $P_\alpha$ are nonnegative and its rows sum to $\alpha+(1-\alpha)=1$, so the map
+$T(\mu)=\mu P_\alpha$ sends $\Delta(V)$ into itself. For $\mu,\nu\in\Delta(V)$ we have $\mu\mathbf
 1=\nu\mathbf 1=1$, hence $T(\mu)-T(\nu)=\alpha(\mu-\nu)P$ and $\norm{T(\mu)-T(\nu)}_1\le\alpha
 \norm{\mu-\nu}_1$. The set $\Delta(V)$ is closed in the Banach space $\ell^1(V)$, hence complete, and
 Banach's fixed-point theorem yields a unique fixed point $\pi$ of $T$, that is, a unique stationary
-distribution of $G$. Moreover $\norm{\pi_t-\pi}_1=\norm{T(\pi_{t-1})-T(\pi)}_1\le
+distribution of $P_\alpha$. Moreover $\norm{\pi_t-\pi}_1=\norm{T(\pi_{t-1})-T(\pi)}_1\le
 \alpha\norm{\pi_{t-1}-\pi}_1$, and induction gives (b), with $\norm{\pi_0-\pi}_1\le2$.
-(c) Each $vP^k$ lies in $\Delta(V)$, so the series $\rho=(1-\alpha)\sum_k\alpha^kvP^k$ converges
+(c) Each $qP^k$ lies in $\Delta(V)$, so the series $\rho=(1-\alpha)\sum_k\alpha^kqP^k$ converges
 absolutely in $\ell^1(V)$, and $\rho\in\Delta(V)$ because $(1-\alpha)\sum_k\alpha^k=1$. Since
 $x\mapsto xP$ is continuous and $\rho\mathbf 1=1$,
-$\rho G=\alpha\rho P+(1-\alpha)v=(1-\alpha)\sum_{k\ge0}\alpha^{k+1}vP^{k+1}+(1-\alpha)v=\rho$, so
+$\rho P_\alpha=\alpha\rho P+(1-\alpha)q=(1-\alpha)\sum_{k\ge0}\alpha^{k+1}qP^{k+1}+(1-\alpha)q=\rho$, so
 $\rho=\pi$ by (a). For finite $V$ the Neumann series gives $\sum_k\alpha^kP^k=(I-\alpha P)^{-1}$. By
-independence, $\Prob(X_\tau=u)=\sum_k\Prob(\tau=k)\Prob(X_k=u)=\sum_k(1-\alpha)\alpha^k(vP^k)_u=
+independence, $\Prob(X_\tau=u)=\sum_k\Prob(\tau=k)\Prob(X_k=u)=\sum_k(1-\alpha)\alpha^k(qP^k)_u=
 \pi_u$. (d) The term $k=0$ of (c) gives the first claim; $\pi-\pi^{(K)}=(1-\alpha)\sum_{k\ge K}
-\alpha^kvP^k$ is nonnegative with total mass $(1-\alpha)\sum_{k\ge K}\alpha^k=\alpha^K$.
+\alpha^kqP^k$ is nonnegative with total mass $(1-\alpha)\sum_{k\ge K}\alpha^k=\alpha^K$.
 \end{proof}
 
-For the personalized law $v=e_s$, part (c) reads $\pi_u=(1-\alpha)\sum_{k\ge0}\alpha^k(P^k)_{su}$:
+For the personalized law $q=e_s$, part (c) reads $\pi_u=(1-\alpha)\sum_{k\ge0}\alpha^k(P^k)_{su}$:
 the score of $D_u$ is the sum, over \emph{all} walks from $D_s$ to $D_u$, of the products of the
 transition probabilities along the walk, weighted by $(1-\alpha)\alpha^{\text{length}}$. The four
 inquiry paths of \FP{} towards $D_5$ are among these walks, together with all longer walks, and
@@ -516,7 +517,7 @@ Proposition~\ref{prop:star:resistance} below. The virtual agent itself is a Mont
 
 \begin{proposition}[Virtual agents]\label{prop:star:agents}
 Let $V$ be finite with $\abs V=n$, and let $M\ge1$ agents be deployed independently: agent $i$ starts
-at a node drawn from $v$, moves according to $P$, and stops after $\tau_i$ moves, where
+at a node drawn from $q$, moves according to $P$, and stops after $\tau_i$ moves, where
 $\Prob(\tau_i=k)=(1-\alpha)\alpha^k$, $k\ge0$, independently of its moves. Let $\hat\pi_u$ be the
 fraction of agents that stop at $u$. Then $\E\hat\pi=\pi$; for every $\delta\in(0,1)$, with
 probability at least $1-\delta$,
@@ -537,13 +538,13 @@ of \eqref{eq:star:agents}. Finally $\E\tau_i=\sum_kk(1-\alpha)\alpha^k=\alpha/(1
 
 \begin{algorithm}[htbp]
 \caption{Virtual agents for personalized PageRank}\label{alg:star:agents}
-\KwIn{a sampler of the transition matrix $P$ on $V$ ($\abs V=n$), a teleportation law $v$, a damping
+\KwIn{a sampler of the transition matrix $P$ on $V$ ($\abs V=n$), a teleportation law $q$, a damping
 factor $\alpha\in(0,1)$, an accuracy $\eta>0$ and a confidence level $\delta\in(0,1)$}
 \KwOut{an estimate $\hat\pi$ of the PageRank vector $\pi$ with $\max_u\abs{\hat\pi_u-\pi_u}\le\eta$
 with probability at least $1-\delta$ (Proposition~\ref{prop:star:agents})}
 $M\leftarrow\lceil\log(2n/\delta)/(2\eta^2)\rceil$, and $c_u\leftarrow0$ for every $u\in V$\;
 \For{$i=1,\dots,M$}{
-draw a node $X$ from the law $v$\;
+draw a node $X$ from the law $q$\;
 \While{an independent coin with success probability $\alpha$ shows success}{
 draw $X'$ from the row $P(X,\cdot)$ and set $X\leftarrow X'$\;
 }
@@ -565,7 +566,7 @@ walk-based ranking.
 
 \begin{example}[Personalized PageRank on the complete DL-StarSystem]\label{ex:star:pagerank}
 On $\vec K_n$ let $P=(J-I)/(n-1)$ (the agent moves to a uniformly chosen other node) and
-$v=e_1$ (inquiry from $D_1$). Writing $I-\alpha P=aI-bJ$ with $a=(n-1+\alpha)/(n-1)$ and
+$q=e_1$ (inquiry from $D_1$). Writing $I-\alpha P=aI-bJ$ with $a=(n-1+\alpha)/(n-1)$ and
 $b=\alpha/(n-1)$, and using $(aI-bJ)^{-1}=a^{-1}\bigl(I+\frac b{a-nb}J\bigr)$ with $a-nb=1-\alpha$,
 Theorem~\ref{thm:star:pagerank}(c) gives
 \[
@@ -1500,10 +1501,10 @@ B^{\lambda+1}=I$.
 \end{proof}
 
 Part (b) connects message passing with the two other inquiries of this section: with
-$\mathbf B=\alpha P^\top$ and $x=(1-\alpha)v^\top$ the iterates are the transposed truncated walk sums,
+$\mathbf B=\alpha P^\top$ and $x=(1-\alpha)q^\top$ the iterates are the transposed truncated walk sums,
 $h^{(\ell)}=(\pi^{(\ell+1)})^\top$ in the notation of Theorem~\ref{thm:star:pagerank}(d), which
 converge to $\pi^\top$ with $\ell^1$-error exactly $\alpha^{\ell+1}$ (this is the fixed-point, or
-Richardson, iteration for the linear system $\pi(I-\alpha P)=(1-\alpha)v$, which coincides with the
+Richardson, iteration for the linear system $\pi(I-\alpha P)=(1-\alpha)q$, which coincides with the
 Jacobi iteration when $P$ has zero diagonal, as in Example~\ref{ex:star:pagerank}; unlike the power
 iteration of Theorem~\ref{thm:star:pagerank}(b), its iterates have total mass $1-\alpha^{\ell+1}<1$), and with
 $\mathbf B$ the coefficient matrix of a linear structural equation model it computes the path sums of

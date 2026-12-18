@@ -76,9 +76,9 @@ audiogram.''} \cite[p.~5]{FP} and the \emph{``audiospectograms''} of \cite[p.~7]
 short-time Fourier lens \cite[Definition~3.32]{FF1}, \cite[Definition~3.58]{FF2}, which we do
 not treat again. The \emph{``CNN-Encoder construction by greedy feature-identifier
 selection''} and the instruction to \emph{``continue the procedure of data-point-entanglement
-until pre-defined threshold reached''} \cite[p.~7]{FP} are a choice of depth by a stopping rule,
-treated in Section~\ref{sec:config}; here they motivate the depth--complexity trade-off of
-Proposition~\ref{prop:obscnn:treelearning}. Finally, \emph{``AlphaFold's architecture serves as
+until pre-defined threshold reached''} \cite[p.~7]{FP} are a choice of depth by a stopping rule at a
+validated threshold (Proposition~\ref{prop:config:threshold}); here they motivate the
+depth--complexity trade-off of Proposition~\ref{prop:obscnn:treelearning}. Finally, \emph{``AlphaFold's architecture serves as
 one example for a specialized observer.''} \cite[p.~1]{FP}: the attention-based architecture of
 \cite{Jumper2021} is a representation learner specialized to one data type, in the sense of
 \S\thesection.7. \FFI{} treated the obs-CNN tree on finite grids, its energy and CombPer counts,
@@ -94,10 +94,12 @@ applications of obs-CNN \cite[p.~12]{FP} and for the size of the index alphabet
 \cite[p.~6]{FP}; we write $m$ for the depth and $k$ for the number of filters (the last line of
 the display is the case $k=m=n$), and $m$ also for the order of a CombPer tensor and for the
 number of units of a recurrent network; $u$ is the width of a one-hidden-layer network. In
-\S\thesection.8, $M$ is the batch size of a contrastive loss. Norms are Euclidean, spectral for
+\S\thesection.8, $M$ is the batch size of a contrastive loss; in \S\S\thesection.9 and
+\thesection.11, $m$ and $n$ are also the sizes of two samples and $k$ is also a positive-definite
+kernel, and in \S\thesection.11 $k$ is also the dimension of a code. Norms are Euclidean, spectral for
 matrices, $\norm\cdot_F$ is the Frobenius norm, and $\ReLU(t)=\max\{t,0\}$. For a class $\Fcl$
 of real functions and points $x_1,\dots,x_N$, the empirical Rademacher complexity is, as in
-Section~\ref{sec:prelim},
+Definition~\ref{def:prelim:rademacher},
 \[
 \hat\Rad_S(\Fcl):=\E_\epsilon\sup_{f\in\Fcl}\frac1N\sum_{i=1}^N\epsilon_if(x_i),
 \]
@@ -190,8 +192,11 @@ started at a field $x_0$ is $x_{t+1}:=x_t+\eta\nabla a(x_t)$.
 \noindent For a smooth $a$ whose gradient is $\beta$-Lipschitz, the step $\eta=1/\beta$ increases
 $a$ by at least $\norm{\nabla a(x_t)}^2/(2\beta)$, by the descent lemma for $-a$
 \cite{Nesterov2004introductory}; for $\ReLU$ networks without biases $a$ is positively homogeneous,
-hence unbounded above as soon as it takes a positive value, unless the input is constrained.
-Convergence theory for stochastic first-order methods is in Section~\ref{sec:config}.
+hence unbounded above as soon as it takes a positive value, unless the input is constrained. If $a$
+is bounded above, summing the increases gives $\min_{t<T}\norm{\nabla a(x_t)}^2\le2\beta(\sup
+a-a(x_0))/T$, the case of exact gradients of Theorem~\ref{thm:config:sgd}(c) applied to $-a$; with
+noisy gradients, the same part (c) is the stationarity guarantee of stochastic gradient descent
+on a training objective whose gradient is Lipschitz.
 
 \Para{\thesection.2. Convolution, equivariance and the statistical value of weight sharing.}
 Let $G=\Z_M^r$, $1\le K\le M$ and $S_K:=\{0,\dots,K-1\}^r\subseteq G$, and write
@@ -234,8 +239,9 @@ constant part $c=A(0)$ of an equivariant affine map $A$ satisfies $\tau_ac=c$ fo
 is constant on $G$ in every channel. Thus equivariance alone reduces the
 $C_oC_iM^{2r}$ weights of a dense linear map to $C_oC_iM^r$, and only locality reduces them to
 $C_oC_iK^r$. A stack of layers with kernel sizes $K_\ell$ and strides $s_\ell$ reads its input
-through the receptive field of $1+\sum_\ell(K_\ell-1)\prod_{j<\ell}s_j$ sites per axis
-\cite[Proposition~3.8]{FF1}, and a single-channel layer on $\Z$ driven by a real centred weakly
+through a receptive field that spans $1+\sum_\ell(K_\ell-1)\prod_{j<\ell}s_j$ consecutive sites per
+axis, all of which are read if $K_\ell\ge s_\ell$ for every $\ell$ \cite[Proposition~3.8]{FF1}, and a
+single-channel layer on $\Z$ driven by a real centred weakly
 stationary input, with additive real centred weakly stationary noise uncorrelated with the input,
 is identified by the second moments of input and output if and only if the $K\times K$ Toeplitz
 matrix of autocovariances of the input is nonsingular \cite[Proposition~3.5]{FF2}.
@@ -404,16 +410,17 @@ a group and stacking group convolutions, and the blueprint for grids, groups, gr
 a unit of $\Z_M$ permutes $\Z_M$, but it scatters neighbouring sites and is no zoom), so scale
 equivariance is at best approximate on sampled images. That averaging a predictor over a finite group
 under which the joint law of input and response is invariant never increases its squared-loss risk
-\cite{Elesedy2021} is proved in Section~\ref{sec:highdim}; here we quantify the benefit of weight
-sharing itself.
+\cite{Elesedy2021} is Proposition~\ref{prop:highdim:invariance}, which needs only the invariance of
+the law of the input and of the regression function; here we quantify the benefit of weight sharing
+itself.
 \end{remark}
 
 \noindent The bounds below use the contraction principle in the following form.
 
 \begin{lemma}[Contraction; {\cite[Lemma~3.30(b)]{FF1}}]\label{lem:obscnn:contraction}
-Let $\mathcal T\subseteq\R^N$ be bounded and let $\phi_i\colon\R\to\R$ be $L$-Lipschitz on a set
-containing the $i$-th coordinates of the points of $\mathcal T$, $i\le N$. Then
-$\E\sup_{t\in\mathcal T}\sum_i\epsilon_i\phi_i(t_i)\le L\,\E\sup_{t\in\mathcal T}\sum_i\epsilon_it_i$.
+Let $\mathcal T\subseteq\R^N$ be bounded and let $\phi_i\colon\R\to\R$ be $\Lambda$-Lipschitz on a
+set containing the $i$-th coordinates of the points of $\mathcal T$, $i\le N$. Then
+$\E\sup_{t\in\mathcal T}\sum_i\epsilon_i\phi_i(t_i)\le\Lambda\,\E\sup_{t\in\mathcal T}\sum_i\epsilon_it_i$.
 \end{lemma}
 
 \noindent This is a form of the contraction principle of Ledoux and Talagrand
@@ -570,9 +577,12 @@ one bank with the modulus, which is $\norm{W_m\Dd}=\norm\Dd$.
 \end{proof}
 
 \noindent Depth must therefore be paired with norm control, as in (d), or with sparsity of the
-readout (Section~\ref{sec:highdim}). For isotropic Gaussian features, in place of the tree
-features, the risk of the minimum-norm interpolant $w^\dagger$ of (c) is computed exactly in
-Theorem~\ref{thm:highdim:minnorm}; for the tree features themselves no such formula is known to
+readout, for which the oracle inequality of the Lasso \cite[Theorem~8.28]{FF2}, recalled in
+Section~\ref{sec:highdim} before Proposition~\ref{prop:highdim:irrep}, involves the number
+$p=k^m\abs G$ of features only through $\log(2p)$, linear in $m$, and through a compatibility
+constant of the design. For isotropic Gaussian features, in place of the tree features, the risk of
+the minimum-norm interpolant $w^\dagger$ of (c) is computed exactly in
+Theorem~\ref{thm:highdim:minnorm}(b); for the tree features themselves no such formula is known to
 us, and we claim none.
 
 \begin{example}[A tree with explicit numbers]\label{ex:obscnn:tree}
@@ -604,8 +614,8 @@ learned weights at all, so the learning problem reduces to its readout, to which
 
 \begin{theorem}[Universal approximation; Leshno, Lin, Pinkus and Schocken]\label{thm:obscnn:universal}
 Let $\sigma\colon\R\to\R$ be continuous and $d\ge1$. The one-hidden-layer networks
-$x\mapsto\sum_{j=1}^ua_j\sigma(\ip{w_j}x+b_j)$, $u\in\N$, are dense in $C(K)$ with the supremum
-norm for every compact $K\subseteq\R^d$ if and only if $\sigma$ is not a polynomial.
+$x\mapsto\sum_{j=1}^ua_j\sigma(\ip{w_j}x+b_j)$, $u\in\N$, are dense in $C(\mathcal K)$ with the supremum
+norm for every compact $\mathcal K\subseteq\R^d$ if and only if $\sigma$ is not a polynomial.
 \end{theorem}
 
 \noindent This is proved in \cite{Leshno1993} for locally bounded activations whose set of
@@ -613,10 +623,10 @@ discontinuities has a closure of Lebesgue measure zero (``not a polynomial'' the
 almost everywhere equal to one); Cybenko \cite{Cybenko1989} had proved density in $C([0,1]^d)$ for
 continuous sigmoidal $\sigma$ ($\sigma(t)\to1$ as $t\to\infty$ and $\sigma(t)\to0$ as
 $t\to-\infty$), and Hornik \cite{Hornik1991} density in $L^p(\mu)$ for all finite measures $\mu$
-when $\sigma$ is bounded and nonconstant, and in $C(K)$ when it is moreover continuous. We do not
+when $\sigma$ is bounded and nonconstant, and in $C(\mathcal K)$ when it is moreover continuous. We do not
 reproduce the proofs. Necessity is elementary: if $\sigma$ is a polynomial of degree $q$, every
 such network is a polynomial of degree at most $q$, and these form a finite-dimensional, hence
-closed and proper, subspace of $C(K)$ whenever $K$ is infinite. For the $\ReLU$, density in one
+closed and proper, subspace of $C(\mathcal K)$ whenever $\mathcal K$ is infinite. For the $\ReLU$, density in one
 dimension has a constructive proof that also yields a rate.
 
 \begin{proposition}[Piecewise-linear functions are one-hidden-layer $\ReLU$ networks]\label{prop:obscnn:cpwl}
@@ -649,9 +659,9 @@ $u-1$ interior breakpoints, and \eqref{eq:obscnn:cpwl} uses $u$ units.
 \noindent In several dimensions the rates depend on the target class. Barron \cite{Barron1993}
 proved that if $f(x)=\int e^{\mathrm i\ip\omega x}\tilde f(\omega)\dd\omega$ with
 $C_f:=\int\norm\omega\abs{\tilde f(\omega)}\dd\omega<\infty$, then for every probability measure
-$\mu$ on the ball $B_r=\{\norm x\le r\}$ and every $u\in\N$ there is a one-hidden-layer network
-$f_u$ with $u$ sigmoidal units and an output bias such that $\int_{B_r}(f-f_u)^2\dd\mu\le
-(2rC_f)^2/u$: the exponent of the rate $u^{-1/2}$ does not depend on $d$, although $C_f$ may.
+$\mu$ on the ball $B_R=\{\norm x\le R\}$ and every $u\in\N$ there is a one-hidden-layer network
+$f_u$ with $u$ sigmoidal units and an output bias such that $\int_{B_R}(f-f_u)^2\dd\mu\le
+(2RC_f)^2/u$: the exponent of the rate $u^{-1/2}$ does not depend on $d$, although $C_f$ may.
 Yarotsky \cite{Yarotsky2017} proved that for an integer smoothness $s\ge1$, the unit ball of the
 Sobolev space $W^{s,\infty}([0,1]^d)$ and every $\varepsilon\in(0,1)$ there is a $\ReLU$ architecture
 of depth at most $c(\log(1/\varepsilon)+1)$ with at most $c\,\varepsilon^{-d/s}(\log(1/\varepsilon)+1)$
@@ -726,8 +736,9 @@ $\ReLU$, the maximum, indicators and piecewise polynomials; Theorem~\ref{thm:obs
 one-dimensional core of his argument, with explicit constants. In the terms of \FP, the
 ``Iteration count application convolutional layers'' multiplies the number of linear pieces
 instead of adding to it. Approximation is not learnability: the capacity of a class grows with
-depth as well (Theorem~\ref{thm:obscnn:vc}), and the stopping rule of Section~\ref{sec:config}
-trades the two.
+depth as well (Theorem~\ref{thm:obscnn:vc}), and the stopping rule of
+Proposition~\ref{prop:config:threshold}, which increases the depth until a validated risk bound
+falls below a threshold, trades the two.
 
 \begin{example}[Depth against width with explicit numbers]\label{ex:obscnn:depth}
 For $m=10$, $f_{10}$ has $1024$ linear pieces and is computed with $20$ units in $10$ hidden
@@ -781,13 +792,12 @@ $f\in\Fcl_B$,
 
 \begin{proof}
 Every $f\in\Fcl_B$ satisfies $\abs{f(x)}\le\sum_j\abs{a_j}\abs{\ip{w_j}x}\le B\norm x$. Theorem
-\ref{thm:prelim:rademacher} of Section~\ref{sec:prelim} states that for a class $\mathcal H$ of
-measurable $[0,1]$-valued functions, with probability at least $1-\delta$,
-$\sup_{h\in\mathcal H}(Ph-P_Nh)\le2\Rad_N(\mathcal H)+\sqrt{\log(1/\delta)/(2N)}$; its measurability
-condition holds on $\{\norm x\le R\}\times\Yc$, which carries the law of $(X,Y)$, with the countable
-subclass of rational parameters, by the continuity of $\sigma$ and of $\ell(y,\cdot)$ on
-$[-BR,BR]$. Apply it to
-$\mathcal H=\{(x,y)\mapsto\ell(y,f(x)):f\in\Fcl_B\}$. Conditionally on the sample,
+\ref{thm:prelim:rademacher} states that for a class $\mathcal H$ of $[0,1]$-valued functions
+satisfying condition (PM) of Definition~\ref{def:prelim:pm}, with probability at least $1-\delta$,
+$\sup_{h\in\mathcal H}(Ph-P_Nh)\le2\Rad_N(\mathcal H)+\sqrt{\log(1/\delta)/(2N)}$. Apply it to
+$\mathcal H=\{(x,y)\mapsto\ell(y,f(x)):f\in\Fcl_B\}$ on $\{\norm x\le R\}\times\Yc$, which carries
+the law of $(X,Y)$; (PM) holds with the countable subclass of rational parameters, by the
+continuity of $\sigma$ and of $\ell(y,\cdot)$ on $[-BR,BR]$. Conditionally on the sample,
 Lemma~\ref{lem:obscnn:contraction} with $\phi_i=\ell(Y_i,\cdot)$, which is $\Lambda$-Lipschitz on
 $[-BR,BR]\ni f(X_i)$, and Theorem~\ref{thm:obscnn:rademacher} give $\hat\Rad_S(\mathcal H)\le
 2\Lambda BR/\sqrt N$, hence $2\Rad_N(\mathcal H)\le4\Lambda BR/\sqrt N$.
@@ -838,7 +848,7 @@ largest VC dimension of such architectures is $\Theta(WL\log W)$, with constants
 $\eta$, since then $\log(W/L)\ge\eta\log W$; the source does not claim $\Theta(WL\log W)$ in
 general. With Theorem~\ref{thm:prelim:vc}, (a) yields uniform convergence of empirical $0$--$1$
 risks over an architecture whose class satisfies the measurability condition (PM) of
-Section~\ref{sec:prelim}, once $N$ is large compared with $WL\log W$. For the trees of
+Definition~\ref{def:prelim:pm}, once $N$ is large compared with $WL\log W$. For the trees of
 \S\thesection.3 the weights $W$ are those counted in
 Proposition~\ref{prop:obscnn:treelearning}(a), not the exponentially many feature maps.
 
@@ -991,7 +1001,9 @@ For fixed inputs, $h_u=\sigma(Wh_{u-1}+Ux_u+b)$ is a differentiable function of 
 Jacobian $D_uW$, and the chain rule gives the product. The spectral norm of a diagonal matrix is the
 largest modulus of its entries, so $\norm{D_u}\le\gamma_\sigma$ and $\norm{D_uW}\le\gamma_\sigma\norm
 W$; submultiplicativity gives the bound, and $\norm{A^\top g}\le\norm A\norm g$ the consequence. If
-$\gamma_\sigma\norm W\le1$, all Jacobians have norm at most $1$.
+$\gamma_\sigma\norm W\le1$, then $\norm{\partial h_T/\partial h_{t-1}}\le\norm{\partial h_T/\partial
+h_t}\norm{D_tW}\le\norm{\partial h_T/\partial h_t}$ and likewise $\norm{\partial h_{T+1}/\partial
+h_t}\le\norm{\partial h_T/\partial h_t}$, so the norms of the Jacobians do not increase with the lag.
 \end{proof}
 
 \begin{example}[The bound is one-sided]\label{ex:obscnn:tanh}
@@ -1085,8 +1097,11 @@ For continuous-time linear recurrent networks learning linear functionals of an 
 \cite{Li2022approximation} prove universal approximation with rates and show that targets with long
 memory require many units and slow down gradient training (a ``curse of memory''). Recurrent
 networks with rational weights and the saturated-linear activation simulate every Turing machine in
-linear time, using rational states of unbounded precision \cite{SiegelmannSontag1995}. Reservoir
-computing is treated in Section~\ref{sec:dynamics}.
+linear time, using rational states of unbounded precision \cite{SiegelmannSontag1995}. A recurrent
+network \eqref{eq:obscnn:rnn} with $\sigma=\tanh$, $b=0$ and fixed weights $W$, $U$, of which only a
+linear readout is trained, is the echo state network of reservoir computing
+(Definition~\ref{def:dynamics:esn}); if $\norm W<1$ it has the echo state property, and its state
+forgets the input history exponentially fast (Proposition~\ref{prop:dynamics:esp}).
 \end{remark}
 
 \noindent\emph{Spectral learning of hidden Markov models.} When the state is a probability vector
@@ -1277,7 +1292,7 @@ A_q(\mu):=\frac{\int v\,e^{\ip qk}\,\mu(\dd k,\dd v)}{\int e^{\ip qk}\,\mu(\dd k
 \textup{(a)} For key--value pairs $(k_j,v_j)\in\mathsf K$, $j\le n$, the output
 $\sum_jw_j^1(q)v_j$ of one head at the query $q$ \textup{(}the scale $d_k^{-1/2}$ of
 \eqref{eq:obscnn:attention} absorbed into $q$\textup{)} is $A_q(\frac1n\sum_j\delta_{(k_j,v_j)})$;
-it is symmetric in the tokens and unchanged when every token is replicated $r$ times.
+it is symmetric in the tokens and unchanged when every token is replicated the same number of times.
 
 \textup{(b)} For all $\mu,\nu\in\Pc(\mathsf K)$,
 \[
@@ -1349,7 +1364,7 @@ variance and are uncorrelated with the earlier ones, and $\rho_j=\Corr(a_j^\top 
 \end{definition}
 
 \begin{theorem}[Canonical correlations are singular values; Hotelling]\label{thm:obscnn:cca}
-Let $\Sigma_{11}\succ0$, $\Sigma_{22}\succ0$ and $M:=\Sigma_{11}^{-1/2}\Sigma_{12}\Sigma_{22}^{-1/2}$,
+Let $\Sigma_{11}\succ0$, $\Sigma_{22}\succ0$ and $\mathsf C:=\Sigma_{11}^{-1/2}\Sigma_{12}\Sigma_{22}^{-1/2}$,
 with singular values $s_1\ge\dots\ge s_r\ge0$ and singular vector pairs $(u_j,w_j)$.
 \textup{(a)} Whatever maximizers are chosen at the earlier steps, $\rho_j=s_j$ for $j\le r$; the
 choice $a_j=\Sigma_{11}^{-1/2}u_j$, $b_j=\Sigma_{22}^{-1/2}w_j$ at every step gives maximizers;
@@ -1362,21 +1377,21 @@ I(X;Y)=-\frac12\sum_{j=1}^r\log(1-s_j^2).
 
 \begin{proof}
 (a) The substitution $\alpha=\Sigma_{11}^{1/2}a$, $\beta=\Sigma_{22}^{1/2}b$ turns step $j$ into the
-maximization of $\alpha^\top M\beta$ over unit vectors $\alpha\perp\alpha_i$, $\beta\perp\beta_i$
+maximization of $\alpha^\top \mathsf C\beta$ over unit vectors $\alpha\perp\alpha_i$, $\beta\perp\beta_i$
 $(i<j)$, where $\alpha_i=\Sigma_{11}^{1/2}a_i$, $\beta_i=\Sigma_{22}^{1/2}b_i$, that is, of
-$\alpha^\top M_j\beta$ over unit vectors, where $M_j:=\Pi_jM\Pi_j'$ and $\Pi_j$, $\Pi_j'$ are the
+$\alpha^\top \mathsf C_j\beta$ over unit vectors, where $\mathsf C_j:=\Pi_j\mathsf C\Pi_j'$ and $\Pi_j$, $\Pi_j'$ are the
 orthogonal projections onto $\{\alpha_i:i<j\}^\perp$ and $\{\beta_i:i<j\}^\perp$; the maximum is
-$\norm{M_j}$. We show by induction that the singular values of $M_j$ are $s_j,\dots,s_r$ and zeros.
-For $j=1$, $M_1=M$. If $s_j=0$, then $M_j=0$. If $s_j>0$, equality in $\alpha_j^\top
-M_j\beta_j\le\norm{M_j\beta_j}\le s_j$ forces $M_j\beta_j=s_j\alpha_j$, and by symmetry
-$M_j^\top\alpha_j=s_j\beta_j$; hence $M_{j+1}=(\Pi_j-\alpha_j\alpha_j^\top)M(\Pi_j'-\beta_j\beta_j^\top)
-=M_j-s_j\alpha_j\beta_j^\top$ and $M_{j+1}^\top M_{j+1}=M_j^\top M_j-s_j^2\beta_j\beta_j^\top$, whose
-eigenvalues are those of $M_j^\top M_j$ with one copy of $s_j^2$ removed. If $(u_i,w_i)$ was chosen
+$\norm{\mathsf C_j}$. We show by induction that the singular values of $\mathsf C_j$ are $s_j,\dots,s_r$ and zeros.
+For $j=1$, $\mathsf C_1=\mathsf C$. If $s_j=0$, then $\mathsf C_j=0$. If $s_j>0$, equality in $\alpha_j^\top
+\mathsf C_j\beta_j\le\norm{\mathsf C_j\beta_j}\le s_j$ forces $\mathsf C_j\beta_j=s_j\alpha_j$, and by symmetry
+$\mathsf C_j^\top\alpha_j=s_j\beta_j$; hence $\mathsf C_{j+1}=(\Pi_j-\alpha_j\alpha_j^\top)\mathsf C(\Pi_j'-\beta_j\beta_j^\top)
+=\mathsf C_j-s_j\alpha_j\beta_j^\top$ and $\mathsf C_{j+1}^\top \mathsf C_{j+1}=\mathsf C_j^\top \mathsf C_j-s_j^2\beta_j\beta_j^\top$, whose
+eigenvalues are those of $\mathsf C_j^\top \mathsf C_j$ with one copy of $s_j^2$ removed. If $(u_i,w_i)$ was chosen
 for $i<j$, then $(u_j,w_j)$ is admissible at step $j$ and attains $s_j$. Finally $a^\top\Sigma_{12}b
 =\Cov(a^\top X,b^\top Y)\le1$ under the constraints, by the Cauchy--Schwarz inequality.
 (b) The covariance matrix $\Sigma$ of $(X,Y)$ satisfies, by the Schur complement,
 $\det\Sigma=\det\Sigma_{11}\det(\Sigma_{22}-\Sigma_{21}\Sigma_{11}^{-1}\Sigma_{12})
-=\det\Sigma_{11}\det\Sigma_{22}\det(I-M^\top M)$, and the eigenvalues of $M^\top M$ are the $s_j^2$
+=\det\Sigma_{11}\det\Sigma_{22}\det(I-\mathsf C^\top \mathsf C)$, and the eigenvalues of $\mathsf C^\top \mathsf C$ are the $s_j^2$
 and zeros; so $\det\Sigma>0$ forces $s_j<1$. For Gaussian vectors,
 $I(X;Y)=\frac12\log\frac{\det\Sigma_{11}\det\Sigma_{22}}{\det\Sigma}$, from the differential
 entropy $\frac12\log((2\pi e)^k\det\Sigma)$ of a nonsingular $k$-dimensional Gaussian
@@ -1431,8 +1446,8 @@ Y\ge\min\{d_1+d_2,\,d_1+N\}>N$.
 \noindent For instance, $N=5$ samples of two independent three-dimensional standard Gaussian views
 give $\hat\rho_1=1$, and two centred canonical correlations equal to $1$, although the population
 canonical correlations vanish: with $d_1+d_2>N$ canonical correlation analysis requires
-regularization, e.g.\ $\hat\Sigma_{ii}+\lambda I$ in place of $\hat\Sigma_{ii}$, or sparsity
-(Section~\ref{sec:highdim}).
+regularization, e.g.\ $\hat\Sigma_{ii}+\lambda I$ in place of $\hat\Sigma_{ii}$, or sparsity, as for
+principal components in Proposition~\ref{prop:highdim:diagthresh}.
 
 \noindent\emph{Co-training.} Blum and Mitchell \cite{BlumMitchell1998} consider two views that are
 each sufficient for the label and conditionally independent given it, and show that the pair is
@@ -1511,8 +1526,10 @@ loss of a representation bounds the supervised loss of a linear classifier on it
 views.} \FP{} assumes \emph{``that data-entanglement with $\Df$ occurs near $\Df$''}
 \cite[p.~5]{FP}; a nonparametric measure of entanglement, i.e.\ of dependence, between two views or
 between a view and the target, and a discrepancy between two data laws (real and generated data in
-\S\thesection.11), are both provided by kernel mean embeddings. Since Section~\ref{sec:highdim}
-comes later, we restate the facts of \FFI{} that we use.
+\S\thesection.11), are both provided by kernel mean embeddings. Reproducing kernel Hilbert spaces
+return in Section~\ref{sec:highdim}, which comes later, with the representer theorem
+(Theorem~\ref{thm:highdim:representer}) and kernel ridge regression
+(Proposition~\ref{prop:highdim:krr}); here we restate the facts of \FFI{} that we use.
 
 \begin{proposition}[Kernel mean embeddings; restated from {\cite[Definition~8.47, Theorem~8.48, Proposition~8.50 and Theorem~7.12]{FF1}}]\label{prop:obscnn:rkhs}
 Let $\Xc$ be a measurable space and $k\colon\Xc\times\Xc\to\R$ symmetric with
@@ -1995,63 +2012,65 @@ Theorem~\ref{thm:obscnn:mmd}(a) and (c).
 Example~\ref{ex:obscnn:mmd}: for a fixed kernel the certified discrepancy can be small although the
 laws differ visibly. A certificate in $\Wass_1$ would control all $1$-Lipschitz test functions, but
 the empirical measure of $N$ uniform points on $[0,1]^d$ is surely at $\Wass_1$-distance at least
-$c_dN^{-1/d}$ from the uniform law, $c_d=\frac12(2\omega_d)^{-1/d}$ with $\omega_d$ the volume of
-the unit ball \cite[Proposition~7.11]{FF1} (see Theorem~\ref{thm:continuum:wrate}), so a plug-in
-certificate of accuracy $\varepsilon$ needs $N\ge(c_d/\varepsilon)^d$ samples. The generation of videos of variable length from open-domain
-textual descriptions, close to the \emph{``generation of extensions of the environment''}
-\cite[p.~4]{FP} in its most literal form, is reported as an empirical result in
-\cite{Villegas2023}; score-based and diffusion models are treated in Section~\ref{sec:continuum}.
+$c_dN^{-1/d}$ from the uniform law, $c_d=\frac d{d+1}\omega_d^{-1/d}$ with $\omega_d$ the volume of
+the unit ball (Theorem~\ref{thm:continuum:wrate}(c), with density bound $1$ and $s=1$; part (b)
+there has the constant $\frac12(2\omega_d)^{-1/d}$ of \cite[Proposition~7.11]{FF1}), so a plug-in
+certificate of accuracy
+$\varepsilon$ needs $N\ge(c_d/\varepsilon)^d$ samples. The generation of videos of variable length
+from open-domain textual descriptions, close to the \emph{``generation of extensions of the
+environment''} \cite[p.~4]{FP} in its most literal form, is reported as an empirical result in
+\cite{Villegas2023}. Score-based and diffusion models learn the scores of Gaussian smoothings of the
+data law by denoising score matching (Theorem~\ref{thm:continuum:scorematching}(c)).
 
 \noindent\emph{Autoencoders.} \FP{} asks for representations \emph{``so that the representable
 target may be reconstructed and extended''} \cite[p.~5]{FP}; an autoencoder learns an encoder
 $E\colon\R^d\to\R^k$ and a decoder $D\colon\R^k\to\R^d$ that minimize the reconstruction error
 \cite{Michelucci2022}. In the linear case the solution is principal component analysis, and the
-minimizers are characterized completely. Let $\mathbf X\in\R^{N\times d}$ have rows
-$x_1^\top,\dots,x_N^\top$, let $\Sigma=\mathbf X^\top\mathbf X$ have eigenvalues
-$\lambda_1\ge\dots\ge\lambda_d\ge0$ with orthonormal eigenvectors $u_1,\dots,u_d$, let $1\le k<d$,
-$U_k=[u_1,\dots,u_k]$ and $\Pi_k=U_kU_k^\top$.
+minimizers are characterized completely, as a corollary of the Eckart--Young--Schmidt theorem
+(Theorem~\ref{thm:highdim:pod}(c)). Let $\mathbf X\in\R^{N\times d}$ have rows
+$x_1^\top,\dots,x_N^\top$, let $\lambda_1\ge\dots\ge\lambda_d\ge0$ be the eigenvalues of the
+scatter matrix $\mathbf X^\top\mathbf X$, with orthonormal eigenvectors $u_1,\dots,u_d$, let
+$1\le k<d$, $U_k=[u_1,\dots,u_k]$ and $\Pi_k=U_kU_k^\top$.
 
 \begin{theorem}[Linear autoencoders]\label{thm:obscnn:linae}
 For $E\in\R^{k\times d}$ and $D\in\R^{d\times k}$ let
 $\mathcal E(D,E)=\sum_{i\le N}\norm{x_i-DEx_i}^2=\norm{\mathbf X-\mathbf XE^\top D^\top}_F^2$.
 \textup{(a)} $\min_{D,E}\mathcal E(D,E)=\sum_{j>k}\lambda_j$, attained at $D=U_k$, $E=U_k^\top$.
-\textup{(b)} If $\lambda_k>\lambda_{k+1}$ and $\mathbf X$ has full column rank, then $(D,E)$ is a
-minimizer if and only if $DE=\Pi_k$, that is, if and only if $D=U_kG$ and $E=G^{-1}U_k^\top$ for an
-invertible $G\in\R^{k\times k}$.
+\textup{(b)} Let $\lambda_k>\lambda_{k+1}$ and $k<\min\{N,d\}$. Then $(D,E)$ is a minimizer if and
+only if $D=U_kG$ and $E\mathbf X^\top=G^{-1}U_k^\top\mathbf X^\top$ for an invertible $G\in\R^{k\times
+k}$; in particular every minimizer has $\operatorname{range}D=\operatorname{range}U_k$. If $\mathbf X$
+has full column rank, the minimizers are the pairs with $DE=\Pi_k$, i.e.\ $D=U_kG$ and
+$E=G^{-1}U_k^\top$.
 \end{theorem}
 
 \begin{proof}
-Let $P=DE$, a matrix of rank at most $k$, let $\mathcal W$ be its range and $\Pi_{\mathcal W}$ the
-orthogonal projection onto $\mathcal W$. As $Px_i\in\mathcal W$,
-\[
-\norm{x_i-Px_i}^2=\norm{x_i-\Pi_{\mathcal W}x_i}^2+\norm{\Pi_{\mathcal W}x_i-Px_i}^2\ge\norm{x_i-\Pi_{\mathcal W}x_i}^2,
-\]
-and $\sum_i\norm{x_i-\Pi_{\mathcal W}x_i}^2=\tr\Sigma-\tr(\Pi_{\mathcal W}\Sigma)$. With
-$\omega_j:=\norm{\Pi_{\mathcal W}u_j}^2\in[0,1]$ and $\sum_j\omega_j=\tr\Pi_{\mathcal W}\le k$,
-\begin{align*}
-\tr(\Pi_{\mathcal W}\Sigma)-\sum_{j\le k}\lambda_j&=\sum_{j\le k}\lambda_j(\omega_j-1)+\sum_{j>k}\lambda_j\omega_j\\
-&\le\lambda_k\Big(\sum_{j\le k}\omega_j-k\Big)+\lambda_{k+1}\Big(k-\sum_{j\le k}\omega_j\Big)\\
-&=-(\lambda_k-\lambda_{k+1})\Big(k-\sum_{j\le k}\omega_j\Big)\le0 .
-\end{align*}
-Hence $\mathcal E(D,E)\ge\tr\Sigma-\sum_{j\le k}\lambda_j=\sum_{j>k}\lambda_j$, with equality for
-$D=U_k$, $E=U_k^\top$; this proves (a). (b) If $\lambda_k>\lambda_{k+1}$ and $\mathcal E(D,E)$ is
-minimal, all inequalities are equalities: $\sum_{j\le k}\omega_j=k$ forces $\omega_j=1$, i.e.\
-$u_j\in\mathcal W$, for $j\le k$, so $\mathcal W=\operatorname{span}(u_1,\dots,u_k)$ by dimension and
-$\Pi_{\mathcal W}=\Pi_k$; and $Px_i=\Pi_kx_i$ for every $i$. Thus $P\mathbf X^\top=\Pi_k\mathbf X^\top$,
-and as the columns of $\mathbf X^\top$ span $\R^d$, $P=\Pi_k$. Conversely $DE=\Pi_k$ gives the
-minimal value. If $DE=\Pi_k$, then $\rank D=k$ and $\operatorname{range}D\supseteq
-\operatorname{range}\Pi_k$, so $\operatorname{range}D=\operatorname{range}U_k$ and $D=U_kG$ with
-$G=U_k^\top D$ invertible; then $U_kGE=U_kU_k^\top$ gives $GE=U_k^\top$.
+Since $\ip{\mathbf Xu_i}{\mathbf Xu_j}=u_i^\top\mathbf X^\top\mathbf Xu_j=\lambda_j\delta_{ij}$, the
+vectors $p_j:=\lambda_j^{-1/2}\mathbf Xu_j$, $\lambda_j>0$, are orthonormal in $\R^N$, and $\mathbf
+Xu_j=0$ if $\lambda_j=0$, in particular for $j>\min\{N,d\}$. Completing them to orthonormal
+$p_1,\dots,p_{\min\{N,d\}}$, $\mathbf X=\sum_{j\le d}\mathbf Xu_ju_j^\top=\sum_{j\le\min\{N,d\}}
+\lambda_j^{1/2}p_ju_j^\top$ is a singular value decomposition with the singular values
+$\lambda_j^{1/2}$, whose truncation after $k$ terms is $\sum_{j\le k}\mathbf Xu_ju_j^\top=\mathbf
+X\Pi_k$. (a) As $\mathbf XE^\top D^\top$ has rank at most $k$, Theorem~\ref{thm:highdim:pod}(c)
+\cite{EckartYoung1936} gives $\mathcal E(D,E)\ge\sum_{j>k}\lambda_j=\norm{\mathbf X-\mathbf
+X\Pi_k}_F^2=\mathcal E(U_k,U_k^\top)$. (b) As $k+1\le\min\{N,d\}$,
+$\lambda_k^{1/2}>\lambda_{k+1}^{1/2}$ are consecutive singular values, and by (a) and the uniqueness
+clause of Theorem~\ref{thm:highdim:pod}(c), $(D,E)$ is a minimizer if and only if $\mathbf XE^\top
+D^\top=\mathbf X\Pi_k$, i.e.\ $DE\mathbf X^\top=\Pi_k\mathbf X^\top$. The columns $\mathbf Xu_j$,
+$j\le k$, of $\mathbf XU_k$ are orthogonal with norms $\lambda_j^{1/2}>0$, so $\Pi_k\mathbf
+X^\top=U_k(\mathbf XU_k)^\top$ has rank $k$ and the range of $U_k$. If $DE\mathbf X^\top=\Pi_k\mathbf
+X^\top$, this range lies in $\operatorname{range}D$, of dimension at most $k$, so
+$\operatorname{range}D=\operatorname{range}U_k$ and $D=U_kG$ with $G=U_k^\top D$ invertible; then
+$U_kGE\mathbf X^\top=U_kU_k^\top\mathbf X^\top$ gives $E\mathbf X^\top=G^{-1}U_k^\top\mathbf X^\top$.
+Conversely, these two conditions give $DE\mathbf X^\top=\Pi_k\mathbf X^\top$. If $\mathbf X$ has full
+column rank, $\mathbf X^\top$ maps $\R^N$ onto $\R^d$, the condition on $E$ becomes
+$E=G^{-1}U_k^\top$, so every minimizer has $DE=\Pi_k$, and every pair with $DE=\Pi_k$ satisfies
+$DE\mathbf X^\top=\Pi_k\mathbf X^\top$.
 \end{proof}
 
-\noindent The theorem is also a corollary of Theorem~\ref{thm:highdim:pod}: $\mathbf XE^\top D^\top$
-has rank at most $k$, and by the Eckart--Young--Schmidt theorem \cite{EckartYoung1936} the nearest
-matrices of rank at most $k$ to $\mathbf X$ are at squared distance $\sum_{j>k}\lambda_j$, the
-truncated singular value decomposition $\mathbf X\Pi_k$ being the only one if
-$\lambda_k>\lambda_{k+1}$; for $\mathbf X$ of full column rank, $\mathbf XE^\top D^\top=\mathbf
-X\Pi_k$ forces $DE=\Pi_k$. For centred data $\Pi_k$ projects
-onto the top-$k$ principal subspace, and the code $Ex=G^{-1}U_k^\top x$ is determined only up to $G$: a
-linear autoencoder identifies the principal subspace, not the principal directions.
+\noindent For centred data, $\mathbf X^\top\mathbf X=N\hat\Sigma$ and $\Pi_k$ projects onto the
+top-$k$ principal subspace. The code $Ex=G^{-1}U_k^\top x$ is determined only up to $G$, and for
+$d>N$ only on the span of the data points: a linear autoencoder identifies the principal subspace,
+as the range of its decoder, not the principal directions.
 
 \noindent\emph{Observing beyond the plain.} \FP{} expects that \emph{``Results in deep generative
 network will serve as a basis for observing beyond the plain''} \cite[p.~14]{FP}. What a fitted
@@ -2121,8 +2140,14 @@ between Gaussians decays with $d$ (Example~\ref{ex:obscnn:mmd}), so that the sam
 bound of Theorem~\ref{thm:obscnn:mmd}(c) falls below it grows at least linearly in $d$; spectral
 learning of hidden Markov models has no explicit dependence on the number $d$ of symbols
 \cite{HsuKakadeZhang2012}; and a linear autoencoder identifies the top-$k$ principal subspace of the
-sample, whose relation to the population subspace in the proportional regime is the subject of
-Section~\ref{sec:highdim}. (D3) For Hilbert-space or function-valued data, kernel mean embeddings,
+sample whenever $k<N$ and $\lambda_k>\lambda_{k+1}$, at every aspect ratio
+(Theorem~\ref{thm:obscnn:linae}(b)),
+spanned by the top eigenvectors $u_1,\dots,u_k$ of $\mathbf X^\top\mathbf X$, whose relation to the
+population in the proportional regime is Theorem~\ref{thm:highdim:bbp}: for Gaussian data with
+spikes of strengths $\theta_1>\dots>\theta_k$ along orthonormal directions $v_j$ and $\gamma<\infty$,
+$\ip{u_j}{v_j}^2\to(1-\gamma/\theta_j^2)/(1+\gamma/\theta_j)$ if $\theta_j>\sqrt\gamma$ and $\to0$
+if $\theta_j<\sqrt\gamma$.
+(D3) For Hilbert-space or function-valued data, kernel mean embeddings,
 $\MMD$ and $\HSIC$ apply verbatim with Gaussian kernels, which are positive definite on every Hilbert
 space; Theorem~\ref{thm:obscnn:infonce} holds for views in Polish spaces and
 Theorems~\ref{thm:obscnn:elbo} and~\ref{thm:obscnn:gan} on measurable spaces; the attention rate of
