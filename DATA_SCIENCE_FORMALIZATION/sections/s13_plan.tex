@@ -53,7 +53,7 @@ plan already. \FFI{} defined script-coverage plans and their prerequisite-consis
 under citation \cite[Definition~13.6, Proposition~13.7]{FF1}. \FFII{} treated reading as stochastic
 scheduling and optimal stopping: Smith's ratio rule and its stochastic version
 \cite[Theorem~13.3]{FF2}, Gittins indices of scripts and of chains of scripts \cite[Remark~13.4]{FF2},
-Wald's sequential probability ratio test for deciding when a script has been read
+Wald's sequential probability ratio test as the rule for when to stop reading a script and decide
 \cite[Proposition~13.9, Theorem~13.10]{FF2}, adaptive greedy reading \cite[Theorem~13.16]{FF2},
 reading by expected information gain per unit time \cite[Theorem~13.18]{FF2} and the information
 budget of a curriculum \cite[Corollary~13.19]{FF2}. We cite these results by number and do not
@@ -134,7 +134,8 @@ S_{-6},\dots,\mathsf S_{27}\}$ and $\prec_{\mathrm{DS}}={\prec_{\FP}}\cup D$.
 \end{definition}
 
 The relations of (c) and (d) are strict partial orders; $\prec_{\mathrm{DS}}$ is acyclic, because
-every pair of $D$ increases the position in the order $\mathsf S_{-6}$, $\mathsf S_{-5}$, $\mathsf
+every pair of $\prec_{\mathrm{DS}}$, of the chain or of $D$, increases the position in the order
+$\mathsf S_{-6}$, $\mathsf S_{-5}$, $\mathsf
 S_{-4}$, $\mathsf S_{-3}$, $\mathsf S_{-2}$, $\mathsf S_0,\dots,\mathsf S_6$, $\mathsf S_{-1}$,
 $\mathsf S_7,\dots,\mathsf S_{27}$, which is therefore a coverage order. On the identification of the
 entries with books see \cite[Remark~13.2]{FF2} and \cite[Remark~13.4]{FF1}; we read $\mathsf S_0$ as
@@ -303,10 +304,11 @@ areas freely between $\mathsf S_0$ and $\mathsf S_{26}$; its number of coverage 
 multinomial coefficient
 $25!/(3!\,2!\,2!\,3!\,2!\,4!\,5!\,2!\,2!)=4\,675\,205\,573\,438\,400\,000\approx4.7\cdot10^{18}$
 of the display following \cite[Definition~13.1]{FF2}, and \eqref{eq:plan:count} runs over $116\,643$
-down-sets. (c) In the extended plan, $\mathsf S_{-6}$ and $\mathsf S_{-5}$ come first and $\mathsf
-S_{-4}$, $\mathsf S_{-3}$ follow in either order before $\mathsf S_0$. In the resulting sequence of
-$32$ scripts, $\mathsf S_{-1}$ occupies one of the $20$ gaps between $\mathsf S_6$ and $\mathsf
-S_{26}$; in the sequence of $33$ scripts so obtained, $\mathsf S_{-2}$ occupies one of the $31$ gaps
+down-sets. (c) In the extended plan, leaving $\mathsf S_{-2}$ and $\mathsf S_{-1}$ aside, $\mathsf
+S_{-6}$ and $\mathsf S_{-5}$ come first and $\mathsf S_{-4}$, $\mathsf S_{-3}$ follow in either order
+before $\mathsf S_0$. In each of the two resulting sequences of $32$ scripts, $\mathsf S_{-1}$
+occupies one of the $20$ gaps between $\mathsf S_6$ and $\mathsf S_{26}$; in the sequence of $33$
+scripts so obtained, $\mathsf S_{-2}$ occupies one of the $31$ gaps
 between $\mathsf S_{-6}$ and $\mathsf S_{26}$. Hence $\abs{\mathrm{LE}(\mathcal
 J_{\mathrm{DS}},\prec_{\mathrm{DS}})}=2\cdot20\cdot31=1240$, over $105$ down-sets. The greedy
 curriculum that always takes the available script that comes first in the list $\mathsf
@@ -348,7 +350,9 @@ the factors, hence so are $\xi(z_{1:T})$, the posterior and the regret.
 For such a learner a curriculum changes only when the loss is incurred, not its total and not the
 final state of knowledge. The invariance fails for iterative optimizers, for data that are not
 exchangeable (prerequisites change what can be learnt from a script), and for learners that choose
-their data, which \cite[Corollary~13.19]{FF2} bounds by the information budget of a curriculum. Bengio, Louradour, Collobert and Weston \cite{Bengio2009curriculum}, who
+their data, whose expected total information gain is bounded by the entropy of the prior, the
+information budget of a curriculum \cite[Corollary~13.19]{FF2}. Bengio, Louradour, Collobert and
+Weston \cite{Bengio2009curriculum}, who
 introduced the term curriculum learning in machine learning, report experiments in which training on easy examples first speeds
 up learning and improves generalization, and they relate curricula to continuation methods for
 non-convex optimization; Graves et al.\ \cite{Graves2017automated} choose the next task by a
@@ -370,7 +374,7 @@ if $D>\varepsilon$ and $t_\varepsilon(D,\rho)=0$ otherwise.
 \item[(a)] If $\norm{x-x_j^*}\le D\le r_j$, then $\norm{\Phi_j^t(x)-x_j^*}\le\rho_j^tD$ for all
 $t\in\N_0$, and $\norm{\Phi_j^t(x)-x_j^*}\le\varepsilon$ for $t\ge t_\varepsilon(D,\rho_j)$. In
 particular a cold start at distance $D\le r_j$ from $x_j^*$ reaches $\varepsilon$-accuracy after
-$\lceil\log(D/\varepsilon)/\log(1/\rho_j)\rceil$ iterations, while a warm start at an
+$t_\varepsilon(D,\rho_j)$ iterations, while a warm start at an
 $\varepsilon$-accurate solution $\hat x_j$ of task $j$, $\norm{\hat x_j-x_j^*}\le\varepsilon$, with
 $\delta_j+\varepsilon\le r_{j+1}$, reaches $\varepsilon$-accuracy for task $j+1$ after
 \[
@@ -400,15 +404,16 @@ output of stage $j$ is $\varepsilon$-accurate for task $j$, the warm-start part 
 output of stage $j+1$ is $\varepsilon$-accurate for task $j+1$.
 \end{proof}
 
-The saving is additive: against a cold start at distance $D\ge\delta_j+\varepsilon$ the warm start
-saves at least $\lfloor\log(D/(\delta_j+\varepsilon))/\log(1/\rho_{j+1})\rfloor$ iterations, both
-counts growing like $\log(1/\varepsilon)$, and when only the last task matters the curriculum
-\eqref{eq:plan:warmtotal} may cost more than a cold start (Example~\ref{ex:plan:ridge}). The
-curriculum is indispensable when convergence is only local, $r_{j+1}<\infty$: the guarantee covers
-the warm start whenever $\delta_j+\varepsilon\le r_{j+1}$, and a cold start only if it happens to lie
-within $r_{j+1}$ of the unknown $x_{j+1}^*$. This is the precise content of \emph{``Simple settings
-will serve as foundations for complex setting''} \cite[p.~14]{FP} and of the continuation reading of curricula:
-consecutive tasks must be close relative to the basins of attraction.
+The saving is additive: against a cold start at distance $D\ge\delta_j+\varepsilon$, the guaranteed
+count of the warm start is smaller by at least $\lfloor\log(D/(\delta_j+\varepsilon))/\log(1/
+\rho_{j+1})\rfloor$ iterations, both counts growing like $\log(1/\varepsilon)$, and when only the last
+task matters the curriculum \eqref{eq:plan:warmtotal} may cost more than a cold start
+(Example~\ref{ex:plan:ridge}). The curriculum matters most when convergence is only local,
+$r_{j+1}<\infty$: the guarantee covers the warm start whenever $\delta_j+\varepsilon\le r_{j+1}$, and
+a cold start only if it happens to lie within $r_{j+1}$ of the unknown $x_{j+1}^*$. This is one
+precise reading of \emph{``Simple settings will serve as foundations for complex setting''}
+\cite[p.~14]{FP} and of the continuation reading of curricula: consecutive tasks must be close
+relative to the basins of attraction.
 
 \begin{corollary}[A regularization path as a curriculum]\label{cor:plan:ridge}
 Let $A\in\R^{d\times d}$ be symmetric with eigenvalues in $[\mu,L]$, $0\le\mu<L$, let $b\in\R^d$ and
@@ -547,9 +552,9 @@ Let $(L_t,C_t)$ be a BKT process with parameters $p,T,s,g$, let $\pi_t^+$ be giv
 \eqref{eq:plan:bkt}, $\theta\in(0,1)$, $\Fc_t=\sigma(C_{1:t})$, and $\tau=\inf\{t\ge1:\pi_t^+\ge
 \theta\}$ \textup{($\inf\emptyset=\infty$)}.
 \begin{enumerate}
-\item[(a)] For every $(\Fc_t)$-stopping time $\sigma$ with $\pi^+_\sigma\ge\theta$ on
-$\{\sigma<\infty\}$, in particular for $\sigma=\tau$, $\Prob(\sigma<\infty,\ L_\sigma=0)\le(1-\theta)
-\Prob(\sigma<\infty)$.
+\item[(a)] For every $(\Fc_t)$-stopping time $\varrho$ with values in $\N\cup\{\infty\}$ and
+$\pi^+_\varrho\ge\theta$ on $\{\varrho<\infty\}$, in particular for $\varrho=\tau$,
+$\Prob(\varrho<\infty,\ L_\varrho=0)\le(1-\theta)\Prob(\varrho<\infty)$.
 \item[(b)] If $T>0$, then $\sum_t(1-\pi_t^+)<\infty$ and $\pi_t^+\to1$ almost surely, and
 $\E\tau\le1+(1-p)/(T(1-\theta))$.
 \item[(c)] If $T=0$, then $\Prob(\tau=\infty)\ge\theta-p$.
@@ -559,9 +564,9 @@ $c^*=\max\{1,\lceil\log(\theta(1-p)/((1-\theta)p))/\log((1-s)/g)\rceil\}$.
 \end{proposition}
 
 \begin{proof}
-(a) For $t\in\N$, $\{\sigma=t\}\in\Fc_t$ and $\Prob(L_t=0\mid\Fc_t)=1-\pi_t^+$ by
-Proposition~\ref{prop:plan:bkt}(a), so $\Prob(\sigma=t,\,L_t=0)=\E[\ind_{\{\sigma=t\}}(1-\pi_t^+)]\le
-(1-\theta)\Prob(\sigma=t)$; sum over $t$.
+(a) For $t\in\N$, $\{\varrho=t\}\in\Fc_t$ and $\Prob(L_t=0\mid\Fc_t)=1-\pi_t^+$ by
+Proposition~\ref{prop:plan:bkt}(a), so $\Prob(\varrho=t,\,L_t=0)=\E[\ind_{\{\varrho=t\}}(1-\pi_t^+)]\le
+(1-\theta)\Prob(\varrho=t)$; sum over $t$.
 (b) Since $K(1,1)=1$, $\Prob(L_t=0)=(1-p)(1-T)^{t-1}$, and $\E(1-\pi_t^+)=\Prob(L_t=0)$. By Tonelli's
 theorem $\E\sum_t(1-\pi_t^+)=(1-p)/T<\infty$, so the series converges almost surely and its terms
 tend to $0$. Every $t<\tau$ has $1-\pi_t^+>1-\theta$, hence $\tau-1\le(1-\theta)^{-1}\sum_t(1-\pi_t^+)$,
@@ -581,7 +586,7 @@ $\pi_t=0.2$, $0.6$, $0.890$ before them), and mastery is declared after the thir
 gives $c^*=\lceil\log76/\log4.5\rceil=3$. The answers $1,0,1,1,1$ give $0.529$, $0.158$, $0.641$,
 $0.911$, $0.982$, a declaration after the fifth exercise. Proposition~\ref{prop:plan:mastery}(b) bounds
 $\E\tau$ by $1+0.8/(0.15\cdot0.05)\approx107.7$; in a simulation of $2\cdot10^6$ learners the mean of
-$\tau$ was about $8.5$ and the frequency of false declarations about $0.027$, below the bound $1-\theta=0.05$ of
+$\tau$ was about $8.5$ and the frequency of false declarations about $0.028$, below the bound $1-\theta=0.05$ of
 Proposition~\ref{prop:plan:mastery}(a). The bound on $\E\tau$ uses only $T>0$ and ignores the
 evidence in the answers, which part (d) exploits.
 \end{example}
@@ -708,8 +713,8 @@ $\log n_c\le\log n$, the claim follows.
 
 The bound grows linearly with the number of contexts. For a recommender that serves a stream of
 independent readers, a natural context is the set of scripts a reader has mastered, a down-set; the
-plans of Example~\ref{ex:plan:orders} then have $29$, $105$ and $116\,643$ contexts, and a plan
-without prerequisites has $2^n$. Li et al.\ \cite{Li2010linucb} model the expected reward
+chain, the extended plan and the area relation of Example~\ref{ex:plan:orders} then have $29$, $105$
+and $116\,643$ contexts, and a plan of $n$ scripts without prerequisites has $2^n$. Li et al.\ \cite{Li2010linucb} model the expected reward
 instead as a linear function of features of the context and the arm (LinUCB), which shares
 information across contexts, and evaluate the method offline on logged news-recommendation data;
 Graves et al.\ \cite{Graves2017automated} use a bandit algorithm for adversarial, nonstationary
@@ -720,22 +725,28 @@ Scripts may also be chosen in advance, under a budget of reading time, to cover 
 as much information about an unknown, as possible; such objectives are often monotone and
 submodular. With unit reading times, a cardinality constraint, greedy selection attains the fraction
 $1-1/e$ of the optimum \cite[Theorem~10.28]{FF2}, \cite{Nemhauser1978}. That bound does not apply to
-unequal reading times: greedy selection by gain per unit time can then be arbitrarily bad (an
-example is given in Section~\ref{sec:oagsi}), the better of its output and the best single script
-attains $\frac12(1-1/e)$, and greedy completion of all small subsets (partial enumeration) attains
-$1-1/e$ \cite{KhullerMossNaor1999}. If the budget may be overshot by the last script read, greedy
+unequal reading times. Greedy selection by gain per unit time, stopped before the first script that
+would exceed the budget, can then be arbitrarily bad (an example is given in
+Section~\ref{sec:oagsi}); if every single script fits the budget, the better of its output and the
+best single script attains $\frac12(1-1/e)$, a corollary of \cite[Theorem~13.18(a)]{FF2} proved in
+Section~\ref{sec:oagsi}; and the best of all feasible sets of at most two scripts and of the greedy
+completions of all feasible sets of three scripts (partial enumeration) attains $1-1/e$, as Khuller,
+Moss and Naor \cite{KhullerMossNaor1999} proved for
+weighted coverage of topics (budgeted maximum coverage) and Sviridenko \cite{Sviridenko2004} for
+every monotone submodular objective. If the budget may be overshot by the last script read, greedy
 selection by gain per unit time attains $1-1/e$ when the budget is first reached
-\cite[Theorem~13.18(a)]{FF2}; the budget-feasible corollary is proved in Section~\ref{sec:oagsi}.
+\cite[Theorem~13.18(a)]{FF2}.
 
 \Para{\thesection.6. Getting at all sources: retrieval over bibliographies.} The instructions
 \emph{``FIGURE OUT WAY OF GETTING AT ALL SOURCES''} \cite[p.~20]{FP} and \emph{``Extend
 Script-Coverage by picking from Bibliographies Millenium-Referentials''} \cite[p.~28]{FP} raise two
 questions. Which scripts can be reached is answered by the closure under citation
-\cite[Definition~13.6, Proposition~13.7]{FF1}: iterated extension of the six essays by their
-reference lists terminates at the set of scripts reachable in the citation graph, and its first
-stage adds at most $54+9+50+38+11+27=189$ scripts, $225$ together with the six essays and the
-thirty scripts of the supplementary referential (the counts of \cite[pp.~21--27]{FP}, collected in
-Table~\ref{tab:millennium:scripts}). Which of them to read first is a problem of information
+\cite[Definition~13.6, Proposition~13.7]{FF1}: iterated extension of the six essays by the
+admissible scripts that they cite becomes constant after finitely many stages, at the essays together
+with the admissible scripts reachable from them along citation paths through admissible scripts.
+Its first stage adds at most $54+9+50+38+11+27=189$ scripts, at most $225$ together with the six
+essays and the thirty scripts of the supplementary referential (the counts of
+\cite[pp.~21--27]{FP}, collected in Table~\ref{tab:millennium:scripts}). Which of them to read first is a problem of information
 retrieval: the candidates are ranked by their relevance to a query, such as a definition or a
 theorem under study.
 
@@ -849,8 +860,8 @@ all inner products $\ip{\bar u_i}{\bar u_j}$, the cosine scores of Definition~\r
 within $\varepsilon$, and the cosines of the sketches within $2\varepsilon/(1-\varepsilon)$; a
 Gaussian $F$ does so with probability at least $1-1/(2n+1)$ once $k\ge6c_\varepsilon^{-1}\log(2n+1)$,
 $c_\varepsilon=\varepsilon^2/2-\varepsilon^3/3$, whatever $d$, by the squared-distance form of the
-Johnson--Lindenstrauss lemma \cite[Theorem~8.8(b)]{FF1} applied to the $2n+1$ points $0,\pm\bar
-u_i$. Retrieval needs one more step: the top
+Johnson--Lindenstrauss lemma \cite[Theorem~8.8(b), (c)]{FF1}, with $\delta=1/(2n+1)$, applied to the
+$2n+1$ points $0,\pm\bar u_i$. Retrieval needs one more step: the top
 of a ranking survives sketching if it is separated by a margin.
 
 \begin{corollary}[Sketched retrieval]\label{cor:plan:topk}
@@ -878,7 +889,7 @@ and their sketches have cosines with $\E\cos^2(Fu,Fv)=1/k$ (Theorem~\ref{thm:hig
 \begin{example}[Sketch sizes]\label{ex:plan:sketch}
 For $n=10^4$ documents and a query, Corollary~\ref{cor:plan:topk} with $\varepsilon=0.2$ needs
 $k\ge6c_{0.2}^{-1}\log(20\,003)\approx3428.2$, that is $k=3429$, and recovers the top documents when
-the cosine gap exceeds $0.4$; gaps of $0.1$ need $\varepsilon=0.05$ and $k=49\,177$. These dimensions
+the cosine gap exceeds $0.4$; gaps above $0.1$ need $\varepsilon=0.05$ and $k=49\,177$. These dimensions
 do not depend on $d$. Two documents without a common term acquire sketched cosines of root mean
 square $k^{-1/2}\approx0.017$ for $k=3429$; this is why the guarantee is additive.
 \end{example}
@@ -908,9 +919,11 @@ indicators are independent Bernoulli variables with mean $J(A,B)$, which gives t
 variance, and Hoeffding's inequality \cite{Hoeffding1963} gives the tail bound.
 \end{proof}
 
-The proof uses only that every element of every set is equally likely to attain the minimum; families
-of permutations with this property, and approximate versions that are realizable by hashing, are
-studied by Broder, Charikar, Frieze and Mitzenmacher \cite{Broder2000minwise}. With $m=200$
+The identity $\Prob(\min\varpi_l(A)=\min\varpi_l(B))=J(A,B)$ uses only that $\varpi_l$ is injective
+and that every element of every set is equally likely to attain its minimum; the variance and the
+tail bound use in addition the independence of $\varpi_1,\dots,\varpi_m$. Families of permutations
+with the first property, and approximate versions that are realizable by hashing, are studied by
+Broder, Charikar, Frieze and Mitzenmacher \cite{Broder2000minwise}. With $m=200$
 permutations, $\Prob(\abs{\hat J-J}\ge0.1)\le2e^{-4}\approx0.037$; with $m=1000$,
 $\Prob(\abs{\hat J-J}\ge0.05)\le2e^{-5}\approx0.013$.
 
@@ -1075,8 +1088,8 @@ posterior weights, which are well defined as all answer sequences have positive 
 $\{L_t=1\}=\{\kappa\le t\}$, Proposition~\ref{prop:plan:bkt}(a) identifies $\pi_t$. Finally,
 $\xi(C_t=1\mid c_{<t})$ is the posterior average of $\nu_k(C_t=1)$, which is $1-s$ for $k\le t$ and
 $g$ for $k>t$. (b) By (a), $\xi(c_{1:n})\ge w_k\nu_k(c_{1:n})$, and the log losses of the predictive
-probabilities add up to $L_n(\xi)=-\log\xi(c_{1:n})$; this is Theorem~\ref{thm:oagsi:dominance} for
-the indexed family $(\nu_k)$, whose weights sum to $1$.
+probabilities add up to $L_n(\xi)=-\log\xi(c_{1:n})$; this is the argument of
+Theorem~\ref{thm:oagsi:dominance} for the indexed family $(\nu_k)_{w_k>0}$, whose weights sum to $1$.
 \end{proof}
 
 Knowledge tracing is thus Hutter's construction for a hand-made class: before mastery the answers are
@@ -1105,7 +1118,9 @@ Proposition~\ref{prop:plan:mixture} for script $j$.
 \item[(a)] Given $\kappa$, the answers are independent, the $n$-th exercise of $j$ being answered
 correctly with probability $g_j$ if $n<\kappa_j$ and $1-s_j$ otherwise. Algorithm~\ref{alg:plan:reader}
 is an acquisition policy that respects the budget $B$, and with the class of these environments,
-indexed by $\bar\N^{\mathcal J}$, and the product prior $\prod_jw^j_{k_j}$, it has the components of
+indexed by the $k\in\bar\N^{\mathcal J}$ with $\prod_jw^j_{k_j}>0$, and the product prior
+$\prod_jw^j_{k_j}$, an environment with several indices (for instance all $k$ with $k_j>N_j$ for
+every $j$) receiving the sum of their weights, it has the components of
 Definition~\ref{def:oagsi:oagsi}, (e) holding with $\gamma=\log2$; the predictions of the Bayes mixture
 are those of knowledge tracing, script by script.
 \item[(b)] On every run and for every $k\in\bar\N^{\mathcal J}$ with $\prod_jw^j_{k_j}>0$, the
@@ -1129,7 +1144,8 @@ Proposition~\ref{prop:plan:mixture}(b) to each script.
 \end{proof}
 
 The reader is not universal in the sense of Definition~\ref{def:oagsi:oagsi}(b): its class is
-hand-made and its predictions are computable, whereas those of a universal learner are not
+hand-made and, for computable parameters, its predictions are computable, whereas those of a
+universal learner are not
 (Theorem~\ref{thm:oagsi:diag}(a)). The theorems of Section~\ref{sec:oagsi} apply to it nevertheless. For
 instance, if $T_j=0$ and $p_j=\frac12$ for all $n$ scripts, the mastered set is uniformly distributed
 over $2^n$ subsets, and Theorem~\ref{thm:oagsi:budget}(c), (e), with $\gamma=\log2$, shows that a
@@ -1145,8 +1161,9 @@ outcome, and claim no progress on the problems that the plan names.
 \Para{Variation over the count of data-nodes and high dimensionality.} Here the data-nodes are
 scripts, and for the Proposal \emph{``There, however, is no bound to the extent of data-collection,
 and so is the extent of scale boundless.''} \cite[p.~20]{FP}. (R1) For a fixed number $n$ of scripts,
-the $28$ of the chain, the $34$ of the extended plan, the $189$ of the six reference lists or the
-$225$ of the first extension stage, all results hold as stated; the number of coverage orders ranges
+the $28$ of the chain, the $34$ of the extended plan, the $189$ entries of the six reference lists or
+the at most $225$ scripts of the first extension stage together with the supplementary referential,
+all results hold as stated; the number of coverage orders ranges
 from $1$ (chain) over $1240$ (extended plan) and $4.7\cdot10^{18}$ (area relation) to $n!$ without
 prerequisites, and \eqref{eq:plan:count} computes it over $29$, $105$, $116\,643$ and $2^n$
 down-sets. (R2) For arbitrary $n$, Theorem~\ref{thm:plan:reader}(c) bounds the expected number of
@@ -1160,8 +1177,9 @@ number of scripts is not known in advance; if the set of scripts is random and i
 answers, every statement holds conditionally on it. (R4) Scripts arrive as bibliographies are
 followed. Algorithm~\ref{alg:plan:reader} can admit an arriving script whose prerequisites are
 known, and since the proof of Theorem~\ref{thm:plan:reader}(c) runs script by script, thresholds
-$\theta_j=1-\alpha\omega_j$ with $\sum_j\omega_j\le1$ keep the probability of any false declaration, among all
-scripts ever declared, at most $\alpha$. Reservoir sampling (Proposition~\ref{prop:count:reservoir})
+$\theta_j=1-\alpha\omega_j$, with weights $\omega_j>0$ fixed before the first exercise of $j$ is posed
+and $\sum_j\omega_j\le1$ (for instance $\omega_j=2^{-r}$ for the $r$-th arriving script), keep the
+probability of any false declaration, among all scripts ever declared, at most $\alpha$. Reservoir sampling (Proposition~\ref{prop:count:reservoir})
 keeps a uniform sample of fixed size from a stream of retrieved documents of unknown length. (R5)
 For countably many documents with $p_i>0$ and $p_i\to0$, the decreasing rearrangement exists and
 Theorem~\ref{thm:plan:prp}(a) holds with the same proof. (D1) With a fixed vocabulary of size $d$,
@@ -1171,8 +1189,8 @@ Corollary~\ref{cor:plan:topk} replaces $d$ by $k=O(\varepsilon^{-2}\log n)$, and
 mastery state of $n$ scripts has $2^n$ values; Theorem~\ref{thm:plan:reader} keeps $n$ independent
 two-state filters instead, which is exact, since the mixture over $\bar\N^n$ factorizes
 (Corollary~\ref{cor:plan:omni}), and the number of contexts in Corollary~\ref{cor:plan:contexts} can
-grow like $2^n$; naming the mastered set with error probability $\delta$ needs at least
-$(1-\delta)n-1$ exercises (\thesection.9). (D3) For documents represented in a separable Hilbert space, for instance by kernel
+grow like $2^n$; naming a uniformly distributed mastered set with error probability $\delta$ needs at
+least $(1-\delta)n-1$ exercises in expectation (\thesection.9). (D3) For documents represented in a separable Hilbert space, for instance by kernel
 features, Theorem~\ref{thm:highdim:jl}(a), and with it Corollary~\ref{cor:plan:topk}, holds with $F$
 defined on a finite-dimensional subspace containing the documents and the query; as no map into a
 Euclidean space is $\varepsilon$-isometric on an infinite orthonormal family
