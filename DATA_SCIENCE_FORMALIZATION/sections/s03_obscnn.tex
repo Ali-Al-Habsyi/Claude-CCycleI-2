@@ -22,8 +22,8 @@ consequences (Proposition~\ref{prop:obscnn:treelearning}), and the last arrow by
 loss tensor (Definition~\ref{def:obscnn:combper}). \emph{``The problem of reward-specification
 reads as
 $\CrossDL_{\Df}(\Dd_{\mathrm{data}})\xrightarrow{L'}(L_{(i_1,\dots,i_n)})_{\mathrm{Combper}(i_1,\dots,i_n)}$''},
-simplified to \emph{``$(L_{ij})_{i,j\in\{1n\dots,n\}}$''}, becomes the walker paid by changes of a
-CombPer-symmetric loss tensor, which learns over multisets of data-nodes instead of tuples
+simplified to \emph{``$(L_{ij})_{i,j\in\{1n\dots,n\}}$''} \cite[p.~5]{FP}, becomes the walker paid by
+changes of a CombPer-symmetric loss tensor, which learns over multisets of data-nodes instead of tuples
 (Proposition~\ref{prop:obscnn:orbitwalker}); the input of $\CrossDL_{\Df}$ must be a good
 representation, since \emph{``predictability, or computability, or learnability depends on this
 representation''} \cite[p.~5]{FP} (Proposition~\ref{prop:obscnn:xor}). The
@@ -271,8 +271,8 @@ and $C_o$.''} \cite[p.~7]{FP}. Let $s\ge1$ be an integer, $G_s:=\Z_{sM}^r$ the g
 factor $s$, and $B_s:=\{0,\dots,s-1\}^r$. For $g\in G$ and $b\in B_s$ the site $sg+b\in G_s$ is well
 defined, and $(g,b)\mapsto sg+b$ is a bijection of $G\times B_s$ onto $G_s$; the \emph{polyphase
 relabelling} is $\mathsf P_s\colon(\R^{G_s})^C\to(\R^G)^{s^rC}$, $(\mathsf P_sx)_{(c,b)}(g):=x_c(sg+b)$.
-For $K\le sM$, weights $w_{o,c}$ supported in $S_K$ and biases $\beta\in\R^{C_o}$, the
-\emph{stride-$s$ layer} is
+For $K\le sM$, weights $w_{o,c}\in\R^{G_s}$ supported in $S_K\subseteq G_s$ and biases
+$\beta\in\R^{C_o}$, the \emph{stride-$s$ layer} is
 \[
 \Phi^{(s)}_{w,\beta}\colon(\R^{G_s})^{C_i}\to(\R^G)^{C_o},\qquad
 (\Phi^{(s)}_{w,\beta}x)_o(g):=\beta_o+\sum_{c=1}^{C_i}\sum_{u\in S_K}w_{o,c}(u)\,x_c(sg+u),
@@ -374,24 +374,24 @@ $G_0$-invariant. In the example, $(\Phi_1\delta_0)(g)=\delta_0(2g)=\ind\{g=0\}$,
 $\Z_{2M}^r$ for every $g$, by parity.
 \end{proof}
 
-\noindent Read through Proposition~\ref{prop:obscnn:polyphase}, the sentence of \FP{} holds once the
-factor $s$ is part of the specification: up-sampling by $s$ is a layer specified by $K$ and by the
-output-channel number $s^rC_o$, followed by the fixed relabelling $\mathsf P_s^{-1}$, and
-down-sampling is $\mathsf P_s$ followed by a layer with $s^rC_i$ input channels; with $K$ and $C_o$
-alone a layer has unit stride and preserves the grid. Pooling and unpooling are the cases $K=1$ of
-(b), and maximum pooling adds $\lceil\log_2s^r\rceil$ hidden $\ReLU$ layers (two for $2\times2$
-pooling, with $6C$ and $3C$ units), so a network of convolutional layers, $\ReLU$ activations and
-maximum pooling is a $\ReLU$ network interleaved with the relabellings $\mathsf P_s$, continuous and
-piecewise linear in its input. For $r=2$, $s=2$, $K=3$ and $C_i=C_o=64$, a stride-$2$ layer has
-$36864$ weights, and its polyphase form, a layer with $256$ input channels and window $2\times2$,
-has $65536$ coefficients, $28672$ of which vanish; for $K=4$ the two counts agree. On a field of side
-$M_0=s^J$, $J$ stride-$s$ layers leave a single site, whose receptive field covers the whole field if
-$K\ge s$ \cite[Proposition~3.8]{FF1}: a depth logarithmic in the dimension $d=CM_0^r$. By (d),
-strides restrict the invariance of Proposition~\ref{prop:obscnn:pool} to a subgroup of index $\bar
-s^r$; the coset average $\bar f$ restores it at the price of $\bar s^r$ evaluations, and by
-Proposition~\ref{prop:highdim:invariance} its squared-loss risk is at most that of $f$ whenever
-$\E f(X)^2<\infty$ and the law of the field $X$ and the regression function are invariant under
-$G_0$.
+\noindent Read through Proposition~\ref{prop:obscnn:polyphase}, as after \cite[Proposition~3.9]{FF1}, the
+sentence of \FP{} holds once the factor $s$ is part of the specification: up-sampling by $s$ is a
+layer with $s^rC_o$ output channels followed by the fixed relabelling $\mathsf P_s^{-1}$,
+down-sampling is $\mathsf P_s$ followed by a layer with $s^rC_i$ input channels, and with $K$ and
+$C_o$ alone a layer has unit stride. By (b) and (c), average pooling and unpooling are $1\times1$
+convolutions composed with $\mathsf P_s$ or $\mathsf P_s^{-1}$, and maximum pooling adds
+$\lceil\log_2s^r\rceil$ hidden $\ReLU$ layers (two for $2\times2$ pooling, with $6C$ and $3C$ units);
+as $\mathsf P_s$ permutes coordinates, a network of convolutions, $\ReLU$ activations and maximum
+pooling is a $\ReLU$ network, continuous and piecewise linear in its input. For $r=2$, $s=2$, $K=3$
+and $C_i=C_o=64$, a stride-$2$ layer has $36864$ weights and its polyphase form, with $256$ input
+channels and window $2\times2$, has $65536$ coefficients, $28672$ of which vanish; for $K=4$ the
+counts agree. On a field of side $M_0=s^J$, $J$ stride-$s$ layers with $K=s$ leave a single site,
+whose receptive field is the whole field \cite[Proposition~3.8]{FF1}: a depth logarithmic in the
+dimension $d=CM_0^r$. By (d), strides restrict the invariance of Proposition~\ref{prop:obscnn:pool}
+to a subgroup of index $\bar s^r$; the coset average $\bar f$ restores it at the price of $\bar s^r$
+evaluations, and by Proposition~\ref{prop:highdim:invariance} its squared-loss risk is at most that
+of $f$ whenever $\E Y^2<\infty$, $\E f(X)^2<\infty$ and the law of the field $X$ and the regression
+function are invariant under $G_0$.
 
 \begin{remark}[Rotations, scalings and group convolutions]\label{rem:obscnn:groups}
 ``Varying telescope orientation'' and ``zooming in'' are the actions of rotations and
@@ -1675,7 +1675,7 @@ a polynomial factor for $m=n$.
 \noindent\emph{Rewards from a loss tensor.} \FP{} pays the walker by changes of the loss of its
 configuration, \emph{``$\hat r_i=L_{s_i}-L_{s_{i-1}}$, $i\ge1$''} and \emph{``$\tilde r_i=-\hat r_i$,
 $i\ge1$''} \cite[p.~7]{FP}. Let the configurations be the tuples $s\in[n]^m$ of data-nodes, as the
-states $s_0=(\Dd_{m_i})_{i=1}^r$ of \cite[p.~7]{FP} with $r=m$; let $\Ac$ be a finite set of moves,
+states $s_0=(\Dd_{m_i})_{i=1}^r$ of \cite[p.~7]{FP}, whose length $r$ is our $m$; let $\Ac$ be a finite set of moves,
 all admissible at every configuration, $P$ a transition kernel on $[n]^m$, $\gamma\in(0,1)$, and
 $L\in[0,b]^{[n]^m}$, $b>0$, a loss tensor. The \emph{loss-configuration walker} $\Mc_L$ is the finite
 MDP of Definition~\ref{def:walker:mdp} with these data and the expected reward
@@ -1691,8 +1691,9 @@ P(\phi^{-1}(x')\mid s,a)=P(\phi^{-1}(x')\mid t,a)\qquad(a\in\Ac,\ x'\in\Sp_\phi,
 This holds if the kernel commutes with reorderings, $P(\sigma\cdot s'\mid\sigma\cdot s,a)=P(s'\mid
 s,a)$ for $\sigma\in S_m$, since $\sigma^{-1}$ permutes $\phi^{-1}(x')$; it holds as well for moves
 defined by node identities, such as ``exchange one copy of node $u$ for node $v$, failing with a
-probability that depends on $(u,v)$'', whichever copy of $u$ is exchanged, although such a kernel
-need not commute with reorderings.
+probability that depends on $(u,v)$'' (the configuration being unchanged if the exchange fails or $u$
+does not occur), whichever copy of $u$ is exchanged, although such a kernel need not commute with
+reorderings.
 
 \begin{proposition}[CombPer-symmetric rewards: the walker learns over multisets of data-nodes]\label{prop:obscnn:orbitwalker}
 Let $L$ be CombPer-symmetric and let the moves act on multisets.
@@ -1779,7 +1780,7 @@ $\supp s_0\subseteq\supp s_1\subseteq\dots\subseteq\supp s_T$,
 \]
 \cite[Proposition~3.22]{FF1} (see also \cite[Remark~3.31]{FF2}); we do not reproduce the proof. As
 $0\le L\le H(\Df)\le\log\abs\Yc$, Proposition~\ref{prop:obscnn:orbitwalker} applies to this tensor
-with $b=\log\abs\Yc$ when $\abs\Yc\ge2$, and the suboptimality of the walker is then measured in nats
+with $b=\log\abs\Yc$, for moves that act on multisets, when $\abs\Yc\ge2$, and the suboptimality of the walker is then measured in nats
 of information about $\Df$. Low-rank models, finally, reduce storage and the number of entries of a
 loss tensor that must be evaluated.
 
@@ -2111,9 +2112,9 @@ mean embedding, estimated at the rate of Proposition~\ref{prop:obscnn:rkhs}(c).
 (D1) For fixed dimension all results apply as stated. (D2) As $d\to\infty$ with $d/N\to\gamma$, the
 norm-based bounds of \S\thesection.5 stay free of $d$ given the input radius $R$, which may grow like
 $\sqrt d$, while bounds through the number of weights grow with $d$ (Theorem~\ref{thm:obscnn:vc});
-stride-$s$ layers reduce a field with $d=CM_0^r$ coordinates, $M_0=s^J$, to a single site in
-$J=r^{-1}\log_s(d/C)$ layers, each with $C_oC_i(s\lceil K/s\rceil)^r$ polyphase coefficients whatever
-$d$ (Corollary~\ref{cor:obscnn:sampling}(a));
+stride-$s$ layers with $K=s$ reduce a field with $d=CM_0^r$ coordinates, $M_0=s^J$, to a single site
+in $J=r^{-1}\log_s(d/C)$ layers, whose weight counts $C_oC_iK^r$ do not depend on $d$
+(Corollary~\ref{cor:obscnn:sampling}(a));
 the sample canonical correlation equals $1$ once $d_1+d_2>N$ (Proposition~\ref{prop:obscnn:ccahd});
 the deviations of $\MMD_b$ and $\widehat\HSIC$ are free of $d$, but the signal of a unit mean shift
 between Gaussians decays with $d$ (Example~\ref{ex:obscnn:mmd}), so that the sample size at which the

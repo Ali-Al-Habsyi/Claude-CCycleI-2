@@ -725,7 +725,7 @@ budgets. Here the evaluations are the partial training runs, and \FP's \emph{``i
 
 Under a prior the configuror can extrapolate. \emph{Bayesian optimization} models the criterion
 $J$ as a Gaussian process and chooses the next configuration by an acquisition rule; the Gaussian-process
-posterior along a sequential design is \cite[Proposition~10.52]{FF2}. For GP-UCB on a finite set
+posterior along a sequential design is Theorem~\ref{thm:continuum:gp}(o), restating \cite[Proposition~10.52]{FF2}. For GP-UCB on a finite set
 $\mathcal D$, with $J$ a sample path of a centred Gaussian process with $k(x,x)\le1$, Gaussian
 observation noise of variance $\sigma^2$ and $\beta_t=2\log(\abs{\mathcal D}t^2\pi^2/(6\delta))$,
 Srinivas et al.\ \cite{Srinivas2010,Srinivas2012} prove that with probability at least $1-\delta$ the
@@ -746,9 +746,8 @@ the trained network as reward; this is the agent of \emph{``layer-after-layer as
 a trained reinforcement learning agent that steers the type and specification and depth of each
 layer''} \cite[p.~9]{FP}, and its reported successes are empirical, at a large computational cost. The
 survey \cite{ElskenMetzenHutter2019} organizes the field by search space, search strategy and
-performance estimation; distances between specifications, which define the covariance kernels of
-Bayesian optimization over architectures, are \cite[Definition~10.22]{FF1} and \cite[Definition~10.65
-and Proposition~10.68]{FF2}.
+performance estimation; covariance kernels for Bayesian optimization over architectures that come from
+distances between specifications are discussed in \thesection.14.
 
 \Para{\thesection.7. Calibrating one variable: golden-section and Fibonacci search.} For one real
 hyperparameter (a step size, a penalty, \FP's \emph{``value for variable in calibration''} that
@@ -1029,9 +1028,9 @@ its code is to be aligned.
 \Para{\thesection.9. Calibrating simulators.} \FP{} grades constructions by simulation, asks for
 \emph{``virtuality/reality synchronization for simulation pre-deploy''} \cite[p.~1]{FP}, and places a
 \emph{``(simulated) World''} in front of the walker \cite[p.~2]{FP}. A simulator with parameters $\theta$
-must then be calibrated to observed data; the bounds that transfer guarantees from simulated to real data
-under distribution shift are in Section~\ref{sec:lenses}, and here we treat the calibration of $\theta$
-itself. Kennedy and O'Hagan \cite{KennedyOHagan2001} model the observations as the simulator output at
+must then be calibrated to observed data; the transfer of guarantees from simulated to real data under
+distribution shift is Theorem~\ref{thm:lenses:domain}, its correction by importance weights is
+Lemma~\ref{lem:lenses:iw}, and here we treat the calibration of $\theta$ itself. Kennedy and O'Hagan \cite{KennedyOHagan2001} model the observations as the simulator output at
 the true parameter plus a model discrepancy plus noise, with Gaussian-process priors on the simulator
 (an emulator, as the simulator is expensive) and on the discrepancy, and compute the posterior of
 $\theta$. When the simulator can be run but its likelihood cannot be evaluated, approximate Bayesian
@@ -1181,7 +1180,8 @@ symmetric algorithm.
 
 For data-nodes the exchangeable unit matters again. Suppose that each point carries a node label $V_i$ and
 that the triples $(V_i,X_i,Y_i)$, $i\le n+1$, are i.i.d., with $V_i\sim\varpi$ on the node set and
-$(X_i,Y_i)\mid V_i=v\sim P_v$.
+$(X_i,Y_i)\mid V_i=v\sim P_v$; here, as in Theorem~\ref{thm:config:conformal}, $n=n_{\mathrm{cal}}$ counts
+calibration points, not nodes, and $n_v$ is the number of calibration points with label $v$.
 
 \begin{proposition}[Pooled and node-wise conformal coverage]\label{prop:config:nodeconformal}
 \textup{(a)} Pooled split conformal prediction, calibrated on all $n$ points, satisfies
@@ -1415,15 +1415,15 @@ bijections $\mathfrak s$ of the states and $\mathfrak a_s$ of the actions that p
 probabilities and the rewards \cite[Definition~10.60]{FF2}, here between the construction MDP of
 \cite[Definition~10.17]{FF1}, whose states are partial encoder specifications and whose actions append a
 layer or stop, and a placement MDP whose actions place a component. An isomorphism transports every policy
-with its value function, $V'^{\pi'}\circ\mathfrak s=V^\pi$, maps optimal and $\epsilon$-optimal policies to
-optimal and $\epsilon$-optimal policies, and transports the law of the learning curve of every learner
+with its value function, $V'^{\pi'}\circ\mathfrak s=V^\pi$, maps optimal and $\varepsilon$-optimal policies to
+optimal and $\varepsilon$-optimal policies, and transports the law of the learning curve of every learner
 \cite[Theorem~10.61]{FF2}; whether the two problems are isomorphic is a modelling question, and with
 distinct cells already the decision trees of depth $2$ differ in size \cite[Remark~10.62]{FF2}. The
 chip-placement agent of Mirhoseini et al.\ \cite{Mirhoseini2020,Mirhoseini2021}, cited by \FP, places the
 components of a netlist one at a time with a policy trained by reinforcement learning across netlists;
-its reported performance is empirical. When the kernels correspond only up to an error, an optimal policy
-loses at most $2\gamma\norm r_\infty\varepsilon/(1-\gamma)^2$ in transport \cite[Corollary~10.63]{FF2}. A learned
-policy is only $\varepsilon$-optimal, and the two errors add.
+its reported performance is empirical. When the kernels correspond only up to the error $\varepsilon_P$ defined
+below, an optimal policy loses at most $2\gamma\norm r_\infty\varepsilon_P/(1-\gamma)^2$ in transport
+\cite[Corollary~10.63]{FF2}. A learned policy is only $\varepsilon$-optimal, and the two errors add.
 
 \begin{corollary}[Transport of a learned policy]\label{cor:config:transport}
 Let $\mathfrak M=(\Sp,\Ac,P,r,\gamma)$ and $\mathfrak M'=(\Sp',\Ac',P',r',\gamma)$ be MDPs with finite state and
@@ -1438,22 +1438,27 @@ V'^*-V'^{\pi'}\le\varepsilon+\frac{2\gamma\norm r_\infty\varepsilon_P}{(1-\gamma
 \end{corollary}
 
 \begin{proof}
-Let $\tilde P(x\mid s,a)=P'(\mathfrak s(x)\mid\mathfrak s(s),\mathfrak a_s(a))$. Then $(\mathfrak s,\mathfrak a)$ is an
-isomorphism of $\tilde{\mathfrak M}=(\Sp,\Ac,\tilde P,r,\gamma)$ onto $\mathfrak M'$, so by
-\cite[Theorem~10.61]{FF2}, $V'^{\pi'}\circ\mathfrak s=\tilde V^\pi$ and $V'^*\circ\mathfrak s=\tilde V^*$, the tilde
-referring to $\tilde{\mathfrak M}$. For every stationary policy $\sigma$, the Bellman equations
-$V^\sigma=r_\sigma+\gamma P_\sigma V^\sigma$ and $\tilde V^\sigma=r_\sigma+\gamma\tilde P_\sigma\tilde V^\sigma$ give
-$V^\sigma-\tilde V^\sigma=\gamma P_\sigma(V^\sigma-\tilde V^\sigma)+\gamma(P_\sigma-\tilde P_\sigma)\tilde V^\sigma$, and as
-$\norm{\tilde V^\sigma}_\infty\le\norm r_\infty/(1-\gamma)$ and every row of $P_\sigma-\tilde P_\sigma$ has $\ell^1$-norm at most
-$\varepsilon_P$,
+Let $\tilde P(x\mid s,a)=P'(\mathfrak s(x)\mid\mathfrak s(s),\mathfrak a_s(a))$, a kernel on $\Sp$. Then $(\mathfrak s,\mathfrak a)$
+is an isomorphism of $\tilde{\mathfrak M}=(\Sp,\Ac,\tilde P,r,\gamma)$ onto $\mathfrak M'$, so by
+\cite[Theorem~10.61(b)]{FF2}, $V'^{\pi'}\circ\mathfrak s=\tilde V^\pi$ and $V'^*\circ\mathfrak s=\tilde V^*$, the tilde
+referring to $\tilde{\mathfrak M}$. The kernels $P$ and $\tilde P$ are at the maximal $\ell^1$ distance
+$\varepsilon_P$, so the simulation lemma \cite[Theorem~4.25(a)]{FF2}, the bound used for safe walkers in
+Proposition~\ref{prop:walker:obstacle}(a), gives for every stationary policy $\sigma$
 \[
-\norm{V^\sigma-\tilde V^\sigma}_\infty\le\gamma\norm{V^\sigma-\tilde V^\sigma}_\infty+\frac{\gamma\varepsilon_P\norm r_\infty}{1-\gamma},
-\quad\text{i.e.}\quad\norm{V^\sigma-\tilde V^\sigma}_\infty\le\eta:=\frac{\gamma\varepsilon_P\norm r_\infty}{(1-\gamma)^2}.
+\norm{V^\sigma-\tilde V^\sigma}_\infty\le\vartheta:=\frac{\gamma\varepsilon_P\norm r_\infty}{(1-\gamma)^2}.
 \]
-In finite MDPs the optimal values are maxima over the finitely many deterministic stationary policies, so
-also $\norm{V^*-\tilde V^*}_\infty\le\eta$. Hence $\tilde V^*-\tilde V^\pi=(\tilde V^*-V^*)+(V^*-V^\pi)+(V^\pi-\tilde
-V^\pi)\le\eta+\varepsilon+\eta$, and the claim follows by transport.
+By Theorem~\ref{thm:walker:bellman}, $V^*=V^{\sigma^*}$ and $\tilde V^*=\tilde V^{\tilde\sigma}$ for deterministic
+stationary policies $\sigma^*$ and $\tilde\sigma$, so $V^*\le\tilde V^{\sigma^*}+\vartheta\le\tilde V^*+\vartheta$ and
+likewise $\tilde V^*\le V^*+\vartheta$. Hence $\tilde V^*-\tilde V^\pi=(\tilde V^*-V^*)+(V^*-V^\pi)+(V^\pi-\tilde
+V^\pi)\le\vartheta+\varepsilon+\vartheta$, and $V'^*-V'^{\pi'}=(\tilde V^*-\tilde V^\pi)\circ\mathfrak s^{-1}$ gives the claim.
 \end{proof}
+
+Since $\varepsilon_P$ is an $\ell^1$ distance, $\varepsilon_P=2\varepsilon_{\mathrm{TV}}$ for the largest total-variation
+distance $\varepsilon_{\mathrm{TV}}$ between corresponding transition laws, so $\vartheta=2\gamma\varepsilon_{\mathrm{TV}}\norm
+r_\infty/(1-\gamma)^2$ and $2\vartheta$ are the value gap and the policy loss of the transfer between platforms
+in Section~\ref{sec:walker} \cite[Propositions~4.36 and~4.37]{FF1}: the two sets of constants agree (the
+oscillation form of \cite[Proposition~4.37(i)]{FF1} can be smaller by up to the factor $2$), and for
+$\varepsilon=0$ the corollary is \cite[Corollary~10.63]{FF2}.
 
 With $\gamma=0.9$ and $\norm r_\infty=1$ the transport term is $1.8$ for $\varepsilon_P=0.01$ and $0.18$ for
 $\varepsilon_P=0.001$, against values of at most $10$; with $\gamma=0.5$ and $\varepsilon_P=0.01$ it is $0.04$. Long
@@ -1488,8 +1493,8 @@ a cross-dimensional learner $\mathcal A_{\mathrm{cross}}$}
   start the simulator $N$ times at $(s,a)$ and record the successors $s'_1,\dots,s'_N$\;
   $\hat P(\cdot\mid s,a)\leftarrow N^{-1}\sum_{j\le N}\delta_{s'_j}$\;
 }
-compute the optimal action-value function $\hat Q^*$ of $(\Sp,\Ac,\hat P,r,\gamma)$ (environment learning)\;
-$\hat\pi(s)\leftarrow$ an action in $\argmax_a\hat Q^*(s,a)$ for every $s$ (navigation learning; for an
+compute the optimal action-value function $\hat Q^*$ of $(\Sp,\Ac,(\Ac(s))_{s\in\Sp},\hat P,r,\gamma)$ (environment learning)\;
+$\hat\pi(s)\leftarrow$ an action in $\argmax_{a\in\Ac(s)}\hat Q^*(s,a)$ for every $s$ (navigation learning; for an
 actor--critic learner see Corollary~\ref{cor:config:ppobranch})\;
 run $\hat\pi$, record the observations $\mathcal D_{\mathrm{gen}}$ and set $\hat h\leftarrow\mathcal
 A_{\mathrm{cross}}(\mathcal D_{\mathrm{gen}})$ (generation)\;
@@ -1519,7 +1524,7 @@ $N\ge1.72\cdot10^9$ for $\gamma=0.9$: the horizon $1/(1-\gamma)$, not the size o
 \FP's own navigation step returns a pair of networks, \emph{``$(\pi_A,\pi_C)\leftarrow$ Navigation Learning:
 PPO (e.g.)''}, followed by \emph{``Gen.\ $\leftarrow$ Generation$(\pi_A,\pi_C,\CrossDL_{\Df}))$''}
 \cite[p.~6]{FP}. We identify $\pi_A$ with the actor, a parametrized policy $\pi_\theta$, and $\pi_C$ with the
-critic, which Section~\ref{sec:walker} reads as the secondary network $Q_w$ of \cite[p.~1]{FP} (a compatible
+critic, which Section~\ref{sec:walker} reads, after Example~\ref{ex:walker:reinforce}, as the secondary network $Q_w$ of \cite[p.~1]{FP} (a compatible
 critic does not bias the actor's gradient, Corollary~\ref{cor:walker:compatible}); \cite[Algorithm~9]{FF1},
 with a critic $V_\phi$, and \cite[Algorithm~4]{FF2}, with a baseline, read the pair in the same way.
 Algorithm~\ref{alg:config:first} instantiates \FP's \emph{``(e.g.)''} by
@@ -1549,14 +1554,15 @@ $P(\cdot\mid s,a)$ on $\Sp$. The $L^1$ deviation inequality $\Prob(\norm{\hat q-
 (2^{\abs E}-2)e^{-N\varepsilon^2/2}$ for the empirical law $\hat q$ of $N$ independent draws from a law $q$ on a
 finite set $E$ \cite[Lemma~4.24]{FF2}, \cite[Lemma~4.27]{FF1}, \cite{Weissman2003} gives
 $\Prob(\norm{\hat P(\cdot\mid s,a)-P(\cdot\mid s,a)}_1\ge\varepsilon_1)\le2^{\abs\Sp}e^{-N\varepsilon_1^2/2}=
-\delta/\abs{\mathsf K}$, and a union bound over $\mathsf K$ gives the first claim. On the event, apply
-Corollary~\ref{cor:config:transport} with $\mathfrak M$ the estimated model, $\mathfrak M'$ the true model, the
-identity maps as bijections, $\varepsilon=\varepsilon_{\mathrm{opt}}$ and $\varepsilon_P<\varepsilon_1$, and use
-$\norm r_\infty\le1$. The two models have the same admissible pairs and rewards, and
-Corollary~\ref{cor:config:transport} holds, with the same proof, for MDPs with admissible sets and with
-$\varepsilon_P$ the maximum over $\mathsf K$: the Bellman equation of an admissible stationary policy $\sigma$
-involves the kernel only through $\sum_{a\in\Ac(s)}\sigma(a\mid s)P(\cdot\mid s,a)$, and the optimal values are
-maxima over the deterministic stationary admissible policies.
+\delta/\abs{\mathsf K}$, and a union bound over $\mathsf K$ gives the first claim, as in
+Proposition~\ref{prop:walker:obstacle}(c). The two models have the same admissible pairs and rewards.
+Duplicating, in both models and for every state $s$, one fixed admissible action into the slots of
+$\Ac\setminus\Ac(s)$ gives MDPs with the common action set $\Ac$ and the same values and optimal values
+(as noted after Definition~\ref{def:walker:mdp}), whose kernels are at the maximal $\ell^1$ distance
+$\max_{(s,a)\in\mathsf K}\norm{\hat P(\cdot\mid s,a)-P(\cdot\mid s,a)}_1$. On $E_1$ apply
+Corollary~\ref{cor:config:transport} to them, with $\mathfrak M$ the estimated model, $\mathfrak M'$ the true model,
+the identity maps as bijections, $\varepsilon=\varepsilon_{\mathrm{opt}}$ and $\varepsilon_P<\varepsilon_1$, and use
+$\norm r_\infty\le1$.
 \end{proof}
 
 With $\varepsilon_{\mathrm{opt}}=0$ the corollary applies to $\hat\pi$ and complements
@@ -1571,8 +1577,8 @@ The navigation learner enters only through $\varepsilon_{\mathrm{opt}}$. As $\ha
 $\varepsilon_{\mathrm{opt}}=\max_s(\hat V^*(s)-\hat V^{\pi_A}(s))$ can be computed after training in the estimated
 model, $\hat V^*$ by policy iteration and $\hat V^{\pi_A}$ from the linear Bellman equation of $\pi_A$, and the bound
 then becomes a certificate. In advance less is known. With exact gradients, available in the known model,
-softmax and natural policy gradient converge to an optimal policy at the rates recalled in
-Section~\ref{sec:walker} \cite{Agarwal2021pg,Mei2020softmax}; these rates bound $V^*_\mu-V^{\pi_t}_\mu$ for an
+softmax and natural policy gradient converge to an optimal policy at the rates recalled after
+Example~\ref{ex:walker:reinforce} \cite{Agarwal2021pg,Mei2020softmax}; these rates bound $V^*_\mu-V^{\pi_t}_\mu$ for an
 initial law $\mu$, and as $V^*-V^\pi\ge0$ pointwise they give $\varepsilon_{\mathrm{opt}}\le(V^*_\mu-
 V^{\pi_t}_\mu)/\min_s\mu(s)$ when $\mu$ has full support. Stochastic policy-gradient ascent of a softmax actor
 with a baseline as critic and Robbins--Monro step sizes, in a fixed kernel, guarantees
@@ -1594,7 +1600,8 @@ is determined by $\pi_A$, the kernel and the initial law, while the critic $\pi_
 of $\pi_A$ (and, in \cite[Algorithm~9]{FF1}, as values recorded along the trajectory) without changing the
 law of the visited states. The generation step thus inherits the guarantees of the cross-dimensional learner
 under the law of the data that the actor generates, and the shift between simulated and real data is
-treated in Section~\ref{sec:lenses}.
+bounded by Theorem~\ref{thm:lenses:domain} and corrected by the importance weights of
+Lemma~\ref{lem:lenses:iw}.
 
 The second algorithm varies the configuration (\emph{``Re-define $\{s^2,a^2,r^2\}$ and vary over
 loss-configuration.''} \cite[p.~6]{FP}) and selects on held-out data. We read the superscripts of \FP{} as
@@ -1610,7 +1617,7 @@ calibration}\label{alg:config:second}
 \KwIn{a finite set $\mathcal C$ of configurations (environment definitions, loss-configurations,
 hyperparameters); the configured learner $(\mathcal A_c)_{c\in\mathcal C}$; a bounded reference loss $\ell$;
 independent samples $S_{\mathrm{tr}}$, $S_{\mathrm{val}}$ of size $N_{\mathrm{val}}$ and $S_{\mathrm{cal}}$ of size
-$n$; score functions $s_c$; a level $\alpha\in(0,1)$}
+$n=n_{\mathrm{cal}}$; score functions $s_c$; a level $\alpha\in(0,1)$}
 \KwOut{a configuration $\hat c$, its predictor $\hat h_{\hat c}$ and a prediction-set map $\hat C$}
 \For{each $c\in\mathcal C$}{
   $\hat h_c\leftarrow\mathcal A_c(S_{\mathrm{tr}})$\;
@@ -1715,8 +1722,9 @@ average at most $8\log n/\Delta_c^2+1+\pi^2/3$ times in $n$ rounds of the pure U
 \cite[Proposition~10.56]{FF2}; for the learners named in \FP{} see \cite[Remark~10.44]{FF1}.
 
 \Para{Variation over the count of data-nodes and high dimensionality.} In regime (R1), with a fixed
-number $n$ of data-nodes, every result of the section applies to the pooled sample, and the node enters as
-the unit of exchangeability: leave-one-node-out validation estimates the risk at a new node without bias
+number $n$ of data-nodes, the results of the section apply to the pooled sample when its points are
+i.i.d.\ from the mixture of the node laws (for instance with node labels drawn i.i.d.), and the node enters
+as the unit of exchangeability: leave-one-node-out validation estimates the risk at a new node without bias
 (Proposition~\ref{prop:config:lono}), pooled conformal prediction guarantees coverage only on average over
 the nodes, and node-wise calibration guarantees it at every node (Proposition~\ref{prop:config:nodeconformal}
 and Example~\ref{ex:config:nodes}). In regime (R2), with bounds uniform in $n$, the regret bound of
@@ -1743,27 +1751,30 @@ $p$-values flag abnormal new nodes with false-alarm probability at most $\alpha$
 \cite[Theorem~10.74]{FF2}. In regime (R5), with infinitely many nodes or a continuum, the node law
 $\Lambda$ of Proposition~\ref{prop:config:lono} is the object of inference and the new-node risk
 $\int\Risk_{P_\vartheta}\,\dd\Lambda$ the target; pooled conformal coverage remains valid on average over
-$\Lambda$, whereas coverage at every node cannot be certified with finitely many calibration points, since
-each certified node needs at least $1/\alpha-1$ of its own; and the wide-network limits of \thesection.4 are
+$\Lambda$, whereas node-wise calibration cannot certify coverage at every node with finitely many
+calibration points, since each certified node needs at least $1/\alpha-1$ of its own; and the wide-network limits of \thesection.4 are
 limits in the number of neurons, not of nodes. In regime (D1), with a fixed dimension, the rates of
-Theorem~\ref{thm:config:sgd} depend on $d$ only through $R$, $G$, $L$ and $\sigma$; every deterministic search
-over $D$ hyperparameters in $[0,1]^D$, grid search included, needs at least $(L/(2\varepsilon))^D-1$
-evaluations for the worst-case error $\varepsilon$ over criteria that are $L$-Lipschitz for the maximum
-metric \cite[Proposition~10.20]{FF1}, random
-search succeeds with probability $1-(1-v)^T$ independently of $D$ when one hyperparameter matters
-(Proposition~\ref{prop:config:randomsearch}), and the bound on the information gain of GP-UCB grows with the input
-dimension, as $(\log T)^{d+1}$ for the squared-exponential kernel \cite{Srinivas2010}. In regime (D2), with
+Theorem~\ref{thm:config:sgd} involve the dimension of the data or of the parameter only through $R$, $G$, $L$
+and $\sigma$. The number $D$ of hyperparameters is a dimension of the configuration space, not of the data,
+and the search results are stated in it: every deterministic search over $D$ hyperparameters in $[0,1]^D$,
+grid search included, needs at least $(L/(2\varepsilon))^D-1$ evaluations for the worst-case error
+$\varepsilon$ over criteria that are $L$-Lipschitz for the maximum metric \cite[Proposition~10.20]{FF1},
+random search succeeds with probability $1-(1-v)^T$ independently of $D$ when one hyperparameter matters
+(Proposition~\ref{prop:config:randomsearch}), and the bound on the information gain of GP-UCB grows with the
+input dimension, as $(\log T)^{d+1}$ for the squared-exponential kernel on a compact convex subset of
+$\R^d$ \cite{Srinivas2010}, with $d=D$ in hyperparameter search. In regime (D2), with
 $d/N\to\gamma$, the leave-one-out identity of Proposition~\ref{prop:config:loo} is exact for every $p$ and $N$ and
-makes leave-one-out selection of the ridge penalty cost one fit; the PL inequality of least squares
+makes leave-one-out selection of the ridge penalty cost one fit per value of the penalty; the PL inequality of least squares
 (Proposition~\ref{prop:config:pl}) and the comparison of early stopping with ridge
 (Proposition~\ref{prop:config:earlystop}) hold for $p>N$; and the interpolation threshold $N=Mw$ of
-Example~\ref{ex:config:rf}, where the joint fit loses and the ensemble wins, is the threshold $d\approx N$ of
-Theorem~\ref{thm:highdim:minnorm}. In regime (D3), with infinite-dimensional features, part (a) of
+Example~\ref{ex:config:rf}, where the joint fit loses and the ensemble wins, is the analogue for random
+features of the thresholds $d\in\{N-1,N,N+1\}$ at which Theorem~\ref{thm:highdim:minnorm}(c) gives an infinite
+expected error for Gaussian designs. In regime (D3), with infinite-dimensional features, part (a) of
 Theorem~\ref{thm:config:sgd} holds verbatim in a real Hilbert space, its proof using only inner products and
 the projection, and part (b) does as well in a separable Hilbert space when $F$ is continuous, bounded on
 $\Theta$ and attains its minimum on $\Theta$;
 kernel ridge regression and its leave-one-out identity need only the $N\times N$ Gram matrix
-(Proposition~\ref{prop:config:loo}(b)); the proof of Theorem~\ref{thm:config:omp} applies to unit-norm atoms in
-any Hilbert space; and conformal prediction, the Brier decomposition, the numeric encodings of outputs of
+(Proposition~\ref{prop:config:loo}(b)); the proof of Theorem~\ref{thm:config:omp} applies to finitely many
+unit-norm atoms in any Hilbert space; and conformal prediction, the Brier decomposition, the numeric encodings of outputs of
 Proposition~\ref{prop:config:encoding} and the threshold rules are dimension-free, since they involve only
 scores, forecasts, codes of the output and losses.

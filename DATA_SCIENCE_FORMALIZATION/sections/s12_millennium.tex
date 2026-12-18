@@ -268,7 +268,8 @@ compute the eigendecomposition $R=\sum_{j\le m}\mu_jv_jv_j^\top$ with $\mu_1\ge\
 \Return{$(\mu_j,\phi_j)_{j\le r}$ and the fractions $\sum_{j\le s}\mu_j/\tr R$, $s\le r$} $\square$
 \end{algorithm}
 
-By Theorem~\ref{thm:millennium:pod}(a), applied in $\R^d$ with the inner product
+By Theorem~\ref{thm:millennium:pod}(a), whose proof uses only the inner product (it rests on
+Theorem~\ref{thm:highdim:pod}(b), stated for every Hilbert space), applied in $\R^d$ with
 $\ip xy_w=\sum_lw_lx_ly_l$, Algorithm~\ref{alg:millennium:pod} returns optimal modes of the
 discretized snapshots; by part (b) with $V$ the kernel of a discrete divergence operator, the modes
 of discretely divergence-free snapshots are discretely divergence-free. It costs $O(m^2d)$
@@ -736,10 +737,9 @@ hybrid Monte Carlo and heat bath. These are reported numerical findings.
 \begin{remark}[Status]\label{rem:millennium:ymstatus}
 Every quantity in this subsection is a lattice quantity at fixed lattice size: the effective mass of
 Proposition~\ref{prop:millennium:effmass} estimates a gap in lattice units, and at fixed size a
-positive gap is the rule rather than evidence: the mass gap $-\log\lambda_\star$ of a finite
-irreducible aperiodic reversible chain \cite[Proposition~12.36]{FF2} is always positive, since
-irreducibility makes the eigenvalue $1$ simple and aperiodicity excludes the eigenvalue $-1$ (a
-periodic chain, such as the walk on an even cycle, has $\lambda_\star=1$ and no gap)
+positive gap is the rule, not evidence: the mass gap $-\log\lambda_\star$ of a finite irreducible
+aperiodic reversible chain \cite[Proposition~12.36]{FF2} is positive, as irreducibility makes the
+eigenvalue $1$ simple and aperiodicity excludes $-1$ (the walk on an even cycle has $\lambda_\star=1$)
 \cite[Remark~12.41]{FF2}. Problem~\ref{prob:millennium:ym} asks for the existence of
 a non-Gaussian continuum measure on $\R^4$ for every compact simple $G$ and for a gap that survives
 the infinite-volume and continuum limits \cite{JaffeWitten2006}; \FP's \emph{``On the way, solve
@@ -758,9 +758,9 @@ NP-complete problem in randomized polynomial time.
 
 \begin{definition}[P, NP, RP and reductions; restated]\label{def:millennium:np}
 Languages are sets of strings over finite alphabets, $\abs w$ is the length of a string $w$, and
-machines are the deterministic and the probabilistic Turing machines of
-\cite[Definition~12.14]{FF1} and \cite[Definition~12.42]{FF2}; a probabilistic machine flips an
-independent fair coin at every step.
+machines are the deterministic Turing machines of \cite[Definition~12.14]{FF1} and
+\cite[Definition~12.42]{FF2} and the probabilistic Turing machines defined before
+\cite[Lemma~12.44]{FF2}, which flip an independent fair coin at every step.
 \textup{(a)} $\mathrm P$ is the class of languages decided by a deterministic machine that halts on
 every input $w$ after at most $\abs w^k+k$ steps, for some $k\in\N$.
 \textup{(b)} A language $L$ over $\Sigma$ is in $\mathrm{NP}$ if there are $k\in\N$, an alphabet
@@ -938,9 +938,9 @@ asks for few examples, but deciding whether a consistent $3$-term DNF exists is 
 \begin{remark}[Hardness of learning from data; cited results]\label{rem:millennium:hardness}
 (i) \emph{Proper learning.} Pitt and Valiant \cite{PittValiant1988} proved that disjunctions of two
 monomials, Boolean threshold functions, and Boolean formulae in which each variable occurs at most once
-cannot be learned in the sense of Definition~\ref{def:millennium:efflearn}(a) unless
-$\mathrm{RP}=\mathrm{NP}$; Theorem~\ref{thm:millennium:rp}(b)--(c) is the analogous statement for three
-monomials. Blum and Rivest \cite{BlumRivest1992} proved that it is NP-complete to decide whether a
+cannot be learned properly in polynomial time, in the distribution-free model of \cite{Valiant1984},
+unless $\mathrm{RP}=\mathrm{NP}$; Theorem~\ref{thm:millennium:rp}(b)--(c) gives the same conclusion for
+disjunctions of three monomials, by a reduction from graph $3$-colourability. Blum and Rivest \cite{BlumRivest1992} proved that it is NP-complete to decide whether a
 network of two layers with three linear threshold units on $n$ inputs admits weights and thresholds
 consistent with a given training sample, i.e.\ that the consistency problem of this class is
 NP-complete.
@@ -960,8 +960,9 @@ Theorem~\ref{thm:millennium:rp} shows that finding a consistent hypothesis may b
 planted clique problem exhibits the same gap for a hidden community among $n$ data-nodes: for $n=10^6$,
 the test that looks for a clique of the planted size $k$ has error probabilities summing to at most
 $1/k!$ once $k\ge2\log_2n+1$, i.e.\ $k\ge41$, but exhaustive search over the $\binom nk$ subsets is not
-polynomial for $k$ of order $\log n$; the guarantee for the polynomial-time maximal-degree test requires
-$k\ge4\sqrt{n\log n}+1$, i.e.\ $k\ge14\,869$; and it is conjectured that for clique size $\lceil n^\beta\rceil$,
+polynomial for $k$ of order $\log n$; the guarantee for the polynomial-time maximal-degree test, error
+probabilities summing to at most $n^{-1}+n^{-2}$, holds once $k\ge4\sqrt{n\log n}+1$, i.e.\
+$k\ge14\,869$; and it is conjectured that for clique size $\lceil n^\beta\rceil$,
 $\beta<\frac12$, the sum of the two error probabilities of every randomized polynomial-time test has
 limit inferior at least $1$ \cite[Conjecture~12.47, Proposition~12.48]{FF2}. Pseudorandom generators,
 whose existence would imply $\mathrm P\ne\mathrm{NP}$, produce laws at total variation distance at least
@@ -969,7 +970,8 @@ $\frac12$ from uniform that no efficient test tells from uniform \cite[Definitio
 Proposition~12.46]{FF2}.
 (iv) \emph{Lower bounds and learning.} Razborov and Rudich \cite{RazborovRudich1997} isolated a common
 form of the known lower-bound arguments for Boolean circuits, \emph{natural proofs}, and showed that,
-under a hardness assumption (pseudorandom generators of exponential hardness), natural proofs cannot
+under a hardness assumption (pseudorandom generators of hardness $2^{k^\varepsilon}$ on seeds of
+length $k$, for some $\varepsilon>0$), natural proofs cannot
 prove superpolynomial lower bounds for general circuits, and in particular cannot show that
 $\mathrm{NP}$ lacks polynomial-size circuits. Carmosino, Impagliazzo, Kabanets and Kolokolova
 \cite{Carmosino2016} showed conversely that a natural proof of a lower bound against a sufficiently
@@ -1017,16 +1019,14 @@ elementary, so that the conjecture holds whenever $n_X\le3$ \cite{Voisin2002hodg
 In the transcription of \cite{Deligne2006}, $H^{p,q}$ is not the space of
 Definition~\ref{def:millennium:hodge}(a): \emph{``if we define $H^{p,q}$ to be the space of closed
 $(p,q)$-forms modulo the $d'd''$ of $(p-1,q-1)$-forms, the natural map $\bigoplus_{p+q=n}H^{p,q}\to
-H^n(X,\C)$ is an isomorphism''} \cite[p.~24]{FP}, where $d'=\partial$ and $d''=\bar\partial$, and the
-only hypothesis in force is \emph{``Assume X complex analytic.''} \cite[p.~24]{FP}. Under it alone the
-assertion fails. For $X=\C$ and $n=1$, the form $\dd z$ is closed and of type $(1,0)$, and there are no
-$(0,-1)$-forms, so its class in this $H^{1,0}$ is nonzero; but $\dd z=\dd(z)$ is exact, so its image in
-$H^1(\C,\C)=0$ vanishes, and the natural map is not injective. On a compact K\"ahler manifold the
-$\partial\bar\partial$-lemma (a $\dd$-exact closed form of type $(p,q)$ is $\partial\bar\partial$-exact)
-makes the map injective on each $H^{p,q}$ so defined, with image the space of classes represented by
-closed $(p,q)$-forms, and the decomposition of Definition~\ref{def:millennium:hodge}(a) holds
-\cite{Voisin2002hodge}: compactness and a K\"ahler metric are needed. Further, two differentials are
-lost in the local
+H^n(X,\C)$ is an isomorphism''} \cite[p.~24]{FP} ($d'=\partial$, $d''=\bar\partial$), the only
+hypothesis in force being \emph{``Assume X complex analytic.''} \cite[p.~24]{FP}. Under it alone the
+assertion fails: for $X=\C$ and $n=1$, $\dd z$ is a closed $(1,0)$-form, nonzero in this $H^{1,0}$ as
+there are no $(0,-1)$-forms, but $\dd z=\dd(z)$ is exact, so its image in $H^1(\C,\C)=0$ vanishes. On
+a compact K\"ahler manifold the $\partial\bar\partial$-lemma (a $\dd$-exact closed $(p,q)$-form is
+$\partial\bar\partial$-exact) makes the map injective on each such $H^{p,q}$, with image the space of
+Definition~\ref{def:millennium:hodge}(a), and the decomposition holds \cite{Voisin2002hodge}:
+compactness and a K\"ahler metric are needed. Further, two differentials are lost in the local
 expression of a $(p,q)$-form, and the name \emph{``[ANDREW WILES]''} \cite[p.~25]{FP} after the
 reference for the Hodge conjecture is misplaced. These corrections are established in
 \cite[Remark~12.27]{FF1} and \cite[Remark~12.52]{FF2}.
@@ -1527,7 +1527,7 @@ uniform over the instance space: a counterexample frequency below $\log(1/\delta
 (Proposition~\ref{prop:millennium:universal}), a band of half-width $\sqrt{\log(2/\delta)/(2N)}$ for a
 spacing distribution, whatever the length of the list of zeros (Theorem~\ref{thm:millennium:dkw}), a
 table mean to within $\sqrt{\rho\log(2/\delta)/(2m)}$ whatever the size $K$ of the table
-(Proposition~\ref{prop:millennium:table}), and window averages to within $\log(3X+1)/M$
+(Proposition~\ref{prop:millennium:table}), and window averages of $\nu_2$ to within $\log_2(3X+1)/M$
 (Proposition~\ref{prop:millennium:onestep}). Larger $N$ sharpens statements about frequencies and
 averages at the rates $N^{-1}$ and $N^{-1/2}$, but the strength of a conclusion is capped by its type:
 no $N$ turns a frequency bound into a universal statement. When $N$ is random and independent of the
