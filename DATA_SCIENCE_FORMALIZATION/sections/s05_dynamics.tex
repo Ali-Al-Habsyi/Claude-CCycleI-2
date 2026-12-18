@@ -437,8 +437,9 @@ decompositions.
 Let $F\colon\Omega\to\Omega$ be a map (a discrete-time system, or the time-$\Delta$ map of a flow),
 and let $\Fcl$ be a vector space of functions $g\colon\Omega\to\C$ (\emph{observables}) with
 $g\circ F\in\Fcl$ for $g\in\Fcl$. The \emph{Koopman operator} is $\mathcal K\colon\Fcl\to\Fcl$,
-$\mathcal Kg=g\circ F$. If $\mu$ is an $F$-invariant probability measure on $\Omega$
-($\mu(F^{-1}(B))=\mu(B)$ for measurable $B$), $\mathcal K$ is defined on $\Fcl=L^2(\mu)$. A
+$\mathcal Kg=g\circ F$. If $\Omega$ carries a $\sigma$-algebra for which $F$ is measurable and $\mu$ is an
+$F$-invariant probability measure on it ($\mu(F^{-1}(B))=\mu(B)$ for measurable $B$), $\mathcal K$ is defined on
+$\Fcl=L^2(\mu)$. A
 \emph{Koopman eigenfunction} with eigenvalue $\lambda\in\C$ is an observable $g\ne0$ with
 $\mathcal Kg=\lambda g$.
 \end{definition}
@@ -572,9 +573,9 @@ $D$, since $\log(2\abs{\mathsf K}/\delta)=\log(2\abs\Ac/\delta)+D\log q$.
 
 \begin{proof}
 (a) The first claim is Theorem~\ref{thm:dynamics:dmd}(b),(c) with $m=D$. If states $x$ given with their
-images $\Phi_ax$ span a subspace $\mathcal V\ne\R^D$, pick $u\ne0\ne w$ with $w\perp\mathcal V$; then
-$\Phi'_a=\Phi_a+uw^\top\ne\Phi_a$ agrees with $\Phi_a$ on $\mathcal V$. For
-$\mathcal V=\operatorname{span}\{x_0,\dots,x_{D-2}\}$ this gives a second matrix that generates
+images $\Phi_ax$ span a subspace $\mathcal U\ne\R^D$, pick $u\ne0\ne w$ with $w\perp\mathcal U$; then
+$\Phi'_a=\Phi_a+uw^\top\ne\Phi_a$ agrees with $\Phi_a$ on $\mathcal U$. For
+$\mathcal U=\operatorname{span}\{x_0,\dots,x_{D-2}\}$ this gives a second matrix that generates
 $x_0,\dots,x_{D-1}$ (Proposition~\ref{prop:dynamics:counting} below counts all of them). For the span of
 the fewer than $D$ states that a deterministic learner, run on $\Phi_a$, queries with the action $a$, it
 gives $\Phi'_a$ under which, by induction over the queries, the learner makes the same queries and receives
@@ -641,8 +642,9 @@ in the transposed (coefficient) convention.
 
 \begin{proposition}[Extended DMD is a Galerkin method]\label{prop:dynamics:edmd}
 Let $\mu$ be a probability measure on $\Omega\subseteq\R^D$ \textup{(}not necessarily invariant\textup{)}, $F$
-measurable, and $\psi_1,\dots,\psi_N$ linearly independent elements of $L^2(\mu)$ with $\psi_i\circ F\in
-L^2(\mu)$. Let $x_1,x_2,\dots$ be \iid{} with law $\mu$ and $y_j=F(x_j)$.
+measurable, and $\psi_1,\dots,\psi_N$ measurable functions, linearly independent in $L^2(\mu)$, with
+$\psi_i\circ F\in L^2(\mu)$; as $\mu$ need not be invariant, $\mathcal K(\Psi^\top a)$ denotes the function
+$(\Psi\circ F)^\top a$ formed from these functions. Let $x_1,x_2,\dots$ be \iid{} with law $\mu$ and $y_j=F(x_j)$.
 \begin{enumerate}
 \item[(a)] Almost surely, as $m\to\infty$, $\hat G_m\to G=\E[\Psi(x_1)\Psi(x_1)^\top]$, which is positive
 definite, $\hat A_m\to A=\E[\Psi(x_1)\Psi(F(x_1))^\top]$, and $\hat K_m\to K_N=G^{-1}A$.
@@ -841,8 +843,8 @@ induction step of \FP{} is sound (both $(k-1)\lambda^{k-1}$ and $k\lambda^{k-1}$
 $c_{k+1}=\lambda c_k+\lambda^k$), but its base case fails: the asserted formula gives $c_1=0$, whereas
 $J$ has $c_1=1$; it is false for every $k\ge1$ if $\lambda\ne0$. Data decide it at once: from
 $x_0=(0,1)$ one step gives $Jx_0=(1,\lambda)$, not $(0,\lambda)$ (Example~\ref{ex:dynamics:jordannoise}).
-(d) The displayed exponential $\begin{psmallmatrix}e^\lambda&\frac{\lambda-1}\lambda e^\lambda\\0&e^\lambda
-\end{psmallmatrix}$ does not depend on $t$. Correct is $e^{tJ_2(\lambda)}=e^{\lambda t}
+(d) The exponential $e^{tA}=\begin{psmallmatrix}e^\lambda&\frac{\lambda-1}\lambda e^\lambda\\0&e^\lambda
+\end{psmallmatrix}$ displayed on \cite[p.~11]{FP} does not depend on $t$. Correct is $e^{tJ_2(\lambda)}=e^{\lambda t}
 \begin{psmallmatrix}1&t\\0&1\end{psmallmatrix}$, because $\lambda I$ and $N_2$ commute and $N_2^2=0$, so
 $e^{tJ_2(\lambda)}=e^{\lambda t}(I+tN_2)$. The display is what the uncorrected power formula gives at
 $t=1$ when it is also used for $k=0$: $\sum_{k\ge0}(k-1)\lambda^{k-1}/k!=e^\lambda-e^\lambda/\lambda$ for
@@ -896,7 +898,8 @@ identifiable object is the input--output map, and a state space has to be constr
 
 \begin{definition}[Markov parameters, Hankel matrices, minimality]\label{def:dynamics:realization}
 A linear time-invariant system $(A,B,C,D)$ of order $r$, with $A\in\R^{r\times r}$, $B\in\R^{r\times m}$,
-$C\in\R^{p\times r}$, $D\in\R^{p\times m}$, maps inputs to outputs by $x_{t+1}=Ax_t+Bu_t$, $y_t=Cx_t+Du_t$.
+$C\in\R^{p\times r}$, $D\in\R^{p\times m}$, maps inputs to outputs by $x_{t+1}=Ax_t+Bu_t$, $y_t=Cx_t+Du_t$
+\textup{(}in \thesection.5 and \thesection.6, $D$ denotes this feedthrough matrix and $r$ the state dimension\textup{)}.
 Its \emph{Markov parameters} are $h_0=D$ and $h_k=CA^{k-1}B$, $k\ge1$, so that $y_t=\sum_{k=0}^th_ku_{t-k}$
 from $x_0=0$. For $L\ge1$ let $\mathcal O_L=[C;CA;\dots;CA^{L-1}]\in\R^{pL\times r}$ (observability
 matrix) and $\mathcal C_L=[B,AB,\dots,A^{L-1}B]\in\R^{r\times mL}$ (controllability matrix). The system
@@ -1236,8 +1239,9 @@ K+\sigma^2I_{qn})^{-1}\mathbf k(x',\mathbf X)^\top$, where $\mathbf K=(\mathbf k
 qn}$, $\mathbf k(x,\mathbf X)=[\mathbf k(x,X_1),\dots,\mathbf k(x,X_n)]$ and $\mathbf Y=(Y_1;\dots;Y_n)$. For $\mathbf
 k=kI_q$ the cross-covariances vanish, and the components are independent scalar Gaussian-process regressions.
 For drifters, $Y_l=(Z_l-X_l)/\Delta$ and $\sigma^2=\sigma_p^2/\Delta^2$, the bias of
-Lemma~\ref{lem:dynamics:drifter} being ignored by the model; the posterior mean is a kernel ridge regression
-estimator (Section~\ref{sec:continuum}).
+Lemma~\ref{lem:dynamics:drifter} being ignored by the model; by Theorem~\ref{thm:continuum:gp}(d), applied on
+the index set $\mathcal X\times\{1,\dots,q\}$, the posterior mean is the kernel ridge regression estimator of
+Proposition~\ref{prop:highdim:krr}(a) for the kernel $k$ with $\lambda=\sigma^2$, here $\lambda=\sigma_p^2/\Delta^2$.
 
 The trajectory, finally, is represented by \emph{Chebyshev interpolation}, the non-periodic counterpart of the
 Fourier collocation of \cite[Theorem~5.46]{FF1}: a time window, rescaled to $[-1,1]$, is sampled at the
@@ -1393,9 +1397,10 @@ $\nabla\ell(x(T))^\top S(T)=\int_0^Ta^\top f_\theta\,\dd t$ and $\nabla\ell(x(T)
 $\partial_\theta\mathcal L$ and $\partial_{x_0}\mathcal L$ by the chain rule.
 \end{proof}
 
-The forward sensitivity $S$ is a $D\times P$ matrix; the adjoint method integrates the $D$-vector $a$ backward
-and one integral in $\R^P$, the continuous analogue of back-propagation through time
-(Section~\ref{sec:obscnn}). Chen, Rubanova, Bettencourt and Duvenaud \cite{Chen2018neuralode} parametrize $f$ by a
+The forward sensitivity $S$ is a $D\times P$ matrix, propagated forward as in real-time recurrent learning
+(Theorem~\ref{thm:obscnn:rtrl}(a)); the adjoint method integrates the $D$-vector $a$ backward and one integral in
+$\R^P$, the continuous analogue of back-propagation through time (Theorem~\ref{thm:obscnn:rtrl}(b)), whose
+backward vectors $\bar h_t$, the gradients of the loss with respect to the states, play the role of $a(t)$. Chen, Rubanova, Bettencourt and Duvenaud \cite{Chen2018neuralode} parametrize $f$ by a
 neural network, compute gradients by solving the adjoint equation backward with a black-box solver, at constant
 memory cost, and use such models as continuous-depth residual networks and continuous-time latent variable
 models. For $\dot x=\theta x$ and $\ell(x)=x^2/2$: $a(t)=x(T)e^{\theta(T-t)}$, $\nabla_\theta\mathcal
@@ -1515,15 +1520,15 @@ $d$-dimensional states the stacked state has dimension $D=nd$, and a linear tran
 entries. Data must at least match this count.
 
 \begin{proposition}[Counting transitions]\label{prop:dynamics:counting}
-Let $x_{t+1}=Ax_t$ for $0\le t<T$ and $\mathcal V=\operatorname{span}\{x_0,\dots,x_{T-1}\}$. Every $A'$ that agrees
-with $A$ on $\mathcal V$ generates the same data $x_0,\dots,x_T$, and these $A'$ form an affine space of dimension
-$D(D-\dim\mathcal V)\ge D(D-T)$. In particular, fewer than $D=nd$ transitions never determine a general $A$, and
+Let $x_{t+1}=Ax_t$ for $0\le t<T$ and $\mathcal U=\operatorname{span}\{x_0,\dots,x_{T-1}\}$. Every $A'$ that agrees
+with $A$ on $\mathcal U$ generates the same data $x_0,\dots,x_T$, and these $A'$ form an affine space of dimension
+$D(D-\dim\mathcal U)\ge D(D-T)$. In particular, fewer than $D=nd$ transitions never determine a general $A$, and
 then $S_T$ in \eqref{eq:dynamics:ls} is singular.
 \end{proposition}
 
 \begin{proof}
-$A'=A+Z$ with $Z\mathcal V=0$, a linear condition leaving $D(D-\dim\mathcal V)$ free parameters; $A'x_t=Ax_t$
-because $x_t\in\mathcal V$; and $\dim\mathcal V\le T$, while $S_T$ has range $\mathcal V$.
+$A'=A+Z$ with $Z\mathcal U=0$, a linear condition leaving $D(D-\dim\mathcal U)$ free parameters; $A'x_t=Ax_t$
+because $x_t\in\mathcal U$; and $\dim\mathcal U\le T$, while $S_T$ has range $\mathcal U$.
 \end{proof}
 
 With noise, the dimension enters the number of transitions required by the finite-sample bounds of
@@ -1538,9 +1543,10 @@ events it gives $\frac1T\norm{\mathbf X(\hat\beta_i-A_{i\cdot}^
 \top)}^2\le9\lambda^2s_i/\phi_i^2$ and $\norm{\hat\beta_i-A_{i\cdot}^\top}_1\le4\lambda s_i/\phi_i^2$. For stable
 Gaussian vector autoregressions, Basu and Michailidis \cite{BasuMichailidis2015} show that such conditions hold
 with high probability, with constants governed by the spectral density, and obtain error bounds of order
-$\sqrt{k\log D/T}$ for $k$ nonzero coefficients \cite[Remark~8.30]{FF2}: the count of nodes enters through $\log
-D$ only. When $D$ exceeds the number $m$ of snapshots, dynamic mode decomposition is computed in the span of the
-leading left singular vectors of $X$, the POD subspace of Theorem~\ref{thm:highdim:pod}.
+$\sqrt{k\log D/T}$ for $k$ nonzero coefficients \cite[Remark~8.30]{FF2}: for fixed $k$ and spectral constants the
+count of nodes enters through $\log D$ only. When $D$ exceeds the number $m$ of snapshots, dynamic mode decomposition is computed in the span of the
+leading left singular vectors of $X$, which is the POD subspace $E_r$ of Theorem~\ref{thm:highdim:pod}(b) for the
+columns of $X$ (there $\mu_j=\sigma_j^2$, and the $\varphi_j$ are the left singular vectors of $X$).
 
 \begin{proposition}[Low-rank dynamic mode decomposition]\label{prop:dynamics:lowrank}
 Let $X,Y\in\R^{D\times m}$, $X=U\Sigma V^\top$ a singular value decomposition, $1\le r\le\rank X$, and
@@ -1585,16 +1591,23 @@ $C_tP_{t+1}=\hat A_t-\hat A_tx_tg_t^\top$ and $x_{t+1}x_t^\top P_{t+1}=x_{t+1}g_
 matrix--vector product or a rank-one update. The special cases are the normal equations $AS_t=C_t$.
 \end{proof}
 
-A continuum of coupled nodes (R5) is a probability space $(V,\mathcal V,\nu)$ with a measurable coupling
-$a\colon V\times V\to\R$, $\abs a\le\bar a$, and the evolution $f_{t+1}=\mathcal Af_t$, $(\mathcal
-Af)(v)=\int_Va(v,v')f(v')\,\nu(\dd v')$, of node states $f_t\in L^2(V,\nu)$. Sampling $n$ nodes $v_j$ \iid{} from
+A continuum of coupled nodes (R5) is, as in Definition~\ref{def:prelim:nodes}, a probability space
+$(\mathbb V,\mathcal V,\nu)$ of node types, here with a measurable coupling
+$a\colon\mathbb V\times\mathbb V\to\R$, $\abs a\le\bar a$, and the evolution $f_{t+1}=\mathcal Af_t$, $(\mathcal
+Af)(v)=\int_{\mathbb V}a(v,v')f(v')\,\nu(\dd v')$, of node states $f_t\in L^2(\mathbb V,\nu)$. Sampling $n$ nodes $v_j$ \iid{} from
 $\nu$ gives its \emph{Nystr\"om discretization} $x_{t+1}=A_nx_t$, $A_n=(a(v_i,v_j)/n)_{i,j}$, a system on $n$
 nodes: $(A_n(f(v_j))_j)_i=(\mathcal A_nf)(v_i)$ for $(\mathcal A_nf)(v)=\frac1n\sum_ja(v,v_j)f(v_j)$. For bounded
-measurable $f$ and a fixed $v\in V$ this is an average of $n$ \iid{} terms with mean $(\mathcal Af)(v)$, so
+measurable $f$ and a fixed $v\in\mathbb V$ this is an average of $n$ \iid{} terms with mean $(\mathcal Af)(v)$, so
 $\E\abs{(\mathcal A_nf)(v)-(\mathcal Af)(v)}^2\le\bar a^2\norm f_\infty^2/n$; at a sampled node $v_i$ the term $j=i$
 contributes at most $2\bar a\norm f_\infty/n$, the others are conditionally \iid{} given $v_i$, and the bound
-becomes $\bar a^2\norm f_\infty^2(n+3)/n^2$. For the spectra, von Luxburg, Belkin and Bousquet \cite{vonLuxburgBelkinBousquet2008} prove that the
-eigenvectors of graph Laplacians built from $n$ sampled points converge to eigenvectors of certain limit operators
+becomes $\bar a^2\norm f_\infty^2(n+3)/n^2$. For the spectra, Koltchinskii and Gin\'e \cite{KoltchinskiiGine2000}
+consider a compact integral operator on $L^2(P)$ with a symmetric kernel $h$, \iid{} points $X_i\sim P$ and the
+matrix $(n^{-1}h(X_i,X_j))_{i,j\le n}$ with its diagonal deleted, and prove that the $\ell^2$ distance between its
+ordered spectrum and that of the operator tends to zero almost surely if and only if the operator is
+Hilbert--Schmidt, with rates and limit theorems under stronger conditions. For symmetric $a$ this applies to
+$A_n$ with its diagonal, of entries at most $\bar a/n$, deleted: a bounded kernel on a probability space defines a
+Hilbert--Schmidt operator. For graph Laplacians built from $n$ sampled points, von Luxburg, Belkin and Bousquet
+\cite{vonLuxburgBelkinBousquet2008} prove that the eigenvectors converge to eigenvectors of certain limit operators
 as $n\to\infty$: for normalized Laplacians under very general conditions, for unnormalized ones only under strong
 additional assumptions which are not always satisfied. For $a(v,v')=\min\{v,v'\}$ on $[0,1]$,
 $\int_0^1\min\{v,v'\}\sin(cv')\,\dd v'=\sin(cv)/c^2-v\cos(c)/c$, so $\sin((k-\frac12)\pi v)$, $k\ge1$, an orthogonal
@@ -1644,7 +1657,7 @@ of motion, against a number exponential in $D$ for an unstructured table of it
 (Proposition~\ref{prop:dynamics:encoding}). \emph{(R2).} For uncoupled nodes, $A=\bigoplus_vA_v$, every result applies
 node by node with $d_v$ in place of $D$, uniformly in $n$; for sparse coupling the Lasso bounds hold row by row,
 and the high-probability bounds of order $\sqrt{k\log D/T}$ for stable Gaussian vector autoregressions depend on
-$n$ only through $\log(nd)$. A reservoir with $N$ units and $\norm W<1$ forgets inputs
+$n$ only through $\log(nd)$ when $k$ and the spectral constants are held fixed. A reservoir with $N$ units and $\norm W<1$ forgets inputs
 older than $k$ steps up to $2\sqrt N\norm W^k$ (Proposition~\ref{prop:dynamics:esp}), so the memory window
 $k\ge\ln(2\sqrt N/\varepsilon)/\ln(1/\norm W)$ grows logarithmically in $N$. If the data-nodes are $n$ drifters
 on $\mathbb T^q$, Corollary~\ref{cor:dynamics:drifters} with $n_s=n$ and the truncation level $N$ (no longer the
@@ -1658,13 +1671,14 @@ stream in while nodes join, $D_t=n_td$, each snapshot between arrivals costs $O(
 (Proposition~\ref{prop:dynamics:rls}), and a general $A$ is identifiable only after $D_t$ transitions
 (Proposition~\ref{prop:dynamics:counting}): a node set with $n_td>t$ is never identified without structure, whereas the sparse bounds of order $\sqrt{k\log(n_td)/t}$ (with
 their spectral constants held fixed) tend to zero whenever $k\log(n_td)/t\to0$. \emph{(R5).} A continuum of nodes
-evolves by an integral operator on $L^2(V,\nu)$; $n$ sampled nodes give its Nystr\"om discretization with one-step
+evolves by an integral operator on $L^2(\mathbb V,\nu)$; $n$ sampled nodes give its Nystr\"om discretization with one-step
 root mean squared error at most $2\bar a\norm f_\infty n^{-1/2}$, at fixed and at sampled nodes. \emph{(D2).} If $D/T\to\gamma>1$,
 Proposition~\ref{prop:dynamics:counting} excludes unstructured identification; least-squares errors of Frobenius
 order $nd\,T^{-1/2}$ in an isotropic example are noted in \cite[Remark~8.30]{FF2}; sparsity reduces the dependence to
 $\log D$, and low rank reduces DMD to an $r\times r$ eigenproblem after an $O(Dm^2)$ singular value decomposition
-(Proposition~\ref{prop:dynamics:lowrank}). The Kalman filter costs $O(D^3)$ per step, and the ensemble filter
-updates in the span of $N_e-1$ directions \cite[Remark~3.38]{FF2}. \emph{(D3).} The Koopman operator is infinite-dimensional and extended DMD is
+(Proposition~\ref{prop:dynamics:lowrank}). The Kalman filter costs $O((D+p)^3)$ operations per step for $p$-dimensional
+observations, $O(D^3)$ if $p\le D$, and the ensemble filter updates in the span of $N_e-1$ directions
+\cite[Remark~3.38]{FF2}. \emph{(D3).} The Koopman operator is infinite-dimensional and extended DMD is
 its Galerkin truncation, the dictionary size replacing $D$ in all counts; the $2m+1$ delays of
 Theorem~\ref{thm:dynamics:takens} depend on the dimension $m$ of the state manifold, not on the ambient dimension;
 and the proof of Theorem~\ref{thm:dynamics:fourdvar} uses

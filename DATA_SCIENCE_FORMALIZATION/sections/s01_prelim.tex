@@ -126,7 +126,7 @@ synchronization in index; combination of indices; dataspace distance & 8 & as-of
 \hline
 time-delay; map-matching & 8; 2 & lag estimation; time warping; Viterbi (Thm.~\ref{thm:prelim:dtwviterbi}) & \ref{sec:prelim}, \ref{sec:dynamics}\\
 \hline
-learning online or offline; data availability & 4 & learning problem (Def.~\ref{def:prelim:learning}); online learning & \ref{sec:prelim}, \ref{sec:oagsi}\\
+learning online or offline; data availability & 4 & learning problem (Def.~\ref{def:prelim:learning}); online learning (Thms.~\ref{thm:oagsi:experts}, \ref{thm:oagsi:dominance}) & \ref{sec:prelim}, \ref{sec:oagsi}\\
 \hline
 a grand theorizer, a grand observer; setting-dependency; transformability & 1 & no free lunch (Thm.~\ref{thm:prelim:nfl}); specialized observers (Cor.~\ref{cor:prelim:setting}); mixtures (Def.~\ref{def:oagsi:mixture}) & \ref{sec:prelim}, \ref{sec:oagsi}\\
 \hline
@@ -172,7 +172,7 @@ offline training; space's breadth & 4 & off-policy evaluation (Thm.~\ref{thm:wal
 \hline
 framework POMDP & 12 & combination lock (Prop.~\ref{prop:walker:lock}); hardness of partial observation (Rem.~\ref{rem:walker:pomdphard}) & \ref{sec:walker}\\
 \hline
-obstacle circumvention; pseudospectral control & 1 & safe walkers from estimated kernels; data-driven control (Thm.~\ref{thm:dynamics:willems}) & \ref{sec:walker}, \ref{sec:dynamics}\\
+obstacle circumvention; pseudospectral control & 1 & safe walkers from estimated kernels (Prop.~\ref{prop:walker:obstacle}); data-driven control (Thm.~\ref{thm:dynamics:willems}) & \ref{sec:walker}, \ref{sec:dynamics}\\
 \hline
 matrix exponentials; Jordan block $\tilde A=\lambda I+N$ & 10--12 & system identification (Thm.~\ref{thm:dynamics:sysid}); exact DMD (Thm.~\ref{thm:dynamics:dmd}); Hankel rank (Thm.~\ref{thm:dynamics:hokalman}); correction (Rem.~\ref{rem:dynamics:jordancorr}); heavy ball (Thm.~\ref{thm:config:heavyball}, Rem.~\ref{rem:config:jordan}) & \ref{sec:dynamics}, \ref{sec:config}\\
 \hline
@@ -222,7 +222,7 @@ output-type numeric encoding & 13 & numeric encodings of outputs (Prop.~\ref{pro
 \hline
 monitoring; abnormality & 14; 15 & conformal prediction (Thm.~\ref{thm:config:conformal}) & \ref{sec:config}\\
 \hline
-observer interpreter readjustment; lens-re-adjustment & 14; 15 & tracking a switching observer \cite{HerbsterWarmuth1998} (Thm.~\ref{thm:oagsi:dominance}); lens choices over time (Thm.~\ref{thm:oagsi:omni}) & \ref{sec:oagsi}\\
+observer interpreter readjustment; lens-re-adjustment & 14; 15 & tracking a switching observer \cite{HerbsterWarmuth1998} (Prop.~\ref{prop:oagsi:fixedshare}, a case of Thm.~\ref{thm:oagsi:dominance}); lens choices over time (Thm.~\ref{thm:oagsi:omni}) & \ref{sec:oagsi}\\
 \hline
 data-nodes; Microscale $\rightarrow$ Exascale & 16 & data-node system, regimes (Def.~\ref{def:prelim:nodes}) & \ref{sec:prelim}, \ref{sec:count}\\
 \hline
@@ -270,7 +270,7 @@ traversal Mandelbrot set & 17--18 & Monte Carlo area estimation (Prop.~\ref{prop
 \hline
 Line $\rightarrow$ Manifolds; Manifold Stochastic Fluctuation processes & 18 & extrinsic means on the sphere (Prop.~\ref{prop:continuum:sphere}) & \ref{sec:continuum}\\
 \hline
-Poincar\'e Conjecture; Ricci flow & \mbox{16--19}, 21 & Problem~\ref{prob:millennium:poincare}; homology from samples (Prop.~\ref{prop:continuum:ripcech}); coarse Ricci curvature (Prop.~\ref{prop:millennium:ollivier}), an analogy (Rem.~\ref{rem:millennium:ricci}) & \ref{sec:millennium}, \ref{sec:continuum}\\
+Poincar\'e Conjecture; Ricci flow & \mbox{16--19}, 21 & Problem~\ref{prob:millennium:poincare}; \v{C}ech and Vietoris--Rips complexes of samples (Prop.~\ref{prop:continuum:ripcech}); coarse Ricci curvature (Prop.~\ref{prop:millennium:ollivier}), an analogy (Rem.~\ref{rem:millennium:ricci}) & \ref{sec:millennium}, \ref{sec:continuum}\\
 \hline
 Millennium sub-problems; field-to-problem list; curriculum & 18--20 & Table~\ref{tab:millennium:scripts}; plan of script-coverage (Def.~\ref{def:plan:plan}, Table~\ref{tab:plan:coverage}) & \ref{sec:millennium}, \ref{sec:plan}\\
 \hline
@@ -308,7 +308,8 @@ open-world games on big computer''}, \emph{``User-defined travel for observation
 space, and the exploration of engines \emph{``for great information capture, and much space for
 potential low loss processing, i.e. potential comovement''} \cite[p.~15]{FP}, apart from the sentences
 of these stages on the evolution from simple to complex environments and on improvement upon
-abnormality, which are read in Sections~\ref{sec:plan} and~\ref{sec:config}. \textup{(c)} Heuristic,
+abnormality, which are read as curricula in Section~\ref{sec:plan} (Theorem~\ref{thm:plan:warm}) and as
+calibrated anomaly detection in Section~\ref{sec:config} (Theorem~\ref{thm:config:conformal}). \textup{(c)} Heuristic,
 speculative and programmatic statements: \emph{``Sending rockets to mars is one way to become familiar
 with the planets.''} and \emph{``Comptabitibility setting examples are to be found on canvas, usual
 book examples on any subject.''} \cite[p.~9]{FP}; \emph{``Directions Learner achieves performance
@@ -360,14 +361,14 @@ standard normal distribution function and density.
 is a sample from an unknown distribution together with a class of candidate predictors and a loss
 \cite{Vapnik1998}.
 
-\begin{definition}[Data and the statistical learning problem]\label{def:prelim:learning}
+\begin{definition}[Data, the statistical learning problem and PAC learnability]\label{def:prelim:learning}
 \textup{(a)} A \emph{data space} is a standard Borel space $\Zc$, typically $\Zc=\Xc\times\Yc$
 with a \emph{feature space} $\Xc$ and a \emph{label space} $\Yc$. A \emph{sample} of size $N$ is
 $S=(Z_1,\dots,Z_N)$ with $Z_i=(X_i,Y_i)$ independent with common law $P\in\Pc(\Zc)$ unless stated
 otherwise; its \emph{empirical measure} is $P_N=N^{-1}\sum_{i=1}^N\delta_{Z_i}$, so that
 $P_Nf=N^{-1}\sum_if(Z_i)$.
 \textup{(b)} A \emph{statistical learning problem} is a quadruple $(\Zc,P,\Hc,\ell)$: a data space,
-an unknown law $P$ (ranging over a family $\mathcal P\subseteq\Pc(\Zc)$), a \emph{hypothesis class}
+an unknown law $P$ (ranging over a family $\Pc_0\subseteq\Pc(\Zc)$), a \emph{hypothesis class}
 $\Hc$ of measurable maps $h\colon\Xc\to\hat\Yc$ into a prediction space $\hat\Yc$, and a measurable
 \emph{loss} $\ell\colon\hat\Yc\times\Yc\to[0,\infty)$. With $\ell_h(x,y)=\ell(h(x),y)$, the
 \emph{risk} and the \emph{empirical risk} of $h$ are
@@ -385,6 +386,24 @@ sample; for $\rho=0$ it is an \emph{empirical risk minimizer} (ERM), written $\h
 For the \emph{squared loss} $\hat\Yc=\Yc=\R$, $\ell(\hat y,y)=(\hat y-y)^2$; for the \emph{0--1 loss}
 $\hat\Yc=\Yc$ is finite and $\ell(\hat y,y)=\ind\{\hat y\ne y\}$; \emph{binary classification} is the
 case $\Yc=\{0,1\}$ with the 0--1 loss.
+\textup{(e)}\label{def:prelim:pac} Let $\ell$ take values in $[0,1]$. The class $\Hc$ is \emph{agnostic
+PAC learnable} if there are a function $N_{\Hc}\colon(0,1)^2\to\N$ and a learner $\mathcal A$ such that
+for all $\varepsilon,\delta\in(0,1)$, every $P\in\Pc(\Zc)$ and every $N\ge N_\Hc(\varepsilon,\delta)$,
+with probability at least $1-\delta$, $\Risk_P(\mathcal A(S))\le\Risk^*_{P,\Hc}+\varepsilon$
+\cite{Valiant1984}, \cite[Chapter~3]{ShalevShwartzBenDavid2014}.
+\textup{(f)} In binary classification, $P$ is \emph{realizable} by $\Hc$ if $\Risk_P(h^\circ)=0$ for
+some $h^\circ\in\Hc$, and $\Hc$ is \emph{PAC learnable} if the requirement of (e) holds for all
+realizable $P$.
+\textup{(g)} With $\ell$ as in (e), $\Hc$ has the \emph{uniform convergence property} if there is
+$N^{\mathrm{UC}}_\Hc\colon(0,1)^2\to\N$ such that for all $\varepsilon,\delta\in(0,1)$, all
+$P\in\Pc(\Zc)$ and all $N\ge N^{\mathrm{UC}}_\Hc(\varepsilon,\delta)$, with probability at least
+$1-\delta$, $\sup_{h\in\Hc}\abs{\eRisk_N(h)-\Risk_P(h)}\le\varepsilon$.
+The \emph{sample complexities} are defined pointwise: for $\varepsilon,\delta\in(0,1)$,
+$N_\Hc(\varepsilon,\delta)$ is the least $N_0$ for which some learner (which may depend on
+$\varepsilon,\delta$) meets the requirement of (e), or of (f) in the realizable case, at accuracy
+$\varepsilon$ and confidence $\delta$ for all $N\ge N_0$, and $N^{\mathrm{UC}}_\Hc(\varepsilon,\delta)$ is
+the least $N_0$ for which the requirement of (g) holds for all $N\ge N_0$ \cite[Chapters~3
+and~4]{ShalevShwartzBenDavid2014}.
 \end{definition}
 
 In the notation of \FP{}, the target $\Df$ is the label $Y$ (or, without labels, the observation
@@ -451,47 +470,29 @@ $\Risk_P(\mathcal A(S))\le\eRisk_N(\mathcal A(S))+\Delta_N\le\eRisk_N(h)+\rho+\D
 
 The approximation error depends only on $\Hc$ and $P$, the estimation error on the amount of data
 and the complexity of $\Hc$, and the optimization error on the algorithm; Sections~\ref{sec:obscnn}
-and~\ref{sec:highdim} bound the first for networks and kernels, the present section the second, and
-Section~\ref{sec:config} the third.
-
-\begin{definition}[PAC learnability and uniform convergence]\label{def:prelim:pac}
-Let $\Hc$ be a hypothesis class and $\ell$ a loss with values in $[0,1]$.
-\textup{(a)} $\Hc$ is \emph{agnostic PAC learnable} if there are a function
-$N_{\Hc}\colon(0,1)^2\to\N$ and a learner $\mathcal A$ such that for all $\varepsilon,\delta\in(0,1)$,
-every $P\in\Pc(\Zc)$ and every $N\ge N_\Hc(\varepsilon,\delta)$, with probability at least
-$1-\delta$, $\Risk_P(\mathcal A(S))\le\Risk^*_{P,\Hc}+\varepsilon$ \cite{Valiant1984},
-\cite[Chapter~3]{ShalevShwartzBenDavid2014}.
-\textup{(b)} In binary classification, $P$ is \emph{realizable} by $\Hc$ if $\Risk_P(h^\circ)=0$ for
-some $h^\circ\in\Hc$, and $\Hc$ is \emph{PAC learnable} if (a) holds for all realizable $P$.
-\textup{(c)} $\Hc$ has the \emph{uniform convergence property} if there is
-$N^{\mathrm{UC}}_\Hc\colon(0,1)^2\to\N$ such that for all $\varepsilon,\delta$, all $P$ and all
-$N\ge N^{\mathrm{UC}}_\Hc(\varepsilon,\delta)$, with probability at least $1-\delta$,
-$\sup_{h\in\Hc}\abs{\eRisk_N(h)-\Risk_P(h)}\le\varepsilon$.
-The \emph{sample complexities} are defined pointwise: for $\varepsilon,\delta\in(0,1)$,
-$N_\Hc(\varepsilon,\delta)$ is the least $N_0$ for which some learner (which may depend on
-$\varepsilon,\delta$) meets the requirement of (a), or of (b) in the realizable case, at accuracy
-$\varepsilon$ and confidence $\delta$ for all $N\ge N_0$, and $N^{\mathrm{UC}}_\Hc(\varepsilon,\delta)$ is
-the least $N_0$ for which the requirement of (c) holds for all $N\ge N_0$ \cite[Chapters~3
-and~4]{ShalevShwartzBenDavid2014}.
-\end{definition}
+and~\ref{sec:highdim} treat the first for networks and kernels (Theorems~\ref{thm:obscnn:universal},
+\ref{thm:obscnn:depth} and~\ref{thm:highdim:rff}), the present section bounds the second, and
+Section~\ref{sec:config} the third (Theorem~\ref{thm:config:sgd}).
 
 \begin{remark}[Online and offline learning; preconception as inductive bias]\label{rem:prelim:online}
 \emph{``Learning may occur online or offline, and the assumption of data availability is
 essential.''} \cite[p.~4]{FP}: offline learning uses a sample available at once, drawn from the
 distribution about which one wishes to learn (the ``assumption of data availability''); online
 learning is sequential prediction with regret guarantees and without distributional assumptions
-(Section~\ref{sec:oagsi}). The cycle ``observes, learns, observes, learns'' is a sequence of learners
-$\mathcal A_N$ on growing samples, stopped by a data-dependent rule, and active learning when the
-learner chooses what to observe (Section~\ref{sec:lenses}). The ``preconception of the relation between
+(Theorems~\ref{thm:oagsi:experts} and~\ref{thm:oagsi:dominance}). The cycle ``observes, learns,
+observes, learns'' is a sequence of learners $\mathcal A_N$ on growing samples, stopped by a
+data-dependent rule (Proposition~\ref{prop:lenses:adaptive}), and active learning when the learner
+chooses what to observe (Theorem~\ref{thm:lenses:active}). The ``preconception of the relation between
 target and relevant features'' is a prior on the world state in \cite[Definition~2.35]{FF2}; by
 \cite[Proposition~2.38]{FF2} a feature selected on the data on which it is tested gives a test whose
 rejection probability under the null hypothesis is at least the nominal level $\alpha$, and equals
 $1-(1-\alpha)^k$ for $k$ independent candidate features ($0.64$ for $k=20$, $\alpha=0.05$), while a
 feature selected beforehand keeps the level. In learning-theoretic terms the preconception is the
 \emph{inductive bias}, the class $\Hc$ (or a prior over it) fixed before the data are seen; the
-guarantees of this section hold for such a class, and a class selected after seeing the data must be
-covered by a union bound over all classes that could have been selected (Occam bounds,
-Section~\ref{sec:oagsi}).
+guarantees of this section hold for such a class, and for a class selected after seeing the data
+they hold after a union bound over all classes that could have been selected, weighted by a prior or a
+description length (the Occam bound of Theorem~\ref{thm:oagsi:occam}, whose part (a) reduces to
+Theorem~\ref{thm:prelim:finite}(a) for a code of uniform length, up to rounding of that length).
 \end{remark}
 
 \Para{\thesection.3. Concentration toolkit.} The probabilistic tools are those of
@@ -547,9 +548,9 @@ $t=\sigma\sqrt{2(d\log5+\log(1/\delta))}$.
 \end{proof}
 
 \begin{theorem}[Matrix Bernstein inequality; {\cite[Chapter~6]{Tropp2015}}]\label{thm:prelim:matrixbernstein}
-Let $S_1,\dots,S_n$ be independent random matrices in $\R^{d_1\times d_2}$ with $\E S_k=0$ and
-$\norm{S_k}\le L$ almost surely (operator norm), let $Z=\sum_kS_k$ and $v(Z)=\max\big(\norm{\sum_k\E
-S_kS_k^\top},\norm{\sum_k\E S_k^\top S_k}\big)$. Then for all $t\ge0$,
+Let $M_1,\dots,M_m$ be independent random matrices in $\R^{d_1\times d_2}$ with $\E M_k=0$ and
+$\norm{M_k}\le L$ almost surely (operator norm), let $Z=\sum_kM_k$ and $v(Z)=\max\big(\norm{\sum_k\E
+M_kM_k^\top},\allowbreak\norm{\sum_k\E M_k^\top M_k}\big)$. Then for all $t\ge0$,
 \begin{equation}\label{eq:prelim:matrixbernstein}
 \Prob(\norm Z\ge t)\le(d_1+d_2)\exp\Big(\frac{-t^2/2}{v(Z)+Lt/3}\Big).
 \end{equation}
@@ -603,8 +604,10 @@ not at all, so $\abs\Hc=3^{20}+1=3\,486\,784\,402$ and $\log\abs\Hc=21.972$. For
 and $\delta=0.01$, Theorem~\ref{thm:prelim:finite}(a) shows that $N=532$ realizable examples
 suffice ($(21.972+4.605)/0.05=531.55$), while in the agnostic case the uniform deviation
 \eqref{eq:prelim:finiteagn} is at most $0.05$ from $N=5455$ examples on and the excess risk of ERM is
-at most $0.05$ from $N=21\,817$ on. The ratio between the two regimes is of order $1/\varepsilon$:
-noise in the labels costs a factor $1/\varepsilon$ in data.
+at most $0.05$ from $N=21\,817$ on. The ratio between the two bounds is of order $1/\varepsilon$:
+noise in the labels costs a factor $1/\varepsilon$ in data, and by Theorem~\ref{thm:prelim:vc}(c) this
+factor between the agnostic and the realizable sample complexities is intrinsic for classes of finite
+VC dimension $d\ge2$.
 \end{example}
 
 \Para{\thesection.5. Shattering and the Vapnik--Chervonenkis dimension.} Infinite classes are
@@ -772,7 +775,8 @@ because $-\epsilon$ has the law of $\epsilon$. The second claim follows by excha
 and $S'$ in the same computation.
 \end{proof}
 
-The same statement for classes parametrized continuously by a separable metric space is
+The same statement for $[0,b]$-valued classes $\{h_w:w\in\mathcal W\}$ parametrized by a separable
+metric space $\mathcal W$, with $w\mapsto h_w(z)$ continuous for every $z$, is
 \cite[Lemma~3.30(a)]{FF1}.
 
 \begin{theorem}[Uniform deviation via Rademacher complexity]\label{thm:prelim:rademacher}
@@ -846,7 +850,7 @@ PAC learnable; (v) $\Hc$ is PAC learnable.
 $c_0\in(0,1)$ such that, if $1\le d=\VC(\Hc)<\infty$, then for all $\varepsilon,\delta\in(0,c_0)$:
 $N^{\mathrm{UC}}_\Hc(\varepsilon,\delta)$ and the agnostic sample complexity
 $N_\Hc(\varepsilon,\delta)$ lie between $(d+\log(1/\delta))/(C\varepsilon^2)$ and
-$C(d+\log(1/\delta))/\varepsilon^2$, the upper bound being attained by every ERM; in the realizable
+$C(d+\log(1/\delta))/\varepsilon^2$, the upper bound being achieved by every ERM; in the realizable
 case every ERM achieves accuracy $\varepsilon$ and confidence $\delta$ from
 $C(d\log(1/\varepsilon)+\log(1/\delta))/\varepsilon$ examples on, the realizable sample complexity is at
 most $C(d+\log(1/\delta))/\varepsilon$ (attained by a learner that is not an ERM in general), and if
@@ -870,11 +874,12 @@ and, in the realizable case, Hanneke's construction \cite{Hanneke2016}; the lowe
 \cite{EhrenfeuchtHaussler1989} for the realizable case and in \cite{ShalevShwartzBenDavid2014} for the
 agnostic case, and the lower bound for $N^{\mathrm{UC}}_\Hc$ follows from $N_\Hc(\varepsilon,\delta)\le
 N^{\mathrm{UC}}_\Hc(\varepsilon/2,\delta)$, shown in (b). The restriction $\varepsilon<c_0$ cannot be
-dropped from the bound for ERMs, whose right side tends to $C\log(1/\delta)$ as $\varepsilon\to1$: for
-$\Xc=\N$, the countable class $\Hc=\{0\}\cup\{\ind_{\Xc\setminus A}\colon\abs A\le d-1\}$ of VC dimension
-$d$, labels $0$ and $P_X$ uniform on $\{1,\dots,M\}$ with $M>(d-1)/(1-\varepsilon)$, the hypothesis
-$\ind_{\Xc\setminus\{X_1,\dots,X_N\}}$ is an ERM whenever $N\le d-1$, and its risk is at least
-$1-(d-1)/M>\varepsilon$.
+dropped from the realizable bound for ERMs, whose right side tends to $C\log(1/\delta)$ as
+$\varepsilon\to1$: for $\Xc=\N$, the countable class $\Hc=\{0\}\cup\{\ind_{\Xc\setminus A}\colon\abs
+A\le d-1\}$ of VC dimension $d$, labels $0$ and $P_X$ uniform on $\{1,\dots,M\}$ with
+$M>(d-1)/(1-\varepsilon)$, the hypothesis $\ind_{\Xc\setminus\{X_1,\dots,X_N\}}$ is an ERM whenever
+$N\le d-1$, and its risk is at least $1-(d-1)/M>\varepsilon$; if $d>1+C\log(1/\delta)$, the bound is
+below $d-1$ for all $\varepsilon$ close to $1$, so $N=d-1$ examples would have to suffice.
 \end{proof}
 
 \begin{example}[Halfspaces in dimension ten]\label{ex:prelim:halfspaces}
@@ -882,13 +887,16 @@ For affine halfspaces in $\R^{10}$ ($d=11$), $N=10^4$ and $\delta=0.05$, Corolla
 gives $\Rad_N(\mathcal L_\Hc)\le\sqrt{22\log(e\cdot10^4/11)/10^4}=0.1311$, and \eqref{eq:prelim:vcbound}
 gives the uniform deviation $0.2758$; the right side of \eqref{eq:prelim:vcbound} falls below $0.05$
 from $N=443\,978$ on. These constants are pessimistic, but the required sample size grows only
-linearly with the dimension.
+linearly with the dimension: the first term of \eqref{eq:prelim:vcbound} depends on $N$ and $d$ only
+through $N/d$, and the second does not depend on $d$.
 \end{example}
 
 \begin{proposition}[Contraction; \cite{LedouxTalagrand1991}]\label{prop:prelim:contraction}
-If $T\subseteq\R^N$ is bounded and $\phi_1,\dots,\phi_N\colon\R\to\R$ are $L$-Lipschitz, then
-$\E\sup_{t\in T}\sum_i\epsilon_i\phi_i(t_i)\le L\,\E\sup_{t\in T}\sum_i\epsilon_it_i$. This form is
-proved in \cite[Lemma~3.30(b)]{FF1}; we do not reproduce the proof.
+Let $T\subseteq\R^N$ be bounded and, for $i\le N$, let $\phi_i$ be a real function that is
+$L$-Lipschitz on a set containing the $i$-th coordinates $\{t_i:t\in T\}$ of the points of $T$. Then
+$\E\sup_{t\in T}\sum_i\epsilon_i\phi_i(t_i)\le L\,\E\sup_{t\in T}\sum_i\epsilon_it_i$. This is
+\cite[Lemma~3.30(b)]{FF1}, a form of the contraction principle of \cite[Chapter~4]{LedouxTalagrand1991};
+we do not reproduce the proof.
 \end{proposition}
 
 \begin{corollary}[Margin bound; \cite{KoltchinskiiPanchenko2002,BartlettMendelson2002}]\label{cor:prelim:margin}
@@ -1059,20 +1067,24 @@ probability at least $0.99$. For laws realizable by a conjunction of the first $
 the class $\Hc_1$ of these ($\abs{\Hc_1}=3^{10}+1$) gives $0.0156$, and (c) for $\Hc_1\subseteq\Hc_2=\Hc$
 with $w_1=w_2=\frac12$ gives $\varepsilon_1=0.0163$ without knowing that the law is of this kind
 ($\varepsilon_2=0.0273$ for the others): not knowing the setting costs $\log2/N=0.0007$. Part (c) is the
-realizable form of structural risk minimization \cite{Vapnik1998}, the weighted union bound applied to
-hold-out selection in \eqref{eq:config:holdout}; Theorem~\ref{thm:oagsi:occam} pays the weight per
-hypothesis instead of per class.
+realizable form of structural risk minimization \cite{Vapnik1998}; the same weighted union bound
+justifies the penalized hold-out choice stated after \eqref{eq:config:holdout} in
+Section~\ref{sec:config}, and Theorem~\ref{thm:oagsi:occam} pays the weight per hypothesis instead of
+per class.
 
 \begin{remark}[Inductive bias and the grand theorizer]\label{rem:prelim:theorizer}
 Theorem~\ref{thm:prelim:nfl} is the learning-theoretic form of the averaging arguments of Wolpert
 \cite{Wolpert1996}: averaged over all targets, every learner is as good as every other off the
 sample. A ``grand theorizer'' must therefore carry an inductive bias, the ``preconception'' of
 \cite[p.~4]{FP}: a restriction of the class (Theorem~\ref{thm:prelim:vc},
-Corollary~\ref{cor:prelim:setting}) or a prior that favours some hypotheses (the Occam and PAC-Bayes
-bounds of Theorems~\ref{thm:oagsi:occam} and~\ref{thm:oagsi:pacbayes}, Solomonoff induction,
-Theorem~\ref{thm:oagsi:solomonoff}, and the AIXI agent of Hutter \cite{Hutter2005}). Section~\ref{sec:oagsi} formalizes the plan of \FP{} towards omni-observant
-intelligence as universal prediction with such a prior, where universality costs an additive
-complexity term instead of being impossible.
+Corollary~\ref{cor:prelim:setting}) or a prior that favours some hypotheses (a prior on a countable
+class of environments, Definition~\ref{def:oagsi:mixture}; the Occam and PAC-Bayes bounds of
+Theorems~\ref{thm:oagsi:occam} and~\ref{thm:oagsi:pacbayes}; Solomonoff induction,
+Theorem~\ref{thm:oagsi:solomonoff}; and the AIXI agent of Hutter \cite{Hutter2005},
+Definition~\ref{def:oagsi:aixi}). Section~\ref{sec:oagsi} formalizes the plan of \FP{} towards
+omni-observant intelligence as universal prediction with such a prior, where universality costs the
+additive complexity term $\log(1/w_\nu)$ in the cumulative logarithmic loss
+(Theorem~\ref{thm:oagsi:dominance}) instead of being impossible.
 \end{remark}
 
 \Para{\thesection.9. Minimax lower bounds.} Upper bounds say what a learner achieves; lower bounds
@@ -1409,11 +1421,11 @@ tuples have timestamp $\preceq\tau$, and a last one would require $a\preceq b$ o
 
 \begin{proposition}[Nearest-neighbour join on the line, not in the plane]\label{prop:prelim:nnjoin}
 \textup{(a)} Let $\mathbb T=\R$ with the metric $\abs{\tau-\tau'}$, $R$ with $m$ tuples and $S$ with
-$n\ge1$ tuples. The nearest-neighbour join, which assigns to $r\in R$ a tuple of $S$ minimizing
-$\abs{t(s)-t(r)}$ (ties in favour of the earlier tuple), is computed with $O((m+n)\log(m+n))$ comparisons
-and arithmetic operations: sort $R$ and $S$ by mergesort, run Algorithm~\ref{alg:prelim:asof}, and
-compare for each $r_i$ the predecessor $s_{j^*(i)}$ (if $j^*(i)\ge1$) with the successor $s_{j^*(i)+1}$
-(if $j^*(i)<n$).
+$n\ge1$ tuples. The nearest-neighbour join, which assigns to every $r\in R$ a tuple of $S$ minimizing
+$\abs{t(s)-t(r)}$, is computed with $O((m+n)\log(m+n))$ comparisons and arithmetic operations: sort $R$
+and $S$ by mergesort, run Algorithm~\ref{alg:prelim:asof}, and compare for each $r_i$ the predecessor
+$s_{j^*(i)}$ (if $j^*(i)\ge1$) with the successor $s_{j^*(i)+1}$ (if $j^*(i)<n$), keeping the closer one
+and the predecessor in case of equal distances.
 \textup{(b)} Let $\mathbb T=\R^d$, $d\ge2$, with the Euclidean metric, and let $\preceq$ be any total
 order on $\R^d$. There are a set $S$ of three locations and a query location $x\notin S$ whose nearest
 point in $S$ is unique and is neither the $\preceq$-predecessor nor the $\preceq$-successor of $x$ in
@@ -1465,12 +1477,12 @@ Theorem~\ref{thm:prelim:asof}(a) gives the count. (b) Reflexivity, antisymmetry 
 transitivity hold coordinatewise, and $(\max(t,t'),\max(l,l'))$ is an upper bound of $(t,l)$ and
 $(t',l')$. The two timestamps are incomparable, since $(t_1,l_2)\preceq(t_2,l_1)$ would need $l_2\le l_1$
 and $(t_2,l_1)\preceq(t_1,l_2)$ would need $t_2\le t_1$; both are $\preceq\tau$, and
-Proposition~\ref{prop:prelim:order}(b) applies. (c) The map $\varphi(t,l)=(ct,l)$ is a bijection of
-$\R\times\R^{d_L}$ onto $\R^{1+d_L}$ with $\norm{\varphi(z)-\varphi(z')}=\varrho_c(z,z')$. For a total order
-$\preceq$ on $\R\times\R^{d_L}$ let $x\preceq'y$ if $\varphi^{-1}(x)\preceq\varphi^{-1}(y)$, a total order on
-$\R^{1+d_L}$. Proposition~\ref{prop:prelim:nnjoin}(b) with $d=1+d_L\ge2$ gives three points and a query
-for $\preceq'$, and their images under $\varphi^{-1}$ have the claimed property, as $\varphi^{-1}$
-preserves distances and, by construction, the order.
+Proposition~\ref{prop:prelim:order}(b) applies. (c) The map $\iota_c(t,l)=(ct,l)$ is a bijection of
+$\R\times\R^{d_L}$ onto $\R^{1+d_L}$ with $\norm{\iota_c(z)-\iota_c(z')}=\varrho_c(z,z')$. For a total
+order $\preceq$ on $\R\times\R^{d_L}$ let $x\preceq'y$ if $\iota_c^{-1}(x)\preceq\iota_c^{-1}(y)$, a total
+order on $\R^{1+d_L}$. Proposition~\ref{prop:prelim:nnjoin}(b) with $d=1+d_L\ge2$ gives three points and
+a query for $\preceq'$, and their images under $\iota_c^{-1}$ have the claimed property, as
+$\iota_c^{-1}$ preserves distances and, by construction, the order.
 \end{proof}
 
 Synchronization over a combined index thus needs a new specification, a total order chosen for the
@@ -1491,7 +1503,7 @@ Let $(X_t)_{t\in\Z}$ be weakly stationary with autocovariance $\gamma_X$ satisfy
 \gamma_X(0)$ for $h\ne0$, let $(\varepsilon_t)_{t\in\Z}$ be square integrable with
 $\Cov(\varepsilon_t,X_u)=0$ for all $t,u$, and let $Y_t=X_{t-\tau}+\varepsilon_t$ with an unknown delay
 $\tau\in\Z$. \textup{(a)} $c(h)=\Cov(Y_t,X_{t-h})=\gamma_X(h-\tau)$ does not depend on $t$, and $\tau$ is its
-unique maximizer. \textup{(b)} If $\abs\tau\le H$ and $\hat c_N(h)\to c(h)$ in probability for every
+unique maximizer. \textup{(b)} If $H\in\N$, $\abs\tau\le H$ and $\hat c_N(h)\to c(h)$ in probability for every
 $\abs h\le H$, then every maximizer $\hat\tau_N$ of $\hat c_N$ over $\{-H,\dots,H\}$ satisfies
 $\Prob(\hat\tau_N\ne\tau)\to0$. \textup{(c)} The condition on $\gamma_X$ cannot be dropped: for
 $X_t=A\cos(\pi t/2)+B\sin(\pi t/2)$ with uncorrelated centred $A,B$ of variance $1$, $\gamma_X(h)=
@@ -1505,6 +1517,12 @@ $\max_{\abs h\le H}\abs{\hat c_N(h)-c(h)}<\Delta/2$, whose probability tends to 
 \Delta/2\ge c(h)+\Delta/2>\hat c_N(h)$ for all $h\ne\tau$. (c) $\Cov(X_t,X_{t+h})=\cos(\pi t/2)\cos(\pi(t+h)/2)
 +\sin(\pi t/2)\sin(\pi(t+h)/2)=\cos(\pi h/2)$, so $c(\tau+4k)=c(\tau)$ for all $k\in\Z$.
 \end{proof}
+
+For two records of a stationary Ornstein--Uhlenbeck process in continuous time, the identification of
+the delay by the cross-covariance function is \cite[Proposition~5.22(c)]{FF2}, read as a statement on
+synchronization in \cite[Remark~1.60(a)]{FF2}; part (a) extends it to every weakly stationary series
+whose autocovariance is maximal only at lag $0$, observed with additive noise uncorrelated with it,
+and part (c) shows that the extension cannot drop this condition.
 
 \begin{definition}[Dynamic time warping; \cite{SakoeChiba1978}]\label{def:prelim:dtw}
 Let $x=(x_1,\dots,x_m)$ and $y=(y_1,\dots,y_n)$ be sequences in a set $\mathcal U$ and
@@ -1730,8 +1748,10 @@ minimum $12$), $39$ and $70$.
 \emph{``The links in every intralink-vertex are the datasets, and every intralink-vertex in generated
 by their respective aspect of deployment in Data-space. Start rudimentarily with 5 nodes.''} and
 \emph{``One obvious generalization lies in DL-StarSystems of the n'th order, representable by a nomplete
-bidirectional graph with n vertices.''} \cite[p.~16]{FP}. The maps between nodes are learned in
-Section~\ref{sec:star} and aggregated in Section~\ref{sec:count}; here we fix the nodes.
+bidirectional graph with n vertices.''} \cite[p.~16]{FP}. The paths between nodes and the maps
+composed along them are treated in Section~\ref{sec:star} (Proposition~\ref{prop:star:paths},
+Theorem~\ref{thm:star:pathtracing}), and the aggregation of learners over many nodes in
+Section~\ref{sec:count} (Theorem~\ref{thm:count:fedavg}); here we fix the nodes.
 
 \begin{definition}[Data-node system; regimes of the node count and of the dimension]\label{def:prelim:nodes}
 A \emph{data-node system} is a set $V$ of \emph{data-nodes}, with \emph{node count} $n=\abs V\in\N\cup
@@ -1861,10 +1881,14 @@ one location coordinate, no total order reduces the nearest-neighbour join to so
 (0,\infty]$, the bound \eqref{eq:prelim:vcbound} for halfspaces tends to $2\sqrt{2\gamma\log(e/\gamma)}>0$
 if $\gamma\le1$ and does not apply if $\gamma>1$, and the minimax risk of the Gaussian mean is at least
 $0.165\,\sigma^2d/N$, whose limit $0.165\,\sigma^2\gamma$ is positive (infinite if $\gamma=\infty$), so consistency
-requires structure such as sparsity or low rank (Section~\ref{sec:highdim}); the matrix Bernstein
+requires structure such as sparsity or low rank (Theorems~\ref{thm:lenses:nsp}
+and~\ref{thm:highdim:completion}); the matrix Bernstein
 inequality pays only $\log(d_1+d_2)$ (Theorem~\ref{thm:prelim:matrixbernstein}), for conditionally
-independent fields $L_0$ needs $K$ field weights, not $2^K$ values of $R$, and dynamic
-time warping with a norm on $\R^d$ as local cost takes $O(mnd)$ operations. In regime (D3) the unit ball has infinite covering numbers \cite[Proposition~9.5]{FF1}
+independent fields the likelihood ratio $R$ of $L_0$ is determined by $2K$ field weights, an
+agreement and a disagreement weight per field (Example~\ref{ex:prelim:fs}), not by $2^K$ separate
+values, and dynamic time warping of sequences in
+$\R^d$ with a norm as local cost takes $O(d)$ operations for each cell of the recursion
+\eqref{eq:prelim:dtw}. In regime (D3) the unit ball has infinite covering numbers \cite[Proposition~9.5]{FF1}
 and the halfspaces have infinite VC dimension, so no learner has a uniform guarantee over them
 (Corollary~\ref{cor:prelim:nfl}); norm-bounded linear predictors keep Rademacher complexity at most
 $B'R/\sqrt N$ (Corollary~\ref{cor:prelim:margin}), stability bounds

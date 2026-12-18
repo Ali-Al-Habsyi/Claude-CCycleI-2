@@ -22,7 +22,7 @@ sharpest level and of the largest scale; a grand theorizer, a grand observer.''}
 An earlier sentence of that page, in which the Outline of the project, specified at a web address,
 \emph{``serves to found all that the below is part of, and guarantees monetary flow''}
 \cite[p.~1]{FP}, concerns the foundation and the funding of the project; it has no mathematical
-content and is not formalized (compare Remark~\ref{rem:prelim:notformalized}).
+content and is not formalized (Remark~\ref{rem:prelim:notformalized}(d)).
 Observation is selective: \emph{``Navigation through observables may be translated to plain terms
 as 'knowing where to look over all things that can be seen', 'zooming in', 'varying telescope
 orientation', 'shifting microscope sample'.''} and \emph{``Note that navigation through observables
@@ -404,12 +404,14 @@ $e_{t-1}$ for $t\ge2$, and $\nu(e_t\mid h_{<t}a_t)=P(s_{t+1}\mid s_t,a_t)$ if th
 equals $r(s_t,a_t)$, and $0$ otherwise. AI$\xi$ over a
 finite class of such MDPs with prior $w$ is therefore the Bayes-optimal walker when the MDP is drawn
 from $w$; the computable learners of Section~\ref{sec:walker} are its tractable counterparts, with
-frequentist guarantees that hold for every finite MDP: optimistic
-exploration has regret $\tilde O(H\sqrt{\abs\Sp\abs\Ac T})$, up to lower-order terms, over $K$ episodes
-of length $H$, $T=KH$ (Theorem~\ref{thm:walker:ucbvi}), and with a generative model of the order of
+frequentist guarantees that hold for every finite MDP: with known rewards and a kernel that does not
+depend on the step, optimistic exploration has, with probability at least $1-\delta$, regret $\tilde
+O(H\sqrt{\abs\Sp\abs\Ac T})$ up to a lower-order term over $K$ episodes of length $H$, $T=KH$
+(Theorem~\ref{thm:walker:ucbvi}), and with a generative model of the order of
 $\varepsilon^{-2}(1-\gamma)^{-6}\log(\abs\Sp\abs\Ac/\delta)$ successors of every state--action pair
-suffice for an $\varepsilon$-optimal policy, whereas of the order of $\varepsilon^{-2}(1-\gamma)^{-3}$
-are necessary on some MDPs (Theorem~\ref{thm:walker:generative}).
+suffice for an $\varepsilon$-optimal policy with probability at least $1-\delta$, whereas, for
+$\gamma\ge\frac34$, $\delta<\frac12$ and small $\varepsilon$, of the order of
+$\varepsilon^{-2}(1-\gamma)^{-3}$ are necessary on some MDPs (Theorem~\ref{thm:walker:generative}).
 
 The basic inequality of universal prediction holds on every individual data sequence, whatever rule
 chose the lenses.
@@ -780,8 +782,13 @@ and $T$ in advance.
 For convex losses $f_t$ on a closed convex set of diameter $R$ with subgradients of norm at most $G$,
 projected online gradient descent with step size $R/(G\sqrt T)$ has regret at most $RG\sqrt T$
 against every fixed point of the set (Theorem~\ref{thm:config:sgd}(a), \cite{Zinkevich2003}); we do
-not repeat the proof. Algorithm~\ref{alg:oagsi:ewa} is online mirror descent on the simplex with the
-negative entropy as regularizer, and the general theory of online convex optimization is developed
+not repeat the proof. The normalized weights $\pi_{t+1}=(\pi_{k,t+1})_k$ of
+Algorithm~\ref{alg:oagsi:ewa} minimize $\eta\sum_k\pi_kL_{k,t}+\sum_k\pi_k\log\pi_k$ over the simplex,
+since this objective equals $\KL(\pi\Vert\pi_{t+1})-\log\sum_ke^{-\eta L_{k,t}}$; for the linear
+losses $\pi\mapsto\sum_k\pi_k\ell(f_{k,t},y_t)$ of the proof of Theorem~\ref{thm:oagsi:experts}(b) the
+algorithm is therefore follow-the-regularized-leader, equivalently online mirror descent, on the
+simplex with the negative entropy as regularizer, and the general theory of online convex
+optimization is developed
 in \cite{ShalevShwartz2012,Hazan2016,Orabona2019}. The bibliography of \FP{} lists the
 comprehensive survey of online learning by Hoi, Sahoo, Lu and Zhao \cite{Hoi2021}.
 \end{remark}
@@ -941,7 +948,9 @@ $(\kappa,\varrho)$: $\kappa$ maps every finite sample $S=((x_1,y_1),\dots,(x_N,y
 realizable by $\Hc$ to an index set $\kappa(S)\subseteq[N]$ with $\abs{\kappa(S)}\le k$, and
 $\varrho$ maps every finite sequence of labelled examples to a classifier, such that
 $\varrho(S_{\kappa(S)})$ is consistent with $S$, where $S_I$ denotes the subsequence of $S$ indexed
-by $I$ in increasing order. We assume that $(s,x)\mapsto\varrho(s)(x)$ is measurable.
+by $I$ in increasing order. We assume that $(s,x)\mapsto\varrho(s)(x)$ is measurable and that, for
+every $h\in\Hc$ and every $N$, the map $\kappa$ is measurable on the set of samples of size $N$ that
+are consistent with $h$.
 \end{definition}
 
 \begin{theorem}[Generalization of sample compression; Floyd and Warmuth \cite{FloydWarmuth1995}]\label{thm:oagsi:compression}
@@ -1499,7 +1508,7 @@ finite.
 control coordinator''} with \emph{``Continuous observer interpreter readjustment''}
 \cite[p.~14]{FP}. Several walkers acting in one world form a Markov game
 (Definition~\ref{def:walker:markovgame}), and a team under a central coordinator is a single MDP over
-the joint actions (Section~\ref{sec:walker}). A coordinator who sees all readings and chooses all
+the joint actions, as noted after that definition. A coordinator who sees all readings and chooses all
 lenses makes the team a single observer with product lenses, whose total information is bounded by
 the prior entropy independently of the number of observers \cite[Corollary~11.46]{FF2}. The
 coordinator who aggregates the data of $n$ nodes by a protocol (Definition~\ref{def:count:protocol}),
@@ -1663,8 +1672,8 @@ In both instances Algorithm~\ref{alg:oagsi:budgeted} is optimal: in the first it
 $\{b\}$ through the best single lens, in the second the ratio rule takes $d_1,\dots,d_m$. In the
 gain-alone instance discussed after \cite[Theorem~13.18]{FF2} the rule by largest gain keeps the
 fixed fraction $1.2/5$ of the optimum; here each half alone keeps a fraction that tends to $0$ as
-$k$ or $m$ grows. Neither instance has unit costs, and the guarantee $1-(1-1/n)^n$ of the greedy rule
-for sets of at most $n$ elements \cite[Theorem~10.28]{FF2} does not apply to them.
+$k$ or $m$ grows. Neither instance has unit costs, and the guarantee $1-(1-1/q)^q$ of the greedy rule
+for sets of at most $q$ elements \cite[Theorem~10.28]{FF2} does not apply to them.
 \end{example}
 
 The combination of the cost-benefit greedy rule with the best single element goes back to Khuller,
@@ -1812,7 +1821,8 @@ universal mixture, with at least two percepts, along any fixed computable sequen
 \cite[Theorem~11.43(b), (c) and Corollary~11.44]{FF2}.
 \item[(b)] In Hutter's agent setting with at least
 two actions and rewards $0$ and $1$ available, for every computable policy $\pi$ there is a computable
-deterministic environment $\mu_\pi$ such that, for every discount and every history,
+deterministic environment $\mu_\pi$ such that, for every discount and every history, the values
+normalized by the total remaining discount satisfy
 $V^\ast_{\mu_\pi}=1$ and $V^\pi_{\mu_\pi}\le\frac1{\abs\Ac}+\frac14\le\frac34$. Consequently no policy
 that is asymptotically optimal in mean on a class containing all computable deterministic
 environments is computable \cite[Theorem~11.33 and Corollary~11.34]{FF1}.
@@ -1867,7 +1877,8 @@ each case being characterized by combinatorial parameters of the class; Devroye,
 arbitrarily slowly, even when the Bayes risk is zero. Proposition~\ref{prop:oagsi:learningcurve}(c)
 exhibits the mechanism on a countable domain: the exponent $\alpha/(1+\alpha)$ tends to $0$ with the
 tail exponent $\alpha$. Computational limits of learning, such as the hardness of proper learning,
-are presented with P versus NP in Section~\ref{sec:millennium}.
+are presented with P versus NP in Theorem~\ref{thm:millennium:rp} and
+Remark~\ref{rem:millennium:hardness}.
 
 \Para{\thesection.13. OAGSI as universal learning from data.} The \emph{``Momentary Order of
 Script-Coverage''} \cite[p.~28]{FP} begins with Hutter's universal intelligence and ends with
@@ -1961,8 +1972,11 @@ of $t$, $\tau$, $\abs\nu$ and $T$, the smallest worst-case excess $\sup_{x_{1:T}
 achievable by a predictor $\rho$ computable within time $\tau$, and in particular the pairs
 $(t,\tau)$ for which an excess $O(\abs\nu+\log T)$ is achievable uniformly in $\nu\in\Mc_t$. By
 Theorem~\ref{thm:oagsi:diag}(a), $\rho$ is not universal for any class that contains the point mass
-of its own diagonal sequence, which is computable with resources slightly larger than those of
-$\rho$.
+of its own diagonal sequence $x^\circ$. The first $j$ terms of $x^\circ$ are obtained from $j$ calls
+of the algorithm for $\rho$, on inputs $(y,k)$ with $\abs y+k\le2j+1$, so that this point mass lies
+in $\Mc_t$ whenever $t(j)$ exceeds, for every $j$, the time of these calls and of the bookkeeping,
+about $j\,\tau(2j+1)$ for nondecreasing $\tau$; the question thus concerns time bounds $t$ that grow
+more slowly than this.
 \end{problem}
 
 \begin{problem}[Research aim: fixed-budget exponents of adaptive omni-observance]\label{prob:oagsi:budgetexp}
@@ -2000,18 +2014,20 @@ or an observer, and let $d$ be the dimension of the records.
 $\log n$ against the best node on every sequence (Theorem~\ref{thm:oagsi:dominance}(c)), and so
 does the coordinator that pools $n$ forecasts linearly with posterior weights
 (Proposition~\ref{prop:oagsi:pool}(c)). Exponential weights over $n\ge2$ forecasters with losses
-in $[0,1]$ that are convex in the forecast have regret at most
+in $[0,1]$ that are convex in the forecast, with $\eta=\sqrt{8\log n/T}$, have regret at most
 $\sqrt{(T/2)\log n}$ (Theorem~\ref{thm:oagsi:experts}(a)). Observers of capacity at most $C$ reading
 in parallel need at least $((1-\delta)\log M-\log2)/(nC)$ rounds to identify one of $M$ hypotheses
-(Theorem~\ref{thm:oagsi:budget}(d)).
+with error probability at most $\delta$ (Theorem~\ref{thm:oagsi:budget}(d)).
 
 (R2) \emph{Arbitrary $n$.} These bounds are explicit and hold for every $n$: prediction pays
 logarithmically in the count, while the number of rounds can decrease at most linearly in it. For
 $T=10^4$ and $n=100$ the regret bound is $151.7$, that is $0.0152$ per round. When the nodes are
 realms sampled from a prior, $n\ge(Wm)^2\log(2/\delta)/(2\varepsilon^2)$ of them measure the general
-intelligence of a policy within $\varepsilon$, whatever the size of the class
-(Proposition~\ref{prop:oagsi:realms}); the costs of aggregating readings, estimators and votes of
-$n$ nodes are those of Section~\ref{sec:count}.
+intelligence of a policy within $\varepsilon$ with probability at least $1-\delta$, whatever the size
+of the class
+(Proposition~\ref{prop:oagsi:realms}); the communication costs of aggregating the data of $n$ nodes
+are defined in Definition~\ref{def:count:protocol}, and the accuracy of averaged estimators and of
+votes of $n$ nodes is given by Theorems~\ref{thm:count:oneshot} and~\ref{thm:count:majority}.
 
 (R3) \emph{Random $n$.} When the count is unknown, a prior on it adds its code length to the excess.
 
@@ -2050,25 +2066,26 @@ $\frac d2\log N+O(1)$ under the conditions of \cite[Theorem~11.53]{FF2}. A conti
 reduces, for a fixed truth, to at most $M$ lenses (Theorem~\ref{thm:oagsi:omni}(d)).
 
 (D1) \emph{Fixed $d$.} A hypothesis given by $d$ parameters of $b$ bits each has a prefix-free
-description of $db$ bits, and Theorem~\ref{thm:oagsi:occam}(a) gives $\Risk_P(h)\le(db\log2+
-\log(1/\delta))/N$ for consistent $h$: for $d=100$, $b=16$, $N=10^5$ and $\delta=0.05$ this is
+description of $db$ bits, and Theorem~\ref{thm:oagsi:occam}(a) gives, with probability at least
+$1-\delta$, $\Risk_P(h)\le(db\log2+\log(1/\delta))/N$ for every consistent $h$: for $d=100$, $b=16$, $N=10^5$ and $\delta=0.05$ this is
 $0.0111$. Axis-parallel boxes in $\R^d$ have compression schemes of size $2d$
 (Example~\ref{ex:oagsi:boxes}), and the excess of smooth $d$-parameter mixtures grows like
 $\frac d2\log N$.
 
 (D2) \emph{$d\to\infty$.} Identifying one of $2^d$ configurations through lenses of capacity $C$
-needs $N\ge((1-\delta)d\log2-\log2)/C$ readings (Theorem~\ref{thm:oagsi:budget}(b),
+with error probability at most $\delta$ needs $N\ge((1-\delta)d\log2-\log2)/C$ readings (Theorem~\ref{thm:oagsi:budget}(b),
 Example~\ref{ex:oagsi:budget}), linear in $d$. Under sparsity the count of hypotheses drops to
-$\binom ds\ge(d/s)^s$ supports: for $d=10^4$ features, $s=10$ relevant ones, readings that answer
+$\binom dk\ge(d/k)^k$ supports: for $d=10^4$ features, $k=10$ relevant ones, readings that answer
 arbitrary binary questions about the support through a binary symmetric channel with crossover
 probability $0.1$ (capacity $0.368$ nats) and $\delta=0.05$, at least $197$ readings are needed. For
 learning curves the dimension enters through the law of the data. If the $2^d$ cells of $d$ binary
-features are equally likely, the missing mass after $N$ samples is $(1-2^{-d})^N\ge1-N2^{-d}$, so that
+features are equally likely, the expected missing mass after $N$ samples is $E_N=(1-2^{-d})^N\ge
+1-N2^{-d}$, so that
 for $d=40$ even $N=10^9$ samples leave, in expectation, more than $0.999$ of the mass unseen. If instead the cells,
-ranked by probability, follow a Zipf law $p_i\propto i^{-(1+\alpha)}$, $i\le m$, the proof of
+ranked by probability, follow a Zipf law $p_i\propto i^{-(1+\alpha)}$, $i\le2^d$, the proof of
 Proposition~\ref{prop:oagsi:learningcurve}(b) applies with $\zeta(1+\alpha)$ replaced by the
-normalizing constant $\sum_{i\le m}i^{-1-\alpha}\ge1$ and gives $E_N\le(2/e+1/\alpha)N^{-\alpha/
-(1+\alpha)}$ for every number $m=2^d$ of cells: the exponent is set by the tail, not by the dimension.
+normalizing constant $\sum_{i\le2^d}i^{-1-\alpha}\ge1$ and gives $E_N\le(2/e+1/\alpha)N^{-\alpha/
+(1+\alpha)}$ for every $d$: the exponent is set by the tail, not by the dimension.
 
 (D3) \emph{$d=\infty$.} The dominance bound and the regret bounds of
 Theorems~\ref{thm:oagsi:dominance} and~\ref{thm:oagsi:experts} contain no dimension at all, and the

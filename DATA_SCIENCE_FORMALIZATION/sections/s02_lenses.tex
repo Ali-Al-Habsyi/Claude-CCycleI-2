@@ -157,7 +157,7 @@ $y+e''=\Phi x+(e+e'')$ with $e+e''\sim\Nor(0,\sigma'^2I_m)$, so $\kappa_{\Phi,\s
 (c) The first claim is \cite[Theorem~2.9(b)]{FF2}: for every decision problem the Bayes value of a
 garbling does not exceed that of the original lens, and for every loss its Bayes risk is not smaller.
 For the second, the posterior of a Gaussian prior under a Gaussian linear lens has covariance
-$(\Sigma_0^{-1}+\sigma^{-2}\Phi^\top\Phi)^{-1}$ (Theorem~\ref{thm:lenses:design} below); removing rows
+$(\Sigma_0^{-1}+\sigma^{-2}\Phi^\top\Phi)^{-1}$ (Proposition~\ref{prop:lenses:many}(c) below, with $n=1$); removing rows
 replaces $\Phi^\top\Phi=\sum_i\phi_i\phi_i^\top$ by a sum of fewer positive semidefinite terms, and
 raising $\sigma$ lowers $\sigma^{-2}$; in both cases the precision matrix decreases in the Loewner
 order, and inversion reverses the Loewner order on positive definite matrices.
@@ -417,8 +417,9 @@ expectations in $[0,\infty]$, summing over $t<T$ and subtracting $\E\ell(h^\ast(
 Let $\mathcal W$ be a single point, $\mathcal C=\{0,1\}$ and $\kappa(c,\cdot)=\Ber(p_c)$ with $p_0=\frac14$,
 $p_1=\frac34$, and let $\mathfrak A$ consist of $\mathsf R$ and $\mathsf L$, which records $e_0$ at the
 constant configuration $0$; by Proposition~\ref{prop:lenses:conventional}(c) the record is \iid\
-$\Ber(\frac14)$. Let $\mathfrak A'$ add a module $\mathsf N$ in the constant state $1$ and a navigation
-arrow from $\mathsf N$ to $\mathsf L$ whose message becomes the configuration. Then $c_t=1$ for $t\ge1$,
+$\Ber(\frac14)$. Let $\mathfrak A'$ add a learner $\mathsf N$ with the constant parameter $1$ (its update
+kernel keeps its state) and a navigation arrow from $\mathsf N$ to $\mathsf L$ whose message, this
+parameter, becomes the configuration. Then $c_t=1$ for $t\ge1$,
 and the record is independent with the laws $\Ber(\frac14),\Ber(\frac34),\Ber(\frac34),\dots$: this
 extension acts on $\mathfrak A$ and changes its law. If instead the update of $\mathsf L$ steers its
 lens to its last reading, $c_{t+1}=O_t$, then $\Prob(O_1=1)=\frac34\cdot\frac14+\frac14\cdot\frac34=\frac38$ and
@@ -440,10 +441,12 @@ extensivity. Exhibitability begins where an arrow acts on the data-generating si
 makes the design sequential, the readings follow the configurations by (b), and sample means need the
 corrections of Proposition~\ref{prop:lenses:adaptive} below; the active learners of \S\thesection.5
 are sequential sampling designs (Definition~\ref{def:lenses:lens}(c)) on a static world, a pool with its
-labels. A navigation arrow into $\mathsf R$ moves the world, and the closed loop becomes a partially
-observed controlled Markov process \cite[Theorem~2.67(c)]{FF2}; for finite spaces and a lens that reads
-the state exactly, the walker of Section~\ref{sec:walker} faces the Markov decision process of
-Definition~\ref{def:walker:mdp}. The \emph{``Exhibitability setting example: visualize in graphs and
+labels. A navigation arrow into $\mathsf R$ moves the world. If, moreover, the message kernels do not
+depend on the states of the targets, $\mathsf R$ is updated through navigation messages only (the
+architectures of \cite[Definition~2.66]{FF2}), and every arrow leaving $\mathsf R$ is an interpretation
+or an inspection arrow, then the closed loop is a partially observed controlled Markov process
+\cite[Theorem~2.67(c)]{FF2}; for finite spaces and a lens that reads the state exactly, the walker of
+Section~\ref{sec:walker} faces the Markov decision process of Definition~\ref{def:walker:mdp}. The \emph{``Exhibitability setting example: visualize in graphs and
 deploy virtual agent over graph for any sought after deduction''} \cite[p.~9]{FP} is the random walk of
 virtual agents on graph data, whose stopping laws are personalized PageRank vectors
 (Proposition~\ref{prop:star:agents}).
@@ -764,7 +767,8 @@ determinant of the posterior precision $\Sigma_0^{-1}+\sigma^{-2}\Phi^\top\Phi$ 
 The second expression follows from the first by Sylvester's identity $\det(I_d+AB)=\det(I_m+BA)$ with
 $A=\Sigma_0^{1/2}\Phi^\top$ and $B=\Phi\Sigma_0^{1/2}$.
 \item[(ii)] (Diminishing returns; \cite[Proposition~11.55]{FF2}.) For a finite ground set $G$ of
-candidate readings $y_g=x_g^\top\theta+e_g$ with independent $\Nor(0,\sigma^2)$ noises, the function
+candidate readings $y_g=x_g^\top\theta+e_g$ with independent $\Nor(0,\sigma^2)$ noises, independent of
+$\theta$, the function
 $F(A)=I(\theta;y_A)$ on subsets $A\subseteq G$ is nondecreasing and submodular, and for $g\notin A$
 \begin{gather*}
 F(A\cup\{g\})-F(A)=\tfrac12\log\bigl(1+\sigma^{-2}x_g^\top\Sigma_Ax_g\bigr),\\
@@ -778,8 +782,8 @@ for general readings under conditional independence and finite total information
 \cite[Theorem~10.30]{FF1}. Consequently the greedy selection of $k$ readings attains at least the
 fraction $1-(1-1/k)^k\ge1-1/e$ of $\max_{\abs A\le k}F(A)$ \cite[Theorem~10.28]{FF2},
 \cite{Nemhauser1978}.
-\item[(iii)] (Information-gain bound.) Let $\Sigma_0=\tau^2I_d$, let $\Upsilon$ be a randomization
-independent of $\theta$ and of \iid\ noises $e_t\sim\Nor(0,\sigma^2)$, and let $y_t=x_t^\top\theta+e_t$,
+\item[(iii)] (Information-gain bound.) Let $\Sigma_0=\tau^2I_d$, let $\theta$, a randomization $\Upsilon$
+and \iid\ noises $e_t\sim\Nor(0,\sigma^2)$ be independent, and let $y_t=x_t^\top\theta+e_t$,
 $t\le T$, with a sequential design $x_t=\chi_t(\Upsilon,y_1,\dots,y_{t-1})$ for measurable maps $\chi_t$
 with $\norm{x_t}_2\le1$. Then, with $c=\tau^2/\sigma^2$,
 \begin{equation}\label{eq:lenses:igbound}
@@ -1211,8 +1215,10 @@ learner; on a shattered set, by (c), mobility saves at most the factor $(1-2\var
 instance $80$ against $100$ labels for $D=100$ and $\varepsilon=\delta=0.05$, with a pool of $761$ points.
 For noisy readings, the minimax rates of sequential and of non-adaptive sampling are derived in
 \cite{CastroNowak2008} for classes defined by the regularity of the decision boundary and by noise
-conditions. For the values of Markov decision processes, restricting the moves of a walker never helps,
-and the cases of a strict gain are characterized in \cite[Proposition~4.13]{FF1}. When movements cost,
+conditions. For the values of Markov decision processes, restricting the actions of a walker never
+raises its optimal value, and, for a discount factor $\gamma<1$, a mobile walker gains strictly over a
+non-mobile device, whose only action is a rest action, if and only if the advantage of one move followed
+by rest over resting throughout is positive at some state \cite[Proposition~4.13]{FF1}. When movements cost,
 devices must be compared at equal cost: the cost form of the information budget is
 Theorem~\ref{thm:oagsi:budget}(c), and a budget-feasible greedy acquisition rule is
 Corollary~\ref{cor:oagsi:budgeted}.
@@ -1494,8 +1500,9 @@ $\frac12$ in \eqref{eq:lenses:domain} becomes $1$. In \cite{BenDavid2010} it is 
 $\Hc\Delta\Hc$ has finite VC dimension, $d_{\Hc\Delta\Hc}$ can be estimated from finite unlabeled samples
 of the two settings, by training a classifier to tell them apart: a setting-distance that is learned.
 If $\lambda^\ast$ is large, no hypothesis of $\Hc$ is good in both settings, and the bound certifies no
-anchoring. For losses that are $L$-Lipschitz in the data point and laws $P,Q$ with finite first moments,
-$\abs{\Risk_{P}(h)-\Risk_{Q}(h)}\le L\,\Wass_1(P,Q)$
+anchoring. For a hypothesis $h$ whose loss $\ell_h(x,y)=\ell(h(x),y)$ is Lipschitz in the data point
+$(x,y)$, with constant $\Lip(\ell_h)$, and laws $P,Q$ with finite first moments,
+$\abs{\Risk_{P}(h)-\Risk_{Q}(h)}\le\Lip(\ell_h)\,\Wass_1(P,Q)$
 \cite[Proposition~2.61(a)]{FF2}, \cite[Proposition~2.50(a)]{FF1}, sharp by the Kantorovich--Rubinstein
 duality \cite{Villani2009}; along a ladder of settings $P_0,\dots,P_m$ the distances add
 \cite[Proposition~2.50(c)]{FF1}, our reading of \emph{``Simple settings will serve as foundations for
@@ -1592,13 +1599,19 @@ We do not reproduce the proofs.
 
 A sufficient code with $q$ values forces $I(Y;X)\le\log q$, so no binary code is sufficient when
 $I(Y;X)>\log2$ \cite[Corollary~2.21]{FF1} (\emph{``more information than mere binary encoding''}
-\cite[p.~5]{FP}; numbers in \cite[Example~2.33]{FF2}). Decisions need only a sufficient code, whereas generating readings with the
-correct joint law with the target needs, in addition, the conditional law of the reading given the code
-\cite[Proposition~2.28]{FF1}, \cite[Proposition~2.34]{FF2}: the formal content of \emph{``Observation
-encoding/decoding is not necessary for functionality, but is necessary for generation correctness''}
-\cite[p.~14]{FP}. By (a) and (b), no encoding, fixed or learned, beats the raw reading at the level of
-laws \cite[Remark~2.33]{FF1}, and an encoder learned on independent data adds to its information loss the
-estimation error $\sqrt{2\log(2M/\delta)/N}$ of a class of $M$ decoders \cite[Theorem~2.31]{FF1}. The question
+\cite[p.~5]{FP}; numbers in \cite[Example~2.33]{FF2}). Decisions need only a sufficient code, and no
+decoder \cite[Proposition~2.28(a)]{FF1}. Readings generated from the code through the conditional law of
+the reading given the code (a decoder) have the law of the reading jointly with the code, whatever the
+code, and they have the law of the reading jointly with the target if and only if the code is sufficient
+\cite[Proposition~2.28(b)]{FF1}, \cite[Proposition~2.34(b),(c)]{FF2}: the formal content of
+\emph{``Observation encoding/decoding is not necessary for functionality, but is necessary for
+generation correctness''} \cite[p.~14]{FP}. By (a) and (b), no encoding, fixed or learned, beats the raw
+reading at the level of laws \cite[Remark~2.33]{FF1}. For an encoder learned on data independent of a
+sample of size $N$, a loss with values in $[0,1]$ and a decoder selected from a class of $M$ decoders by
+empirical risk minimization, the excess risk is at most the insufficiency of the realized encoder
+(itself at most $\sqrt{I(Y;X\mid r(X))/2}$, as in (e)), plus the approximation error of the class, plus
+the estimation error $\sqrt{2\log(2M/\delta)/N}$, with probability at least $1-\delta$
+\cite[Theorem~2.31]{FF1}. The question
 \emph{``would a setting-encoding network be better than interpretation after encoding?''} \cite[p.~9]{FP}
 is therefore statistical. We use the notation of Definition~\ref{def:prelim:learning}, $\ell_h(x,y)=
 \ell(h(x),y)$, and the loss class $\ell_\Hc=\{\ell_h:h\in\Hc\}$.
@@ -1617,7 +1630,7 @@ encoder is learned together with its decoder.
 $\Risk^\ast_{P,\Hc_{r_0}}\ge\Risk^\ast_P(r_0)\ge\Risk^\ast_P$, where $\Risk^\ast_P(r_0)=\inf_g\Risk_P(g\circ r_0)$,
 the infimum over all measurable $g\colon\mathcal K\to\hat\Yc$, is the Bayes risk of the code.
 \item[(b)] (Estimation.) Let $\ell$ take values in $[0,1]$, and let $\ell_{\Hc_{r_0}}$ and $\ell_{\Hc_{\mathcal E}}$
-satisfy condition (PM) of Section~\ref{sec:prelim} (for instance, $\mathcal G$ and $\mathcal E$ countable).
+satisfy condition (PM) of Definition~\ref{def:prelim:pm} (for instance, $\mathcal G$ and $\mathcal E$ countable).
 Then $\Rad_N(\ell_{\Hc_{r_0}})\le\Rad_N(\ell_{\Hc_{\mathcal E}})$, and for $\Hc\in\{\Hc_{r_0},\Hc_{\mathcal E}\}$,
 every empirical risk minimizer $\hat h$ over $\Hc$ and every $\delta\in(0,1)$, with probability at least
 $1-\delta$,
@@ -1777,8 +1790,8 @@ independent readings (Proposition~\ref{prop:lenses:many}), and additive Fisher i
 \cite[Proposition~2.71(a)]{FF2}; the greedy choice of $k$ among $n$ candidate Gaussian lenses is
 $(1-1/e)$-optimal with $O(knd^2)$ operations (Algorithm~\ref{alg:lenses:greedy}); and the closed loop of an
 architecture (Algorithm~\ref{alg:lenses:loop}) collects an \iid\ record if the world is drawn afresh and
-no lens is steered (Proposition~\ref{prop:lenses:conventional}(c)), and otherwise adaptive data, whose
-sample means need the correction of Proposition~\ref{prop:lenses:adaptive}(b). (R2) For arbitrary $n$ the
+no lens is steered (Proposition~\ref{prop:lenses:conventional}(c)), and adaptive data when a lens is
+steered, whose sample means need the correction of Proposition~\ref{prop:lenses:adaptive}(b). (R2) For arbitrary $n$ the
 bounds are explicit, and several are uniform in $n$: the information-gain bound \eqref{eq:lenses:igbound}
 holds for every number of readings and every sequential
 design; Proposition~\ref{prop:lenses:conventional}(a) holds for all numbers of modules and arrows, and if
@@ -1824,13 +1837,16 @@ $d(1-2\varepsilon-2\delta)$ labels even for active learners (Proposition~\ref{pr
 whereas $d$ labels of a non-adaptive design suffice for this law (Proposition~\ref{prop:lenses:mobile}(c)),
 so that mobility does not remove the linear dependence on $d$, and a number of order $d\log(1/\varepsilon)$, up to logarithmic factors, suffices under the uniform law on the
 unit ball \cite{BalcanBroderZhang2007}; Shapley estimates of $d$ features need only $O(\log d)$ orderings; and the effective sample size of importance
-weighting decays geometrically in $d$ for product shifts (\S\thesection.9). (D3) For $d=\infty$, Gaussian
-lenses of a finite-dimensional target remain informative under the summability condition of
-\cite[Theorem~2.23]{FF1}; an infinite-dimensional parameter with prior variances $j^{-2\alpha}$, $\alpha>\frac12$,
+weighting decays geometrically in $d$ for product shifts (\S\thesection.9). (D3) For $d=\infty$, a reading
+with countably many coordinates $a_j^\top\theta+\sigma_j\varepsilon_j$ of a target $\theta\sim\Nor(0,I_k)$ in
+$\R^k$, with \iid\ $\varepsilon_j\sim\Nor(0,1)$ independent of $\theta$ and $\sum_j\sigma_j^{-2}\abs{a_j}^2<\infty$,
+carries the finite information
+$\frac12\log\det(I_k+S)$, $S=\sum_j\sigma_j^{-2}a_ja_j^\top$, through the $k$-dimensional sufficient statistic
+$\sum_j\sigma_j^{-2}(a_j^\top\theta+\sigma_j\varepsilon_j)a_j$ \cite[Theorem~2.23]{FF1}; an infinite-dimensional parameter with prior variances $j^{-2\alpha}$, $\alpha>\frac12$,
 read $N$ times at noise level $\sigma$, carries between $K_\alpha c^{1/(2\alpha)}-\frac12\log(1+c)-\alpha$ and
 $K_\alpha c^{1/(2\alpha)}$ nats, $c=N/\sigma^2$, $K_\alpha=\pi/(2\sin(\pi/(2\alpha)))$, polynomial rather than logarithmic in
 $N$ \cite[Proposition~11.54]{FF2}: for $\alpha=2$ and $c=10^4$ the bounds are
 $15.61\le I\le22.21$, the exact series is $18.07$ nats, and $c^{1/(2\alpha)}=10$ coordinates have a prior
-variance at least the noise level $\sigma^2/N$; the transfer bound $L\,\Wass_1(P,Q)$ and the bound \eqref{eq:lenses:domain} hold
+variance at least the noise level $\sigma^2/N$; the transfer bound $\Lip(\ell_h)\,\Wass_1(P,Q)$ and the bound \eqref{eq:lenses:domain} hold
 whatever the dimension, and $d_{\Hc\Delta\Hc}$ can be estimated from samples when $\Hc\Delta\Hc$ has finite
 VC dimension \cite{BenDavid2010}.

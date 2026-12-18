@@ -458,7 +458,8 @@ with $s_j\gg1/(\eta t)$ are fitted, directions with $s_j\ll1/(\eta t)$ are suppr
 Caponnetto \cite{YaoRosascoCaponnetto2007} derive learning rates for early-stopped gradient descent in
 reproducing kernel Hilbert spaces, with the stopping time playing the role of the regularization
 parameter. The stopping time is then a hyperparameter like any other, to be chosen on held-out data
-(\thesection.5); the same applies to the step size, the momentum and the width.
+(\eqref{eq:config:holdout}, Proposition~\ref{prop:config:threshold}); the same applies to the step size,
+the momentum and the width.
 
 \Para{\thesection.5. Hold-out, leave-one-out and cross-validation.} The selection loop compares
 configurations by their risks, estimated on data not used for training. For a finite set of
@@ -753,11 +754,11 @@ distances between specifications are discussed in \thesection.14.
 hyperparameter (a step size, a penalty, \FP's \emph{``value for variable in calibration''} that
 \emph{``is searched by orientation''} \cite[p.~4]{FP}) and a validation curve with one minimum, the
 optimal sequential search is classical, and its constants are the golden ratio
-$\varphi=(1+\sqrt5)/2$ and the Fibonacci numbers $F_1=F_2=1$, $F_{j+1}=F_j+F_{j-1}$ that appear in
+$\phi=(1+\sqrt5)/2$ and the Fibonacci numbers $F_1=F_2=1$, $F_{j+1}=F_j+F_{j-1}$ that appear in
 \cite[p.~10]{FP}. A function $f\colon[a_0,b_0]\to\R$ is \emph{strictly unimodal} if there is
 $x^*\in[a_0,b_0]$ such that $f$ is strictly decreasing on $[a_0,x^*]$ and strictly increasing on
 $[x^*,b_0]$; it is \emph{weakly unimodal} if the same holds with ``nonincreasing'' and ``nondecreasing''
-and $x^*$ is a minimizer. Let $L_0=b_0-a_0>0$ and $\rho=1/\varphi=\varphi-1$, so that $\rho^2=1-\rho$.
+and $x^*$ is a minimizer. Let $L_0=b_0-a_0>0$ and $\rho=1/\phi=\phi-1$, so that $\rho^2=1-\rho$.
 
 \begin{theorem}[Golden-section and Fibonacci search]\label{thm:config:fibsearch}
 Let $f$ be strictly unimodal on $[a_0,b_0]$ with minimizer $x^*$.
@@ -772,7 +773,7 @@ $[a,b]$ itself.\textup)
 \item[(b)] \emph{(Golden section.)} Golden-section search evaluates $f$ at $x_1=b-\rho(b-a)$ and
 $x_2=a+\rho(b-a)$, retains $[a,x_2]$ if $f(x_1)\le f(x_2)$ and $[x_1,b]$ otherwise, and continues on the
 retained interval, where one of the two golden points has already been evaluated. With $k\ge2$
-evaluations it returns an interval of length $\varphi^{-(k-1)}L_0$ that contains $x^*$.
+evaluations it returns an interval of length $\phi^{-(k-1)}L_0$ that contains $x^*$.
 \item[(c)] \emph{(Fibonacci.)} Let $k\ge2$ and $0<\delta<L_0/F_{k+1}$. Fibonacci search evaluates first at
 the points $a_0+\frac{F_{k-1}}{F_{k+1}}L_0$ and $a_0+\frac{F_k}{F_{k+1}}L_0$ (for $k=2$: at the midpoint and the
 midpoint plus $\delta$), applies the interval rule, retaining $[a,x_2]$ in case of a tie as in (b), and on a retained interval $[a,b]$ of length
@@ -824,18 +825,18 @@ rule retains an interval of length at most $\ell_{k-2}/2+\delta=L_0/F_{k+1}+\del
 \draw[|<->|] (0,-1.05) -- node[above, font=\small] {retained if $f(x_1)\le f(x_2)$} (0.618034,-1.05);
 \draw[|<->|] (0.381966,-1.95) -- node[above, font=\small] {retained if $f(x_1)>f(x_2)$} (1,-1.95);
 \end{tikzpicture}
-\caption{One step of golden-section search, $\rho=1/\varphi\approx0.618$. Either retained interval has
+\caption{One step of golden-section search, $\rho=1/\phi\approx0.618$. Either retained interval has
 length $\rho(b-a)$ and contains one old evaluation point at one of its own golden points, so every further evaluation shrinks
 the interval by the factor $\rho$ (Theorem~\ref{thm:config:fibsearch}(b)).}
 \label{fig:config:golden}
 \end{figure}
 
 \begin{example}[Four evaluations]\label{ex:config:golden}
-With $k=4$ evaluations, golden-section search leaves an interval of length $\varphi^{-3}L_0\approx0.2361L_0$
+With $k=4$ evaluations, golden-section search leaves an interval of length $\phi^{-3}L_0\approx0.2361L_0$
 and Fibonacci search one of length at most $L_0/F_5+\delta=0.2L_0+\delta$; Fibonacci search first evaluates at
 $\frac25L_0$ and $\frac35L_0$. For $k=10$ the lengths are $0.01316L_0$ and $L_0/89+\delta\approx0.01124L_0+\delta$.
-Since $F_{k+1}\sim\varphi^{k+1}/\sqrt5$, the ratio of the two lengths (for $\delta\to0$) tends to
-$\sqrt5/\varphi^2\approx0.8541$: Fibonacci search saves about a third of an evaluation. We checked the
+Since $F_{k+1}\sim\phi^{k+1}/\sqrt5$, the ratio of the two lengths (for $\delta\to0$) tends to
+$\sqrt5/\phi^2\approx0.8541$: Fibonacci search saves about a third of an evaluation. We checked the
 lengths and the containment of $x^*$ numerically for both procedures on $2000$ random strictly unimodal
 functions and $k\le10$.
 \end{example}
@@ -847,8 +848,8 @@ to know $k$ in advance. The discrete counterpart, bisection on a strictly unimod
 \cite[Proposition~10.20(d)]{FF1}. The hypotheses matter: a validation curve observed with noise is not
 exactly unimodal, and comparisons of noisy evaluations need repetitions, with the deviation bounds of
 \eqref{eq:config:holdout}; a curve with a plateau defeats the interval rule by part (a). The eigenvalues
-$\varphi$ and $-1/\varphi$ of the Fibonacci matrix, which \FP{} lists as $\varphi$ and $\varphi$
-\cite[p.~10]{FP}, are corrected in Remark~\ref{rem:dynamics:fibcorr} and \cite[Remark~5.19]{FF1}.
+$\phi$ and $-1/\phi$ of the Fibonacci matrix, which \FP{} lists as $\phi$ and $\phi$
+\cite[p.~10]{FP}, are corrected in Remark~\ref{rem:dynamics:fibcorr}(b) and \cite[Remark~5.19(a)]{FF1}.
 Calibrating one \emph{time-varying} variable, which \FP{} proposes for chip-placement assembly
 \cite[p.~3]{FP}, is a tracking problem rather than a search, and is treated as such in
 \cite[Proposition~10.22]{FF2}.
@@ -977,8 +978,8 @@ whereas the Bayes risk is $1/2$.
 \textup{(c)} \emph{(Integer code, absolute loss.)} Under the loss $\abs{\hat y-y}$ on $\R$, every
 conditional median of $Y$ given $X$ is a Bayes predictor, and $m(x)=\min\{k:\sum_{j\le k}q_j(x)\ge1/2\}$
 is one; hence $m$ is a Bayes classifier for the ordinal cost $\abs{k-j}$ of predicting $k$ when the class is
-$j$. For every strictly increasing $\phi\colon[K]\to\R$, $m$ is also a Bayes classifier for the cost
-$\abs{\phi(k)-\phi(j)}$: it depends on the order of the codes, not on their spacing.
+$j$. For every strictly increasing $\chi\colon[K]\to\R$, $m$ is also a Bayes classifier for the cost
+$\abs{\chi(k)-\chi(j)}$: it depends on the order of the codes, not on their spacing.
 \end{proposition}
 
 \begin{proof}
@@ -1004,8 +1005,8 @@ case $c>\mathsf m$ is symmetric. As $\E[\abs{h(X)-Y}\mid X=x]=\sum_kq_k(x)\abs{h
 minimizes the risk. With $F_x(k)=\sum_{j\le k}q_j(x)$ and $F_x(0)=0$, we have $F_x(m(x))\ge\frac12$ and
 $\Prob(Y\ge m(x)\mid X=x)=1-F_x(m(x)-1)>\frac12$, so $m(x)$ is a conditional median, and $m$ is measurable;
 as $m$ takes values in $[K]$, it is optimal also among class-valued predictions. Finally
-$\{\phi(Y)\le\phi(m)\}=\{Y\le m\}$ and $\{\phi(Y)\ge\phi(m)\}=\{Y\ge m\}$, so $\phi(m(x))$ is a conditional
-median of $\phi(Y)$, and the same argument applies to $\phi(Y)$.
+$\{\chi(Y)\le\chi(m)\}=\{Y\le m\}$ and $\{\chi(Y)\ge\chi(m)\}=\{Y\ge m\}$, so $\chi(m(x))$ is a conditional
+median of $\chi(Y)$, and the same argument applies to $\chi(Y)$.
 \end{proof}
 
 For $K=2$ and a law $p$ on $[2]$, $\mathsf B_2(p,y)=2(p_2-\ind\{y=2\})^2$ is twice the Brier score of
@@ -1356,7 +1357,7 @@ $\log1000/0.02\approx345.4$ and $e^{-2\cdot346\cdot0.01}\approx0.00099<1/1000$; 
 $0.9798^T<1/1000$, already guarantees it for $T\ge339$. The theorem concerns the training error only; margin
 bounds for the test error and the many refinements of boosting are in Schapire and Freund
 \cite{SchapireFreund2012}, and the number of stages is a hyperparameter to be validated
-(\thesection.5). Part (b) identifies boosting as forward stagewise additive modelling; gradient boosting
+(\eqref{eq:config:holdout}, Proposition~\ref{prop:config:threshold}). Part (b) identifies boosting as forward stagewise additive modelling; gradient boosting
 \cite{Friedman2001} replaces the exponential loss by a general differentiable loss and fits each new stage
 to the negative gradient of the empirical loss at the current fit, with a line search and shrinkage
 \cite{HastieTibshiraniFriedman2009}. A stage of \FP's layer-wise assembly is additive when the new layer
@@ -1456,9 +1457,9 @@ V^\pi)\le\vartheta+\varepsilon+\vartheta$, and $V'^*-V'^{\pi'}=(\tilde V^*-\tild
 Since $\varepsilon_P$ is an $\ell^1$ distance, $\varepsilon_P=2\varepsilon_{\mathrm{TV}}$ for the largest total-variation
 distance $\varepsilon_{\mathrm{TV}}$ between corresponding transition laws, so $\vartheta=2\gamma\varepsilon_{\mathrm{TV}}\norm
 r_\infty/(1-\gamma)^2$ and $2\vartheta$ are the value gap and the policy loss of the transfer between platforms
-in Section~\ref{sec:walker} \cite[Propositions~4.36 and~4.37]{FF1}: the two sets of constants agree (the
-oscillation form of \cite[Proposition~4.37(i)]{FF1} can be smaller by up to the factor $2$), and for
-$\varepsilon=0$ the corollary is \cite[Corollary~10.63]{FF2}.
+in Section~\ref{sec:walker} \cite[Propositions~4.36 and~4.37]{FF1}: the two sets of constants agree
+(the oscillation form of \cite[Proposition~4.37(i)]{FF1}, with $\operatorname{osc}r=\sup r-\inf r$ in
+place of $2\norm r_\infty$, is never larger), and for $\varepsilon=0$ the corollary is \cite[Corollary~10.63]{FF2}.
 
 With $\gamma=0.9$ and $\norm r_\infty=1$ the transport term is $1.8$ for $\varepsilon_P=0.01$ and $0.18$ for
 $\varepsilon_P=0.001$, against values of at most $10$; with $\gamma=0.5$ and $\varepsilon_P=0.01$ it is $0.04$. Long
@@ -1731,9 +1732,9 @@ and Example~\ref{ex:config:nodes}). In regime (R2), with bounds uniform in $n$, 
 Theorem~\ref{thm:config:sgd}(a), the hold-out bound \eqref{eq:config:holdout}, Murphy's decomposition and the
 AdaBoost bound do not involve $n$ at all; the stochastic gradient of a uniformly chosen node and point is
 unbiased for the node-averaged risk, so Theorem~\ref{thm:config:sgd}(b) holds with $G^2$ a bound on the
-second moments of the stochastic subgradients at all nodes, independently of $n$, while the communication of federated averaging is treated in
-Section~\ref{sec:count} (Theorem~\ref{thm:count:fedavg}). Guarantees at every node cost more: certifying all
-$n$ node risks by node-wise hold-out samples of size $N_v$ needs the radius $\sqrt{\log(2n\abs{\mathcal
+second moments of the stochastic subgradients at all nodes, independently of $n$, while the client drift of
+federated averaging with several local steps per round is Theorem~\ref{thm:count:fedavg}(d). Guarantees at every node cost more: certifying all
+$n$ node risks by node-wise hold-out samples of size $N_v$ has the union-bound radius $\sqrt{\log(2n\abs{\mathcal
 C}/\delta)/(2N_v)}$, logarithmic in $n$, and node-wise conformal sets need $n_v\ge1/\alpha-1$ calibration points
 at each node, in total at least $n(1/\alpha-1)$, linear in $n$. For a walker whose state records $n$ binary
 data-nodes, $\abs\Sp=2^n$ and $\log\abs{\mathsf K}\le n\log2+\log\abs\Ac$: the sample size per pair of
