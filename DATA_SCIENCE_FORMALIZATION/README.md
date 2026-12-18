@@ -14,7 +14,7 @@ The compiled paper is `../FINAL_PROPOSAL__DATA_SCIENCE_FORMALIZATION.pdf` (@PAGE
 
 | File | Content |
 |---|---|
-| `preamble.tex` | Typography of [FP], shared with [FF1] and [FF2]: pdfTeX, Computer Modern 12pt, A4 two-sided, the same text block, `fancyhdr` rules, `biblatex`, `hyperref` |
+| `preamble.tex` | Typography of [FP]: pdfTeX, Computer Modern 12pt, A4 two-sided, the text block of [FP] with its header and footer rules and page numbers at the positions they have there (measured to 0.01pt), `fancyhdr`, `biblatex`, `hyperref` |
 | `sections/s00_front.tex` | Title block, abstract, principle of formalization, plan of the paper, standing conventions on the node count and the dimension |
 | `sections/s01_prelim.tex` | 1. Preliminaries of data science. Data and the learning problem; concentration; finite classes, VC dimension, Rademacher complexity and stability; no free lunch and minimax lower bounds; databases, the as-of join, time-delay and record linkage; the data-node system with its regimes of node count (R1–R5) and dimension (D1–D3); dictionary between [FP] and the formal objects |
 | `sections/s02_lenses.tex` | 2. Lenses as data acquisition. Acquisition operators; the blueprint as an adaptive data pipeline; compressed sensing; optimal experimental design; active learning; Shapley values of data and features; simulation, mirages and distribution shift; encodings and information loss |
