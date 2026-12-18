@@ -1833,6 +1833,15 @@ X}\abs\Ac$.
 \item[(c)] For a mixture, $\abs{\Sp_\phi}=\abs{\mathsf X_1}+\abs{O(\mathsf X_2)}$, only pairs $p\ne p'$ in
 $\mathsf X_2$ with $O(p)=O(p')$ enter $\varepsilon_P(\phi)$, and $\varepsilon_P(\phi)=0$ if $O$ is injective on
 $\mathsf X_2$.
+\item[(d)] If the rewards are instead the loss-configuration rewards of \S\thesection.1,
+\[
+r(p,a)=\sum_{p'}P(p'\mid p,a)\big(L(O(p))-L(O(p'))\big),
+\]
+for a loss $L\colon\mathsf V^d\to\R$ of pictures with oscillation $\omega=\max_{\mathsf X}L\circ O-\min_{\mathsf X}L\circ O$
+on the realized pictures, then the bound of (a) holds
+with $\varepsilon_\phi:=\omega(1+\gamma)\varepsilon_P(\phi)/(2(1-\gamma)^2)$, the greedy policy of
+$Q^*_\phi\circ\phi$ loses at most $2\varepsilon_\phi/(1-\gamma)$, and $Q^*=Q^*_\phi\circ\phi$ if $\phi$ is
+injective.
 \end{enumerate}
 \end{proposition}
 
@@ -1851,6 +1860,18 @@ $P(\phi^{-1}(\cdot)\mid p_t,a_t)=P_\phi(\cdot\mid\phi(p_t),a_t)$: the encoded pr
 relabelled by $\phi$.
 (c) The first coordinate of $\phi$ separates $\mathsf X_1$ from $\mathsf X_2$, and $\phi$ is injective on
 $\mathsf X_1$; so $\phi(p)=\phi(p')$ with $p\ne p'$ forces $p,p'\in\mathsf X_2$ and $O(p)=O(p')$.
+(d) If $\omega=0$ all rewards vanish; let $\omega>0$. The rewards $r/(2\omega)+\frac12$ of both models lie in
+$[0,1]$; the change multiplies both optimal action-value functions by $1/(2\omega)$, then adds
+$1/(2(1-\gamma))$ to both, and changes no greedy policy. Let $x=\phi(p)$, $c=(\max_{\mathsf X}L\circ O+\min_{\mathsf X}L\circ O)/2$, and
+$\ell(x')=L(O(p'))$ for $p'\in\phi^{-1}(x')$, well defined by the hypothesis. As $L(O(p))=L(O(p_x))$ and
+the differences of probabilities sum to zero,
+\[
+r(p,a)-r_\phi(x,a)=-\sum_{x'}\big(P(\phi^{-1}(x')\mid p,a)-P_\phi(x'\mid x,a)\big)\big(\ell(x')-c\big),
+\]
+which is at most $\omega\varepsilon_P(\phi)/2$ in absolute value. The scaled models thus satisfy
+Proposition~\ref{prop:walker:abstraction}(b) with $\varepsilon_r=\varepsilon_P(\phi)/4$ and
+$\varepsilon_P=\varepsilon_P(\phi)$; its $\varepsilon_\phi$, multiplied by $2\omega$, is the $\varepsilon_\phi$ of
+(d), and its parts (a) and (b), with the change of scale undone, give the other two claims.
 \end{proof}
 
 \begin{example}[Two featureless cells]\label{ex:walker:corridor}
@@ -1858,24 +1879,24 @@ Let the poses be the cells $0,1,2,3$ of a corridor, with the movements \emph{lef
 blocked movement keeps the cell), the pictures $O(0)=\mathsf a$, $O(1)=O(2)=\mathsf b$, $O(3)=\mathsf c$,
 the reward $1$ at the picture $\mathsf c$ and $0$ elsewhere, and $\gamma=0.9$. The pose walker has
 $V^*=(7.29,8.1,9,10)$, attained by moving right. Under picture states, a walker that moves right from
-cell $0$ sees $\mathsf a,\mathsf b,\mathsf b,\mathsf c,\dots$: the picture $\mathsf b$ and the movement
-\emph{right} are followed by $\mathsf b$ at time $1$ and by $\mathsf c$ at time $2$, so no kernel on
+cell $0$ sees $\mathsf a,\mathsf b,\mathsf b,\mathsf c,\dots$: the pair of the picture $\mathsf b$ and
+the movement \emph{right} is followed by $\mathsf b$ at time $1$ and by $\mathsf c$ at time $2$, so no kernel on
 pictures gives the law of the next picture at all times, and the picture process is not a Markov
 decision process. Here $\varepsilon_P(O)=2$, the encoded successors of the cells $1$ and $2$ under
 \emph{right} being $\delta_{\mathsf b}$ and $\delta_{\mathsf c}$, and the bound
 $\gamma\varepsilon_P(O)/(1-\gamma)^3=1800$ of Proposition~\ref{prop:walker:pose}(a) is void. The loss is
 real: with the representative cell $1$ for $\mathsf b$, the model $\Mc_O$ believes that \emph{right} leads
 from $\mathsf b$ back to $\mathsf b$, its optimal values vanish at $\mathsf a$ and $\mathsf b$, and its
-greedy policy, with ties broken towards \emph{left}, never reaches $\mathsf c$ and loses $9$ at cell $2$;
+greedy policy, with ties broken towards \emph{left}, never reaches $\mathsf c$ and loses all of $V^*(2)=9$ at cell $2$;
 with the representative cell $2$ its greedy policy happens to be optimal, although
 $\abs{Q^*-Q^*_O\circ O}$ reaches $1.539$. The mixture with poses on the featureless cells,
 $\mathsf X_1=\{1,2\}$, and pictures on $\mathsf X_2=\{0,3\}$ is injective, hence exact, by
 Proposition~\ref{prop:walker:pose}(b)--(c). At a larger scale, let a walker with $100$ locations,
 $4$ orientations and $3$ movements carry a camera of $64\times64$ pixels with $256$ grey levels: the
-pixel-value set has $256^{4096}=2^{32768}\approx10^{9864}$ elements, of which at most $400$ are realized.
+set $\mathsf V^d$ of pictures has $256^{4096}=2^{32768}\approx10^{9864}$ elements, of which at most $400$ are realized.
 With the numbers of Example~\ref{ex:walker:generative}, \eqref{eq:walker:nupper} asks for
 $69\,847\,637$ draws for each of the $1200$ pairs of the pose walker, or of a picture walker with an
-injective rendering, $8.38\cdot10^{10}$ in all; indexed by the whole pixel-value set, it would ask for
+injective rendering, $8.38\cdot10^{10}$ in all; indexed by the whole set $\mathsf V^d$, it would ask for
 $1.47\cdot10^{11}$ draws per pair and about $6\cdot10^{9875}$ in all. What makes picture states affordable
 is the number of realized pictures, not their dimension $d$; what makes them exact is the injectivity of
 the rendering, which a mixture restores where pictures alias poses.
@@ -1935,8 +1956,8 @@ Example~\ref{ex:walker:corridor}), and aliasing costs at most $\gamma\varepsilon
 again free of $d$. (D3) For
 function-valued observations, $d=\infty$, Proposition~\ref{prop:walker:pose} and its proof hold
 verbatim for a rendering $O\colon\mathsf X\to\Hil$ into a Hilbert space of images and rewards
-$\bar r\colon\Hil\times\Ac\to[0,1]$, since only the finite set $O(\mathsf X)$ of realized pictures
-enters, and the guarantees of (R5) remain, with
+$\bar r\colon\Hil\times\Ac\to[0,1]$ or a loss $L\colon\Hil\to\R$, since only the finite set $O(\mathsf X)$
+of realized pictures enters, and the guarantees of (R5) remain, with
 Proposition~\ref{prop:walker:truncation} for a policy with bounded score and
 Proposition~\ref{prop:walker:hypersimplex}, whose regret involves the number $m$ of states carrying
 durations, not the dimension of the observations; rates for fitted Q-iteration with deep networks hold under smoothness assumptions \cite{Fan2020}.

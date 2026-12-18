@@ -118,8 +118,10 @@ microstructure noise and the cancellation of its bias, and the Hayashi--Yoshida 
 asynchronously observed nodes, \cite[Theorem~9.39, Corollary~9.40, Theorem~9.41 and
 Propositions~9.46, 9.48 and~9.50]{FF2}); and Gaussian channels (the Mathematical Ocular, the
 Kalman--Bucy filter, finite information throughput and a Gaussian continuum seen through a noisy
-lens, \cite[Definition~9.67, Theorems~9.68 and~9.71 and Proposition~9.72]{FF2}). Kernel methods
-and diffusion-map embeddings are in Section~\ref{sec:highdim}; the Millennium Prize Problems named
+lens, \cite[Definition~9.67, Theorems~9.68 and~9.71 and Proposition~9.72]{FF2}). Kernel ridge
+regression, graph Laplacians and diffusion-map embeddings are in Section~\ref{sec:highdim}
+(Propositions~\ref{prop:highdim:krr} and~\ref{prop:highdim:graphlap} and the discussion after the
+latter); the Millennium Prize Problems named
 on the same pages of \FP{} are stated in Section~\ref{sec:millennium}, and nothing in this section
 bears on them.
 
@@ -127,10 +129,10 @@ bears on them.
 with a finite Borel measure $\nu$ (Lebesgue measure unless stated otherwise); $C(D)$ carries the
 supremum norm $\norm f_\infty$, and $L^2=L^2(D,\nu)$. For vectors, $\norm\cdot$ is the Euclidean
 norm and $\norm x_\infty=\max_i\abs{x_i}$. For a subset $K$ of a metric space $(E,\rho)$ and
-$\varepsilon>0$, $N(\varepsilon,K)$ is the covering number of \cite[Definition~9.2]{FF1}: the least
+$\varepsilon>0$, $\mathcal N(\varepsilon,K)$ is the covering number of \cite[Definition~9.2]{FF1}: the least
 number of closed $\rho$-balls of radius $\varepsilon$, with centres anywhere in $E$, that cover $K$
-($\infty$ if there is no finite cover); $\log N(\varepsilon,K)$ is the \emph{metric entropy}, and
-$\log_2N(\varepsilon,K)$ is the $\varepsilon$-entropy $H_\varepsilon(K)$ of \FFI. The modulus of
+($\infty$ if there is no finite cover); $\log \mathcal N(\varepsilon,K)$ is the \emph{metric entropy}, and
+$\log_2\mathcal N(\varepsilon,K)$ is the $\varepsilon$-entropy $H_\varepsilon(K)$ of \FFI. The modulus of
 continuity of $f\colon(X,\rho_X)\to(Y,\rho_Y)$ is $\omega_f(\delta)=\sup\{\rho_Y(f(x),f(x')):
 \rho_X(x,x')\le\delta\}$ \cite[Definition~9.13(a)]{FF1}. $\omega_d=\pi^{d/2}/\Gamma(d/2+1)$ is the
 volume of the Euclidean unit ball of $\R^d$, and $P_N=N^{-1}\sum_{i\le N}\delta_{X_i}$ is the
@@ -185,22 +187,29 @@ maps from the space of $O$ to $F$ for which the loss is measurable.
 \end{enumerate}
 The \emph{minimax risk} is $\mathfrak M_N=\inf_{\hat\theta}\sup_{P\in\mathcal P}\E_P\norm{\hat\theta
 (O)-\theta(P)}_F^r$, and the \emph{rate of continuum learning} is the order of $\mathfrak M_N$ as
-$N$ and the number of functionals per datum grow. The minimal assumptions under which these objects
-are defined and the problem is solvable are: (A1) $E$ and $F$ are separable and $\Df$ is Borel
+$N$ and the number of functionals per datum grow. The standing assumptions, under which these
+objects are defined and without which the problem is in general not solvable
+(Remark~\ref{rem:continuum:assumptions}), are: (A1) $E$ and $F$ are separable and $\Df$ is Borel
 measurable, so that laws, samples and conditional laws exist; (A2) the acquisition functionals are
 measurable, and the law of the noise is known or modelled; (A3) moments: $\E\norm{\Df}^2<\infty$
 for means and covariance operators, $\E\norm{\Df}^4<\infty$ for root-$N$ rates of covariance
-operators; (A4) a priori compactness: $\theta(\mathcal P)$ is totally bounded in $F$; (A5)
-identifiability: $\theta(P)$ is a function of $Q_P$.
+operators; (A4) an a priori restriction of the model, as a rule compactness: $\theta(\mathcal P)$ is
+totally bounded in $F$; (A5) identifiability: $\theta(P)$ is a function of $Q_P$. They are
+conditions of the specification, not sufficient conditions for consistency; rates require the
+quantitative versions proved below.
 \end{definition}
 
 \begin{remark}[Why the assumptions]\label{rem:continuum:assumptions}
 Without (A1) a ``sample of functions'' has no law; without (A5) no amount of data determines the
-target. (A4) cannot be dropped: if $\mathcal P$ contains the laws of $f+$ noise for all $f$ in the
-closed unit ball of $L^2(M)$ of a closed manifold $M$, observed through the Gaussian-field lens with
-all channels, then no estimator is uniformly consistent \cite[Theorem~9.57(b)]{FF1}, whereas on
-Sobolev balls the minimax rate is $(\sigma^2/N)^{2s/(2s+m)}$ \cite[Theorem~9.57(a)]{FF1}; the metric
-entropy of the class determines such rates \cite[Remark~9.58]{FF1}. The mathematical and the
+target. (A4) cannot be dropped in general: if $\mathcal P$ contains the laws of $f+$ noise for all
+$f$ in the closed unit ball of $L^2(M)$ of a closed manifold $M$, observed through the
+Gaussian-field lens with all channels, then no estimator is uniformly consistent
+\cite[Theorem~9.57(b)]{FF1}, whereas on Sobolev balls the minimax rate is
+$(\sigma^2/N)^{2s/(2s+m)}$ \cite[Theorem~9.57(a)]{FF1}; the metric entropy of the class determines
+such rates \cite[Remark~9.58]{FF1}. Compactness is the usual form of (A4), not the only one: for
+noise-free data a structural restriction can take its place, as the separation condition of
+Theorem~\ref{thm:continuum:superres} does on a set of measures that is not totally bounded
+(\thesection.3). The mathematical and the
 stochastic versions of Definition~\ref{def:continuum:fdata} are \cite[Definition~9.1]{FF1} (with a
 data extraction at resolution $\varepsilon$ with $b$ bits) and \cite[Definition~9.1]{FF2} (with the
 sampling lens of a path). For a continuum of nodes, regime (R5) of
@@ -208,8 +217,8 @@ Definition~\ref{def:prelim:nodes}, the nodes must be \emph{sampled}: by \cite[Pr
 if $(I,\mathcal I,\lambda)=([0,1],\Bor([0,1]),\text{Lebesgue})$ is the space of nodes and
 $f\colon I\times\Omega\to\R$ is jointly measurable with $\int_I\E f(i,\cdot)^2\lambda(\dd i)<\infty$
 and $f(i,\cdot)$, $f(j,\cdot)$ uncorrelated for $i\ne j$, then $f(i,\cdot)=\E f(i,\cdot)$ almost
-surely for $\lambda$-almost every $i$. A jointly measurable continuum of independent node data is
-therefore degenerate, and we model a continuum of nodes by a probability space of node types from
+surely for $\lambda$-almost every $i$. A jointly measurable continuum of independent node data with
+$\int_I\E f(i,\cdot)^2\lambda(\dd i)<\infty$ is therefore degenerate, and we model a continuum of nodes by a probability space of node types from
 which $n$ nodes are drawn (\thesection.7, Proposition~\ref{prop:continuum:multiscale}).
 \end{remark}
 
@@ -292,18 +301,18 @@ Let $d\ge1$.
 \begin{enumerate}
 \item[(a)] For every $\varepsilon\in(0,1)$, with $J=\lceil2/\varepsilon\rceil$,
 \begin{equation}\label{eq:continuum:lipub}
-\log N(\varepsilon,\mathcal L_d)\le(J+1)^d\log3+\log(2J+1),
+\log \mathcal N(\varepsilon,\mathcal L_d)\le(J+1)^d\log3+\log(2J+1),
 \end{equation}
 and the centres of a covering of this cardinality can be chosen in $\mathcal L_d$.
 \item[(b)] For every $\varepsilon\in(0,\frac12)$, with $k=\lceil1/(2\varepsilon)\rceil-1\ge1$,
-$\log N(\varepsilon,\mathcal L_d)\ge k^d\log2$. Hence
-$(\frac1{2\varepsilon}-1)^d\log2\le\log N(\varepsilon,\mathcal L_d)\le(\frac2\varepsilon+2)^d\log3+
+$\log \mathcal N(\varepsilon,\mathcal L_d)\ge k^d\log2$. Hence
+$(\frac1{2\varepsilon}-1)^d\log2\le\log \mathcal N(\varepsilon,\mathcal L_d)\le(\frac2\varepsilon+2)^d\log3+
 \log(\frac4\varepsilon+3)$, and the metric entropy is of order $\varepsilon^{-d}$.
 \item[(c)] For every $\varepsilon\in(0,\frac12)$, $(\lceil1/(2\varepsilon)\rceil-1)^d\le
 n(\varepsilon)\le\lceil1/(2\varepsilon)\rceil^d$; the upper bound is attained by nearest-neighbour
 interpolation at the centres of the cubes of a regular grid.
 \item[(d)] The uniform bound is necessary: the class of all $f\colon[0,1]^d\to\R$ with $\abs{f(x)-
-f(y)}\le\norm{x-y}_\infty$ contains the constants and has $N(\varepsilon,\cdot)=\infty$ for every
+f(y)}\le\norm{x-y}_\infty$ contains the constants and has $\mathcal N(\varepsilon,\cdot)=\infty$ for every
 $\varepsilon>0$.
 \end{enumerate}
 \end{theorem}
@@ -340,7 +349,7 @@ $\abs{f_\tau(x)-f_\tau(y)}\le\dist_\infty(x,F)+\dist_\infty(y,F)\le\norm{x-z}_\i
 $f_\tau\in\mathcal L_d$ (also $\norm{f_\tau}_\infty=\varepsilon'\le\frac12$). For $\tau\ne\tau'$,
 choose $c$ with $\tau_c\ne\tau'_c$; then $\norm{f_\tau-f_{\tau'}}_\infty\ge\abs{f_\tau(c)-
 f_{\tau'}(c)}=2\varepsilon'>2\varepsilon$. A closed ball of radius $\varepsilon$ contains at most
-one $f_\tau$, so $N(\varepsilon,\mathcal L_d)\ge2^{k^d}$. The two-sided bound follows from
+one $f_\tau$, so $\mathcal N(\varepsilon,\mathcal L_d)\ge2^{k^d}$. The two-sided bound follows from
 $k\ge\frac1{2\varepsilon}-1$ and $J\le\frac2\varepsilon+1$.
 
 (c) Upper bound: with $m=\lceil1/(2\varepsilon)\rceil$, the $m^d$ centres of the cubes of side
@@ -349,8 +358,9 @@ Proposition~\ref{prop:continuum:netinterp}(a) gives $\norm{\hat f-f}_\infty\le\o
 \varepsilon$ for $f\in\mathcal L_d$. Lower bound: let an algorithm with $n<k^d$ evaluations be given,
 and let $x_1,\dots,x_n$ be the points it evaluates on the input $f=0$, with output $g_0$. Each $x_j$
 lies in the interior of at most one cube $Q_c$, so some interior contains none of them. The
-functions $\pm b_c$ (extended by $0$ outside $Q_c$) belong to $\mathcal L_d$ by (b) and vanish
-outside the interior of $Q_c$, so on both inputs the algorithm observes only zeros, evaluates the
+functions $\pm b_c$ extended by $0$ outside $Q_c$, i.e.\ $\pm\max(\varepsilon'-\norm{x-c}_\infty,0)$,
+are $1$-Lipschitz for $\norm\cdot_\infty$ and bounded by $\varepsilon'\le\frac12$, so they belong to
+$\mathcal L_d$; they vanish outside the interior of $Q_c$, so on both inputs the algorithm observes only zeros, evaluates the
 same points and returns $g_0$. Since $2b_c=(b_c-g_0)-(-b_c-g_0)$, one of $\norm{\pm b_c-g_0}_\infty$
 is at least $\norm{b_c}_\infty=\varepsilon'>\varepsilon$. Hence $n(\varepsilon)\ge k^d$.
 
@@ -373,7 +383,8 @@ Let $Z=(X,Y)$ take values in $[0,1]^d\times[-1,1]$ with an arbitrary law $P$, le
 $\ell(f,(x,y))=\frac14(f(x)-y)^2$, which lies in $[0,1]$ for $f\in\mathcal L_d$, and for
 $\varepsilon\in(0,1)$ let $\Hc_\varepsilon\subseteq\mathcal L_d$ be the set of centres of
 Theorem~\ref{thm:continuum:lipentropy}(a) at radius $\varepsilon/2$. For $\delta\in(0,1)$, with
-probability at least $1-\delta$ over a sample of size $N$, every empirical risk minimizer $\hat h$
+probability at least $1-\delta$ over an \iid{} sample of size $N$ from $P$, every empirical risk
+minimizer $\hat h$
 over $\Hc_\varepsilon$ satisfies
 \begin{gather*}\Risk_P(\hat h)\le\inf_{f\in\mathcal L_d}\Risk_P(f)+\frac\varepsilon2+\sqrt{\frac{2\log(2\abs
 {\Hc_\varepsilon}/\delta)}N},\\\log\abs{\Hc_\varepsilon}\le(\lceil4/\varepsilon\rceil+1)^d\log3+
@@ -391,8 +402,8 @@ bound, and the cardinality is \eqref{eq:continuum:lipub} at radius $\varepsilon/
 \end{proof}
 
 \begin{example}[The price of a continuum of locations]\label{ex:continuum:lipnumbers}
-For $\varepsilon=0.1$, \eqref{eq:continuum:lipub} gives $\log N\le26.78$ for $d=1$, $488.2$ for
-$d=2$ and $1.018\cdot10^4$ for $d=3$, while (b) gives $\log N\ge k^d\log2$ with $k=4$: $2.77$,
+For $\varepsilon=0.1$, \eqref{eq:continuum:lipub} gives $\log\mathcal N\le26.78$ for $d=1$, $488.2$ for
+$d=2$ and $1.018\cdot10^4$ for $d=3$, while (b) gives $\log\mathcal N\ge k^d\log2$ with $k=4$: $2.77$,
 $11.09$ and $44.36$. The number of evaluations needed for sup-norm accuracy $0.1$ satisfies $4^d\le
 n(0.1)\le5^d$; for $d=10$ this is between $1\,048\,576$ and $9\,765\,625$ evaluations, against
 $4768.4$ from the integration bound $\frac12(0.4)^{-10}$ of \cite[Theorem~9.58(a)]{FF2}. For
@@ -614,7 +625,10 @@ $4^{-j_N}L^2\le L^{2/3}N^{-2/3}$ and $2^{j_N}/N<2L^{2/3}N^{-2/3}$.
 The resolution level $j_N$ rises by one each time the sample size is multiplied by $8$: the level of
 detail is ``infinitely progressive'' as data accrue, and the rate $N^{-2/3}$ is the usual one for
 densities with one square-integrable derivative (see \cite{Tsybakov2009} for minimax rates of this
-kind). In practice $L$ is unknown and $j$ is selected from the data (Section~\ref{sec:config}).
+kind). In practice $L$ is unknown and $j$ is selected from the data, for instance by the
+cross-validation of Definition~\ref{def:config:cv} with the contrast $\gamma(\hat p,x)=\norm{\hat
+p}_{L^2}^2-2\hat p(x)$ in place of the loss, whose mean $\int\gamma(\hat p,x)p(x)\,\dd x=\norm{\hat
+p-p}_{L^2}^2-\norm p_{L^2}^2$ is the $L^2$ risk up to a constant.
 
 \emph{The Mandelbrot traversal as data.} For $c\in\C$ let $z_0(c)=0$ and $z_{k+1}(c)=z_k(c)^2+c$;
 the Mandelbrot set is $\mathbf M=\{c:\sup_k\abs{z_k(c)}<\infty\}$ and its traversal at depth $K$ is
@@ -764,7 +778,7 @@ the practice.
 \begin{enumerate}
 \item[(a)] Let $X,X_1,\dots,X_N$ be \iid{} centred random elements of $\Hil$ with $\E\norm X^4<
 \infty$ and covariance operator $C$ with eigenvalues $\lambda_j$; let $\hat C$ be $N^{-1}\sum_iX_i
-\otimes X_i$ or $N^{-1}\sum_i(X_i-\bar X)\otimes(X_i-\bar X)$, let $K\ge1$, and let $\hat P_K$ be a
+\otimes X_i$ or $N^{-1}\sum_i(X_i-\bar X)\otimes(X_i-\bar X)$, let $1\le K\le\dim\Hil$, and let $\hat P_K$ be a
 measurable choice of the orthogonal projection onto the span of orthonormal eigenvectors of $\hat C$
 for its $K$ largest eigenvalues (with multiplicity). Then, almost surely,
 \begin{equation}\label{eq:continuum:fpca}
@@ -796,7 +810,9 @@ $y_i=X_i$ or $y_i=X_i-\bar X$. The random element $\tilde X=\eta\,y_I$, with $I$
 $\eta$ an independent uniform random sign, is centred with covariance operator $\hat C$, so
 \cite[Theorem~8.12(c)]{FF1} applied to $\tilde X$ shows $\tr\hat C-\tr(P\hat C)\ge\sum_{j>K}\lambda_j
 (\hat C)=\tr\hat C-\tr(\hat P_K\hat C)$, i.e.\ $\tr(P\hat C)\le\tr(\hat P_K\hat C)$, for every
-orthogonal projection $P$ of rank $K$. Hence
+orthogonal projection $P$ of rank $K$ (equivalently, Theorem~\ref{thm:highdim:pod}(b) with $r=K$,
+applied to the snapshots $u_i=y_i/\sqrt N$, whose operator $\sum_iu_i\otimes u_i$ is $\hat C$, since
+$\sum_i\norm{u_i-Pu_i}^2=\tr\hat C-\tr(P\hat C)$). Hence
 \begin{multline*}\tr(P_KC)-\tr(\hat P_KC)=\tr(P_K(C-\hat C))+\big[\tr(P_K\hat C)-\tr(\hat P_K\hat C)\big]\\+
 \tr(\hat P_K(\hat C-C))\le2\sqrt K\norm{\hat C-C}_{\mathrm{HS}},\end{multline*}
 because the bracket is $\le0$ and $\abs{\tr(PA)}\le\norm P_{\mathrm{HS}}\norm A_{\mathrm{HS}}=\sqrt
@@ -894,16 +910,19 @@ coefficient vector is $(\mathbf K_t+t\lambda I_t)^{-1}y$, which is the same for 
 \end{proof}
 
 No structure of $T$ is needed: Section~\ref{sec:dynamics} applies
-Theorem~\ref{thm:continuum:gp} to vector fields, with index set $\mathcal X\times\{1,\dots,q\}$, and
+Theorem~\ref{thm:continuum:gp}(a) to vector fields, with index set $\mathcal X\times\{1,\dots,q\}$
+(Definition~\ref{def:dynamics:gpvf} and the discussion after it), and
 on a finite set of configurations it reduces to (o), the case used for Bayesian optimization in
 Section~\ref{sec:config}. Frequentist guarantees
 for the posterior are posterior contraction rates: for a Gaussian prior in a separable Banach space
 with reproducing-kernel Hilbert space $\mathbb H$ and a true function $w_0$ in the closure of $\mathbb
-H$, the rate $\varepsilon_N$ in the regression, classification and density-estimation settings of
-\cite{vanderVaartvanZanten2008} is any sequence with $\varphi_{w_0}(\varepsilon_N)\le
-N\varepsilon_N^2$, where the concentration function $\varphi_{w_0}$ adds the squared $\mathbb
-H$-norm needed to approximate $w_0$ within $\varepsilon$ to the negative logarithm of the prior
-probability of the $\varepsilon$-ball around $0$; for Mat\'ern and squared-exponential priors the
+H$, in the regression, classification and density-estimation settings of
+\cite{vanderVaartvanZanten2008} and under the conditions stated there, the posterior contracts at
+the rate $\varepsilon_N$ whenever $\varphi_{w_0}(\varepsilon_N)\le N\varepsilon_N^2$, where the
+concentration function $\varphi_{w_0}(\varepsilon)$ is the sum of a term measuring the squared
+$\mathbb H$-norm needed to approximate $w_0$ within $\varepsilon$ and the negative logarithm of the
+prior probability of the $\varepsilon$-ball around $0$ (see \cite{vanderVaartvanZanten2008} for
+the exact normalization); for Mat\'ern and squared-exponential priors the
 resulting rates depend on how the regularity of the prior matches that of the truth
 \cite{vanderVaartvanZanten2011}; see \cite{GhosalVanDerVaart2017} for the general theory. We do not
 reproduce these results.
@@ -929,9 +948,10 @@ Wasserstein distances are
 \qquad(p\ge1);\]
 the infimum is attained, $\Wass_1$ is a metric on $\Pc_1(S)$, and by the Kantorovich--Rubinstein
 duality $\Wass_1(\mu,\nu)=\sup\{\int f\,\dd(\mu-\nu):\Lip(f)\le1\}$
-\cite{Villani2009,Santambrogio2015}. This duality is what turns a bound on $\Wass_1(P_n,P)$ into a
-bound for Lipschitz functionals of a node's empirical law, as in
-Theorem~\ref{thm:count:deepsets}(e). For laws $a=\sum_ia_i\delta_{x_i}$ and $b=\sum_jb_j\delta_{y_j}$
+\cite{Villani2009,Santambrogio2015}. In particular $\abs{\int f\,\dd(\mu-\nu)}\le\Lip(f)\,
+\Wass_1(\mu,\nu)$; hence mean pooling $\mu\mapsto h(\int\varphi\,\dd\mu)$, with $h$ and $\varphi$
+Lipschitz, is Lipschitz for $\Wass_1$, and a bound on $\Wass_1(P_n,P)$ becomes a bound for such
+functionals of a node's empirical law (Theorem~\ref{thm:count:deepsets}(d),(e)). For laws $a=\sum_ia_i\delta_{x_i}$ and $b=\sum_jb_j\delta_{y_j}$
 with $a\in\R^m$, $b\in\R^n$ positive and summing to $1$, and a cost matrix $C\in\R^{m\times n}$
 (for instance $C_{ij}=\rho(x_i,y_j)^p$), the problem is the linear programme
 $\mathrm{OT}(a,b)=\min\{\ip C\pi:\pi\in\Pi(a,b)\}$ over the transport polytope $\Pi(a,b)=\{\pi\in
@@ -1405,11 +1425,12 @@ one-dimensional bar $[0.3853,0.8577)$: the loop is born when the widest gap, the
 $\{x_0,x_{11}\}$ of length $0.7706$, enters, and it dies when the first triangles of diameter
 $1.7154$ fill it (Figure~\ref{fig:continuum:circle}). For $Y$ the bars are eleven copies of
 $[0,\sin(\pi/12))=[0,0.2588)$, $[0,\infty)$ and the loop $[0.2588,\sin(\pi/3))=[0.2588,0.8660)$. Here
-$d_H(X,Y)=0.1700$, and the bottleneck distances are $0.1202$ in dimension $0$ and $0.1265$ in
+$d_H(X,Y)=0.17005$, and the bottleneck distances are $0.1202$ in dimension $0$ and $0.1265$ in
 dimension $1$, as Corollary~\ref{cor:continuum:pointcloud}(a) requires. Conversely, without computing
 the barcode of $Y$, the corollary certifies the loop: every finite $Y'\subseteq\R^2$ with
-$d_H(X,Y')\le0.17$ has a one-dimensional bar $[b,d)$ with $b\le0.5553$ and $d\ge0.6877$, because
-leaving $[0.3853,0.8577)$ unmatched costs its half-length $0.2362>0.17$, and an optimal matching
+$d_H(X,Y')\le0.1701$, $Y$ among them, has a one-dimensional bar $[b,d)$ with $b\le0.5554$ and
+$d\ge0.6876$, because leaving $[0.3853,0.8577)$ unmatched costs its half-length $0.2362>0.1701$,
+and an optimal matching
 exists since the barcodes are finite. No finite bar of dimension $0$ is certified, their
 half-lengths being at most $0.1665$.
 \end{example}
@@ -1515,9 +1536,12 @@ paths), $\abs{\E X_1}$ was estimated as $0.3723$, and the mean error $\abs{\hat\
 estimates with $N=1000$ paths each was $0.0585$, within the bound.
 \end{example}
 
-When the manifold is unknown and only a sample is given, graph Laplacians and diffusion maps estimate
-the Laplace--Beltrami operator, the generator of the Brownian motion of \cite[Definition~9.74]{FF2},
-from the data (Section~\ref{sec:highdim}); and when the manifold has positive reach its homology is
+When the manifold is unknown and only a sample is given, graph Laplacians of uniformly sampled
+records and diffusion maps with density-normalization exponent $\alpha=1$ estimate the
+Laplace--Beltrami operator $\Delta_g$, twice
+the generator of the Brownian motion of \cite[Definition~9.74]{FF2}, from the data
+(Proposition~\ref{prop:highdim:graphlap} for records on an affine subspace, and
+\cite{BelkinNiyogi2008,CoifmanLafon2006} for submanifolds, as discussed after it); and when the manifold has positive reach its homology is
 inferred as in \thesection.8.
 
 \Para{\thesection.10. Operator learning: the Mathematical Machine learned from data.} \FP{} asks to
@@ -1695,8 +1719,9 @@ equations, that minimizers of suitably regularized residual losses converge to t
 number of collocation points grows. Mishra and Molinaro \cite{MishraMolinaro2023} bound the error of
 $u_\theta$ by a constant coming from a stability estimate of the equation times the training error
 plus a quadrature error that decreases with the number of collocation points; the bound is as good as
-the training error actually reached, which the theory does not control, the training problem being
-nonconvex (Section~\ref{sec:config}).
+the training error actually reached, which the theory does not control: the training problem is
+nonconvex, and for smooth nonconvex objectives stochastic gradient methods are guaranteed only to
+make the gradient small (Theorem~\ref{thm:config:sgd}(c)).
 
 \Para{\thesection.11. Diffusion models: a portal from noise to data.} The portal between the realms,
 \emph{``to transition from one to the other''} \cite[p.~17]{FP}, has a generative reading. A
@@ -1770,8 +1795,8 @@ probabilistic models of \cite{Ho2020}, which go back to \cite{SohlDickstein2015}
 version, and noise-conditional score networks \cite{SongErmon2019} use the same objective with a
 decreasing sequence of noise levels and annealed Langevin dynamics. Given an accurate score, sampling
 is provably efficient. Chen et al.\ \cite{Chen2023sampling} assume that the score of $p_t$ is
-$L$-Lipschitz for every $t$, with $L\ge1$, that $m_2^2=\E\abs{X_0}^2<\infty$, and that the score
-estimates at the
+$L$-Lipschitz for every $t$, with $L\ge1$, that $X_0$ satisfies a moment condition (the bound
+below involves only the second moment $m_2^2=\E\abs{X_0}^2$), and that the score estimates at the
 times $kh$ of a discretization with step size $h$ (at most of order $1/L$) and horizon $T$ have
 mean-square errors $\E_{p_{kh}}\abs{s_{kh}-\nabla\log p_{kh}}^2\le\varepsilon_{\mathrm{score}}^2$; they
 prove that the output law $\hat p$ of the resulting sampler, started from $\Nor(0,I_d)$, satisfies
@@ -1886,7 +1911,10 @@ $N=400\cdot310=124\,000$ (computed with python3).
 data-nodes every result holds as stated. (R2) For arbitrary $n$ the costs are explicit:
 comparing the laws of $n$ nodes needs $\binom n2$ transport problems, each of cost $O(N^2)$ per
 Sinkhorn iteration for $N$ samples per node (Theorem~\ref{thm:continuum:sinkhorn}), and each
-comparison is accurate to $\Wass_1(P_N,P)+\Wass_1(Q_N,Q)$ (Theorem~\ref{thm:continuum:wrate}(d)); the
+$\Wass_1$ distance of empirical laws is accurate to $\Wass_1(P_N,P)+\Wass_1(Q_N,Q)$
+(Theorem~\ref{thm:continuum:wrate}(d)), the cost $\ip C{\pi^\varepsilon}$ of the entropic plan at
+regularization $\varepsilon$ exceeding that distance by at most $\varepsilon\log N$
+(Theorem~\ref{thm:continuum:sinkhorn}(c)); the
 zero-dimensional barcode of $n$ points costs $O(n^2\log n)$ and Rips complexes up to dimension $q$
 have at most $n^{q+1}$ simplices (Theorem~\ref{thm:continuum:h0}); kriging over $n$ nodes solves
 the $n\times n$ linear system of Theorem~\ref{thm:continuum:gp}, in $O(n^3)$ operations. (R3) A
@@ -1921,19 +1949,21 @@ continuum of nodes is a measure space of nodes (Definition~\ref{def:prelim:nodes
 Remark~\ref{rem:continuum:assumptions}): sampling $n$ nodes from it, the empirical law of their types converges in $\Wass_1$ at the rate $n^{-1/d_{\mathrm{int}}}$
 for $d_{\mathrm{int}}>2$, with $d_{\mathrm{int}}$ the intrinsic dimension of the space of types
 (Proposition~\ref{prop:continuum:multiscale}), and no faster when the types lie in
-$\R^{d_{\mathrm{int}}}$ with an absolutely continuous law (Theorem~\ref{thm:continuum:wrate}(c)); a continuum of
-independent nodes with jointly measurable data is excluded by \cite[Proposition~9.66]{FF2}. (D1) For fixed dimension the
-continuum costs $\varepsilon^{-d}$ noise-free evaluations (Theorem~\ref{thm:continuum:lipentropy}),
-order $\varepsilon^{-(d+2)}$ noisy ones (Theorem~\ref{thm:continuum:noisy}), and $\Wass_1$ rates
+$\R^{d_{\mathrm{int}}}$ with an absolutely continuous law (Theorem~\ref{thm:continuum:wrate}(c)); a
+continuum of independent nodes with jointly measurable, square-integrable data is degenerate, by
+\cite[Proposition~9.66]{FF2}. (D1) For fixed dimension the continuum costs $\varepsilon^{-d}$
+noise-free evaluations (Theorem~\ref{thm:continuum:lipentropy}), order $\varepsilon^{-(d+2)}$ noisy
+ones up to a logarithmic factor (Theorem~\ref{thm:continuum:noisy}), and $\Wass_1$ rates
 $N^{-1/d}$ (Theorem~\ref{thm:continuum:wrate}); on a manifold or another $m$-dimensional image of a
 cube, $m$ replaces $d$ (Proposition~\ref{prop:continuum:multiscale},
 Corollary~\ref{cor:continuum:pointcloud}(c)). (D2) As $d\to\infty$ the constant
 $\frac d{d+1}\omega_d^{-1/d}\approx\sqrt{d/(2\pi e)}$ of Theorem~\ref{thm:continuum:wrate}(c) grows,
 and $\Wass_1$-accuracy $\eta$ for a law with density at most $M$ needs at least
-$(d/((d+1)\eta))^d/(M\omega_d)$ samples, superexponentially many in $d$; the persistence
+$(d/((d+1)\eta))^d/(M\omega_d)$ samples, superexponentially many in $d$; the Rips persistence
 computations see $d$ only through the $O(n^2d)$ cost of the distances; the sampling bound of
 \cite{Chen2023sampling} is polynomial in $d$, the difficulty lying in the score; and random
-projections (Theorem~\ref{thm:highdim:jl}) reduce $d$ to $O(\varepsilon^{-2}\log n)$ before the distances
+projections (Theorem~\ref{thm:highdim:jl}) reduce $d$ to $O(\varepsilon^{-2}\log n)$, with squared
+distances distorted by at most a factor $1\pm\varepsilon$, before the distances
 are computed. (D3) For $d=\infty$ the data are functions: functional principal components
 (Theorem~\ref{thm:continuum:fpca}) and Gaussian processes on function spaces apply directly, and
 in operator learning (\thesection.10) the encoder dimension $p$ or the grid size $M$ plays the role

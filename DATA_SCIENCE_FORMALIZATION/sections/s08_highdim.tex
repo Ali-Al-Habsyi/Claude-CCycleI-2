@@ -61,8 +61,8 @@ domain constant (Definition~\ref{def:highdim:domainconst}), its ``efficiency con
 fixing constant nature'' and its ``focus of learning on the unknown'' are the exact gain of
 Corollary~\ref{cor:highdim:fixing}, and its ``constant Hubble's Law'' is
 Example~\ref{ex:highdim:hubble}; its ``temporal basis for time-series'' is formalized by the
-paragraph on time series of Section~\ref{sec:dynamics}, which begins with
-Proposition~\ref{prop:dynamics:delay}. The ``setting
+paragraph on time series and delay embeddings of Section~\ref{sec:dynamics}, whose first result
+is Proposition~\ref{prop:dynamics:delay}. The ``setting
 transformation upon retrieval'' becomes the transport of a trained learner along a known
 transformation of its inputs, which needs no new data, and the averaging of its predictions over a
 known group of transformations at query time (\thesection.10,
@@ -131,10 +131,11 @@ Stone's theorem.
 Consider the regression of $Y$ on $X\in\R^d$ from $N$ independent observations, where the
 regression function ranges over the functions on a compact set whose partial derivatives of order
 $k\in\N_0$ are H\"older continuous of exponent $\alpha\in(0,1]$, and put $\beta=k+\alpha$. Under
-the regularity conditions of \cite{Stone1982} on the design and on the conditional law of $Y$ given
-$X$, the optimal rate of convergence in $L^q$-norm, $0<q<\infty$, is $b_N=N^{-\beta/(2\beta+d)}$ in
-the sense of \cite{Stone1982}, which is a statement in probability: with $\mathcal F$ the class of
-regression functions and the infimum taken over all estimators,
+the regularity conditions of \cite{Stone1982} on the design, on the conditional law of $Y$ given
+$X$ and on the class (whose H\"older constants are bounded), the optimal rate of convergence in
+$L^q$-norm, $0<q<\infty$, is $b_N=N^{-\beta/(2\beta+d)}$ in the sense of \cite{Stone1982}, a
+statement in probability which implies, with $\mathcal F$ the class of regression functions and
+the infimum taken over all estimators,
 \[\lim_{c\to0}\,\liminf_{N\to\infty}\,\inf_{\hat f_N}\,\sup_{f\in\mathcal F}\,
 \Prob_f\big(\norm{\hat f_N-f}_q>cb_N\big)>0,\]
 and some estimators $\hat f_N$ satisfy
@@ -167,7 +168,7 @@ $i(x)\in\argmin_i\norm{X_i-x}$, satisfies $\sup_{x\in M}\abs{\hat f(x)-f(x)}\le2
 \end{proposition}
 
 We do not reproduce the proofs. By (a), a sample point within distance $\frac14$ of a given
-record, with probability $\frac12$, requires $N\ge2^{d-1}$ records; by (b), if the law of the
+record, with probability at least $\frac12$, requires $N\ge2^{d-1}$ records; by (b), if the law of the
 records is concentrated on a set of intrinsic dimension $m$ (the \emph{manifold hypothesis}), the
 sample size is governed by $m$ and not by $d$ (\thesection.8). For Gaussian records the norms and
 the mutual distances concentrate.
@@ -588,13 +589,16 @@ Part~(c) goes back to Schmidt and to Eckart and Young \cite{EckartYoung1936}. \e
 component analysis} is (b) and (d) with $u_i=x_i/\sqrt N$: the top $r$ eigenvectors of
 $\hat\Sigma=N^{-1}\sum_i(x_i-\bar x)(x_i-\bar x)^\top$ span the best affine encoding of dimension $r$,
 with loss $N\sum_{j>r}\hat\lambda_j$. A \emph{linear autoencoder} $x\mapsto W_2W_1x$,
-$W_1\in\R^{r\times d}$, $W_2\in\R^{d\times r}$ (Section~\ref{sec:obscnn}), has $\rank(W_2W_1)\le r$, so by (c) its
-loss $\sum_i\norm{x_i-W_2W_1x_i}^2$ is at least $\sum_{j>r}\mu_j$, $\mu_j$ the eigenvalues of
+$W_1\in\R^{r\times d}$, $W_2\in\R^{d\times r}$, has $\rank(W_2W_1)\le r$, so by (c) its loss
+$\sum_i\norm{x_i-W_2W_1x_i}^2$ is at least $\sum_{j>r}\mu_j$, $\mu_j$ the eigenvalues of
 $\sum_ix_ix_i^\top$, with equality if $W_2=W_1^\top$ has orthonormal columns spanning $E_r$; if
-$\mu_r>\mu_{r+1}$, every minimizer has $W_2W_1x_i=P_{E_r}x_i$ for all $i$. In \emph{proper orthogonal decomposition} the $u_i$ are snapshots
-of a state, for instance a velocity field in $\Hil=L^2(D;\R^3)$; (b) needs only their $N\times N$
-Gram matrix, and the modes $\varphi_j$ are the Galerkin basis of Sections~\ref{sec:dynamics}
-and~\ref{sec:millennium}.
+$\mu_r>\mu_{r+1}$, every minimizer has $W_2W_1x_i=P_{E_r}x_i$ for all $i$, and
+Theorem~\ref{thm:obscnn:linae} identifies the minimizers when $\mathbf X$ has full column rank. In
+\emph{proper orthogonal decomposition} the $u_i$ are snapshots of a state, for instance a velocity
+field in $\Hil=L^2(D;\R^3)$; (b) needs only their $N\times N$ Gram matrix, and the modes
+$\varphi_j$ span the subspace to which low-rank dynamic mode decomposition compresses the dynamics
+(Proposition~\ref{prop:dynamics:lowrank}) and form the Galerkin basis of
+Theorem~\ref{thm:millennium:pod}.
 
 Computing $E_r$ exactly costs a full eigendecomposition; for large matrices one uses random
 test vectors (Algorithm~\ref{alg:highdim:rsvd}).
@@ -672,7 +676,8 @@ merged sketch $Y$ satisfies
 where $\mu_j$ are the eigenvalues of $\sum_ix_ix_i^\top$; that is, within a factor
 $1+k/(p-1)$ of the optimal rank-$k$ loss of Theorem~\ref{thm:highdim:pod}(b).
 
-(b) The Gram matrix $\sum_ix_ix_i^\top$ ($d(d+1)/2$ reals per node) and the least-squares sketches
+(b) The Gram matrix $\mathbf X^\top\mathbf X=\sum_ix_ix_i^\top$ of the columns of $\mathbf X$
+($d(d+1)/2$ reals per node; $\sum_{i\in D}x_ix_i^\top$ for a set $D$ of records) and the least-squares sketches
 $(S\mathbf X,Sy)=(\sum_is_ix_i^\top,\sum_is_iy_i)$ of Proposition~\ref{prop:highdim:sketch} below,
 $s_i$ the column of $S$ attached to record $i$, are mergeable in the same sense.
 
@@ -818,7 +823,7 @@ $Np^2=2.5\cdot10^{10}$ of the normal equations.
 A computational gain thus requires structured sketches, applied in time close to the number of
 nonzero entries of $\mathbf X$ (Woodruff \cite{Woodruff2014}, Mahoney \cite{Mahoney2011}). As the
 exact summary $(\mathbf X^\top\mathbf X,\mathbf X^\top y)$ of $p(p+3)/2$ reals is mergeable too
-(Section~\ref{sec:count}), sketching serves computation, not communication, in least squares; for
+(Theorem~\ref{thm:count:oneshot}(d)), sketching serves computation, not communication, in least squares; for
 low-rank encodings in high dimension the comparison reverses: $d(d+1)/2$ entries for the Gram
 matrix against $d\ell$ for the sketch of Proposition~\ref{prop:highdim:merge}.
 
@@ -856,13 +861,16 @@ and $\ip{\hat u_j}{u_j}^2\to0$ if $\theta_j<\sqrt\gamma$.
 
 For $\gamma\in(0,1)$ this is \cite[Theorem~8.19]{FF1} and, for $r=1$ with spike $\ell=1+\theta$,
 \cite[Theorem~8.10]{FF2}: the transition in (a) was discovered by Baik, Ben~Arous and P\'ech\'e
-\cite{BBP2005} for complex Gaussian data, and (a) and (b) for real Gaussian data and $\gamma<1$ are
-due to Paul \cite{Paul2007}. For $\gamma\in[1,\infty)$, where $d\ge N$ and $\hat\Sigma$ has the
-eigenvalue $0$ with multiplicity at least $d-N$, the same limits, even almost surely, are special
-cases of the results of Benaych-Georges and Nadakuditi \cite{BenaychGeorgesNadakuditi2011} on
-finite-rank multiplicative perturbations of Wishart matrices, which cover every
-$\gamma\in(0,\infty)$; the bulk is then the Marchenko--Pastur law \cite[Theorem~8.8]{FF2}, with an
-atom $1-1/\gamma$ at $0$. We do not reproduce the proofs. Hence the identifiability threshold of
+\cite{BBP2005} for complex Gaussian data, (a) and (b) for real Gaussian data and $\gamma<1$ are due
+to Paul \cite{Paul2007}, and the almost sure eigenvalue limits for real, not necessarily Gaussian,
+data to Baik and Silverstein \cite{BaikSilverstein2006}. For $\gamma\in[1,\infty)$, where $d\ge N$
+and $\hat\Sigma$ has the eigenvalue $0$ with multiplicity at least $d-N$, the bulk still follows the
+Marchenko--Pastur law \cite[Theorem~8.8]{FF2}, with an atom $1-1/\gamma$ at $0$, and (a), (b) rest
+on the theorems of Benaych-Georges and Nadakuditi \cite{BenaychGeorgesNadakuditi2011} on
+finite-rank additive and multiplicative perturbations of large random matrices, which give almost
+sure limits through integral transforms of the limiting spectral law and whose treatment of
+spiked Wishart matrices is not restricted to $\gamma<1$. We do not reproduce the proofs; the
+simulations of Example~\ref{ex:highdim:bbp} agree with the limits. Hence the identifiability threshold of
 \cite[Proposition~8.21(a)]{FF1}, stated there for $d<N$, holds at every aspect ratio: \emph{a
 feature of strength $\theta$ is detected by the leading principal component when
 $\theta>\sqrt{d/N}$, i.e.\ $N>d/\theta^2$, and is invisible to it when $\theta<\sqrt{d/N}$}.
@@ -1224,7 +1232,7 @@ a minimizer exists; if moreover $\mathcal L$ is convex, it is unique.
 The theorem goes back to Kimeldorf and Wahba \cite{KimeldorfWahba1971}; the form with a general
 strictly increasing $\Omega$ is that of Sch\"olkopf, Herbrich and Smola
 \cite{ScholkopfHerbrichSmola2001}. We do not reproduce the proof. With the squared loss it gives a
-closed form, used in Sections~\ref{sec:continuum} and~\ref{sec:config}.
+closed form, used in Theorem~\ref{thm:continuum:gp} and Proposition~\ref{prop:config:loo}.
 
 \begin{proposition}[Kernel ridge regression]\label{prop:highdim:krr}
 Let $K=(k(x_i,x_l))_{i,l\le N}$, $y\in\R^N$ and $\lambda>0$.
@@ -1751,9 +1759,10 @@ $\sigma^2d/(N-d-1)$ without it when $d<N-1$.
 (b) If $d-k>N+1$, then $\E\norm{\tilde\beta-\beta}^2=\norm\Delta^2+\norm{\beta_U}^2(1-N/(d-k))+
 (\sigma^2+\norm\Delta^2)N/(d-k-N-1)$.
 
-(c) Isotropy is needed: for $x\sim\Nor(0,\Sigma)$ least squares on all coordinates has
-$\E\norm{\hat\beta-\beta}^2=\sigma^2\tr(\Sigma^{-1})/(N-d-1)$, and for $d=2$, $k=1$, unit
-variances and correlation $\rho$, fixing $\beta_1$ at a value wrong by $\Delta$ gives
+(c) Isotropy is needed: for $x\sim\Nor(0,\Sigma)$ with $\Sigma\succ0$ and $d<N-1$, least squares on
+all coordinates has $\E\norm{\hat\beta-\beta}^2=\sigma^2\tr(\Sigma^{-1})/(N-d-1)$, and for $d=2$,
+$k=1$, $N\ge3$, unit variances and correlation $\rho\in[-1,1]$, fixing $\beta_1$ at a value wrong by
+$\Delta$ gives
 $(1+\rho^2)\Delta^2+(\sigma^2+(1-\rho^2)\Delta^2)/(N-2)$ instead of the value
 $\Delta^2+(\sigma^2+\Delta^2)/(N-2)$ of (a).
 \end{corollary}
@@ -1838,18 +1847,18 @@ strict: for $X$ uniform on $\{-1,1\}$, $Y=X$, $T(x)=x^2$ and the $0$--$1$ loss,
 $\Risk_P^\ast=0$ and $\Risk_Q^\ast=\frac12$.
 
 The third kind of domain constant also acts at retrieval, by averaging. If the setting is invariant
-under a finite group $G$ acting measurably on the input space
-(Definition~\ref{def:highdim:domainconst}(iii)), each query $x$ can be transformed by all $g\in G$
-and the predictions averaged: for $f$ with $\E f(X)^2<\infty$ let $\bar f(x)=\abs
-G^{-1}\sum_{g\in G}f(gx)$, which, for a trained $f$, is \emph{test-time augmentation}, at the price
-of $\abs G$ evaluations of $f$ per query. The next proposition shows that this never increases the
+under a finite group $G$ (Definition~\ref{def:highdim:domainconst}(iii)), each query $x$ can be
+transformed by all $g\in G$ and the predictions averaged, $\bar f(x)=\abs G^{-1}\sum_{g\in G}f(gx)$;
+for a trained $f$ this is \emph{test-time augmentation}, at the price of $\abs G$ evaluations of $f$
+per query. The next proposition shows that this never increases the
 squared-loss risk when the law of the input and the regression function are $G$-invariant, and
 that without the invariance of the input law it can raise the excess risk from $0$ to $2500$.
 
 \begin{proposition}[Averaging over a known invariance]\label{prop:highdim:invariance}
-Let $gX$ have the law of $X$ for every $g\in G$, let $\E Y^2<\infty$, and let the regression
-function $m(x)=\E[Y\mid X=x]$ satisfy $m(gX)=m(X)$ almost surely for every $g$. Then for every $f$
-with $\E f(X)^2<\infty$,
+Let a finite group $G$ act measurably on the input space, let $\E Y^2<\infty$, let $gX$ have the
+law of $X$ for every $g\in G$, and let the regression function $m(x)=\E[Y\mid X=x]$ satisfy
+$m(gX)=m(X)$ almost surely for every $g$. Then for every measurable $f$ with $\E f(X)^2<\infty$
+and $\bar f=\abs G^{-1}\sum_{g\in G}f(g\,\cdot)$,
 \[\E(Y-f(X))^2-\E(Y-\bar f(X))^2=\E\Big[\frac1{\abs G}\sum_{g\in G}\big(f(gX)-\bar f(X)\big)^2\Big]
 \ge0,\]
 with equality if and only if $f(gX)=f(X)$ almost surely for all $g$. The same holds conditionally on
@@ -1874,8 +1883,9 @@ Elesedy and Zaidi \cite{Elesedy2021} obtained this decomposition for compact gro
 strict generalization gain for invariant linear models; Bietti, Venturi and Bruna
 \cite{BiettiVenturiBruna2021} showed that kernel methods with a kernel invariant under a group gain
 a factor equal to its size in sample complexity, for large enough samples. Convolutional
-architectures build translation invariance and equivariance into the network
-(Section~\ref{sec:obscnn}).
+architectures build translation invariance into the network instead: the translation-equivariant
+linear maps are the convolutions (Theorem~\ref{thm:obscnn:equivariance}), and global pooling makes
+them invariant (Proposition~\ref{prop:obscnn:pool}).
 
 \begin{example}[Hubble's law as a pre-filter, and the price of known constants]\label{ex:highdim:hubble}
 In a stylized model a node records distances $D_i$ and line-of-sight velocities $v_i=HD_i+u_i$ of
@@ -1910,9 +1920,9 @@ entries (Theorem~\ref{thm:highdim:completion}), from no fewer than $r\max(n,d)$ 
 (Proposition~\ref{prop:highdim:completionnec}), and from exactly $r(n+d-r)$ designed entries when
 it is generic, although no procedure overcomes coherence (Proposition~\ref{prop:highdim:cross}).
 In (R3) a Gaussian encoding fails with probability at most $\E[\mathsf n(\mathsf
-n-1)]e^{-kc_\varepsilon/2}$, which is $\lambda^2e^{-kc_\varepsilon/2}$, essentially the bound for
-$\lambda$ records, if the count is Poisson of mean $\lambda$, and
-heavy-tailed counts are handled through a quantile (Corollary~\ref{cor:highdim:randomcount}). In (R4) arriving records are absorbed by the mergeable
+n-1)]e^{-kc_\varepsilon/2}$, i.e.\ $\lambda^2e^{-kc_\varepsilon/2}$ for a Poisson count of mean
+$\lambda$, essentially the bound for $\lambda$ records, and heavy-tailed counts are handled through
+a quantile (Corollary~\ref{cor:highdim:randomcount}). In (R4) arriving records are absorbed by the mergeable
 sketches of Proposition~\ref{prop:highdim:merge}, and $k_t\ge2c_\varepsilon^{-1}\log(n_t^2t(t+1)/
 \delta)$ preserves the distances among the $n_t$ records present at time $t$, for all $t$
 simultaneously, with probability at least $1-\delta$ \cite[Corollary~8.9(c)]{FF1}. In (R5) no
@@ -1927,16 +1937,15 @@ nonparametric regression the rate $N^{-2\beta/(2\beta+d)}$ (Theorem~\ref{thm:hig
 if $\theta>\sqrt\gamma$ (Theorem~\ref{thm:highdim:bbp}), interpolation costs
 $\norm\beta^2(1-1/\gamma)+\sigma^2/(\gamma-1)$ for $\gamma>1$ (Theorem~\ref{thm:highdim:minnorm}),
 and sparsity replaces $d$ by $s\log(d-s)$ for the Lasso and by $k^2\log d$ for diagonal thresholding
-(Proposition~\ref{prop:highdim:diagthresh}), and for records near an $m$-dimensional set the errors
+(Proposition~\ref{prop:highdim:diagthresh}); for records near an $m$-dimensional set the errors
 of Propositions~\ref{prop:highdim:intrinsic} and~\ref{prop:highdim:graphlap} depend on $m$, not on
 $d$. In (D3) random
 projections, proper orthogonal decomposition in $L^2(D;\R^3)$, kernel principal components
 (Corollary~\ref{cor:highdim:kpca}) and classical scaling of Hilbert-space records
-(Proposition~\ref{prop:highdim:mds}) apply verbatim, and so do the transport of a learner along a
-known setting transformation and the averaging over a known invariance, which hold on arbitrary
-measurable input spaces (Propositions~\ref{prop:highdim:transport}
-and~\ref{prop:highdim:invariance}); kernel ridge regression fits the noise along
-$N_\lambda$ effective directions of an infinite-dimensional space
+(Proposition~\ref{prop:highdim:mds}) apply verbatim, and so do the transport of a learner and the
+averaging over an invariance, which hold on arbitrary measurable input spaces
+(Propositions~\ref{prop:highdim:transport} and~\ref{prop:highdim:invariance}); kernel ridge
+regression fits the noise along $N_\lambda$ effective directions of an infinite-dimensional space
 (Proposition~\ref{prop:highdim:krrrisk}); functional data are treated in
-Section~\ref{sec:continuum}; and exact kernel methods cost $O(N^3)$ operations, the sketches
-$d(k+p)$ reals per node whatever the number of records.
+Section~\ref{sec:continuum}. Exact kernel methods cost $O(N^3)$ operations, and for finite $d$ the
+mergeable sketches $d(k+p)$ reals per node for any number of records.

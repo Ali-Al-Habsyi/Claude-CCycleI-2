@@ -136,8 +136,8 @@ sample} is a sample $S_{\mathrm{val}}=(Z'_1,\dots,Z'_{N_{\mathrm{val}}})$ indepe
 internal randomizations, with $Z'_j\sim P$ i.i.d.; $\hat R_{\mathrm{val}}(c)$ denotes the empirical risk of
 $\hat h_c$ on it. A \emph{configuror} is a rule, possibly randomized and possibly adaptive, which
 proposes configurations $c_1,c_2,\dots$, each $c_s$ a function of the earlier proposals, of their
-evaluations and of an independent randomization, and which stops at a stopping time $\tau$ and outputs
-$\hat c$. Hyperparameters of the inner loop (step size, momentum, number of steps), the
+evaluations and of an independent randomization, and which stops at a round determined by the same
+information and outputs $\hat c$. Hyperparameters of the inner loop (step size, momentum, number of steps), the
 loss-configuration, the architecture and the regularization are coordinates of $c$.
 \end{definition}
 
@@ -162,7 +162,8 @@ that survey is the protocol in which a learner commits to $\theta_t$, then a con
 revealed, possibly chosen by an adversary after seeing $\theta_t$, and the learner pays $f_t(\theta_t)$;
 its performance measure is the regret $\Reg_T(u)=\sum_{t\le T}(f_t(\theta_t)-f_t(u))$ against a
 fixed comparator $u$. We write $\Pi_\Theta$ for the Euclidean projection onto a nonempty closed convex
-set $\Theta\subseteq\R^p$; it satisfies $\ip{x-\Pi_\Theta x}{u-\Pi_\Theta x}\le0$ for $u\in\Theta$, hence
+set $\Theta\subseteq\R^p$; it satisfies $\ip{x-\Pi_\Theta x}{u-\Pi_\Theta x}\le0$ for $u\in\Theta$, hence, as
+$x-u=(x-\Pi_\Theta x)+(\Pi_\Theta x-u)$,
 \begin{equation}\label{eq:config:proj}
 \begin{aligned}
 \norm{\Pi_\Theta x-u}^2&=\norm{x-u}^2-\norm{x-\Pi_\Theta x}^2+2\ip{x-\Pi_\Theta x}{u-\Pi_\Theta x}\\
@@ -254,8 +255,8 @@ and $\E F(\theta_T)\ge F^*$; divide by $\eta T/2$.
 \end{proof}
 
 Part (a) is the online gradient descent of Zinkevich \cite{Zinkevich2003}; it is the form used for the
-walker on the hypersimplex in Section~\ref{sec:walker} and for online learners in
-Section~\ref{sec:oagsi}, and in regime (R4) its rounds may be the arrivals of data-nodes. Part (b) is
+walker on the hypersimplex (Proposition~\ref{prop:walker:hypersimplex}) and for online convex optimization
+in Remark~\ref{rem:oagsi:oco}, and in regime (R4) its rounds may be the arrivals of data-nodes. Part (b) is
 the stochastic form; for first-order methods whose iterates lie in the span of the previously
 observed subgradients, the order $RG/\sqrt T$ cannot be improved by more than a constant factor when
 $T$ does not exceed the dimension \cite{Bubeck2015}. In part (c) the choice
@@ -265,13 +266,17 @@ $4L(F(\theta_0)-F^*)/T+2\sqrt{2L(F(\theta_0)-F^*)\sigma^2/T}$, the rate of Ghadi
 point; the survey \cite{Bottou2018} discusses minibatches, which divide $\sigma^2$ by the batch size,
 and the practice of step-size schedules. A small gradient certifies approximate stationarity only, not
 optimality; global guarantees need structure such as convexity or the Polyak--{\L}ojasiewicz inequality
-below. Under the Robbins--Monro conditions $\sum\eta_t=\infty$, $\sum\eta_t^2<\infty$ on deterministic
-step sizes, the iterates $\theta_{t+1}=\theta_t-\eta_t(h(\theta_t)+\xi_{t+1})$ with martingale-difference
-noise converge almost surely to the zero $\theta^*$ of a strongly monotone field $h$ when
+below. Under the Robbins--Monro conditions $\sum_t\eta_t=\infty$, $\sum_t\eta_t^2<\infty$ on deterministic
+step sizes $\eta_t\ge0$, two almost sure statements hold. The iterates $\theta_{t+1}=\theta_t-\eta_t(h(\theta_t)
++\xi_{t+1})$, started at a square-integrable $\theta_0$, with martingale-difference noise $\xi_{t+1}$, converge
+almost surely to $\theta^*$ when the field $h$ is strongly monotone about $\theta^*$,
+$\ip{\theta-\theta^*}{h(\theta)}\ge\mu\norm{\theta-\theta^*}^2$ with $\mu>0$, and
 $\norm{h(\theta_t)}^2+\E[\norm{\xi_{t+1}}^2\mid\text{past}]\le K(1+\norm{\theta_t-\theta^*}^2)$
-\cite[Theorem~10.31]{FF2}; and for objectives with Lipschitz gradient that are bounded from below,
-with conditional second moments of the gradient estimates bounded by a constant, the objective values
-converge almost surely and $\liminf_t\norm{\nabla F(\theta_t)}=0$ \cite[Theorem~10.37]{FF2}.
+\cite[Theorem~10.31]{FF2}. For a continuously differentiable $F$ with Lipschitz gradient and $\inf F>-\infty$,
+the iterates $\theta_{t+1}=\theta_t-\eta_tg_{t+1}$ with $\E[g_{t+1}\mid\text{past}]=\nabla F(\theta_t)$ and
+$\E[\norm{g_{t+1}}^2\mid\text{past}]\le G^2$, started with $\E F(\theta_0)<\infty$, have almost surely
+convergent values $F(\theta_t)$ and $\liminf_t\norm{\nabla F(\theta_t)}=0$ \cite[Theorem~10.37]{FF2},
+which states this for ascent.
 
 \begin{remark}[Adaptive step sizes and saddle points]\label{rem:config:adaptive}
 AdaGrad \cite{DuchiHazanSinger2011} replaces $\eta$ by per-coordinate step sizes computed from the
@@ -379,7 +384,7 @@ $\max_\lambda\norm{T^t_\lambda}\,\norm{(e_1,e_0)}$.
 The factor $t$ in \eqref{eq:config:hbpower} is the upper-right entry $tz^{t-1}$ of $J_2(z)^t$. \FP{}
 states the power of a Jordan block as $\begin{psmallmatrix}\lambda^k&(k-1)\lambda^{k-1}\\0&\lambda^k
 \end{psmallmatrix}$ \cite[p.~10]{FP}; the correct entry is $k\lambda^{k-1}$, as shown in
-\cite[Remark~5.13]{FF1}, \cite[Remark~5.3]{FF2} and Section~\ref{sec:dynamics}. The double eigenvalue is
+\cite[Remark~5.13]{FF1}, \cite[Remark~5.3]{FF2} and Remark~\ref{rem:dynamics:jordancorr}(c). The double eigenvalue is
 what makes the heavy ball converge at rate $\sqrt\beta$ only up to the factor linear in $t$, and the
 optimal momentum sits exactly at the boundary between real and complex eigenvalues.
 \end{remark}
@@ -413,7 +418,7 @@ networks \cite{MeiMontanariNguyen2018}, stochastic gradient descent on $w$ neuro
 large $w$, by a gradient flow of the distribution of the neurons' parameters; Chizat and Bach
 \cite{ChizatBach2018} show that for homogeneous models this Wasserstein gradient flow, if it converges,
 converges to a global minimizer when the initial distribution has sufficient support. The count in
-these limits is the number of neurons, not the number of data-nodes of Section~\ref{sec:count}. By
+these limits is the number of neurons, not the node count $n$ of Definition~\ref{def:prelim:nodes}. By
 Proposition~\ref{prop:config:pl}, linear convergence follows from a PL inequality, and over-parameterized
 least squares satisfies one with $\mu=\lambda_{\min}^+$ even though it is not strongly convex; the
 proof in \cite{Du2019} keeps the smallest eigenvalue of the time-dependent Gram matrix bounded away from
@@ -464,7 +469,7 @@ then with probability at least $1-\delta$
 \begin{equation}\label{eq:config:holdout}
 R(\hat c)\le\min_{c\in\mathcal C}R(c)+\sqrt{2\log(2K/\delta)/N_{\mathrm{val}}},
 \end{equation}
-and for countable $\mathcal C$ with a prior $\pi$ the penalized choice $\hat c\in\argmin_c(\hat
+and for countable $\mathcal C$ with a probability $\pi$ on $\mathcal C$, $\pi(c)>0$ for all $c$, the penalized choice $\hat c\in\argmin_c(\hat
 R_{\mathrm{val}}(c)+r_c)$, $r_c=\sqrt{\log(2/(\pi(c)\delta))/(2N_{\mathrm{val}})}$, satisfies $R(\hat
 c)\le\inf_c(R(c)+2r_c)$ with probability at least $1-\delta$; no independence across configurations is
 needed. Structural risk minimization \cite{Vapnik1998} applies the same weighted union bound to a nested
@@ -604,8 +609,9 @@ R_{\mathrm{val}}(c_{m^*})+r_{m^*}\le\tau$, so $\hat m\le m^*$.
 With $N_{\mathrm{val}}=10^4$, $\delta=0.05$ and $w_m=1/(m(m+1))$, the radii are $r_1\approx0.0136$,
 $r_{10}\approx0.0196$ and $r_{100}\approx0.0247$: the price of not fixing the depth in advance grows
 only like $\sqrt{\log m}$. The rule trains the configurations one after the other and stops at the first
-certified one, so it also bounds the computation; in Section~\ref{sec:obscnn} it is the rule that trades
-the depth of the observation encoder against its validated risk. The same validation data may be used
+certified one, so it also bounds the computation; for the observation encoder of Section~\ref{sec:obscnn}
+it trades the approximation that depth adds (Theorem~\ref{thm:obscnn:depth}) against the capacity that
+depth adds (Theorem~\ref{thm:obscnn:vc}). The same validation data may be used
 for all $m$ because the sequence is fixed in advance; for configurations proposed adaptively from earlier
 validation results we use fresh validation batches (Proposition~\ref{prop:config:algthird}).
 
@@ -616,7 +622,7 @@ encoder $\sigma$ has $\sum_l(C^{(l)}_iC^{(l)}_o(K^{(l)})^2+C^{(l)}_o)$ weights \
 deterministic algorithm that finds a maximizer of every evaluation $R\colon\mathbb X\to\R$ accessed by
 queries queries all $\abs{\mathbb X}$ points on the input $R\equiv0$ \cite[Proposition~10.19]{FF1}; for
 $L$-Lipschitz criteria of $p$ hyperparameters on $[0,1]^p$ with the maximum metric, a deterministic search
-with worst-case error at most $\varepsilon$ needs $N+1\ge(L/(2\varepsilon))^p$ evaluations, while on a
+with $N$ evaluations and worst-case error at most $\varepsilon$ needs $N+1\ge(L/(2\varepsilon))^p$, while on a
 strictly unimodal criterion on $\{1,\dots,M\}$ bisection needs at most $2\lceil\log_2M\rceil$ evaluations
 against at least $\lfloor M/2\rfloor$ for every non-adaptive deterministic search \cite[Proposition~10.20]{FF1}. This
 is the precise content of \FP's warning that a brute-force approach \emph{``can however come with
@@ -1005,8 +1011,9 @@ median of $\phi(Y)$, and the same argument applies to $\phi(Y)$.
 
 For $K=2$ and a law $p$ on $[2]$, $\mathsf B_2(p,y)=2(p_2-\ind\{y=2\})^2$ is twice the Brier score of
 Definition~\ref{def:config:calibration} for the event $\{Y=2\}$, and
-$\mathsf B_K$ is the form, for several classes, in which Brier introduced the score \cite{Brier1950}; the
-decomposition in (a) is Murphy's vector partition \cite{Murphy1973}, with the uncertainty
+$\mathsf B_K$ is the form, for several classes, in which Brier introduced the score \cite{Brier1950}; in the
+positive orientation of Gneiting and Raftery \cite{GneitingRaftery2007}, $1-\mathsf B_K(p,y)=2p_y-\norm p^2$ is the
+quadratic score. The decomposition in (a) is Murphy's vector partition \cite{Murphy1973}, with the uncertainty
 $1-\norm{\bar o}^2=\sum_k\bar o_k(1-\bar o_k)$.
 
 \begin{example}[Nominal or ordinal]\label{ex:config:encoding}
@@ -1528,8 +1535,9 @@ $1-\delta$ the event
 \[
 E_1:\quad\norm{\hat P(\cdot\mid s,a)-P(\cdot\mid s,a)}_1<\varepsilon_1\quad\text{for all }(s,a)\in\mathsf K
 \]
-occurs, and on $E_1$ every stationary policy $\pi_A$ that is $\varepsilon_{\mathrm{opt}}$-optimal in the
-estimated model $(\Sp,\Ac,(\Ac(s))_{s\in\Sp},\hat P,r,\gamma)$ satisfies, in the true model,
+occurs, and on $E_1$ every stationary policy $\pi_A$ that is $\varepsilon_{\mathrm{opt}}$-optimal from every state
+in the estimated model $(\Sp,\Ac,(\Ac(s))_{s\in\Sp},\hat P,r,\gamma)$ of Definition~\ref{def:walker:mdp},
+$\hat V^*-\hat V^{\pi_A}\le\varepsilon_{\mathrm{opt}}$, satisfies, in the true model,
 $V^*-V^{\pi_A}\le\varepsilon_{\mathrm{opt}}+2\gamma\varepsilon_1/(1-\gamma)^2$ on $\Sp$. The event does not depend
 on $\pi_A$, so the bound holds for an actor computed from the data, by PPO in the estimated model for
 instance, whatever its dependence on them.
@@ -1544,9 +1552,11 @@ $\Prob(\norm{\hat P(\cdot\mid s,a)-P(\cdot\mid s,a)}_1\ge\varepsilon_1)\le2^{\ab
 \delta/\abs{\mathsf K}$, and a union bound over $\mathsf K$ gives the first claim. On the event, apply
 Corollary~\ref{cor:config:transport} with $\mathfrak M$ the estimated model, $\mathfrak M'$ the true model, the
 identity maps as bijections, $\varepsilon=\varepsilon_{\mathrm{opt}}$ and $\varepsilon_P<\varepsilon_1$, and use
-$\norm r_\infty\le1$. The two models have the same admissible pairs and rewards, and the proof of
-Corollary~\ref{cor:config:transport} uses the kernels only at pairs charged by the policies, i.e.\ at
-admissible pairs.
+$\norm r_\infty\le1$. The two models have the same admissible pairs and rewards, and
+Corollary~\ref{cor:config:transport} holds, with the same proof, for MDPs with admissible sets and with
+$\varepsilon_P$ the maximum over $\mathsf K$: the Bellman equation of an admissible stationary policy $\sigma$
+involves the kernel only through $\sum_{a\in\Ac(s)}\sigma(a\mid s)P(\cdot\mid s,a)$, and the optimal values are
+maxima over the deterministic stationary admissible policies.
 \end{proof}
 
 With $\varepsilon_{\mathrm{opt}}=0$ the corollary applies to $\hat\pi$ and complements
@@ -1558,29 +1568,35 @@ admissible actions each, $\delta=0.05$ and $\varepsilon=0.1$, this size is about
 and $5.13\cdot10^8$ for $\gamma=0.9$, against $33\,910$ and $1.72\cdot10^9$ above: neither bound dominates.
 
 The navigation learner enters only through $\varepsilon_{\mathrm{opt}}$. As $\hat P$ is known,
-$\varepsilon_{\mathrm{opt}}=\max_s(\hat V^*(s)-\hat V^{\pi_A}(s))$ can be computed after training, by value
-iteration and by solving the linear Bellman equation of $\pi_A$ in the estimated model, and the bound then
-becomes a certificate. In advance less is known. With exact gradients, available in the known model,
+$\varepsilon_{\mathrm{opt}}=\max_s(\hat V^*(s)-\hat V^{\pi_A}(s))$ can be computed after training in the estimated
+model, $\hat V^*$ by policy iteration and $\hat V^{\pi_A}$ from the linear Bellman equation of $\pi_A$, and the bound
+then becomes a certificate. In advance less is known. With exact gradients, available in the known model,
 softmax and natural policy gradient converge to an optimal policy at the rates recalled in
 Section~\ref{sec:walker} \cite{Agarwal2021pg,Mei2020softmax}; these rates bound $V^*_\mu-V^{\pi_t}_\mu$ for an
 initial law $\mu$, and as $V^*-V^\pi\ge0$ pointwise they give $\varepsilon_{\mathrm{opt}}\le(V^*_\mu-
 V^{\pi_t}_\mu)/\min_s\mu(s)$ when $\mu$ has full support. Stochastic policy-gradient ascent of a softmax actor
 with a baseline as critic and Robbins--Monro step sizes, in a fixed kernel, guarantees
-$\liminf_n\norm{\nabla J(\theta_n)}=0$ almost surely
+$\liminf_n\norm{\nabla J(\theta_n)}=0$ almost surely for its $H$-step return $J$
 \cite[Proposition~10.54(b)]{FF2}, stationarity rather than a value of $\varepsilon_{\mathrm{opt}}$. For PPO
 \cite{Schulman2017} the improvement of a step equals the unclipped surrogate divided by $1-\gamma$ up to an
-error quadratic in the largest total-variation distance between new and old action laws, which clipping does
-not bound \cite[Proposition~10.43]{FF1}, \cite[Proposition~10.42]{FF2}: neither monotone improvement nor a bound
+error quadratic in the largest total-variation distance between new and old action laws
+\cite[Proposition~10.43(b)]{FF1}; clipping only makes each term of the objective constant once its likelihood
+ratio has left the clipping interval in the direction favoured by its advantage estimate
+\cite[Proposition~10.42(c)]{FF2} and does not bound that distance, so neither monotone improvement nor a bound
 on $\varepsilon_{\mathrm{opt}}$ follows. Holzleitner et al.\ \cite{Holzleitner2020} prove the convergence of
 actor--critic methods that include PPO under two-time-scale stochastic-approximation assumptions, for episodic
 samples and policies that become greedy, which gives no value of $\varepsilon_{\mathrm{opt}}$ either. For the
 PPO branch the guarantee is thus conditional on an optimization error that must be measured, and the known
-model makes this possible. In \FP's generation step the data are the observations along trajectories of the actor: their law
+model makes this possible.
+
+In \FP's generation step the data are the observations along trajectories of the actor: their law
 is determined by $\pi_A$, the kernel and the initial law, while the critic $\pi_C$ enters through the training
 of $\pi_A$ (and, in \cite[Algorithm~9]{FF1}, as values recorded along the trajectory) without changing the
 law of the visited states. The generation step thus inherits the guarantees of the cross-dimensional learner
 under the law of the data that the actor generates, and the shift between simulated and real data is
-treated in Section~\ref{sec:lenses}. The second algorithm varies the configuration (\emph{``Re-define $\{s^2,a^2,r^2\}$ and vary over
+treated in Section~\ref{sec:lenses}.
+
+The second algorithm varies the configuration (\emph{``Re-define $\{s^2,a^2,r^2\}$ and vary over
 loss-configuration.''} \cite[p.~6]{FP}) and selects on held-out data. We read the superscripts of \FP{} as
 indices of the nesting: $(s^2,a^2,r^2)$ is the environment specification that the second algorithm varies,
 and $(s^3,a^3)$ are the state and action of the configuror of the third, a learner placed above the

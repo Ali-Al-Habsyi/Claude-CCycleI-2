@@ -37,8 +37,11 @@ performance.''} \cite[p.~16]{FP}.
 The passages are replaced by the following formal objects. The DL-StarSystem of order $n$ becomes
 graph data (Definition~\ref{def:star:system}): a complete bidirected graph whose nodes carry
 datasets (the intralinks) and whose arcs carry relations estimated from data (the interlinks), from
-which weighted graphs, edge flows, group-valued pairwise data and node features are derived; its
-inquiry paths are counted in Proposition~\ref{prop:star:paths}, restated from \FFI{} and \FFII.
+which weighted graphs, edge flows, group-valued pairwise data and node features (the features
+detected from the intralinks) are derived. The knowledge on a data-node that an inquiry into it
+requires is data co-observed with the preceding node, and the number of co-observed records is the
+sample size of the interlink (Proposition~\ref{prop:star:coobs}); the inquiry paths are counted in
+Proposition~\ref{prop:star:paths}, restated from \FFI{} and \FFII.
 The phrases ``links of links'' and ``order of links'' have been formalized as line digraphs and
 Markov orders in \cite[Definition~6.17, Propositions~6.18 and~6.19]{FF1}, and data-entanglement as
 a mutual information in \cite[Definition~6.29]{FF1}; here links of links become the triangles of
@@ -125,10 +128,110 @@ the inquiry of \FP{} towards $D_5$ with access to $D_1$ and $D_2$ are drawn thic
 \label{fig:star:system}
 \end{figure}
 
-The interlinks of Definition~\ref{def:star:system}(c) are ordinary supervised learning problems and
-are treated as such in Sections~\ref{sec:prelim} and~\ref{sec:obscnn}; the present section is
-concerned with the \emph{graph} that they form. The first fact about this graph is the count of its
-inquiry paths, proved in \FFI{} and \FFII.
+In Definition~\ref{def:star:system} the intralinks are datasets and the node features of (iv) are
+computed from them; this is our reading of \emph{``Inquire into feature detection. Among the datasets
+are the vertex-intralinks.''} \cite[p.~16]{FP}: feature detection at a vertex is a map $S_v\mapsto
+x_v$, fixed (empirical moments) or learned (an encoder, Section~\ref{sec:obscnn}), and on the complete
+DL-StarSystem these features are all that message passing can use (Proposition~\ref{prop:star:knmp}).
+The interlinks of (c) are learned from the aligned samples $S_{uv}$, and only from them; this is the
+content of \emph{``Inquiring into $D_2$ requires some knowledge on $D_2$ to be extended from depoyment
+in data-space.''} \cite[p.~16]{FP}. Let the records $X_{V,i}=(X_{v,i})_{v\in V}$, indexed by the common
+index $i\in\N$ of synchronization in index, be i.i.d.\ with a joint law $P_V$, and let node $v$
+observe $X_{v,i}$ for $i$ in a finite set $I_v$, so that $I_{uv}=I_u\cap I_v$. The law of the data is
+the product, over the observed $i$, of the marginals of $P_V$ on the sets $\{v:i\in I_v\}$, and two
+joint laws give the data the same law if and only if they agree on all these marginals
+\cite[Proposition~1.58(a),(b)]{FF2}. Without co-observation the data have the law
+$\bigotimes_vP_v^{\otimes I_v}$ \cite[Proposition~1.18]{FF1}, and, every node being observed, the
+joint laws compatible with them form the Fr\'echet class of all couplings of the node laws
+\cite[Proposition~1.58(c)]{FF2}; if a single node $v$ is never co-observed, the data depend on $P_V$
+only through $P_v$ and the marginals of $P_V$ on subsets of $V\setminus\{v\}$, and two joint laws whose
+interlinks $u\to v$ differ at every point can give the data the same law \cite[Proposition~6.6]{FF1}.
+For real-valued nodes the joint distribution functions of the couplings fill, at every point
+$(x,y)$, the interval between the Fr\'echet--Hoeffding bounds $(F_u(x)+F_v(y)-1)^+$ and
+$\min\{F_u(x),F_v(y)\}$ \cite[Proposition~6.17]{FF2}, \cite{Nelsen2006}: the dependence between
+separately observed nodes is only partially identified \cite{Manski2003}. In learning-theoretic form,
+the sample size of an interlink is the number $m=\abs{I_{uv}}$ of co-observed records, not $N_u$ or
+$N_v$.
+
+\begin{proposition}[Inquiry needs co-observed knowledge of the target]\label{prop:star:coobs}
+Let $u\ne v$, let the pairs $(X_{u,i},X_{v,i})$, $i\in\N$, be independent with law $P$, let
+$I_u,I_v\subseteq\N$ be finite, $N_u=\abs{I_u}$, $N_v=\abs{I_v}$, $m=\abs{I_u\cap I_v}$, and let
+estimators be measurable functions of the data $\mathsf D=((X_{u,i})_{i\in I_u},(X_{v,i})_{i\in I_v})$.
+Let $\Risk_P(h)=\E_P\ell_v(h(X_u),X_v)$ for predictors $h\colon\Xc_u\to\Xc_v$, with infimum
+$\Risk^*_P$ over all measurable $h$. In the \emph{binary model}, $\Xc_u=\{-1,1\}$, $\Xc_v=\R$, $\ell_v$
+is the squared loss, and $P^{(b)}$, $b\in[-1,1]$, is the law of $(X_u,\xi X_u)$ with independent
+$X_u,\xi\in\{-1,1\}$, $X_u$ uniform and $\E\xi=b$.
+\begin{enumerate}
+\item[(a)] (No co-observation.) In the binary model with $m=0$, for all $N_u,N_v$ every estimator
+$\hat h$ satisfies $\max_{b=\pm1}\E_{P^{(b)}}[\Risk_{P^{(b)}}(\hat h)-\Risk^*_{P^{(b)}}]\ge1$, with
+equality for $\hat h\equiv0$.
+\item[(b)] (Co-observation.) Let $m\ge1$. If $\Hc$ is a finite class of predictors and $\ell_v$ takes
+values in $[0,1]$, then for all $N_u,N_v$, $P$ and $\delta\in(0,1)$, with probability at least
+$1-\delta$, every empirical risk minimizer $\hat h$ over $\Hc$ on the aligned sample
+$S_{uv}=((X_{u,i},X_{v,i}))_{i\in I_u\cap I_v}$ satisfies $\Risk_P(\hat h)\le\min_{h\in\Hc}\Risk_P(h)
++\sqrt{2\log(2\abs\Hc/\delta)/m}$. In the binary model with $\varepsilon=1/(2\sqrt m)$, for all
+$N_u,N_v$ every estimator satisfies $\max_{b=\pm\varepsilon}\E_{P^{(b)}}[\Risk_{P^{(b)}}(\hat
+h)-\Risk^*_{P^{(b)}}]\ge1/(8\sqrt3\,m)$, while $\hat h(x)=x\,m^{-1}\sum_{i\in I_u\cap I_v}X_{u,i}X_{v,i}$
+has expected excess risk $(1-b^2)/m$ under every $P^{(b)}$.
+\item[(c)] (No data on the target.) If $I_v=\emptyset$, then $P^{(1)}$ and the law of $(X_u,X_u+1)$,
+$X_u$ uniform on $\{-1,1\}$, give $\mathsf D$ the same law; under one of them every estimator of the
+interlink has expected excess risk at least $\frac14$, and under one of them every estimator of $\E
+X_v$ has mean squared error at least $\frac14$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+The observed parts of the records are independent, with the law $P$ for $i\in I_u\cap I_v$ and with
+the marginals $P_u$, $P_v$ for the other $i\in I_u$, respectively $i\in I_v$; so, up to an arrangement
+of coordinates, $\mathsf D$ has the law $P^{\otimes m}\otimes P_u^{\otimes(N_u-m)}\otimes
+P_v^{\otimes(N_v-m)}$ (\cite[Proposition~1.58(a)]{FF2} for two nodes). In the binary model every
+$P^{(b)}$ has uniform marginals and $\E_{P^{(b)}}[X_v\mid X_u=x]=bx$, so the excess risk of $h$ is
+$\E(h(X_u)-bX_u)^2$, and $\mathsf D$ takes finitely many values $d$. If $Q_0,Q_1$ are laws of $\mathsf
+D$ and $r_0,r_1\ge0$ are functions on the values of an estimator $\hat\theta$ with $r_0+r_1\ge c$, then,
+as $Q_j(d)\ge\min\{Q_0(d),Q_1(d)\}$ and $\sum_d\min\{Q_0(d),Q_1(d)\}=1-\TV(Q_0,Q_1)$,
+\begin{equation}\label{eq:star:twopoint}
+\sum_dQ_0(d)\,r_0(\hat\theta(d))+\sum_dQ_1(d)\,r_1(\hat\theta(d))\ge c\,\bigl(1-\TV(Q_0,Q_1)\bigr).
+\end{equation}
+(a) For $m=0$ the law of $\mathsf D$ is the same under $P^{(1)}$ and $P^{(-1)}$, and the excess risks of
+every $h$ add up to $\E(h(X_u)-X_u)^2+\E(h(X_u)+X_u)^2=2\E h(X_u)^2+2\ge2$; apply
+\eqref{eq:star:twopoint} with $c=2$ and total variation $0$. For $\hat h\equiv0$ both excess risks
+equal $\E X_u^2=1$.
+(b) The first claim is Theorem~\ref{thm:prelim:finite}(b) for the i.i.d.\ sample $S_{uv}$ of size $m$.
+Let $Q_\pm$ be the laws of $\mathsf D$ under $P^{(\pm\varepsilon)}$. As the marginals coincide,
+$\TV(Q_+,Q_-)=\TV((P^{(\varepsilon)})^{\otimes m},(P^{(-\varepsilon)})^{\otimes m})$ and
+$\KL(Q_+\Vert Q_-)=m\KL(P^{(\varepsilon)}\Vert P^{(-\varepsilon)})=m\varepsilon\log\frac{1+\varepsilon}
+{1-\varepsilon}$, because the bijection $(x,y)\mapsto(x,xy)$ maps $P^{(b)}$ to the law of $(X_u,\xi)$, the
+product of the uniform law and the law of $\xi$, and the laws of $\xi$ with means $\pm\varepsilon$ have
+the divergence $\frac{1+\varepsilon}2\log\frac{1+\varepsilon}{1-\varepsilon}+\frac{1-\varepsilon}2
+\log\frac{1-\varepsilon}{1+\varepsilon}$. The excess risks of $h$ add up to $2\E
+h(X_u)^2+2\varepsilon^2\ge2\varepsilon^2$, so by \eqref{eq:star:twopoint} and
+Lemma~\ref{lem:prelim:lecam}(c) the expected excess risks add up to at least
+$2\varepsilon^2(1-\TV(Q_+,Q_-))\ge\varepsilon^2e^{-\KL(Q_+\Vert Q_-)}$. The function
+$g(\varepsilon)=\varepsilon^{-1}\log\frac{1+\varepsilon}{1-\varepsilon}=2\sum_{k\ge0}\varepsilon^{2k}/(2k+1)$
+increases on $(0,1)$ and $\varepsilon\le\frac12$, so $\KL(Q_+\Vert Q_-)=m\varepsilon^2g(\varepsilon)=
+\frac14g(\varepsilon)\le\frac14g(\frac12)=\frac12\log3$, and the larger expected excess risk is at least
+$\frac12\varepsilon^2\,3^{-1/2}=1/(8\sqrt3\,m)$. Finally $X_{u,i}X_{v,i}=\xi_i$, so under $P^{(b)}$ the
+average $\bar\xi$ in $\hat h$ has mean $b$ and variance $(1-b^2)/m$, and the excess risk of $\hat h$ is
+$(\bar\xi-b)^2$.
+(c) Under both laws $\mathsf D=(X_{u,i})_{i\in I_u}$ is uniform on $\{-1,1\}^{I_u}$; the regression
+functions are $x$ and $x+1$, the Bayes risks are $0$, and the excess risks of $h$ add up to
+$\E[(h(X_u)-X_u)^2+(h(X_u)-X_u-1)^2]\ge\frac12$, as $t^2+(t-1)^2\ge\frac12$ for real $t$; apply
+\eqref{eq:star:twopoint} with $c=\frac12$ and total variation $0$. The means $0$ and $1$ of $X_v$ give
+the second claim in the same way.
+\end{proof}
+
+In (a), for $N_u,N_v\ge1$, the joint laws compatible with the data are the couplings of the two
+uniform node laws, that is, the $P^{(b)}$, $b\in[-1,1]$, of correlation $b$: not even the sign of the
+dependence is identified, as in \cite[Example~1.59]{FF2}, and the minimax predictor $\hat h\equiv0=\E
+X_v$ uses only the identified marginal. In (b) the unaligned records enter neither bound; they identify
+the node laws, which coincide under $P^{(\pm\varepsilon)}$, and help only under assumptions that tie the
+interlink to the node laws. An inquiry into $D_w$, as the target or as an intermediate node of a path
+such as $D_1\to D_2\to D_5$, uses interlinks into $D_w$, each learned from the records at which $D_w$
+is co-observed with the preceding node; for the inquiry of \FP{} towards $D_5$ these are the records in
+$I_{15}$, $I_{25}$ and $I_{12}=I_{21}$. Beyond this point the interlinks are ordinary supervised
+learning problems, treated as such in Sections~\ref{sec:prelim} and~\ref{sec:obscnn}; the present
+section is concerned with the \emph{graph} that they form. The first fact about this graph is the count
+of its inquiry paths, proved in \FFI{} and \FFII.
 
 \begin{proposition}[Inquiry paths; restated from {\cite[Proposition~6.15(a)--(c)]{FF1}} and {\cite[Proposition~6.7(a),(b)]{FF2}}]\label{prop:star:paths}
 Let $n\ge2$ and $u\ne v$ in $V$.
@@ -1330,6 +1433,12 @@ $u$ and $v$; it is of the form \eqref{eq:star:mpnn} once the degree is appended 
 since $c^{(1)}_u$ determines the degree of $u$, Theorem~\ref{thm:star:wl} applies to $t$ such layers
 with $t+1$ rounds of colour refinement.
 
+\FP{} expects that \emph{``one might engineer the system's specification of deployment over dataspace
+towards grand utility of the system, as one would engineer any ordinary neural network.''}
+\cite[p.~16]{FP}. If the DL-StarSystem is engineered end to end as a message passing network on $\vec
+K_n$, that is, with $N(v)=V\setminus\{v\}$, the next proposition states what such a network can
+distinguish.
+
 \begin{proposition}[Message passing on the complete DL-StarSystem]\label{prop:star:knmp}
 Let $G=K_n$ with input features $x$.
 \begin{enumerate}
@@ -1351,9 +1460,10 @@ it, and $c^{(r+1)}_u=c^{(r+1)}_v$ if and only if $c^{(r)}_u=c^{(r)}_v$. (b) The 
 Theorem~\ref{thm:star:wl}(a).
 \end{proof}
 
-On the complete DL-StarSystem the graph therefore carries no information beyond the multiset of node
-features: message passing reduces to functions of a node and of a multiset, the setting of
-permutation-invariant set functions treated in Section~\ref{sec:count} (Theorem~\ref{thm:count:deepsets}),
+On the complete DL-StarSystem the graph therefore carries no information beyond the multiset of the
+node features detected from the intralinks (Definition~\ref{def:star:system}(iv)): message passing
+reduces to functions of a node and of a multiset, the setting of permutation-invariant set functions
+treated in Section~\ref{sec:count} (Theorem~\ref{thm:count:deepsets}),
 where the transferability of such networks across numbers of nodes is also discussed. The information
 of the interlinks must enter as \emph{edge features}, for instance the validation losses of the learned
 interlinks of Definition~\ref{def:star:system}(c), through messages that depend on
@@ -1730,7 +1840,12 @@ K_5$ and by at most $8$ paths of a DAG; $1431$ held-out observations select amon
 
 \emph{(R2) Arbitrary $n$.} Candidate inquiry paths number $\lfloor e(n-2)!\rfloor$, super-exponential in $n$; for held-out selection
 $O(n\log n)$ observations suffice \cite[Corollary~6.35(a)]{FF1}, and the total effects of one node cost
-$O(n+\abs{A_{\mathcal G}})$ operations. PageRank to $\ell^1$-accuracy $\rho$ is reached after
+$O(n+\abs{A_{\mathcal G}})$ operations. With losses in $[0,1]$ and finite classes of size at most
+$\abs\Hc$, empirical risk minimization learns all $n(n-1)$ interlinks of $\vec K_n$ simultaneously, with
+probability at least $1-\delta$, up to the excess risk
+$\sqrt{2\log(2n(n-1)\abs\Hc/\delta)/\min_{u\ne v}\abs{I_{uv}}}$ (Proposition~\ref{prop:star:coobs}(b)
+and a union bound over the arcs): the price of $n$ is logarithmic, and it is paid in co-observed
+records. PageRank to $\ell^1$-accuracy $\rho$ is reached after
 $\lceil\log(2/\rho)/\log(1/\alpha)\rceil$ power iterations whatever $n$; for entrywise accuracy $\eta$ with
 probability at least $1-\delta$, $\lceil\log(2n/\delta)/(2\eta^2)\rceil$ agents suffice, a number growing only
 logarithmically in $n$. On $K_n$ a
@@ -1760,7 +1875,8 @@ inequality as in Proposition~\ref{prop:star:agents}); for a continuum of nodes, 
 $L^2(\nu\otimes\nu)$ are characterized in \cite[Proposition~6.51(c)]{FF2}, and graph neural networks have
 graphon limits (Section~\ref{sec:count}).
 
-\emph{(D1)--(D3) Dimension.} For fixed $d$ the statements hold as given. If $d_u+d_v\ge N$, the first
+\emph{(D1)--(D3) Dimension.} For fixed $d$ the statements hold as given. If $d_u+d_v\ge\abs{I_{uv}}\ge2$,
+where $\abs{I_{uv}}$ is the number of co-observed records (Proposition~\ref{prop:star:coobs}), the first
 sample canonical correlation of two Gaussian nodes with nonsingular covariances is $1$ almost surely,
 whatever the interlink \cite[Proposition~6.51(d)]{FF2}, so dependence graphs must be learned under
 sparse or low-rank structure (Section~\ref{sec:highdim}); over $O(d)$ the averaged squared
