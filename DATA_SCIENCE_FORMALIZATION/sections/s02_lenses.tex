@@ -359,7 +359,7 @@ the world state $W_t=Z_{\mathsf R,t}$ of round $t$ is read.
 \begin{proposition}[Conventional settings and extensions]\label{prop:lenses:conventional}
 \begin{enumerate}
 \item[(a)] (Extensions that only read.) If $\mathfrak A'$ extends $\mathfrak A$ and only reads it, the
-process $((Z_{\mathsf m,t})_{\mathsf m\in\mathsf M},(\Gamma_{e,t})_{e\in\mathsf E})_{t\ge0}$ has the same law
+process $((Z_{\mathsf m,t})_{\mathsf m\in\mathsf M},\allowbreak(\Gamma_{e,t})_{e\in\mathsf E})_{t\ge0}$ has the same law
 under $\Prob^{\mathfrak A'}$ as under $\Prob^{\mathfrak A}$.
 \item[(b)] (Steered lenses.) If the world is drawn afresh from $P_{\mathcal W}$, then $c_t$ and
 $O_{0:t-1}$ are $\Gc_t$-measurable and $\Prob(O_t\in\cdot\mid\Gc_t)=P_{c_t}$ almost surely. If moreover
@@ -847,12 +847,20 @@ $\gamma_T$ of the linear kernel $k(x,x')=x^\top x'$ on the unit ball of $\R^d$, 
 governs the regret of GP-UCB \cite{Srinivas2010} (Section~\ref{sec:config}): with $\tau=1$,
 $\gamma_T\le\min\{\frac d2\log(1+T/(d\sigma^2)),\frac T2\log(1+\sigma^{-2})\}$, with equality for $T\le d$ and,
 when the $T$ readings may be taken at repeated points as in part (iii), for $d\mid T$.
-Algorithm~\ref{alg:lenses:greedy} implements the greedy design of part (ii); its update
-is the Sherman--Morrison formula $(\Sigma^{-1}+\sigma^{-2}xx^\top)^{-1}=\Sigma-\Sigma xx^\top\Sigma/(\sigma^2+
-x^\top\Sigma x)$, and the gain of a reading is increasing in $x_g^\top\Sigma_Ax_g$. Greedy sensor placement
-in Gaussian processes, with guarantees of this kind, is developed in \cite{KrauseGuestrin2005,
-KrauseSinghGuestrin2008}; budgeted acquisition with unequal costs of lenses is treated in
-Section~\ref{sec:oagsi}.
+
+\emph{``Written documentation for technical specification in lens construction by sequential
+placement of elements''} \cite[p.~15]{FP} is, for Gaussian linear lenses, the greedy design of part
+(ii), Algorithm~\ref{alg:lenses:greedy}: the elements, here the readings, are placed one at a time where
+the posterior variance $x_g^\top\Sigma_Ax_g$, and hence the gain $\frac12\log(1+\sigma^{-2}x_g^\top\Sigma_Ax_g)$,
+is largest, and the covariance is updated by the Sherman--Morrison formula
+$(\Sigma^{-1}+\sigma^{-2}xx^\top)^{-1}=\Sigma-\Sigma xx^\top\Sigma/(\sigma^2+x^\top\Sigma x)$. Part (ii) states
+what such a placement achieves, at least the fraction $1-1/e$ of the best placement of $k$ elements, and
+part (iii) what no sequential placement of $T$ elements of norm at most $1$ can exceed, the bound
+\eqref{eq:lenses:igbound}. Greedy sensor placement in Gaussian processes, with guarantees of this kind, is
+developed in \cite{KrauseGuestrin2005,KrauseSinghGuestrin2008}. Budgeted acquisition with unequal costs
+of lenses is treated in Section~\ref{sec:oagsi}, through the cost form of the information budget
+(Theorem~\ref{thm:oagsi:budget}(c)) and a budget-feasible greedy rule with the guarantee $\frac12(1-1/e)$
+(Corollary~\ref{cor:oagsi:budgeted}); for equal costs the guarantee $1-1/e$ of part (ii) holds.
 
 \begin{algorithm}[htbp]
 \caption{Greedy Bayesian design of a Gaussian linear lens.}\label{alg:lenses:greedy}
@@ -1141,12 +1149,9 @@ D\to[0,\infty]$ on a Polish space $\mathsf D$ of outputs, the minimax risk and t
 prior are, over sequential designs, at most those over non-adaptive designs, and these are at most those
 over fixed devices.
 \item[(b)] For the localization of a front, the Bayes risks under the uniform prior on $a^\ast$ over fixed
-devices, non-adaptive designs and sequential designs are $\frac18$, $\frac1{4(T+1)}$ and $2^{-(T+2)}$, and
-\[
-\tfrac18\le r_{\mathrm{fix}}(T)\le\tfrac14,\qquad\frac1{4(T+1)}\le r_{\mathrm{na}}(T)\le\frac1{2(T+1)},
-\qquad2^{-(T+2)}\le r_{\mathrm{seq}}(T)\le2^{-(T+1)}.
-\]
-The lower bounds for fixed devices and non-adaptive designs remain valid for noisy readings that, given
+devices, non-adaptive designs and sequential designs are $1/8$, $1/(4(T+1))$ and $2^{-(T+2)}$, and
+$1/8\le r_{\mathrm{fix}}(T)\le1/4$, $1/(4(T+1))\le r_{\mathrm{na}}(T)\le1/(2(T+1))$ and
+$2^{-(T+2)}\le r_{\mathrm{seq}}(T)\le2^{-(T+1)}$. The lower bounds for fixed devices and non-adaptive designs remain valid for noisy readings that, given
 $a^\ast$, are independent, with a law at $c$ that depends on $a^\ast$ only through $\ind[c\ge a^\ast]$.
 \item[(c)] (The gain is not uniform.) Let $\Hc$ shatter $\{x_1,\dots,x_D\}$ and let $P_X$ be uniform on
 this set. The non-adaptive design that requests the label of one pool point of each value present in a
@@ -1499,8 +1504,11 @@ under a $\chi^2$-distance is \cite[Proposition~2.63(a)]{FF2}.
 \Para{Domain randomization and simulated mirages.} Training on many randomized simulators, \emph{domain
 randomization}, transferred object detectors trained only in simulation to real images in the
 experiments of \cite{Tobin2017} (an empirical finding). Its mathematical content is that the risk of a
-mixture is an average risk; \emph{``simulated mirages for amplification of subsets of setting
-features''} \cite[p.~14]{FP} are, in the same way, reweighted risks.
+mixture is an average risk; settings that serve as \emph{``layers in simulated mirage of greater
+setting''} \cite[p.~14]{FP}, such as globe maps, molecular structures and computational chips, are the
+components of positive weight of such a mixture, the greater setting, and
+\emph{``simulated mirages for amplification of subsets of setting features''} \cite[p.~14]{FP} are, in
+the same way, reweighted risks.
 
 \begin{proposition}[Mixtures and amplification of simulated data]\label{prop:lenses:randomization}
 Let $\ell\ge0$ be a measurable loss.
@@ -1508,7 +1516,9 @@ Let $\ell\ge0$ be a measurable loss.
 \item[(a)] Let $(P_\zeta)_{\zeta\in\Xi}$ be a Markov kernel from a measurable space $\Xi$ of simulator
 parameters to laws on $\Zc=\Xc\times\Yc$, let $\mu\in\Pc(\Xi)$, and let $P_\mu=\int P_\zeta\,\mu(\dd\zeta)$.
 Then $\Risk_{P_\mu}(h)=\int\Risk_{P_\zeta}(h)\,\mu(\dd\zeta)$; consequently, if $\Risk_{P_\mu}(h)\le\varepsilon$
-with $\varepsilon>0$, then $\mu(\{\zeta:\Risk_{P_\zeta}(h)>\varepsilon/\eta\})\le\eta$ for every $\eta\in(0,1]$.
+with $\varepsilon>0$, then $\mu(\{\zeta:\Risk_{P_\zeta}(h)>\varepsilon/\eta\})\le\eta$ for every $\eta\in(0,1]$;
+and if $\{\zeta_0\}$ is measurable with $w_0=\mu(\{\zeta_0\})>0$, then $\Risk_{P_{\zeta_0}}(h)\le
+\Risk_{P_\mu}(h)/w_0$.
 \item[(b)] Let $A\subseteq\Zc$ be measurable with $p=P(A)\in(0,1)$, $r>0$, $w_r=r\ind_A+\ind_{A^c}$, and let
 $P^{(r)}=w_rP/\E_Pw_r$ amplify $A$ by the factor $r$. Then
 \[
@@ -1526,7 +1536,8 @@ converges a.s.\ to $\Risk_{P^{(r)}}(h)$ if $\Risk_P(h)<\infty$. Since $w_r>0$, $
 \begin{proof}
 (a) For $f\ge0$ measurable, $\int f\,\dd P_\mu=\int\!\int f\,\dd P_\zeta\,\mu(\dd\zeta)$ holds for indicators by
 the definition of $P_\mu$ and extends by monotone convergence; with $f=\ell_h$ this is the first claim, and
-Markov's inequality gives $\mu(\Risk_{P_\zeta}(h)>\varepsilon/\eta)\le\eta\varepsilon^{-1}\Risk_{P_\mu}(h)\le\eta$.
+Markov's inequality gives $\mu(\Risk_{P_\zeta}(h)>\varepsilon/\eta)\le\eta\varepsilon^{-1}\Risk_{P_\mu}(h)\le\eta$;
+as the integrand is nonnegative, the integral is at least $w_0\Risk_{P_{\zeta_0}}(h)$.
 (b) The first identity is the definition of $P^{(r)}$, and the second follows from $\E_P[w_r\ell_h]=
 rp\,\Risk_{P(\cdot\mid A)}(h)+(1-p)\Risk_{P(\cdot\mid A^c)}(h)$ and $\E_Pw_r=rp+1-p$. In the augmented sample
 every point of $A$ appears $r$ times and every other point once, which gives the displayed empirical risk;
@@ -1540,7 +1551,11 @@ the best constant predictor is $P(A)=p$ under $P$ and $rp/(rp+1-p)$ under $P^{(r
 it moves from $0.1$ to $0.357$, and weighting the augmented data by $1/w_r$ restores $0.1$. By (a), a
 hypothesis with risk $\varepsilon$ on the randomized mixture has risk above $10\varepsilon$ on at most a
 fraction $0.1$ of the simulators, but (a) says nothing about the real setting unless it is close to some
-$P_\zeta$ in the sense of Theorem~\ref{thm:lenses:domain} or of $\Wass_1$.
+$P_\zeta$ in the sense of Theorem~\ref{thm:lenses:domain} or of $\Wass_1$. A guarantee on the greater
+setting carries over to each layer of weight $w_0$ with the factor $1/w_0$: for three layers of weights
+$0.5$, $0.3$ and $0.2$, the risk $0.02$ on the greater setting bounds the risks on the layers by $0.04$,
+$0.067$ and $0.1$; conversely, risks $\varepsilon_k$ on layers of weights $w_k$ give the risk
+$\sum_kw_k\varepsilon_k$ on the greater setting, by the first identity of (a).
 
 \Para{\thesection.8. Encodings, information loss and the setting-encoding network.} An \emph{encoding} is
 a measurable map $r\colon\Xc\to\mathcal K$ from the readings of a lens to a standard Borel space $\mathcal K$
@@ -1760,12 +1775,18 @@ conditionally independent given the parameter have subadditive mutual informatio
 independent readings (Proposition~\ref{prop:lenses:many}), and additive Fisher information
 \cite[Proposition~2.71(a)]{FF2}; the greedy choice of $k$ among $n$ candidate Gaussian lenses is
 $(1-1/e)$-optimal with $O(knd^2)$ operations (Algorithm~\ref{alg:lenses:greedy}); and the closed loop of an
-architecture (Algorithm~\ref{alg:lenses:loop}) collects adaptive data, whose sample means need the
-correction of Proposition~\ref{prop:lenses:adaptive}(b). (R2) For arbitrary $n$ the bounds are explicit,
-and several are uniform in $n$: the information-gain bound \eqref{eq:lenses:igbound} holds for every
-number of readings and every sequential
-design; \eqref{eq:lenses:domain} and Proposition~\ref{prop:lenses:randomization}(a) do not involve the
-number of settings or simulators; and the Shapley values of $n$ players are $t$-accurate with probability
+architecture (Algorithm~\ref{alg:lenses:loop}) collects an \iid\ record if the world is drawn afresh and
+no lens is steered (Proposition~\ref{prop:lenses:conventional}(c)), and otherwise adaptive data, whose
+sample means need the correction of Proposition~\ref{prop:lenses:adaptive}(b). (R2) For arbitrary $n$ the
+bounds are explicit, and several are uniform in $n$: the information-gain bound \eqref{eq:lenses:igbound}
+holds for every number of readings and every sequential
+design; Proposition~\ref{prop:lenses:conventional}(a) holds for all numbers of modules and arrows, and if
+each of $\mathfrak A_1,\dots,\mathfrak A_k$ extends and only reads the previous one, then $\mathfrak A_k$
+extends and only reads $\mathfrak A_0$, directly from Definition~\ref{def:lenses:extension}, so a tower of
+monitoring levels of any height leaves the law of the base pipeline unchanged;
+\eqref{eq:lenses:domain} and Proposition~\ref{prop:lenses:randomization}(a) do not involve the
+number of settings or simulators, except that a guarantee on the greater setting transfers to one of
+$K$ layers of equal weight with the factor $K$; and the Shapley values of $n$ players are $t$-accurate with probability
 at least $1-\delta$ after $\rho^2\log(2n/\delta)/(2t^2)$ orderings of $n+1$ evaluations each, a number of
 orderings that grows only like $\log n$ ($64\,497$ orderings
 for $n=10^4$, $\rho=1$, $t=0.01$, $\delta=0.05$; Proposition~\ref{prop:lenses:mcshapley}). (R3) For a random,
@@ -1779,7 +1800,9 @@ and converge \cite[Proposition~2.72(a)]{FF2}; for identical lenses the posterior
 decays like $1/n$, the information $\frac12\log(1+ns)$ grows like $\frac12\log n$, and the marginal gains, at
 most $s/(2(1+(n-1)s))$, decay like $1/(2n)$ (diminishing returns, Theorem~\ref{thm:lenses:design}(ii)); a
 growing pool of $M$ unlabeled points costs only $\lceil\log_2(M+1)\rceil$ labels
-for thresholds (Theorem~\ref{thm:lenses:active}). (R5) Countably many Gaussian lenses as in
+for thresholds (Theorem~\ref{thm:lenses:active}); and a front read $T$ times has the Bayes risks $\frac18$,
+$\frac1{4(T+1)}$ and $2^{-(T+2)}$ for a fixed device, a non-adaptive design and a mobile device
+(Proposition~\ref{prop:lenses:mobile}(b)). (R5) Countably many Gaussian lenses as in
 Proposition~\ref{prop:lenses:many}(c) with $\sum_v\sigma_v^{-2}\tr(\Phi_v^\top\Phi_v)<\infty$ carry the finite
 information given there, by \cite[Theorem~2.23]{FF1} applied to $\Sigma_0^{-1/2}\theta$; countably many readings
 $\theta+e_v$ with independent $e_v\sim\Nor(0,\sigma_v^2)$ determine $\theta$ if $\sum_v\sigma_v^{-2}=\infty$ and
@@ -1796,8 +1819,9 @@ number of Gaussian readings of order $s\log(ed/s)$, which is optimal up to const
 (\S\thesection.3): $2s=200$ and $s\log(ed/s)=1021$ for $d=10^6$ and $s=100$; selecting one of $d$ encodings costs
 an estimation term of order $\sqrt{\log d/N}$ (Theorem~\ref{thm:lenses:composed}(c)); homogeneous
 halfspaces in $\R^d$ need, for some marginal law (the uniform law on $\{e_1,\dots,e_d\}$), at least
-$d(1-2\varepsilon-2\delta)$ labels even for active learners (Proposition~\ref{prop:lenses:vcactive}), and a
-number of order $d\log(1/\varepsilon)$, up to logarithmic factors, suffices under the uniform law on the
+$d(1-2\varepsilon-2\delta)$ labels even for active learners (Proposition~\ref{prop:lenses:vcactive}),
+whereas $d$ labels of a non-adaptive design suffice for this law (Proposition~\ref{prop:lenses:mobile}(c)),
+so that mobility does not remove the linear dependence on $d$, and a number of order $d\log(1/\varepsilon)$, up to logarithmic factors, suffices under the uniform law on the
 unit ball \cite{BalcanBroderZhang2007}; Shapley estimates of $d$ features need only $O(\log d)$ orderings; and the effective sample size of importance
 weighting decays geometrically in $d$ for product shifts (\S\thesection.9). (D3) For $d=\infty$, Gaussian
 lenses of a finite-dimensional target remain informative under the summability condition of

@@ -649,15 +649,14 @@ of every state, and Theorem~\ref{thm:walker:ucbvi} shows that a walker need not 
 exploration before it starts to exploit.
 \end{remark}
 
-The sentence of \FP{} that precedes the circularity criterion prescribes what to do at the end:
-\emph{``At terminal, settled state, reconsider all kernels (circularities allowed and encouraged).''}
-\cite[p.~7]{FP}. We read it as the re-estimation of every transition law $P(\cdot\mid s,a)$ from the
-transitions observed along the walker's own trajectory, followed by re-planning. These data do not come
-from a generative model: the pairs are visited by a policy that reacts to what it has seen, the numbers
-of visits are random and data-dependent, and a sample mean taken at a data-dependent time can be biased
-(Proposition~\ref{prop:lenses:adaptive}(a)). The following construction, the analogue for transitions of
-the reward model of \S\thesection.4, in which the $j$-th play of arm $i$ yields $X_{i,j}$, removes the
-difficulty.
+The sentence of \FP{} preceding the circularity criterion reads \emph{``At terminal, settled state,
+reconsider all kernels (circularities allowed and encouraged).''} \cite[p.~7]{FP}. We read it as the
+re-estimation of every transition law $P(\cdot\mid s,a)$ from the transitions observed along the walker's
+own trajectory, followed by re-planning. These are not the data of a generative model: the pairs are
+visited by a policy that reacts to what it has seen, the numbers of visits are data-dependent, and a
+sample mean taken at a data-dependent time can be biased (Proposition~\ref{prop:lenses:adaptive}(a)).
+Successor tapes, the analogue of the bandit model of \S\thesection.4 in which the $j$-th play of arm $i$
+yields $X_{i,j}$, remove the difficulty.
 
 \begin{lemma}[Successor tapes]\label{lem:walker:tapes}
 Let $\Mc$ be a finite MDP, $\nu$ an initial law and $\pi$ a policy, possibly history-dependent and
@@ -724,8 +723,8 @@ $\tau\le T$, however it is defined.
 every reward $r'\colon\mathsf K\to[0,1]$ an optimal stationary policy of $(\Sp,\Ac,\hat P^{(t)},r',\gamma)$ is
 $2\gamma\varepsilon_N/(1-\gamma)^2$-optimal for $r'$ in $\Mc$.
 \item[(b)] The optimal action values $\hat Q^{(t)}$ of $(\Sp,\Ac,\hat P^{(t)},r,\gamma)$ satisfy
-$\norm{Q^*-\hat Q^{(t)}}_\infty\le\frac\gamma{(1-\gamma)^2}\big(\frac{\log(4\abs{\mathsf K}T/\delta)}{2N}\big)^{1/2}$,
-and their greedy policy is $\varepsilon$-optimal as soon as
+$\norm{Q^*-\hat Q^{(t)}}_\infty\le\gamma(1-\gamma)^{-2}(\log(4\abs{\mathsf K}T/\delta)/(2N))^{1/2}$, and
+their greedy policy is $\varepsilon$-optimal as soon as
 $N\ge2\gamma^2\log(4\abs{\mathsf K}T/\delta)/((1-\gamma)^6\varepsilon^2)$.
 \end{enumerate}
 Moreover, $\min_{\mathsf K}m_t\ge N$ implies, for every trajectory, $t\ge\abs{\mathsf K}N$ and at least
@@ -749,23 +748,20 @@ gives the rest. Finally, $t=\sum_{\mathsf K}m_t\ge\abs{\mathsf K}N$, and the tim
 circularities are the first visits of the at most $\abs\Sp$ distinct states.
 \end{proof}
 
-The corollary gives the sentence of \FP{} a precise content. Re-estimating \emph{all} kernels at the
-settled state is justified by (a): one event of probability $1-\delta$ controls every transition law, and
-with it the plans for every reward at once, for instance after a change of the loss configuration.
-Compared with \eqref{eq:walker:nupper}, the price of adaptively collected data is the factor $2T$ inside
-the logarithm; it buys uniformity over the data-dependent numbers of visits, which is what makes the
-guarantee hold at a settling time chosen by the walker itself. That circularities are
-\emph{``encouraged''} is the last statement: a single trajectory produces a second successor of a pair
-only by returning to its state, so $N$ successors of every pair require at least $\abs{\mathsf K}N-\abs\Sp$
-circularities. Remark~\ref{rem:walker:corrcirc} and Corollary~\ref{cor:walker:replan} are therefore
-complementary: the first circularity says nothing about completion, while many circularities are the
-data of re-estimation. For the numbers of Example~\ref{ex:walker:generative} ($\abs\Ac=3$, $\gamma=0.9$,
-$\varepsilon=0.5$, $\delta=0.05$) and $\abs\Sp=10$, a walker that settles within $T=10^{10}$ steps has,
-by (b) and with probability at least $0.95$, an $\varepsilon$-optimal re-planned policy as soon as every
-pair has $N=199\,642\,806$ observed successors, about $4.35$ times the $45\,943\,698$ draws per pair of a generative model; its trajectory then
-contains at least $5.99\cdot10^9$ circularities. By (a), with the same probability, $N=10^7$ observed
-successors of every pair suffice to plan every reward with values in $[0,1]$ to within $0.49$ on the
-value scale $[0,10]$.
+Re-estimating \emph{all} kernels at the settled state is thus justified by (a): one event of
+probability $1-\delta$ controls every transition law, and with it the plans for every reward, for
+instance after a change of the loss configuration. Compared with \eqref{eq:walker:nupper}, adaptively
+collected data cost the factor $2T$ inside the logarithm, the price of uniformity over the
+data-dependent numbers of visits, which makes the guarantee hold at a settling time chosen by the walker
+itself. The last statement explains why circularities are \emph{``encouraged''}: one trajectory yields a
+second successor of a pair only by returning to its state. The first circularity says nothing about completion
+(Remark~\ref{rem:walker:corrcirc}); many circularities are the data of re-estimation. With the numbers of
+Example~\ref{ex:walker:generative} ($\abs\Ac=3$, $\gamma=0.9$, $\varepsilon=0.5$, $\delta=0.05$),
+$\abs\Sp=10$ and $T=10^{10}$, (b) gives, with probability at least $0.95$, an $\varepsilon$-optimal
+re-planned policy once every pair has $N=199\,642\,806$ observed successors, about $4.35$ times the
+$45\,943\,698$ draws per pair of a generative model, and the trajectory then contains at least
+$5.99\cdot10^9$ circularities; on the same event, by (a), $10^7$ observed successors of every pair plan
+every reward with values in $[0,1]$ to within $0.49$ on the value scale $[0,10]$.
 
 \Para{\thesection.6. Value-based learning with function approximation.} \FP{} names value-based
 learners: \emph{``Policy $\pi_\theta(a|s)$ to be learned by, e.g., DQN.''} \cite[p.~7]{FP} and
@@ -1160,13 +1156,12 @@ sensor-induced state-representation restricted to vision captured by installed v
 \cite[p.~1]{FP}. Controllers designed from a model rather than learned, such as the path-planning and
 guidance laws for underactuated vehicles with a restricted field of view in
 \cite{SansMuntadas2016,SansMuntadas2019}, are of this kind. A manual controller $\pi_0$ is a starting point
-in two senses. Its traversals can be cloned: Theorem~\ref{thm:walker:bc} does not assume that the expert
-is optimal, and with $\pi_0$ as the expert it bounds the cost gap $\abs{J(\hat\pi)-J(\pi_0)}$ by
-$H^2\bar\varepsilon$, so that the clone inherits the quality of $\pi_0$ up to this error: a starting
-point, not an optimum. And the states that $\pi_0$ visits can serve as the distribution on
-which a learner improves its policy locally, as in conservative policy iteration
-\cite{KakadeLangford2002} and in policy-gradient methods \cite{Agarwal2021pg}. The second use is governed
-by how well $\pi_0$ covers the states that an optimal policy visits.
+in two senses. Its traversals can be cloned: Theorem~\ref{thm:walker:bc} does not assume an optimal
+expert, and with $\pi_0$ as the expert it bounds $\abs{J(\hat\pi)-J(\pi_0)}$ by $H^2\bar\varepsilon$, a
+starting point, not an optimum. And its states can serve as the distribution on which a learner improves
+its policy locally, as in conservative policy iteration \cite{KakadeLangford2002} and policy-gradient
+methods \cite{Agarwal2021pg}; this use is governed by how well $\pi_0$ covers the states that an optimal
+policy visits.
 
 \begin{proposition}[A manual controller as a starting point]\label{prop:walker:warmstart}
 Let the MDP be finite, $\rho$ an initial law, $\pi^*$ an optimal deterministic stationary policy,
@@ -1204,15 +1199,14 @@ $C_0=\infty$.
 \end{proof}
 
 Local improvement driven to stationarity on the states of a manual controller is thus globally
-effective when the controller covers the states that an optimal policy visits, and it may stall
-otherwise; in the example of (c) the controller is itself such a stalled point. The
-gradient-domination property of policy-gradient methods \cite{Agarwal2021pg} rests on the same estimate,
-with the occupancy of the current policy from an exploratory initial law in place of $d^{\pi_0}_\rho$;
-ratios of this form are called distribution-mismatch coefficients there. In the corridor $\{0,\dots,20\}$ whose end $20$ is absorbing
-and pays $1$ per step, with $\gamma=0.9$ and $\rho=\delta_0$, the optimal policy moves right; a hand-built
-controller that moves right with probability $p$ and left otherwise (staying at $0$) has $C_0=1.56$,
-$3.01$, $47.15$ and $853.28$ for $p=0.9$, $0.8$, $0.6$ and $0.5$, the maximum of the ratio being attained
-at the end: the less the controller drifts towards the goal, the weaker the guarantee.
+effective when the controller covers the states that an optimal policy visits, and may stall otherwise,
+as the controller of (c) does. The gradient-domination property of \cite{Agarwal2021pg} rests on the same
+estimate, with the occupancy of the current policy from an exploratory initial law in place of
+$d^{\pi_0}_\rho$; such ratios are called distribution-mismatch coefficients there. In the corridor
+$\{0,\dots,20\}$ whose end is absorbing and pays $1$ per step, with $\gamma=0.9$ and $\rho=\delta_0$, where
+the optimal policy moves right, a hand-built controller that moves right with probability $p$ and left otherwise (staying at $0$) has
+$C_0=1.56$, $3.01$, $47.15$ and $853.28$ for $p=0.9$, $0.8$, $0.6$ and $0.5$, the ratio being largest at the
+end: the weaker the drift towards the goal, the weaker the guarantee.
 
 \Para{\thesection.10. Occupation measures, constrained walkers and the hypersimplex.} For a
 stationary policy $\pi$ and an initial law $\nu$ the \emph{occupation measure}
@@ -1812,8 +1806,8 @@ states} are $\phi=\mathrm{id}$; and for a partition $\mathsf X=\mathsf X_1\sqcup
 \emph{mixture} $\phi(p)=(1,p)$ for $p\in\mathsf X_1$, $\phi(p)=(2,O(p))$ for $p\in\mathsf X_2$, uses poses on
 $\mathsf X_1$ and pictures on $\mathsf X_2$. The \emph{aliasing defect}
 \[
-\varepsilon_P(\phi)=\max\big\{\norm{P(\phi^{-1}(\cdot)\mid p,a)-P(\phi^{-1}(\cdot)\mid p',a)}_1:\ a\in\Ac,\
-p,p'\in\mathsf X,\ \phi(p)=\phi(p')\big\}
+\varepsilon_P(\phi)=\max_{a\in\Ac}\ \max_{p,p'\in\mathsf X:\,\phi(p)=\phi(p')}
+\norm{P(\phi^{-1}(\cdot)\mid p,a)-P(\phi^{-1}(\cdot)\mid p',a)}_1
 \]
 is the largest $L^1$ distance between the laws of the encoded successors of two poses that $\phi$ does
 not distinguish.
@@ -1824,10 +1818,13 @@ pose states and mixtures qualify.
 \begin{enumerate}
 \item[(a)] The model $\Mc_\phi$ of Proposition~\ref{prop:walker:abstraction}(c), with representatives
 $p_x\in\phi^{-1}(x)$, satisfies Proposition~\ref{prop:walker:abstraction}(b) with $\varepsilon_r=0$ and
-$\varepsilon_P=\varepsilon_P(\phi)$. Hence $\abs{Q^*(p,a)-Q^*_\phi(\phi(p),a)}\le\gamma\varepsilon_P(\phi)/(2(1-\gamma)^2)$
-for all $(p,a)$, the greedy policy of $Q^*_\phi\circ\phi$ loses at most $\gamma\varepsilon_P(\phi)/(1-\gamma)^3$,
-and Proposition~\ref{prop:walker:abstraction}(c) holds with $\varepsilon_\phi=\gamma\varepsilon_P(\phi)/(2(1-\gamma)^2)$
-and $\abs{\Sp_\phi}\le\abs{\mathsf X}$.
+$\varepsilon_P=\varepsilon_P(\phi)$. Hence, for all $(p,a)$,
+\[
+\abs{Q^*(p,a)-Q^*_\phi(\phi(p),a)}\le\varepsilon_\phi:=\frac{\gamma\,\varepsilon_P(\phi)}{2(1-\gamma)^2},
+\]
+the greedy policy of $Q^*_\phi\circ\phi$ loses at most $\gamma\varepsilon_P(\phi)/(1-\gamma)^3$, and
+Proposition~\ref{prop:walker:abstraction}(c) holds with this $\varepsilon_\phi$ and
+$\abs{\Sp_\phi}\le\abs{\mathsf X}$.
 \item[(b)] If $\phi$ is injective (pose states, or picture states with an injective rendering), then
 $\varepsilon_P(\phi)=0$, $Q^*=Q^*_\phi\circ\phi$, and the encoded process $(\phi(p_t),a_t)$ is a Markov
 decision process isomorphic to the pose walker, with $\abs{\mathsf X}$ states whatever $d$ and
@@ -1879,14 +1876,10 @@ pixel-value set has $256^{4096}=2^{32768}\approx10^{9864}$ elements, of which at
 With the numbers of Example~\ref{ex:walker:generative}, \eqref{eq:walker:nupper} asks for
 $69\,847\,637$ draws for each of the $1200$ pairs of the pose walker, or of a picture walker with an
 injective rendering, $8.38\cdot10^{10}$ in all; indexed by the whole pixel-value set, it would ask for
-$1.47\cdot10^{11}$ draws per pair and about $6\cdot10^{9875}$ in all.
+$1.47\cdot10^{11}$ draws per pair and about $6\cdot10^{9875}$ in all. What makes picture states affordable
+is the number of realized pictures, not their dimension $d$; what makes them exact is the injectivity of
+the rendering, which a mixture restores where pictures alias poses.
 \end{example}
-
-What makes picture states affordable is thus the number of realizable pictures, not their dimension
-$d$, and what makes them exact is the injectivity of the rendering; where pictures alias poses with
-different successor laws, a mixture that falls back on the pose there removes the defect, by
-Proposition~\ref{prop:walker:pose}(c), and the combination lock (Proposition~\ref{prop:walker:lock})
-shows how much a learner can lose when the observations do not reveal the walker's progress.
 
 \Para{Variation over the count of data-nodes and high dimensionality.} Let the walker's state be the
 configuration of $n$ data-nodes, node $v$ carrying $d_v$ coordinates with $q$ values each, so that
