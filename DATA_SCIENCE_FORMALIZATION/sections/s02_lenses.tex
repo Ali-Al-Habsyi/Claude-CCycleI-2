@@ -51,9 +51,10 @@ necessary for generation correctness''} and \emph{``Simple settings will serve a
 complex setting for correctness verification''} \cite[p.~14]{FP}, \emph{``Lens construction is
 setting-dependent and setting-distances are readily defined, or learned''} and \emph{``Written
 documentation for technical specification in lens construction by sequential placement of
-elements''} \cite[p.~15]{FP} and
+elements''} \cite[p.~15]{FP},
 \emph{``Explore machine-deployment in the real-world, programmed according to machine-deployment in the
-virtual-world.''} \cite[p.~16]{FP}.
+virtual-world.''} \cite[p.~16]{FP} and, beyond a first implementation in virtuality, \emph{``extension
+in deployment over reality''} \cite[p.~20]{FP}.
 
 In this section a lens is a \emph{data-acquisition operator}: a kernel from world states to
 readings, a linear measurement operator with noise, or a sampling design that decides which units,
@@ -67,8 +68,9 @@ lens are the design problems of compressed sensing (\S\thesection.3) and of opti
 (\S\thesection.4), where sequential placement is greedy design; asking the right questions, and a mobile
 rather than a fixed device, are active learning (\S\thesection.5, Proposition~\ref{prop:lenses:mobile});
 explainability and the worth of individual readings are measured by Shapley values (\S\thesection.6);
-simulations, mirages and their layers, settings of sure expected functionality and setting-distances
-are mixtures, importance weighting and domain adaptation (\S\thesection.7); encodings that lose information, and the choice
+simulations, mirages and their layers, settings of sure expected functionality, setting-distances and
+the extension of deployment from virtuality to reality are mixtures, importance weighting and domain
+adaptation (\S\thesection.7); encodings that lose information, and the choice
 between a setting-encoding network and interpretation after encoding, are the subject of \S\thesection.8;
 and \S\thesection.9 shows how all of this depends on the number of lenses and on the dimension. The
 decision theory of lenses (the Blackwell order, sufficiency, the value of a lens in a market,
@@ -128,7 +130,28 @@ $\kappa(w,\cdot)=\delta_{\ind[w\ge t_0]}$ on $\mathcal W=\R$, and a pH reading i
 transformation of a concentration plus noise. A virtual data-collector over a virtual DataSpace is a
 sampling design (c) on the records of a database or on the states of a simulator. The X-ray pulsar
 lenses of spacecraft navigation \cite{Deng2013} are linear measurement lenses in the first-order
-(plane-wave) timing model of Example~\ref{ex:lenses:pulsar}.
+(plane-wave) timing model of Example~\ref{ex:lenses:pulsar}. Two imaging devices among the hyperlinks
+of \cite[p.~19]{FP}, items 26 and 47 of its bibliography \cite[pp.~31--32]{FP}, pair a simple
+acquisition with a learned computation. In the lens-free imaging of \cite{Liu2025lensfree}, a hologram
+of the sample is recorded without an imaging lens, and the sample is reconstructed directly, without
+multiple measurements, by a generative, unsupervised physics-informed neural network. The hologram is a
+reading $O$ of a lens $\kappa$ in the sense of (a), whose world state is the sample, and a
+reconstruction $g(O,U)$, computed by a measurable map $g$ from the hologram and a randomization $U$
+independent of the sample and of the hologram (such as the random initialization of a network), is a
+reading of the garbling $\kappa K$ with $K(o,\cdot)=\Law(g(o,U))$; by \cite[Definition~2.6 and
+Theorem~2.9(b)]{FF2}, the lens of the hologram is sharper than that of every reconstruction, and for
+every prior and every loss the Bayes risk based on a reconstruction is at least that based on the
+hologram. The ultra-low-cost smartphone microscope of \cite{Zhang2024smartphone} uses a smartphone
+camera lens as its objective and enhances its images by a mapping to benchtop microscope images that is
+learned without paired images (CycleGAN). Such an enhancement is again a garbling: it can change the
+law of the images, but no Bayes risk based on the enhanced images is below the corresponding one based
+on the raw images. If the smartphone and the benchtop microscope are idealized as the Gaussian linear
+lenses $\kappa_{\Phi,\sigma'}$ and $\kappa_{\Phi,\sigma}$ of Proposition~\ref{prop:lenses:sharpen}
+below, with the same operator $\Phi$ and $\sigma\le\sigma'$, then the benchtop lens is sharper by part
+(b) of that proposition, and the enhanced smartphone lens, a garbling of both, has for every prior and
+every loss a Bayes risk at least that of the raw smartphone image, which is at least that of the
+benchtop image. In general the two instruments differ also in their operators, and they need not be
+comparable in the Blackwell order.
 \end{example}
 
 Sharpening a linear lens means taking more measurements or measuring with less noise; both operations
@@ -672,7 +695,9 @@ only on $s$ and $d$; the source approximates it, with an explicit error bound, b
 minimization. We do not reproduce the proofs. Donoho and Tanner \cite{DonohoTanner2009} observed in
 extensive experiments that the location of this transition is the same for many non-Gaussian random
 lenses; this universality is an empirical finding there. The statistical relatives of these recovery
-problems, sparse regression and low-rank matrix completion, are treated in Section~\ref{sec:highdim}.
+problems, sparse regression and low-rank matrix completion, are treated in Section~\ref{sec:highdim}
+(signed support recovery by the Lasso, Proposition~\ref{prop:highdim:irrep}; exact completion by
+nuclear-norm minimization, Theorem~\ref{thm:highdim:completion}).
 
 \begin{example}[Sparse lenses with numbers]\label{ex:lenses:cs}
 For $d=3$, $s=1$ and $\Phi=\bigl(\begin{smallmatrix}1&0&1\\0&1&1\end{smallmatrix}\bigr)$, the kernel is
@@ -1346,11 +1371,22 @@ interventional game has
 $v^{\mathrm{int}}_x(\{2\})=\E X_1=0$, so $\varphi=(x_1,0)$. Both are Shapley values of legitimate games, and a
 statement on the importance of a feature has a meaning only relative to the game chosen.
 
-\Para{\thesection.7. Simulation, mirages and distribution shift.} A learner trained on data from one
-law (a simulator, a mirage, a setting of sure expected functionality) is deployed under another (the
-real world, a new setting): \emph{``engine simulation before robotics''} \cite[p.~12]{FP}, and
-deployment in the real world \emph{``programmed according to machine-deployment in the
-virtual-world''} \cite[p.~16]{FP}. For a law $P$ of $(X,Y)\in\Xc\times\Yc$ and a loss $\ell\ge0$ we write
+\Para{\thesection.7. Simulation, mirages and distribution shift.} \FP\ expects the first
+implementations to be almost exclusively virtual and looks ahead to deployment in reality:
+\emph{``Although initialization might almost exclusively bring practical implementation in virtuality,
+are we not restricted to give speculation towards extension in deployment over reality.''}
+\cite[p.~20]{FP}. A learner trained on data from one law (a simulator, a mirage, a setting of sure
+expected functionality) is deployed under another (the real world, a new setting): \emph{``engine
+simulation before robotics''} \cite[p.~12]{FP}, and deployment in the real world \emph{``programmed
+according to machine-deployment in the virtual-world''} \cite[p.~16]{FP}. The extension to reality is
+measured by the risk, in the real (target) setting, of a hypothesis learned in the virtual (source)
+setting. For a binary classifier $h$ from a class $\Hc$ and the $0$--$1$ loss,
+Theorem~\ref{thm:lenses:domain} below bounds this risk by the simulated risk of $h$, half the
+discrepancy $d_{\Hc\Delta\Hc}$ of the two input laws and the joint optimal risk $\lambda^\ast$ of the
+class; and by
+Proposition~\ref{prop:lenses:randomization}(a) a hypothesis with risk $\varepsilon$ on a mixture of
+simulated settings and the real setting, the latter with weight $w_0>0$, has real risk at most
+$\varepsilon/w_0$. For a law $P$ of $(X,Y)\in\Xc\times\Yc$ and a loss $\ell\ge0$ we write
 $\Risk_P(h)=\E_P\ell(h(X),Y)$ and $P_X$ for the law of $X$.
 
 \begin{lemma}[Importance weighting]\label{lem:lenses:iw}

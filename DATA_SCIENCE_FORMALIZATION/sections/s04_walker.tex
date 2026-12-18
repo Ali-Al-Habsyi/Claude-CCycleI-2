@@ -83,7 +83,13 @@ Table~\ref{tab:walker:dictionary} is the dictionary. The engineering literature 
 \cite{Chen2024mining}, vision-restricted path planning \cite{SansMuntadas2016,SansMuntadas2019} and
 pulsar-based navigation \cite{Deng2013} supplies instances of the walker; deep reinforcement learning
 systems that plan with learned models or learn by self-play \cite{Schrittwieser2020,Silver2017,
-Silver2018,Vinyals2019} are empirical achievements, to which no theorem below is attached.
+Silver2018,Vinyals2019} are empirical achievements, to which no theorem below is attached. Two further
+works of the bibliography of \FP{} concern the practice of deep reinforcement learning: the textbook
+\cite{Graesser2019} presents the
+learners that \FP{} names, SARSA, DQN and PPO, together with REINFORCE and actor--critic methods, with
+implementations in a companion software library, and \cite{Novati2020} applies deep reinforcement
+learning to the modelling and the control of fluid flows; the statements of
+\S\S\thesection.6--\thesection.7 about these learners do not rest on either.
 
 \begin{table}[htb]
 \centering
@@ -978,12 +984,24 @@ multiplicative-weights update of the policy \cite[Proposition~10.41(c)]{FF1}.
 PPO maximizes, over a few epochs of stochastic gradient ascent, the clipped surrogate
 $T^{-1}\sum_{t<T}\min\{\varrho_t\hat A_t,\mathrm{clip}(\varrho_t,1-\epsilon,1+\epsilon)\hat A_t\}$ with
 $\varrho_t=\pi_\theta(a_t\mid s_t)/\pi_{\theta_{\mathrm{old}}}(a_t\mid s_t)$ and advantage estimates $\hat A_t$
-from trajectories of $\pi_{\theta_{\mathrm{old}}}$ \cite[Definition~10.41]{FF2}, \cite{Schulman2017}. The
-clipped objective never exceeds the unclipped one, agrees with it near $\theta_{\mathrm{old}}$ with the
-same gradient, and the improvement $V^{\pi_\theta}_\rho-V^{\pi_{\mathrm{old}}}_\rho$ equals the
-unclipped surrogate divided by $1-\gamma$ up to an error quadratic in the largest total variation
-distance between the new and the old action laws \cite[Proposition~10.42]{FF2},
-\cite[Proposition~10.43]{FF1}. With exact gradients and the tabular softmax parametrization, policy
+from trajectories of $\pi_{\mathrm{old}}=\pi_{\theta_{\mathrm{old}}}$ \cite[Definition~10.41]{FF2},
+\cite{Schulman2017}. For such a batch and continuously differentiable $\theta\mapsto\pi_\theta$, the
+clipped surrogate never exceeds the unclipped one
+$T^{-1}\sum_{t<T}\varrho_t\hat A_t$, coincides with it near $\theta_{\mathrm{old}}$, where its gradient is
+therefore the empirical policy gradient $T^{-1}\sum_{t<T}\hat A_t\psi_{\theta_{\mathrm{old}}}(s_t,a_t)$,
+and its $t$-th summand is constant in $\varrho_t$ on $[1+\epsilon,\infty)$ if $\hat A_t>0$ and on
+$[0,1-\epsilon]$ if $\hat A_t<0$ \cite[Proposition~10.42]{FF2}. The same holds for the population
+surrogates of \cite[Definition~10.42]{FF1}, $L^{\mathrm{CPI}}(\theta)=\E[\varrho_\theta A^{\pi_{\mathrm{old}}}(s,a)]$
+and $L^{\mathrm{CLIP}}(\theta)=\E[\min\{\varrho_\theta A^{\pi_{\mathrm{old}}}(s,a),\mathrm{clip}(\varrho_\theta,1-\epsilon,
+1+\epsilon)A^{\pi_{\mathrm{old}}}(s,a)\}]$ with $\varrho_\theta=\pi_\theta(a\mid s)/\pi_{\mathrm{old}}(a\mid s)$,
+$s\sim d^{\pi_{\mathrm{old}}}_\rho$ and $a\sim\pi_{\mathrm{old}}(\cdot\mid s)$, whose common gradient at
+$\theta_{\mathrm{old}}$ is $(1-\gamma)\nabla V_\rho(\theta_{\mathrm{old}})$ \cite[Proposition~10.43(a), (c),
+(d)]{FF1}. The population surrogate also controls the improvement: if $\alpha(\theta)$ is the largest
+total variation distance between the new and the old action laws, then
+$V^{\pi_\theta}_\rho-V^{\pi_{\mathrm{old}}}_\rho$ differs from $L^{\mathrm{CPI}}(\theta)/(1-\gamma)$ by at most
+$4\gamma\alpha(\theta)^2\max\abs{A^{\pi_{\mathrm{old}}}}/(1-\gamma)^2$ \cite[Proposition~10.43(b)]{FF1}; as
+clipping does not bound $\alpha(\theta)$, this bound alone gives no monotone improvement of PPO.
+With exact gradients and the tabular softmax parametrization, policy
 gradient ascent converges to an optimal policy \cite{Agarwal2021pg}, at the rate $O(1/t)$ with
 problem-dependent constants \cite{Mei2020softmax}, and the natural policy gradient converges at the
 rate $O(1/((1-\gamma)^2t))$, free of $\abs\Sp$ and $\abs\Ac$ \cite{Agarwal2021pg}. These are
@@ -1500,8 +1518,13 @@ must.
 \end{example}
 
 Mean-field multi-agent reinforcement learning replaces the interaction of a walker with many
-others by that with their mean action \cite{Yang2018meanfield}; the variation of the number
-of nodes is the subject of Section~\ref{sec:count}.
+others by that with their mean action \cite{Yang2018meanfield}; for $n$ nodes without actions whose
+updates use a coordinator's broadcast of a population average through a bounded Lipschitz interaction,
+the nodes stay within $O(n^{-1/2})$ in mean, over any fixed number of steps, of independent copies of
+the mean-field (McKean--Vlasov) process \cite[Theorem~7.61]{FF2}.
+The variation of the number of nodes is the subject of Section~\ref{sec:count}, whose
+Table~\ref{tab:count:rates} records how its results depend on $n$; a continuum of nodes appears there
+as the limit $n\to\infty$ of Theorem~\ref{thm:count:fedavg}(f).
 
 \Para{\thesection.13. Transfer across platforms and robust walkers.} \emph{``Deep Sea deployment of Deep
 Sea Mining Vehicle is reconstructible in traversal over every other platform if given the required
@@ -1569,9 +1592,12 @@ intervals of \emph{``4 seconds to 4 days''} \cite[p.~8]{FP}; and representations
 Assurance of threshold crossing by movement over environment of deployment can be granted by movement
 over environment, to give encodings for state-space S by and for $\WalkerDRL$.''} \cite[p.~7]{FP}. The
 \emph{``pseudospectral control for unknown ocean currents''} of \cite[p.~1]{FP} is data-driven control:
-learning the vehicle's behaviour from one persistently exciting experiment, learning the current from
-drifters and representing the trajectory by Chebyshev interpolation are the subjects of
-Theorem~\ref{thm:dynamics:willems}, Corollary~\ref{cor:dynamics:drifters} and
+learning the vehicle's behaviour from one persistently exciting experiment, predicting from the same
+data its response to any input after an observed initial window, computing from measured states the
+closed loop of any linear state
+feedback, learning the current from drifters and representing the trajectory by Chebyshev
+interpolation are the subjects of Theorem~\ref{thm:dynamics:willems}, Corollary~\ref{cor:dynamics:ddpred},
+Proposition~\ref{prop:dynamics:closedloop}, Corollary~\ref{cor:dynamics:drifters} and
 Theorem~\ref{thm:dynamics:cheb}.
 
 \emph{Obstacles.} Let $\mathsf O\subseteq\Sp$ be a set of obstacle states, e.g.\ the states at which a
