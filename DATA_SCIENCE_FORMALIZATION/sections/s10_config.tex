@@ -617,19 +617,29 @@ for all $m$ because the sequence is fixed in advance; for configurations propose
 validation results we use fresh validation batches (Proposition~\ref{prop:config:algthird}).
 
 \Para{\thesection.6. Hyperparameter search.} The outer loop searches a configuration space that is
-large. The space $\mathbb A_m$ of encoders of depth at most $m$ over an alphabet of $q=C_{\max}\abs{\mathcal
-K}$ layer types has $\sum_{j=0}^mq^j$ elements, about $6.84\cdot10^{22}$ for $q=192$ and $m=10$, and the
-encoder $\sigma$ has $\sum_l(C^{(l)}_iC^{(l)}_o(K^{(l)})^2+C^{(l)}_o)$ weights \cite[Lemma~10.16]{FF1}; a
-deterministic algorithm that finds a maximizer of every evaluation $R\colon\mathbb X\to\R$ accessed by
-queries queries all $\abs{\mathbb X}$ points on the input $R\equiv0$ \cite[Proposition~10.19]{FF1}; for
-$L$-Lipschitz criteria of $p$ hyperparameters on $[0,1]^p$ with the maximum metric, a deterministic search
-with $N$ evaluations and worst-case error at most $\varepsilon$ needs $N+1\ge(L/(2\varepsilon))^p$, while on a
-strictly unimodal criterion on $\{1,\dots,M\}$ bisection needs at most $2\lceil\log_2M\rceil$ evaluations
-against at least $\lfloor M/2\rfloor$ for every non-adaptive deterministic search \cite[Proposition~10.20]{FF1}. This
-is the precise content of \FP's warning that a brute-force approach \emph{``can however come with
-excessive computational cost''} \cite[p.~8]{FP}: without structure no search is cheap, and every
-improvement on grid search uses structure. Data science uses three kinds of structure: few relevant
-hyperparameters, cheap partial evaluations, and smoothness under a prior.
+large. We use the notation of \cite[Definition~10.15]{FF1}: $C_{\max}\in\N$ bounds the number of output
+channels of each layer, $\mathcal K\subseteq\N$ is the finite set of admissible kernel sizes, and an encoder of depth $j$
+is specified by the word of its $j$ layer types $(C^{(l)}_o,K^{(l)})\in[C_{\max}]\times\mathcal K$, $l\le j$,
+its $l$-th layer being a convolutional layer of dimension $C^{(l)}_i\times C^{(l)}_o\times K^{(l)}\times
+K^{(l)}$, where $C^{(1)}_i$ is the number of input channels fixed by the lens and $C^{(l)}_i=C^{(l-1)}_o$
+for $l\ge2$. By \cite[Lemma~10.16]{FF1}, the space $\mathbb A_m$ of encoder specifications of depth at most
+$m$, i.e.\ of words of length at most $m$ over the alphabet of $q=C_{\max}\abs{\mathcal K}$ layer types, has
+$\sum_{j=0}^mq^j$ elements, about $6.84\cdot10^{22}$ for $q=192$ (for instance $C_{\max}=64$ and
+$\mathcal K=\{1,3,5\}$) and $m=10$, and an encoder of depth $j$ has
+$\sum_{l\le j}(C^{(l)}_iC^{(l)}_o(K^{(l)})^2+C^{(l)}_o)$ weights. Let $\mathbb X$ be a finite set with
+$\abs{\mathbb X}\ge2$, such as $\mathbb A_m$. If a deterministic algorithm accesses an evaluation
+$R\colon\mathbb X\to\R$ only through (possibly adaptive) queries of its values and returns a maximizer of
+$R$ for every $R$, then on the input $R\equiv0$ it queries all $\abs{\mathbb X}$ points
+\cite[Proposition~10.19]{FF1}. For $L$-Lipschitz criteria of $D$ hyperparameters on $[0,1]^D$ with the
+maximum metric, a deterministic search with $N$ evaluations and worst-case error at most $\varepsilon$
+needs $N+1\ge(L/(2\varepsilon))^D$, while on a strictly unimodal criterion on $\{1,\dots,M\}$ bisection
+needs at most $2\lceil\log_2M\rceil$ evaluations against at least $\lfloor M/2\rfloor$ for every
+non-adaptive deterministic search \cite[Proposition~10.20]{FF1}. This is the precise content of \FP's
+warning that a brute-force approach \emph{``can however come with excessive computational cost''}
+\cite[p.~8]{FP}: without structure, a search that returns a best configuration for every evaluation must
+evaluate all configurations on some input, and every improvement on grid search uses structure. Data
+science uses three kinds of structure: few relevant hyperparameters, partial evaluations of low cost,
+and smoothness under a prior.
 
 \begin{proposition}[Random search and grid search when one hyperparameter matters]\label{prop:config:randomsearch}
 Let $D\ge1$ and let the criterion $J\colon[0,1]^D\to\R$ depend on one coordinate only, $J(\lambda)=
@@ -661,8 +671,9 @@ $1-0.95^{81}\approx0.984$, and $T=59$ points suffice for probability $0.95$ in e
 Bergstra and Bengio \cite{BergstraBengio2012} report, as an empirical finding on neural-network and
 deep-belief-network benchmarks, that few hyperparameters matter for any given data set, which is the
 hypothesis of the proposition, and that random search finds configurations as good as grid search
-with a fraction of the computation. When partial evaluations are cheap, for instance training for a few
-epochs, a configuror can discard poor configurations early.
+with a fraction of the computation. When a partial evaluation costs a small fraction of a full one, for
+instance training for a few epochs instead of until convergence, a configuror can discard poor
+configurations early.
 
 \begin{algorithm}[htbp]
 \caption{Successive halving.}\label{alg:config:halving}
@@ -715,8 +726,10 @@ is at most $4\sqrt e\exp(-T/(8H_2\varrho))$; sum over the $\varrho$ rounds.
 Successive halving is the \emph{sequential halving} of Karnin, Koren and Somekh
 \cite{KarninKorenSomekh2013}, who prove a bound of the same form with a smaller constant; we have given a
 self-contained proof with the constant $4\sqrt e$. As $\Delta_i\ge\Delta_2$, $H_2\le K/\Delta_2^2$, the
-complexity of evaluating all configurations equally often; when most configurations are clearly worse
-than the best, $H_2$ is much smaller. Jamieson and Talwalkar \cite{JamiesonTalwalkar2016} apply successive
+complexity of evaluating all configurations equally often. If all but a few configurations have gaps much
+larger than $\Delta_2$, then $H_2$ is much smaller: if $\Delta_i\ge c\Delta_2$ for all $i>i_0$, where $c\ge1$
+and $i_0\ge2$, then $i/\Delta_i^2\le i_0/\Delta_2^2$ for $i\le i_0$ and $i/\Delta_i^2\le K/(c^2\Delta_2^2)$ for
+$i>i_0$, so $H_2\le\max\{i_0,K/c^2\}/\Delta_2^2$. Jamieson and Talwalkar \cite{JamiesonTalwalkar2016} apply successive
 halving to hyperparameter optimization in a non-stochastic setting, in which the loss of each
 configuration converges as its training budget grows and the identification guarantee depends on the
 speed of this convergence; Hyperband \cite{Li2018hyperband} runs successive halving for several values of
@@ -798,7 +811,8 @@ defeats the rule retaining $[x_1,b]$.
 (b) By (a) the retained interval always contains $x^*$; it has length $\rho(b-a)$, because $\rho^2+\rho=1$
 gives $b-x_1=(1-\rho^2)(b-a)=\rho(b-a)$. If $[a,x_2]$ is retained, the evaluated point $x_1=a+\rho^2(b-a)=a+\rho\cdot\rho(b-a)$
 is the right golden point of $[a,x_2]$; if $[x_1,b]$ is retained, $x_2-x_1=(\rho-\rho^2)(b-a)=\rho^3(b-a)
-=(1-\rho)\cdot\rho(b-a)$, so $x_2$ is its left golden point. Thus after the first two evaluations each
+=(1-\rho)\cdot\rho(b-a)$, so $x_2$ is its left golden point (Figure~\ref{fig:config:golden}). Thus after
+the first two evaluations each
 evaluation reduces the length by the factor $\rho$, and $k$ evaluations produce $k-1$ reductions.
 
 (c) For $k=2$ the interval rule applied to $m$ and $m+\delta$, $m$ the midpoint, retains $[a_0,m+\delta]$
@@ -870,7 +884,7 @@ $\E_{Y\sim\Ber(q)}\mathsf S(q,Y)\le\E_{Y\sim\Ber(q)}\mathsf S(p,Y)$ for all $p,q
 Calibration in this sense is due to the forecasting literature: Dawid \cite{Dawid1982} shows that a
 coherent Bayesian expects to be well calibrated, and Foster and Vohra \cite{FosterVohra1998} construct
 randomized forecasting procedures that are asymptotically calibrated for every sequence of outcomes.
-Calibration alone is cheap: the constant forecast $\Prob(Y=1)$ is calibrated. A good forecast must also
+Calibration alone is a weak requirement: the constant forecast $\Prob(Y=1)$ is calibrated. A good forecast must also
 separate the cases; proper scoring rules reward both, and Gneiting and Raftery \cite{GneitingRaftery2007}
 characterize them through convex functions. Guo et al.\ \cite{Guo2017} report, as an empirical finding,
 that modern deep classifiers are often overconfident, and that rescaling the logits by a single
@@ -1278,7 +1292,7 @@ $C=65$ channels ($78\,660$ parameters; $C=66$ needs $81\,058$), about $2.03$ tim
 whereas the network of width $4C=128$ needs $300\,042$ parameters.
 \end{example}
 
-\begin{example}[Random-feature ensembles: who wins depends on $N/(Mw)$]\label{ex:config:rf}
+\begin{example}[Random-feature ensembles: which fit is better depends on $N/(Mw)$]\label{ex:config:rf}
 Let $X\sim\Nor(0,I_{10})$, $Y=f^*(X)+\varepsilon$ with $f^*(x)=\sin(2x_1)+x_2^2/2+x_3x_4+\max(x_5,0)$ and
 $\varepsilon\sim\Nor(0,0.25)$, so that $\Var f^*(X)\approx2.34$. A member fits least squares (the minimum-norm
 solution if it is not unique) on $w=50$ random features $\max(\ip ux,0)$, $u\sim\Nor(0,I_{10}/10)$, drawn
@@ -1288,8 +1302,8 @@ single least-squares fit on all $Mw=200$ features. In a simulation with $200$ re
 and $4000$ test points per replication, the mean squared deviation from $f^*$ was as follows. For
 $N=200=Mw$: about $1.67$ for a member, $1.15$ for the ensemble, and a median of a few hundred for the
 single fit (between about $300$ and $600$ in repetitions of the simulation with other seeds), whose mean
-is dominated by rare huge values; the single fit interpolates at the threshold $N=Mw$,
-where the variance of least squares explodes (for Gaussian designs the expected error is infinite there,
+is dominated by rare very large values; the single fit interpolates at the threshold $N=Mw$,
+where the variance of least squares is very large (for Gaussian designs the expected error is infinite there,
 Theorem~\ref{thm:highdim:minnorm}(c)), whereas each member has four points per parameter and averaging
 reduces their variance. For $N=4000\gg Mw$: about $1.15$ for a member, $0.87$ for the ensemble and $0.61$ for
 the single fit; now the joint fit has little variance and the smaller bias of the jointly fitted
@@ -1768,7 +1782,7 @@ $d/N\to\gamma$, the leave-one-out identity of Proposition~\ref{prop:config:loo} 
 makes leave-one-out selection of the ridge penalty cost one fit per value of the penalty; the PL inequality of least squares
 (Proposition~\ref{prop:config:pl}) and the comparison of early stopping with ridge
 (Proposition~\ref{prop:config:earlystop}) hold for $p>N$; and the interpolation threshold $N=Mw$ of
-Example~\ref{ex:config:rf}, where the joint fit loses and the ensemble wins, is the analogue for random
+Example~\ref{ex:config:rf}, where the ensemble has a smaller error than the joint fit, is the analogue for random
 features of the thresholds $d\in\{N-1,N,N+1\}$ at which Theorem~\ref{thm:highdim:minnorm}(c) gives an infinite
 expected error for Gaussian designs. In regime (D3), with infinite-dimensional features, part (a) of
 Theorem~\ref{thm:config:sgd} holds verbatim in a real Hilbert space, its proof using only inner products and

@@ -360,8 +360,8 @@ global \cite[Corollary~4.43]{FF1}. What the walker is to do once settled, re-est
 \Para{\thesection.3. Sample complexity with a generative model.} \FP's kernel is \emph{``to be
 computed by explorative simulation (e.g. by MC) over environment''} \cite[p.~8]{FP}: a simulator is
 queried at chosen pairs, the empirical kernel is formed, and the walker plans in it
-(Algorithm~\ref{alg:walker:plugin}). How many queries are needed? \FFII{} and \FFI{} answer with the
-$L^1$ deviation of empirical laws: by the simulation lemma, an optimal policy $\hat\pi$ of the empirical
+(Algorithm~\ref{alg:walker:plugin}). A sufficient number of queries is derived in \FFII{} and \FFI{}
+from the $L^1$ deviation of empirical laws: by the simulation lemma, an optimal policy $\hat\pi$ of the empirical
 kernel $\hat P$ satisfies $0\le V^*-V^{\hat\pi}\le2\gamma\norm r_\infty\max_{s,a}\norm{P(\cdot\mid
 s,a)-\hat P(\cdot\mid s,a)}_1/(1-\gamma)^2$ \cite[Theorem~4.25(b)]{FF2}, \cite[Lemma~4.28]{FF1},
 and, by the $L^1$ deviation inequality $\Prob(\norm{\hat q-q}_1\ge\varepsilon)\le(2^{\abs\Sp}-2)e^{-N
@@ -405,8 +405,9 @@ $Q\leftarrow0\in\R^{\mathsf K}$\;
 \draw[->] (o) to[loop right] node[right, font=\small] {$1$, reward $0$} (o);
 \end{tikzpicture}
 \caption{The two-point family $\Mc_p$, $p\in\{p_0,p_1\}$, of Theorem~\ref{thm:walker:generative}(ii).
-Only the pair at $y$ is informative; the walker at $x$ must decide whether the risky corridor $y$
-(reward $1$ per step until it collapses) beats the safe corridor $z$ (reward $c$ forever).}
+Only the pair at $y$ is informative; the walker at $x$ must decide whether the risky state $y$
+(reward $1$ per step until the transition to the absorbing state $0$, which has probability $1-p$ at
+each step) has a larger value than the safe state $z$ (reward $c$ at every step).}
 \label{fig:walker:hard}
 \end{figure}
 
@@ -1940,8 +1941,12 @@ the rendering, which a mixture restores where pictures alias poses.
 \Para{Variation over the count of data-nodes and high dimensionality.} Let the walker's state be the
 configuration of $n$ data-nodes, node $v$ carrying $d_v$ coordinates with $q$ values each, so that
 $\abs\Sp=q^D$ with $D=\sum_vd_v$ and $\abs{\mathsf K}\le\abs\Ac q^D$ (\FP's pixel-value sets: $D$ pixels with $q$
-intensities). (R1) For fixed $n$, and (D1) for observations of fixed dimension $d$, with $\abs\Sp=q^d$,
-every statement above applies with these sizes. (R2) For arbitrary $n$, the per-pair requirement
+intensities). (R1) For fixed $n$, and (D1) for a fixed per-node dimension $d_v=d$, so that
+$\abs\Sp=q^D$ and $\abs{\mathsf K}\le\abs\Ac q^D$ with $D=nd$, every statement above applies with these
+sizes; for instance, since $\log(2\abs{\mathsf K}/\delta)\le\log(2\abs\Ac/\delta)+nd\log q$, every
+$N\ge2\gamma^2(\log(2\abs\Ac/\delta)+nd\log q)/((1-\gamma)^6\varepsilon^2)$ satisfies
+\eqref{eq:walker:nupper}, and the greedy policy of $\hat Q^*$ is then $\varepsilon$-optimal with
+probability at least $1-\delta$. (R2) For arbitrary $n$, the per-pair requirement
 \eqref{eq:walker:nupper}, affine in $D$ (Example~\ref{ex:walker:generative}), its version for one
 trajectory in Corollary~\ref{cor:walker:replan}(b), which adds $\log(2T)$, the lower bound of
 Theorem~\ref{thm:walker:generative}(ii), Propositions~\ref{prop:walker:truncation} and~\ref{prop:walker:lock},
@@ -1982,9 +1987,11 @@ factor $t(t+1)$ inside the logarithm of \eqref{eq:walker:nupper}.
 Corollary~\ref{cor:walker:bcsample} and Theorem~\ref{thm:walker:occupation}(d) for a fixed reward involve no
 quantity of the state space, and their proofs carry over to standard Borel state spaces with finitely many actions;
 Proposition~\ref{prop:walker:abstraction}, whose proof carries over likewise, replaces $\abs\Sp$ by the size of a finite encoding at the price
-$\varepsilon_\phi$. (D2) As $d\to\infty$ with $d/N\to c\in(0,\infty]$, the right-hand side of
-\eqref{eq:walker:qerror} with $\abs{\mathsf K}=\abs\Ac q^d$ tends to $\gamma(1-\gamma)^{-2}(c\log q/2)^{1/2}$ (to
-$\infty$ if $c=\infty$): the tabular guarantee does not vanish. The structural routes of \S\thesection.6
+$\varepsilon_\phi$. (D2) Let $n$ be fixed, $d_v=d$ for all $v$, and $\abs{\mathsf K}=\abs\Ac q^{nd}$ (every
+action admissible at every state). As $d\to\infty$ with $d/N\to c\in(0,\infty]$, equivalently $D/N\to cn$,
+the right-hand side of \eqref{eq:walker:qerror} tends to $\gamma(1-\gamma)^{-2}(cn\log q/2)^{1/2}$ (to $\infty$
+if $c=\infty$), because $\log(2\abs{\mathsf K}/\delta)/(2N)=\log(2\abs\Ac/\delta)/(2N)+(nd/N)(\log q)/2$ and
+$N\to\infty$ if $c<\infty$: the tabular guarantee does not vanish. The structural routes of \S\thesection.6
 replace $\abs\Sp$ by a feature dimension $d_\phi$, with regret $\tilde O(\sqrt{d_\phi^3H^3T})$ for linear
 MDPs; realizability alone needs a number of queries exponential in $\min\{d_\phi,H\}$ in the fixed-horizon setting \cite{Weisz2021}; and off-policy
 temporal differences with linear features may diverge even when the value function is exactly

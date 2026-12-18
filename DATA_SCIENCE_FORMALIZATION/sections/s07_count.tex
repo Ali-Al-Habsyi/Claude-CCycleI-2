@@ -456,6 +456,10 @@ $\lambda(W)=\max\{\abs{\lambda_2},\abs{\lambda_n}\}=\norm{W-J/n}$. One round of 
 vector $x\in(\R^d)^n$ of node values by $Wx$, i.e.\ $x_u\leftarrow\sum_vW_{uv}x_v$.
 \end{definition}
 
+Algorithm~\ref{alg:count:gossip} performs $t$ rounds of gossip, so that $x^{(t)}=W^tx$;
+Theorem~\ref{thm:count:gossip} bounds its error for every gossip matrix, and its cost on the cycle and
+on the complete graph.
+
 \begin{algorithm}[htbp]
 \caption{Gossip averaging.}\label{alg:count:gossip}
 \KwIn{a connected graph $G=([n],E)$; a gossip matrix $W$ for $G$; initial values $x_v\in\R^d$ at the nodes; number $t$ of rounds}
@@ -519,7 +523,7 @@ sends its $d$ reals to the $n-1$ others. With a coordinator, the nodes send $x_v
 coordinator, which returns $\bar x$.
 \end{proof}
 
-\begin{table}[htbp]
+\begin{table}[!htb]
 \centering
 \begin{tabular}{|>{\raggedright\arraybackslash}p{3.3cm}|>{\raggedright\arraybackslash}p{2.3cm}|>{\raggedright\arraybackslash}p{3.1cm}|>{\raggedright\arraybackslash}p{3.5cm}|}
 \hline
@@ -539,7 +543,7 @@ connected $G$, gossip matrix $W$ & $\lceil\frac{\log(1/\varepsilon)}{\log(1/\lam
 (Theorem~\ref{thm:count:gossip}).}\label{tab:count:topologies}
 \end{table}
 
-\begin{figure}[htbp]
+\begin{figure}[!htb]
 \centering
 \begin{tikzpicture}[every node/.style={circle,draw,fill=white,inner sep=1.6pt},scale=0.95]
 \begin{scope}
@@ -563,7 +567,8 @@ bidirectional graph of a DL-StarSystem of the fifth order, and a star whose cent
 \emph{``static central control coordinator''} \cite[p.~14]{FP}.}\label{fig:count:topologies}
 \end{figure}
 
-Table~\ref{tab:count:topologies} quantifies \emph{``Generalization to higher orders would but
+Figure~\ref{fig:count:topologies} draws the three graphs of Theorem~\ref{thm:count:gossip} for small
+$n$, and Table~\ref{tab:count:topologies} quantifies \emph{``Generalization to higher orders would but
 require a heavier computer''} \cite[p.~16]{FP} for averaging: on the complete bidirectional graph of
 \FP's Figure~1 the communication grows like $n^2d$ but a single round suffices; on a sparse graph
 the number of rounds grows with $1/(1-\lambda)$, which is of order $n^2$ for the cycle. No amount of
@@ -688,8 +693,12 @@ on a cycle, enters both the bound of (c) and its step condition. Lian, Zhang, Zh
 decentralized parallel stochastic gradient descent has total computational complexity comparable to
 its centralized counterpart while requiring much less communication on the busiest node: per round
 the coordinator of Table~\ref{tab:count:topologies} carries a load $2nd$, a node of the cycle $4d$.
-For exact averaging the coordinator wins; when averaging is interleaved with gradient steps the
-comparison depends on bandwidth and latency. For a gossip matrix $W$, $I-W$ is the Laplacian of
+For exact averaging of $n\ge6$ node values the coordinator needs fewer rounds than every protocol on
+the cycle and fewer reals than flooding there: $2$ rounds and $2nd$ reals, against at least
+$\lfloor n/2\rfloor$ rounds and, for flooding, $2nd\lfloor n/2\rfloor$ reals
+(Proposition~\ref{prop:count:locality}); gossip on the cycle transmits $\Theta(dn^3\log(1/\varepsilon))$
+reals to reach relative accuracy $\varepsilon$ (Theorem~\ref{thm:count:gossip}(c)). When averaging is
+interleaved with gradient steps the comparison depends on bandwidth and latency. For a gossip matrix $W$, $I-W$ is the Laplacian of
 Proposition~\ref{prop:star:laplacian} for the edge weights $W_{uv}$, with eigenvalues $1-\lambda_i(W)$;
 by part (b) of that proposition, $\lambda_2(W)<1$ if and only if the edges with $W_{uv}>0$ connect all
 nodes. The interlink graph of the DL-StarSystem is Definition~\ref{def:star:system}.
@@ -1150,8 +1159,7 @@ expansions, on multisets of multiplicities below $q$) but not on all multisets: 
 $c(y)=2$ and one copy of $x$ with $c(x)=1$ both give $q^{-1}$. For compact $K\subset\R^d$, the monomials of degree
 $\le n_{\max}$ give continuous sum-decompositions of every continuous symmetric function of at most
 $n_{\max}$ points; and if a continuous $\varphi\colon U\to\R^D$ on an open $U\subseteq\R^d$ separates
-multisets of $n$ points through $\sum_{i\le n}\varphi(x_i)$, then $D\ge nd$. We do not reproduce the
-proofs.
+multisets of $n$ points through $\sum_{i\le n}\varphi(x_i)$, then $D\ge nd$.
 \item[(b)] A symmetric $f_n\colon K^n\to\R$ is $f_n=F_n\circ e_n$ for a unique $F_n\colon e_n(K^n)\to\R$.
 \item[(c)] A family $(f_n)$ of symmetric functions satisfies $f_n=F\circ e_n$ for all $n$ and one
 $F\colon\Pc_\Q(K)\to\R$ if and only if it is replication-invariant. Continuity of every $f_n$ does not
@@ -1174,6 +1182,7 @@ $\sup_x\norm{\varphi(x)}\le B$, $\E\abs{F(P_n)-F(P)}\le L_\rho B/\sqrt n$ in eve
 \end{theorem}
 
 \begin{proof}
+We do not reproduce the proofs of the results restated in (a).
 (b) $e_n(x)=e_n(y)$ if and only if $y$ is a permutation of $x$, and $f_n$ is symmetric.
 (c) If $f_n=F\circ e_n$, then $f_{rn}(x^{(r)})=F(e_{rn}(x^{(r)}))=F(e_n(x))=f_n(x)$. Conversely, put
 $F(\mu)=f_n(x)$ for any $n$ and $x\in K^n$ with $e_n(x)=\mu$. If also $e_{n'}(y)=\mu$, then

@@ -293,7 +293,7 @@ blueprint as operations on data.
 \end{tikzpicture}
 \caption{The blueprint \emph{``First Preliminary Network Architectural Design''} of \cite[p.~2]{FP},
 redrawn. Boxes are modules of an architecture (Definition~\ref{def:lenses:architecture}); each
-$\overset{(k)}{\leftrightarrows}$ is a pair of opposite arrows whose types are given by Legend One
+double arrow $\leftrightarrows$ labelled $(k)$ is a pair of opposite arrows whose types are given by Legend One
 \cite[p.~3]{FP} (Table~\ref{tab:lenses:legend}); the marks $\ast\ast$, $\ast\ast\ast$, $\ast\ast\ast\ast$
 indicate the further links described in the legend, and the dots indicate extensions
 (Definition~\ref{def:lenses:extension}).}
@@ -548,19 +548,20 @@ Proposition~\ref{prop:lenses:adaptive}(b) applies.
 \KwIn{a finite set $\Ac$ of lens configurations; a horizon $T\in\N$; an acquisition rule that maps a
 record $\mathcal L$ to a probability vector on $\Ac$ with positive entries; a learning update
 $\mathsf{Learn}$}
+\KwOut{the record $\mathcal L_T$, the learned state and the estimates $(\hat\mu_a)_{a\in\Ac}$, unbiased
+by Proposition~\ref{prop:lenses:adaptive}(b) whenever the potential readings satisfy its integrability
+and conditional-mean conditions and the fresh randomness makes \eqref{eq:lenses:propensity} hold}
 $\mathcal L_0\leftarrow\emptyset$\;
 \For{$t=1,\dots,T$}{
 compute $\pi_t$ from $\mathcal L_{t-1}$ \quad (navigation)\;
 draw $A_t\sim\pi_t$ with fresh randomness and acquire $Y_t=Y_t(A_t)$ \quad (observe)\;
-$\mathcal L_t\leftarrow\mathcal L_{t-1}\cup\{(t,A_t,Y_t,\pi_t(A_t))\}$; update the learner by
-$\mathsf{Learn}(\mathcal L_t)$ \quad (learn)\;
+$\mathcal L_t\leftarrow\mathcal L_{t-1}\cup\{(t,A_t,Y_t,\pi_t(A_t))\}$\;
+update the learner by $\mathsf{Learn}(\mathcal L_t)$ \quad (learn)\;
 }
 \For{$a\in\Ac$}{
 $\hat\mu_a\leftarrow T^{-1}\sum_{t\le T}\ind[A_t=a]\,Y_t/\pi_t(a)$\;
 }
-\KwOut{the record $\mathcal L_T$, the learned state and the estimates $(\hat\mu_a)_{a\in\Ac}$, unbiased
-by Proposition~\ref{prop:lenses:adaptive}(b) whenever the potential readings satisfy its integrability
-and conditional-mean conditions and the fresh randomness makes \eqref{eq:lenses:propensity} hold} $\square$
+\Return{$\mathcal L_T$, the learned state and $(\hat\mu_a)_{a\in\Ac}$} $\square$
 \end{algorithm}
 
 \Para{\thesection.3. Compressed sensing: lenses for sparse worlds.} If the world state is a vector
@@ -656,10 +657,10 @@ satisfies
 \begin{equation}\label{eq:lenses:rip}
 \norm{x-\hat x}_2\le C_0\,\frac{\sigma_s(x)_1}{\sqrt s}+C_1\varepsilon .
 \end{equation}
-An explicit admissible value of $\delta_\ast$, with explicit $C_0,C_1$, is given in \cite{Candes2008};
-see \cite{FoucartRauhut2013} for refinements. We do not reproduce the proof.
 \end{theorem}
 
+An explicit admissible value of $\delta_\ast$, with explicit $C_0,C_1$, is given in \cite{Candes2008};
+see \cite{FoucartRauhut2013} for refinements. We do not reproduce the proof.
 In \eqref{eq:lenses:rip} the lens is sharpened in exactly the two ways of
 Proposition~\ref{prop:lenses:sharpen}: less noise lowers $\varepsilon$, and more measurements make
 small restricted isometry constants of random lenses attainable with high probability. Random Gaussian
@@ -739,9 +740,11 @@ A D-optimal design exists, and for a design $\xi$ with $M(\xi)$ invertible the f
 equivalent: (i) $\xi$ is D-optimal; (ii) $\xi$ minimizes $\max_{x\in\Xc}d(x,\xi)$ among the designs with
 invertible information matrix (G-optimality); (iii) $\max_{x\in\Xc}d(x,\xi)=p$. For every such $\xi$,
 $\max_xd(x,\xi)\ge p$, and if $\xi$ is D-optimal, then $d(x,\xi)=p$ at every point of the support of
-$\xi$. See also \cite{Pukelsheim2006}. We do not reproduce the proof; the parts used below are proved
-in Proposition~\ref{prop:lenses:quadratic}.
+$\xi$.
 \end{theorem}
+
+We do not reproduce the proof (see also \cite{Pukelsheim2006}); the parts used below are proved
+in Proposition~\ref{prop:lenses:quadratic}.
 
 \begin{proposition}[D-optimal design for quadratic regression]\label{prop:lenses:quadratic}
 Let $\xi$ be a design with $M(\xi)$ invertible. Then $\int d(x,\xi)\,\xi(\dd x)=p$, so
@@ -898,14 +901,15 @@ of lenses is treated in Section~\ref{sec:oagsi}, through the cost form of the in
 \caption{Greedy Bayesian design of a Gaussian linear lens.}\label{alg:lenses:greedy}
 \KwIn{candidate readings $x_g\in\R^d$, $g\in G$; a budget $k\le\abs G$; a prior covariance
 $\Sigma_0\succ0$; a noise variance $\sigma^2>0$}
+\KwOut{the selected readings $A$, with $I(\theta;y_A)\ge(1-1/e)\max_{\abs{A'}\le k}I(\theta;y_{A'})$ by
+Theorem~\ref{thm:lenses:design}(ii), and the posterior covariance $\Sigma=\Sigma_A$}
 $A\leftarrow\emptyset$; $\Sigma\leftarrow\Sigma_0$\;
 \For{$j=1,\dots,k$}{
 choose $g_j\in\argmax_{g\in G\setminus A}x_g^\top\Sigma x_g$, ties broken in a fixed order of $G$\;
 $A\leftarrow A\cup\{g_j\}$; $\Sigma\leftarrow\Sigma-\Sigma x_{g_j}x_{g_j}^\top\Sigma/(\sigma^2+x_{g_j}^\top\Sigma
 x_{g_j})$\;
 }
-\KwOut{the selected readings $A$, with $I(\theta;y_A)\ge(1-1/e)\max_{\abs{A'}\le k}I(\theta;y_{A'})$ by
-Theorem~\ref{thm:lenses:design}(ii), and the posterior covariance $\Sigma=\Sigma_A$} $\square$
+\Return{$A$ and $\Sigma$} $\square$
 \end{algorithm}
 
 \begin{proposition}[Identifiability needs as many measurements as dimensions]\label{prop:lenses:identify}
@@ -948,8 +952,8 @@ $\frac34c^2\sigma^2I_3$, the same as when $b$ is known: the design is orthogonal
 \begin{example}[Designs with numbers]\label{ex:lenses:design}
 Let $d=3$, $T=6$ and $\tau=\sigma=1$, so $c=1$. The bound \eqref{eq:lenses:igbound} is
 $\min\{\frac32\log3,3\log2\}=\min\{1.648,2.079\}=1.648$ nats, attained by reading each coordinate
-twice; reading the first coordinate six times gives only $\frac12\log7=0.973$ nats, and every sequential
-design, however clever, cannot exceed $1.648$ nats. For $T=2$ the bound is $\min\{\frac32\log\frac53,
+twice; reading the first coordinate six times gives only $\frac12\log7=0.973$ nats, and no sequential
+design can exceed $1.648$ nats. For $T=2$ the bound is $\min\{\frac32\log\frac53,
 \log2\}=\min\{0.766,0.693\}=0.693$ nats, attained by two orthonormal readings.
 \end{example}
 
@@ -967,6 +971,9 @@ Both may use internal randomization and output any classifier, measurably in the
 \caption{Binary search on a pool (active learning of a threshold).}\label{alg:lenses:bisect}
 \KwIn{accuracy $\varepsilon\in(0,1)$, confidence $\delta\in(0,1)$; access to $P_X$ and to a label
 oracle $x\mapsto h_{a^\ast}(x)$}
+\KwOut{the threshold $h_{\hat a}$, computed from at most $\lceil\log_2(M+1)\rceil$ labels for a pool of
+$M=\lceil\varepsilon^{-1}\log(1/\delta)\rceil$ points, with $\Risk(h_{\hat a})\le\varepsilon$ with
+probability at least $1-\delta$ by Theorem~\ref{thm:lenses:active}(a)}
 $M\leftarrow\lceil\varepsilon^{-1}\log(1/\delta)\rceil$; draw the pool and sort it,
 $X_{(1)}<\dots<X_{(M)}$\;
 $lo\leftarrow1$; $hi\leftarrow M+1$\;
@@ -975,9 +982,7 @@ $s\leftarrow hi-lo+1$; $m\leftarrow lo+\lceil s/2\rceil-1$; request the label $y
 \lIf{$y_{(m)}=1$}{$hi\leftarrow m$ \textbf{else} $lo\leftarrow m+1$}
 }
 \lIf{$lo\le M$}{$\hat a\leftarrow X_{(lo)}$ \textbf{else} $\hat a\leftarrow1$}
-\KwOut{the threshold $h_{\hat a}$, computed from at most $\lceil\log_2(M+1)\rceil$ labels, with
-$\Risk(h_{\hat a})\le\varepsilon$ with probability at least $1-\delta$ by
-Theorem~\ref{thm:lenses:active}(a)} $\square$
+\Return{$h_{\hat a}$} $\square$
 \end{algorithm}
 
 \begin{theorem}[Active versus passive learning of thresholds]\label{thm:lenses:active}
@@ -1252,10 +1257,11 @@ devices must be compared at equal cost: the cost form of the information budget 
 Theorem~\ref{thm:oagsi:budget}(c), and a budget-feasible greedy acquisition rule is
 Corollary~\ref{cor:oagsi:budgeted}.
 
-\Para{\thesection.6. The value of data and of features: Shapley values.} Which readings, data-nodes or
-features carry the value of a learned model? \FP\ asks for learning \emph{``for predictability, or
-explainability''} \cite[p.~4]{FP} and for interpreters that drive the program \cite[p.~9]{FP}.
-Cooperative game theory answers uniquely under four axioms. A \emph{game} on the finite set $N=[n]$ of
+\Para{\thesection.6. The value of data and of features: Shapley values.} We determine which readings,
+data-nodes or features carry the value of a learned model, and to what extent. \FP\ asks for learning
+\emph{``for predictability, or explainability''} \cite[p.~4]{FP} and for interpreters that drive the
+program \cite[p.~9]{FP}. Cooperative game theory gives a unique answer under four axioms. A
+\emph{game} on the finite set $N=[n]$ of
 players (data points, data-nodes, lenses or features) is a function $v\colon2^N\to\R$, the utility of a
 coalition; a \emph{value} assigns to every game a vector $\varphi(v)\in\R^n$. The axioms are: (E)
 efficiency, $\sum_{i\in N}\varphi_i(v)=v(N)-v(\emptyset)$; (S) symmetry, $\varphi_i(v)=\varphi_j(v)$ whenever
@@ -1327,6 +1333,8 @@ asks for a number of orderings of order $n^2\log(n/\delta)$.
 \begin{algorithm}[htbp]
 \caption{Permutation sampling of Shapley values.}\label{alg:lenses:shapley}
 \KwIn{players $N=[n]$; an oracle for the utility $v\colon2^N\to\R$; a number $T$ of orderings}
+\KwOut{$\hat\varphi\in\R^n$, an unbiased estimate of the Shapley value with the error bound of
+Proposition~\ref{prop:lenses:mcshapley}, computed from $T(n+1)$ evaluations of $v$}
 $\hat\varphi\leftarrow0\in\R^n$\;
 \For{$k=1,\dots,T$}{
 draw a uniform ordering $\pi=(\pi(1),\dots,\pi(n))$ of $N$; $S\leftarrow\emptyset$;
@@ -1336,8 +1344,7 @@ $S\leftarrow S\cup\{\pi(j)\}$; $u\leftarrow v(S)$;
 $\hat\varphi_{\pi(j)}\leftarrow\hat\varphi_{\pi(j)}+(u-u_{\mathrm{prev}})/T$; $u_{\mathrm{prev}}\leftarrow u$\;
 }
 }
-\KwOut{$\hat\varphi\in\R^n$, an unbiased estimate of the Shapley value with the error bound of
-Proposition~\ref{prop:lenses:mcshapley}, computed from $T(n+1)$ evaluations of $v$} $\square$
+\Return{$\hat\varphi$} $\square$
 \end{algorithm}
 
 \begin{example}[Three data points]\label{ex:lenses:shapley}
@@ -1635,18 +1642,17 @@ Stage-2 error $\E\abs{\E[Y\mid r(X)]-g(r(X))}^2$ \cite[Theorem~2.32]{FF2}, \cite
 \item[(e)] \textup{(Bounded loss.)} If $\lambda$ takes values in $[0,1]$, then $0\le\Risk^\ast_\lambda(r(X))-
 \Risk^\ast_\lambda(X)\le\sqrt{I(Y;X\mid r(X))/2}$ \cite[Proposition~2.30(c)]{FF1}.
 \end{enumerate}
-We do not reproduce the proofs.
 \end{proposition}
 
-A sufficient code with $q$ values forces $I(Y;X)\le\log q$, so no binary code is sufficient when
-$I(Y;X)>\log2$ \cite[Corollary~2.21]{FF1} (\emph{``more information than mere binary encoding''}
+We do not reproduce the proofs. A sufficient code with $q$ values forces $I(Y;X)\le\log q$, so no
+binary code is sufficient when $I(Y;X)>\log2$ \cite[Corollary~2.21]{FF1} (\emph{``more information than mere binary encoding''}
 \cite[p.~5]{FP}; numbers in \cite[Example~2.33]{FF2}). Decisions need only a sufficient code, and no
 decoder \cite[Proposition~2.28(a)]{FF1}. Readings generated from the code through the conditional law of
 the reading given the code (a decoder) have the law of the reading jointly with the code, whatever the
 code, and they have the law of the reading jointly with the target if and only if the code is sufficient
 \cite[Proposition~2.28(b)]{FF1}, \cite[Proposition~2.34(b),(c)]{FF2}: the formal content of
 \emph{``Observation encoding/decoding is not necessary for functionality, but is necessary for
-generation correctness''} \cite[p.~14]{FP}. By (a) and (b), no encoding, fixed or learned, beats the raw
+generation correctness''} \cite[p.~14]{FP}. By (a) and (b), no encoding, fixed or learned, improves on the raw
 reading at the level of laws \cite[Remark~2.33]{FF1}. For an encoder learned on data independent of a
 sample of size $N$, a loss with values in $[0,1]$ and a decoder selected from a class of $M$ decoders by
 empirical risk minimization, the excess risk is at most the insufficiency of the realized encoder
@@ -1719,9 +1725,9 @@ $\Hc_{\mathcal E}$ obtained from \eqref{eq:lenses:composed} and (c) exceeds the 
 complexity term by at most $2\sqrt{2\log\abs{\mathcal E}/N}$: choosing among $d$ candidate encodings,
 for instance among the $d$
 coordinates of a reading, costs a number of examples of order $\log d$. In the following example each
-choice wins.
+choice has the smaller expected excess risk in one of two settings.
 
-\begin{example}[Each choice can win]\label{ex:lenses:composed}
+\begin{example}[Each choice can be the better one]\label{ex:lenses:composed}
 Let $X$ be uniform on $\{0,1\}^d$ and $Y=X_{j^\ast}\oplus B$ with $B\sim\Ber(\eta)$ independent of $X$,
 $\eta\in(0,\frac12)$, and take the 0--1 loss, the coordinate lenses $r_j(x)=x_j$, $\mathcal E=\{r_1,\dots,
 r_d\}$, $r_0=r_1$, and $\mathcal G=\{z\mapsto z,\ z\mapsto1-z\}$. The Bayes classifier $x_{j^\ast}$ has risk
@@ -1730,14 +1736,15 @@ Let $N$ be odd, so that $x_j$ and $1-x_j$ never tie, and break ties between coor
 random. The error counts $K\sim\Bin(N,\eta)$ of $x_{j^\ast}$ and $M_j\sim\Bin(N,\frac12)$ of $x_j$, $j\ne j^\ast$,
 are independent, because given $(X_{ij^\ast},B_i)_{i\le N}$ the other coordinates are independent fair bits,
 and the composed minimizer picks a coordinate that minimizes $\min(M_j,N-M_j)$, respectively
-$\min(K,N-K)$; its expected excess risk is thus a finite sum, which we computed exactly with python3 and
-confirmed by simulating $2\cdot10^4$ complete data sets. Let $\eta=0.1$, $N=25$ and $d=1000$. (A) If
+$\min(K,N-K)$; its expected excess risk is thus a finite sum, which we computed exactly in rational
+arithmetic and confirmed by simulating $2\cdot10^4$ complete data sets. Let $\eta=0.1$, $N=25$ and $d=1000$. (A) If
 $j^\ast=1$, the fixed code is sufficient; interpretation after encoding errs only if $K\ge13$, with
 expected excess risk $0.8\,\Prob(K\ge13)=1.3\cdot10^{-7}$, whereas the setting-encoding network picks a
 spurious coordinate with probability $0.167$ and has expected excess risk $0.0669$: the fixed encoding
-wins. (B) If $j^\ast=2$, the fixed code reads an irrelevant coordinate and interpretation after encoding
-has the excess risk $0.4$ whatever the sample, whereas the setting-encoding network has, by symmetry,
-the expected excess risk $0.0669$: it wins. Its expected excess risk is $0.00055$ for $N=51$, and $0.154$
+has the smaller expected excess risk. (B) If $j^\ast=2$, the fixed code reads an irrelevant coordinate
+and interpretation after encoding has the excess risk $0.4$ whatever the sample, whereas the
+setting-encoding network has, by symmetry, the smaller expected excess risk $0.0669$. Its expected
+excess risk is $0.00055$ for $N=51$, and $0.154$
 and $0.332$ for $N=25$ and $d=10^4,10^6$: it needs a sample size growing with $\log d$. Its bound
 $2\sqrt{2\log(2d)/N}+2\sqrt{\log(2/\delta)/(2N)}$ from Theorem~\ref{thm:lenses:composed} is $2.10$ for $N=25$,
 $d=1000$ and $\delta=0.05$, and it falls below $0.4$, certifying (B), only from $N=691$ on: the guarantee
