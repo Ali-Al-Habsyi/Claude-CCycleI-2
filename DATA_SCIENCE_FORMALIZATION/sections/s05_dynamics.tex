@@ -263,7 +263,7 @@ $\dot X$.
 \KwOut{a sparse coefficient vector $\xi\in\R^N$}
 $\xi^0\leftarrow\Theta^+b$;\quad $S^0\leftarrow\{i:\abs{\xi^0_i}\ge\lambda\}$;\quad $k\leftarrow0$\;
 \Repeat{$S^k=S^{k-1}$}{
-  $\xi^{k+1}\leftarrow0\in\R^N$;\quad $\xi^{k+1}_{S^k}\leftarrow(\Theta_{S^k})^+b$ \tcp*{refit on $S^k$}
+  $\xi^{k+1}\leftarrow0\in\R^N$;\quad $\xi^{k+1}_{S^k}\leftarrow(\Theta_{S^k})^+b$ \quad (refit on $S^k$)\;
   $S^{k+1}\leftarrow\{i:\abs{\xi^{k+1}_i}\ge\lambda\}$;\quad $k\leftarrow k+1$\;
 }
 \Return{$\xi^k$} $\square$
@@ -433,7 +433,7 @@ needs a linear object it can estimate; for nonlinear systems this object is the 
 which acts linearly on observables, and its data-driven approximations are the dynamic mode
 decompositions.
 
-\begin{definition}[Koopman operator \cite{Koopman1931,Mezic2005}]\label{def:dynamics:koopman}
+\begin{definition}[Koopman operator; \cite{Koopman1931,Mezic2005}]\label{def:dynamics:koopman}
 Let $F\colon\Omega\to\Omega$ be a map (a discrete-time system, or the time-$\Delta$ map of a flow),
 and let $\Fcl$ be a vector space of functions $g\colon\Omega\to\C$ (\emph{observables}) with
 $g\circ F\in\Fcl$ for $g\in\Fcl$. The \emph{Koopman operator} is $\mathcal K\colon\Fcl\to\Fcl$,
@@ -1328,44 +1328,49 @@ nothing about the conditioning of $\Phi^{-1}$. A reservoir replaces the delay ve
 summarizes the whole past.
 
 \begin{definition}[Echo state network]\label{def:dynamics:esn}
-A \emph{reservoir} with $N$ units, $U\in\R^{N\times K}$ and $W\in\R^{N\times N}$ maps inputs $u_t\in\R^K$ to
-states $x_{t+1}=F_{u_{t+1}}(x_t)$, $F_a(x)=\tanh(Wx+Ua)$ coordinatewise; an \emph{echo state network} adds a
-linear readout $\hat y_t=W_{\mathrm{out}}x_t$, and only $W_{\mathrm{out}}$ is trained, by least squares or ridge
-regression. The reservoir has the \emph{echo state property} if for every left-infinite input sequence
+A \emph{reservoir} with $m$ units, recurrent weights $W\in\R^{m\times m}$ and input weights $U\in\R^{m\times d_x}$
+maps inputs $u_t\in\R^{d_x}$ to states $x_{t+1}=F_{u_{t+1}}(x_t)$, $F_a(x)=\tanh(Wx+Ua)$ coordinatewise; an
+\emph{echo state network} adds a linear readout $\hat y_t=Vx_t$, and only $V$ is trained, by least squares or
+ridge regression. The reservoir has the \emph{echo state property} if for every left-infinite input sequence
 $u=(u_t)_{t\le0}$ there is exactly one sequence $(x_t)_{t\le0}$ with $x_{t+1}=F_{u_{t+1}}(x_t)$ for $t<0$; then
 $\mathcal E(u):=x_0$ is the \emph{echo} of the input history.
 \end{definition}
 
 Jaeger \cite{Jaeger2001}, who introduced the approach, formulates the property relative to compact sets of
-admissible inputs and states.
+admissible inputs and states. In the notation of Section~\ref{sec:obscnn}, a reservoir is a recurrent network with
+$\sigma=\tanh$, zero bias and fixed weights $W$, $U$, whose state $h_t$ and input $x_t$ are written $x_t$ and $u_t$
+here.
 
 \begin{proposition}[A sufficient condition for the echo state property]\label{prop:dynamics:esp}
 Let $q:=\norm W<1$. Then: (a) two state sequences driven by the same inputs satisfy $\abs{x_t-x'_t}\le
 q^t\abs{x_0-x'_0}$; (b) the reservoir has the echo state property for all inputs, and $\mathcal
-E(u)=\lim_{k\to\infty}F_{u_0}\circ\dots\circ F_{u_{-k+1}}(z)$ for every $z\in\R^N$; (c) the echo fades
+E(u)=\lim_{k\to\infty}F_{u_0}\circ\dots\circ F_{u_{-k+1}}(z)$ for every $z\in\R^m$; (c) the echo fades
 exponentially: $\abs{\mathcal E(u)-\mathcal E(u')}\le\norm U\sum_{j\ge0}q^j\abs{u_{-j}-u'_{-j}}$, and if $u$ and $u'$
-agree at the times $-k+1,\dots,0$, then $\abs{\mathcal E(u)-\mathcal E(u')}\le2\sqrt N\,q^k$.
+agree at the times $-k+1,\dots,0$, then $\abs{\mathcal E(u)-\mathcal E(u')}\le2\sqrt m\,q^k$.
 \end{proposition}
 
 \begin{proof}
 As $\abs{\tanh'}\le1$, $\abs{F_a(x)-F_{a'}(x')}\le q\abs{x-x'}+\norm U\abs{a-a'}$, which gives (a); all values of
-$F_a$ lie in $(-1,1)^N$, of diameter $2\sqrt N$. (b) For $k'>k$, $e_{k'}=F_{u_0}\circ\dots\circ F_{u_{-k'+1}}(z)$
-arises from $e_k$ by replacing $z$ with a point of $(-1,1)^N$, so $\abs{e_{k'}-e_k}\le q^k(\sqrt N+\abs z)$: the
+$F_a$ lie in $(-1,1)^m$, of diameter $2\sqrt m$. (b) For $k'>k$, $e_{k'}=F_{u_0}\circ\dots\circ F_{u_{-k'+1}}(z)$
+arises from $e_k$ by replacing $z$ with a point of $(-1,1)^m$, so $\abs{e_{k'}-e_k}\le q^k(\sqrt m+\abs z)$: the
 limit exists, does not depend on $z$, and the limits $x_t$ obtained in the same way for $t\le0$ satisfy
-$x_{t+1}=F_{u_{t+1}}(x_t)$ by continuity. Two compatible sequences lie in $(-1,1)^N$, so $\abs{x_0-x'_0}\le
-q^k\abs{x_{-k}-x'_{-k}}\le2\sqrt Nq^k$ for all $k$. (c) Iterating $\abs{x_0-x'_0}\le
+$x_{t+1}=F_{u_{t+1}}(x_t)$ by continuity. Two compatible sequences lie in $(-1,1)^m$, so $\abs{x_0-x'_0}\le
+q^k\abs{x_{-k}-x'_{-k}}\le2\sqrt mq^k$ for all $k$. (c) Iterating $\abs{x_0-x'_0}\le
 q\abs{x_{-1}-x'_{-1}}+\norm U\abs{u_0-u'_0}$ gives $\abs{x_0-x'_0}\le\norm U\sum_{j<k}q^j\abs{u_{-j}-u'_{-j}}+2\sqrt
-Nq^k$.
+mq^k$.
 \end{proof}
 
-For linear recurrent networks the same fading, and the memory window it permits, is
+By Proposition~\ref{prop:dynamics:esp}(c), for $0<q<1$ and $\varepsilon>0$, input histories that agree at the last
+$k\ge k_\varepsilon:=\ln(2\sqrt m/\varepsilon)/\ln(1/q)$ times have echoes at distance at most $\varepsilon$; the
+window length $k_\varepsilon$ grows logarithmically in the number $m$ of units and does not depend on the input
+dimension $d_x$. For linear recurrent networks the same fading, and the memory window it permits, is
 \cite[Remark~5.23(a)]{FF1}. Jaeger later reissued the report \cite{Jaeger2001} with an erratum note that corrects
 one of its claims on conditions for the echo state property; we rely on none of these claims.
 Proposition~\ref{prop:dynamics:esp} uses the norm condition only, and, as the next example shows, a spectral
 radius below one does not suffice for the echo state property for all inputs.
 
 \begin{example}[Spectral radius $\frac12$ without echo states]\label{ex:dynamics:esp}
-Let $N=2$, $K=1$, $W=\begin{psmallmatrix}1.5&1\\-1.5&-1\end{psmallmatrix}$ (trace $\frac12$, determinant $0$, so
+Let $m=2$, $d_x=1$, $W=\begin{psmallmatrix}1.5&1\\-1.5&-1\end{psmallmatrix}$ (trace $\frac12$, determinant $0$, so
 $\rho(W)=\frac12$, while $\norm W=\sqrt{6.5}$), $U=(-1,20)^\top$ and $u_t=1$; let $F=F_1$,
 $\epsilon_0=1-\tanh17.5=2e^{-35}/(1+e^{-35})\approx1.26\cdot10^{-15}$ and $R_\pm=\{x:\pm x_1\in[\frac12,1],\ x_2\in[1-\epsilon_0,1]\}$. On
 $R_\pm$, $-1.5x_1-x_2+20\ge17.5$, so the second coordinate $F(x)_2$ lies in $[1-\epsilon_0,1]$, and
@@ -1662,11 +1667,11 @@ of motion, against a number exponential in $D$ for an unstructured table of it
 (Proposition~\ref{prop:dynamics:encoding}). (R2). For uncoupled nodes, $A=\bigoplus_vA_v$, every result applies
 node by node with $d_v$ in place of $D$, uniformly in $n$; for sparse coupling the Lasso bounds hold row by row,
 and the high-probability bounds of order $\sqrt{k\log D/T}$ for stable Gaussian vector autoregressions depend on
-$n$ only through $\log(nd)$ when $k$ and the spectral constants are held fixed. A reservoir with $N$ units and $\norm W<1$ forgets inputs
-older than $k$ steps up to $2\sqrt N\norm W^k$ (Proposition~\ref{prop:dynamics:esp}), so the memory window
-$k\ge\ln(2\sqrt N/\varepsilon)/\ln(1/\norm W)$ grows logarithmically in $N$. If the data-nodes are $n$ drifters
-on $\mathbb T^q$, Corollary~\ref{cor:dynamics:drifters} with $n_s=n$ and the truncation level $N$ (no longer the
-number of reservoir units) given by $N+1=\lceil n^{1/(2s+q)}\rceil$ as in \cite[Theorem~5.47]{FF1} bounds the mean squared error by $\big(4^q((\norm w_{L^2}+\beta)^2+\sigma_p^2/\Delta^2)+
+$n$ only through $\log(nd)$ when $k$ and the spectral constants are held fixed. A reservoir with $m$ units and $\norm W<1$ that reads the
+stacked node states, $d_x=D=nd$, forgets inputs older than $j$ steps up to $2\sqrt m\norm W^j$
+(Proposition~\ref{prop:dynamics:esp}(c)) uniformly in $n$, since this bound does not involve the input dimension.
+If the data-nodes are $n$ drifters on $\mathbb T^q$, Corollary~\ref{cor:dynamics:drifters} with $n_s=n$ and the
+truncation level $N$ given by $N+1=\lceil n^{1/(2s+q)}\rceil$ as in \cite[Theorem~5.47]{FF1} bounds the mean squared error by $\big(4^q((\norm w_{L^2}+\beta)^2+\sigma_p^2/\Delta^2)+
 (2\pi)^{-2s}\abs w_{H^s}^2\big)n^{-2s/(2s+q)}+\beta^2$; the bias $\beta^2$ does not decrease with $n$ and is
 controlled by $\Delta$ alone. (R3). For a random number $\mathsf n$ of drifters, independent of the launch
 points and recovery errors, the corollary holds conditionally on $\mathsf n=n\ge1$; with $\hat w=0$ if $\mathsf n=0$
