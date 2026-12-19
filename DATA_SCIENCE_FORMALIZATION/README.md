@@ -8,7 +8,7 @@ inference from it, and universal prediction from Hutter's AIXI to Omni-Observant
 Superintelligence (OAGSI). The first formal file ([FF1], higher mathematics and statistics) is in
 `../MATHEMATICAL_FORMALIZATION/`, the second ([FF2], stochastics, statistics, financial mathematics
 and econometrics) in `../STOCHASTIC_FORMALIZATION/`.
-The compiled paper is `../FINAL_PROPOSAL__DATA_SCIENCE_FORMALIZATION.pdf` (@PAGES@ pages).
+The compiled paper is `../FINAL_PROPOSAL__DATA_SCIENCE_FORMALIZATION.pdf` (496 pages).
 
 ## Contents
 
@@ -29,11 +29,11 @@ The compiled paper is `../FINAL_PROPOSAL__DATA_SCIENCE_FORMALIZATION.pdf` (@PAGE
 | `sections/s11_oagsi.tex` | 11. Omni-Observant Artificial General Superintelligence: from Hutter's AIXI to OAGSI as universal learning from data. Bayes mixtures and AIXI; computable mixtures and compressors; expert advice; the Littlestone dimension; Occam's razor, compression and MDL; PAC-Bayes and the universal prior; omni-observance; the information budget; pooling and markets; budgeted acquisition; learning curves; impossibility results |
 | `sections/s12_millennium.tex` | 12. The Millennium Prize Problems and data. Precise statements and corrections of [FP]'s reproductions, and the data-scientific mathematics around each problem (snapshots and POD, zeros as data, lattice configurations, computational limits of learning, tables of varieties and curves, homology from samples, stopping times as data) |
 | `sections/s13_plan.tex` | 13. The plan of script-coverage, from Hutter's universal artificial intelligence to OAGSI, as curriculum learning and information retrieval. Prerequisite orders and coverage; knowledge tracing; choosing the next script; retrieval over bibliographies; sketches of a corpus |
-| `refs.bib` | Bibliography (@ENTRIES@ entries, of which @CITED@ are cited) |
+| `refs.bib` | Bibliography (1075 entries, of which 678 are cited) |
 | `SPEC.md` | Drafting specification: notation, label registry, section contracts |
 
-The sources hold @THM@ theorems, propositions, lemmas and corollaries, @DEF@ definitions, @EX@
-worked examples and @ALG@ algorithms. Each statement is either proved in full or attributed to the
+The sources hold 355 theorems, propositions, lemmas and corollaries, 74 definitions, 130
+worked examples and 36 algorithms. Each statement is either proved in full or attributed to the
 literature, or to [FF1] or [FF2] by number, with a precise citation. Every section treats both the count of data-nodes
 (fixed, random, growing, infinite or a continuum) and the dimension of the data at each node (fixed,
 growing or infinite). The open problems quoted in [FP], the Millennium Prize Problems among them, are
