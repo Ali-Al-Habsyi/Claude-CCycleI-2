@@ -1,0 +1,2001 @@
+\PartTitle{PRELIMINARIES OF DATA SCIENCE}{DATA, LEARNING PROBLEMS, COMPLEXITY, LOWER BOUNDS AND THE DATA-NODE SYSTEM}\label{sec:prelim}
+
+\Para{Correspondence with \FP.} The Proposal describes itself as a \emph{``Project Progress-Essay,
+Research Proposal. (Formalize later)''} \cite[p.~1]{FP}, an \emph{``Outline of Continuous
+Pursuit''} \cite[p.~1]{FP} whose aim is \emph{``a grand theorizer, a grand observer''}
+\cite[p.~1]{FP}. Its first examples of spaces of observables are \emph{``Financial Time Series
+Databases (Large Scale Cyberspace)''} \cite[p.~1]{FP}, together with the remark
+\emph{``Applications in financial time-series owe their origin in databases on elementary
+trade.''} \cite[p.~2]{FP}; further sources of data are named in \emph{``Encoded observable
+information extraction from information-technology systems such as HIS, LIS, PACS, EMR, existing
+monitoring for utility traces.''} \cite[p.~1]{FP}, and an alignment problem in \emph{``Autonomous
+vehicle localization and map-matching serve to bear hints towards heuristic boundaries for
+navigation towards, or over, preconceptualization.''} \cite[p.~2]{FP}. The learner is a device
+with a target: \emph{``The device subsequently observes, learns, observes, learns, . . . ., until
+reached terminal criterion.''} \cite[p.~5]{FP}; moreover \emph{``Learning may occur online or
+offline, and the assumption of data availability is essential.''} and \emph{``One has some
+preconception of the relation between target and relevant features, and these features have been
+selected beforehand therefore.''} \cite[p.~4]{FP}. On the organization of data the Proposal states
+\emph{``Deployment of algorithms are dependent on synchronization in index, by synchronization in
+time-indices and by synchronization in location-indices''}, \emph{``Time-delay poses no obstacle to
+synchronization over indices that include a time-index.''} and \emph{``for synchronization over
+indices other than time does one need a sense of order over the indices more than
+enumeration''} \cite[p.~8]{FP}.
+
+In this section these passages become data-scientific objects. The device that observes and learns
+is a \emph{learning algorithm} acting on a growing \emph{sample} within a \emph{statistical learning
+problem} (Definition~\ref{def:prelim:learning}), whose sampling assumption is the \emph{``assumption of
+data availability''} \cite[p.~4]{FP}. The \emph{``preconception''} \cite[p.~4]{FP} fixed beforehand is
+an \emph{inductive bias}, a hypothesis class chosen before the data, whose data requirement is measured
+by its \emph{complexity}; the \emph{no-free-lunch theorem} (Theorem~\ref{thm:prelim:nfl}) shows that a
+\emph{``grand theorizer''} \cite[p.~1]{FP} without inductive bias cannot exist and that the best
+observer depends on the setting (Corollary~\ref{cor:prelim:setting}), and \emph{minimax lower bounds} (Lemmas~\ref{lem:prelim:lecam}
+and~\ref{lem:prelim:fano}) state what no learner achieves. The financial databases become \emph{finite
+relations} and \emph{transaction databases}; synchronization in index becomes the \emph{as-of join}
+(Definition~\ref{def:prelim:asof}), which requires a total order, or the \emph{nearest-neighbour join};
+time-delay becomes \emph{lag estimation} and \emph{dynamic time warping}, map-matching \emph{Viterbi
+alignment}, and the extraction of information from several hospital systems \emph{record linkage}
+(Theorem~\ref{thm:prelim:fellegisunter}). The data sources form the \emph{data-node system}
+(Definition~\ref{def:prelim:nodes}).
+
+\Para{\thesection.1. Principle of formalization and conventions.}
+
+\begin{remark}[Principle of formalization]\label{rem:prelim:principle}
+Every notion of \FP{} that has mathematical content is assigned a data-scientific object: a dataset
+together with the distribution that generates it, a learning problem, an algorithm with a proved
+guarantee, a representation, a similarity structure, an acquisition scheme, or a computation on
+data with a proved complexity. Notions without mathematical content (hardware, products, logistics)
+are listed in Remark~\ref{rem:prelim:notformalized} and are not formalized. We use the term
+\emph{data science} in the sense of Cleveland's plan to enlarge the technical areas of statistics
+\cite{Cleveland2001}, comprising both cultures of statistical modelling distinguished by Breiman,
+data modelling and algorithmic modelling \cite{Breiman2001two}, and in the broad sense surveyed by
+Donoho \cite{Donoho2017}. Table~\ref{tab:prelim:dictionary} gives, for each notion with mathematical
+content, its pages in \FP, its formal object and the formalizing sections.
+\end{remark}
+
+\begin{table}[tb]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{|>{\raggedright\arraybackslash}p{4.85cm}|>{\raggedright\arraybackslash}p{1.1cm}|>{\raggedright\arraybackslash}p{6.6cm}|>{\raggedright\arraybackslash}p{1.45cm}|}
+\hline
+\textbf{Notion of \FP} & \textbf{p.} & \textbf{Formal data-scientific object} & \textbf{Sect.}\\
+\hline
+Reality & 2 & unknown law $P$ or node laws $P_v$ & \ref{sec:prelim}, \ref{sec:lenses}\\
+\hline
+Vision; lens; oculary & 1--8 & acquisition kernel (Def.~\ref{def:lenses:lens}) & \ref{sec:lenses}\\
+\hline
+lens sharpening; optimal lens & 8--9 & sparse recovery (Thm.~\ref{thm:lenses:nsp}); optimal design (Thm.~\ref{thm:lenses:design}) & \ref{sec:lenses}\\
+\hline
+interpretation; representation; navigation; inspection; correction; boxes interlinked by (**), (***), (****) & 3 & typed arrows of a data pipeline (Def.~\ref{def:lenses:architecture}, Table~\ref{tab:lenses:legend}) & \ref{sec:lenses}\\
+\hline
+compatibility; exhibitability; arrows directed up and down (extensivity) & 9; 3 & conventional settings and their extensions (Prop.~\ref{prop:lenses:conventional}) & \ref{sec:lenses}\\
+\hline
+stage 1 and stage 2 deployment; setting-encoding network versus interpretation after encoding & 4; 9 & information loss of an encoding (Prop.~\ref{prop:lenses:infoloss}); learned versus fixed encoder (Thm.~\ref{thm:lenses:composed}) & \ref{sec:lenses}\\
+\hline
+asking the right questions & 9 & active learning (Thm.~\ref{thm:lenses:active}) & \ref{sec:lenses}\\
+\hline
+Drone better than non-mobile device & 8 & mobile versus fixed acquisition (Prop.~\ref{prop:lenses:mobile}) & \ref{sec:lenses}\\
+\hline
+explainability & 4 & data valuation, Shapley values (Thm.~\ref{thm:lenses:shapley}) & \ref{sec:lenses}\\
+\hline
+simulated mirages; virtuality/reality synchronization; implementation in virtuality, extension in deployment over reality & 14; 1; 20 & importance weighting (Lem.~\ref{lem:lenses:iw}); mixtures and amplification of simulated data (Prop.~\ref{prop:lenses:randomization}); domain adaptation (Thm.~\ref{thm:lenses:domain}) & \ref{sec:lenses}, \ref{sec:config}\\
+\hline
+\end{tabular}
+\caption{Dictionary between the notions of \FP{} and the formal objects of this paper.}
+\label{tab:prelim:dictionary}
+\end{table}
+
+\begin{table}[tb]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{|>{\raggedright\arraybackslash}p{4.85cm}|>{\raggedright\arraybackslash}p{1.1cm}|>{\raggedright\arraybackslash}p{6.6cm}|>{\raggedright\arraybackslash}p{1.45cm}|}
+\hline
+\textbf{Notion of \FP} & \textbf{p.} & \textbf{Formal data-scientific object} & \textbf{Sect.}\\
+\hline
+sure expected functionality; setting-distances & 14; 15 & domain adaptation (Thm.~\ref{thm:lenses:domain}) & \ref{sec:lenses}\\
+\hline
+observation encoding/decoding & 14 & encoders; variational bound (Thm.~\ref{thm:obscnn:elbo}) & \ref{sec:lenses}, \ref{sec:obscnn}\\
+\hline
+zooming in; telescope; microscope & 2 & configurations of a lens (Def.~\ref{def:lenses:lens}); rotations and dilations (Rem.~\ref{rem:obscnn:groups}); pooling (Prop.~\ref{prop:obscnn:pool}) & \ref{sec:lenses}, \ref{sec:obscnn}\\
+\hline
+$\Df$ (encounter) & 4 & target of inquiry: a law, function or object & \ref{sec:prelim}, \ref{sec:lenses}, \ref{sec:continuum}\\
+\hline
+feature-collection & 5, 7 & features acquired and fixed beforehand & \ref{sec:lenses}, \ref{sec:highdim}\\
+\hline
+preconception; preconceptualization & 4, 5; 2, 7, 9, 13 & inductive bias; selection beforehand (Rems.~\ref{rem:prelim:online}, \ref{rem:prelim:theorizer}); prior and posterior \cite[Proposition~2.36]{FF2} & \ref{sec:prelim}, \ref{sec:lenses}\\
+\hline
+higher dimensions (Neuro-image by IC-scan); excessive abundance of observables & 1; 2 & regimes (D2), (D3) (Def.~\ref{def:prelim:nodes}); concentration of distances (Thm.~\ref{thm:highdim:concentration}); random projections (Thm.~\ref{thm:highdim:jl}) & \ref{sec:prelim}, \ref{sec:highdim}\\
+\hline
+Datatypes; audiogram; DeepDream & 16; 5; 16 & images, spectrograms, feature visualization & \ref{sec:obscnn}\\
+\hline
+Financial Time Series Databases; elementary trade & 1; 2 & timestamped relations (Def.~\ref{def:prelim:relation}); Apriori (Prop.~\ref{prop:prelim:apriori}) & \ref{sec:prelim}\\
+\hline
+HIS, LIS, PACS, EMR & 1 & record linkage (Thm.~\ref{thm:prelim:fellegisunter}) & \ref{sec:prelim}\\
+\hline
+synchronization in index; combination of indices; dataspace distance & 8 & as-of join (Def.~\ref{def:prelim:asof}); combined indices (Cor.~\ref{cor:prelim:combined}); nearest-neighbour join & \ref{sec:prelim}, \ref{sec:star}\\
+\hline
+\end{tabular}
+\caption*{\textbf{Table~\ref{tab:prelim:dictionary}} (continued).}
+\end{table}
+
+\begin{table}[tb]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{|>{\raggedright\arraybackslash}p{4.85cm}|>{\raggedright\arraybackslash}p{1.1cm}|>{\raggedright\arraybackslash}p{6.6cm}|>{\raggedright\arraybackslash}p{1.45cm}|}
+\hline
+\textbf{Notion of \FP} & \textbf{p.} & \textbf{Formal data-scientific object} & \textbf{Sect.}\\
+\hline
+time-delay; map-matching & 8; 2 & lag estimation; time warping; Viterbi (Thm.~\ref{thm:prelim:dtwviterbi}) & \ref{sec:prelim}, \ref{sec:dynamics}\\
+\hline
+learning online or offline; data availability & 4 & learning problem (Def.~\ref{def:prelim:learning}); online learning (Thms.~\ref{thm:oagsi:experts}, \ref{thm:oagsi:dominance}) & \ref{sec:prelim}, \ref{sec:oagsi}\\
+\hline
+a grand theorizer, a grand observer; setting-dependency; transformability & 1 & no free lunch (Thm.~\ref{thm:prelim:nfl}); specialized observers (Cor.~\ref{cor:prelim:setting}); mixtures (Def.~\ref{def:oagsi:mixture}) & \ref{sec:prelim}, \ref{sec:oagsi}\\
+\hline
+observes, learns, \dots, until terminal criterion & 5 & adaptively collected data (Prop.~\ref{prop:lenses:adaptive}) & \ref{sec:prelim}, \ref{sec:lenses}\\
+\hline
+$\CrossDL$; cross-DL & 2 & multi-view learning (Thms.~\ref{thm:obscnn:cca}, \ref{thm:obscnn:infonce}) & \ref{sec:obscnn}\\
+\hline
+$[\mathrm{CrossCNNRNN}]$; Conv3D network attached to RNN-Network & 12; 3 & convolutional and recurrent networks (Def.~\ref{def:obscnn:rnn}) & \ref{sec:obscnn}\\
+\hline
+obs-CNN tree; obs.\ CNN & 6--7, 12 & tree of convolutional observers (Def.~\ref{def:obscnn:tree}) & \ref{sec:obscnn}\\
+\hline
+convolutional layers $C_i\times C_o\times K\times K$; greedy feature-identifier selection; gradual addition of layers; up-/down-sampling by (un)pooling & 7 & convolutional layers (Def.~\ref{def:obscnn:layer}, Thm.~\ref{thm:obscnn:equivariance}); pooling (Prop.~\ref{prop:obscnn:pool}); polyphase form \cite[Proposition~3.9]{FF1}; greedy selection (Thm.~\ref{thm:config:omp}); stagewise construction (Thm.~\ref{thm:config:adaboost}) & \ref{sec:obscnn}, \ref{sec:config}\\
+\hline
+CombPer; reward-specification & 5--6; 5 & combinatorial loss tensors (Def.~\ref{def:obscnn:combper}) & \ref{sec:obscnn}\\
+\hline
+DGN; deep generative network & 2, 14 & generative models (Thm.~\ref{thm:obscnn:gan}) & \ref{sec:obscnn}\\
+\hline
+\end{tabular}
+\caption*{\textbf{Table~\ref{tab:prelim:dictionary}} (continued).}
+\end{table}
+
+\begin{table}[tb]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{|>{\raggedright\arraybackslash}p{4.85cm}|>{\raggedright\arraybackslash}p{1.1cm}|>{\raggedright\arraybackslash}p{6.6cm}|>{\raggedright\arraybackslash}p{1.45cm}|}
+\hline
+\textbf{Notion of \FP} & \textbf{p.} & \textbf{Formal data-scientific object} & \textbf{Sect.}\\
+\hline
+$\WalkerDRL$; S, A, R & 2, 8 & Markov decision process (Def.~\ref{def:walker:mdp}) & \ref{sec:walker}\\
+\hline
+PPO; SARSA($\lambda$); DQN; online and on-policy learning; Exploring Starts & 4, 6--8, 13 & linear temporal differences (Prop.~\ref{prop:walker:projected}, Ex.~\ref{ex:walker:baird}); policy gradient, actor--critic (Thm.~\ref{thm:walker:pg}, Cor.~\ref{cor:walker:compatible}); generative model (Thm.~\ref{thm:walker:generative}); PPO branch (Cor.~\ref{cor:config:ppobranch}) & \ref{sec:walker}, \ref{sec:config}\\
+\hline
+$\hat r_i=L_{s_i}-L_{s_{i-1}}$, $\tilde r_i=-\hat r_i$; loss-configuration & 7 & potential-based shaping (Thm.~\ref{thm:walker:shaping}); rewards under the logarithmic loss \cite[Proposition~3.22]{FF1} & \ref{sec:walker}\\
+\hline
+circularity & 7 & first revisit, cover time, missing mass; correction (Rem.~\ref{rem:walker:corrcirc}) & \ref{sec:walker}\\
+\hline
+Hypersymplectic illustration & 10 & occupation measures (Thm.~\ref{thm:walker:occupation}); projected online gradient descent on the capped hypersimplex (Prop.~\ref{prop:walker:hypersimplex}, Thm.~\ref{thm:config:sgd}) & \ref{sec:walker}, \ref{sec:config}\\
+\hline
+secondary network & 1 & actor--critic methods (Thm.~\ref{thm:walker:pg}) & \ref{sec:walker}\\
+\hline
+offline training; space's breadth & 4 & off-policy evaluation (Thm.~\ref{thm:walker:ope}); uniform logs (Cor.~\ref{cor:walker:offline}) & \ref{sec:walker}\\
+\hline
+framework POMDP & 12 & combination lock (Prop.~\ref{prop:walker:lock}); hardness of partial observation (Rem.~\ref{rem:walker:pomdphard}) & \ref{sec:walker}\\
+\hline
+obstacle circumvention; pseudospectral control & 1 & safe walkers from estimated kernels (Prop.~\ref{prop:walker:obstacle}); data-driven control (Thm.~\ref{thm:dynamics:willems}) & \ref{sec:walker}, \ref{sec:dynamics}\\
+\hline
+matrix exponentials; Jordan block $\tilde A=\lambda I+N$ & 10--12 & system identification (Thm.~\ref{thm:dynamics:sysid}); exact DMD (Thm.~\ref{thm:dynamics:dmd}); Hankel rank (Thm.~\ref{thm:dynamics:hokalman}); correction (Rem.~\ref{rem:dynamics:jordancorr}); heavy ball (Thm.~\ref{thm:config:heavyball}, Rem.~\ref{rem:config:jordan}); powers of $\Phi_a=e^{\Delta G_a}$ by repeated squaring (Prop.~\ref{prop:dynamics:encoding}(b)) & \ref{sec:dynamics}, \ref{sec:config}\\
+\hline
+\end{tabular}
+\caption*{\textbf{Table~\ref{tab:prelim:dictionary}} (continued).}
+\end{table}
+
+\begin{table}[tb]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{|>{\raggedright\arraybackslash}p{4.85cm}|>{\raggedright\arraybackslash}p{1.1cm}|>{\raggedright\arraybackslash}p{6.6cm}|>{\raggedright\arraybackslash}p{1.45cm}|}
+\hline
+\textbf{Notion of \FP} & \textbf{p.} & \textbf{Formal data-scientific object} & \textbf{Sect.}\\
+\hline
+location equals acceleration ($\ddot y=y$); efficiency gains for software-encoding of movement & 10 & library regression (Def.~\ref{def:dynamics:sindy}, Ex.~\ref{ex:dynamics:sindy}); exact DMD (Thm.~\ref{thm:dynamics:dmd}); learned linear encoding of the motion against a table (Prop.~\ref{prop:dynamics:encoding}) & \ref{sec:dynamics}\\
+\hline
+Fibonacci matrix; Golden Ratio & 10 & Fibonacci Hankel matrix (Prop.~\ref{prop:dynamics:fibhankel}); correction (Rem.~\ref{rem:dynamics:fibcorr}); Fibonacci search (Thm.~\ref{thm:config:fibsearch}) & \ref{sec:dynamics}, \ref{sec:config}\\
+\hline
+domain constants (Hubble's law) & 1--2 & Def.~\ref{def:highdim:domainconst} & \ref{sec:highdim}\\
+\hline
+Intantaneous setting transformation upon retrieval & 14 & transport of a learner along a known transformation (Prop.~\ref{prop:highdim:transport}); test-time augmentation (Prop.~\ref{prop:highdim:invariance}) & \ref{sec:highdim}\\
+\hline
+Learner-, Walker-calibration DRL; Scoper of Parametrization DRL & 2 & calibration and configuration of learners & \ref{sec:lenses}, \ref{sec:config}\\
+\hline
+Preliminary Algorithms 1--3 & 6 & Algorithms~\ref{alg:config:first}, \ref{alg:config:second}, \ref{alg:config:third} & \ref{sec:config}\\
+\hline
+network construction and chip placement one-to-one translatable; assembly in stages defined by distance; layer-after-layer assembly & 1; 3; 9 & isomorphic decision problems \cite[Theorem~10.61, Corollary~10.63]{FF2}; transport of a learned policy (Cor.~\ref{cor:config:transport}); chip placement \cite{Mirhoseini2021} & \ref{sec:config}\\
+\hline
+velocity (optimization) & 13 & momentum, heavy-ball method \cite{Polyak1964}; stochastic gradient methods (Thm.~\ref{thm:config:sgd}) & \ref{sec:config}\\
+\hline
+$r'$, $\lambda_n$: multiple small networks versus one big network & 12 & ensembles versus width (Prop.~\ref{prop:config:width}) & \ref{sec:config}\\
+\hline
+test architectures by deployment; grade constructions by simulation & 12 & hold-out evaluation \eqref{eq:config:holdout}; calibrated simulators (Props.~\ref{prop:config:abc}, \ref{prop:config:sbc}) & \ref{sec:config}\\
+\hline
+\end{tabular}
+\caption*{\textbf{Table~\ref{tab:prelim:dictionary}} (continued).}
+\end{table}
+
+\begin{table}[tb]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{|>{\raggedright\arraybackslash}p{4.85cm}|>{\raggedright\arraybackslash}p{1.1cm}|>{\raggedright\arraybackslash}p{6.6cm}|>{\raggedright\arraybackslash}p{1.45cm}|}
+\hline
+\textbf{Notion of \FP} & \textbf{p.} & \textbf{Formal data-scientific object} & \textbf{Sect.}\\
+\hline
+output-type numeric encoding & 13 & numeric encodings of outputs (Prop.~\ref{prop:config:encoding}) & \ref{sec:config}\\
+\hline
+monitoring; abnormality & 14; 15 & conformal prediction (Thm.~\ref{thm:config:conformal}) & \ref{sec:config}\\
+\hline
+observer interpreter readjustment; lens-re-adjustment & 14; 15 & tracking a switching observer \cite{HerbsterWarmuth1998} (Prop.~\ref{prop:oagsi:fixedshare}, a case of Thm.~\ref{thm:oagsi:dominance}); lens choices over time (Thm.~\ref{thm:oagsi:omni}) & \ref{sec:oagsi}\\
+\hline
+data-nodes; Microscale $\rightarrow$ Exascale; no bound to the extent of data-collection & 16; 20 & data-node system, regimes (Def.~\ref{def:prelim:nodes}); learning curves of Zipfian data (Prop.~\ref{prop:oagsi:learningcurve}) & \ref{sec:prelim}, \ref{sec:count}, \ref{sec:oagsi}\\
+\hline
+DL-StarSystem of order $n$; Starlink & 16 & node graph with interlinks (Def.~\ref{def:star:system}) & \ref{sec:star}, \ref{sec:count}\\
+\hline
+intralink; interlink; links of links; Inquiry & 16; 5 & maps between nodes along paths (Prop.~\ref{prop:star:paths}, Thm.~\ref{thm:star:pathtracing}) & \ref{sec:star}\\
+\hline
+knowledge on $D_2$ & 16 & co-observed records, the sample size of an interlink (Prop.~\ref{prop:star:coobs}) & \ref{sec:star}\\
+\hline
+feature detection; vertex-intralinks & 16 & node features computed from the intralinks (Def.~\ref{def:star:system}(iv)); message passing on the complete system (Prop.~\ref{prop:star:knmp}) & \ref{sec:star}\\
+\hline
+Scale One & 5 & dependence between distant nodes & \ref{sec:star}\\
+\hline
+infer the rest as good as possible & 16 & matrix completion (Thm.~\ref{thm:highdim:completion}); ignorability under MAR (Thm.~\ref{thm:count:mar}) & \ref{sec:highdim}, \ref{sec:count}\\
+\hline
+\end{tabular}
+\caption*{\textbf{Table~\ref{tab:prelim:dictionary}} (continued).}
+\end{table}
+
+\begin{table}[tb]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{|>{\raggedright\arraybackslash}p{4.85cm}|>{\raggedright\arraybackslash}p{1.1cm}|>{\raggedright\arraybackslash}p{6.6cm}|>{\raggedright\arraybackslash}p{1.45cm}|}
+\hline
+\textbf{Notion of \FP} & \textbf{p.} & \textbf{Formal data-scientific object} & \textbf{Sect.}\\
+\hline
+Greene's Theorem; Algebra of differentials & 17--19 & $B_1B_2=0$ and a discrete Green identity (Props.~\ref{prop:star:dd}, \ref{prop:star:green}); HodgeRank (Thm.~\ref{thm:star:hodge}); Hodge conjecture (Def.~\ref{def:millennium:hodge}); two Hodge decompositions, an analogy (Rem.~\ref{rem:millennium:hodgeanalogy}) & \ref{sec:star}, \ref{sec:millennium}\\
+\hline
+multiple observers; swarm; central coordinator & 13--14 & federated averaging (Thm.~\ref{thm:count:fedavg}); Markov games (Def.~\ref{def:walker:markovgame}); expert advice (Thm.~\ref{thm:oagsi:experts}); pooling of forecasts (Prop.~\ref{prop:oagsi:pool}); a market maker who pays for forecasts (Prop.~\ref{prop:oagsi:lmsr}) & \ref{sec:walker}, \ref{sec:count}, \ref{sec:oagsi}\\
+\hline
+Learners over IoT Networks & 14 & learning at many data-nodes & \ref{sec:count}\\
+\hline
+$\Df$ as a continuum; statistics of the continuum & 17--19 & Definitions~\ref{def:continuum:fdata}, \ref{def:continuum:statcont} & \ref{sec:continuum}\\
+\hline
+portal & 17 & sampling and reconstruction & \ref{sec:continuum}\\
+\hline
+continuity ($\varepsilon$-$\delta$); generalization of continuity & 17 & a function known on a net (Prop.~\ref{prop:continuum:netinterp}); correction of the quantifiers (Rem.~\ref{rem:continuum:quantifier}) & \ref{sec:continuum}\\
+\hline
+continuum supremacy; $\infty$-information density; throughput-level $\infty$ & 16--17 & quadrature versus Monte Carlo (Thm.~\ref{thm:continuum:curse}); noisy evaluations (Thm.~\ref{thm:continuum:noisy}) & \ref{sec:continuum}\\
+\hline
+Mathematical Machine; Mathematical Ocular & 17--18 & operator learning (Thm.~\ref{thm:continuum:operator}); computable mixtures (Thm.~\ref{thm:oagsi:kt}); limits of universal learning (Thm.~\ref{thm:oagsi:diag}) & \ref{sec:continuum}, \ref{sec:oagsi}\\
+\hline
+observer with infinite capacity & 17--18 & quadratic variation \cite[Proposition~8.45]{FF1} (Rem.~\ref{rem:continuum:observer}); information budget (Thm.~\ref{thm:oagsi:budget}) & \ref{sec:continuum}, \ref{sec:oagsi}\\
+\hline
+traversal Mandelbrot set & 17--18 & Monte Carlo area estimation (Prop.~\ref{prop:continuum:mandelbrot}) & \ref{sec:continuum}\\
+\hline
+Line $\rightarrow$ Manifolds; Manifold Stochastic Fluctuation processes & 18 & extrinsic means on the sphere (Prop.~\ref{prop:continuum:sphere}) & \ref{sec:continuum}\\
+\hline
+\end{tabular}
+\caption*{\textbf{Table~\ref{tab:prelim:dictionary}} (continued).}
+\end{table}
+
+\begin{table}[tb]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{|>{\raggedright\arraybackslash}p{4.85cm}|>{\raggedright\arraybackslash}p{1.1cm}|>{\raggedright\arraybackslash}p{6.6cm}|>{\raggedright\arraybackslash}p{1.45cm}|}
+\hline
+\textbf{Notion of \FP} & \textbf{p.} & \textbf{Formal data-scientific object} & \textbf{Sect.}\\
+\hline
+field-to-problem list; Millennium sub-problems 1--8, pointing towards the final problem & 18--20 & Definitions~\ref{def:millennium:ns}, \ref{def:millennium:zeta}, \ref{def:millennium:np}, \ref{def:millennium:hodge}, \ref{def:millennium:bsd}, \ref{def:millennium:collatz}, \ref{def:continuum:fdata}; Problem~\ref{prob:millennium:ym}; Table~\ref{tab:plan:subproblems} & \ref{sec:millennium}, \ref{sec:continuum}, \ref{sec:plan}\\
+\hline
+ClayMath reference lists as mathematical curriculum; script-counts & 20--27 & Table~\ref{tab:millennium:scripts}; plan of script-coverage and greedy curricula (Defs.~\ref{def:plan:plan}, \ref{def:plan:curriculum}; Table~\ref{tab:plan:coverage}) & \ref{sec:millennium}, \ref{sec:plan}\\
+\hline
+Poincar\'e Conjecture; Perelman; Ricci flow & \mbox{16--19}, 21 & Problem~\ref{prob:millennium:poincare}; homology from samples (\v{C}ech and Vietoris--Rips complexes, Prop.~\ref{prop:continuum:ripcech}; stability of persistence, Thm.~\ref{thm:continuum:stability}, Cor.~\ref{cor:continuum:pointcloud}(c); the theorem of Niyogi, Smale and Weinberger \cite{NiyogiSmaleWeinberger2008}), which does not determine simple connectivity; coarse Ricci curvature (Prop.~\ref{prop:millennium:ollivier}), an analogy (Rem.~\ref{rem:millennium:ricci}) & \ref{sec:millennium}, \ref{sec:continuum}\\
+\hline
+Navier--Stokes equations (0.1)--(0.11); statements (A)--(D) & 21--22 & Def.~\ref{def:millennium:ns}; proper orthogonal decomposition of velocity snapshots (Thm.~\ref{thm:millennium:pod}) & \ref{sec:millennium}\\
+\hline
+Yang--Mills existence and mass gap & 23 & Problem~\ref{prob:millennium:ym}; the effective mass, an estimator of the gap (Prop.~\ref{prop:millennium:effmass}) & \ref{sec:millennium}\\
+\hline
+Turing machines; the classes P and NP & 23--24 & Def.~\ref{def:millennium:np}; proper learning and the consistency problem (Thm.~\ref{thm:millennium:rp}) & \ref{sec:millennium}\\
+\hline
+$(p,q)$-forms; Hodge classes; Hodge conjecture & 24--25 & Def.~\ref{def:millennium:hodge}; HodgeRank (Thm.~\ref{thm:star:hodge}), an analogy (Rem.~\ref{rem:millennium:hodgeanalogy}) & \ref{sec:millennium}, \ref{sec:star}\\
+\hline
+elliptic curves; incomplete $L$-series; Birch and Swinnerton-Dyer conjecture & 25--26 & Def.~\ref{def:millennium:bsd}; partial Euler products as features \eqref{eq:millennium:partial} & \ref{sec:millennium}\\
+\hline
+\end{tabular}
+\caption*{\textbf{Table~\ref{tab:prelim:dictionary}} (continued).}
+\end{table}
+
+\begin{table}[tb]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{|>{\raggedright\arraybackslash}p{4.85cm}|>{\raggedright\arraybackslash}p{1.1cm}|>{\raggedright\arraybackslash}p{6.6cm}|>{\raggedright\arraybackslash}p{1.45cm}|}
+\hline
+\textbf{Notion of \FP} & \textbf{p.} & \textbf{Formal data-scientific object} & \textbf{Sect.}\\
+\hline
+levels of `difficulty'; pass the trivial, and pursue the non-trivial & 20 & prerequisite orders and greedy curricula (Defs.~\ref{def:plan:plan}, \ref{def:plan:curriculum}); order invariance of Bayesian learning (Prop.~\ref{prop:plan:exchangeable}); warm starts (Thm.~\ref{thm:plan:warm}) & \ref{sec:plan}\\
+\hline
+Read Fast; read fast, solve fast & 27; 28 & sketched retrieval (Cor.~\ref{cor:plan:topk}, Thm.~\ref{thm:highdim:jl}); MinHash (Prop.~\ref{prop:plan:minhash}); greedy curricula (Def.~\ref{def:plan:curriculum}) and the curriculum reader (Alg.~\ref{alg:plan:reader}, Thm.~\ref{thm:plan:reader}) & \ref{sec:plan}, \ref{sec:highdim}\\
+\hline
+track solutions & 28 & knowledge tracing (Def.~\ref{def:plan:bkt}, Props.~\ref{prop:plan:bkt}, \ref{prop:plan:mastery}), a Bayes mixture over mastery times (Prop.~\ref{prop:plan:mixture}) & \ref{sec:plan}\\
+\hline
+figure out way of getting at all sources; utilize all millenium-referentials; picking from Bibliographies & 20; 26; 28 & vector space model (Def.~\ref{def:plan:vsm}); probability ranking principle (Thm.~\ref{thm:plan:prp}); PageRank (Thm.~\ref{thm:star:pagerank}) & \ref{sec:plan}, \ref{sec:star}\\
+\hline
+OAGSI; Script-Coverage (Marcus Hutter) & 26, 28 & Definitions~\ref{def:oagsi:oagsi}, \ref{def:plan:plan} & \ref{sec:oagsi}, \ref{sec:plan}\\
+\hline
+General Intelligence over General Realms & 28 & general intelligence over a class of realms (Def.~\ref{def:oagsi:realms}, Prop.~\ref{prop:oagsi:realms}); AIXI (Def.~\ref{def:oagsi:aixi}) & \ref{sec:oagsi}\\
+\hline
+Mind the existence of theories in Artificial Intelligence & 26 & existing theories restated: Bayes mixtures (Def.~\ref{def:oagsi:mixture}), dominance (Thm.~\ref{thm:oagsi:dominance}), expert advice (Thm.~\ref{thm:oagsi:experts}) & \ref{sec:oagsi}\\
+\hline
+Query: build the mathematics at a level that transcends those of the solutions to the millenium-problems & 26 & a research aim (Rem.~\ref{rem:oagsi:query}, Problem~\ref{prob:oagsi:resource}) & \ref{sec:oagsi}\\
+\hline
+AlphaFold; Graphcast & 1 & specialized observers \cite{Jumper2021,Lam2023} (Rem.~\ref{rem:prelim:notformalized}) & \ref{sec:obscnn}, \ref{sec:dynamics}\\
+\hline
+\end{tabular}
+\caption*{\textbf{Table~\ref{tab:prelim:dictionary}} (continued).}
+\end{table}
+
+\begin{remark}[What is not formalized]\label{rem:prelim:notformalized}
+The following passages have no mathematical content and are not formalized. \textup{(a)} Statements on
+the document and its genesis: \emph{``Much of the available script is a literal copy of legacy Outline,
+and so has a rewriting of Outline been planned.''}, the run-in heading \emph{``Substance first. Rewrite
+later.''} and \emph{``See file-bibliography for definitions.''} \cite[p.~1]{FP}; \emph{``The reader
+might derive great comfort from mathematical proof distilled to first principles, and so shall we
+provide some.''} \cite[pp.~5--6]{FP}; \emph{``These written works dictate the direction, code swiftly
+follows.''} \cite[p.~9]{FP}, repeated as \emph{``The written works dictate the direction, code swiftly
+follows.''} \cite[p.~10]{FP}; \emph{``All the notes written up to the present''} \cite[p.~14]{FP};
+\emph{``To bring higher mathematics is our first pursuit. Advanced machines in software and hardware
+follow. The development of these machines are our next pursuit.''} \cite[p.~16]{FP}; \emph{``Much of
+the prose in the following serves to suggest and direct, and so are the sentences short, and do we
+much summarize.''} \cite[p.~20]{FP}; and \emph{``Machines in software and hardware follow.''} and
+\emph{``See file-bibliography for one bibliography.''} \cite[p.~26]{FP}.
+\textup{(b)} Hardware, software, simulation engines and logistics: the sensor list \emph{``(In DSMV:
+$\delta_{\mathrm{tar}}$, $\delta_{OLS}$, $i_{RI}$, $\dot w_b$, including distance to obstacle)''}
+\cite[p.~1]{FP}, whose symbols \FP{} does not define; \emph{``(use, e.g. Unity or Unreal Engine or
+SimuLab)''} \cite[p.~4]{FP}; the environment \emph{``BipedalWalker-v2''} \cite[pp.~7, 13]{FP};
+\emph{``In simulated space, all data-structure is enforcable by built-in programming.''}
+\cite[p.~8]{FP}; the list following \emph{``First Practical Detail. Mathematics, SoftwareEngineering,
+ComputerScience.''} \cite[p.~12]{FP}; \emph{``Device programming and assembly ready for deployment''}
+and \emph{``Human interface through, e.g. linguistic expression of output''} \cite[p.~14]{FP};
+\emph{``Deployment in virtual setting Unity PhysX on small computer''}, \emph{``Deployment in
+open-world games on big computer''}, \emph{``User-defined travel for observation beyond the plain''},
+\emph{``Acquire necessary devices''} and the first four stages of development: script writing, a
+\emph{``Manually crafted virtual space deployed machine''}, a machine in an engine-prepared virtual
+space, and the exploration of engines \emph{``for great information capture, and much space for
+potential low loss processing, i.e. potential comovement''} \cite[p.~15]{FP}, apart from the sentences
+of these stages on the evolution from simple to complex environments and on improvement upon
+abnormality, which are read as curricula in Section~\ref{sec:plan} (Theorem~\ref{thm:plan:warm}) and as
+calibrated anomaly detection in Section~\ref{sec:config} (Theorem~\ref{thm:config:conformal}); and
+\emph{``Acquire Analogue Textbook if Digital Textbook unavailable.''} and \emph{``(Analogue textbook
+available in domestic library.)''} \cite[p.~27]{FP}. \textup{(c)} Heuristic,
+speculative and programmatic statements: \emph{``Sending rockets to mars is one way to become familiar
+with the planets.''} and \emph{``Comptabitibility setting examples are to be found on canvas, usual
+book examples on any subject.''} \cite[p.~9]{FP}; \emph{``Directions Learner achieves performance
+objectives deducible from heuristic visual. New objectives and devices following from old construction
+of old devices.''}, which occurs twice \cite[p.~13]{FP}; \emph{``Heuristic visual serve as heuristic
+guidance.''} \cite[p.~14]{FP}; \emph{``Biological, neuro-organic, computation ensures capacity to
+continuum compute, as evolution happens on platform reality, or universe.''}, a claim on physical
+computation, and \emph{``For true discovery on universe in only stationary work-station,
+consideration of continuity is essential.''} \cite[p.~17]{FP}, whose subject, continuity, is that of
+Section~\ref{sec:continuum}; and \emph{``America is a nation of explorers and great universities,
+pursue DARPA too.''} and \emph{``Mathematics $\Longleftrightarrow$ Construction. The rest follows.''}
+\cite[p.~20]{FP}. \textup{(d)} Pointers: the web address of the Outline, which
+\emph{``serves to found all that the below is part of, and guarantees monetary flow''}
+\cite[p.~1]{FP}; the bibliographic entry \emph{``INTER-UNIVERSAL TEICHMULLER THEORY I: CONSTRUCTION
+OF HODGE THEATERS''} \cite[p.~19]{FP}, which concerns the abc conjecture, not one of the seven
+Millennium Prize Problems; the file pointers \emph{``See .tex-file OutlineFullMain.tex''}, which closes
+a bracketed passage \cite[p.~20]{FP}, \emph{``Script Access See .tex-file ScriptAccess.tex.''} and
+\emph{``Extension of Outline See .tex-file OutlineFullMain.tex.''} \cite[p.~28]{FP}; the items~[41]
+and~[45] of the bibliography \cite[p.~32]{FP}, Thomson's textbook of particle physics
+\cite{Thomson2013} and the study of Wykes et al.\ of the filaments in the southern giant lobe of
+Centaurus~A \cite{Wykes2014}, which concern physics and astrophysics and are cited here only as
+entries of that bibliography; and URLs and file names. \textup{(e)} Product names occur in three
+roles: as specialized observers,
+\emph{``AlphaFold's architecture serves as one example for a specialized observer. Graphcast is another
+example.''} \cite[p.~1]{FP}; as sources of the blueprint, \emph{``Sources include DeepMind's AlphaFold,
+AplhaStar, AlphaChip, AlphaGlobe, AlphaDev, AlphaMolstruct, AlphaProteome, Graphcast.''}
+\cite[p.~2]{FP}, and with small variants on p.~3; and as constructors and assemblers, \emph{``AlphaFold can be
+AlphaChip-assembled, given the present elements in AlphaFold. AlphaTensor and AlphaDev serve as
+constructors, and both have indeed been written in the framework of Deep Reinforcement Learning. The
+same holds for MuZero.''} \cite[p.~1]{FP}, \emph{``Demonstration follows from AlphaChip.''} and
+\emph{``(Difficult example is AlphaFold assembled by AlphaChip)''} \cite[p.~3]{FP}, and \emph{``The
+architecture of the vision CNN-Encoder constructor is a derivative of AlphaChip Policy Network
+Architecture.''} \cite[p.~7]{FP}. AlphaFold \cite{Jumper2021}, GraphCast \cite{Lam2023}, the
+chip-placement method behind AlphaChip \cite{Mirhoseini2021} and MuZero \cite{Schrittwieser2020} are
+empirical achievements, and their performance is not the subject of any theorem of this paper. What
+is proved about specialized observers is Corollary~\ref{cor:prelim:setting}, and what is proved about
+assembling or constructing by a policy learned on another decision problem is the transport of
+Corollary~\ref{cor:config:transport}. \textup{(f)} Editorial and personal remarks: \emph{``An essay on
+the Hodge Conjecture in the Author's lingo would by the Author's momentary lacks in Modern Algebra be
+unfruitful. Instead, we cite from credible mathematicians.''} \cite[p.~20]{FP}, the opening of the
+bracketed passage that ends with the file pointer of (d); \emph{``(Recall UvA Course Analysis 4.)''}
+\cite[p.~24]{FP};
+and the comment on a textbook \emph{``[Recommender Comment.] This violates your rule of not developing
+the functional analysis material, but is a very good book. You can skip the stuff you know and jump
+right to the PDE/operator bits.''} \cite[p.~27]{FP}.
+\end{remark}
+
+\begin{notation}[Conventions]\label{not:prelim:conventions}
+Measurable spaces are standard Borel; $\Pc(\Zc)$ is the set of probability measures on $\Zc$; $\log$
+is the natural logarithm, $[n]=\{1,\dots,n\}$, $\max\emptyset:=0$ for subsets of $\N$. For a
+probability measure $P$ and a measurable $f$ we write $Pf=\int f\,\dd P$. A statement holds
+\emph{with probability at least $1-\delta$} if there is a measurable event of probability at least
+$1-\delta$ on which it holds; this convention avoids measurability questions for quantities such
+as the risk of an empirical risk minimizer, which need not be measurable without further
+assumptions. $\TV(P,Q)=\sup_A\abs{P(A)-Q(A)}\in[0,1]$, and $\KL$ is the Kullback--Leibler
+divergence, as in \cite[Section~1]{FF2}. Rademacher variables $\epsilon_1,\epsilon_2,\dots$ are
+independent, uniform on $\{-1,+1\}$ and independent of all data. In this section, $\Phi$ and
+$\varphi$ denote the standard normal distribution function and density.
+\end{notation}
+
+\Para{\thesection.2. Data and the learning problem.} The basic object of statistical learning theory
+is a sample from an unknown distribution together with a class of candidate predictors and a loss
+\cite{Vapnik1998}.
+
+\begin{definition}[Data, the statistical learning problem and PAC learnability]\label{def:prelim:learning}
+\textup{(a)} A \emph{data space} is a standard Borel space $\Zc$, typically $\Zc=\Xc\times\Yc$
+with a \emph{feature space} $\Xc$ and a \emph{label space} $\Yc$. A \emph{sample} of size $N$ is
+$S=(Z_1,\dots,Z_N)$ with $Z_i=(X_i,Y_i)$ independent with common law $P\in\Pc(\Zc)$ unless stated
+otherwise; its \emph{empirical measure} is $P_N=N^{-1}\sum_{i=1}^N\delta_{Z_i}$, so that
+$P_Nf=N^{-1}\sum_if(Z_i)$.
+\textup{(b)} A \emph{statistical learning problem} is a quadruple $(\Zc,P,\Hc,\ell)$: a data space,
+an unknown law $P$ (ranging over a family $\Pc_0\subseteq\Pc(\Zc)$), a \emph{hypothesis class}
+$\Hc$ of measurable maps $h\colon\Xc\to\hat\Yc$ into a prediction space $\hat\Yc$, and a measurable
+\emph{loss} $\ell\colon\hat\Yc\times\Yc\to[0,\infty)$. With $\ell_h(x,y)=\ell(h(x),y)$, the
+\emph{risk} and the \emph{empirical risk} of $h$ are
+\begin{equation}\label{eq:prelim:risk}
+\Risk_P(h)=P\ell_h=\E\,\ell(h(X),Y),\qquad\eRisk_N(h)=P_N\ell_h=\frac1N\sum_{i=1}^N\ell(h(X_i),Y_i).
+\end{equation}
+The \emph{Bayes risk} is $\Risk_P^*=\inf_h\Risk_P(h)$ over all measurable $h\colon\Xc\to\hat\Yc$,
+and $\Risk^*_{P,\Hc}=\inf_{h\in\Hc}\Risk_P(h)$.
+\textup{(c)} A \emph{learning algorithm} (learner) is a family of maps $\mathcal A=(\mathcal
+A_N)_{N\ge1}$, $\mathcal A_N\colon\Zc^N\to\hat\Yc^{\Xc}$, with values in $\Hc$ for a \emph{proper}
+learner; we write $\mathcal A(S)$. A \emph{$\rho$-approximate empirical risk minimizer} ($\rho\ge0$)
+is a proper learner with $\eRisk_N(\mathcal A(S))\le\inf_{h\in\Hc}\eRisk_N(h)+\rho$ for every
+sample; for $\rho=0$ it is an \emph{empirical risk minimizer} (ERM), written $\hat h$.
+\textup{(d)} The \emph{excess risk} of $\mathcal A$ at $S$ is $\Risk_P(\mathcal A(S))-\Risk_P^*$.
+For the \emph{squared loss} $\hat\Yc=\Yc=\R$, $\ell(\hat y,y)=(\hat y-y)^2$; for the \emph{0--1 loss}
+$\hat\Yc=\Yc$ is finite and $\ell(\hat y,y)=\ind\{\hat y\ne y\}$; \emph{binary classification} is the
+case $\Yc=\{0,1\}$ with the 0--1 loss.
+\textup{(e)}\label{def:prelim:pac} Let $\ell$ take values in $[0,1]$. The class $\Hc$ is \emph{agnostic
+PAC learnable} if there are a function $N_{\Hc}\colon(0,1)^2\to\N$ and a learner $\mathcal A$ such that
+for all $\varepsilon,\delta\in(0,1)$, every $P\in\Pc(\Zc)$ and every $N\ge N_\Hc(\varepsilon,\delta)$,
+with probability at least $1-\delta$, $\Risk_P(\mathcal A(S))\le\Risk^*_{P,\Hc}+\varepsilon$
+\cite{Valiant1984}, \cite[Chapter~3]{ShalevShwartzBenDavid2014}.
+\textup{(f)} In binary classification, $P$ is \emph{realizable} by $\Hc$ if $\Risk_P(h^\circ)=0$ for
+some $h^\circ\in\Hc$, and $\Hc$ is \emph{PAC learnable} if the requirement of (e) holds for all
+realizable $P$.
+\textup{(g)} With $\ell$ as in (e), $\Hc$ has the \emph{uniform convergence property} if there is
+$N^{\mathrm{UC}}_\Hc\colon(0,1)^2\to\N$ such that for all $\varepsilon,\delta\in(0,1)$, all
+$P\in\Pc(\Zc)$ and all $N\ge N^{\mathrm{UC}}_\Hc(\varepsilon,\delta)$, with probability at least
+$1-\delta$, $\sup_{h\in\Hc}\abs{\eRisk_N(h)-\Risk_P(h)}\le\varepsilon$.
+The \emph{sample complexities} are defined pointwise: for $\varepsilon,\delta\in(0,1)$,
+$N_\Hc(\varepsilon,\delta)$ is the least $N_0$ for which some learner (which may depend on
+$\varepsilon,\delta$) meets the requirement of (e), or of (f) in the realizable case, at accuracy
+$\varepsilon$ and confidence $\delta$ for all $N\ge N_0$, and $N^{\mathrm{UC}}_\Hc(\varepsilon,\delta)$ is
+the least $N_0$ for which the requirement of (g) holds for all $N\ge N_0$ \cite[Chapters~3
+and~4]{ShalevShwartzBenDavid2014}.
+\end{definition}
+
+In the notation of \FP{}, the target $\Df$ is the label $Y$ (or, without labels, the observation
+$Z$ itself), and the features \emph{``selected beforehand''} \cite[p.~4]{FP} are the coordinates of
+$X$.
+
+\begin{proposition}[Bayes predictors]\label{prop:prelim:bayes}
+Let $(X,Y)\sim P$.
+\textup{(a)} \textup{(Squared loss.)} If $\E Y^2<\infty$ and $\eta(x)=\E[Y\mid X=x]$ is a version of
+the regression function, then for every measurable $h\colon\Xc\to\R$ with $\E h(X)^2<\infty$,
+\begin{equation}\label{eq:prelim:pythagoras}
+\Risk_P(h)=\Risk_P(\eta)+\E\big(h(X)-\eta(X)\big)^2,
+\end{equation}
+and $\Risk_P(h)=\infty$ if $\E h(X)^2=\infty$. Hence $\Risk^*_P=\Risk_P(\eta)=\E\Var(Y\mid X)$,
+and the minimizers are the $h$ with $h=\eta$ $P_X$-almost surely.
+\textup{(b)} \textup{(0--1 loss, two classes.)} Let $\Yc=\{0,1\}$, $\eta(x)=\Prob(Y=1\mid X=x)$ and
+$h^*(x)=\ind\{\eta(x)\ge1/2\}$ (the \emph{Bayes classifier}). For every measurable
+$h\colon\Xc\to\{0,1\}$,
+\begin{equation}\label{eq:prelim:bayesclass}
+\Risk_P(h)-\Risk_P(h^*)=\E\big[\abs{2\eta(X)-1}\,\ind\{h(X)\ne h^*(X)\}\big]\ge0,
+\end{equation}
+so $\Risk^*_P=\Risk_P(h^*)=\E\min(\eta(X),1-\eta(X))$.
+\textup{(c)} \textup{(0--1 loss, finitely many classes.)} If $\Yc$ is finite, $p_y(x)=\Prob(Y=y\mid
+X=x)$, and $h^*(x)$ is the smallest maximizer of $y\mapsto p_y(x)$ in a fixed enumeration of $\Yc$,
+then $\Risk_P(h)=1-\E\,p_{h(X)}(X)\ge1-\E\max_yp_y(X)=\Risk_P(h^*)$ for every measurable $h$.
+\end{proposition}
+
+\begin{proof}
+(a) If $\E h(X)^2<\infty$, all terms below are integrable by the Cauchy--Schwarz inequality, and
+$(Y-h(X))^2=(Y-\eta(X))^2+(\eta(X)-h(X))^2+2(Y-\eta(X))(\eta(X)-h(X))$. Conditioning on $X$, the
+expectation of the last term is $2\E[(\eta(X)-h(X))\E[Y-\eta(X)\mid X]]=0$, which gives
+\eqref{eq:prelim:pythagoras}; $\E\eta(X)^2\le\E Y^2<\infty$ by Jensen's inequality, so $\eta$ is
+admissible. If $\E h(X)^2=\infty$, then $(Y-h(X))^2\ge\frac12h(X)^2-Y^2$ gives $\Risk_P(h)=\infty$.
+(b) Conditionally on $X=x$ the error probability of $h$ is $\eta(x)\ind\{h(x)=0\}+(1-\eta(x))\ind\{h(x)
+=1\}$. Where $h(x)=h^*(x)$ the two conditional errors coincide; where $h(x)=0\ne1=h^*(x)$, so that
+$\eta(x)\ge\frac12$, the difference is $\eta(x)-(1-\eta(x))=\abs{2\eta(x)-1}$; where $h(x)=1\ne0=h^*(x)$
+it is $(1-\eta(x))-\eta(x)=\abs{2\eta(x)-1}$. Taking expectations gives \eqref{eq:prelim:bayesclass}.
+(c) $\Prob(h(X)\ne Y\mid X)=1-p_{h(X)}(X)\ge1-\max_yp_y(X)$, with equality for $h^*$, which is
+measurable as the smallest maximizer of finitely many measurable functions.
+\end{proof}
+
+\Needspace{3\baselineskip}
+\begin{proposition}[Excess-risk decomposition and the ERM inequality]\label{prop:prelim:decomp}
+Let $(\Zc,P,\Hc,\ell)$ be a learning problem with $\Risk^*_{P,\Hc}<\infty$, let $\hat h$ be an ERM
+and let $\mathcal A(S)\in\Hc$ be the output of any proper learner. Then
+\begin{multline}\label{eq:prelim:decomp}
+\Risk_P(\mathcal A(S))-\Risk^*_P=\underbrace{\big(\Risk^*_{P,\Hc}-\Risk_P^*\big)}_{\text{approximation}}
++\underbrace{\big(\Risk_P(\hat h)-\Risk^*_{P,\Hc}\big)}_{\text{estimation}}\\
++\underbrace{\big(\Risk_P(\mathcal A(S))-\Risk_P(\hat h)\big)}_{\text{optimization}}
+\end{multline}
+whenever the risks of $\hat h$ and $\mathcal A(S)$ are finite. Moreover, if $\mathcal A$ is a
+$\rho$-approximate ERM and $\Delta_N=\sup_{h\in\Hc}\abs{\eRisk_N(h)-\Risk_P(h)}$, then
+\begin{equation}\label{eq:prelim:erm}
+\Risk_P(\mathcal A(S))-\Risk^*_{P,\Hc}\le2\Delta_N+\rho,
+\end{equation}
+and in particular $\Risk_P(\hat h)-\inf_{h\in\Hc}\Risk_P(h)\le2\sup_{h\in\Hc}\abs{\eRisk_N(h)-
+\Risk_P(h)}$ for every ERM $\hat h$.
+\end{proposition}
+
+\begin{proof}
+The identity \eqref{eq:prelim:decomp} is a telescoping sum of finite terms. For
+\eqref{eq:prelim:erm}, let $h\in\Hc$; if $\Delta_N=\infty$ there is nothing to prove, and otherwise
+$\Risk_P(\mathcal A(S))\le\eRisk_N(\mathcal A(S))+\Delta_N\le\eRisk_N(h)+\rho+\Delta_N\le
+\Risk_P(h)+2\Delta_N+\rho$. Taking the infimum over $h\in\Hc$ gives the claim.
+\end{proof}
+
+The approximation error depends only on $\Hc$ and $P$, the estimation error on the amount of data
+and the complexity of $\Hc$, and the optimization error on the algorithm; Sections~\ref{sec:obscnn}
+and~\ref{sec:highdim} treat the first for networks and kernels (Theorems~\ref{thm:obscnn:universal},
+\ref{thm:obscnn:depth} and~\ref{thm:highdim:rff}), the present section bounds the second, and
+Section~\ref{sec:config} the third (Theorem~\ref{thm:config:sgd}).
+
+\begin{remark}[Online and offline learning; preconception as inductive bias]\label{rem:prelim:online}
+\emph{``Learning may occur online or offline, and the assumption of data availability is
+essential.''} \cite[p.~4]{FP}: offline learning uses a sample available at once, drawn from the
+distribution about which one wishes to learn (the \emph{``assumption of data availability''}); online
+learning is sequential prediction with regret guarantees and without distributional assumptions
+(Theorems~\ref{thm:oagsi:experts} and~\ref{thm:oagsi:dominance}). The cycle \emph{``observes, learns,
+observes, learns''} \cite[p.~5]{FP} is a sequence of learners $\mathcal A_N$ on growing samples,
+stopped by a data-dependent rule (Proposition~\ref{prop:lenses:adaptive}), and active learning when
+the learner chooses what to observe (Theorem~\ref{thm:lenses:active}). The \emph{``preconception of
+the relation between target and relevant features''} \cite[p.~4]{FP} is a prior on the world state in
+\cite[Definition~2.35]{FF2}; by
+\cite[Proposition~2.38]{FF2} a feature selected on the data on which it is tested gives a test whose
+rejection probability under the null hypothesis is at least the nominal level $\alpha$, and equals
+$1-(1-\alpha)^k$ for $k$ independent candidate features ($0.64$ for $k=20$, $\alpha=0.05$), while a
+feature selected beforehand keeps the level. In learning-theoretic terms the preconception is the
+\emph{inductive bias}, the class $\Hc$ (or a prior over it) fixed before the data are seen; the
+guarantees of this section hold for such a class, and for a class selected after seeing the data
+they hold after a union bound over all classes that could have been selected, weighted by a prior or a
+description length (the Occam bound of Theorem~\ref{thm:oagsi:occam}, whose part (a) reduces to
+Theorem~\ref{thm:prelim:finite}(a) for a code of uniform length, up to rounding of that length).
+\end{remark}
+
+\Para{\thesection.3. Concentration toolkit.} The probabilistic tools are those of
+\cite[Section~1]{FF2}; we restate the forms used and prove only the two statements that are not
+there.
+
+\begin{lemma}[Hoeffding's inequality; \cite{Hoeffding1963}]\label{lem:prelim:hoeffding}
+If $X_1,\dots,X_N$ are independent with $a_i\le X_i\le b_i$ almost surely and $\sum_i(b_i-a_i)^2>0$,
+then for $t\ge0$, $\Prob(\sum_i(X_i-\E X_i)\ge t)\le\exp(-2t^2/\sum_i(b_i-a_i)^2)$, and likewise for
+$\le-t$. In particular, for $[0,1]$-valued variables, $\Prob(\abs{\bar X-\E\bar X}\ge t)\le
+2e^{-2Nt^2}$ with $\bar X=N^{-1}\sum_iX_i$.
+\end{lemma}
+
+This is the Azuma--Hoeffding inequality \cite[Lemma~1.46]{FF2} for the martingale
+$M_k=\sum_{i\le k}(X_i-\E X_i)$: its increments satisfy condition (H1) there with $A_k=a_k-\E X_k$
+and $c_k=b_k-a_k$, and (H1) implies the sub-Gaussian bound $\E[e^{\lambda D_k}\mid\Fc_{k-1}]\le
+e^{\lambda^2c_k^2/8}$ by Hoeffding's lemma \cite[Lemma~1.45]{FF2}.
+
+\begin{lemma}[Bounded differences; {\cite[Lemma~1.47]{FF2}}, \cite{McDiarmid1989}]\label{lem:prelim:mcdiarmid}
+Let $X_1,\dots,X_N$ be independent random elements of measurable spaces $E_i$ and
+$g\colon\prod_iE_i\to\R$ measurable with $\abs{g(x)-g(x')}\le c_i$ whenever $x,x'$ differ only in
+the $i$-th coordinate, where $\sum_ic_i^2>0$. Then $\Prob(g(X)-\E g(X)\ge t)\le
+e^{-2t^2/\sum_ic_i^2}$ for $t\ge0$, and likewise for $g(X)-\E g(X)\le-t$.
+\end{lemma}
+
+\begin{theorem}[Bernstein's inequality; {\cite[Theorem~1.48]{FF2}}]\label{thm:prelim:bernstein}
+If $X_1,\dots,X_N$ are independent with $\E X_i=0$, $X_i\le b$ almost surely for a constant $b>0$,
+and $v=\sum_i\E X_i^2$, then $\Prob(\sum_iX_i\ge t)\le\exp(-t^2/(2(v+bt/3)))$ for $t>0$.
+\end{theorem}
+
+We do not reproduce the proof.
+
+\begin{lemma}[Norm of a sub-Gaussian vector]\label{lem:prelim:subgvec}
+Let $X$ be a random vector in $\R^d$ with mean $\mu$ such that $\E e^{\lambda\ip{u}{X-\mu}}\le
+e^{\lambda^2\sigma^2/2}$ for every unit vector $u$ and every $\lambda\in\R$ ($\sigma>0$). Then for
+$\delta\in(0,1)$, with probability at least $1-\delta$,
+\begin{equation}\label{eq:prelim:subgvec}
+\norm{X-\mu}_2\le2\sigma\sqrt{2\big(d\log5+\log(1/\delta)\big)}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Let $\mathcal U$ be a maximal subset of the unit sphere $\mathbb S^{d-1}$ with mutual distances
+greater than $\frac12$. By maximality every $u\in\mathbb S^{d-1}$ is within $\frac12$ of
+$\mathcal U$, and the balls of radius $\frac14$ around the points of $\mathcal U$ are disjoint and
+contained in the ball of radius $\frac54$, so $\abs{\mathcal U}(\frac14)^d\le(\frac54)^d$ by
+comparison of volumes, i.e.\ $\abs{\mathcal U}\le5^d$ (the same argument as in
+\cite[Proposition~9.5(a)]{FF1}). For $W=X-\mu$ and $u\in\mathbb S^{d-1}$ choose $y\in\mathcal U$ with
+$\norm{u-y}\le\frac12$; then $\ip uW\le\ip yW+\frac12\norm W$, and the supremum over $u$ gives
+$\norm W\le2\max_{y\in\mathcal U}\ip yW$. By Markov's inequality applied to
+$e^{\lambda\ip yW}$ with $\lambda=t/\sigma^2$, $\Prob(\ip yW\ge t)\le e^{-t^2/(2\sigma^2)}$, and the
+union bound gives $\Prob(\norm W\ge2t)\le5^de^{-t^2/(2\sigma^2)}$, which equals $\delta$ for
+$t=\sigma\sqrt{2(d\log5+\log(1/\delta))}$.
+\end{proof}
+
+\begin{theorem}[Matrix Bernstein inequality; {\cite[Chapter~6]{Tropp2015}}]\label{thm:prelim:matrixbernstein}
+Let $M_1,\dots,M_m$ be independent random matrices in $\R^{d_1\times d_2}$ with $\E M_k=0$ and
+$\norm{M_k}\le L$ almost surely (operator norm), let $Z=\sum_kM_k$ and $v(Z)=\max\big(\norm{\sum_k\E
+M_kM_k^\top},\allowbreak\norm{\sum_k\E M_k^\top M_k}\big)$. Then for all $t\ge0$,
+\begin{equation}\label{eq:prelim:matrixbernstein}
+\Prob(\norm Z\ge t)\le(d_1+d_2)\exp\Big(\frac{-t^2/2}{v(Z)+Lt/3}\Big).
+\end{equation}
+The same bound holds for complex random matrices $M_k\in\C^{d_1\times d_2}$, with the conjugate
+transposes $M_k^*$ in place of $M_k^\top$ in $v(Z)$. In particular, for Hermitian $M_k\in\C^{d\times
+d}$, for which $M_kM_k^*=M_k^*M_k=M_k^2$, the bound \eqref{eq:prelim:matrixbernstein} with $d_1=d_2=d$
+reads
+\[
+\Prob(\norm Z\ge t)\le2d\exp\Big(\frac{-t^2/2}{\norm{\sum_k\E M_k^2}+Lt/3}\Big).
+\]
+\end{theorem}
+
+We do not reproduce the proof.
+
+\begin{remark}[The price of dimension]\label{rem:prelim:dimprice}
+Lemma~\ref{lem:prelim:subgvec} and Theorem~\ref{thm:prelim:matrixbernstein} pay for the dimension
+through the factors $5^d$ and $d_1+d_2$: a constant in regime (D1); in regime (D2) the radius of
+\eqref{eq:prelim:subgvec} is of order $\sigma\sqrt d$, the order of $(\E\norm{X-\mu}^2)^{1/2}$ for
+isotropic Gaussian vectors; in regime (D3) the bound is void. For bounded data in a separable Hilbert
+space, \cite[Proposition~1.51]{FF2} gives the dimension-free bound $\Prob(\norm{\bar X-m}\ge B/\sqrt
+N+t)\le e^{-Nt^2/(2B^2)}$ for the mean of $N$ independent copies with $\norm{X_i}\le B$.
+\end{remark}
+
+\Para{\thesection.4. Finite hypothesis classes.} The simplest inductive bias is a finite class.
+
+\begin{theorem}[Finite classes]\label{thm:prelim:finite}
+Let $\Hc$ be finite and nonempty, $\delta\in(0,1)$, and let $S$ be a sample of size $N$ from $P$.
+\textup{(a)} \textup{(Realizable case.)} In binary classification, for every $\varepsilon\in(0,1)$
+and $N\ge(\log\abs\Hc+\log(1/\delta))/\varepsilon$, with probability at least $1-\delta$ every
+$h\in\Hc$ with $\eRisk_N(h)=0$ satisfies $\Risk_P(h)\le\varepsilon$. Consequently, if $P$ is
+realizable by $\Hc$, every ERM satisfies $\Risk_P(\hat h)\le\varepsilon$ with probability at least
+$1-\delta$, and $N_\Hc(\varepsilon,\delta)\le\lceil(\log\abs\Hc+\log(1/\delta))/\varepsilon\rceil$.
+\textup{(b)} \textup{(Agnostic case.)} For every loss with values in $[0,1]$, with probability at
+least $1-\delta$,
+\begin{equation}\label{eq:prelim:finiteagn}
+\max_{h\in\Hc}\abs{\eRisk_N(h)-\Risk_P(h)}\le\sqrt{\frac{\log(2\abs\Hc/\delta)}{2N}},
+\end{equation}
+so every ERM satisfies $\Risk_P(\hat h)\le\Risk^*_{P,\Hc}+\sqrt{2\log(2\abs\Hc/\delta)/N}$, and
+$N_\Hc(\varepsilon,\delta)\le\lceil2\log(2\abs\Hc/\delta)/\varepsilon^2\rceil$.
+\end{theorem}
+
+\begin{proof}
+(a) If $\Risk_P(h)>\varepsilon$, the events $\{h(X_i)=Y_i\}$ are independent with probability
+$1-\Risk_P(h)<1-\varepsilon$, so $\Prob(\eRisk_N(h)=0)\le(1-\varepsilon)^N\le e^{-\varepsilon N}$. The
+union bound over the at most $\abs\Hc$ such $h$ bounds the probability that one of them has empirical
+risk $0$ by $\abs\Hc e^{-\varepsilon N}\le\delta$. Under realizability, $\eRisk_N(h^\circ)=0$ almost
+surely, hence $\eRisk_N(\hat h)=0$ almost surely. (b) For fixed $h$, $\eRisk_N(h)$ is the mean of the
+independent $[0,1]$-valued variables $\ell_h(Z_i)$ with mean $\Risk_P(h)$, so
+Lemma~\ref{lem:prelim:hoeffding} gives $\Prob(\abs{\eRisk_N(h)-\Risk_P(h)}\ge t)\le2e^{-2Nt^2}$; the
+union bound over $\Hc$ and $t=\sqrt{\log(2\abs\Hc/\delta)/(2N)}$ give \eqref{eq:prelim:finiteagn},
+and Proposition~\ref{prop:prelim:decomp} gives the excess risk.
+\end{proof}
+
+\begin{example}[Conjunctions of features selected beforehand]\label{ex:prelim:conjunctions}
+Let $\Xc=\{0,1\}^{20}$ consist of $20$ binary features selected beforehand, and let $\Hc$ be the
+class of conjunctions $x\mapsto\bigwedge_{j\in J_+}x_j\wedge\bigwedge_{j\in J_-}(1-x_j)$ with disjoint
+$J_+,J_-\subseteq[20]$, together with the constant $0$; each feature occurs positively, negatively or
+not at all, so $\abs\Hc=3^{20}+1=3\,486\,784\,402$ and $\log\abs\Hc=21.972$. For $\varepsilon=0.05$
+and $\delta=0.01$, Theorem~\ref{thm:prelim:finite}(a) shows that $N=532$ realizable examples
+suffice ($(21.972+4.605)/0.05=531.55$), while in the agnostic case the uniform deviation
+\eqref{eq:prelim:finiteagn} is at most $0.05$ from $N=5455$ examples on and the excess risk of ERM is
+at most $0.05$ from $N=21\,817$ on. The ratio between the two bounds is of order $1/\varepsilon$:
+noise in the labels costs a factor $1/\varepsilon$ in data, and by Theorem~\ref{thm:prelim:vc}(c) this
+factor between the agnostic and the realizable sample complexities is intrinsic for classes of finite
+VC dimension $d\ge2$.
+\end{example}
+
+\Para{\thesection.5. Shattering and the Vapnik--Chervonenkis dimension.} Infinite classes are
+measured by the number of distinct labellings they induce on finite samples.
+
+\begin{definition}[Growth function, shattering, VC dimension]\label{def:prelim:vc}
+Let $\Hc\subseteq\{0,1\}^{\Xc}$ be nonempty. For $x_{1:N}=(x_1,\dots,x_N)\in\Xc^N$ put
+$\Hc(x_{1:N})=\{(h(x_1),\dots,h(x_N)):h\in\Hc\}\subseteq\{0,1\}^N$; the \emph{growth function} is
+$\Pi_\Hc(N)=\max_{x_{1:N}\in\Xc^N}\abs{\Hc(x_{1:N})}$. A finite set $C\subseteq\Xc$ is
+\emph{shattered} by $\Hc$ if every map $C\to\{0,1\}$ is the restriction of some $h\in\Hc$; the
+empty set is always shattered. The \emph{Vapnik--Chervonenkis dimension} $\VC(\Hc)\in\N\cup\{0,
+\infty\}$ is the supremum of the cardinalities of shattered sets \cite{VapnikChervonenkis1971}. For
+$\{-1,+1\}$-valued classes the same definitions apply after identifying $-1$ with $0$.
+\end{definition}
+
+\begin{lemma}[Sauer--Shelah; \cite{Sauer1972,Shelah1972,VapnikChervonenkis1971}]\label{lem:prelim:sauer}
+If $\VC(\Hc)=d<\infty$, then $\Pi_\Hc(N)\le\sum_{i=0}^d\binom Ni$ for every $N\ge1$, and
+$\sum_{i=0}^d\binom Ni\le(eN/d)^d$ if $N\ge d\ge1$.
+\end{lemma}
+
+\begin{proof}
+We show by induction on $\abs C$ that every family $\mathcal G$ of maps $C\to\{0,1\}$ on a finite
+set $C$ satisfies $\abs{\mathcal G}\le\abs{\{B\subseteq C:\mathcal G\text{ shatters }B\}}$. For
+$C=\emptyset$, $\abs{\mathcal G}\le1$, and $\emptyset$ is shattered if $\mathcal G\ne\emptyset$. For
+$C=C'\cup\{c\}$ with $c\notin C'$, let $\mathcal G_0=\{g|_{C'}:g\in\mathcal G\}$ and let $\mathcal
+G_1$ be the set of $g'\colon C'\to\{0,1\}$ both of whose extensions to $C$ lie in $\mathcal G$; then
+$\abs{\mathcal G}=\abs{\mathcal G_0}+\abs{\mathcal G_1}$. If $\mathcal G_0$ shatters $B\subseteq C'$,
+so does $\mathcal G$; if $\mathcal G_1$ shatters $B\subseteq C'$, then $\mathcal G$ shatters
+$B\cup\{c\}$. The sets of the first kind do not contain $c$ and those of the second kind do, so the
+induction hypothesis for $\mathcal G_0$ and $\mathcal G_1$ gives the claim. Applied to the
+restriction of $\Hc$ to the set $C$ of distinct points of $x_{1:N}$, whose shattered subsets have at
+most $d$ elements, it gives $\abs{\Hc(x_{1:N})}\le\sum_{i\le d}\binom{\abs C}i\le\sum_{i\le d}\binom
+Ni$. If $N\ge d\ge1$, then $(d/N)^d\le(d/N)^i$ for $i\le d$, so $(d/N)^d\sum_{i\le d}\binom Ni\le
+\sum_{i=0}^N\binom Ni(d/N)^i=(1+d/N)^N\le e^d$.
+\end{proof}
+
+For $N=20$ and $d=3$ the three quantities of Lemma~\ref{lem:prelim:sauer} and the trivial bound are
+$\sum_{i\le3}\binom{20}i=1351\le(20e/3)^3=5951.3\le2^{20}=1\,048\,576$: polynomial instead of
+exponential growth is what makes learning from finite samples possible.
+
+\begin{lemma}[Radon's theorem; \cite{Radon1921}]\label{lem:prelim:radon}
+For all $x_1,\dots,x_{d+2}\in\R^d$ there is a partition $[d+2]=I\sqcup J$ with $\conv\{x_i:i\in
+I\}\cap\conv\{x_j:j\in J\}\ne\emptyset$.
+\end{lemma}
+
+\begin{proof}
+The $d+2$ vectors $(x_i,1)\in\R^{d+1}$ are linearly dependent: $\sum_i\lambda_ix_i=0$ and
+$\sum_i\lambda_i=0$ for some $\lambda\ne0$. Let $I=\{i:\lambda_i>0\}$ and $J=[d+2]\setminus I$; both
+are nonempty, and $s=\sum_{i\in I}\lambda_i=-\sum_{j\in J}\lambda_j>0$. The point
+$\sum_{i\in I}(\lambda_i/s)x_i=\sum_{j\in J}(-\lambda_j/s)x_j$ is a convex combination of both
+families.
+\end{proof}
+
+\begin{proposition}[VC dimensions of basic classes]\label{prop:prelim:vcexamples}
+\textup{(a)} Thresholds $\{x\mapsto\ind\{x\ge a\}:a\in\R\}$ on $\R$ have VC dimension $1$ and growth
+function $N+1$.
+\textup{(b)} Intervals $\{x\mapsto\ind\{a\le x\le b\}:a,b\in\R\}$ on $\R$ have VC dimension $2$ and
+growth function $1+N(N+1)/2$.
+\textup{(c)} Affine halfspaces $\Hc^d_{\mathrm{aff}}=\{x\mapsto\ind\{w^\top x+b\ge0\}:w\in\R^d,
+b\in\R\}$ in $\R^d$ have VC dimension $d+1$.
+\textup{(d)} Homogeneous halfspaces $\Hc^d_{\mathrm{hom}}=\{x\mapsto\ind\{w^\top x\ge0\}:w\in\R^d\}$
+have VC dimension $d$; each of them gives the label $1$ to the point $0$, so no set containing $0$ is
+shattered.
+\end{proposition}
+
+\begin{proof}
+(a) $\{0\}$ is shattered ($a=0$ and $a=1$); for $x_1<x_2$ the labelling $(1,0)$ is impossible,
+since $x_1\ge a$ implies $x_2\ge a$. On $N$ distinct points $x_1<\dots<x_N$ the labellings are those
+that vanish on $x_1,\dots,x_k$ and equal $1$ on the others, $0\le k\le N$. (b) $\{0,1\}$ is shattered
+by $[0,1],[0,0],[1,1],[2,3]$; for $x_1<x_2<x_3$ the labelling $(1,0,1)$ is impossible since $a\le x_1$
+and $x_3\le b$ force $x_2\in[a,b]$. On $N$ sorted distinct points the labellings are the empty one
+and the indicators of the runs $\{x_i,\dots,x_j\}$, $i\le j$. (c) The set $\{0,e_1,\dots,e_d\}$ is
+shattered: for labels $y_0,y_1,\dots,y_d\in\{0,1\}$ take $b=y_0-\frac12$ and $w_j=2y_j-1$; then
+$w^\top0+b\ge0$ if and only if $y_0=1$, and $w_j+b\ge0$ if and only if $y_j=1$, as $\abs b=\frac12$. Conversely, let
+$x_1,\dots,x_{d+2}$ be distinct, and $I,J$ as in Lemma~\ref{lem:prelim:radon}. If some $(w,b)$
+gave label $1$ on $I$ and $0$ on $J$, the point common to both convex hulls would lie in the convex
+set $\{w^\top x+b\ge0\}$ and in the convex set $\{w^\top x+b<0\}$. (d) $w=\sum_j(2y_j-1)e_j$ realizes
+the labels $y$ on $e_1,\dots,e_d$. Distinct $x_1,\dots,x_{d+1}$ are linearly dependent,
+$\sum_i\lambda_ix_i=0$ with $\lambda\ne0$, and we may assume $I=\{i:\lambda_i>0\}\ne\emptyset$. If $w$
+gave label $0$ on $I$ and $1$ elsewhere, then $0=\sum_{i\in I}\lambda_iw^\top x_i+\sum_{i\notin
+I}\lambda_iw^\top x_i<0$, as the first sum is negative and the second is not positive.
+\end{proof}
+
+In (a) and (b) the growth function equals the bound $\sum_{i\le d}\binom Ni$ of
+Lemma~\ref{lem:prelim:sauer}, so the lemma cannot be improved. The passage from finite VC dimension
+to uniform convergence requires a measurability condition.
+
+\begin{definition}[Pointwise measurability]\label{def:prelim:pm}
+A class $\Fcl$ of measurable real functions on $\Zc$ satisfies \emph{condition (PM)} if there is a
+countable $\Fcl_0\subseteq\Fcl$ such that every $f\in\Fcl$ is the pointwise limit of a sequence in
+$\Fcl_0$. A class $\Hc\subseteq\{0,1\}^\Xc$ satisfies (PM) if it does as a class of functions on
+$\Xc$; then so does its 0--1 loss class $\{(x,y)\mapsto\ind\{h(x)\ne y\}:h\in\Hc\}$.
+\end{definition}
+
+If $\Fcl$ satisfies (PM) and is uniformly bounded, dominated convergence gives
+$\sup_{f\in\Fcl}(Pf-P_Nf)=\sup_{f\in\Fcl_0}(Pf-P_Nf)$ and $\sup_{f\in\Fcl}\sum_ia_if(z_i)=\sup_{f\in
+\Fcl_0}\sum_ia_if(z_i)$ for all $z_i$ and $a_i\in\R$; all suprema below are therefore countable
+suprema of measurable functions. Measurability conditions of this kind are used, for instance, by
+Blumer et al.\ \cite{BlumerEhrenfeucht1989}.
+
+\begin{lemma}[Classes satisfying (PM)]\label{lem:prelim:pmexamples}
+Countable classes, thresholds, intervals and affine halfspaces satisfy (PM). Homogeneous halfspaces
+in $\R^d$, $d\ge2$, do not.
+\end{lemma}
+
+\begin{proof}
+Thresholds: approximate $a$ by rationals $a_k\uparrow a$; points $x\ge a$ satisfy $x\ge a_k$, and
+points $x<a$ satisfy $x<a_k$ for large $k$. Intervals: $a_k\uparrow a$ and $b_k\downarrow b$ rational
+(the empty intervals contain one with rational ends). Affine halfspaces: take rational $w_k$, $b_k$ with
+$\norm{w_k-w}\le k^{-2}$ and $b_k\in[b+k^{-1},b+2k^{-1}]$; then $w_k^\top x+b_k>w^\top x+b$ for $k>\norm
+x$, and $w_k^\top x+b_k\to w^\top x+b$, so $\ind\{w_k^\top x+b_k\ge0\}\to\ind\{w^\top x+b\ge0\}$ at every
+$x$. Homogeneous halfspaces: let $\{w_k\}$ be countable; choose $w\ne0$ such that no $w_k$ is a
+nonzero multiple of $w$ (there are uncountably many lines through $0$ when $d\ge2$) and a basis
+$v_1,\dots,v_{d-1}$ of $w^\perp$. If $\ind\{w_{k_j}^\top x\ge0\}\to\ind\{w^\top x\ge0\}$ at the points
+$\pm v_l$ and $-w$, then eventually $w_{k_j}^\top v_l\ge0$ and $-w_{k_j}^\top v_l\ge0$, so
+$w_{k_j}\in\R w$, hence $w_{k_j}=0$ by the choice of $w$, contradicting $\ind\{0\ge0\}=1\ne0=
+\ind\{-w^\top w\ge0\}$.
+\end{proof}
+
+As $\Hc^d_{\mathrm{hom}}\subseteq\Hc^d_{\mathrm{aff}}$, every uniform bound for the affine class holds for
+the homogeneous class on the same event, with $\VC=d+1$, so the failure of (PM) is harmless there.
+Without any measurability condition, finite VC dimension does not imply uniform convergence:
+
+\begin{example}[Finite VC dimension without uniform convergence]\label{ex:prelim:ch}
+Assume the continuum hypothesis. Then $[0,1]$ admits a well-ordering $\prec$ in which every element
+has only countably many predecessors. Let $I_x=\{y:y\preceq x\}$ and $\Hc=\{\ind_{I_x}:x\in[0,1]\}$; each
+$I_x$ is countable, hence a Borel set of Lebesgue measure $0$. If $y\prec z$, no $I_x$ contains $z$
+without containing $y$, so no two-point set is shattered, while any $z$ other than the least element
+is shattered by $I_z$ and $I_y$, $y\prec z$; thus $\VC(\Hc)=1$. Let $X\sim\Unif[0,1]$ and $Y=0$. Then
+$\Risk_P(\ind_{I_x})=0$ for all $x$, but for every sample the hypothesis $\ind_{I_x}$ with $x$ the
+$\prec$-largest of $X_1,\dots,X_N$ has empirical risk $1$. Hence $\sup_{h\in\Hc}\abs{\eRisk_N(h)-
+\Risk_P(h)}=1$ for every $N$ and every sample, and by Theorem~\ref{thm:prelim:vc} below this class
+does not satisfy (PM).
+\end{example}
+
+\Para{\thesection.6. Rademacher complexity and uniform convergence.} Rademacher complexity measures
+how well a class can correlate with random signs on the sample.
+
+\begin{definition}[Rademacher complexity]\label{def:prelim:rademacher}
+For a nonempty class $\Fcl$ of real functions on $\Zc$ and $s=(z_1,\dots,z_N)\in\Zc^N$, the
+\emph{empirical Rademacher complexity} is
+\begin{equation}\label{eq:prelim:rad}
+\hat\Rad_s(\Fcl)=\E_\epsilon\sup_{f\in\Fcl}\frac1N\sum_{i=1}^N\epsilon_if(z_i)\in[0,\infty],
+\end{equation}
+an average over the $2^N$ sign vectors; for a sample $S$ from $P$ the \emph{Rademacher complexity}
+is $\Rad_N(\Fcl)=\E\,\hat\Rad_S(\Fcl)$. The normalization is that of \cite[Section~3]{FF1};
+\cite{BartlettMendelson2002} use a factor $2$ and an absolute value. Nonnegativity follows from
+$\sup_f\sum_i\epsilon_if(z_i)\ge\sum_i\epsilon_if_0(z_i)$ for a fixed $f_0\in\Fcl$.
+\end{definition}
+
+\begin{lemma}[Symmetrization]\label{lem:prelim:symm}
+If $\Fcl$ satisfies (PM) and takes values in a bounded interval $[a,b]$, then
+$\E\sup_{f\in\Fcl}(Pf-P_Nf)\le2\Rad_N(\Fcl)$ and $\E\sup_{f\in\Fcl}(P_Nf-Pf)\le2\Rad_N(\Fcl)$.
+\end{lemma}
+
+\begin{proof}
+By (PM) all suprema may be taken over $\Fcl_0$. Let $S'=(Z'_1,\dots,Z'_N)$ be an independent copy of
+$S$ with empirical measure $P'_N$. Since $Pf=\E[P'_Nf\mid S]$,
+$\sup_f(Pf-P_Nf)\le\E[\sup_f(P'_Nf-P_Nf)\mid S]$, and taking expectations,
+$\E\sup_f(Pf-P_Nf)\le\E\sup_fN^{-1}\sum_i(f(Z'_i)-f(Z_i))$. For each fixed $e\in\{-1,1\}^N$, exchanging
+$Z_i$ and $Z'_i$ for the $i$ with $e_i=-1$ preserves the law of $(S,S')$, so the last expectation equals
+$\E\sup_fN^{-1}\sum_ie_i(f(Z'_i)-f(Z_i))$; averaging over $e$ it equals
+$\E\sup_fN^{-1}\sum_i\epsilon_i(f(Z'_i)-f(Z_i))\le\E\hat\Rad_{S'}(\Fcl)+\E\hat\Rad_S(\Fcl)=2\Rad_N(\Fcl)$,
+because $-\epsilon$ has the law of $\epsilon$. The second claim follows by exchanging the roles of $S$
+and $S'$ in the same computation.
+\end{proof}
+
+The same statement for $[0,b]$-valued classes $\{h_w:w\in\mathcal W\}$ parametrized by a separable
+metric space $\mathcal W$, with $w\mapsto h_w(z)$ continuous for every $z$, is
+\cite[Lemma~3.30(a)]{FF1}.
+
+\begin{theorem}[Uniform deviation via Rademacher complexity]\label{thm:prelim:rademacher}
+Let $\Fcl$ satisfy (PM) with values in $[0,1]$, and $\delta\in(0,1)$. With probability at least
+$1-\delta$,
+\begin{equation}\label{eq:prelim:radbound}
+\sup_{f\in\Fcl}(Pf-P_Nf)\le2\Rad_N(\Fcl)+\sqrt{\frac{\log(1/\delta)}{2N}},
+\end{equation}
+and with probability at least $1-\delta$, $\sup_{f\in\Fcl}(Pf-P_Nf)\le2\hat\Rad_S(\Fcl)+3\sqrt{\log(2/
+\delta)/(2N)}$. The same bounds hold for $\sup_f(P_Nf-Pf)$, and with probability at least $1-\delta$,
+$\sup_f\abs{P_Nf-Pf}\le2\Rad_N(\Fcl)+\sqrt{\log(2/\delta)/(2N)}$.
+\end{theorem}
+
+\begin{proof}
+The function $g(z_1,\dots,z_N)=\sup_{f\in\Fcl_0}(Pf-N^{-1}\sum_if(z_i))$ is measurable, and changing
+one $z_i$ changes each $N^{-1}\sum_if(z_i)$ by at most $1/N$, hence $g$ by at most $1/N$.
+Lemma~\ref{lem:prelim:mcdiarmid} with $c_i=1/N$, $\sum_ic_i^2=1/N$, gives $\Prob(g(S)\ge\E g(S)+t)\le
+e^{-2Nt^2}$, which equals $\delta$ for $t=\sqrt{\log(1/\delta)/(2N)}$, and $\E g(S)\le2\Rad_N(\Fcl)$ by
+Lemma~\ref{lem:prelim:symm}. The function $s\mapsto\hat\Rad_s(\Fcl)$ also has differences at most $1/N$,
+so with probability at least $1-\delta/2$, $\Rad_N(\Fcl)\le\hat\Rad_S(\Fcl)+\sqrt{\log(2/\delta)/(2N)}$;
+combined with \eqref{eq:prelim:radbound} at level $\delta/2$ this gives the empirical bound. The class
+$1-\Fcl=\{1-f:f\in\Fcl\}$ satisfies (PM), $\sup_f(P(1-f)-P_N(1-f))=\sup_f(P_Nf-Pf)$, and
+$\hat\Rad_s(1-\Fcl)=\hat\Rad_s(\Fcl)$ since $\E\sum_i\epsilon_i=0$ and $-\epsilon$ has the law of
+$\epsilon$; the two-sided bound follows by the union bound at level $\delta/2$ each.
+\end{proof}
+
+\begin{lemma}[Massart's finite class lemma; \cite{Massart2000}]\label{lem:prelim:massart}
+If $A\subseteq\R^N$ is finite and nonempty and $r=\max_{a\in A}\norm a_2$, then
+\begin{equation}\label{eq:prelim:massart}
+\E\max_{a\in A}\frac1N\sum_{i=1}^N\epsilon_ia_i\le\frac{r\sqrt{2\log\abs A}}N.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+If $\abs A=1$ both sides vanish, and if $r=0$ the left side vanishes. Otherwise let $\lambda>0$. By
+Jensen's inequality, independence and $\cosh u\le e^{u^2/2}$ (compare the series termwise, using
+$(2k)!\ge2^kk!$),
+$e^{\lambda\E\max_a\sum_i\epsilon_ia_i}\le\E\max_ae^{\lambda\sum_i\epsilon_ia_i}\le\sum_{a\in A}\prod_i
+\cosh(\lambda a_i)\le\abs Ae^{\lambda^2r^2/2}$. Hence $\E\max_a\sum_i\epsilon_ia_i\le\log\abs A/\lambda
++\lambda r^2/2$, which equals $r\sqrt{2\log\abs A}$ for $\lambda=\sqrt{2\log\abs A}/r$.
+\end{proof}
+
+\begin{corollary}[Rademacher complexity of VC classes]\label{cor:prelim:vcrad}
+Let $\Hc$ be a class of $\{0,1\}$-valued or of $\{-1,+1\}$-valued functions with $\VC(\Hc)=d$, $1\le
+d\le N$. Then $\hat\Rad_{x_{1:N}}(\Hc)\le\sqrt{2d\log(eN/d)/N}$ for all $x_{1:N}\in\Xc^N$, and the
+0--1 loss class $\mathcal L_\Hc=\{(x,y)\mapsto\ind\{h(x)\ne y\}:h\in\Hc\}$ satisfies
+$\hat\Rad_{s}(\mathcal L_\Hc)\le\sqrt{2d\log(eN/d)/N}$ for all $s\in(\Xc\times\Yc)^N$.
+\end{corollary}
+
+\begin{proof}
+The set $A=\Hc(x_{1:N})$ has at most $\Pi_\Hc(N)\le(eN/d)^d$ elements by
+Lemma~\ref{lem:prelim:sauer}, and $\norm a_2\le\sqrt N$ for $a\in\{0,1\}^N\cup\{-1,1\}^N$;
+Lemma~\ref{lem:prelim:massart} gives $\hat\Rad\le\sqrt N\sqrt{2d\log(eN/d)}/N$. For the loss class the
+vector $(\ind\{h(x_i)\ne y_i\})_i$ is determined by $(h(x_i))_i$, so it takes at most $\Pi_\Hc(N)$
+values.
+\end{proof}
+
+\begin{theorem}[Uniform convergence and the fundamental theorem of PAC learning]\label{thm:prelim:vc}
+Let $\Hc\subseteq\{0,1\}^\Xc$ satisfy (PM), in binary classification with the 0--1 loss.
+\textup{(a)} If $1\le d=\VC(\Hc)\le N$, then for every $P$ and $\delta\in(0,1)$, with probability at
+least $1-\delta$,
+\begin{equation}\label{eq:prelim:vcbound}
+\sup_{h\in\Hc}\abs{\eRisk_N(h)-\Risk_P(h)}\le2\sqrt{\frac{2d\log(eN/d)}N}+\sqrt{\frac{\log(2/\delta)}{2N}}.
+\end{equation}
+\textup{(b)} The following are equivalent: (i) $\VC(\Hc)<\infty$; (ii) $\Hc$ has the uniform
+convergence property; (iii) every ERM is an agnostic PAC learner for $\Hc$; (iv) $\Hc$ is agnostic
+PAC learnable; (v) $\Hc$ is PAC learnable.
+\textup{(c)} \textup{(Sample complexity;
+\cite{BlumerEhrenfeucht1989,EhrenfeuchtHaussler1989,Hanneke2016},
+\cite[Chapter~6]{ShalevShwartzBenDavid2014}.)} There are absolute constants $C\ge1$ and
+$c_0\in(0,1)$ such that, if $1\le d=\VC(\Hc)<\infty$, then for all $\varepsilon,\delta\in(0,c_0)$:
+$N^{\mathrm{UC}}_\Hc(\varepsilon,\delta)$ and the agnostic sample complexity
+$N_\Hc(\varepsilon,\delta)$ lie between $(d+\log(1/\delta))/(C\varepsilon^2)$ and
+$C(d+\log(1/\delta))/\varepsilon^2$, the upper bound being achieved by every ERM; in the realizable
+case every ERM achieves accuracy $\varepsilon$ and confidence $\delta$ from
+$C(d\log(1/\varepsilon)+\log(1/\delta))/\varepsilon$ examples on, the realizable sample complexity is at
+most $C(d+\log(1/\delta))/\varepsilon$ (attained by a learner that is not an ERM in general), and if
+$d\ge2$ it is at least $(d+\log(1/\delta))/(C\varepsilon)$.
+\end{theorem}
+
+\begin{proof}
+(a) The loss class $\mathcal L_\Hc$ satisfies (PM) and takes values in $\{0,1\}$; by
+Theorem~\ref{thm:prelim:rademacher} (two-sided form) and Corollary~\ref{cor:prelim:vcrad},
+$\Rad_N(\mathcal L_\Hc)\le\sqrt{2d\log(eN/d)/N}$, which gives \eqref{eq:prelim:vcbound}.
+(b) (i)$\Rightarrow$(ii): if $d=0$, all $h\in\Hc$ coincide and Theorem~\ref{thm:prelim:finite}(b)
+applies; if $d\ge1$, the right side of \eqref{eq:prelim:vcbound} tends to $0$ as $N\to\infty$,
+uniformly in $P$. (ii)$\Rightarrow$(iii): an ERM exists, as $\eRisk_N$ takes values in
+$\{0,1/N,\dots,1\}$, and by Proposition~\ref{prop:prelim:decomp} its excess risk is at most $\varepsilon$
+on the event $\{\sup_h\abs{\eRisk_N(h)-\Risk_P(h)}\le\varepsilon/2\}$, so $N_\Hc(\varepsilon,\delta)\le
+N^{\mathrm{UC}}_\Hc(\varepsilon/2,\delta)$. (iii)$\Rightarrow$(iv) is trivial, and (iv)$\Rightarrow$(v)
+because a realizable $P$ has $\Risk^*_{P,\Hc}=0$. (v)$\Rightarrow$(i) is
+Corollary~\ref{cor:prelim:nfl} below, whose proof does not use the present theorem. (c) We do not
+reproduce the proofs: the upper bounds without logarithmic factor use chaining (Remark~\ref{rem:prelim:dudley})
+and, in the realizable case, Hanneke's construction \cite{Hanneke2016}; the lower bounds are proved in
+\cite{EhrenfeuchtHaussler1989} for the realizable case and in \cite{ShalevShwartzBenDavid2014} for the
+agnostic case, and the lower bound for $N^{\mathrm{UC}}_\Hc$ follows from $N_\Hc(\varepsilon,\delta)\le
+N^{\mathrm{UC}}_\Hc(\varepsilon/2,\delta)$, shown in (b). The restriction $\varepsilon<c_0$ cannot be
+dropped from the realizable bound for ERMs, whose right side tends to $C\log(1/\delta)$ as
+$\varepsilon\to1$: for $\Xc=\N$, the countable class $\Hc=\{0\}\cup\{\ind_{\Xc\setminus A}\colon\abs
+A\le d-1\}$ of VC dimension $d$, labels $0$ and $P_X$ uniform on $\{1,\dots,M\}$ with
+$M>(d-1)/(1-\varepsilon)$, the hypothesis $\ind_{\Xc\setminus\{X_1,\dots,X_N\}}$ is an ERM whenever
+$N\le d-1$, and its risk is at least $1-(d-1)/M>\varepsilon$; if $d>1+C\log(1/\delta)$, the bound is
+below $d-1$ for all $\varepsilon$ close to $1$, so $N=d-1$ examples would have to suffice.
+\end{proof}
+
+\begin{example}[Halfspaces in dimension ten]\label{ex:prelim:halfspaces}
+For affine halfspaces in $\R^{10}$ ($d=11$), $N=10^4$ and $\delta=0.05$, Corollary~\ref{cor:prelim:vcrad}
+gives $\Rad_N(\mathcal L_\Hc)\le\sqrt{22\log(e\cdot10^4/11)/10^4}=0.1311$, and \eqref{eq:prelim:vcbound}
+gives the uniform deviation $0.2758$; the right side of \eqref{eq:prelim:vcbound} falls below $0.05$
+from $N=443\,978$ on. These constants are pessimistic, but the required sample size grows only
+linearly with the dimension: the first term of \eqref{eq:prelim:vcbound} depends on $N$ and $d$ only
+through $N/d$, and the second does not depend on $d$.
+\end{example}
+
+\begin{proposition}[Contraction; \cite{LedouxTalagrand1991}]\label{prop:prelim:contraction}
+Let $T\subseteq\R^N$ be bounded and, for $i\le N$, let $\phi_i$ be a real function that is
+$L$-Lipschitz on a set containing the $i$-th coordinates $\{t_i:t\in T\}$ of the points of $T$. Then
+$\E\sup_{t\in T}\sum_i\epsilon_i\phi_i(t_i)\le L\,\E\sup_{t\in T}\sum_i\epsilon_it_i$.
+\end{proposition}
+
+This is \cite[Lemma~3.30(b)]{FF1}, a form of the contraction principle of
+\cite[Chapter~4]{LedouxTalagrand1991}; we do not reproduce the proof.
+
+\begin{corollary}[Margin bound; \cite{KoltchinskiiPanchenko2002,BartlettMendelson2002}]\label{cor:prelim:margin}
+Let $\Fcl$ be a class of functions $\Xc\to[-B,B]$ satisfying (PM), let $Y\in\{-1,+1\}$, $\gamma>0$ and
+$\delta\in(0,1)$. With probability at least $1-\delta$, for all $f\in\Fcl$,
+\begin{equation}\label{eq:prelim:margin}
+\Prob\big(Yf(X)\le0\big)\le\frac1N\sum_{i=1}^N\ind\{Y_if(X_i)<\gamma\}+\frac2\gamma\Rad_N(\Fcl)
++\sqrt{\frac{\log(1/\delta)}{2N}},
+\end{equation}
+where $\Rad_N(\Fcl)$ refers to the marginal law of $X$. For $\Fcl=\{x\mapsto\ip wx:\norm w\le B'\}$ on
+the ball of radius $R$ of a separable Hilbert space, $\Rad_N(\Fcl)\le B'R/\sqrt N$
+\cite[Theorem~3.29]{FF1}, independently of the dimension.
+\end{corollary}
+
+\begin{proof}
+Let $\phi_\gamma(u)=\min(1,\max(0,1-u/\gamma))$, which is $(1/\gamma)$-Lipschitz with
+$\ind\{u\le0\}\le\phi_\gamma(u)\le\ind\{u<\gamma\}$. The class $\mathcal G=\{(x,y)\mapsto\phi_\gamma(yf(x))
+\}$ takes values in $[0,1]$ and satisfies (PM) by continuity of $\phi_\gamma$, so
+Theorem~\ref{thm:prelim:rademacher} gives $P\phi_\gamma(yf)\le P_N\phi_\gamma(yf)+2\Rad_N(\mathcal G)+
+\sqrt{\log(1/\delta)/(2N)}$ for all $f$. By Proposition~\ref{prop:prelim:contraction} with
+$T=\{(y_if(x_i))_i:f\in\Fcl\}$, $\hat\Rad_s(\mathcal G)\le\gamma^{-1}\E_\epsilon\sup_fN^{-1}\sum_i
+\epsilon_iy_if(x_i)=\gamma^{-1}\hat\Rad_{x_{1:N}}(\Fcl)$, since $(\epsilon_iy_i)_i$ has the law of
+$(\epsilon_i)_i$ for fixed signs $y_i$. The class of linear functionals satisfies (PM) by separability
+and continuity in $w$.
+\end{proof}
+
+\begin{remark}[Covering numbers and chaining]\label{rem:prelim:dudley}
+For $T\subseteq\R^N$ let $\mathcal N(\varepsilon,T)$ be the least number of balls of radius
+$\varepsilon$ in the metric $\norm{t-t'}_2/\sqrt N$ covering $T$. By Dudley's entropy integral
+\cite{Dudley1967}, \cite[Chapter~8]{Vershynin2018} there is an absolute constant $C$ with $\E\sup_{t\in T}N^{-1}\sum_i\epsilon_it_i\le CN^{-1/2}\int_0^\infty\sqrt{\log\mathcal
+N(\varepsilon,T)}\,\dd\varepsilon$; applied to $T=\Hc(x_{1:N})$ together with a packing bound for VC
+classes it removes the factor $\log(eN/d)$ from \eqref{eq:prelim:vcbound}. We do not reproduce the
+proofs. Covering numbers of norm balls are given in \cite[Proposition~9.5]{FF1}: $\varepsilon^{-d}\le
+\mathcal N\le(1+2/\varepsilon)^d$ in $\R^d$ for $0<\varepsilon\le1$, and $\mathcal N=\infty$ for the
+unit ball of an infinite-dimensional Hilbert space and every $0<\varepsilon<1$, which is why regime
+(D3) requires norm constraints instead of dimension counts.
+\end{remark}
+
+\Para{\thesection.7. Algorithmic stability.} A learner that depends little on each example
+generalizes, whatever the complexity of the class it searches \cite{Bousquet2002}.
+
+\begin{definition}[Uniform stability]\label{def:prelim:stability}
+Let $\ell(h,z)\in[0,M]$ be a loss, $M>0$, and $\mathcal A$ a learner such that $(s,z)\mapsto\ell(\mathcal
+A(s),z)$ is measurable. For $s\in\Zc^N$, $i\le N$ and $z'\in\Zc$, let $s^{(i)}$ be $s$ with $z_i$
+replaced by $z'$, and $s^{\setminus i}$ be $s$ with $z_i$ removed. $\mathcal A$ is \emph{uniformly
+$\beta$-stable under replacement} if $\abs{\ell(\mathcal A(s),z)-\ell(\mathcal A(s^{(i)}),z)}\le\beta$
+for all $s,i,z',z$, and \emph{uniformly $\beta$-stable under removal} if $\abs{\ell(\mathcal
+A(s),z)-\ell(\mathcal A(s^{\setminus i}),z)}\le\beta$ for all $s,i,z$; the latter is the definition
+of \cite{Bousquet2002}.
+\end{definition}
+
+\begin{proposition}[Generalization of stable learners]\label{prop:prelim:stability}
+Let $S$ be a sample of size $N$ from $P$ and $\mathcal A$ uniformly $\beta$-stable under replacement.
+\textup{(a)} The generalization gap satisfies $\abs{\E[\Risk_P(\mathcal A(S))-\eRisk_N(\mathcal
+A(S))]}\le\beta$. If $\mathcal A$ is uniformly $\beta$-stable under removal, it is $2\beta$-stable
+under replacement, and the bound is $2\beta$.
+\textup{(b)} With probability at least $1-\delta$, $\Risk_P(\mathcal A(S))\le\eRisk_N(\mathcal
+A(S))+\beta+(2N\beta+M)\sqrt{\log(1/\delta)/(2N)}$.
+\end{proposition}
+
+\begin{proof}
+(a) Let $S'=(Z'_1,\dots,Z'_N)$ be an independent copy and $S^{(i)}$ the sample $S$ with $Z_i$ replaced
+by $Z'_i$. As $Z'_i$ is independent of $S$, $\E\Risk_P(\mathcal A(S))=\E\ell(\mathcal A(S),Z'_i)$ by
+Fubini's theorem, and exchanging $Z_i$ with $Z'_i$ preserves the joint law, so $\E\ell(\mathcal
+A(S),Z_i)=\E\ell(\mathcal A(S^{(i)}),Z'_i)$. Therefore
+\[\E\big[\Risk_P(\mathcal A(S))-\eRisk_N(\mathcal A(S))\big]=\frac1N\sum_{i=1}^N\E\big[\ell(\mathcal
+A(S),Z'_i)-\ell(\mathcal A(S^{(i)}),Z'_i)\big]\in[-\beta,\beta].\]
+Under removal stability, $s^{(i)}$ and $s$ have the same sample with $z_i$ removed, so the triangle
+inequality gives replacement stability $2\beta$. (b) Let $\Psi(s)=\Risk_P(\mathcal A(s))-\eRisk_N(\mathcal
+A(s))$. Replacing $z_i$ by $z'$ changes $\Risk_P(\mathcal A(s))$ by at most $\beta$, the $N-1$ terms
+$\ell(\mathcal A(s),z_j)$, $j\ne i$, of the empirical risk by at most $\beta$ each, and the $i$-th
+term by at most $M$; so $\Psi$ has bounded differences $c_i=2\beta+M/N$, and
+Lemma~\ref{lem:prelim:mcdiarmid} with $\sum_ic_i^2=N(2\beta+M/N)^2$ and (a) give the claim.
+\end{proof}
+
+For removal stability, (b) with $2\beta$ in place of $\beta$ is the bound $\eRisk_N+2\beta+(4N\beta+M)
+\sqrt{\log(1/\delta)/(2N)}$ of \cite{Bousquet2002}. It is informative when $\beta=o(N^{-1/2})$, as for
+regularized empirical risk minimization in reproducing kernel Hilbert spaces, with $\beta$ of order
+$1/(\lambda N)$ for the regularization parameter $\lambda$ \cite{Bousquet2002}; it involves no
+dimension and applies in regime (D3).
+
+\Para{\thesection.8. No free lunch and the grand theorizer.} \FP's \emph{``a grand theorizer, a grand
+observer''} \cite[p.~1]{FP} asks for a learner without restriction. The following theorem shows that
+such a learner cannot exist.
+
+\begin{theorem}[No free lunch; {\cite[Theorem~5.1]{ShalevShwartzBenDavid2014}}]\label{thm:prelim:nfl}
+Let $\Xc$ be a set, $N\ge1$ with $2N\le\abs\Xc$, and let $\mathcal A$ be any learner for binary
+classification with the 0--1 loss. There is a probability measure $P$ on $\Xc\times\{0,1\}$, supported
+on $2N$ points, such that (i) $\Risk_P(f)=0$ for some $f\colon\Xc\to\{0,1\}$, and (ii) with probability
+at least $1/7$ over $S\sim P^{\otimes N}$, $\Risk_P(\mathcal A(S))\ge1/8$.
+\end{theorem}
+
+\begin{proof}
+Let $C\subseteq\Xc$ with $\abs C=2N$, let $f_1,\dots,f_T$, $T=2^{2N}$, be the maps $C\to\{0,1\}$
+(extended by $0$ outside $C$), and let $P_k$ be the uniform law on $\{(x,f_k(x)):x\in C\}$; then
+$\Risk_{P_k}(f_k)=0$. Let $c_1,\dots,c_K$, $K=(2N)^N$, be the sequences in $C^N$ and $S^k_j$ the sample
+$c_j$ labelled by $f_k$; then $\E_{S\sim P_k^{\otimes N}}\Risk_{P_k}(\mathcal A(S))=K^{-1}\sum_j
+\Risk_{P_k}(\mathcal A(S^k_j))$, and
+\[\max_k\frac1K\sum_j\Risk_{P_k}(\mathcal A(S^k_j))\ge\frac1T\sum_k\frac1K\sum_j\Risk_{P_k}(\mathcal
+A(S^k_j))\ge\min_j\frac1T\sum_k\Risk_{P_k}(\mathcal A(S^k_j)).\]
+Fix $j$ and let $v_1,\dots,v_p$ be the points of $C$ not in $c_j$, so $p\ge N$. For every $h$,
+$\Risk_{P_k}(h)\ge\frac1{2N}\sum_{r\le p}\ind\{h(v_r)\ne f_k(v_r)\}\ge\frac1{2p}\sum_{r\le p}\ind\{h(v_r)\ne
+f_k(v_r)\}$, hence
+$\frac1T\sum_k\Risk_{P_k}(\mathcal A(S^k_j))\ge\frac12\min_{r\le p}\frac1T\sum_k\ind\{\mathcal
+A(S^k_j)(v_r)\ne f_k(v_r)\}$. For fixed $r$ the $T$ maps split into $T/2$ pairs $(f_k,f_{k'})$ that
+differ only at $v_r$; then $S^k_j=S^{k'}_j$, so $\mathcal A$ returns the same $h$ for both, and exactly
+one of $h(v_r)\ne f_k(v_r)$, $h(v_r)\ne f_{k'}(v_r)$ holds. The inner average is therefore $\frac12$, and
+some $k$ has $\E\Risk_{P_k}(\mathcal A(S))\ge\frac14$. With $q=\Prob(\Risk_{P_k}(\mathcal A(S))\ge\frac18)$
+and $\Risk\le1$, $\frac14\le q+(1-q)\frac18$, i.e.\ $q\ge\frac17$.
+\end{proof}
+
+The proof applies verbatim to randomized learners, whose output law depends on the sample alone.
+
+\begin{corollary}[Infinite VC dimension prevents learning]\label{cor:prelim:nfl}
+If $\VC(\Hc)\ge2N$, then for every learner $\mathcal A$ there is a distribution realizable by $\Hc$
+under which $\Prob(\Risk_P(\mathcal A(S))\ge1/8)\ge1/7$ for samples of size $N$. Hence a class with
+$\VC(\Hc)=\infty$ is not PAC learnable, and in particular $\{0,1\}^\Xc$ is not PAC learnable if $\Xc$
+is infinite.
+\end{corollary}
+
+\begin{proof}
+Run the proof of Theorem~\ref{thm:prelim:nfl} with $C$ a shattered set of size $2N$: every $f_k$
+coincides on $C$ with some $h_k\in\Hc$, and $\Risk_{P_k}(h_k)=0$. If $\VC(\Hc)=\infty$, then for
+$\varepsilon<1/8$ and $\delta<1/7$ no sample size $N$ suffices.
+\end{proof}
+
+\FP{} places the remedy in specialization: \emph{``Setting-dependency lies in variation by
+specialisation of observer cognition.''} and \emph{``The crux lies in the architecture of observation
+and its transformability.''} \cite[p.~1]{FP}. The next corollary gives the two sentences a precise
+form: no observer is good in every setting, an observer specialized to the setting learns it from few
+examples, and a specialization chosen from the data, which is how we read transformability, costs
+only an additive complexity term.
+
+\begin{corollary}[Setting-dependency of the best observer]\label{cor:prelim:setting}
+Consider binary classification with the $0$--$1$ loss on a set $\Xc$, samples $S\sim P^{\otimes N}$
+and $\delta\in(0,1)$.
+\textup{(a)} If $2N\le\abs\Xc$, then for every learner $\mathcal A$ there are a law $P$ and a map
+$f_P\colon\Xc\to\{0,1\}$ with $\Risk_P(f_P)=0$ such that $\Prob(\Risk_P(\mathcal A(S))\ge1/8)\ge1/7$.
+\textup{(b)} If $\Risk_P(f_P)=0$ and $\Hc\ni f_P$ is finite, then with probability at least $1-\delta$
+every ERM $\hat h$ over $\Hc$ satisfies $\Risk_P(\hat h)\le\log(\abs\Hc/\delta)/N$.
+\textup{(c)} Let $\Hc_1\subseteq\Hc_2\subseteq\cdots$ be finite nonempty classes, $w_j>0$ with
+$\sum_jw_j\le1$, and $\varepsilon_j=(\log\abs{\Hc_j}+\log(1/(w_j\delta)))/N$. With probability at
+least $1-\delta$, simultaneously for all $j$, every $h\in\Hc_j$ with $\eRisk_N(h)=0$ satisfies
+$\Risk_P(h)\le\varepsilon_j$. Consequently, if some $\Hc_j$ contains an $h^\circ$ with
+$\Risk_P(h^\circ)=0$ and $j^*$ is the least such $j$, the learner that returns an $h\in\Hc_{\hat\jmath}$
+with $\eRisk_N(h)=0$, where $\hat\jmath$ is the least $j$ for which $\Hc_j$ contains such an $h$ (and
+an arbitrary output if there is none), has risk at most $\varepsilon_{j^*}$ with probability at least
+$1-\delta$, although it does not know $j^*$.
+\end{corollary}
+
+\begin{proof}
+(a) is Theorem~\ref{thm:prelim:nfl}. (b) Let $\varepsilon=\log(\abs\Hc/\delta)/N>0$. If $\varepsilon\ge1$
+there is nothing to prove, as risks are at most $1$. Otherwise $N=(\log\abs\Hc+\log(1/\delta))/
+\varepsilon$, $P$ is realizable by $\Hc$, and Theorem~\ref{thm:prelim:finite}(a) applies. (c) For $j$
+with $\varepsilon_j<1$, Theorem~\ref{thm:prelim:finite}(a) for $\Hc_j$, $\varepsilon=\varepsilon_j$ and
+confidence $w_j\delta\in(0,1)$, for which its sample-size condition holds with equality, gives an event
+of probability at least $1-w_j\delta$ on which the claim holds for $j$; for $\varepsilon_j\ge1$ the claim
+holds everywhere. The intersection of these events has probability at least $1-\delta\sum_jw_j\ge
+1-\delta$, as in Proposition~\ref{prop:prelim:manynodes}(b). Since $\eRisk_N(h^\circ)=0$ almost surely,
+$\hat\jmath\le j^*$ almost surely, and the returned $h$ lies in $\Hc_{\hat\jmath}\subseteq\Hc_{j^*}$ and
+has $\eRisk_N(h)=0$, so $\Risk_P(h)\le\varepsilon_{j^*}$ on that intersection.
+\end{proof}
+
+For the $20$ features and the conjunctions of Example~\ref{ex:prelim:conjunctions}, $N=1000$ and
+$\delta=0.01$, part (a) applies to every learner as $2N\le2^{20}$, while for every law realizable by a
+conjunction the specialized observer of (b) has risk at most $(21.972+4.605)/1000=0.0266$ with
+probability at least $0.99$. For laws realizable by a conjunction of the first $10$ features, (b) for
+the class $\Hc_1$ of these ($\abs{\Hc_1}=3^{10}+1$) gives $0.0156$, and (c) for $\Hc_1\subseteq\Hc_2=\Hc$
+with $w_1=w_2=\frac12$ gives $\varepsilon_1=0.0163$ without knowing that the law is of this kind
+($\varepsilon_2=0.0273$ for the others): not knowing the setting costs $\log2/N=0.0007$. Part (c) is the
+realizable form of structural risk minimization \cite{Vapnik1998}; the same weighted union bound
+justifies the penalized hold-out choice stated after \eqref{eq:config:holdout} in
+Section~\ref{sec:config}, and Theorem~\ref{thm:oagsi:occam} pays the weight per hypothesis instead of
+per class.
+
+\begin{remark}[Inductive bias and the grand theorizer]\label{rem:prelim:theorizer}
+Theorem~\ref{thm:prelim:nfl} is the learning-theoretic form of the averaging arguments of Wolpert
+\cite{Wolpert1996}: averaged over all targets, every learner is as good as every other off the
+sample. A \emph{``grand theorizer''} \cite[p.~1]{FP} must therefore carry an inductive bias, the
+\emph{``preconception''} of \cite[p.~4]{FP}: a restriction of the class (Theorem~\ref{thm:prelim:vc},
+Corollary~\ref{cor:prelim:setting}) or a prior that favours some hypotheses (a prior on a countable
+class of environments, Definition~\ref{def:oagsi:mixture}; the Occam and PAC-Bayes bounds of
+Theorems~\ref{thm:oagsi:occam} and~\ref{thm:oagsi:pacbayes}; Solomonoff induction,
+Theorem~\ref{thm:oagsi:solomonoff}; and the AIXI agent of Hutter \cite{Hutter2005},
+Definition~\ref{def:oagsi:aixi}). Section~\ref{sec:oagsi} formalizes the plan of \FP{} towards
+omni-observant intelligence as universal prediction with such a prior, where universality costs the
+additive complexity term $\log(1/w_\nu)$ in the cumulative logarithmic loss
+(Theorem~\ref{thm:oagsi:dominance}) instead of being impossible.
+\end{remark}
+
+\Para{\thesection.9. Minimax lower bounds.} Upper bounds say what a learner achieves; lower bounds
+say what no learner can achieve from the available data \cite{LeCam1986,Yu1997},
+\cite[Chapter~2]{Tsybakov2009}.
+
+\begin{definition}[Minimax risk]\label{def:prelim:minimax}
+A \emph{statistical model} is a family $(P_\theta)_{\theta\in\Theta}$ of laws of the data $D$ on a
+standard Borel sample space (for instance $P_\theta=Q_\theta^{\otimes N}$ for a sample of size $N$);
+$\varrho$ is a pseudo-metric on $\Theta$, an \emph{estimator} is a map $\hat\theta$ from the sample
+space to $\Theta$ such that $\varrho(\hat\theta,\theta)$ is measurable for every $\theta$, and
+$w\colon[0,\infty)\to[0,\infty)$ is nondecreasing. The \emph{minimax risk} is $\inf_{\hat\theta}
+\sup_{\theta\in\Theta}\E_\theta w(\varrho(\hat\theta,\theta))$.
+\end{definition}
+
+\begin{lemma}[Le Cam's two-point method]\label{lem:prelim:lecam}
+Recall \cite[Lemma~1.33(d)]{FF2}: for laws $\mu,\nu$ on a common space with densities $p,q$ and every
+measurable $\phi$ with values in $[0,1]$ (the probability of deciding for $\nu$),
+$\int\phi\,\dd\mu+\int(1-\phi)\,\dd\nu\ge1-\TV(\mu,\nu)$, with equality for $\phi=\ind\{q>p\}$.
+\textup{(a)} For laws $P_0,P_1$ and every test $\psi$ with values in $[0,1]$,
+\begin{equation}\label{eq:prelim:lecam}
+\max_{j\in\{0,1\}}P_j(\psi\ne j)\ge\tfrac12\big(P_0(\psi\ne0)+P_1(\psi\ne1)\big)\ge\tfrac12\big(1-
+\TV(P_0,P_1)\big),
+\end{equation}
+where $P_0(\psi\ne0)=\int\psi\,\dd P_0$ and $P_1(\psi\ne1)=\int(1-\psi)\,\dd P_1$.
+\textup{(b)} If $\varrho(\theta_0,\theta_1)\ge2s>0$, every estimator satisfies $\max_jP_{\theta_j}(
+\varrho(\hat\theta,\theta_j)\ge s)\ge\frac12(1-\TV(P_{\theta_0},P_{\theta_1}))$ and
+$\max_j\E_{\theta_j}w(\varrho(\hat\theta,\theta_j))\ge\frac{w(s)}2(1-\TV(P_{\theta_0},P_{\theta_1}))$.
+\textup{(c)} $1-\TV(\mu,\nu)\ge\frac12e^{-\KL(\mu\Vert\nu)}$, so the right sides of (a) and (b) are at
+least $\frac14e^{-\KL}$ and $\frac{w(s)}4e^{-\KL}$, with $\KL=\KL(P_{\theta_0}\Vert P_{\theta_1})$.
+\end{lemma}
+
+\begin{proof}
+(a) The maximum is at least the average, and the recalled bound with $\mu=P_0$, $\nu=P_1$, $\phi=\psi$
+bounds the sum of the two errors. (b) Let $\psi=\ind\{\varrho(\hat\theta,\theta_1)<\varrho(\hat\theta,
+\theta_0)\}$. If $\psi=1$, then $2s\le\varrho(\hat\theta,\theta_0)+\varrho(\hat\theta,\theta_1)<2\varrho(
+\hat\theta,\theta_0)$; if $\psi=0$, then $2s\le2\varrho(\hat\theta,\theta_1)$. So $\{\psi\ne j\}\subseteq
+\{\varrho(\hat\theta,\theta_j)\ge s\}$, and (a) applies; $w(\varrho)\ge w(s)\ind\{\varrho\ge s\}$ gives
+the second bound. (c) With $\lambda=\mu+\nu$, $1-\TV=\int\min(p,q)\,\dd\lambda$ and $\int\max(p,q)\,\dd
+\lambda\le2$, so the Cauchy--Schwarz inequality gives $(\int\sqrt{pq})^2\le\int\min(p,q)\int\max(p,q)\le
+2(1-\TV)$. If $\KL(\mu\Vert\nu)<\infty$, then $q>0$ $\mu$-almost everywhere, and Jensen's inequality
+gives $\int\sqrt{pq}\ge\int_{\{p>0\}}p\,e^{\frac12\log(q/p)}\ge e^{-\frac12\KL(\mu\Vert\nu)}$.
+\end{proof}
+
+\begin{lemma}[Fano's method]\label{lem:prelim:fano}
+Recall \cite[Lemma~1.44]{FF2}: if $J$ is uniform on a set of $M\ge2$ elements, $D$ is a random element
+of a standard Borel space and $g$ is measurable, then $\Prob(g(D)\ne J)\ge1-(I(J;D)+\log2)/\log M$, and
+$I(J;D)\le\frac1M\sum_j\KL(\Prob_{D\mid J=j}\Vert Q)$ for every law $Q$. Let $\theta_1,\dots,\theta_M\in
+\Theta$, $M\ge2$, with $\varrho(\theta_j,\theta_k)\ge2s>0$ for $j\ne k$, let $Q$ be a law on the sample
+space and $\beta=\frac1M\sum_j\KL(P_{\theta_j}\Vert Q)$. Then every estimator satisfies
+\begin{equation}\label{eq:prelim:fano}
+\max_jP_{\theta_j}\big(\varrho(\hat\theta,\theta_j)\ge s\big)\ge\frac1M\sum_{j=1}^MP_{\theta_j}\big(
+\varrho(\hat\theta,\theta_j)\ge s\big)\ge1-\frac{\beta+\log2}{\log M},
+\end{equation}
+and $\max_j\E_{\theta_j}w(\varrho(\hat\theta,\theta_j))\ge w(s)\big(1-(\beta+\log2)/\log M\big)$.
+\end{lemma}
+
+\begin{proof}
+Let $J$ be uniform on $[M]$ and $D$ have the conditional law $P_{\theta_j}$ given $J=j$, and let $g(D)$ be
+the smallest $k$ minimizing $\varrho(\hat\theta(D),\theta_k)$, a measurable function. If
+$\varrho(\hat\theta,\theta_J)<s$, then $\varrho(\hat\theta,\theta_k)\ge2s-\varrho(\hat\theta,\theta_J)>s$
+for $k\ne J$, so $g(D)=J$. Hence the average in \eqref{eq:prelim:fano}, which equals
+$\Prob(\varrho(\hat\theta,\theta_J)\ge s)$, is at least $\Prob(g(D)\ne J)$, and the recalled inequality
+with $I(J;D)\le\beta$ gives the claim; the bound for $w$ follows as in Lemma~\ref{lem:prelim:lecam}.
+\end{proof}
+
+\begin{lemma}[Assouad's lemma, Euclidean form]\label{lem:prelim:assouad}
+For $\tau\in\{-1,1\}^d$ let $P_\tau$ be laws on a common sample space and $\theta_\tau=a\tau\in\R^d$ with
+$a>0$; write $\tau\sim\tau'$ if $\tau,\tau'$ differ in exactly one coordinate. Every estimator
+$\hat\theta$ with values in $\R^d$ satisfies
+\begin{equation}\label{eq:prelim:assouad}
+\max_\tau\E_\tau\norm{\hat\theta-\theta_\tau}_2^2\ge\frac{da^2}2\min_{\tau\sim\tau'}\big(1-
+\TV(P_\tau,P_{\tau'})\big).
+\end{equation}
+The general form of this lemma, for losses that decompose over coordinates, is due to Assouad
+\cite{Assouad1983}; see \cite{Yu1997} and \cite[Chapter~2]{Tsybakov2009}.
+\end{lemma}
+
+\begin{proof}
+Let $\hat\tau_j=1$ if $\hat\theta_j\ge0$ and $\hat\tau_j=-1$ otherwise. If $\hat\tau_j\ne\tau_j$, then
+$\abs{\hat\theta_j-a\tau_j}\ge a$, so $\norm{\hat\theta-\theta_\tau}^2\ge a^2\sum_j\ind\{\hat\tau_j\ne
+\tau_j\}$, and the maximum over $\tau$ is at least the average:
+$\max_\tau\E_\tau\norm{\hat\theta-\theta_\tau}^2\ge a^2\sum_{j=1}^d2^{-d}\sum_\tau P_\tau(\hat\tau_j\ne
+\tau_j)$. For fixed $j$, group the $\tau$ into $2^{d-1}$ pairs $\{\tau,\tau'\}$ with $\tau_j=1=-\tau'_j$ and
+$\tau\sim\tau'$; the recalled bound of Lemma~\ref{lem:prelim:lecam} with $\phi=\ind\{\hat\tau_j=-1\}$ gives
+$P_\tau(\hat\tau_j=-1)+P_{\tau'}(\hat\tau_j=1)\ge1-\TV(P_\tau,P_{\tau'})$. Hence each inner average is at
+least $\frac12\min_{\tau\sim\tau'}(1-\TV(P_\tau,P_{\tau'}))$.
+\end{proof}
+
+\begin{lemma}[Total variation between Gaussian laws]\label{lem:prelim:gausstv}
+For $\mathbf a,\mathbf b\in\R^m$ and $\sigma>0$, $\TV(\Nor(\mathbf a,\sigma^2I_m),\Nor(\mathbf b,\sigma^2
+I_m))=2\Phi(\norm{\mathbf a-\mathbf b}/(2\sigma))-1$.
+\end{lemma}
+
+\begin{proof}
+Total variation is invariant under bijections that are measurable in both directions. If $\mathbf a=
+\mathbf b$ both sides vanish; otherwise an affine isometry maps $\mathbf a$ to $-he_1$ and $\mathbf b$ to
+$he_1$, $h=\norm{\mathbf a-\mathbf b}/2$, and preserves $\sigma^2I_m$. The two densities are then
+$\varphi_\sigma(x_1\pm h)\prod_{l\ge2}\varphi_\sigma(x_l)$ with $\varphi_\sigma(u)=\sigma^{-1}\varphi(u/
+\sigma)$, the second exceeds the first exactly on $\{x_1>0\}$, and \cite[Lemma~1.33(b)]{FF2} gives
+$\TV=\Phi(h/\sigma)-\Phi(-h/\sigma)=2\Phi(h/\sigma)-1$.
+\end{proof}
+
+\begin{theorem}[Minimax rate of the Gaussian mean]\label{thm:prelim:gaussmean}
+Let $X_1,\dots,X_N$ be independent with law $\Nor(\mu,\sigma^2I_d)$, $\mu\in\R^d$ unknown, $\sigma>0$
+known, $d,N\ge1$. Then
+\begin{equation}\label{eq:prelim:gaussmean}
+c_*\frac{\sigma^2d}N\le\inf_{\hat\mu}\sup_{\mu\in\R^d}\E_\mu\norm{\hat\mu-\mu}_2^2\le\frac{\sigma^2d}N,
+\qquad c_*=\max_{c>0}c^2\big(1-\Phi(c)\big)>0.165,
+\end{equation}
+the upper bound being attained by the sample mean $\bar X$, and the lower bound holding already for
+the supremum over the $2^d$ points $\mu\in\{-a,a\}^d$, $a=c\sigma/\sqrt N$, with $c$ the maximizer.
+\end{theorem}
+
+\begin{proof}
+Upper bound: $\bar X\sim\Nor(\mu,\sigma^2I_d/N)$, so $\E_\mu\norm{\bar X-\mu}^2=d\sigma^2/N$. Lower bound:
+let $P_\tau=\Nor(a\tau,\sigma^2I_d)^{\otimes N}$, which is the law $\Nor((a\tau,\dots,a\tau),\sigma^2
+I_{Nd})$ on $\R^{Nd}$. If $\tau\sim\tau'$, the two mean vectors are at distance $2a\sqrt N$, so
+Lemma~\ref{lem:prelim:gausstv} gives $1-\TV(P_\tau,P_{\tau'})=2(1-\Phi(a\sqrt N/\sigma))$, and
+Lemma~\ref{lem:prelim:assouad} gives $\max_\tau\E_\tau\norm{\hat\mu-a\tau}^2\ge da^2(1-\Phi(c))=(\sigma^2d/N)
+c^2(1-\Phi(c))$ with $c=a\sqrt N/\sigma$. The function $c\mapsto c^2(1-\Phi(c))$ is continuous, vanishes at
+$0$ and at $\infty$, and its maximum $c_*$ exceeds $0.165$ (Example~\ref{ex:prelim:minimaxnumbers}).
+\end{proof}
+
+\begin{example}[Numbers for the Gaussian mean]\label{ex:prelim:minimaxnumbers}
+The maximizer of $c^2(1-\Phi(c))$ solves $2(1-\Phi(c))=c\varphi(c)$; numerically $c=1.1906$ and
+$c_*=0.16572$. With Pinsker's inequality $\TV\le\sqrt{\KL/2}$ \cite[Lemma~1.37]{FF2} and $\KL(P_\tau\Vert P_{\tau'})=2c^2$
+\cite[Proposition~1.38]{FF2} instead of the exact value, \eqref{eq:prelim:assouad} gives only
+$\max_{0<c<1}c^2(1-c)/2=2/27=0.0741$. For $d=100$, $\sigma=1$ and $N=1000$ the minimax risk lies between
+$0.0166$ and $0.1$. In fact $\bar X$ is exactly minimax, as a limit of Bayes estimators under the priors
+$\Nor(0,t^2I_d)$, $t\to\infty$ \cite{LehmannCasella1998}, and for $d\ge3$ it is nevertheless
+inadmissible \cite[Theorem~8.23]{FF2}.
+\end{example}
+
+\Para{\thesection.10. Databases and transaction data.} \FP{} locates the origin of its first
+applications in \emph{``databases on elementary trade''} \cite[p.~2]{FP}. As data, a database is a
+finite mathematical object, and its operations are algorithms with provable cost.
+
+\begin{definition}[Relations and time-series databases]\label{def:prelim:relation}
+A \emph{schema} is a finite sequence of attributes $A_1,\dots,A_k$ with domains $\mathrm{dom}(A_l)$; a
+\emph{relation} over it is a finite set $R\subseteq\prod_l\mathrm{dom}(A_l)$ of \emph{tuples}, and a
+\emph{database} is a finite family of relations \cite{Codd1970,AbiteboulHullVianu1995}. A
+\emph{time-series relation} has a key attribute $\mathrm{node}$ (an instrument, a patient, a sensor),
+a timestamp attribute $t$ with values in an index set $(\mathbb T,\le)$ and a sequence number
+$\mathrm{seq}\in\N$ that orders tuples with equal key and timestamp (the \emph{tie convention}); a
+\emph{financial time-series database} consists of such relations, for instance trades
+$\mathrm{Tr}(\mathrm{node},t,\mathrm{seq},\mathrm{price},\mathrm{volume})$ and quotes
+$\mathrm{Qu}(\mathrm{node},t,\mathrm{seq},\mathrm{bid},\mathrm{ask})$. For one node, the trades form a
+finite marked point set $\{(t_k,(p_k,q_k))\}$, a finite section of a trade record.
+\end{definition}
+
+\begin{remark}[Synchronization in index and trade records, after \FFI{} and \FFII]\label{rem:prelim:syncrecall}
+By \cite[Definition~1.57]{FF2}, a
+\emph{registration} of node $v$ is a measurable map $\varsigma_v$ from its index set to a common
+index $\mathbb I$, and a \emph{sampling scheme} on a grid $\mathbb I_0\subseteq\mathbb I$ consists of maps
+$\rho_v$ from $\mathbb I_0$ to the index set of $v$ (or a cemetery point), for instance a known delay,
+the \emph{previous-index map}, which requires a total order, and the \emph{nearest-index map}, which
+requires a metric. By \cite[Definition~1.61]{FF2}, a \emph{trade record} is a sequence
+$(T_k,P_k,Q_k)_{k\ge1}$ with $0<T_1<T_2<\cdots\to\infty$, prices and volumes, with counting process
+$N_t=\sum_k\ind\{T_k\le t\}$, and the \emph{previous-tick sample} on a grid $\tau_0<\dots<\tau_J$ is
+$(P_{N_{\tau_j}})_j$, $P_0$ being a given initial price. \cite[Proposition~1.64]{FF2} computes the cost
+of this sampling under Poisson trading of rate $\lambda$ and a Brownian log-price of volatility
+$\sigma$: the mean squared staleness error is $\sigma^2(1-e^{-\lambda t})/\lambda$. By
+\cite[Definition~2.42, Proposition~2.43]{FF1}, a synchronization is an isomorphism of index
+structures (bare sets, total orders, metrics, products), whose ambiguity is the automorphism group: a
+bare set of $m$ indices has $m!$ automorphisms, a finite chain only the identity, $(\Z,\le)$ exactly
+the translations, and $\{1,\dots,m\}$ with the metric $\abs{i-j}$ only the identity and the reversal.
+\end{remark}
+
+\begin{definition}[Transaction database; support, confidence, lift]\label{def:prelim:transactions}
+Let $I$ be a finite set of items. A \emph{transaction database} is a finite sequence $\mathcal
+T=(T_1,\dots,T_n)$ of subsets of $I$. The \emph{support} of $X\subseteq I$ is $\supp(X)=n^{-1}\abs{\{k:X
+\subseteq T_k\}}$; for disjoint nonempty $X,Y$ with positive supports, the rule $X\Rightarrow Y$ has
+\emph{confidence} $\mathrm{conf}(X\Rightarrow Y)=\supp(X\cup Y)/\supp(X)$ and \emph{lift}
+$\mathrm{conf}(X\Rightarrow Y)/\supp(Y)$. Given $s\in(0,1]$, a nonempty $X$ is \emph{frequent} if
+$\supp(X)\ge s$, and $\mathcal L_k$ denotes the family of frequent itemsets of size $k$. Reference [14]
+of \FP{} is the software ecosystem \cite{Hahsler2011} for these notions; elementary trades give
+transaction databases when a transaction is the set of instruments traded by one account or in one
+time window.
+\end{definition}
+
+If $T$ is a uniformly chosen transaction, then $\supp(X)=\Prob(X\subseteq T)$, the confidence is the
+conditional probability $\Prob(Y\subseteq T\mid X\subseteq T)$, and the lift equals $1$ exactly when
+$\{X\subseteq T\}$ and $\{Y\subseteq T\}$ are independent under the empirical law. If the transactions
+are independent draws from a law on $2^I$, Theorem~\ref{thm:prelim:finite}(b), applied to the indicators
+of the $m$ itemsets of size at most $k$, estimates all their supports simultaneously within
+$\sqrt{\log(2m/\delta)/(2n)}$.
+
+\begin{algorithm}[htbp]
+\caption{Level-wise enumeration of frequent itemsets (Apriori).}\label{alg:prelim:apriori}
+\KwIn{a finite item set $I$; a transaction database $\mathcal T=(T_1,\dots,T_n)$; a threshold $s\in(0,1]$}
+\KwOut{the family of all frequent itemsets, with their supports}
+compute $\supp(\{a\})$ for $a\in I$ by one pass over $\mathcal T$; $\mathcal L_1\leftarrow\{\{a\}:\supp(\{a\})\ge s\}$; $k\leftarrow1$\;
+\While{$\mathcal L_k\ne\emptyset$}{
+$\mathcal C_{k+1}\leftarrow\{X\cup X':X,X'\in\mathcal L_k,\ \abs{X\cup X'}=k+1\}$ \quad (join)\;
+delete from $\mathcal C_{k+1}$ every set having a $k$-subset outside $\mathcal L_k$ \quad (prune)\;
+compute $\supp(X)$ for all $X\in\mathcal C_{k+1}$ by one pass over $\mathcal T$\;
+$\mathcal L_{k+1}\leftarrow\{X\in\mathcal C_{k+1}:\supp(X)\ge s\}$; $k\leftarrow k+1$\;
+}
+\Return $\mathcal L_1\cup\dots\cup\mathcal L_k$ with the computed supports $\square$
+\end{algorithm}
+
+\begin{proposition}[Anti-monotonicity and exactness of Apriori; \cite{AgrawalSrikant1994}]\label{prop:prelim:apriori}
+\textup{(a)} If $X\subseteq X'\subseteq I$, then $\supp(X')\le\supp(X)$.
+\textup{(b)} After the prune step, $\mathcal C_{k+1}$ is the family of all $(k+1)$-sets whose
+$k$-subsets all lie in $\mathcal L_k$, and it contains $\mathcal L_{k+1}$.
+\textup{(c)} Algorithm~\ref{alg:prelim:apriori} stops after at most $\abs I$ iterations of the loop
+and returns exactly the frequent itemsets with their supports, using one pass over $\mathcal T$ per
+level and at most $\abs I+\sum_{k\ge1}\binom{\abs{\mathcal L_k}}2$ support computations.
+\end{proposition}
+
+\begin{proof}
+(a) $\{k:X'\subseteq T_k\}\subseteq\{k:X\subseteq T_k\}$. (b) If every $k$-subset of a $(k+1)$-set $X$ lies
+in $\mathcal L_k$, then for distinct $a,b\in X$ the sets $X\setminus\{a\},X\setminus\{b\}\in\mathcal L_k$
+have union $X$, so $X$ survives the join; the prune step removes exactly the other candidates. By
+(a), every $k$-subset of a frequent $(k+1)$-set is frequent. (c) By induction on $k$ and (b), the
+filter step yields exactly $\mathcal L_{k+1}$. If $\mathcal L_k=\emptyset$, no itemset of size greater
+than $k$ is frequent, by (a); and $\mathcal L_k=\emptyset$ for $k>\abs I$. The map that sends
+$X\in\mathcal C_{k+1}$ to the pair $\{X\setminus\{a\},X\setminus\{b\}\}$, where $a,b$ are the two largest
+elements of $X$ in a fixed order of $I$, is injective because $X$ is the union of the pair; hence
+$\abs{\mathcal C_{k+1}}\le\binom{\abs{\mathcal L_k}}2$.
+\end{proof}
+
+\begin{example}[Instruments traded in the same minute]\label{ex:prelim:apriori}
+Let $I=\{A,B,C,D,E\}$ (an index future, a bond future, a currency forward, a commodity and an
+equity) and let the transactions of eight minutes be $ABC$, $AB$, $ACD$, $ABCE$, $BC$, $ABC$, $AD$, $BCE$.
+With $s=3/8$, the supports are $\supp(A)=\supp(B)=\supp(C)=6/8$, $\supp(D)=\supp(E)=2/8$,
+$\supp(AB)=\supp(AC)=4/8$, $\supp(BC)=5/8$ and $\supp(ABC)=3/8$. Algorithm~\ref{alg:prelim:apriori}
+computes $5+3+1=9$ supports (of the $31$ nonempty itemsets) and returns the seven frequent itemsets
+$A,B,C,AB,AC,BC,ABC$. The rule $B\Rightarrow C$ has confidence $5/6$ and lift $10/9$, the rule
+$A\Rightarrow B$ has confidence $2/3$ and lift $8/9$, and $AB\Rightarrow C$ has confidence $3/4$ and lift
+$1$: under the empirical law, trading $C$ is independent of trading both $A$ and $B$.
+\end{example}
+
+\Para{\thesection.11. Synchronization in index: the as-of join.} The previous-index map of
+\cite[Definition~1.57]{FF2} is, on data, a join of two relations.
+
+\begin{definition}[As-of join]\label{def:prelim:asof}
+Let $(\mathbb T,\le)$ be totally ordered. Let $R=(r_1,\dots,r_m)$ be a sequence of tuples with
+timestamps $t(r_i)\in\mathbb T$, and $S=(s_1,\dots,s_n)$ a sequence of tuples with $t(s_1)\le\dots\le
+t(s_n)$, tuples with equal timestamps being listed in the order of the tie convention (increasing
+sequence number). For $\tau\in\mathbb T$ let $J_S(\tau)=\max\{j\in[n]:t(s_j)\le\tau\}$, with
+$\max\emptyset=0$. The \emph{as-of tuple} of $r_i$ is $\mathrm{asof}_S(r_i)=s_{J_S(t(r_i))}$ if
+$J_S(t(r_i))\ge1$ and the null marker $\bot$ otherwise: the last tuple of $S$ at or before the timestamp
+of $r_i$, the last in the tie order among several with the same timestamp. The \emph{as-of join} of $R$
+and $S$ is the sequence $(r_i,\mathrm{asof}_S(r_i))_{i\le m}$. For relations with a key attribute, the
+join is formed separately for each key value (node).
+\end{definition}
+
+\begin{algorithm}[htbp]
+\caption{As-of join by one merge pass.}\label{alg:prelim:asof}
+\KwIn{a totally ordered index $(\mathbb T,\le)$; $R=(r_1,\dots,r_m)$ with $t(r_1)\le\dots\le t(r_m)$;
+$S=(s_1,\dots,s_n)$ with $t(s_1)\le\dots\le t(s_n)$, in the tie order}
+\KwOut{the indices $j^*(i)=J_S(t(r_i))$, $i\le m$, which encode the as-of join ($j^*(i)=0$ for $\bot$)}
+$j\leftarrow0$\;
+\For{$i=1,\dots,m$}{
+\While{$j<n$ \textbf{\upshape and} $t(s_{j+1})\le t(r_i)$}{$j\leftarrow j+1$\;}
+$j^*(i)\leftarrow j$\;
+}
+\Return $(j^*(1),\dots,j^*(m))$ $\square$
+\end{algorithm}
+
+\begin{theorem}[Correctness and cost of the merge pass; previous-tick sampling]\label{thm:prelim:asof}
+\textup{(a)} Algorithm~\ref{alg:prelim:asof} returns $j^*(i)=J_S(t(r_i))$ for every $i$, and it makes
+at most $m+n$ comparisons of timestamps.
+\textup{(b)} Let $(T_k,P_k,Q_k)_{k\le n}$ be the trades of one node up to a horizon $T^{\max}$, with
+$T_1<\dots<T_n$, let $S$ be the corresponding time-series relation and $R$ a grid $\tau_1<\dots<\tau_m
+\le T^{\max}$. Then $J_S(\tau_i)=N_{\tau_i}$, so the price attribute of the as-of join, with $\bot$
+replaced by the initial price $P_0$, is the previous-tick sample $(P_{N_{\tau_i}})_{i\le m}$ of
+\cite[Definition~1.61]{FF2}.
+\end{theorem}
+
+\begin{proof}
+(a) Because $S$ is sorted, $\{j:t(s_j)\le\tau\}=\{1,\dots,J_S(\tau)\}$ is an initial segment: if
+$t(s_j)\le\tau$ and $j'<j$, then $t(s_{j'})\le t(s_j)\le\tau$. Hence $t(s_{j+1})\le\tau$ holds if and only if
+$j+1\le J_S(\tau)$. We show the invariant that $j=J_S(t(r_i))$ after the $i$-th iteration. Before it,
+$j=J_S(t(r_{i-1}))\le J_S(t(r_i))$ (or $j=0$ for $i=1$), since $t(r_{i-1})\le t(r_i)$ and $J_S$ is
+nondecreasing; the inner loop increases $j$ exactly while $j+1\le J_S(t(r_i))$, so it stops at
+$J_S(t(r_i))$. Every comparison $t(s_{j+1})\le t(r_i)$ either increases $j$, which happens at most $n$
+times in total, or ends the inner loop of the current $i$, which happens at most once per $i$. (b) As
+the trade times are strictly increasing, $\{k:T_k\le\tau\}=\{1,\dots,N_\tau\}$ for $\tau\le T^{\max}$, so
+$J_S(\tau)=N_\tau$.
+\end{proof}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=2.9cm,y=1cm,>=Stealth]
+\draw[->] (-0.25,1.8) -- (4.45,1.8) node[right] {$t$};
+\draw[->] (-0.25,0) -- (4.45,0) node[right] {$t$};
+\node[left] at (-0.25,1.8) {$S$};
+\node[left] at (-0.25,0) {$R$};
+\foreach \x in {0.2,1.0,3.7} {\fill (\x,1.8) circle (2.2pt);}
+\node[above] at (0.2,1.85) {$s_1$: $0.2$, $100.0$};
+\node[above right] at (0.97,2.35) {$s_2$: $1.0$, $100.5$};
+\node[above right] at (0.97,1.85) {$s_3$: $1.0$, $100.4$};
+\node[above] at (3.7,1.85) {$s_4$: $3.7$, $100.2$};
+\foreach \x/\lab in {0.0/{$r_1$: $0$},1.0/{$r_2$: $1$},2.5/{$r_3$: $2.5$},4.0/{$r_4$: $4$}}
+  {\draw (\x,0.12) -- (\x,-0.12); \node[below] at (\x,-0.12) {\lab};}
+\draw[->,thick] (1.0,0.15) -- (1.0,1.62);
+\draw[->,thick] (2.5,0.15) -- (1.07,1.62);
+\draw[->,thick] (4.0,0.15) -- (3.73,1.62);
+\node at (0.0,0.75) {$\bot$};
+\end{tikzpicture}
+\caption{The as-of join of Example~\ref{ex:prelim:asof}: every query time of $R$ points to the last
+trade of $S$ at or before it; $s_2$ and $s_3$ share the timestamp $1.0$, and the tie convention selects
+$s_3$, the later in sequence order. The query $r_1$ precedes all trades and receives $\bot$.}
+\label{fig:prelim:asof}
+\end{figure}
+
+\begin{example}[An as-of join with a tie]\label{ex:prelim:asof}
+Let $S$ consist of the trades $(0.2,100.0)$, $(1.0,100.5)$, $(1.0,100.4)$, $(3.7,100.2)$ (time in
+seconds, price), in this sequence order, and let $R$ have the query times $0$, $1$, $2.5$, $4$.
+Algorithm~\ref{alg:prelim:asof} returns $j^*=(0,3,3,4)$, i.e.\ the prices $\bot$, $100.4$, $100.4$,
+$100.2$ (Figure~\ref{fig:prelim:asof}), with $7\le m+n=8$ comparisons; a trade at exactly the query time
+counts as ``at or before''.
+\end{example}
+
+\begin{proposition}[A sense of order more than enumeration]\label{prop:prelim:order}
+Let $(\mathbb T,\preceq)$ be a partially ordered set. \textup{(a)} If $\preceq$ is total, then for every
+finite family of timestamped tuples and every $\tau$, the set of tuples with timestamp $\preceq\tau$,
+ordered by timestamp and then by sequence number, has a greatest element whenever it is nonempty; so
+Definition~\ref{def:prelim:asof} is well defined. \textup{(b)} If any two elements of $\mathbb T$ have a
+common upper bound and $\preceq$ is not total, there are a relation $S$ with two tuples and a $\tau$ for
+which the tuples with timestamp $\preceq\tau$ have no last element; for $\mathbb T=\R^2$ with the
+coordinatewise order, $S$ with timestamps $(0,1)$ and $(1,0)$ and $\tau=(1,1)$ is such an example.
+\end{proposition}
+
+\begin{proof}
+(a) The lexicographic order on (timestamp, sequence number) is total, and a finite nonempty totally
+ordered set has a greatest element. (b) Let $a,b$ be incomparable and $\tau$ a common upper bound; both
+tuples have timestamp $\preceq\tau$, and a last one would require $a\preceq b$ or $b\preceq a$.
+\end{proof}
+
+Without an order on $\mathbb T$, the last tuple at or before a timestamp is not defined, and neither
+is the as-of tuple of Definition~\ref{def:prelim:asof}. An enumeration of a countable index set without
+repetitions, $\mathbb T=\{\tau_1,\tau_2,\dots\}$, defines the total order $\tau_i\le\tau_j$ if and only if
+$i\le j$, to which (a) applies, but the as-of join then depends on the enumeration and not only on the
+data: for $\mathbb T=\{a,b\}$ with $a\ne b$, $S$ with one tuple, of timestamp $b$, and $R$ with one
+tuple, of timestamp $a$, the as-of tuple of the latter is $\bot$ under the enumeration $(a,b)$ and the
+tuple of $S$ under $(b,a)$. In this sense synchronization needs \emph{``a sense of order over the
+indices more than enumeration''} \cite[p.~8]{FP}: an order given by the index structure itself, as the
+order of time is, and not by a listing of the indices.
+
+\begin{proposition}[Nearest-neighbour join on the line, not in the plane]\label{prop:prelim:nnjoin}
+\textup{(a)} Let $\mathbb T=\R$ with the metric $\abs{\tau-\tau'}$, $R$ with $m$ tuples and $S$ with
+$n\ge1$ tuples. The nearest-neighbour join, which assigns to every $r\in R$ a tuple of $S$ minimizing
+$\abs{t(s)-t(r)}$, is computed with $O((m+n)\log(m+n))$ comparisons and arithmetic operations: sort $R$
+and $S$ by mergesort, run Algorithm~\ref{alg:prelim:asof}, and compare for each $r_i$ the predecessor
+$s_{j^*(i)}$ (if $j^*(i)\ge1$) with the successor $s_{j^*(i)+1}$ (if $j^*(i)<n$), keeping the closer one
+and the predecessor in case of equal distances.
+\textup{(b)} Let $\mathbb T=\R^d$, $d\ge2$, with the Euclidean metric, and let $\preceq$ be any total
+order on $\R^d$. There are a set $S$ of three locations and a query location $x\notin S$ whose nearest
+point in $S$ is unique and is neither the $\preceq$-predecessor nor the $\preceq$-successor of $x$ in
+$S$. Hence for every total order on $\R^d$ the method of \textup{(a)} fails on some data.
+\end{proposition}
+
+\begin{proof}
+(a) Among the tuples with $t(s)\le t(r)$, the distance $t(r)-t(s)$ is minimal for the largest timestamp,
+which $s_{j^*(i)}$ attains; among those with $t(s)>t(r)$, the distance is minimal for the smallest
+timestamp, which $s_{j^*(i)+1}$ attains since $S$ is sorted. Mergesort sorts $k$ keys with $O(k\log k)$
+comparisons \cite{Cormen2001}, Algorithm~\ref{alg:prelim:asof} adds $m+n$ comparisons by
+Theorem~\ref{thm:prelim:asof}, and the final step adds $O(m)$ operations. (b) Take an equilateral
+triangle of side $1$ in a plane of $\R^d$, with centre $o$ and vertices named $a\prec b\prec c$. For a
+vertex $x$ and $S=\{a,b,c,o\}\setminus\{x\}$ the unique nearest point of $S$ to $x$ is $o$, at distance
+$1/\sqrt3<1$. If $o\prec b$, take $x=c$: all of $S$ precedes $c$, and the predecessor is $b$. If
+$b\prec o$, take $x=a$: all of $S$ follows $a$, and the successor is $b$. In both cases $b\ne o$.
+\end{proof}
+
+In the plane the join is therefore computed by other means, e.g.\ by comparing all $mn$ pairs. \FP{}
+also admits \emph{``a combination of indices of varying natures that have been synchronized, or new
+specification''} and requires that \emph{``In spaces of data that have been constructed, dataspace
+distance is first defined''} \cite[p.~8]{FP}. For a combined index of time and location the two
+propositions give the following.
+
+\begin{corollary}[Combined indices]\label{cor:prelim:combined}
+Let $(\mathbb T,\le)$ and $(\mathbb L,\le)$ be totally ordered sets, and let tuples carry combined
+indices $(t,l)\in\mathbb T\times\mathbb L$ (time and location).
+\textup{(a)} The lexicographic order, $(t,l)\le_{\mathrm{lex}}(t',l')$ if $t<t'$, or $t=t'$ and $l\le
+l'$, is total. Definition~\ref{def:prelim:asof} and Algorithm~\ref{alg:prelim:asof} therefore apply
+verbatim to $(\mathbb T\times\mathbb L,\le_{\mathrm{lex}})$, and for sorted inputs with $m$ and $n$ tuples
+the as-of join costs at most $m+n$ comparisons in $\le_{\mathrm{lex}}$.
+\textup{(b)} The coordinatewise order, $(t,l)\preceq(t',l')$ if $t\le t'$ and $l\le l'$, is a partial
+order in which any two elements have a common upper bound. If $t_1<t_2$ in $\mathbb T$ and $l_1<l_2$
+in $\mathbb L$, it is not total, and for the relation $S$ with the two timestamps $(t_1,l_2)$ and
+$(t_2,l_1)$ and for $\tau=(t_2,l_2)$ the tuples with timestamp $\preceq\tau$ have no last element.
+\textup{(c)} Let $\mathbb T=\R$ and $\mathbb L=\R^{d_L}$, $d_L\ge1$, carry the dataspace distance
+$\varrho_c((t,l),(t',l'))=(c^2(t-t')^2+\norm{l-l'}^2)^{1/2}$ with a scale $c>0$. For every total order
+on $\R\times\R^{d_L}$ there are three combined indices and a query whose unique $\varrho_c$-nearest
+neighbour among them is neither the predecessor nor the successor of the query, so the
+nearest-neighbour join under $\varrho_c$ is not computed by sorting and the method of
+Proposition~\ref{prop:prelim:nnjoin}(a).
+\end{corollary}
+
+\begin{proof}
+(a) Two pairs are compared by their first coordinates if these differ and by their second coordinates
+otherwise, so any two are comparable, and antisymmetry and transitivity follow by the same case
+distinction from those of the two orders. Definition~\ref{def:prelim:asof} uses only a total order, and
+Theorem~\ref{thm:prelim:asof}(a) gives the count. (b) Reflexivity, antisymmetry and
+transitivity hold coordinatewise, and $(\max(t,t'),\max(l,l'))$ is an upper bound of $(t,l)$ and
+$(t',l')$. The two timestamps are incomparable, since $(t_1,l_2)\preceq(t_2,l_1)$ would need $l_2\le l_1$
+and $(t_2,l_1)\preceq(t_1,l_2)$ would need $t_2\le t_1$; both are $\preceq\tau$, and
+Proposition~\ref{prop:prelim:order}(b) applies. (c) The map $\iota_c(t,l)=(ct,l)$ is a bijection of
+$\R\times\R^{d_L}$ onto $\R^{1+d_L}$ with $\norm{\iota_c(z)-\iota_c(z')}=\varrho_c(z,z')$. For a total
+order $\preceq$ on $\R\times\R^{d_L}$ let $x\preceq'y$ if $\iota_c^{-1}(x)\preceq\iota_c^{-1}(y)$, a total
+order on $\R^{1+d_L}$. Proposition~\ref{prop:prelim:nnjoin}(b) with $d=1+d_L\ge2$ gives three points and
+a query for $\preceq'$, and their images under $\iota_c^{-1}$ have the claimed property, as
+$\iota_c^{-1}$ preserves distances and, by construction, the order.
+\end{proof}
+
+Synchronization over a combined index thus needs a new specification, a total order chosen for the
+purpose as in (a): the coordinatewise order has no previous index by (b), and nearest neighbours under
+a dataspace distance are found by no order, by (c). The keyed as-of join of
+Definition~\ref{def:prelim:asof} is (a) for $\mathbb L\times\mathbb T$ restricted to the tuples of one
+location, which form an interval ordered by time.
+
+By \cite[Proposition~2.43(d)]{FF1} a metric index on $\{1,\dots,m\}$ is synchronized only up to reversal,
+whereas a time index is synchronized up to a delay, which the next result estimates.
+
+\Para{\thesection.12. Time-delay and alignment.} \emph{``Time-delay poses no obstacle to
+synchronization over indices that include a time-index.''} \cite[p.~8]{FP}: an unknown delay is
+identified from data, and nonlinear distortions of time are removed by alignment.
+
+\begin{proposition}[Lag estimation by cross-covariance]\label{prop:prelim:lag}
+Let $(X_t)_{t\in\Z}$ be weakly stationary with autocovariance $\gamma_X$ satisfying $\gamma_X(h)<
+\gamma_X(0)$ for $h\ne0$, let $(\varepsilon_t)_{t\in\Z}$ be square integrable with
+$\Cov(\varepsilon_t,X_u)=0$ for all $t,u$, and let $Y_t=X_{t-\tau}+\varepsilon_t$ with an unknown delay
+$\tau\in\Z$. \textup{(a)} $c(h)=\Cov(Y_t,X_{t-h})=\gamma_X(h-\tau)$ does not depend on $t$, and $\tau$ is its
+unique maximizer. \textup{(b)} If $H\in\N$, $\abs\tau\le H$ and $\hat c_N(h)\to c(h)$ in probability for every
+$\abs h\le H$, then every maximizer $\hat\tau_N$ of $\hat c_N$ over $\{-H,\dots,H\}$ satisfies
+$\Prob(\hat\tau_N\ne\tau)\to0$. \textup{(c)} The condition on $\gamma_X$ cannot be dropped: for
+$X_t=A\cos(\pi t/2)+B\sin(\pi t/2)$ with uncorrelated centred $A,B$ of variance $1$, $\gamma_X(h)=
+\cos(\pi h/2)$, and $\tau$ is identified only modulo $4$.
+\end{proposition}
+
+\begin{proof}
+(a) $\Cov(Y_t,X_{t-h})=\Cov(X_{t-\tau},X_{t-h})+\Cov(\varepsilon_t,X_{t-h})=\gamma_X(h-\tau)$, which is
+maximal exactly at $h=\tau$. (b) Let $\Delta=c(\tau)-\max_{h\ne\tau,\abs h\le H}c(h)>0$. On the event
+$\max_{\abs h\le H}\abs{\hat c_N(h)-c(h)}<\Delta/2$, whose probability tends to $1$, $\hat c_N(\tau)>c(\tau)-
+\Delta/2\ge c(h)+\Delta/2>\hat c_N(h)$ for all $h\ne\tau$. (c) $\Cov(X_t,X_{t+h})=\cos(\pi t/2)\cos(\pi(t+h)/2)
++\sin(\pi t/2)\sin(\pi(t+h)/2)=\cos(\pi h/2)$, so $c(\tau+4k)=c(\tau)$ for all $k\in\Z$.
+\end{proof}
+
+For two records of a stationary Ornstein--Uhlenbeck process in continuous time, the identification of
+the delay by the cross-covariance function is \cite[Proposition~5.22(c)]{FF2}, read as a statement on
+synchronization in \cite[Remark~1.60(a)]{FF2}; part (a) extends it to every weakly stationary series
+whose autocovariance is maximal only at lag $0$, observed with additive noise uncorrelated with it,
+and part (c) shows that the extension cannot drop this condition.
+
+\begin{definition}[Dynamic time warping; \cite{SakoeChiba1978}]\label{def:prelim:dtw}
+Let $x=(x_1,\dots,x_m)$ and $y=(y_1,\dots,y_n)$ be sequences in a set $\mathcal U$ and
+$\kappa_0\colon\mathcal U\times\mathcal U\to[0,\infty)$ a local cost. A \emph{warping path} is a sequence
+$p=((i_1,j_1),\dots,(i_L,j_L))$ with $(i_1,j_1)=(1,1)$, $(i_L,j_L)=(m,n)$ and steps
+$(i_{l+1}-i_l,j_{l+1}-j_l)\in\{(1,0),(0,1),(1,1)\}$; its cost is $\sum_l\kappa_0(x_{i_l},y_{j_l})$, and
+$\mathrm{DTW}(x,y)$ is the minimal cost over all warping paths.
+\end{definition}
+
+\begin{lemma}[Dynamic programming on an acyclic graph]\label{lem:prelim:dag}
+Let $(\mathcal V,\mathcal E)$ be a finite directed acyclic graph with a source $o$, node costs
+$c\colon\mathcal V\to[0,\infty]$ and edge costs $w\colon\mathcal E\to[0,\infty]$, and let $D(v)$ be the
+minimal cost $\sum_lc(v_l)+\sum_lw(v_{l-1},v_l)$ of a path $o=v_0,\dots,v_L=v$ ($\min\emptyset=\infty$). Then
+$D(o)=c(o)$ and $D(v)=c(v)+\min_{(u,v)\in\mathcal E}(D(u)+w(u,v))$ for $v\ne o$; evaluated in a
+topological order, this computes $D$ with $O(\abs{\mathcal V}+\abs{\mathcal E})$ additions and comparisons,
+and recording a minimizing $u$ for each $v$ yields an optimal path by backtracking.
+\end{lemma}
+
+\begin{proof}
+The only path from $o$ to $o$ is trivial, by acyclicity. For $v\ne o$, a path to $v$ ends with an edge
+$(u,v)$, and its cost is at least $D(u)+w(u,v)+c(v)$. Conversely, an optimal path to $u$ followed by $v$ is
+a path, since $v$ on it would close a cycle with $(u,v)$, and has cost $D(u)+w(u,v)+c(v)$. In a
+topological order every $D(u)$ is available when $D(v)$ is computed.
+\end{proof}
+
+\begin{theorem}[Dynamic time warping and Viterbi alignment]\label{thm:prelim:dtwviterbi}
+\textup{(a)} With $D(0,0)=0$, $D(i,0)=D(0,j)=\infty$ for $i,j\ge1$ and
+\begin{equation}\label{eq:prelim:dtw}
+D(i,j)=\kappa_0(x_i,y_j)+\min\{D(i-1,j),D(i,j-1),D(i-1,j-1)\},\qquad i\in[m],\ j\in[n],
+\end{equation}
+one has $D(m,n)=\mathrm{DTW}(x,y)$, computed with $O(mn)$ operations.
+\textup{(b)} \textup{(Viterbi \cite{Viterbi1967,Forney1973,Rabiner1989}.)} Let a hidden Markov model
+have finite state space $\Sp$, initial law $\pi$, transition matrix $a(s',s)$ and emission likelihoods
+$b_t(s)=b(s,o_t)$ of observations $o_1,\dots,o_T$, and put $-\log0=\infty$. If
+\begin{align*}
+V_1(s)&=-\log\pi(s)-\log b_1(s),\\
+V_t(s)&=-\log b_t(s)+\min_{s'\in\Sp}\big(V_{t-1}(s')-\log a(s',s)\big),\qquad 2\le t\le T,
+\end{align*}
+then $\min_sV_T(s)=-\log\max_{s_{1:T}}\pi(s_1)b_1(s_1)\prod_{t=2}^Ta(s_{t-1},s_t)b_t(s_t)$, and
+backtracking yields a most probable state path, with $O(T\abs\Sp^2)$ operations.
+\end{theorem}
+
+\begin{proof}
+(a) Apply Lemma~\ref{lem:prelim:dag} to the grid $[m]\times[n]$ with edges from $(i-1,j)$, $(i,j-1)$ and
+$(i-1,j-1)$ to $(i,j)$, source $(1,1)$, node costs $\kappa_0(x_i,y_j)$ and zero edge costs: the paths from
+$(1,1)$ to $(m,n)$ are the warping paths, and the boundary values reproduce $D(1,1)=\kappa_0(x_1,y_1)$ and
+exclude steps leaving the grid. (b) Apply Lemma~\ref{lem:prelim:dag} to the layered graph with nodes
+$(t,s)$, a source $o$, edges $o\to(1,s)$ of cost $-\log\pi(s)$ and $(t-1,s')\to(t,s)$ of cost $-\log a(s',
+s)$, and node costs $-\log b_t(s)$; the cost of a path is minus the logarithm of the joint probability
+of the states and the observations, and a sink joined to the last layer at zero cost gives the minimum
+over $s$.
+\end{proof}
+
+In \emph{map-matching}, the states at time $t$ are candidate positions on the road graph near the
+location fix $o_t$, the emission likelihood decreases with the distance between $o_t$ and the candidate,
+and the transition likelihood compares the route distance between candidates with the distance
+between consecutive fixes; the most probable path of Theorem~\ref{thm:prelim:dtwviterbi}(b) is the
+matched route \cite{NewsonKrumm2009}. This is the alignment content of \emph{``Autonomous vehicle
+localization and map-matching''} \cite[p.~2]{FP}. The survey of Laconte et al.\ \cite{Laconte2022},
+item~[21] of the bibliography \cite[p.~30]{FP}, divides localization on highways into three
+components: inferring the road on which the vehicle travels, which needs a filtering step because
+satellite navigation alone is not precise enough; estimating the position of the vehicle in its lane;
+and determining the lane on which it drives. The first is the map-matching problem just described. No
+result of this section depends on the survey.
+
+\begin{proposition}[Dynamic time warping is not a metric]\label{prop:prelim:dtwmetric}
+Let $\mathcal U=\R$ and $\kappa_0(u,u')=\abs{u-u'}$. Then $\mathrm{DTW}$ is symmetric and vanishes on the
+diagonal, but \textup{(a)} $\mathrm{DTW}((0,0,1),(0,1))=0$, and \textup{(b)} for $x=(0)$, $y=(1)$ and
+$z=(1,2)$, $\mathrm{DTW}(x,z)=3>2=\mathrm{DTW}(x,y)+\mathrm{DTW}(y,z)$.
+\end{proposition}
+
+\begin{proof}
+Reversing the coordinates of a warping path gives a warping path for $(y,x)$ of the same cost, and the
+diagonal path has cost $0$ for $x=y$. (a) The path $((1,1),(2,1),(3,2))$ has cost $0$. (b) A sequence of
+length $1$ admits a single warping path against a sequence of length $n$, $((1,1),\dots,(1,n))$, so
+$\mathrm{DTW}((0),(1,2))=1+2$, $\mathrm{DTW}((0),(1))=1$ and $\mathrm{DTW}((1),(1,2))=0+1$.
+\end{proof}
+
+The recursion \eqref{eq:prelim:dtw} was checked against exhaustive enumeration of warping paths on
+$3000$ random pairs. As $\mathrm{DTW}$ is the distance of $\R$ on sequences of length $1$, a violation of
+the triangle inequality needs total length $\abs x+\abs y+\abs z\ge4$, which (b) attains; an exhaustive
+search over the triples of sequences of length at most $3$ with values in $\{0,1,2\}$ finds $2012$
+violations. No constant factor restores the triangle inequality: for $x=(1)$, $y=(0,1)$ and $z_k=(0,\dots,
+0,1)$ with $k$ zeros, $\mathrm{DTW}(x,z_k)=k$, $\mathrm{DTW}(x,y)=1$ and $\mathrm{DTW}(y,z_k)=0$. DTW is a
+similarity structure, not a metric, and nearest-neighbour arguments that use the triangle inequality
+do not apply to it.
+
+\Para{\thesection.13. Record linkage across data-nodes.} The systems \emph{``HIS, LIS, PACS, EMR''}
+\cite[p.~1]{FP} record the same patients under different identifiers; before synchronization in index,
+the records of the same entity must be linked from the agreement of their fields. Probabilistic record
+linkage goes back to Newcombe, Kennedy, Axford and James \cite{Newcombe1959}; its decision-theoretic
+form, with clerical review as a third decision, is due to Fellegi and Sunter \cite{FellegiSunter1969}.
+\FFI{} and \FFII{} do not treat it.
+
+\begin{definition}[Record linkage problem; \cite{FellegiSunter1969}]\label{def:prelim:linkage}
+Two data-nodes hold files $A$ and $B$; the pairs $A\times B$ split into \emph{matches} $M$ (records of
+the same entity) and \emph{non-matches} $U$. A \emph{comparison map} $\gamma\colon A\times B\to\Gamma$
+takes values in a finite set $\Gamma$, e.g.\ $\Gamma=\{0,1\}^K$ with $\gamma_j=1$ if the pair agrees in
+field $j$, and $m(g)=\Prob(\gamma=g\mid M)$, $u(g)=\Prob(\gamma=g\mid U)$ for a pair drawn at random from
+$M$, resp.\ $U$. Values $g$ with $m(g)=u(g)=0$ are removed; $R=m/u\in[0,\infty]$ ($c/0=\infty$ for $c>0$)
+is the \emph{likelihood ratio}, $\Gamma_r=\{R=r\}$, and $m(\psi)=\sum_gm(g)\psi(g)$, $u(\psi)=
+\sum_gu(g)\psi(g)$ for $\psi\colon\Gamma\to[0,1]$. A \emph{linkage rule} $\phi=(\phi_1,\phi_2,\phi_3)\colon
+\Gamma\to[0,1]^3$, $\phi_1+\phi_2+\phi_3=1$, takes at a pair with comparison $g$ the decision $A_1$
+(link), $A_2$ (possible link, clerical review) or $A_3$ (non-link) with probability $\phi_k(g)$, so that
+$\Prob(A_k\mid M)=m(\phi_k)$ and $\Prob(A_k\mid U)=u(\phi_k)$; its \emph{error levels} are
+$\Prob(A_1\mid U)$ (false links) and $\Prob(A_3\mid M)$ (false non-links). A \emph{link test of
+threshold form} is a $\psi\colon\Gamma\to[0,1]$ with $\psi=1$ on $\{R>T\}$ and $\psi=0$ on $\{R<T\}$ for some
+$T\in[0,\infty)$, or $\psi=\ind\{R=\infty\}$ ($T=\infty$); a \emph{non-link test of threshold form} is a
+$\chi\colon\Gamma\to[0,1]$ with $\chi=1$ on $\{R<T'\}$ and $\chi=0$ on $\{R>T'\}$ for some $T'\in(0,\infty]$,
+or $\chi=\ind\{R=0\}$ ($T'=0$); a \emph{two-threshold rule} is a linkage rule whose $\phi_1$ and $\phi_3$
+are a link and a non-link test of threshold form.
+\end{definition}
+
+\begin{lemma}[Finite Neyman--Pearson lemma; {\cite[Chapter~3]{LehmannRomano2005}}]\label{lem:prelim:np}
+In the setting of Definition~\ref{def:prelim:linkage}:
+\textup{(a)} if $\psi$ is a link test of threshold form and $u(\psi')\le u(\psi)$, then $m(\psi')\le
+m(\psi)$; if $\chi$ is a non-link test of threshold form and $m(\chi')\le m(\chi)$, then $u(\chi')\le
+u(\chi)$;
+\textup{(b)} for every $\mu\in[0,1]$ there is a link test $\psi_\mu$ of threshold form, constant on every
+$\Gamma_r$, with $u(\psi_\mu)=\mu$, and for every $\lambda\in[0,1]$ a non-link test $\chi_\lambda$ of
+threshold form, constant on every $\Gamma_r$, with $m(\chi_\lambda)=\lambda$;
+\textup{(c)} if $\psi,\psi'$ are link tests of threshold form with $u(\psi)=u(\psi')$, there is
+$T\in[0,\infty)$ such that $\psi=\psi'$ outside $\Gamma_T$ and $\psi$, $\psi'$ have equal $u$-weighted sums
+over $\Gamma_T$; if $\chi,\chi'$ are non-link tests of threshold form with $m(\chi)=m(\chi')$, there is
+$T'\in(0,\infty]$ such that $\chi=\chi'$ outside $\Gamma_{T'}$ and their $m$-weighted sums over
+$\Gamma_{T'}$ coincide.
+\end{lemma}
+
+\begin{proof}
+Exchanging $m$ and $u$ replaces $R$ by $1/R$ ($1/0=\infty$, $1/\infty=0$) and turns non-link tests with
+threshold $T'$ into link tests with threshold $1/T'$, so it suffices to treat link tests. (a) If
+$\psi=\ind\{R=\infty\}$, then $u(\psi')\le0$, so $\psi'=0$ on $\{u>0\}=\{R<\infty\}$ and $m(\psi')\le
+m(\Gamma_\infty)=m(\psi)$. Otherwise let $T<\infty$ be a threshold of $\psi$: on $\{R>T\}$, $\psi-\psi'\ge0$
+and $m-Tu>0$; on $\{R<T\}$, $\psi-\psi'\le0$ and $m-Tu<0$; on $\{R=T\}$, $m=Tu$. Hence $\sum_g(\psi-\psi')
+(g)\,(m(g)-Tu(g))\ge0$, i.e.\ $m(\psi)-m(\psi')\ge T(u(\psi)-u(\psi'))\ge0$. (b) Take $\psi_0=\ind\{R=\infty\}$.
+For $\mu>0$ let $T$ be the largest value of $R$ with $u(\{R\ge T\})\ge\mu$; the smallest value of $R$
+qualifies, and $T<\infty$ as $u(\Gamma_\infty)=0$. By maximality $u(\{R>T\})<\mu\le u(\{R\ge T\})$, so
+$u(\Gamma_T)>0$, and $\psi_\mu=\ind\{R>T\}+\theta\ind\{R=T\}$ with $\theta=(\mu-u(\{R>T\}))/u(\Gamma_T)\in
+(0,1]$ has $u(\psi_\mu)=\mu$. (c) Let $T\le T'$ be thresholds of $\psi$ and $\psi'$ (after renaming). If
+$T=T'=\infty$, $\psi=\psi'$; if $T=T'<\infty$, $\psi=\psi'$ outside $\Gamma_T$ and the equal levels give
+equal sums over $\Gamma_T$. If $T<T'$, then $\psi=1$ on $\{R>T\}$ and $\psi'=0$ on $\{R\le T\}$, so
+$\psi\ge\psi'$; equal levels force $\psi=\psi'$ on $\{u>0\}=\{R<\infty\}$, and both are $1$ on $\Gamma_\infty$.
+\end{proof}
+
+\begin{theorem}[Fellegi--Sunter optimality theorem, finite form; \cite{FellegiSunter1969}]\label{thm:prelim:fellegisunter}
+In the setting of Definition~\ref{def:prelim:linkage} let $\mu,\lambda\in[0,1]$ and let $\psi_\mu$,
+$\chi_\lambda$ be the tests of Lemma~\ref{lem:prelim:np}(b), with thresholds $T_\mu$ and $T'_\lambda$. The
+pair $(\mu,\lambda)$ is \emph{admissible} if $\psi_\mu+\chi_\lambda\le1$, i.e.\ if the Neyman--Pearson link
+region of level $\mu$ under $U$ and the Neyman--Pearson non-link region of level $\lambda$ under $M$,
+randomized on their boundaries, are disjoint; the \emph{Fellegi--Sunter rule} is then $L_0=(\psi_\mu,
+1-\psi_\mu-\chi_\lambda,\chi_\lambda)$, with decisions $A_1,A_2,A_3$.
+\textup{(a)} If $(\mu,\lambda)$ is admissible, $L_0$ is a two-threshold rule with $\Prob(A_1\mid U)=\mu$
+and $\Prob(A_3\mid M)=\lambda$, and every linkage rule with decisions $A_1',A_2',A_3'$ such that
+$\Prob(A_1'\mid U)\le\mu$ and $\Prob(A_3'\mid M)\le\lambda$ satisfies
+\begin{equation}\label{eq:prelim:fs}
+\Prob(A_2\mid M)\le\Prob(A_2'\mid M)\qquad\text{and}\qquad\Prob(A_2\mid U)\le\Prob(A_2'\mid U).
+\end{equation}
+\textup{(b)} If $(\mu,\lambda)$ is not admissible, no two-threshold rule has $\Prob(A_1\mid U)=\mu$ and
+$\Prob(A_3\mid M)=\lambda$. Admissibility holds, in particular, if $T'_\lambda<T_\mu$.
+\end{theorem}
+
+\begin{proof}
+(a) $L_0$ is a two-threshold rule with the stated levels by Lemma~\ref{lem:prelim:np}(b) and
+admissibility. Let $\phi'$ be the rule with decisions $A_k'$. Since $u(\phi'_1)\le\mu=u(\psi_\mu)$, part
+(a) of the lemma gives $m(\phi'_1)\le m(\psi_\mu)$, hence $\Prob(A_2'\mid M)=1-m(\phi'_1)-m(\phi'_3)\ge
+1-m(\psi_\mu)-\lambda=\Prob(A_2\mid M)$; since $m(\phi'_3)\le\lambda=m(\chi_\lambda)$, it gives
+$u(\phi'_3)\le u(\chi_\lambda)$, hence $\Prob(A_2'\mid U)=1-u(\phi'_1)-u(\phi'_3)\ge1-\mu-u(\chi_\lambda)=
+\Prob(A_2\mid U)$: the Neyman--Pearson lemma applied twice.
+
+(b) Let $\phi$ be a two-threshold rule with these levels, take $g_0$ with $\psi_\mu(g_0)+\chi_\lambda(g_0)>1$,
+put $r=R(g_0)$, and let $a$, $b$ be the values of $\psi_\mu$, $\chi_\lambda$ on $\Gamma_r$, $a+b>1$. By
+Lemma~\ref{lem:prelim:np}(c) there are $T\in[0,\infty)$ and $T'\in(0,\infty]$ such that $\phi_1=\psi_\mu$
+outside $\Gamma_T$, with equal $u$-weighted sums over $\Gamma_T$, and $\phi_3=\chi_\lambda$ outside
+$\Gamma_{T'}$, with equal $m$-weighted sums over $\Gamma_{T'}$. If $r\notin\{T,T'\}$, then $\phi_1(g_0)+
+\phi_3(g_0)=a+b>1$. If $r=T$, then $u(\Gamma_r)>0$ as $r<\infty$, and $\sum_{g\in\Gamma_r}u(g)(\phi_1+\phi_3)(g)
+=(a+b)u(\Gamma_r)$, because $\phi_3=b$ on $\Gamma_r$ if $r\ne T'$, while for $r=T'\in(0,\infty)$ the identity
+$m=ru$ on $\Gamma_r$ turns equal $m$-weighted sums into equal $u$-weighted sums. If $r=T'\ne T$, then
+$m(\Gamma_r)>0$ as $r>0$, $\phi_1=a$ on $\Gamma_r$, and $\sum_{g\in\Gamma_r}m(g)(\phi_1+\phi_3)(g)=(a+b)
+m(\Gamma_r)$. In every case $\phi_1+\phi_3>1$ somewhere, contradicting $\phi_2\ge0$. Finally, $\psi_\mu=0$ on
+$\{R<T_\mu\}$ and $\chi_\lambda=0$ on $\{R>T'_\lambda\}$; if $T'_\lambda<T_\mu$, one of them vanishes at
+every $g$.
+\end{proof}
+
+\begin{example}[Two comparison fields]\label{ex:prelim:fs}
+Let $K=2$ fields be conditionally independent given $M$ and given $U$, with agreement probabilities
+$m_1=0.95$, $m_2=0.9$ and $u_1=0.01$, $u_2=0.05$; then $\log R(g)=\sum_j(g_j\log\frac{m_j}{u_j}+(1-g_j)
+\log\frac{1-m_j}{1-u_j})$ is a sum of field weights. For $g=11,10,01,00$: $m=(0.855,0.095,0.045,0.005)$,
+$u=(0.0005,0.0095,0.0495,0.9405)$, $R=(1710,10,0.909,0.0053)$. For $\mu=0.005$, $u(\{R>10\})=0.0005<\mu
+\le u(\{R\ge10\})$, so $T_\mu=10$, and $L_0$ links $11$, and $10$ with probability $0.0045/0.0095=9/19$.
+For $\lambda=0.01$, $m(\{R<10/11\})=0.005<\lambda\le m(\{R\le10/11\})$, so $T'_\lambda=10/11$, and $L_0$ does
+not link $00$, and $01$ with probability $1/9$. As $T'_\lambda<T_\mu$, $(\mu,\lambda)$ is admissible, and
+$\Prob(A_1\mid M)=0.9$, $\Prob(A_3\mid U)=0.946$, $\Prob(A_2\mid M)=0.09$, $\Prob(A_2\mid U)=0.049$. The rule
+that links $11$, does not link $00$ and reviews the rest meets the same constraints but reviews $0.14$
+of the matches and $0.059$ of the non-matches; a linear program over all randomized rules returns
+the minima $0.09$ and $0.049$, as the theorem asserts. For two nodes of $1000$ records in one-to-one
+correspondence, $\abs U=999\,000$, and ten false links in expectation require $\mu\approx10^{-5}<u(11)$:
+then $L_0$ links $11$ only with probability $0.02$, and $\Prob(A_1\mid M)=0.0171$. The number of fields
+must therefore grow with the number of pairs, but only logarithmically.
+\end{example}
+
+\begin{proposition}[Number of comparison fields]\label{prop:prelim:fields}
+Let $\Gamma=\{0,1\}^K$ and let $\gamma_1,\dots,\gamma_K$ be independent under $m$ and under $u$, with
+$m(\gamma_j=1)=m_j\in(0,1)$ and $u(\gamma_j=1)=u_j\in(0,1)$.
+\textup{(a)} If $\max\{m_j/u_j,(1-m_j)/(1-u_j)\}\le\rho$ for all $j$, every linkage rule satisfies
+$\Prob(A_1\mid M)\le\rho^K\Prob(A_1\mid U)$; so if $\rho>1$ and $0<\mu<\beta$, the requirements
+$\Prob(A_1\mid U)\le\mu$ and $\Prob(A_1\mid M)\ge\beta$ force $K\ge\log(\beta/\mu)/\log\rho$.
+\textup{(b)} If $m_j\ge\underline m>\bar u\ge u_j$ for all $j$, $\eta\in(0,1)$ and $K\ge2\log(1/\eta)/
+(\underline m-\bar u)^2$, the rule that links if $\sum_j\gamma_j\ge K(\underline m+\bar u)/2$ and does not
+link otherwise has both error levels at most $\eta$ and reviews no pair.
+\end{proposition}
+
+\begin{proof}
+(a) $R(g)=\prod_j(m_j/u_j)^{g_j}((1-m_j)/(1-u_j))^{1-g_j}\le\rho^K$, so $m(\phi_1)\le\rho^Ku(\phi_1)$, and the
+requirements give $\beta\le\rho^K\mu$. (b) Let $S=\sum_j\gamma_j$ and $s=K(\underline m-\bar u)/2$. Under
+$U$, $\E S\le K\bar u$, and Lemma~\ref{lem:prelim:hoeffding} gives $\Prob(S\ge K(\underline m+\bar u)/2)
+\le\Prob(S-\E S\ge s)\le e^{-2s^2/K}=e^{-K(\underline m-\bar u)^2/2}\le\eta$; under $M$, $\E S\ge K\underline m$
+and $\Prob(S-\E S\le-s)\le\eta$ in the same way.
+\end{proof}
+
+For $m_j=0.9$, $u_j=0.1$ ($\rho=9$) and $\mu=10^{-6}$ (about one false link between two nodes of $1000$
+records), linking half of the matches needs $K\ge\log(5\cdot10^5)/\log9=5.97$ by (a), and $K=6$
+suffices ($u=0.1^6$, $m=0.9^6=0.531$ for the all-agree pattern); linking without review at both levels
+$10^{-6}$ needs exactly $K=23$ (Lemma~\ref{lem:prelim:np}(a), as $R$ increases with $\sum_j\gamma_j$),
+against $44$ from (b). For $100$ such nodes, $4.95\cdot10^9$ pairs, these numbers become $10$ (exact
+minimum $12$), $39$ and $70$.
+
+\Para{\thesection.14. The data-node system.} \FP{} organizes its data as a graph of datasets:
+\emph{``The links in every intralink-vertex are the datasets, and every intralink-vertex in generated
+by their respective aspect of deployment in Data-space. Start rudimentarily with 5 nodes.''} and
+\emph{``One obvious generalization lies in DL-StarSystems of the n'th order, representable by a nomplete
+bidirectional graph with n vertices.''} \cite[p.~16]{FP}. The maps between nodes are the interlinks
+of Definition~\ref{def:star:system}(c) in Section~\ref{sec:star}, learned from aligned samples; the
+paths between nodes and the maps composed along them are treated there
+(Proposition~\ref{prop:star:paths}, Theorem~\ref{thm:star:pathtracing}), and the aggregation of
+learners over many nodes by the protocols of Definition~\ref{def:count:protocol} in
+Section~\ref{sec:count} (Theorem~\ref{thm:count:fedavg}); here we fix the nodes.
+
+\begin{definition}[Data-node system; regimes of the node count and of the dimension]\label{def:prelim:nodes}
+A \emph{data-node system} is a set $V$ of \emph{data-nodes}, with \emph{node count} $n=\abs V\in\N\cup
+\{\infty\}$ and $V=[n]$ for finite $n$; node $v$ carries a data space $\Zc_v$, typically $\Zc_v=\Xc_v
+\times\Yc$ with $\Xc_v=\R^{d_v}$ (\emph{dimension} $d_v$) or a separable Hilbert space $\Hil_v$
+($d_v=\infty$), a \emph{node law} $P_v\in\Pc(\Zc_v)$, and a \emph{local sample} $S_v=(Z_{v,1},\dots,
+Z_{v,N_v})$, i.i.d.\ from $P_v$ (or a data stream). $N=\sum_vN_v$, and $N_v=m$, $N=nm$ for equal local
+sizes. Unless stated otherwise, samples at different nodes are independent. The nodes are
+\emph{homogeneous} if all $P_v$ coincide and \emph{heterogeneous} otherwise. The \emph{node risk} and
+\emph{node empirical risk} of $h$ are $\Risk_v(h)=\Risk_{P_v}(h)$ and $\eRisk_v(h)=N_v^{-1}\sum_{i\le N_v}
+\ell(h(X_{v,i}),Y_{v,i})$; \emph{pooled learning} minimizes $N^{-1}\sum_vN_v\eRisk_v$, an unbiased estimate
+of the risk under the mixture $\bar P=\sum_v(N_v/N)P_v$, and \emph{node-wise learning} minimizes each
+$\eRisk_v$. The \emph{regimes of the node count}
+are: (R1) $n\in\N$ fixed; (R2) $n\in\N$ arbitrary, with bounds explicit or uniform in $n$; (R3) $n$
+random, an $\N_0$-valued random variable $\mathsf n$ or a point process of nodes, independent of the
+samples unless stated otherwise; (R4) nodes arriving over time, node sets $V_t$ increasing in $t$ with
+counts $n_t=\abs{V_t}$; (R5) $n=\infty$: countably many nodes, or a continuum of nodes, i.e.\ a
+probability space $(\mathbb V,\mathcal V,\nu)$ of \emph{node types} with a Markov kernel $v\mapsto P_v$,
+from which the observed nodes are drawn. The \emph{regimes of the dimension} are: (D1) $d_v=d$ fixed;
+(D2) $d\to\infty$ with $d/N\to\gamma\in(0,\infty]$ for the relevant sample size $N$, usually with sparse
+or low-rank structure; (D3) $d=\infty$, Hilbert-space or function-valued data. The probabilistic
+versions, with joint laws of synchronized records and interlink kernels, are
+\cite[Definition~1.16]{FF1} and \cite[Definition~1.54]{FF2}.
+\end{definition}
+
+For sample means, \cite[Proposition~1.50]{FF2} gives simultaneous radii at many nodes; the next
+proposition treats finite classes and a continuum of nodes.
+
+\begin{proposition}[Simultaneous finite-class guarantees at many nodes]\label{prop:prelim:manynodes}
+Let $\Hc$ be finite and nonempty, let the loss take values in $[0,1]$, let $\delta\in(0,1)$ and
+$L_\Hc=\log(2\abs\Hc/\delta)$, and let each local sample be i.i.d.\ from its node law, with arbitrary
+dependence between nodes in \textup{(a)} and \textup{(b)}.
+\textup{(a)} \textup{(R1), (R2).} If $\abs V=n$, then with probability at least $1-\delta$,
+$\abs{\eRisk_v(h)-\Risk_v(h)}\le\sqrt{(\log n+L_\Hc)/(2N_v)}$ for all $v\in V$ and $h\in\Hc$.
+\textup{(b)} \textup{(R4), (R5) countable.} If $V$ is countable and $w\colon V\to(0,1]$ has $\sum_vw(v)\le1$,
+then with probability at least $1-\delta$, $\abs{\eRisk_v(h)-\Risk_v(h)}\le\sqrt{(\log(1/w(v))+L_\Hc)/
+(2N_v)}$ for all $v$ and $h$. For $V=\N$ and $w(v)=1/(v(v+1))$ the radius is at most
+$\sqrt{(2\log(v+1)+L_\Hc)/(2N_v)}$, and the event covers all node sets $V_t\subseteq\N$ of a growing
+system at once, whatever the arrival times.
+\textup{(c)} \textup{(R3).} If the count is an $\N$-valued random variable $\mathsf n$ independent of the
+family of samples, \textup{(a)} holds for $V=[\mathsf n]$ with $n$ replaced by $\mathsf n$.
+\textup{(d)} \textup{(R5) continuum.} Let $v_1,\dots,v_n$ be i.i.d.\ from $\nu$ and, given them, let the
+samples at these nodes be independent, each i.i.d.\ of size $m$ from $P_{v_k}$. Put $\bar\Risk(h)=
+\int\Risk_v(h)\,\nu(\dd v)$, $\sigma^2(h)=\Var_\nu(\Risk_v(h))+1/(4m)$ and $D_n(h)=\abs{n^{-1}\sum_k
+\eRisk_{v_k}(h)-\bar\Risk(h)}$. With probability at least $1-\delta$, $D_n(h)\le\sqrt{L_\Hc/(2n)}$ for all
+$h$; with probability at least $1-\delta$, $D_n(h)\le\sqrt{2\sigma^2(h)L_\Hc/n}+2L_\Hc/(3n)$ for all $h$;
+and $\Var(n^{-1}\sum_k\eRisk_{v_k}(h))\ge\Var_\nu(\Risk_v(h))/n$ for every $m$.
+\end{proposition}
+
+\begin{proof}
+By Lemma~\ref{lem:prelim:hoeffding}, $\Prob(\abs{\eRisk_v(h)-\Risk_v(h)}\ge t)\le2e^{-2N_vt^2}$ for fixed
+$v$, $h$. (a) The radius makes this $\delta/(n\abs\Hc)$; the union bound over the $n\abs\Hc$ pairs
+$(v,h)$ needs no independence between nodes. (b) The radius makes it $\delta w(v)/\abs\Hc$, and the
+union bound gives at most $\delta\sum_vw(v)\le\delta$; for $w(v)=1/(v(v+1))$, $\sum_{v\ge1}w(v)=\sum_v(1/v-
+1/(v+1))=1$ and $\log(v(v+1))\le2\log(v+1)$, and the event concerns all $v\in\N$. (c) Given $\{\mathsf n=k\}$
+the samples keep their law by independence, so (a) bounds the conditional failure probability by
+$\delta$; average over $k$. (d) The pairs $(v_k,S_{v_k})$ are i.i.d., so $Y_k=\eRisk_{v_k}(h)$ are i.i.d.\
+in $[0,1]$ with mean $\bar\Risk(h)$; Lemma~\ref{lem:prelim:hoeffding} and the union bound over $\Hc$ give
+the first bound. By the variance decomposition, $\Var(Y_k)=\Var_\nu(\Risk_v(h))+\E\Var(Y_k\mid v_k)$,
+and a mean of $m$ independent $[0,1]$-valued variables has variance at most $1/(4m)$; this gives
+$\Var(Y_k)\le\sigma^2(h)$ and the last claim. Theorem~\ref{thm:prelim:bernstein} for $\pm(Y_k-\bar\Risk(h))
+\le1$ gives $\Prob(\pm\sum_k(Y_k-\bar\Risk(h))\ge t)\le\exp(-t^2/(2(n\sigma^2(h)+t/3)))$, and $t=
+\sqrt{2n\sigma^2(h)L_\Hc}+2L_\Hc/3$ satisfies $t^2\ge2L_\Hc(n\sigma^2(h)+t/3)$, so each of the $2\abs\Hc$
+one-sided events has probability at most $e^{-L_\Hc}=\delta/(2\abs\Hc)$.
+\end{proof}
+
+\begin{proposition}[Pooled versus node-wise learning]\label{prop:prelim:pooled}
+In the setting of Proposition~\ref{prop:prelim:manynodes}(a) let the local samples be independent, $\bar\Risk=\sum_v(N_v/N)
+\Risk_v$, $\Delta_v=\max_\Hc\abs{\Risk_v-\bar\Risk}$ (the \emph{heterogeneity} of node $v$),
+$\varepsilon_v=\sqrt{(\log n+L_\Hc)/(2N_v)}$ and $\bar\varepsilon=\sqrt{L_\Hc/(2N)}$. With probability at
+least $1-\delta$, node-wise ERMs satisfy $\Risk_v(\hat h_v)\le\min_\Hc\Risk_v+2\varepsilon_v$ for all $v$;
+with probability at least $1-\delta$, every pooled ERM $\hat h$ satisfies $\Risk_v(\hat h)\le\min_\Hc
+\Risk_v+2\Delta_v+2\bar\varepsilon$ for all $v$. The term $2\Delta_v$ is attained: for two nodes of equal
+size with labels $1$ and $0$ almost surely and the two constant classifiers under the $0$--$1$ loss,
+$\Delta_v=\frac12$, every pooled ERM has excess risk $1$ at one node, node-wise ERM $0$ at both.
+\end{proposition}
+
+\begin{proof}
+The node-wise bound is Proposition~\ref{prop:prelim:manynodes}(a) with Proposition~\ref{prop:prelim:decomp}. For each
+$h$, $\bar\Risk_N(h)=N^{-1}\sum_vN_v\eRisk_v(h)$ is a mean of $N$ independent $[0,1]$-valued losses with
+mean $\bar\Risk(h)$, so by Lemma~\ref{lem:prelim:hoeffding} and the union bound $\abs{\bar\Risk_N-
+\bar\Risk}\le\bar\varepsilon$ on $\Hc$ with probability at least $1-\delta$; there, for $h_v^*\in
+\argmin_\Hc\Risk_v$, $\Risk_v(\hat h)\le\bar\Risk(\hat h)+\Delta_v\le\bar\Risk_N(\hat h)+\bar\varepsilon+
+\Delta_v\le\bar\Risk_N(h_v^*)+\bar\varepsilon+\Delta_v\le\Risk_v(h_v^*)+2\bar\varepsilon+2\Delta_v$. In the
+example $\bar\Risk\equiv\frac12$, and each classifier has risk $1$ at one node and $0$ at the other.
+\end{proof}
+
+Pooling thus has the smaller bound at $v$ if and only if $\Delta_v<\varepsilon_v-\bar\varepsilon$; for homogeneous
+nodes of equal sizes $\Delta_v=0$ and $\varepsilon_v/\bar\varepsilon=\sqrt{n(1+\log n/L_\Hc)}$.
+
+\begin{example}[Many nodes and a continuum of nodes]\label{ex:prelim:manynodes}
+For the class of Example~\ref{ex:prelim:conjunctions} ($\log\abs\Hc=21.972$), $\delta=0.01$ and
+$N_v=5455$, one node has radius $0.0500$, and by (a) $n=10$, $10^3$, $10^6$ nodes have radii $0.0521$,
+$0.0560$, $0.0614$: a millionfold node count costs a factor $1.23$. By (b) with $w(v)=1/(v(v+1))$, node
+$v=10^6$ has radius $0.0709$. For a continuum of nodes, (d) gives $0.369$, $0.117$, $0.0369$ for $n=10^2$,
+$10^3$, $10^4$ sampled nodes, whatever $m$; with $m=5455$ and $\Var_\nu(\Risk_v(h))=0.01$ the Bernstein
+bound gives $0.0416$ and $0.0092$ for $n=10^3$ and $10^4$, while the standard deviation of the average
+is at least $0.1/\sqrt n$ however large $m$ is: what varies between nodes is learned only from many
+nodes. For $n=100$ nodes of size $5455$, $2\varepsilon_v=0.1081$ and
+$2\bar\varepsilon=0.0100$ in Proposition~\ref{prop:prelim:pooled}: pooling has the smaller bound if and only if
+$\Delta_v<0.0491$.
+\end{example}
+
+\Para{Variation over the count of data-nodes and high dimensionality.} In regime (R1) every result of
+this section applies node by node with $N_v$ in place of $N$, and a guarantee at all $n$ nodes costs an
+additive $\log n$ under the square root (Proposition~\ref{prop:prelim:manynodes}(a));
+\eqref{eq:prelim:vcbound} holds at all nodes with $\log(2n/\delta)$ in place of $\log(2/\delta)$. In
+regime (R2) these radii grow like $\sqrt{\log n}$, as does the maximum of $n$ independent standard
+normal variables \cite[Proposition~2.38(b)]{FF2}; pooling homogeneous nodes divides the estimation term by at
+least $\sqrt n$, and pooling heterogeneous nodes costs $2\Delta_v$ (Proposition~\ref{prop:prelim:pooled}).
+In regime (R3) a count independent of the data enters only through conditioning
+(Proposition~\ref{prop:prelim:manynodes}(c)). In regime (R4) the weights $1/(v(v+1))$ cover a growing
+system at all times at the price $2\log(v+1)$ for the $v$-th node; $n_t$ nodes of size $m$ produce
+$\binom{n_t}2m^2$ candidate record pairs, so a bounded expected number of false links requires a
+false-link level of order $n_t^{-2}m^{-2}$ and of order $\log(n_tm)$ comparison fields
+(Proposition~\ref{prop:prelim:fields}). In regime (R5) countably many nodes are treated as in (R4); from
+a continuum of nodes only sampled nodes are observed, and their average converges at rate
+$\sqrt{\log(2\abs\Hc/\delta)/(2n)}$ whatever the local size, with standard deviation at least
+$(\Var_\nu\Risk_v(h))^{1/2}/\sqrt n$ (Proposition~\ref{prop:prelim:manynodes}(d)). In regime (D1) the
+complexity terms are constants: affine halfspaces in $\R^d$ have VC dimension $d+1$
+(Proposition~\ref{prop:prelim:vcexamples}), \eqref{eq:prelim:vcbound} is of order
+$\sqrt{d\log(eN/d)/N}$, the minimax risk of a Gaussian mean lies between $0.165\,\sigma^2d/N$ and
+$\sigma^2d/N$ (Theorem~\ref{thm:prelim:gaussmean}), and a sub-Gaussian vector deviates by order
+$\sigma\sqrt{d+\log(1/\delta)}$ (Lemma~\ref{lem:prelim:subgvec}); already for $d=2$, e.g.\ time and
+one location coordinate, no total order reduces the nearest-neighbour join to sorting
+(Proposition~\ref{prop:prelim:nnjoin}(b), Corollary~\ref{cor:prelim:combined}(c)). In regime (D2), $d/N\to\gamma\in
+(0,\infty]$, the bound \eqref{eq:prelim:vcbound} for halfspaces tends to $2\sqrt{2\gamma\log(e/\gamma)}>0$
+if $\gamma\le1$ and does not apply if $\gamma>1$, and the minimax risk of the Gaussian mean is at least
+$0.165\,\sigma^2d/N$, whose limit $0.165\,\sigma^2\gamma$ is positive (infinite if $\gamma=\infty$), so consistency
+requires structure such as sparsity or low rank (Theorems~\ref{thm:lenses:nsp}
+and~\ref{thm:highdim:completion}); the matrix Bernstein
+inequality pays only $\log(d_1+d_2)$ (Theorem~\ref{thm:prelim:matrixbernstein}), for conditionally
+independent fields the likelihood ratio $R$ of $L_0$ is determined by $2K$ field weights, an
+agreement and a disagreement weight per field (Example~\ref{ex:prelim:fs}), not by $2^K$ separate
+values, and dynamic time warping of sequences in
+$\R^d$ with a norm as local cost takes $O(d)$ operations for each cell of the recursion
+\eqref{eq:prelim:dtw}. In regime (D3) the unit ball has infinite covering numbers \cite[Proposition~9.5]{FF1}
+and the halfspaces have infinite VC dimension, so no learner has a uniform guarantee over them
+(Corollary~\ref{cor:prelim:nfl}); norm-bounded linear predictors keep Rademacher complexity at most
+$B'R/\sqrt N$ (Corollary~\ref{cor:prelim:margin}), stability bounds
+(Proposition~\ref{prop:prelim:stability}) and finite-class bounds involve no dimension, and means of
+bounded Hilbert-space data concentrate at rate $B/\sqrt N$ (Remark~\ref{rem:prelim:dimprice}).
