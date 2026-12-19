@@ -1,0 +1,26 @@
+#!/bin/bash
+# Assemble and compile the full paper: main.tex -> main.pdf
+set -u
+cd "$(dirname "$0")"
+{
+  echo '% Main file: Deep-Learning and Reinforcement-Learning Foundations for Omni-Intelligence (Formal File IV).'
+  echo '\input{preamble}'
+  echo '\begin{document}'
+  for f in sections/s[0-9][0-9]_*.tex; do s=$(basename "$f" .tex)
+    [ -f "sections/$s.tex" ] && echo "\\input{sections/$s}"
+  done
+  echo '\printbibliography'
+  echo '\end{document}'
+} > main.tex
+pdflatex -interaction=nonstopmode main.tex > /dev/null 2>&1
+biber --quiet main > main.biberlog 2>&1
+pdflatex -interaction=nonstopmode main.tex > /dev/null 2>&1
+pdflatex -interaction=nonstopmode main.tex > /dev/null 2>&1
+echo "=== errors:"; grep -n "^!" main.log | head -20
+echo "=== undefined citations:"; grep -i "citation.*undefined" main.log | sort -u | head -20
+echo "=== undefined references:"; grep -i "reference.*undefined" main.log | sed "s/.*Reference \`\([^']*\)'.*/\1/" | sort -u | head -40
+echo "=== multiply defined labels:"; grep -i "multiply" main.log | head -10
+echo "=== floats too large for the page:"; grep -n "Float too large" main.log | head -10
+echo "=== overfull > 5pt:"; grep -E "Overfull \\\\hbox \(([5-9]|[1-9][0-9]+)\." main.log | head -20
+echo "=== biber:"; grep -iE "WARN|ERROR" main.biberlog | grep -v "Missing mandatory field 'editor'" | head -20
+pdfinfo main.pdf 2>/dev/null | grep Pages
