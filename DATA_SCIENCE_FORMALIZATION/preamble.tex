@@ -58,8 +58,9 @@
 % ---------------------------------------------------------------------
 %  A title is never split and never ends a page: the page may end before it (with up to four
 %  lines of stretch), and its first paragraph keeps at least two lines with it.  A run-in heading
-%  is moved to the next page when its line and the next would not both fit (\Needspace, which
-%  breaks only then; \needspace would also offer TeX a cheap break when there is room).
+%  is moved to the next page unless at least one and a half lines of text would follow it there
+%  (\Needspace, which breaks only then; \needspace would also offer TeX a cheap break when there
+%  is room).
 \makeatletter
 \newcommand{\PartTitle}[2]{%
   \par
@@ -71,7 +72,11 @@
   \nobreak\vskip 8pt plus 2pt minus 2pt\relax\nobreak\@afterheading}
 \newcommand{\Para}[1]{\par
   \ifdim\lastskip<14.5pt\vskip-\lastskip\vskip 14.5pt plus 4pt minus 1pt\relax\fi
-  \if@nobreak\else\Needspace{2\baselineskip}\fi
+  \if@nobreak\else
+    \settowidth{\@tempdima}{\textbf{#1}\ }\@tempcnta\tw@\@tempdimb.5\linewidth
+    \loop\ifdim\@tempdima>\@tempdimb\advance\@tempcnta\@ne\advance\@tempdimb\linewidth\repeat
+    \Needspace{\@tempcnta\baselineskip}%
+  \fi
   \noindent\textbf{#1}}
 \makeatother
 \newcommand{\InPara}[1]{\textbf{#1}}
