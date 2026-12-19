@@ -7,6 +7,7 @@ S="$1"
 [ -f "sections/$S.tex" ] || { echo "no such section file sections/$S.tex"; exit 2; }
 cat > "_test_$S.tex" <<TEX
 \\input{preamble}
+\\IfFileExists{bib/$S.bib}{\\addbibresource{bib/$S.bib}}{}
 \\begin{document}
 \\input{sections/$S}
 \\printbibliography

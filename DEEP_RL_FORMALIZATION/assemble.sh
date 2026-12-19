@@ -5,6 +5,7 @@ cd "$(dirname "$0")"
 {
   echo '% Main file: Deep-Learning and Reinforcement-Learning Foundations for Omni-Intelligence (Formal File IV).'
   echo '\input{preamble}'
+  for b in bib/*.bib; do [ -f "$b" ] && echo "\\addbibresource{$b}"; done
   echo '\begin{document}'
   for f in sections/s[0-9][0-9]_*.tex; do s=$(basename "$f" .tex)
     [ -f "sections/$s.tex" ] && echo "\\input{sections/$s}"
