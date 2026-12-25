@@ -65,7 +65,9 @@ some.''}~\cite[p.~6]{FP}; the propositions of this section supply such proofs fo
 The passages on navigation through observables, on the trade-off between movement and observation
 capacity and on observing beyond the plain are quoted in Sections~\ref{sec:arch}, \ref{sec:walk}
 and~\ref{sec:polexp}; Table~\ref{tab:omni:passages} lists every passage of \FP{} on omni-observance
-together with the statement that formalizes it.
+together with the statement that formalizes it, and the passages that name other routes, from the new
+reinforcement learning algorithm of p.~4 to the deployment from the virtual to the real world of p.~16, are
+assigned to the routes that answer them in \thesection.22.
 
 \FF{} formalized the last problem in its Section~11: the OAGSI interaction model
 \cite[Definition~11.10]{FF}, the information gain, omni-observance, asymptotic optimality in mean and
@@ -81,8 +83,9 @@ left open the existence and computability of OAGSI policies \cite[Problem~11.48]
 agents (Definition~\ref{def:omni:deepagent}) along routes (Definition~\ref{def:omni:route}) that start,
 as \cite[p.~26]{FP} asks, from existing theories in artificial intelligence: information budgets for
 parametric, network and nonparametric worlds, where $H(w)=\infty$; omni-observance for almost every
-world under arbitrary priors; rates for threshold exploration and a matching lower bound; Thompson
-sampling and information-directed sampling with omni-observance and regret $\sqrt T$; a computable
+world under arbitrary priors; rates for threshold exploration and a lower bound of the same order; Thompson
+sampling and information-directed sampling with omni-observance and regret $\sqrt T$ (Bayesian regret,
+countable static classes on $K$ lenses, $H(w)<\infty$); a computable
 OAGSI agent with an exact recurrent belief state for finite static classes; amortized predictors;
 frequentist analogues in linear worlds and through the decision-estimation coefficient; lower bounds
 in the node count and the dimension; the price of omni-observance in reward; the absence of uniform
@@ -159,7 +162,6 @@ Theorem~11.31 & an OAGSI policy for static classes with $H(w)<\infty$, without r
 Theorem~11.33, Corollary~11.34 & diagonalization: no computable policy is asymptotically optimal in mean on all computable deterministic environments & Lemma~\ref{lem:omni:computable}, Corollary~\ref{cor:omni:nodeep}\\
 Theorem~11.35 & omni-observance at exploration times in history-dependent worlds & Theorem~\ref{thm:omni:threshold}\\
 Proposition~11.50 & threshold exploration: uniform omni-observance, exploration count $H(w)/(\kappa\eta_T)$ & Theorems~\ref{thm:omni:threshold}, \ref{thm:omni:ts}\\
-\hline
 Problem~11.48 & existence and computability of OAGSI policies (open) & Problem~\ref{prob:omni:oagsi}(a), (b)\\
 Problem~11.53 & minimax rates in $H(w)$, $n$, $d_v$, $\eta$ (open) & Proposition~\ref{prop:omni:budgetlower}; Problem~\ref{prob:omni:minimax}\\
 Problem~11.54 & continuum limit, non-atomic priors (open) & Theorems~\ref{thm:omni:entropy}, \ref{thm:omni:doob}; Proposition~\ref{prop:omni:norate}\\
@@ -182,7 +184,8 @@ here verbatim; this section does not claim to fulfill it.
 The first script of the chain, \emph{``Artificial General Super Intelligence I (Marcus
 Hutters)''}~\cite[p.~28]{FP}, is read as Hutter's universal artificial intelligence
 \cite{Hutter2005,Hutter2024}, following \cite[Remark~13.4]{FF}; the chain $S_0,\dots,S_{27}$ is that of
-\cite[Definition~13.3]{FF}, and the place of the deep-learning material in it is the subject of
+\cite[Definition~13.3]{FF}, which with a coverage map $\mathsf C$ is a script-coverage plan $((S_k),\mathsf C)$ in the sense
+of \cite[Definition~13.1]{FF}, and the place of the deep-learning material in it is the subject of
 Section~\ref{sec:cover}. The universal agents of $S_0$ are the spine of this section, and every route
 below departs from them at an identified point.
 \end{remark}
@@ -196,8 +199,10 @@ below); the conjunction is the problem.
 \end{remark}
 
 \Para{\thesection.2. Deep agents, frequentist omni-observance and routes.} A deep agent replaces
-the four ingredients of the Bayes agent of \cite[Definition~11.2]{FF}, the mixture, its posterior, the
-information gain and the expectimax planner, by learned or computed substitutes. The history has a
+the four ingredients of the Bayes agent of \cite[Definition~11.2]{FF}, built on the histories, chronological
+semimeasures, policies and values of \cite[Definition~11.1]{FF}, by learned or computed substitutes: the
+mixture, its posterior, the information gain and the expectimax planner, which is dynamic programming on the
+history tree \cite[Proposition~11.4]{FF}. The history has a
 variable number of nodes and observations of arbitrary dimension, so the first ingredient is an encoder
 of variable node count; the encoders of Sections~\ref{sec:cross} and~\ref{sec:sets} (recurrent and
 convolutional encoders, networks on sets and graphs that are invariant under the relabeling of
@@ -205,21 +210,21 @@ nodes) are the intended instances.
 
 \begin{definition}[Deep omni-observant agent]\label{def:omni:deepagent}
 A \emph{deep omni-observant agent} on an OAGSI interaction model (Notation~\ref{not:omni:model}) is a
-tuple $\mathfrak A=(E,q,\hat J,\mathfrak P,X)$ of the following measurable objects.
+tuple $\mathfrak A=(\mathfrak E,q,\hat J,\mathfrak P,\mathfrak X)$ of the following measurable objects.
 \begin{itemize}
-\item[(a)] A \emph{history encoder}: maps $E_t\colon\mathcal H_{t-1}\to\Zc$, $t\in\N$, into a Polish
+\item[(a)] A \emph{history encoder}: maps $\mathfrak E_t\colon\mathcal H_{t-1}\to\Zc$, $t\in\N$, into a Polish
 \emph{state space} $\Zc$, for instance $\R^{d_z}$, defined for every node set $V_t$ and every
-observation space $\Ob_\lambda$ of the model; $z_t=E_t(h_{<t})$ is the state.
+observation space $\Ob_\lambda$ of the model; $z_t=\mathfrak E_t(h_{<t})$ is the state.
 \item[(b)] A \emph{predictive head}: a Markov kernel $q$ from $\Zc\times\Ac$ to $\mathcal E$ with
 $q(\Ob_\lambda\times[0,1]\mid z,(\lambda,m))=1$; we write $q_t(\dd e\mid h_{<t},a)=q(\dd e\mid z_t,a)$.
 \item[(c)] An \emph{information-gain estimator}: a measurable map $\hat J\colon\Zc\times\Ac\to[0,\infty]$,
 with $\hat J_t(a)=\hat J(z_t,a)$.
 \item[(d)] A \emph{planner}: a Markov kernel $\mathfrak P$ from $\Zc$ to $\Ac$, the exploiting law.
-\item[(e)] An \emph{exploration rule}: Markov kernels $X_t$ from $\Zc$ to $\Ac$ with
-$X_t(\Ac_t\mid z)=1$, built from $\hat J$ and $\mathfrak P$ (for instance by the threshold rule of
+\item[(e)] An \emph{exploration rule}: Markov kernels $\mathfrak X_t$ from $\Zc$ to $\Ac$ with
+$\mathfrak X_t(\Ac_t\mid z)=1$, built from $\hat J$ and $\mathfrak P$ (for instance by the threshold rule of
 Algorithm~\ref{alg:omni:threshold}).
 \end{itemize}
-The policy of $\mathfrak A$ is $\pi_t(\cdot\mid h_{<t})=X_t(\cdot\mid E_t(h_{<t}))$. The agent is
+The policy of $\mathfrak A$ is $\pi_t(\cdot\mid h_{<t})=\mathfrak X_t(\cdot\mid\mathfrak E_t(h_{<t}))$. The agent is
 \emph{Bayesian} for $(\Mc,w)$ if $q_t=\xi_t$ and $\hat J_t=\IG_t$. It is evaluated against
 \cite[Definition~11.14]{FF} with $q_t$ in place of $\xi_t$: $\mathfrak A$ is \emph{(uniformly)
 omni-observant} on $\Mc$ if, for every $\mu\in\Mc$ and every $a\in\Ac$ (uniformly over $a\in\Ac_t$),
@@ -229,11 +234,13 @@ $\TV(q_t(\cdot\mid h_{<t},a),\mu_t(\cdot\mid h_{<t},a))\to0$, $\Prob^\pi_\mu$-a.
 
 When $q_t\ne\xi_t$ the agent is judged by its own predictions, not by those of a Bayes mixture it
 does not compute; asymptotic optimality in mean concerns $\pi$ alone and is used verbatim. A state space
-of fixed dimension $d_z$ must absorb a growing count $n_t$ and observations of dimension $d_v$; whether
-this costs anything is the question of Proposition~\ref{prop:omni:exactrnn} below for finite classes, and
-it is answered negatively there: the exact Bayes mixture of a class of $m$ environments needs a state of
-dimension $m$, whatever $n_t$ and $d_v$. The definitions of \FF{} use a prior; the frequentist version
-uses none.
+of fixed dimension $d_z$ must absorb a growing count $n_t$ and observations of dimension $d_v$; for finite
+classes Proposition~\ref{prop:omni:exactrnn} below shows that this costs nothing: the exact Bayes mixture of
+a class of $m$ static environments is carried by a state of dimension $m$ (Proposition~\ref{prop:omni:exactrnn}(a),
+finite alphabets; with densities the same recursion holds, Remark~\ref{rem:omni:ensemble}), whatever $n_t$
+and $d_v$. No lower bound on the dimension is claimed: for $m$ Bernoulli worlds on one lens the numbers of
+plays and of ones carry the posterior for every $m$. The definitions of \FF{} use a prior; the frequentist
+version uses none.
 
 \begin{definition}[Frequentist omni-observance]\label{def:omni:freq}
 Let $\Mc$ be a class of environments on an OAGSI interaction model, $\pi$ a policy, and $(q_t)$ a
@@ -362,8 +369,11 @@ The guarantee of Algorithm~\ref{alg:omni:bayesrnn} is Proposition~\ref{prop:omni
 step the normalized state is the exact posterior and the readout is the exact predictive.
 
 \Para{\thesection.4. Route A: the universal agent deepened.} Hutter's agent mixes a countable class
-with a prior of finite or infinite entropy; the universal prior has $H(w)=\infty$
-\cite[Remark~11.18]{FF}, and so has every non-atomic prior on a continuous class. The budget
+with a prior of finite or infinite entropy; the universal prior $2^{-K(\nu)}$, of total mass at most $1$ by Kraft's
+inequality \cite[Lemma~11.3]{FF}, has $H(w)=\infty$ \cite[Remark~11.18]{FF}, and so has every non-atomic prior on a
+continuous class. Whatever the entropy, the mixture merges with every world of the class along the agent's own
+actions \cite[Theorem~11.6, Corollary~11.7]{FF}, for the whole future when $\xi$ is a measure \cite[Remark~11.9]{FF},
+and only along them \cite[Example~11.8]{FF}. The budget
 \cite[Theorem~11.19]{FF}, which drives every result of \FF{} on exploration, is then void. For classes
 parametrized by the weights of a network the budget is restored, with the order of the redundancy of
 parametric models. Let $\Theta=[-B,B]^{\Params}$ with the norm $\norm\cdot_\infty$, and let
@@ -514,9 +524,11 @@ infinite $H(w)$ of continuous classes \cite[Remark~11.18]{FF} by a finite budget
 linear in the number of parameters, not in the dimension of the data. (ii) Route A in the literature: the
 known properties of AIXI are collected in \cite[Remark~11.5]{FF}; Bayes mixtures are self-optimizing in
 self-optimizable classes \cite{Hutter2002}; AIXI is not computable, and its place in the arithmetical
-hierarchy is determined in \cite{Leike2015computability}; asymptotic optimality in mean is attainable in
-countable classes \cite{LattimoreHutter2011}, whereas Bayes-optimal agents can fail it and bad universal
-priors exist \cite{Orseau2010,Orseau2013,LeikeHutter2015}. MC-AIXI-CTW \cite{Veness2011} approximates AIXI
+hierarchy is determined in \cite{Leike2015computability}; on the computable deterministic environments no policy
+is strongly asymptotically optimal, and weakly asymptotically optimal ones exist for suitable discounts
+\cite{LattimoreHutter2011}; Thompson sampling is asymptotically optimal in mean in countable classes
+\cite{Leike2016}, whereas Bayes-optimal agents need not be asymptotically optimal \cite{Orseau2010,Orseau2013},
+and bad universal priors exist \cite{LeikeHutter2015}. MC-AIXI-CTW \cite{Veness2011} approximates AIXI
 with an action-conditional context-tree-weighting model, whose redundancy for tree sources with $\abs S$
 leaves grows like $\abs S\log T$ \cite{Willems1995}, and with Monte Carlo planning; its main evidence is
 empirical, as reported there.
@@ -542,7 +554,7 @@ $I(\tilde\theta;h_{1:T})\le\frac{\Params}2\ln(1+4R^2LT/\Params)+2\Params$;
 parameters $\theta_v\in\R^{d_v}$ whose joint parameter lies in a ball of radius $R$, (b) applies with
 $\Params=\sum_{v\le n}d_v$, and for a random count
 $\mathsf n\sim\pi_{\mathsf n}$, worlds with $\mathsf n$ nodes answering the lenses of the nodes
-$v>\mathsf n$ with a void observation, and balls of radius $R$ in $\R^{\Params_{\mathsf n}}$,
+$v>\mathsf n$ with a void observation (the count is modelled inside the class, \cite[Remark~11.11]{FF}), and balls of radius $R$ in $\R^{\Params_{\mathsf n}}$,
 $\Params_{\mathsf n}=\sum_{v\le\mathsf n}d_v$, the information about $(\mathsf n,\tilde\theta)$ is at most
 $H(\pi_{\mathsf n})+\E\big[\frac{\Params_{\mathsf n}}2\ln(1+4R^2LT/\Params_{\mathsf n})+2\Params_{\mathsf n}\big]$;
 \item[(d)] (D3) if $\KL(\nu_{\theta,\lambda}\Vert\nu_{\theta',\lambda})\le Ld(\theta,\theta')^2$ for all $\lambda$ and
@@ -632,9 +644,12 @@ the sum being exchanged with the expectation by dominated convergence, and the i
 the bounded measurable function $\psi\cdot\nu_{\cdot,\lambda}(\varphi_k)$ gives the claim.
 
 \emph{Step 2: the law of the lens is asymptotically observed.} Let $\mathcal A$ be a countable algebra generating
-the Borel sets of $\Ob_\lambda$. By Step 1 and the strong law of large numbers, applied for every $\theta$ and
+the Borel sets of $\Ob_\lambda$. By Step 1 and the strong law of large numbers for the independent indicators
+$1_C(o_{\tau_j})$ \cite[Lemma~11.29]{FF}, applied for every $\theta$ and
 integrated over $w$, for every $C\in\mathcal A$ the averages $J^{-1}\sum_{j\le J}1_C(o_{\tau_j})$ converge a.s.\ to
-$\nu_{\tilde\theta,\lambda}(C)$. They are $\Fc_\infty$-measurable, so $\nu_{\tilde\theta,\lambda}(C)$ coincides a.s.\ with an
+$\nu_{\tilde\theta,\lambda}(C)$; likewise, by Varadarajan's theorem \cite[Theorem~7.10]{FF} on the separable
+space $\Ob_\lambda$, the empirical laws of the stack converge weakly to $\nu_{\tilde\theta,\lambda}$, a.s. The averages are
+$\Fc_\infty$-measurable, so $\nu_{\tilde\theta,\lambda}(C)$ coincides a.s.\ with an
 $\Fc_\infty$-measurable variable, and Lévy's upward theorem \cite{Williams1991} gives
 $\xi_t(C\mid\lambda)=\E[\nu_{\tilde\theta,\lambda}(C)\mid\Fc_{t-1}]\to\nu_{\tilde\theta,\lambda}(C)$ a.s., for all $C\in\mathcal A$ at
 once.
@@ -696,7 +711,7 @@ policy.
 \begin{algorithm}[htbp]
 \caption{Threshold exploration.}\label{alg:omni:threshold}
 \KwIn{a countable class $\Mc$ with prior $w$, $H(w)<\infty$; countable action sets $\Ac_t$ with fixed
-enumerations; $\kappa\in(0,1)$; thresholds $\eta_t\downarrow0$; a base policy $\pi^b$.}
+enumerations; $\kappa\in(0,1)$; thresholds $\eta_t>0$, $\eta_t\downarrow0$; a base policy $\pi^b$.}
 \For{$t=1,2,\dots$}{
 $S_t\leftarrow\sup_{a\in\Ac_t}\IG_t(a)$, computed from the posterior $w_t$\;
 \eIf{$S_t>\eta_t$}{
@@ -721,7 +736,7 @@ $\Lambda_t$ is infinite.
 
 \begin{theorem}[Rates for threshold exploration]\label{thm:omni:threshold}
 Let the environments of the countable class $\Mc$ be arbitrary (history-dependent), the action sets
-$\Ac_t$ countable (they may grow, as in \textup{(R4)}), $H(w)<\infty$, $\eta_t\downarrow0$ deterministic and
+$\Ac_t$ countable (they may grow, as in \textup{(R4)}), $H(w)<\infty$, $\eta_t\downarrow0$ deterministic and positive,
 $\kappa\in(0,1)$, and let $\pi$ be Algorithm~\ref{alg:omni:threshold}. Let $\mu\in\Mc$.
 \begin{itemize}
 \item[(a)] \textup{(\FF)} $\pi$ is uniformly omni-observant: $\sup_{a\in\Ac_t}\TV(\xi_t(\cdot\mid
@@ -744,9 +759,9 @@ $\Fc_{t-1}$-measurable $X$ (with $0\cdot\infty=0$), and $\Prob_\mu(Y_t=0)=0$. \e
 process $X_t=1/Y_t$ is a nonnegative $\Prob_\mu$-supermartingale with respect to $(\Fc_{t-1})$ and $X_1=1$:
 $Y$ is a nonnegative $\Prob_\xi$-martingale, so $Y_{t+1}=0$ $\Prob_\xi$-a.s.\ on $\{Y_t=0\}$, and for
 $A\in\Fc_{t-1}$,
-$\E_\mu[1_AX_{t+1}]=\Prob_\xi(A\cap\{Y_{t+1}>0\})\le\Prob_\xi(A\cap\{Y_t>0\})=\E_\mu[1_AX_t]$. For $b>0$, $n\in\N$
-and the bounded stopping time $\sigma=\min\{t\le n:X_t\ge b\}\wedge n$, optional stopping \cite{Williams1991}
-gives $b\,\Prob_\mu(\max_{t\le n}X_t\ge b)\le\E_\mu X_\sigma\le\E_\mu X_1=1$; letting $n\to\infty$ with $b=w_\mu/c$,
+$\E_\mu[1_AX_{t+1}]=\Prob_\xi(A\cap\{Y_{t+1}>0\})\le\Prob_\xi(A\cap\{Y_t>0\})=\E_\mu[1_AX_t]$. For $b>0$, $T'\in\N$
+and the bounded stopping time $\sigma=\min\{t\le T':X_t\ge b\}\wedge T'$, optional stopping \cite{Williams1991}
+gives $b\,\Prob_\mu(\max_{t\le T'}X_t\ge b)\le\E_\mu X_\sigma\le\E_\mu X_1=1$; letting $T'\to\infty$ with $b=w_\mu/c$,
 \begin{equation}\label{eq:omni:ville}
 \Prob_\mu\big(w_t(\mu)\le c\text{ for some }t\big)\le c/w_\mu.
 \end{equation}
@@ -762,7 +777,9 @@ every $c>0$, so $B_\varepsilon<\infty$ a.s.\ for every $\varepsilon=1/j$, $j\in\
 $\Delta_t=\sup_{\lambda\in\Lambda_t}\TV(\xi_t(\cdot\mid\lambda),\mu_\lambda)$. Since rewards lie in $[0,1]$,
 $\abs{\bar R_t(\lambda)-R_\mu(\lambda)}\le\Delta_t$, so at a time with $S_t\le\eta_t$ the base policy has
 $R_\mu(\lambda_t)\ge\bar R_t(\lambda_t)-\Delta_t\ge\sup_\lambda\bar R_t(\lambda)-\delta_t-\Delta_t\ge\sup_\lambda R_\mu(\lambda)-\delta_t-2\Delta_t$,
-and $2\Delta_t\le\sqrt{2\eta_t/w_t(\mu)}$ by \eqref{eq:omni:tvig}. By Jensen's inequality,
+and $2\Delta_t\le\sqrt{2\eta_t/w_t(\mu)}$ by \eqref{eq:omni:tvig}; for the mean rewards the same bound follows from
+\cite[Lemma~11.21]{FF} with $\varphi=\rho(\lambda,\cdot)-\frac12$, keeping the term $\nu=\mu$ of the posterior variance. By
+Jensen's inequality,
 $\E_\mu w_t(\mu)^{-1/2}\le(\E_\mu w_t(\mu)^{-1})^{1/2}=(\Prob_\xi(Y_t>0)/w_\mu)^{1/2}\le w_\mu^{-1/2}$. The number
 $N_T$ of exploration times $t\le T$ satisfies $N_T\le(\kappa\eta_T)^{-1}\sum_{t\le T}\IG_t(\lambda_t)$, since
 $\IG_t(\lambda_t)\ge\kappa S_t>\kappa\eta_t\ge\kappa\eta_T$ there, so $\E_\mu N_T\le H(w)/(\kappa\eta_Tw_\mu)$ as in (b),
@@ -783,10 +800,10 @@ In the erasure class let $\eta\in(0,\frac{\ln2}2]$ and $\alpha=2\eta/\ln2$. Then
 environment $\theta$ of the class,
 \[\E^\pi_\theta\#\{t:S_t>\eta\}\ge\frac k\alpha=\frac{H(w)}{2\eta},\]
 with equality for the policy that always plays a lens whose bit has not been revealed. Together with
-\cite[Corollary~11.20]{FF}, which gives $\E_\xi\#\{t:S_t>\eta\}\le H(w)/\eta$ for every class and every policy
-that plays an action with $\IG_t(a)=S_t$ whenever $S_t>\eta$, the worst case over static classes of entropy
-$H(w)=k\ln2$ of the least expected number of steps before the completion criterion holds lies between
-$H(w)/(2\eta)$ and $H(w)/\eta$; it is linear in $\sum_vd_v$.
+\cite[Corollary~11.20]{FF}, which gives $\E_\xi\#\{t:S_t>\eta\}\le H(w)/(\kappa\eta)$ for every static class, every
+$\kappa\in(0,1]$ and every policy that plays an action with $\IG_t(a)\ge\kappa S_t$ whenever $S_t>\eta$, the worst case
+over static classes of entropy $H(w)=k\ln2$ of the infimum over policies of the expected number of steps before
+the completion criterion holds lies between $H(w)/(2\eta)$ and $H(w)/\eta$; it is linear in $\sum_vd_v$.
 \end{proposition}
 
 \begin{proof}
@@ -796,8 +813,8 @@ information of an erasure channel, $\ln2-(1-\alpha)\ln2=\alpha\ln2=2\eta>\eta$, 
 revealed bit is $0$. Let $R_t$ be the number of bits revealed by time $t$ and $\tau=\min\{t:R_t=k\}$; then
 $\#\{t:S_t>\eta\}=\tau$. The increments of $R$ are $0$ or $1$, and
 $p_t=\Prob_\theta(R_t-R_{t-1}=1\mid\Fc_{t-1})\le\alpha$, whatever the policy and $\theta$. If $\E_\theta\tau=\infty$ there is
-nothing to prove; otherwise optional stopping for the martingale $R_t-\sum_{s\le t}p_s$ at $\tau\wedge n$ gives
-$\E_\theta R_{\tau\wedge n}=\E_\theta\sum_{s\le\tau\wedge n}p_s\le\alpha\E_\theta\tau$, and $n\to\infty$ gives $k\le\alpha\E_\theta\tau$. For the
+nothing to prove; otherwise optional stopping for the martingale $R_t-\sum_{s\le t}p_s$ at $\tau\wedge N$, $N\in\N$, gives
+$\E_\theta R_{\tau\wedge N}=\E_\theta\sum_{s\le\tau\wedge N}p_s\le\alpha\E_\theta\tau$, and $N\to\infty$ gives $k\le\alpha\E_\theta\tau$. For the
 stated policy $\tau$ is a sum of $k$ independent geometric waiting times of mean $1/\alpha$. The last
 statement is the combination of the two bounds.
 \end{proof}
@@ -885,7 +902,7 @@ posterior law of the optimal lens, $R^*_t=\sum_\nu w_t(\nu)R_\nu(\lambda^*(\nu))
 $d_t(\lambda)=R^*_t-\bar R_t(\lambda)$, which is nonnegative since $R_\nu(\lambda^*(\nu))\ge R_\nu(\lambda)$ for every $\nu$. The
 \emph{Bayesian regret} is $\BReg_T=\E_\xi\sum_{t\le T}(R_{\tilde\nu}(\lambda^*(\tilde\nu))-R_{\tilde\nu}(\lambda_t))$ and the
 regret in the world $\mu$ is $\Reg_T=\sum_{t\le T}(R_\mu(\lambda^*(\mu))-R_\mu(\lambda_t))$, so that
-$\BReg_T=\sum_\nu w_\nu\E_\nu\Reg_T$ as in Definition~\ref{def:polexp:lensbandit}. For a probability vector $q$ on
+$\BReg_T=\sum_\nu w_\nu\E_\nu\Reg_T$ as in Section~\ref{sec:polexp}. For a probability vector $q$ on
 $\Lambda$ put
 \begin{equation}\label{eq:omni:idsratio}
 \Delta_t(q)=\sum_\lambda q(\lambda)\,d_t(\lambda),\qquad g_t(q)=\sum_\lambda q(\lambda)\IG_t(\lambda),\qquad
@@ -944,8 +961,8 @@ optimal. By the convexity of the divergence in its first argument,
 $\alpha_t(i)\KL(\xi^i_{t,a}\Vert\xi_t(\cdot\mid a))\le\sum_{\nu:\lambda^*(\nu)=i}w_t(\nu)\KL(\nu_a\Vert\xi_t(\cdot\mid a))$, and
 summing over $i$ gives $\sum_i\alpha_t(i)\KL(\xi^i_{t,a}\Vert\xi_t(\cdot\mid a))\le\IG_t(a)$. Hence the information about
 the optimal lens of posterior sampling at the posterior $w_t$, the quantity $I_t$ of
-Definition~\ref{def:polexp:inforatio} with $\pi_t=\alpha_t$, is at most $g_t(\alpha_t)$, and $\Delta_t(\alpha_t)$ is the
-conditional expected regret $\Delta_t$ of that definition. The proof of Proposition~\ref{prop:polexp:tsratio} uses
+Theorem~\ref{thm:polexp:inforatio} with $\pi_t=\alpha_t$, is at most $g_t(\alpha_t)$, and $\Delta_t(\alpha_t)$ is the
+conditional expected regret $\Delta_t$ of that theorem. The proof of Proposition~\ref{prop:polexp:tsratio} uses
 only the posterior $w_t$ and gives $\Delta_t(\alpha_t)^2\le\frac K2I_t$. Thus $\Delta_t(\alpha_t)^2\le\frac K2g_t(\alpha_t)$, which
 is $\Psi_t(\alpha_t)\le K/2$, also when $g_t(\alpha_t)=0$, for then $\Delta_t(\alpha_t)=0$.
 
@@ -977,7 +994,12 @@ sum is the budget of \FF, which also controls omni-observance through \eqref{eq:
 of a world drawn from the posterior, $\pi_t=\alpha_t$; Section~\ref{sec:polexp} bounds its information ratio
 (Theorem~\ref{thm:polexp:inforatio}, Proposition~\ref{prop:polexp:tsratio}). In the OAGSI model it is the natural
 exploiting component. By itself it is not omni-observant, since it never plays a lens that is optimal in no world
-of positive posterior weight; threshold exploration repairs this at a cost that the budget controls.
+of positive posterior weight, and merging holds only along the lenses played \cite[Example~11.8]{FF}; threshold
+exploration repairs this at a cost that the budget controls. Interleaving the two is the candidate of
+\cite[Remark~11.49]{FF}; Algorithm~\ref{alg:omni:ts} realizes it for countable static classes on $K$ lenses with
+one-step posterior sampling, and Theorem~\ref{thm:omni:ts}(b) proves uniform omni-observance and a Bayesian regret
+bound, not asymptotic optimality in mean \cite[Remark~11.52]{FF}, which coins in place of the threshold give
+(Theorem~\ref{thm:omni:tsrate}(c)).
 
 \Para{Thompson sampling with threshold exploration.} When the largest information gain exceeds the threshold
 the agent explores; otherwise it samples a world from its posterior and plays the optimal lens of the sample.
@@ -985,7 +1007,7 @@ the agent explores; otherwise it samples a world from its posterior and plays th
 \begin{algorithm}[htbp]
 \caption{Thompson sampling with threshold exploration.}\label{alg:omni:ts}
 \KwIn{a countable static class $\Mc$ on the lenses $1,\dots,K$ with prior $w$, $H(w)<\infty$; $\kappa\in(0,1)$;
-deterministic thresholds $\eta_t\downarrow0$.}
+deterministic thresholds $\eta_t>0$, $\eta_t\downarrow0$.}
 \For{$t=1,2,\dots$}{
 $S_t\leftarrow\max_{\lambda\le K}\IG_t(\lambda)$, computed from the posterior $w_t$\;
 \eIf{$S_t>\eta_t$}{
@@ -1093,7 +1115,7 @@ $\theta$.
 \begin{proof}
 (a) \cite[Theorem~11.27(a)]{FF} with $H(\pi_{\mathsf n})=0$ gives the bound on $H(w)$, and Theorem~\ref{thm:omni:ts}(b)
 with $H(\alpha_1)\le\ln K\le\ln(nk_0)$ and $K\le nk_0$ gives the rest. (b) \cite[Theorem~11.27(b)]{FF} gives the bound on
-$H(w)$; the class is static and countable, the lens sets $\Lambda_t=\bigsqcup_{v\in V_t}\Lambda^{(v)}$ are finite, and
+$H(w)$, the count being modelled inside the class \cite[Remark~11.11]{FF}; the class is static and countable, the lens sets $\Lambda_t=\bigsqcup_{v\in V_t}\Lambda^{(v)}$ are finite, and
 Theorem~\ref{thm:omni:threshold}(a),(c) applies.
 \end{proof}
 
@@ -1103,7 +1125,8 @@ $2.302\times10^4$: a Bayesian regret of at most $0.191$ per step, of which the e
 omni-observance is the larger part. A slower decrease of $\eta_t$ lowers that part and delays omni-observance, since
 the count of steps with a large prediction error in Theorem~\ref{thm:omni:threshold}(b) grows with
 $t_0(x)=\#\{t:\eta_t>x\}$. For the zeta prior with $s=3$, $d=10$, $C=2$ and $\varepsilon=0.01$,
-$H(\pi_{\mathsf n})=\ln\zeta(3)-3\zeta'(3)/\zeta(3)=0.6785$, $\zeta(2)/\zeta(3)=1.3684$ and $H(w)\le73.18$: an unknown number
+$H(\pi_{\mathsf n})=\ln\zeta(3)-3\zeta'(3)/\zeta(3)=0.6785$, the value of about $0.68$ nats of \cite[Remark~11.28(i)]{FF},
+$\zeta(2)/\zeta(3)=1.3684$ and $H(w)\le73.18$: an unknown number
 of nodes costs less than one nat beyond the expected dimension term.
 
 \Para{\thesection.10. Omni-observance with a rate.} Threshold exploration explores as long as some lens is
@@ -1136,8 +1159,10 @@ $w_{t+1}\leftarrow{}$the posterior given $h_{1:t}$ $\square$\;
 Here $S_t=\max_{\lambda\le K}\IG_t(\lambda)$; a lens with $\IG_t(\lambda)\ge\kappa S_t-\eta_t$ exists, a maximizer, and the first
 such lens is $\Fc_{t-1}$-measurable by \cite[Remark~11.15]{FF}. Given $\Fc_{t-1}$ the lens $\lambda_t$ has the law
 $\pi_t=(1-\varepsilon_t)\alpha_t+\varepsilon_t\delta_{\lambda^{\mathrm{ig}}_t}$. We use the notation of
-Definition~\ref{def:polexp:inforatio}, with $\lambda^*(\nu)$ in place of the smallest optimal lens written there,
-and write $\E_\xi$ for the expectation under the Bayesian law.
+Theorem~\ref{thm:polexp:inforatio} and Proposition~\ref{prop:polexp:tsratio} (the posterior law $\alpha_t$ of the optimal
+lens, the predictive laws $\xi_{t,a}$ and $\xi^i_{t,a}$ of lens $a$, their mean rewards $m_t(a)$ and $m^i_t(a)$, the
+conditional expected regret $\Delta_t$ and the information $I_t$ about the optimal lens), with $\lambda^*(\nu)$ for the
+smallest optimal lens of $\nu$, and write $\E_\xi$ for the expectation under the Bayesian law.
 
 \begin{theorem}[Posterior sampling with information-greedy coins]\label{thm:omni:tsrate}
 Let $\Mc$ be a countable class of static worlds on the lenses $1,\dots,K$ with rewards in $[0,1]$ and prior $w$,
@@ -1193,7 +1218,8 @@ $\Prob_\xi(C_1=c_1,\dots,C_t=c_t)=\prod_{s\le t}\varepsilon_s^{c_s}(1-\varepsilo
 the second Borel--Cantelli lemma $C_t=1$ for infinitely many $t$, $\Prob_\xi$-a.s. At such times
 $\IG_t(\lambda_t)\ge\kappa S_t-\eta_t$, so they are exploration times in the sense of \cite[Theorem~11.22(iv)]{FF}; the
 class is static, every lens is available from time $1$, and $H(w)<\infty$. Hence \cite[Theorem~11.22]{FF} gives
-uniform omni-observance, and \cite[Corollary~11.23(a)]{FF}, applied to the class parametrized by itself, gives
+uniform omni-observance at all times, not only at exploration times, as can fail for history-dependent classes
+\cite[Example~11.36]{FF}, and \cite[Corollary~11.23(a)]{FF}, applied to the class parametrized by itself, gives
 $w_t(\Mc_\mu)\to1$, $\Prob_\mu$-a.s. For $\nu\in\Mc_\mu$, $R_\nu=R_\mu$ and $\lambda^*(\nu)=\lambda^*(\mu)$. Under $\Prob_\mu$ the
 lens $\lambda_k$ has the conditional law $\pi_k$ given $\Fc_{k-1}$, so with $R^*_\mu=\max_\lambda R_\mu(\lambda)$,
 \begin{align*}
@@ -1262,7 +1288,7 @@ $\varepsilon_t\ge1/(4\sqrt t)$, so that $\sum_t\varepsilon_t=\infty$. (b) By Pro
 $w_t$ is rational and computed exactly by finitely many rational operations per step; on the $\Prob_\xi$-null
 histories at which the normalizer vanishes we keep $w_{t+1}=w_t$, a computable convention. The mean rewards
 $R_\nu(\lambda)=\sum_o\rho(\lambda,o)\nu_\lambda(o)$ are rational, so $\lambda^*(\nu^j)$ and $\alpha_t$ are computed exactly.
-$\IG_t(\lambda)=\sum_jw_t(j)\sum_o\nu^j_\lambda(o)\ln(\nu^j_\lambda(o)/\xi_{t,\lambda}(o))$, the terms with $\nu^j_\lambda(o)=0$ omitted, is a finite
+$\IG_t(\lambda)=\sum_jw_t(j)\sum_o\nu^j_\lambda(o)\ln(\nu^j_\lambda(o)/\xi_{t,\lambda}(o))$, the terms with $w_t(j)=0$ or $\nu^j_\lambda(o)=0$ omitted, is a finite
 sum of rational multiples of logarithms of positive rationals, and logarithms of positive rationals are
 computable reals, uniformly in the argument; this provides the algorithm for $\tilde I_t$. Then
 $\lambda^{\mathrm{ig}}_t$ results from finitely many comparisons of rationals, and
@@ -1368,7 +1394,8 @@ measure. A \emph{predictor} is a sequence $q=(q_t)$ of kernels $q_t(\cdot\mid h_
 an environment; $\Prob^\pi_q$ is the interaction law of $\pi$ with $q$. Its log loss and excess loss are
 \[\mathcal L_T(q)=\E^\pi_\xi\sum_{t\le T}-\ln q_t(e_t\mid h_{<t},a_t),\qquad
 \Delta_T(q)=\sum_{t\le T}\E^\pi_\xi\KL\big(\xi_t(\cdot\mid a_t)\Vert q_t(\cdot\mid h_{<t},a_t)\big),\]
-both in $[0,\infty]$.
+both in $[0,\infty]$. For one node, one lens and one motor action, (c) below with $q=\xi$ is the bound of sequence
+prediction \cite[Proposition~11.16(a)]{FF}, valid for every $H(w)\in[0,\infty]$.
 
 \begin{theorem}[Amortized predictors]\label{thm:omni:amortized}
 In this setting the following hold.
@@ -1426,8 +1453,8 @@ training policy, and a parametrized predictive head is trained on their log loss
 \begin{algorithm}[htbp]
 \caption{Meta-training of a predictive head on sampled worlds.}\label{alg:omni:meta}
 \KwIn{a sampler of worlds $\nu\sim w$; a training policy $\pi$; a predictive head $q^\phi$ (a sequence model);
-a horizon $T$; step sizes $s_j>0$; a number $J$ of iterations.}
-\For{$j=1,\dots,J$}{
+a horizon $T$; step sizes $s_j>0$; a number $\mathsf J$ of iterations.}
+\For{$j=1,\dots,\mathsf J$}{
 $\nu^{(j)}\leftarrow{}$a draw from $w$\;
 $h^{(j)}_{1:T}\leftarrow{}$a history of length $T$ of $\pi$ with $\nu^{(j)}$\;
 $\phi\leftarrow\phi-s_j\nabla_\phi\sum_{t\le T}-\ln q^\phi_t\big(e^{(j)}_t\mid h^{(j)}_{<t},a^{(j)}_t\big)$\;
@@ -1439,7 +1466,7 @@ The pairs $(\nu^{(j)},h^{(j)})$ have the Bayesian law, so each step is a stochas
 $\mathcal L_T(q^\phi)$ whenever differentiation and expectation may be interchanged, and by
 Theorem~\ref{thm:omni:amortized}(a) the population objective is $\mathcal L_T(\xi)+\Delta_T(q^\phi)$. The guarantee of
 Algorithm~\ref{alg:omni:meta} is Theorem~\ref{thm:omni:amortized}(c),(d) in terms of the achieved excess loss: no a
-priori bound on $\Delta_T(q^\phi)$ after $J$ iterations is known for the networks in use, the objective not being
+priori bound on $\Delta_T(q^\phi)$ after $\mathsf J$ iterations is known for the networks in use, the objective not being
 convex in $\phi$.
 
 \Para{\thesection.13. Route E: world models and planning.} MuZero plans by tree search in a learned model of
@@ -1461,7 +1488,7 @@ every policy $\pi$ with $V^\pi_q(h_{<t})\ge V^*_q(h_{<t})-\delta$ satisfies
 $V^\pi_\mu(h_{<t})\ge V^*_\mu(h_{<t})-\delta-2\varepsilon/(1-\gamma)$. If instead the laws of the continuation of $h_{<t}$
 satisfy $\TV(\Prob^{\pi'}_{\mu,h_{<t}},\Prob^{\pi'}_{q,h_{<t}})\le\varepsilon'$ for every $\pi'$, the same holds with $\varepsilon'$ in place of
 $\varepsilon/(1-\gamma)$.
-\item[(b)] Let $(\Sp,\Ac,P,r,\gamma)$ be a finite MDP and $(\hat P,\hat r)$ a model with
+\item[(b)] Let $(\Sp,\Ac,P,r,\gamma)$ be a finite MDP and $(\hat P,\hat r)$ a model, $\hat r$ with values in $[0,1]$, with
 $\TV(\hat P(\cdot\mid s,a),P(\cdot\mid s,a))\le\varepsilon$ and $\abs{\hat r(s,a)-r(s,a)}\le\varepsilon_r$ for all $(s,a)$. A
 stationary policy that is optimal for the model is $2(\varepsilon_r+\gamma\varepsilon/(1-\gamma))$-optimal for $P$ in normalized
 values, at every state.
@@ -1484,8 +1511,9 @@ second form, the normalized return is a function of the continuation with values
 differ by at most the total variation of the continuation laws. (b) Proposition~\ref{prop:conf:transfer}(a) with
 the identity bijections, applied to $(\Sp,\Ac,P,r,\gamma)$ and $(\Sp,\Ac,\hat P,\hat r,\gamma)$, shows that an optimal policy of
 the model, which is its own pull-back, is $2\varepsilon_V$-optimal with $\varepsilon_V=\varepsilon_r/(1-\gamma)+\gamma\varepsilon/(1-\gamma)^2$ in
-unnormalized values; multiply by $1-\gamma$. For $\hat r=r$ and an $\eta$-optimal policy of the model,
-Proposition~\ref{prop:arch:mirage}(b) gives the corresponding bound. (c) The first claim is
+unnormalized values; multiply by $1-\gamma$. For $\hat r=r$, Proposition~\ref{prop:arch:mirage}(b) gives the loss
+$\eta+2\gamma\varepsilon/(1-\gamma)$ in normalized values for a stationary policy of the model that is $\eta$-optimal in
+normalized values. (c) The first claim is
 Proposition~\ref{prop:walk:valueeq}(b). For the second, let $\Sp=\{s_0,s_1,s_2\}$, let $s_1,s_2$ be absorbing with
 reward $0$, and let $P(\cdot\mid s_0,a)=\delta_{s_1}$ and $\tilde P(\cdot\mid s_0,a)=\delta_{s_2}$ for all $a$. Every $V^\pi_P$ vanishes at
 $s_1$ and $s_2$, so the Bellman operators of $P$ and $\tilde P$ agree on all $V^\pi_P$, while the two kernels at $s_0$
@@ -1499,19 +1527,19 @@ greedy steps, by (d). The second form of (a) needs accuracy for the laws of whol
 asymptotic omniscience, which \cite[Corollary~11.23(a)]{FF} provides for static classes under the hypotheses of
 \cite[Theorem~11.22]{FF}; for history-dependent worlds no such statement is proved here.
 
-\Para{\thesection.14. Route F: linear lens classes.} For lenses with linear means the class is a ball in
-$\R^{\Fdim}$, and a frequentist agent with a plug-in predictor is omni-observant with explicit rates. The lenses
-$\lambda\in\Lambda$, of any cardinality, carry features $x_\lambda\in\R^{\Fdim}$ with $\norm{x_\lambda}\le B$, and the feature set
-$\mathcal X=\{x_\lambda\}$ is compact; the world $\theta^*\in\R^{\Fdim}$ with $\norm{\theta^*}\le S$ and $\ip{\theta^*}x\in[-1,1]$ for
-$x\in\mathcal X$ shows through $\lambda$ the law $\nu_{\theta^*,\lambda}=\mathrm N(\ip{\theta^*}{x_\lambda},\varsigma^2)$, with independent noise,
+\Para{\thesection.14. Route F: linear lens classes.} For lenses with linear means the class lies in a ball of
+$\R^{\Fdim}$, and a frequentist agent with a plug-in predictor is omni-observant with explicit rates. The lens set
+$\Lambda$ is countable, as in Notation~\ref{not:omni:model}(b), and its lenses carry features $x_\lambda\in\R^{\Fdim}$ with
+$\norm{x_\lambda}\le B$; the world $\theta^*\in\R^{\Fdim}$ with $\norm{\theta^*}\le S$ and $\ip{\theta^*}{x_\lambda}\in[-1,1]$ for
+$\lambda\in\Lambda$ shows through $\lambda$ the law $\nu_{\theta^*,\lambda}=\mathrm N(\ip{\theta^*}{x_\lambda},\varsigma^2)$, with independent noise,
 and the reward is $\rho(\lambda,o)=\Phi(o)$, $\Phi$ the standard normal distribution function. Lenses
 $b_1,\dots,b_{\Fdim}\in\Lambda$ form an \emph{exploration basis}: $\sum_ix_{b_i}x_{b_i}^\top\succeq b^2I$ with $b>0$. We write
-$m_\lambda=\ip{\theta^*}{x_\lambda}$, $m^*=\max_\lambda m_\lambda$ and $\Reg_T=\sum_{t\le T}(m^*-m_{\lambda_t})$, and $\Mc_{\mathrm{lin}}$ for the
+$m_\lambda=\ip{\theta^*}{x_\lambda}$, $m^*=\sup_\lambda m_\lambda$ and $\Reg_T=\sum_{t\le T}(m^*-m_{\lambda_t})$, and $\Mc_{\mathrm{lin}}$ for the
 class of all such $\theta^*$.
 
 \Para{Plug-in exploration for linear lenses.} The agent keeps the ridge estimate, predicts every lens by the
-plug-in Gaussian law, and plays a basis lens on the heads of a coin of bias $t^{-\alpha}$, the plug-in greedy
-lens otherwise.
+plug-in Gaussian law, and plays a basis lens on the heads of a coin of bias $t^{-\alpha}$, otherwise a lens
+within $1/t$ of the plug-in supremum; a supremum over a countable set need not be attained.
 
 \begin{algorithm}[htbp]
 \caption{Plug-in exploration for linear lenses.}\label{alg:omni:linear}
@@ -1523,13 +1551,15 @@ $C_t\leftarrow{}$a draw from $\Bern(t^{-\alpha})$, independent of the past and r
 \eIf{$C_t=1$}{
 $\lambda_t\leftarrow{}$Exploration: the basis lens $b_{(M\bmod\Fdim)+1}$; $M\leftarrow M+1$\;
 }{
-$\lambda_t\leftarrow{}$Navigation: a lens maximizing $\ip{\hat\theta}{x_\lambda}$, chosen measurably\;
+$\lambda_t\leftarrow{}$Navigation: the first lens of a fixed enumeration of $\Lambda$ with $\ip{\hat\theta}{x_\lambda}\ge\sup_{\lambda'}\ip{\hat\theta}{x_{\lambda'}}-1/t$\;
 }
 $o_t\leftarrow{}$Observation through $\lambda_t$; $G\leftarrow G+x_{\lambda_t}x_{\lambda_t}^\top$; $y\leftarrow y+o_tx_{\lambda_t}$ $\square$\;
 }
 \end{algorithm}
 
-After step $t$ the algorithm holds $G_t=c_0I+\sum_{s\le t}x_{\lambda_s}x_{\lambda_s}^\top$, the ridge estimate
+The supremum is finite and convex, hence continuous, in $\hat\theta$, so the navigation lens is a Borel function of
+$\hat\theta$ and the algorithm is a policy in the sense of Notation~\ref{not:omni:model}(f), with motor set
+$\mathcal U=\{0,1\}$ ignored by the worlds. After step $t$ the algorithm holds $G_t=c_0I+\sum_{s\le t}x_{\lambda_s}x_{\lambda_s}^\top$, the ridge estimate
 $\hat\theta_t=G_t^{-1}\sum_{s\le t}o_sx_{\lambda_s}$ and the number $M_t=\sum_{s\le t}C_s$ of exploration steps. Let
 $E_t=\sum_{s\le t}s^{-\alpha}$, $\beta_t(\delta)$ be the radius of Theorem~\ref{thm:dims:oful} with $R=\varsigma$,
 $t_1=1+(4\Fdim)^{1/(1-\alpha)}$ and $C_\alpha=8^{1/(1-\alpha)}\Gamma\big(1+\frac1{1-\alpha}\big)$.
@@ -1543,7 +1573,7 @@ and $M_t/E_t\to1$ almost surely, where $E_t\ge t^{1-\alpha}$. Hence the plug-in 
 omni-observant on $\Mc_{\mathrm{lin}}$ along $\pi$ (Definition~\ref{def:omni:freq}), and on the event of (a) its error is
 eventually at most $\beta_{t-1}(\delta)B\sqrt{\Fdim}/(\varsigma b\,(t-1)^{(1-\alpha)/2})$, almost surely.
 \item[(b)] For every $T\ge2$,
-\[\E\Reg_T\le\frac2{1-\alpha}T^{1-\alpha}+\frac{8\sqrt{\Fdim}\,\beta_T(1/T)\,B}{(1+\alpha)\,b}\,T^{(1+\alpha)/2}+2+2C_\alpha+2t_1;\]
+\[\E\Reg_T\le\frac2{1-\alpha}T^{1-\alpha}+\frac{8\sqrt{\Fdim}\,\beta_T(1/T)\,B}{(1+\alpha)\,b}\,T^{(1+\alpha)/2}+3+\ln T+2C_\alpha+2t_1;\]
 for $\alpha=\frac13$ both powers are $T^{2/3}$, and $\beta_T(1/T)$ is of order $\varsigma\sqrt{\Fdim\ln T}$.
 \item[(c)] $\E[m^*-m_{\lambda_t}]\to0$, and $\pi$ is asymptotically optimal in mean in the sense of
 \cite[Definition~11.14]{FF} in every world of $\Mc_{\mathrm{lin}}$, for every discount.
@@ -1561,11 +1591,13 @@ with probability at least $1-\delta$, $\norm{\hat\theta_t-\theta^*}_{G_t}\le\bet
 $\abs{\ip{\hat\theta_{t-1}-\theta^*}{x_\lambda}}\le\beta_{t-1}(\delta)\norm{x_\lambda}_{G_{t-1}^{-1}}\le\beta_{t-1}(\delta)B/\sqrt{\lambda_{\min}(G_{t-1})}$, and the two
 facts above give the bound. The coins are independent with $\E C_s=s^{-\alpha}$, $E_1=1$, and
 $s^{-\alpha}/E_s^2\le1/E_{s-1}-1/E_s$ for $s\ge2$, so $\sum_s\Var(C_s)/E_s^2\le2$; by Kolmogorov's criterion
-$\sum_s(C_s-s^{-\alpha})/E_s$ converges almost surely, and Kronecker's lemma gives $M_t/E_t\to1$. Each term of $E_t$ is at
+$\sum_s(C_s-s^{-\alpha})/E_s$ converges almost surely, and Kronecker's lemma gives $M_t/E_t\to1$ (the strong law of
+\cite[Lemma~11.29]{FF} gives only $(M_t-E_t)/t\to0$, too weak here since $E_t/t\to0$). Each term of $E_t$ is at
 least $t^{-\alpha}$, so $E_t\ge t^{1-\alpha}$; since $\beta_t(\delta)$ grows like $(\ln t)^{1/2}$, the bound tends to $0$ and is
 eventually at most the stated one, because $\lfloor M_{t-1}/\Fdim\rfloor\ge E_{t-1}/(4\Fdim)$ for large $t$ and
-$E_{t-1}\ge(t-1)^{1-\alpha}$. Intersecting the events
-for $\delta=1/j$, $j\in\N$, gives the almost sure convergence.
+$E_{t-1}\ge(t-1)^{1-\alpha}$. As $\beta_t(\delta)$ decreases in $\delta$, the events of (a) for $\delta=1/j$, $j\ge2$, increase
+with $j$; their union has probability $1$, and on its intersection with $\{M_t/E_t\to1\}$ the bound tends to $0$,
+which gives the almost sure convergence.
 
 (b) \emph{Chernoff bound.} For $u>0$, $\E e^{-uM_t}=\prod_{s\le t}(1-s^{-\alpha}+s^{-\alpha}e^{-u})\le\exp(E_t(e^{-u}-1))$, and
 Markov's inequality with $u=\ln2$ gives $\Prob(M_t<E_t/2)\le\exp(-E_t(1-\ln2)/2)\le e^{-E_t/8}$, as $\ln2\le\frac34$.
@@ -1573,20 +1605,22 @@ Markov's inequality with $u=\ln2$ gives $\Prob(M_t<E_t/2)\le\exp(-E_t(1-\ln2)/2)
 contributes at most $2$. On $\mathcal G$ the regret of step $t$ is at most $2$ if $C_t=1$, if $t<t_1$, or if $t\ge t_1$
 and $M_{t-1}<E_{t-1}/2$; the expected numbers of these steps up to $T$ are at most $E_T\le T^{1-\alpha}/(1-\alpha)$, $t_1$, and
 $\sum_{j\ge1}e^{-j^{1-\alpha}/8}\le\int_0^\infty e^{-x^{1-\alpha}/8}\,\dd x=C_\alpha$, since $E_{t-1}\ge(t-1)^{1-\alpha}$. At the remaining
-steps, $t\ge t_1$ gives $E_{t-1}\ge4\Fdim$, so $\lfloor M_{t-1}/\Fdim\rfloor\ge E_{t-1}/(2\Fdim)-1\ge E_{t-1}/(4\Fdim)$, and the greedy lens
+steps, $t\ge t_1$ gives $E_{t-1}\ge4\Fdim$, so $\lfloor M_{t-1}/\Fdim\rfloor\ge E_{t-1}/(2\Fdim)-1\ge E_{t-1}/(4\Fdim)$, so that
+$\sup_\lambda\abs{\ip{\hat\theta_{t-1}-\theta^*}{x_\lambda}}\le\beta_T(1/T)B/(b\sqrt{E_{t-1}/(4\Fdim)})$ on $\mathcal G$, and the navigation lens
 for $\hat\theta_{t-1}$ satisfies
-\[m^*-m_{\lambda_t}\le2\sup_\lambda\abs{\ip{\hat\theta_{t-1}-\theta^*}{x_\lambda}}\le\frac{2\beta_T(1/T)B}{b\sqrt{E_{t-1}/(4\Fdim)}}
-\le\frac{4\sqrt{\Fdim}\,\beta_T(1/T)B}{b}(t-1)^{-(1-\alpha)/2};\]
-summing, $\sum_{j=1}^{T-1}j^{-(1-\alpha)/2}\le2T^{(1+\alpha)/2}/(1+\alpha)$. (c) The same decomposition at a single step $t\ge t_1$,
-with $\delta=1/t$, gives $\E[m^*-m_{\lambda_t}]\le2t^{-\alpha}+2e^{-E_{t-1}/8}+\frac2t+4\sqrt{\Fdim}\beta_{t-1}(1/t)B/(b\sqrt{E_{t-1}})\to0$. For
+\[m^*-m_{\lambda_t}\le2\sup_\lambda\abs{\ip{\hat\theta_{t-1}-\theta^*}{x_\lambda}}+\frac1t
+\le\frac{4\sqrt{\Fdim}\,\beta_T(1/T)B}{b}(t-1)^{-(1-\alpha)/2}+\frac1t;\]
+summing, $\sum_{j=1}^{T-1}j^{-(1-\alpha)/2}\le2T^{(1+\alpha)/2}/(1+\alpha)$ and $\sum_{t\le T}1/t\le1+\ln T$. (c) The same decomposition at a single step $t\ge t_1$,
+with $\delta=1/t$, gives $\E[m^*-m_{\lambda_t}]\le2t^{-\alpha}+2e^{-E_{t-1}/8}+\frac3t+4\sqrt{\Fdim}\beta_{t-1}(1/t)B/(b\sqrt{E_{t-1}})\to0$. For
 independent standard normal $Z,Z'$, the mean reward of $\lambda$ is $\Prob(Z'\le m_\lambda+\varsigma Z)=\Phi(m_\lambda/\sqrt{1+\varsigma^2})$,
 increasing in $m_\lambda$ and $(2\pi(1+\varsigma^2))^{-1/2}$-Lipschitz; so the expected reward regret of step $t$ tends to $0$,
-and the argument in the proof of Theorem~\ref{thm:omni:tsrate}(c) gives asymptotic optimality in mean.
+and the argument in the proof of Theorem~\ref{thm:omni:tsrate}(c), with $R^*_\mu=\sup_\lambda R_\mu(\lambda)$ and lenses whose
+mean reward is within $\varepsilon>0$ of it in place of $\lambda^*(\mu)$, gives asymptotic optimality in mean.
 \end{proof}
 
 The coins make the design matrix grow in every direction at the rate $E_t$, which is what omni-observance needs
-and what an optimistic agent does not guarantee; the regret pays $T^{1-\alpha}$ for it. For example, on the unit
-sphere of $\R^3$ with $x_\lambda=\lambda$, the basis $b_i=e_i$, $b=B=S=c_0=\varsigma=1$, $\alpha=\frac13$ and $\delta=0.01$, at $t=10^4$
+and what an optimistic agent does not guarantee; the regret pays $T^{1-\alpha}$ for it. For example, on a countable
+dense subset $\Lambda$ of the unit sphere of $\R^3$ that contains $e_1,e_2,e_3$, with $x_\lambda=\lambda$, the basis $b_i=e_i$, $b=B=S=c_0=\varsigma=1$, $\alpha=\frac13$ and $\delta=0.01$, at $t=10^4$
 we have $E_t=695.29$ and $\beta_t(0.01)=6.792$; if $M_t\ge695$ (the mean of $M_t$ is $E_t$, and $M_t/E_t\to1$
 almost surely), the bound of (a) for the predictor of step $t+1$ is $6.792/(2\sqrt{1+231})=0.223$ for all lenses at
 once; at $t=10^6$, with $E_t=14999.03$, $\beta_t(0.01)=7.882$ and $M_t\ge14999$, it is $0.056$. Other
@@ -1645,7 +1679,7 @@ and multiplying by $\alpha(\pi)$ and summing over $\pi$ gives, by the independen
 \[\textstyle\sum_\pi\alpha(\pi)^2D_\pi^2\le\sum_\pi\alpha(\pi)\sum_M\varrho(M)\Hel^2\big(M(\pi),\bar M_\varrho(\pi)\big)=X.\] The second bound follows from $\sqrt{2Kx}-\gamma x\le K/(2\gamma)$ for $x\ge0$. (b) The function
 \[g(p,\varrho)=\sum_M\varrho(M)\sum_\pi p(\pi)\big[f^M(\pi_M)-f^M(\pi)-\gamma\Hel^2(M(\pi),\bar M(\pi))\big]\]
 is bilinear on the product of the simplices $\Pc(\Pi)$ and $\Pc(\mathfrak M)$, and $\sup_M$ of the bracket averaged over $p$ is $\max_\varrho g(p,\varrho)$. By von
-Neumann's minimax theorem \cite{vonNeumann1928theorie}, $\DEC_\gamma(\mathfrak M,\bar M)=\max_\varrho\min_pg(p,\varrho)\le\max_\varrho
+Neumann's minimax theorem \cite{vonNeumann1928}, $\DEC_\gamma(\mathfrak M,\bar M)=\max_\varrho\min_pg(p,\varrho)\le\max_\varrho
 g(p_\varrho,\varrho)$. For fixed $\pi$, the triangle inequality and convexity give
 \begin{align*}
 \Hel^2\big(M(\pi),\bar M_\varrho(\pi)\big)&\le2\Hel^2\big(M(\pi),\bar M(\pi)\big)+2\Hel^2\big(\bar M_\varrho(\pi),\bar M(\pi)\big),\\
@@ -1786,3 +1820,566 @@ $\eta_t$ falls below the current $\IG_t(2)>0$, hence infinitely often, and is un
 Theorem~\ref{thm:omni:threshold}(a), each exploration costing $\frac12$. In the classes of
 \cite[Example~11.51]{FF}, by contrast, threshold exploration fails to be asymptotically optimal and coins fail to
 be omni-observant.
+
+\Para{\thesection.18. Route H: teams, swarms and mean fields.} A team of observers \cite[Definition~11.42]{FF}
+with a central coordinator is one observer, the joint observer of \cite[Proposition~11.43]{FF}: its lens sets
+are the products of the lens sets of the observers, its action sets are countable when those of the observers
+are, and every statement of this section on OAGSI interaction models applies to it, with the posterior, the
+predictive and the information gain computed from joint histories. In particular, for a countable class of joint
+environments, history-dependent ones included, with $H(w)<\infty$, the coordinator that runs
+Algorithm~\ref{alg:omni:threshold} on the joint observer predicts every joint action correctly in the limit
+(Theorem~\ref{thm:omni:threshold}(a)), and the expected number of its exploration steps up to $T$ under the
+Bayesian law is at most $H(w)/(\kappa\eta_T)$ \cite[Proposition~11.50(b)]{FF}, whatever the number $\abs{\mathcal I}$ of
+observers; by the pooled budget
+\cite[Corollary~11.45]{FF} every sub-team, every single observer included, gains at most $H(w)$ in total. What
+grows with the team is the joint action set: with $K$ lenses per observer, Theorem~\ref{thm:omni:ts}(b) for the
+joint observer involves $K^{\abs{\mathcal I}}$ joint lenses, and when the observers watch independent parts of the
+world with semi-bandit feedback, per-node posterior sampling is posterior sampling for the product class and
+replaces $K^{\abs{\mathcal I}}$ by $K$ (Proposition~\ref{prop:polexp:semibandit}). The lower bound for teams is
+Corollary~\ref{cor:omni:team}: $k$ conditionally independent observers divide the number of rounds needed for
+identification by at most $k$, whereas dependent observers can be redundant or synergistic
+\cite[Example~11.46]{FF}, and in the synergistic team no proper sub-team learns anything about the world. For
+decentralized profiles, with private percepts, the optimization is a problem of decentralized control, hard in
+general: for decentralized partially observable Markov decision processes with finite sets and a finite horizon,
+deciding whether some profile attains a given expected total reward is NEXP-complete as soon as there are two
+agents \cite{Bernstein2002complexity}, as recorded in \cite[Remark~11.44]{FF}, which also records the
+stochastic games of individual rewards. A swarm is a team of exchangeable observers \cite[Remark~11.47]{FF}; its
+budget is $H(w)$ whatever its size, while its joint action set grows as $\abs\Ac^{\abs{\mathcal I}}$. When the
+observers interact through the empirical distribution of their states, Theorem~\ref{thm:sets:meanfield} bounds
+the expected $\ell^1$-distance between that distribution under a common feedback policy and its mean-field limit
+by $\sqrt{\abs\Sp/\abs{\mathcal I}}\sum_{j\le t}L_\Phi^j$ for $\abs{\mathcal I}$ observers, and the difference of the values accordingly, so
+that a coordinator may plan in the limit, a model of fixed dimension $\abs\Sp$ whatever $\abs{\mathcal I}$; the theorem concerns
+values, not the omni-observance of the swarm, which remains governed by the pooled budget. Multi-agent
+reinforcement learning is surveyed in \cite{Albrecht2024}. The open part of Route H is the decentralized team
+with constrained communication, for which neither omni-observance nor a rate is established here.
+
+\Para{\thesection.19. Route I: the continuum and infinite dimension.} The budgets of \thesection.5 need a finite
+metric entropy, and Theorem~\ref{thm:omni:doob} gives omni-observance for almost every world, without rate. The
+following class shows that no agent, Bayesian or not, has a rate that is uniform over a class that is not
+totally bounded, and that the entropy of a compact subclass restores a uniform rate, as \cite[Remark~9.58]{FF}
+suggests. One node carries the lenses $\lambda_j$, $j\in\N$; the world $\theta\in\ell^2$ shows through $\lambda_j$ the
+law $\nu_{\theta,\lambda_j}=\mathcal N(\theta_j,\varsigma^2)$, $\varsigma>0$, with independent noise at every play, rewards
+vanish, and $\mathsf B=\{\theta\in\ell^2:\norm\theta\le1\}$ is the unit ball; the dimension of the world is infinite
+(D3), and so is the number of lenses (R5). An \emph{agent} is a policy $\pi$ with predictive kernels
+$q_t(\cdot\mid h_{<t},\lambda_j)$ as in Definition~\ref{def:omni:freq}, and its error at time $t$ is
+\[\mathrm{err}_t=\sup_{j\in\N}\TV\big(q_t(\cdot\mid h_{<t},\lambda_j),\nu_{\theta,\lambda_j}\big),\]
+a measurable function of the history \cite[Lemma~1.26]{FF}, the supremum being taken over a countable set. Let
+$\Phi$ be the standard normal distribution function and
+$\tau_\varsigma=2\Phi(1/(2\varsigma))-1=\TV(\mathcal N(\frac12,\varsigma^2),\mathcal N(-\frac12,\varsigma^2))$.
+
+\emph{Phased round robin.} For integers $1\le K_m\le2^m$, $m\ge0$, the policy $\pi^{\mathsf K}$ plays at a time $t$ of
+\emph{epoch} $m$, $2^m\le t<2^{m+1}$, the lens $\lambda_j$ with $j=1+((t-2^m)\bmod K_m)$, so that in epoch $m$ every
+lens $j\le K_m$ is played at least $N_m=\lfloor2^m/K_m\rfloor\ge1$ times. Its predictor at a time $t$ of epoch $m+1$ is
+$q_t(\cdot\mid\lambda_j)=\mathcal N(\hat\theta^{(m)}_j,\varsigma^2)$, where $\hat\theta^{(m)}_j$ is the mean of the observations of
+$\lambda_j$ in epoch $m$ if $j\le K_m$ and $\hat\theta^{(m)}_j=0$ otherwise, and $q_1(\cdot\mid\lambda_j)=\mathcal N(0,\varsigma^2)$; at
+a time $t\ge2$ it estimates the first $k(t)=K_{\lfloor\log_2t\rfloor-1}$ lenses.
+
+\begin{proposition}[No uniform rate in infinite dimension]\label{prop:omni:norate}
+In this setting the following hold.
+\begin{itemize}
+\item[(a)] For every agent and every $t\in\N$, $\sup_{\theta\in\mathsf B}\E^\pi_\theta\,\mathrm{err}_t\ge\tau_\varsigma/4$ and
+$\sup_{\theta\in\mathsf B}\Prob^\pi_\theta(\mathrm{err}_t\ge\tau_\varsigma/2)\ge\frac14$, and both bounds hold already for the maximum
+over the $4t$ worlds $\pm\frac12e_j$, $j\le2t$. Hence no agent has a uniform rate on $\mathsf B$: there is no sequence $r_t\to0$ with
+$\E^\pi_\theta\mathrm{err}_t\le r_t$ for all $\theta\in\mathsf B$ and all $t$.
+\item[(b)] Let $K_m=\lceil2^{m/3}\rceil$. Then $(t/4)^{1/3}\le k(t)<(t/2)^{1/3}+1$ for $t\ge2$, and for every $\theta\in\ell^2$,
+$\mathrm{err}_t\to0$, $\Prob_\theta$-a.s.: the agent $(\pi^{\mathsf K},q)$ is frequentist uniformly omni-observant on
+$\ell^2$ along $\pi^{\mathsf K}$ in the sense of Definition~\ref{def:omni:freq}.
+\item[(c)] Let $s>0$, $\mathsf E_s=\{\theta\in\ell^2:\sum_jj^{2s}\theta_j^2\le1\}\subseteq\mathsf B$ and
+$K_m=\lceil(2^m/(m+1))^{1/(2s+1)}\rceil$, so that $k(t)\asymp(t/\ln t)^{1/(2s+1)}$. For every $\delta\in(0,1)$ and every
+$\theta\in\mathsf E_s$, with $\Prob_\theta$-probability at least $1-\delta$, for all $t\ge2$, with $m=\lfloor\log_2t\rfloor-1$ and
+$x_m=\varsigma(2\ln(2^{m+2}K_m/\delta)/N_m)^{1/2}$,
+\begin{gather*}
+\mathrm{err}_t\le\frac{\max\{x_m,(K_m+1)^{-s}\}}{2\varsigma}\le C_{s,\varsigma,\delta}\Big(\frac t{\ln t}\Big)^{-s/(2s+1)},\\
+C_{s,\varsigma,\delta}=\Big(\frac4{\ln2}\Big)^{\frac s{2s+1}}\max\Big\{\sqrt{2\ln(4/\delta)},\frac1{2\varsigma}\Big\}.
+\end{gather*}
+The rate is uniform over $\mathsf E_s$.
+\end{itemize}
+\end{proposition}
+
+\begin{proof}
+(a) Fix the agent and $t$. We use the realization of interaction laws by a table of independent observations
+of Section~\ref{sec:polexp}, which applies verbatim to countably many lenses: $(Z_{j,i})_{j,i\in\N}$ are independent
+standard normal, $(U_s)_{s\in\N}$ independent uniform on $(0,1)$ and independent of the table, the lens at time $s$ is
+$F_s(h_{<s},U_s)$ for the inverse distribution function $F_s$ of $\pi_s(\cdot\mid h_{<s})$ in the order of $\N$, and the
+$i$-th observation of $\lambda_j$ is $\theta_j+\varsigma Z_{j,i}$. For every $\theta$ this gives a history $h^\theta$ with the
+law $\Prob^\pi_\theta$. Let $A$ be the set of lenses played by $h^0$ before $t$, a function of $(Z,U)$ with at most
+$t-1$ elements. Let $J$ be uniform on $\{1,\dots,2t\}$ and $S$ uniform on $\{-1,1\}$, independent of each other and of
+$(Z,U)$, and $\theta^{J,S}=\frac S2e_J\in\mathsf B$. On the event $E=\{J\notin A\}$ we have $h^{\theta^{J,S}}_{<t}=h^0_{<t}$, by
+induction on $s<t$: if the histories agree before $s$, the same lens $\lambda_j\ne\lambda_J$ is played at $s$, and
+$\theta^{J,S}_j=0$. Moreover $\Prob(E\mid Z,U)\ge1-(t-1)/(2t)>\frac12$. Let $Q_j=q_t(\cdot\mid h^0_{<t},\lambda_j)$, a function of
+$(Z,U)$. On $E$ the error of the agent in the world $\theta^{J,S}$ is at least $\TV(Q_J,\mathcal N(\frac S2,\varsigma^2))$, and
+the triangle inequality gives $\TV(Q_J,\mathcal N(\frac12,\varsigma^2))+\TV(Q_J,\mathcal N(-\frac12,\varsigma^2))\ge\tau_\varsigma$, so
+that at least one of the two terms is at least $\tau_\varsigma/2$. As $S$ is uniform and independent of $(J,Z,U)$, and $E$
+and $Q_J$ are functions of $(J,Z,U)$,
+\begin{gather*}
+\E\big[1_E\TV(Q_J,\mathcal N(\tfrac S2,\varsigma^2))\big]\ge\frac{\tau_\varsigma}2\Prob(E)>\frac{\tau_\varsigma}4,\\
+\Prob\big(E\cap\{\TV(Q_J,\mathcal N(\tfrac S2,\varsigma^2))\ge\tfrac{\tau_\varsigma}2\}\big)\ge\tfrac12\Prob(E)>\tfrac14.
+\end{gather*}
+Given $(J,S)=(j,s)$, the history $h^{\theta^{j,s}}$ has the law $\Prob^\pi_{\theta^{j,s}}$, since $(Z,U)$ is independent of
+$(J,S)$. Hence the averages over the $4t$ worlds $\theta^{j,s}$ of $\E^\pi_{\theta^{j,s}}\mathrm{err}_t$ and of
+$\Prob^\pi_{\theta^{j,s}}(\mathrm{err}_t\ge\tau_\varsigma/2)$ exceed $\tau_\varsigma/4$ and $\frac14$, and so do their maxima. A rate
+$r_t\to0$ would give $r_t\ge\tau_\varsigma/4$ for all $t$.
+
+(b), (c) \emph{A common bound.} For means $a,b$, $\TV(\mathcal N(a,\varsigma^2),\mathcal N(b,\varsigma^2))\le\abs{a-b}/(2\varsigma)$, as in
+the proof of Theorem~\ref{thm:omni:linear}. Fix $\theta\in\ell^2$, $m\ge0$ and a time $t$ of epoch $m+1$. For $j\le K_m$,
+$\hat\theta^{(m)}_j-\theta_j=\varsigma\bar Z_{j,m}$, where $\bar Z_{j,m}$ is the mean of the $c_{j,m}\ge N_m$ standardized noises of
+$\lambda_j$ in epoch $m$; the schedule is deterministic, so the $\bar Z_{j,m}$ are independent, with laws $\mathcal N(0,1/c_{j,m})$,
+and do not depend on $\theta$. Hence, with $E_m=\varsigma\max_{j\le K_m}\abs{\bar Z_{j,m}}$ and $R_m=\sup_{j>K_m}\abs{\theta_j}$,
+\begin{equation}\label{eq:omni:norate}
+\mathrm{err}_t\le\frac{\max\{E_m,R_m\}}{2\varsigma},\qquad\Prob(E_m>x)\le2K_m\exp\Big(-\frac{N_mx^2}{2\varsigma^2}\Big)\quad(x>0),
+\end{equation}
+the second by $\Prob(\abs{\mathcal N(0,1)}>u)\le2e^{-u^2/2}$ and a union bound. A time $t\ge2$ lies in epoch $m+1$ for
+$m=\lfloor\log_2t\rfloor-1$, and then $t/4<2^m\le t/2$ and $m+1\le\log_2t$.
+
+(b) Here $2^{m/3}\le K_m<2^{m/3}+1$, which gives the bounds on $k(t)$, and $K_m\le\min\{2^m,2\cdot2^{m/3}\}$, so that
+$N_m\ge2^m/(2K_m)\ge2^{2m/3}/4$, since $\lfloor y\rfloor\ge y/2$ for $y\ge1$. For $x>0$ the bounds
+$2K_m\exp(-N_mx^2/(2\varsigma^2))\le4\cdot2^{m/3}\exp(-2^{2m/3}x^2/(8\varsigma^2))$ are summable in $m$, so by the Borel--Cantelli lemma
+$E_m\le x$ for all large $m$, almost surely; taking $x=1/i$, $i\in\N$, $E_m\to0$ almost surely. As $K_m\to\infty$,
+$R_m\le(\sum_{j>K_m}\theta_j^2)^{1/2}\to0$, and \eqref{eq:omni:norate} gives $\mathrm{err}_t\to0$.
+
+(c) For $\theta\in\mathsf E_s$, $\abs{\theta_j}\le j^{-s}$, so $R_m\le(K_m+1)^{-s}$. Let $y_m=2^m/(m+1)\ge1$; then
+$y_m^{1/(2s+1)}\le K_m\le2y_m^{1/(2s+1)}$, $K_m\le2^m$, and $N_m\ge2^m/(2K_m)\ge(m+1)y_m^{2s/(2s+1)}/4$. With
+$\delta_m=\delta2^{-m-1}$ we have $x_m=\varsigma(2\ln(2K_m/\delta_m)/N_m)^{1/2}$, so $\Prob(E_m>x_m)\le\delta_m$ by
+\eqref{eq:omni:norate}, and with probability at least $1-\sum_m\delta_m=1-\delta$, $E_m\le x_m$ for all $m$; this event does not
+depend on $\theta$. On it the first inequality of (c) holds by \eqref{eq:omni:norate}. Since $2^{m+2}K_m\le2^{2m+2}$,
+$\ln(2^{m+2}K_m/\delta)\le(m+1)\ln(4/\delta)$, hence $x_m^2\le8\varsigma^2\ln(4/\delta)\,y_m^{-2s/(2s+1)}$, while
+$(K_m+1)^{-s}\le y_m^{-s/(2s+1)}$; so $\mathrm{err}_t\le\max\{\sqrt{2\ln(4/\delta)},1/(2\varsigma)\}\,y_m^{-s/(2s+1)}$. Finally
+$y_m\ge(t/4)/\log_2t=\frac{\ln2}4\,t/\ln t$, which gives the second inequality, and for $t\ge4$, $m+1\ge\frac12\log_2t$ gives
+$y_m\le\ln2\,t/\ln t$, so that $k(t)=K_m\asymp(t/\ln t)^{1/(2s+1)}$.
+\end{proof}
+
+The dichotomy is one of compactness. The worlds $\pm\frac12e_j$ are at mutual distance at least $2^{-1/2}$, so
+$\mathsf B$ has no finite $\varepsilon$-net for $\varepsilon<2^{-3/2}$, and the bound of Theorem~\ref{thm:omni:entropy}(a) is infinite
+for every $\varepsilon$ below this value. The ellipsoid is compact, with $\ln N(\mathsf E_s,\varepsilon)\le\lceil(4/\varepsilon)^{1/s}\rceil
+\ln(1+8/\varepsilon)$: the coordinates beyond $J=\lceil(4/\varepsilon)^{1/s}\rceil$ contribute at most $J^{-s}\le\varepsilon/4$ in norm, the
+unit ball of $\R^J$ has an $\varepsilon/4$-net of at most $(1+8/\varepsilon)^J$ points, and replacing every point of that net by a
+point of $\mathsf E_s$ within $\varepsilon/2$ of it, where there is one, gives an $\varepsilon$-net in $\mathsf E_s$. Reductions to tests
+among finitely many worlds, as in (a), are the standard method of minimax lower bounds in nonparametric estimation
+\cite{Tsybakov2009}; we do not claim that the exponent $s/(2s+1)$ of (c) is optimal. For $\varsigma=1$, (a) gives $\tau_1/4=0.0957$: at every time some world of the unit ball
+has an expected error of at least $0.0957$, and an error of at least $0.191$ with probability at least $\frac14$,
+whatever the agent. In (c) with $s=1$, $\varsigma=1$ and $\delta=0.05$, at $t=10^6$ the predictor uses epoch $m=18$, in
+which $K_{18}=24$ lenses were played $N_{18}=10922$ times each; then $x_{18}/2=0.0303$ and $(K_{18}+1)^{-1}/2=0.0200$, so
+that $\mathrm{err}_t\le0.0303$ for all lenses at once, on an event of probability at least $0.95$ that serves all $t$, while
+the simplified bound $C_{1,1,0.05}(t/\ln t)^{-1/3}$ equals $0.127$. Prediction of every lens, uniformly over a class, is
+thus governed by an entropy of the class, as \cite[Remark~9.58]{FF} records for estimation; with
+Theorem~\ref{thm:omni:entropy}(d), Proposition~\ref{prop:omni:lingauss} (bounds in the Cameron--Martin norm, which is
+unbounded on $\mathsf B$) and Theorem~\ref{thm:omni:doob} (almost every world, no rate), the proposition is a partial
+answer to \cite[Problem~11.54]{FF}, whose general form, omni-observance with rates for general continuum-indexed
+lens families and OAGSI in the continuum, remains open. Operator networks and singular Gaussian worlds, the other
+continuum objects of this file, are treated in Section~\ref{sec:oper}.
+
+\Para{\thesection.20. Computability: what the diagonal argument excludes for deep agents.} \FF{} proves that no
+computable policy is asymptotically optimal in mean on a class that contains all computable deterministic
+environments \cite[Theorem~11.33, Corollary~11.34]{FF}. A trained network is a program, and we make precise which
+network policies are computable. We use the setting of \cite[Section~11.10]{FF}: the action set $\Ac$ is finite with
+$\abs\Ac\ge2$, the percept set $\mathcal E$ is finite with the rewards $0$ and $1$ among its rewards, histories are finite
+sequences in $(\Ac\times\mathcal E)^{t-1}$, and a policy $\pi$ is \emph{computable} if an algorithm computes, from
+$(h_{<t},a,k)$, a rational number within $2^{-k}$ of $\pi(a\mid h_{<t})$. A real number is \emph{computable} if an
+algorithm computes from $k$ a rational number within $2^{-k}$ of it, and a vector is computable if its coordinates
+are. A function $f\colon D\to\R^r$, $D\subseteq\R^p$, is \emph{computable} if an algorithm, given $k$ and an oracle that
+answers every query $j\in\N$ by a rational vector within $2^{-j}$ of the argument $x\in D$ in the maximum norm,
+outputs after finitely many queries a rational vector within $2^{-k}$ of $f(x)$, for every $x\in D$ and every such
+oracle. Addition, multiplication, division on $\{y\ne0\}$, maximum and minimum, $\exp$, $\ln$ on $(0,\infty)$, the
+square root on $[0,\infty)$, ReLU, the logistic sigmoid and $\tanh$ are computable, and computable functions are
+continuous \cite{Weihrauch2000}.
+
+A \emph{network policy} consists of finitely many weights $\theta\in\R^P$; a finite list $\mathcal O$ of functions, the
+operations; an algorithm that computes from a history $h_{<t}$ a rational vector $x(h_{<t})$, the encoding, and from $t$
+a straight-line program $L_t$ over $\mathcal O$ whose inputs are the weights and the coordinates of $x(h_{<t})$, every
+instruction of which applies a function of $\mathcal O$ to rational constants, inputs or earlier values that lie in
+its domain, and whose outputs are the \emph{logits} $\ell(h_{<t})=(\ell_a(h_{<t}))_{a\in\Ac}$; and a readout. Feedforward networks on a window of
+the history, recurrent networks unrolled over the history as in Proposition~\ref{prop:omni:exactrnn}, and transformers
+with softmax attention and layer normalization are of this form, with $\mathcal O$ containing addition,
+multiplication, the activation and, for attention and normalization, $\exp$, division and the square root. Weights
+computed from the history by such programs, as for gradient steps with rational step sizes on the log loss of a
+network with the sigmoid activation, are allowed, and are written $\theta_t(h_{<t})$. The readout is either a
+\emph{probability readout} $\pi(\cdot\mid h_{<t})=P(\ell(h_{<t}))$ with a map $P$ from $\R^{\Ac}$ into the probability vectors
+on $\Ac$, for instance the softmax, or the \emph{greedy readout} $\pi(a\mid h_{<t})=\ind\{a=a^*(h_{<t})\}$, where $a^*(h)$ is the
+first maximizer of $\ell(h)$ in a fixed order of $\Ac$. In the terms of Definition~\ref{def:omni:deepagent}, the
+encoding and the program are the history encoder, and the readout is the exploration rule.
+
+\begin{lemma}[Computable network policies]\label{lem:omni:computable}
+Call the weights \emph{computable} if they are computable reals, or are computed from the history by straight-line
+programs over $\mathcal O$ with computable constants.
+\begin{itemize}
+\item[(a)] If the weights, the functions of $\mathcal O$ and the map $P$ are computable, every network policy with a
+probability readout is computable.
+\item[(b)] A network policy with the greedy readout is computable (i) if the weights, or the programs that compute
+them, and all constants are rational and every function of $\mathcal O$ maps rational arguments to rational values,
+computed exactly by an algorithm, as addition, multiplication and the piecewise-linear activations with rational
+breakpoints and slopes (ReLU, leaky ReLU with a rational slope, hard $\tanh$) do; every logit is then a rational number
+computed exactly. (ii) If the weights and the functions of $\mathcal O$ are computable, the \emph{precision-schedule
+readout}, which plays at time $t$ the first maximizer of rationals $\tilde\ell_a$ with
+$\abs{\tilde\ell_a-\ell_a(h_{<t})}\le2^{-t}$ computed by the algorithm of the proof of (a), defines a computable policy, and
+its action $a_t$ satisfies $\ell_{a_t}(h_{<t})\ge\max_b\ell_b(h_{<t})-2^{1-t}$.
+\item[(c)] No algorithm decides, from an algorithm that computes a real number $x$, whether $x=0$; and no algorithm
+computes, from algorithms that compute the weights of a network policy with two logits, its greedy action at a
+given history.
+\end{itemize}
+\end{lemma}
+
+\begin{proof}
+We use two facts. (F1) If $f$ and $g$ are computable, so is $f\circ g$: every query $j$ of the algorithm for $f$ is
+answered by running the algorithm for $g$ with precision $j$ on the given oracle, which returns a rational vector
+within $2^{-j}$ of $g(x)$, and only finitely many queries are made; tuples of computable functions, coordinate
+projections and constant functions with computable values are computable. (F2) If $f$ is computable and $x$ is a
+computable vector, then $f(x)$ is computable: the queries are answered with the approximations of $x$.
+
+(a) Fix $t$. By induction on the instructions of $L_t$, the map from the weights and the input to the values
+computed so far is computable by (F1), since every instruction composes a function of $\mathcal O$ with a tuple of
+projections and constants; the algorithm for this map is assembled from $L_t$ by a fixed procedure, hence computed
+from $t$. For weights $\theta_t(h_{<t})$ the program computing them is prefixed in the same way. By (F2), with the
+finitely many fixed algorithms of the weights and the rational vector $x(h_{<t})$, the logits $\ell(h_{<t})$ form a
+computable vector, by an algorithm computed from $h_{<t}$, and so does $P(\ell(h_{<t}))$ by (F1). Given $(h_{<t},a,k)$, the
+policy algorithm computes $t$, $L_t$ and $x(h_{<t})$, assembles this algorithm and returns the coordinate $a$ of its
+approximation of $P(\ell(h_{<t}))$ with precision $k$.
+
+(b) (i) By induction on the instructions every value is a rational number computed exactly; the first maximizer
+results from finitely many comparisons of rationals, and $\pi(a\mid h_{<t})\in\{0,1\}$ is computed exactly. (ii) The
+rationals $\tilde\ell_a$ are computed from $h_{<t}$ by the algorithm for $\ell(h_{<t})$ of the proof of (a), which uses
+neither $P$ nor the readout, with precision $t$, so $a_t$ and
+$\pi(a\mid h_{<t})=\ind\{a=a_t\}$ are computed exactly from $h_{<t}$; and for every $b$,
+$\ell_{a_t}\ge\tilde\ell_{a_t}-2^{-t}\ge\tilde\ell_b-2^{-t}\ge\ell_b-2^{1-t}$.
+
+(c) For a Turing machine $M$ let $H_M$ be the set of $k\ge1$ such that $M$ halts on the empty input after exactly
+$k$ steps, and $x_M=\sum_{k\in H_M}2^{-k}$. The algorithm that, given $j$, simulates $M$ for $j$ steps and returns
+$\sum_{k\in H_M,\,k\le j}2^{-k}$ computes $x_M$ within $2^{-j}$, since $H_M$ has at most one element; it is obtained from $M$ by a fixed procedure, and $x_M=0$ if and
+only if $M$ does not halt. A procedure deciding whether $x=0$ would decide the halting problem, which is
+undecidable \cite{Turing1936}. For the network with the single weight $\theta_1=x_M$ and the logits $\ell_1=0$, $\ell_2=\theta_1$,
+the first maximizer is the action $1$ if and only if $x_M=0$; so the greedy action cannot be computed from the
+algorithms of the weights either.
+\end{proof}
+
+Part (c) is the reason why the exact greedy readout of a network with irrational weights, or with operations that
+do not preserve the rationals, is not covered: its logits are known only through approximations, and a tie
+$\ell_a(h)=\ell_b(h)$ cannot be detected by a procedure that applies to all such networks. For a particular network the
+greedy policy may still be computable; the lemma makes no claim either way.
+
+\begin{corollary}[No computable deep agent is OAGSI on all computable environments]\label{cor:omni:nodeep}
+Let $\Mc$ contain all computable deterministic environments, for instance the class of all computable environments
+with the tempered universal prior of \cite[Proposition~11.17]{FF}. No network policy covered by
+Lemma~\ref{lem:omni:computable}(a) or (b), whatever its architecture, its computable weights and its computable
+training rule, is asymptotically optimal in mean on $\Mc$, and none is an OAGSI policy for $\Mc$. For every such policy
+$\pi$ there is $\mu\in\Mc$ in which the reward $1$ is available at every step while $\frac1T\sum_{t\le T}r_t<\frac45$ for all large
+$T$, $\Prob^\pi_\mu$-almost surely.
+\end{corollary}
+
+\begin{proof}
+By Lemma~\ref{lem:omni:computable} the policy is computable, and \cite[Corollary~11.34]{FF} applies to it.
+\end{proof}
+
+\begin{remark}[What the corollary does not cover]\label{rem:omni:nodeepscope}
+Two cases are outside the corollary, and we say so explicitly. The first is the exact greedy readout with
+undecidable ties, case (c) of the lemma. The second is a network with non-computable real weights: recurrent
+networks with real weights, allowed exponential time, recognize every language over a binary alphabet, undecidable
+languages included \cite{SiegelmannSontag1994}, so such a policy need not be computable, and \cite[Theorem~11.33]{FF}
+does not apply to it.
+No construction of an OAGSI policy by such networks is known either: the weights would have to encode an OAGSI policy,
+whose existence for countable classes of history-dependent environments is the open part of
+\cite[Problem~11.48]{FF}. The obstruction is optimality, not observance: the uniformly random policy, the softmax
+readout of constant logits, is computable and uniformly omni-observant in every countable class with finitely many
+actions \cite[Proposition~11.37]{FF}. On finite static classes with rational data, computable OAGSI agents exist
+(Corollary~\ref{cor:omni:finiteexist}); the classes of \cite[Corollary~11.34]{FF} are infinite and contain
+history-dependent environments.
+\end{remark}
+
+\Para{\thesection.21. Routes G and J: self-improvement and quantum observers.} Two routes of the plan of
+Section~\ref{sec:cover} are recorded here by remarks; nothing new is proved about them in this section.
+
+\begin{remark}[Route G: self-improvement and search over programs]\label{rem:omni:selfimprove}
+Levin search with a prior $\pi$ over programs (Proposition~\ref{prop:cover:levin}, proved in Section~\ref{sec:cover},
+with Algorithm~\ref{alg:cover:levin}) returns an output accepted by a computable verifier after fewer than $4t_p/\pi(p)$
+counted steps whenever a program $p$ with $\pi(p)>0$ produces such an output in $t_p$ steps; the prior may be learned
+on earlier problems, and the bound depends on it only through $\pi(p)$ \cite{Levin1973}. Hutter's algorithm for all well-defined problems
+distributes time between programs proved correct and an enumeration of proofs of correctness and of time bounds,
+and solves every well-defined problem as fast as every program whose correctness and time bound are provable, up to
+the factor $5$ and lower-order additive terms \cite{Hutter2002fastest}; the speed prior, a simplicity measure that
+penalizes slow computation, yields near-optimal computable predictions \cite{Schmidhuber2002speed}; a G\"odel machine
+rewrites its own code once a proof searcher, working in a fixed axiomatic system that describes the machine, its
+environment and its utility, has proved that the rewrite is useful \cite{Schmidhuber2007godel}. All of these
+guarantees are relative to proof search in a fixed formal system and to a computable verifier, and in a formal
+system with an undecidable set of theorems no computable function of the length of a theorem bounds the length of
+its shortest proof (Proposition~\ref{prop:cover:nobound}). None of them escapes \cite[Theorem~11.33]{FF}: a self-improving
+agent whose program at time $t$ is computed by an algorithm from its history and computes its action probabilities
+to every precision is a computable policy, and by
+\cite[Corollary~11.34]{FF}, as in Corollary~\ref{cor:omni:nodeep} for networks, it is not asymptotically optimal in mean on
+a class that contains all computable deterministic environments. Self-improvement is therefore a route to speed, not
+to the existence part of \cite[Problem~11.48]{FF}.
+\end{remark}
+
+\begin{remark}[Route J: quantum observers]\label{rem:omni:quantum}
+If every round supplies a fresh copy of an unknown quantum state, drawn from a countable set of candidate states with
+a prior of finite entropy, a quantum lens is a measurement whose outcome law is determined by the state, the model is
+static, and the omni-observance results for static worlds apply verbatim. Sharp lenses obey Robertson's relation
+\cite[Theorem~11.38]{FF}, no lens has the outcome laws of two sharp lenses with non-commuting observables
+\cite[Proposition~11.39]{FF}, and an informationally complete lens needs at least $d^2$ outcomes
+\cite[Proposition~11.40]{FF}, that is $4^n$ on $n$ qubit nodes ($d=2^n$), exponential in the count \cite[Remark~11.41]{FF}. The quantum
+version of the problem asks for lenses that disturb a single measured copy (quantum instruments), a budget given by
+a quantum entropy, and the price of omni-observance for $n$ qubits \cite[Problem~11.55]{FF}; the remark on quantum
+observers of Section~\ref{sec:oper} records the same count of outcomes. Nothing is proved here, and
+\cite[Problem~11.55]{FF} stays open.
+\end{remark}
+
+\Para{\thesection.22. The routes and the open problems of \FF.} Table~\ref{tab:omni:routes} collects the routes of
+Definition~\ref{def:omni:route}: for each, the classes, the agents, the statements proved in this file or in \FF{}
+or cited, and the open part. Route B serves OAGSI on the finite static classes with rational data, with a
+computable agent (Corollary~\ref{cor:omni:finiteexist}), and on the countable static classes on finitely many
+lenses with $H(w)<\infty$, with a policy that is not claimed to be computable (Theorem~\ref{thm:omni:tsrate}(c)); Route F gives the frequentist
+analogue on linear lens classes (Theorem~\ref{thm:omni:linear}). No route serves OAGSI on a family that contains a
+class of history-dependent environments, and on a class that contains all computable deterministic environments
+no computable policy, network policies included, is asymptotically optimal in mean
+(Corollary~\ref{cor:omni:nodeep}). Table~\ref{tab:omni:passages} lists the passages of \FP{} on omni-observance in
+page order, with the sections that quote them and the statements that formalize them; a passage is identified
+there by its page and its content, and its wording is quoted in the sections named. In
+Tables~\ref{tab:omni:routes}--\ref{tab:omni:status}, Thm., Prop., Cor., Lem., Def., Rem., Ex., Alg.\ and Pb.\
+abbreviate Theorem, Proposition, Corollary, Lemma, Definition, Remark, Example, Algorithm and Problem.
+
+Routes A, B, D, E and F mix deep learning with reinforcement learning. In Route A the worlds are networks, whose
+information budget is explicit in the parameter count, the depth and the width (Corollary~\ref{cor:omni:neuralbudget}),
+and the exact belief state of a finite class is that of a recurrent network (Proposition~\ref{prop:omni:exactrnn},
+Corollary~\ref{cor:omni:finiteexist}(c)); in Route B the posterior is replaced by an ensemble
+of networks (Algorithm~\ref{alg:omni:ensemble}), which is posterior sampling when the members are the worlds of a
+finite class with Bayes-updated weights and has no known guarantee otherwise (Remark~\ref{rem:omni:ensemble}); in
+Route D a sequence model trained on sampled worlds is the predictive head, and Theorem~\ref{thm:omni:amortized}
+turns its excess log loss into per-world guarantees; in Route E the planner acts in a learned model, at the cost
+bounded in Proposition~\ref{prop:omni:planner}; and in Route F the features $x_\lambda$ may be the outputs of a network
+trained beforehand and then kept fixed, so that Theorem~\ref{thm:omni:linear} applies to a linear head on learned
+features, with the width of the last layer as $\Fdim$, for the worlds whose means are linear in these features;
+misspecified features and features learned during the interaction are not covered. The agents of Routes C, H and
+I carry no trained networks beyond the encoders of Definition~\ref{def:omni:deepagent}, for which nothing further is
+proved, and Routes G and J have no deep-learning component here.
+
+\Para{The other routes named by \FP.} The passages of \FP{} that name other routes are quoted in other sections
+and answered as follows. The new reinforcement learning algorithm in place of the random walk (p.~4) and the other
+ways of incorporation towards the state (p.~5), quoted in Section~\ref{sec:walk}, are the exploring policies of
+Routes B and C (Theorems~\ref{thm:omni:threshold}, \ref{thm:omni:ts}, \ref{thm:omni:tsrate}) and the history encoders of
+Definition~\ref{def:omni:deepagent}(a), exact for finite classes by Proposition~\ref{prop:omni:exactrnn}. Of the
+constructions quoted in Section~\ref{sec:conf}, greedy feature-identifier selection (p.~7) carries the factor $1-1/e$
+of \cite[Theorem~10.32]{FF}, chip placement by deep reinforcement learning (p.~8) is Algorithm~\ref{alg:conf:construct},
+and the translation of another implementation (pp.~8--9) is quantified by Proposition~\ref{prop:conf:transfer}, used
+in Proposition~\ref{prop:omni:planner}(b); the search over the number and the dimensions of layers (p.~7), quoted in
+Section~\ref{sec:cross}, enters through the budget of Corollary~\ref{cor:omni:neuralbudget}. The other ways of
+traveling and of choosing an optimal lens (p.~9), quoted in Section~\ref{sec:arch}, are the lens choices of Routes B,
+C and F by information (Theorem~\ref{thm:omni:threshold}, Corollary~\ref{cor:omni:ids}) and by structure
+(Theorem~\ref{thm:omni:linear}, Proposition~\ref{prop:omni:dects}, and the optimism of Theorem~\ref{thm:dims:oful}). The interpreter other than a convolutional network
+(p.~14) and the deployment from the virtual to the real world (p.~16), quoted in Sections~\ref{sec:found}
+and~\ref{sec:arch}, are the unrestricted encoder of Definition~\ref{def:omni:deepagent}, with the operator networks of
+Section~\ref{sec:oper} and the sequence models of Route D as instances, and Route E
+(Propositions~\ref{prop:omni:planner}, \ref{prop:conf:transfer} and~\ref{prop:arch:mirage}).
+
+\begin{table}[!t]
+\small\setlength{\tabcolsep}{2.5pt}
+\caption{The routes from Hutter's universal agents to deep omni-observant agents.}\label{tab:omni:routes}
+\begin{center}
+\begin{tabular}{>{\raggedright\arraybackslash}p{1.2cm}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}p{5.1cm}>{\raggedright\arraybackslash}p{2.7cm}}
+\hline
+\textbf{Route} & \textbf{Classes} & \textbf{Agents} & \textbf{Results: this file; \FF; cited} & \textbf{Open part}\\
+\hline
+A & countable, $H(w)<\infty$; parametric; metric entropy & Bayes mixtures; recurrent belief states & Prop.~\ref{prop:omni:exactrnn}, Thms.~\ref{thm:omni:budgetparam}, \ref{thm:omni:entropy}, \ref{thm:omni:doob}, Lem.~\ref{lem:omni:computable}, Cor.~\ref{cor:omni:nodeep}; \cite[Thms.~11.19, 11.22]{FF}; \cite{Hutter2002,LattimoreHutter2011,Veness2011} & tightness; history-dependent classes\\
+C & countable, history-dependent; growing action sets & threshold exploration; information-directed sampling & Alg.~\ref{alg:omni:threshold}, Thm.~\ref{thm:omni:threshold}, Props.~\ref{prop:omni:budgetlower}, \ref{prop:omni:fano}, Cor.~\ref{cor:omni:ids}; \cite[Thm.~11.35, Prop.~11.50]{FF} & optimality in mean; regret rates\\
+B & countable static, $K$ lenses; finite static, rational & posterior sampling with exploration; ensembles & Thms.~\ref{thm:omni:ts}, \ref{thm:omni:tsrate}, Cors.~\ref{cor:omni:nodes}, \ref{cor:omni:finiteexist}, Prop.~\ref{prop:omni:lingauss}, Alg.~\ref{alg:omni:ensemble}; \cite[Thm.~11.31]{FF} & history-dependent worlds; approximate posteriors\\
+D & countable, fixed training policy & sequence models on sampled worlds & Thm.~\ref{thm:omni:amortized}, Alg.~\ref{alg:omni:meta}; \cite{Ortega2019meta,GrauMoya2024} & trained exploration\\
+E & environments with a learned model & planning in the model & Prop.~\ref{prop:omni:planner}; Props.~\ref{prop:walk:valueeq}, \ref{prop:walk:histsim}, \ref{prop:arch:mirage}, Thm.~\ref{thm:walk:modelplan} & model error along own histories\\
+F & linear lenses; finite model classes & plug-in exploration with coins; optimism; posterior sampling & Alg.~\ref{alg:omni:linear}, Thm.~\ref{thm:omni:linear}; Thm.~\ref{thm:dims:oful}; Prop.~\ref{prop:omni:dects} & Pb.~\ref{prob:omni:decomni}\\
+G & problems with a computable verifier & Levin search; self-improvers & Rem.~\ref{rem:omni:selfimprove}, Props.~\ref{prop:cover:levin}, \ref{prop:cover:nobound}; \cite{Hutter2002fastest,Schmidhuber2007godel} & speed only\\
+H & teams, swarms & joint observer; mean-field coordinator & Cor.~\ref{cor:omni:team}, Thm.~\ref{thm:sets:meanfield}, Prop.~\ref{prop:polexp:semibandit}; \cite[Prop.~11.43, Cor.~11.45]{FF} & decentralized observers\\
+I & non-atomic priors; continua of lenses; $\ell^2$ & Bayes agents; phased round robin & Thms.~\ref{thm:omni:entropy}(d), \ref{thm:omni:doob}(d), Props.~\ref{prop:omni:lingauss}, \ref{prop:omni:norate}, \ref{prop:oper:singular} & \cite[Pb.~11.54]{FF}\\
+J & fresh copies of a quantum state & quantum lenses & Rem.~\ref{rem:omni:quantum}; \cite[Rem.~11.41]{FF} & \cite[Pb.~11.55]{FF}\\
+all & lower bounds & all policies & Props.~\ref{prop:omni:budgetlower}, \ref{prop:omni:fano}, \ref{prop:omni:price}, Thm.~\ref{thm:omni:gaussnd}, Lem.~\ref{lem:polexp:changemeasure} & minimax orders\\
+\hline
+\end{tabular}
+\end{center}
+\end{table}
+
+\begin{table}[!t]
+\small\setlength{\tabcolsep}{2.5pt}
+\caption{The passages of \FP{} on omni-observance, in page order, and the statements that formalize them.}\label{tab:omni:passages}
+\begin{center}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.9cm}>{\raggedright\arraybackslash}p{4.7cm}>{\raggedright\arraybackslash}p{1.6cm}>{\raggedright\arraybackslash}p{6.8cm}}
+\hline
+\textbf{Page} & \textbf{Passage} & \textbf{Quoted in} & \textbf{Formalized by}\\
+\hline
+1 & the grand theorizer and grand observer & \ref{sec:found}, \ref{sec:omni} & \cite[Def.~11.14(e)]{FF}; Def.~\ref{def:omni:deepagent}, Rem.~\ref{rem:omni:reading1}\\
+2 & knowing where to look & \ref{sec:walk}, \ref{sec:polexp} & \cite[Defs.~4.30, 11.10]{FF}; Alg.~\ref{alg:omni:threshold}, Thm.~\ref{thm:omni:threshold}\\
+2 & the limited range of vision & \ref{sec:walk} & \cite[Prop.~4.47]{FF}; Prop.~\ref{prop:omni:budgetlower}\\
+2 & the abundance of observables & \ref{sec:walk} & \cite[Prop.~11.24, Ex.~11.25]{FF}; Prop.~\ref{prop:omni:norate}(a)\\
+5 & the learner as a whole & \ref{sec:found} & Def.~\ref{def:omni:deepagent}\\
+8 & one dataspace unobservable in its completion & \ref{sec:polexp} & \cite[Def.~11.10]{FF}; Prop.~\ref{prop:omni:fano}, Cor.~\ref{cor:omni:team}\\
+9 & the traveler's restriction & \ref{sec:arch}, \ref{sec:polexp} & \cite[Prop.~11.24]{FF}; Thm.~\ref{thm:omni:doob}\\
+9 & worlds are big & \ref{sec:arch}, \ref{sec:omni} & \cite[Ex.~11.25]{FF}; Props.~\ref{prop:omni:budgetlower}, \ref{prop:omni:norate}\\
+9 & theory and sharper observation & \ref{sec:arch}, \ref{sec:omni} & \cite[Thm.~2.16]{FF}; Thms.~\ref{thm:omni:budgetparam}, \ref{thm:omni:entropy}\\
+9 & everything connected with everything & \ref{sec:graph}, \ref{sec:omni} & \cite[Def.~6.2]{FF}; Thm.~\ref{thm:omni:budgetparam}, Prop.~\ref{prop:omni:lingauss}\\
+14 & generative networks for observing beyond the plain & \ref{sec:arch} & \cite[Def.~2.38]{FF}; Thm.~\ref{thm:omni:amortized}, Cor.~\ref{cor:omni:neuralbudget}\\
+15 & movement against observation capacity & \ref{sec:polexp} & \cite[Prop.~4.47]{FF}; Prop.~\ref{prop:omni:fano}(b),(c)\\
+15 & user-defined travel & \ref{sec:polexp} & Alg.~\ref{alg:omni:tsig}, Thm.~\ref{thm:omni:doob}\\
+16 & inference of the rest & \ref{sec:graph}, \ref{sec:omni} & \cite[Def.~6.7]{FF}; Prop.~\ref{prop:omni:exactrnn}, Thm.~\ref{thm:omni:amortized}(a)\\
+17 & the observer of infinite capacity & \ref{sec:dims}, \ref{sec:oper}, \ref{sec:omni} & \cite[Prop.~8.45]{FF}; Props.~\ref{prop:oper:singular}, \ref{prop:omni:lingauss}\\
+17 & continuity for discovery & \ref{sec:omni} & Thm.~\ref{thm:omni:doob}(d)\\
+17 & the Mathematical Ocular & \ref{sec:found}, \ref{sec:oper}, \ref{sec:omni} & \cite[Def.~9.53]{FF}; Props.~\ref{prop:omni:lingauss}, \ref{prop:omni:norate}\\
+20 & no bound to data collection & \ref{sec:sets}, \ref{sec:dims}, \ref{sec:omni} & \cite[Defs.~1.16, 11.10]{FF}; Thm.~\ref{thm:omni:threshold}, Cor.~\ref{cor:omni:nodes}(b)\\
+26 & the title of the last problem & \ref{sec:found}, \ref{sec:omni} & \cite[Def.~11.14(e)]{FF}; Pb.~\ref{prob:omni:oagsi}, Rem.~\ref{rem:omni:precision26}\\
+28 & the omni-observant script & \ref{sec:cover} & \cite[Def.~13.3]{FF}; Table~\ref{tab:omni:status}\\
+\hline
+\end{tabular}
+\end{center}
+\end{table}
+
+The four problems of \FF{} on OAGSI stand as follows (Table~\ref{tab:omni:status}). \cite[Problem~11.48]{FF},
+existence and computability, is open; this file adds the existence results of Route B for static classes, the
+extension of the diagonal argument to network policies (Corollary~\ref{cor:omni:nodeep}) and the routes. In
+\cite[Problem~11.53]{FF} the worst case over static classes of entropy $k\ln2$ of the exploration count is determined
+up to the factor $2$ for the thresholds $\eta\le\frac{\ln2}2$, the lower bound being attained by the erasure class with
+$k=\sum_{v\le n}d_v$ bits (Proposition~\ref{prop:omni:budgetlower});
+the regret part is open (Problem~\ref{prob:omni:minimax}). In \cite[Problem~11.54]{FF} the parametric case has the
+budget of Theorem~\ref{thm:omni:budgetparam}, and the nonparametric case is answered in part by
+Theorem~\ref{thm:omni:entropy} and Proposition~\ref{prop:omni:norate}, which excludes uniform rates on the unit ball of
+$\ell^2$ and gives rates on ellipsoids; omni-observance for every world, uniformly as $n\to\infty$, is open.
+\cite[Problem~11.55]{FF}, the quantum case, is open. The query \emph{``Build the mathematics at a level that transcends
+those of the solutions to the millenium-problems.''}~\cite[p.~26]{FP} is recorded verbatim; this file does not
+claim to fulfill it.
+
+\Para{\thesection.23. Open problems.} The open parts are stated as Problems, as \FF{} does; no conjecture is stated.
+Problem~\ref{prob:omni:oagsi} restates the general problem for deep agents; the others are local, and
+Problem~\ref{prob:omni:decomni} of \thesection.15 belongs to the list. Table~\ref{tab:omni:status} records, for each
+problem, what is proved here and what remains open.
+
+\begin{problem}[OAGSI for deep agents]\label{prob:omni:oagsi}
+Let $\Ac$ and $\mathcal E$ be finite, $\Mc$ a countable class of environments on an OAGSI interaction model with a
+prior $w$ such that $H(w)<\infty$, and $\gamma_t=\gamma^t$ with $\gamma\in(0,1)$.
+\begin{itemize}
+\item[(a)] Does an OAGSI policy for $(\Mc,w,\gamma)$ exist when $\Mc$ contains history-dependent environments
+\cite[Problem~11.48]{FF}?
+\item[(b)] Characterize the effectively given classes that admit a computable OAGSI policy, and among them those
+that admit an OAGSI agent in the sense of Definition~\ref{def:omni:deepagent} whose encoder, heads and exploration
+rule are computable. A necessary condition is that $\Mc$ does not contain all computable deterministic environments
+\cite[Corollary~11.34]{FF}, which applies to network policies by Corollary~\ref{cor:omni:nodeep}; finite static
+classes with rational data suffice (Corollary~\ref{cor:omni:finiteexist}); countable static classes admit OAGSI
+policies \cite[Theorem~11.31]{FF}, whose computability is not established.
+\item[(c)] Determine the minimax orders in $H(w)$, $n$, the $d_v$ and $\eta$ of the exploration count and of the
+regret of OAGSI policies \cite[Problem~11.53]{FF}; the bounds known here are Theorem~\ref{thm:omni:tsrate},
+Proposition~\ref{prop:omni:budgetlower} and Theorem~\ref{thm:omni:gaussnd}.
+\item[(d)] For non-atomic priors on worlds of infinite dimension, find conditions under which a policy is
+omni-observant at every world of a stated class, not only at almost every world, and asymptotically optimal in
+mean, with rates in terms of a metric entropy \cite[Problem~11.54]{FF}; partial results are
+Theorems~\ref{thm:omni:entropy} and~\ref{thm:omni:doob} and Propositions~\ref{prop:omni:lingauss}
+and~\ref{prop:omni:norate}.
+\item[(e)] Formulate and solve the problem for quantum lenses \cite[Problem~11.55]{FF}; nothing is proved on it
+here.
+\end{itemize}
+\end{problem}
+
+\begin{problem}[Minimax regret of OAGSI policies]\label{prob:omni:minimax}
+For $K\ge2$ and $H>0$ let $\mathfrak M(K,H)$ be the set of pairs $(\Mc,w)$ of a countable static class $\Mc$ on the
+lenses $1,\dots,K$ with rewards in $[0,1]$ and a prior $w$ with $H(w)\le H$. A \emph{rule} assigns to every
+$(\Mc,w)\in\mathfrak M(K,H)$ a policy $\pi_{\Mc,w}$ that is an OAGSI policy for $(\Mc,w,\gamma)$ for every discount $\gamma$.
+Determine, as functions of $K$, $H$ and $T$, the order of
+\[\rho^*(T)=\sup_{(\Mc,w)\in\mathfrak M(K,H)}\ \inf_\pi\BReg_\pi(T),\]
+the infimum over all policies, and the least order, over rules, of
+$\rho(T)=\sup_{(\Mc,w)\in\mathfrak M(K,H)}\BReg_{\pi_{\Mc,w}}(T)$. Theorem~\ref{thm:omni:ts}(a) gives
+$\rho^*(T)\le\sqrt{\frac K2T\min\{H,\ln K\}}$, and Theorem~\ref{thm:omni:tsrate} gives a rule with
+$\rho(T)\le\sqrt{KT\min\{H,\ln K\}}+g(T)$ for every unbounded nondecreasing $g$ on $\{0,1,2,\dots\}$ with $g(0)=0$ whose
+increments lie in $[0,\frac12]$ and tend to $0$, by $\varepsilon_t=g(t)-g(t-1)$. For $K=2$ and $H\ge\ln2$,
+Proposition~\ref{prop:omni:price} gives a pair $(\Mc,w)\in\mathfrak M(2,H)$ with $\inf_\pi\BReg_\pi(T)=0$ for all $T$ and
+$\BReg_{\pi_{\Mc,w}}(T)\to\infty$ for every rule. Lower bounds on $\rho^*$ in terms of $H$ are not established here.
+\end{problem}
+
+\begin{problem}[Exploration learned by meta-training]\label{prob:omni:amortexplore}
+Let $\Mc$ be a countable class with a prior $w$, $H(w)<\infty$, finite action and percept sets, $\gamma\in(0,1)$, and
+$\beta=(\beta_t)$ nonnegative bonus weights with $\sup_t\gamma^{t-1}\beta_t<\infty$. For a policy $\pi$ let
+\[J_\beta(\pi)=\E^\pi_\xi\sum_{t\ge1}\gamma^{t-1}\big(r_t+\beta_t\IG_t(a_t)\big),\]
+which is finite, since $\sum_t\E^\pi_\xi\IG_t(a_t)\le H(w)$ by \cite[Theorem~11.19]{FF}.
+\begin{itemize}
+\item[(a)] For which schedules $\beta$ and classes $\Mc$ is every maximizer of $J_\beta$ omni-observant in mean on $\Mc$
+(Definition~\ref{def:omni:omnimean}), and for which is it moreover asymptotically optimal in mean?
+\item[(b)] Bound $\sup_{a\in\Ac}\E^\pi_\mu\TV(\xi_t(\cdot\mid a),\mu_t(\cdot\mid h_{<t},a))$, for $\mu\in\Mc$ and every policy $\pi$ with
+$J_\beta(\pi)\ge\sup_{\pi'}J_\beta(\pi')-\varepsilon$, in terms of $\varepsilon$, $\beta$, $\gamma$, $t$ and $w_\mu$, so that a policy head
+trained on worlds sampled from $w$, as in Algorithm~\ref{alg:omni:meta} with the policy head in place of the
+predictive head, inherits a guarantee from its achieved objective, as a predictive head does by
+Theorem~\ref{thm:omni:amortized}.
+\end{itemize}
+\end{problem}
+
+\begin{problem}[Omni-observance beyond the Cameron--Martin space]\label{prob:omni:cameronmartin}
+In the setting of \thesection.11 let $\Lambda$ be countable, let the lens at time $s$ be chosen by a policy from the
+observations before $s$, and let $(e_j)$ be an orthonormal eigenbasis of $\Sigma_0$ on the closure of its range, with
+eigenvalues $\sigma_j^2$. Find conditions on $\Sigma_0$, the operators $A_\lambda$ and the policy under which
+$\E_\theta\TV(\nu_{\theta,\lambda},\xi_t(\cdot\mid\lambda))\to0$ for every $\lambda\in\Lambda$ and every $\theta$ in the support of
+$\mathrm N(0,\Sigma_0)$, not only in its Cameron--Martin space, and determine the rates in terms of the coefficients
+$\ip\theta{e_j}$ and the eigenvalues $\sigma_j^2$. Proposition~\ref{prop:omni:lingauss} covers deterministic schedules
+and the Cameron--Martin space, which is dense in the support and prior-null; Theorem~\ref{thm:omni:doob} covers
+almost every world, without a rate; and Proposition~\ref{prop:omni:norate}(a) excludes rates that are uniform on
+the unit ball of $\ell^2$.
+\end{problem}
+
+\begin{table}[!t]
+\small\setlength{\tabcolsep}{2.5pt}
+\caption{The open problems on OAGSI: what this file proves or cites, and what remains open.}\label{tab:omni:status}
+\begin{center}
+\begin{tabular}{>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{7.7cm}>{\raggedright\arraybackslash}p{3.8cm}}
+\hline
+\textbf{Problem} & \textbf{Proved or cited here} & \textbf{Open}\\
+\hline
+\cite[Pb.~11.48]{FF}, existence and computability & Cor.~\ref{cor:omni:finiteexist} (computable OAGSI agent, finite static classes); Thm.~\ref{thm:omni:tsrate}(c) (countable static classes, $K$ lenses, $H(w)<\infty$, with a regret bound); Thm.~\ref{thm:omni:doob} (almost every world); Lem.~\ref{lem:omni:computable}, Cor.~\ref{cor:omni:nodeep} (no covered network policy on classes with all computable deterministic environments); Thm.~\ref{thm:omni:linear} (frequentist, linear lenses) & history-dependent classes; computability beyond finite classes\\
+\cite[Pb.~11.53]{FF}, rates & Prop.~\ref{prop:omni:budgetlower} (order $H(w)/\eta$ up to the factor $2$); Prop.~\ref{prop:omni:fano}, Thm.~\ref{thm:omni:gaussnd} (linear in $nd$); Thm.~\ref{thm:omni:threshold}(c) ($T^{2/3}$, Ces\`aro); Thms.~\ref{thm:omni:ts}(b), \ref{thm:omni:tsrate}, Cor.~\ref{cor:omni:ids} ($\sqrt T$, Bayesian, $K$ lenses); Prop.~\ref{prop:omni:dects} (finite classes) & minimax regret; pointwise optimality with a rate\\
+\cite[Pb.~11.54]{FF}, continuum & Thms.~\ref{thm:omni:budgetparam}, \ref{thm:omni:entropy} (budgets for non-atomic priors, (D3)); Prop.~\ref{prop:omni:lingauss}; Thm.~\ref{thm:omni:doob}(d) (continua of lenses); Prop.~\ref{prop:omni:norate} (no uniform rate; rates on ellipsoids) & rates for general continuum-indexed lens families\\
+\cite[Pb.~11.55]{FF}, quantum & Rem.~\ref{rem:omni:quantum} only & everything\\
+the general problem of \cite[p.~26]{FP} & the partial results above, for the stated classes & the problem itself; no claim is made\\
+Pb.~\ref{prob:omni:minimax} & Thms.~\ref{thm:omni:ts}(a), \ref{thm:omni:tsrate}, Prop.~\ref{prop:omni:price} & the orders in $K$, $H$, $T$\\
+Pb.~\ref{prob:omni:amortexplore} & Thm.~\ref{thm:omni:amortized} (predictors along the training policy) & trained exploration\\
+Pb.~\ref{prob:omni:cameronmartin} & Prop.~\ref{prop:omni:lingauss}, Thm.~\ref{thm:omni:doob} & worlds outside the Cameron--Martin space\\
+Pb.~\ref{prob:omni:decomni} & Prop.~\ref{prop:omni:dects} & a coefficient for omni-observance\\
+\hline
+\end{tabular}
+\end{center}
+\end{table}
+
+\Para{Contribution to the OAGSI plan.} This section is the contribution of the file to the plan of
+\cite[p.~26]{FP}: starting, as \cite[p.~28]{FP} does, from Hutter's universal agents, it passes to deep agents along the
+routes of Table~\ref{tab:omni:routes}, with the tools of the preceding sections, and Section~\ref{sec:cover} places it in
+the chain of \cite[Definition~13.3]{FF}. What it proves is listed in Tables~\ref{tab:omni:routes}
+and~\ref{tab:omni:status}; the main positive statements are the OAGSI policies for static classes with a regret
+bound (Theorem~\ref{thm:omni:tsrate}, Corollary~\ref{cor:omni:finiteexist}), and the main negative ones are the
+lower bounds in the count and the dimension, the absence of uniform rates in infinite dimension and the
+diagonalization of network policies. The general problem is not solved: no route serves OAGSI on a family that
+contains a class of history-dependent environments, and the open parts are the Problems of \thesection.15
+and \thesection.23.
+The general problem of omni-observant artificial general superintelligence, the Millennium Prize
+Problems (except the Poincar\'e conjecture, which is a theorem, \cite[Theorem~12.52]{FF}) and the Collatz
+conjecture remain open; this file proves the statements listed in Section~\ref{sec:omni} and in
+Table~\ref{tab:omni:status} and makes no claim on the open problems.
+
+\Para{Variation over the count of data-nodes and high dimensionality.} (i) In (R1), for the grid class of $n$ nodes
+of dimensions $d_v$ with at most $k_0$ lenses per node, Algorithm~\ref{alg:omni:ts} is uniformly omni-observant with
+$\BReg_T\le(\sum_{v\le n}d_v)\ln(C/\varepsilon)/(\kappa\eta_T)+\sqrt{\frac12nk_0T\ln(nk_0)}$
+(Corollary~\ref{cor:omni:nodes}(a)), and a dependence linear in $nd$ is necessary for estimation: for $n$ Gaussian
+nodes of dimension $d$, an error $\E\norm{\hat\theta_v-\theta_v}^2\le\varepsilon^2$ at every node needs
+$T\ge n(d\varsigma^2/\varepsilon^2-\varsigma^2/\varsigma_0^2)$ rounds, whatever the policy (Theorem~\ref{thm:omni:gaussnd}(c)).
+(ii) In (R2), nodes that share one parameter vector $\theta\in[-B,B]^{\Params}$, as one network applied with shared
+weights to the data of every node, have the budget of Theorem~\ref{thm:omni:budgetparam}(b), which does not depend
+on $n$ when \eqref{eq:omni:klLip} holds with a constant $L_{\KL}$ that does not depend on $n$, as in
+Corollary~\ref{cor:omni:neuralbudget} with features bounded uniformly in $n$; in (R3), for the zeta prior on the
+count, $H(w)\le\ln\zeta(s)-s\zeta'(s)/\zeta(s)+d\,\zeta(s-1)\zeta(s)^{-1}\ln(C/\varepsilon)$, and threshold exploration is
+uniformly omni-observant with regret of order $T^{2/3}$ (Corollary~\ref{cor:omni:nodes}(b)). (iii) In (R4), threshold
+exploration stays uniformly omni-observant for history-dependent worlds with countable action sets that grow
+with $t$ (Theorem~\ref{thm:omni:threshold}(a),(b)). In (R5)(a) and (b), a team of $k$ observers needs at least
+$((1-\delta)\ln\abs\Mc-\ln2)/(k\omnicap)$ rounds for uniform $\tau$-omni-observance with probability $1-\delta$ on a finite
+$2\tau$-separated class (Corollary~\ref{cor:omni:team}), a coordinated team is one observer
+whose pooled budget $H(w)$ does not depend on its size \cite[Proposition~11.43, Corollary~11.45]{FF}, and the
+empirical state distribution of a swarm of $\abs{\mathcal I}$ observers is at expected $\ell^1$-distance at most
+$\sqrt{\abs\Sp/\abs{\mathcal I}}\sum_{j\le t}L_\Phi^j$ from its mean-field limit at a time $t<\Hor$, with the constant $L_\Phi$ of
+Theorem~\ref{thm:sets:meanfield} (\thesection.18), a factor that grows exponentially in $t$ when $L_\Phi>1$. In
+(R5)(c), lens families indexed by a separable metric space with a uniform modulus of continuity are predicted
+uniformly on compact sets for almost every world (Theorem~\ref{thm:omni:doob}(d)), and for worlds in the unit ball of
+$\ell^2$ no rate is uniform (Proposition~\ref{prop:omni:norate}(a)). (iv) In (D1), the exploration count of the
+erasure class with $k=\sum_{v\le n}d_v$ bits is at least $k\ln2/(2\eta)=H(w)/(2\eta)$ in expectation under every policy, and at most
+$H(w)/\eta$ in Bayesian mean for the policies of \cite[Corollary~11.20]{FF} with $\kappa=1$ (Proposition~\ref{prop:omni:budgetlower}): it is linear in the
+total dimension. (v) In (D2), the budget of Theorem~\ref{thm:omni:budgetparam} depends on the parameter count
+$\Params$, not on the dimension of the data, and the rates of Theorem~\ref{thm:omni:linear} depend on the feature
+dimension $\Fdim$, through $\beta_T(1/T)$ of order $\varsigma\sqrt{\Fdim\ln T}$, and on $B/b$, not on the number of lenses:
+these are the effective dimensions. On the axis of the parameter count, the budget is informative when
+$\Params\ln T$ is small compared with $T$, and this file proves nothing finer in the over-parametrized regime, where the
+redundancy of singular models can be smaller (Remark~\ref{rem:omni:redundancy}). (vi) In (D3), the bounds of
+Proposition~\ref{prop:omni:lingauss} do not depend on the dimension of $\Hc$, Theorem~\ref{thm:omni:entropy}(d) gives the
+budget $(C+L)T^{1/(1+2s)}$ for metric entropy of order $\varepsilon^{-1/s}$, and Proposition~\ref{prop:omni:norate}(c) gives
+the rate $(t/\ln t)^{-s/(2s+1)}$ on ellipsoids, where (a) excludes a rate uniform on the unit ball;
+\cite[Problem~11.54]{FF} stays open.

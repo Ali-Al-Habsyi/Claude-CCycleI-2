@@ -573,7 +573,7 @@ $\E\norm{\nabla F_j(\hat\theta_j)}^2\le2(2L_jb\varsigma_j^2/(N_{\mathrm b}\maths
 \item[(b)] Conditionally on the first $N_1$ samples and on the randomization, with probability at
 least $1-\delta$ over the last $N_2$ samples,
 $\abs{\hat R_j-\Risk(f^{(j)}_{\hat\theta_j})}<\varepsilon$ for all $j\le M$. On this event the output of
-Algorithm~\ref{alg:cross:train} satisfies the guarantee of Proposition~\ref{prop:cross:train}
+Algorithm~\ref{alg:cross:train} satisfies the guarantee stated with it in Section~\ref{sec:cross}
 (cf.\ \cite[Proposition~3.40]{FF}): a stop at a depth $\hat m$ with $\hat R_{\hat m}\le\tau-\varepsilon$
 implies $\Risk(f^{(\hat m)}_{\hat\theta_{\hat m}})<\tau$, and otherwise
 $\Risk(f^{(j)}_{\hat\theta_j})>\tau-2\varepsilon$ for all $j\le M$.
@@ -595,8 +595,8 @@ $\abs{\hat R_j-\Risk(f^{(j)}_{\hat\theta_j})}\ge\varepsilon$ is at most $2e^{-2N
 and the union bound over $j$ gives the first claim. On this event, a stop with
 $\hat R_{\hat m}\le\tau-\varepsilon$ gives $\Risk(f^{(\hat m)}_{\hat\theta_{\hat m}})<\hat R_{\hat m}+\varepsilon\le\tau$;
 if there is no such stop, the loop has evaluated every depth and $\hat R_j>\tau-\varepsilon$ for all $j\le M$, so
-$\Risk(f^{(j)}_{\hat\theta_j})>\hat R_j-\varepsilon>\tau-2\varepsilon$. This is the argument of
-Proposition~\ref{prop:cross:train} and of \cite[Proposition~3.40]{FF}, which use only that the predictors
+$\Risk(f^{(j)}_{\hat\theta_j})>\hat R_j-\varepsilon>\tau-2\varepsilon$. This is the argument given
+for Algorithm~\ref{alg:cross:train} in Section~\ref{sec:cross} and of \cite[Proposition~3.40]{FF}, which use only that the predictors
 are fixed given the conditioning; here they are fixed given the first $N_1$ samples and the randomization,
 which is independent of the last $N_2$ samples. (c) For every $j$,
 $\Risk(f^{(\hat j)}_{\hat\theta_{\hat j}})<\hat R_{\hat j}+\varepsilon\le\hat R_j+\varepsilon<\Risk(f^{(j)}_{\hat\theta_j})+2\varepsilon$.
@@ -898,8 +898,8 @@ Theorem~\ref{thm:learn:mf} and Corollary~\ref{cor:learn:mfoutput} concern the fl
 bound the error of the time discretization and of the mini-batch estimate of the drift. For noisy
 one-pass SGD, the case of Algorithm~\ref{alg:learn:noisygd}, such bounds are given, in the mean-field
 scaling and under boundedness, Lipschitz and smoothness hypotheses stated there, by
-\cite{Mei2018meanfield} and, free of the dimension, by \cite{Mei2019meanfield}, who extend their
-dimension-free guarantees to noisy SGD; we do not reproduce them. For $\varsigma>0$ the limit dynamics is,
+\cite{Mei2018meanfield} and, with constants free of the dimension, by \cite{Mei2019meanfield}; we do not
+reproduce them. For $\varsigma>0$ the limit dynamics is,
 formally, the gradient flow of the entropy-regularized risk of \thesection.5, not of $\Risk(\mu)$, and the
 convergence result for noisy SGD of \cite{Mei2018meanfield} concerns the minimizer of a free energy, an
 entropy-regularized functional, not a minimizer of $\Risk(\mu)$. No guarantee of convergence to a
@@ -976,18 +976,18 @@ of one bias per output channel; if $T_j$ and $S_j$ are injective, then
 $\max_j\max\{\norm{T_j\vartheta_j},\norm{S_j\beta_j}\}$ is a norm on the free parameters, and
 Theorem~\ref{thm:learn:covering} holds verbatim with $\Params$ the number of free parameters, which does
 not depend on the input size (Proposition~\ref{prop:cross:cnnparams}). Fixing a parameter at a known
-constant $c$ lowers $\Params$ by one. Let it be the coordinate $\theta_\iota$ of the free parameters, with the
-norm $\abs\cdot$ in which the class is the ball of radius $B$; put $H_t=\{\theta:\theta_\iota=t\}$, let $K$ be
+constant $c$ lowers $\Params$ by one. Let the fixed parameter be the coordinate $\theta_\iota$ of the free parameters,
+and $\abs\cdot$ the norm in which the class is the ball of radius $B$; put $H_t=\{\theta:\theta_\iota=t\}$, let $K$ be
 the ball of radius $B+\epsilon/2$, and measure subsets of the hyperplanes $H_t$ by the volume
-$\operatorname{vol}$ (Lebesgue measure) of $H_0\cong\R^{\Params-1}$, transported by translation. For an $\epsilon$-separated set
-$C\subseteq\Theta_B\cap H_c$, the sets $\{\theta\in H_c:\abs{\theta-\theta'}\le\epsilon/2\}$, $\theta'\in C$,
+$\operatorname{vol}$ (Lebesgue measure) of $H_0\cong\R^{\Params-1}$, transported by translation. Let
+$C\subseteq\Theta_B\cap H_c$ be nonempty with points pairwise at distance greater than $\epsilon$. The sets $\{\theta\in H_c:\abs{\theta-\theta'}\le\epsilon/2\}$, $\theta'\in C$,
 are disjoint translates of the ball of radius $\epsilon/2$ of the restriction of $\abs\cdot$ to $H_0$,
 contained in $K\cap H_c$. As $K=-K$ is convex, $\frac12((K\cap H_c)+(-(K\cap H_c)))\subseteq K\cap H_0$,
 and the Brunn--Minkowski inequality in $H_0$ \cite{Gardner2002brunn}, applied to $K\cap H_c$ and its
 reflection, both translated into $H_0$, gives $\operatorname{vol}(K\cap H_c)\le\operatorname{vol}(K\cap H_0)$ (Brunn's theorem
 on parallel sections). As $K\cap H_0$ is the ball of radius $B+\epsilon/2$ of the restricted norm, the
-counting of Lemma~\ref{lem:learn:volume} gives $\abs C\le(1+2B/\epsilon)^{\Params-1}$, and
-Theorem~\ref{thm:learn:covering} holds for $\{f_\theta:\theta\in\Theta_B,\ \theta_\iota=c\}$ with $\Params-1$ in
+counting of Lemma~\ref{lem:learn:volume} gives $\abs C\le(1+2B/\epsilon)^{\Params-1}$; a maximal such $C$
+is an $\epsilon$-cover of $\Theta_B\cap H_c$, and Theorem~\ref{thm:learn:covering} holds for $\{f_\theta:\theta\in\Theta_B,\ \theta_\iota=c\}$ with $\Params-1$ in
 place of $\Params$; fixing several parameters lowers $\Params$ by their number in the same way. This is one formal
 sense of the efficiency gain of the known constants of \cite[p.~2]{FP}, quoted in the first paragraph of
 this section, cf.\ \cite[Proposition~8.32]{FF}.
@@ -1017,7 +1017,8 @@ $\Params$ directly, and their dependence on the width differs: the bounds in pro
 complexity with margins \cite{BartlettFosterTelgarsky2017} depends on the width, besides the norms, only
 through factors logarithmic in the largest width $\Width$, and the PAC-Bayes margin bound of
 \cite{NeyshaburBhojanapalliSrebro2018} through the factor $\Width\ln(\Depth\Width)$ under its square root,
-so that at fixed norms these two bounds grow, slowly, when $\Params$ grows through the width. The bounds
+so that at fixed norms, when $\Params$ grows through the width, the first grows logarithmically in $\Width$
+and the second like $(\Width\ln(\Depth\Width))^{1/2}$. The bounds
 of \cite{GolowichRakhlinShamir2020} and \cite{BartlettFosterTelgarsky2017} are recorded in
 Proposition~\ref{prop:found:netrad}(a), (b), and for linear readouts of fixed features
 \cite[Theorem~3.29]{FF} is free of every dimension.
@@ -1496,9 +1497,9 @@ cost $b\,\TV(P_v,\bar P)$. For a single function per node, \cite[Proposition~1.3
 once without independence across nodes, and Corollary~\ref{cor:found:nodes} extends it to classes.
 
 \begin{remark}[Precision of {\cite[p.~4]{FP}}]\label{rem:learn:testing}
-The training and testing of the components in the two-stage scheme of \cite[p.~4]{FP}, under the hypotheses
-of data availability, \emph{``the assumption of data availability is essential''}~\cite[p.~4]{FP}, and of
-features \emph{``selected beforehand''}~\cite[p.~4]{FP}, are made precise as follows. (i) Testing is the evaluation of a trained predictor on data independent of those
+The training and testing of the components in the two-stage scheme of \cite[p.~4]{FP} rest on two
+hypotheses, \emph{``the assumption of data availability is essential''}~\cite[p.~4]{FP}, and features
+\emph{``selected beforehand''}~\cite[p.~4]{FP}; they are made precise as follows. (i) Testing is the evaluation of a trained predictor on data independent of those
 used for training: the held-out guarantee of Corollary~\ref{cor:learn:encoder}(b), and
 \cite[Theorem~2.31]{FF} for the second stage. Theorems~\ref{thm:learn:covering}, \ref{thm:learn:stability},
 \ref{thm:learn:infogen}, \ref{thm:learn:pacbayes} and~\ref{thm:learn:multinode} replace testing by a bound
@@ -1596,7 +1597,8 @@ Theorem~\ref{thm:learn:covering} depends on $\Params$ and $\ln B$, and on the di
 through $\ln\kappa_{\Depth}$ via $B_x\le\sqrt{d_v}\max_i\abs{x_i}$ (Example~\ref{ex:learn:cnn}); a dense first
 layer makes $\Params$ linear in $d_v$. (v) Large dimension (D2), through effective dimensions: the rates of
 Theorem~\ref{thm:learn:deeprates} depend on the effective dimensions $t_i$ of the compositional target and
-not on $d$, and those of \cite{NakadaImaizumi2020} on the dimension $d^*$ of the support of the inputs,
+not on $d$, and those of \cite{NakadaImaizumi2020} on the bound $d^*$ on the upper Minkowski dimension of the support
+of the inputs,
 both cases of (D2s); the prediction error of the minimum-norm interpolant is governed by the effective ranks
 of the covariance \cite{Bartlett2020benign} (Remark~\ref{rem:learn:benign}); and the proportional case (D2a)
 is Theorem~\ref{thm:dims:ols}. On the parameter-count axis of Definition~\ref{def:found:regimes}(c), the

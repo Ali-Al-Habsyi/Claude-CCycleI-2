@@ -68,7 +68,10 @@ then a set network (\thesection.1--\thesection.4), the node data are exchangeabl
 (\thesection.6), many observers deployed in one setting form a mean-field population
 (\thesection.7) or, with opposed interests, a stochastic game (\thesection.8), and learners on
 the nodes of a network of devices are federated learners (\thesection.9), some of which may be
-faulty (\thesection.10). We build on \cite[Section~7]{FF}: count-consistent node models
+faulty (\thesection.10). The simulated mirages and the amplification of setting features
+\cite[Definition~2.47, Proposition~2.48]{FF} are formalized in Section~\ref{sec:arch}
+(Proposition~\ref{prop:arch:mirage}, Algorithm~\ref{alg:arch:mirage}); here the setting is the
+common environment of the $n$ observers (\thesection.7). We build on \cite[Section~7]{FF}: count-consistent node models
 \cite[Definition~7.1]{FF}, the theorems of de Finetti and Hewitt--Savage and their finite form
 \cite[Theorems~7.2 and~7.3]{FF}, multisets and sum decompositions \cite[Definition~7.4,
 Theorems~7.5 and~7.6, Proposition~7.7]{FF}, equivariant layers \cite[Lemma~7.8,
@@ -89,8 +92,9 @@ network generators of exchangeable node data (Proposition~\ref{prop:sets:exchang
 convergence of graph networks to graphon networks (Proposition~\ref{prop:sets:graphon}); the
 finite-$n$ error of mean-field control of observers acting in a common environment, which the
 system of interacting learners of \cite[Section~7]{FF} does not model \cite[Remark~7.38]{FF}
-(Theorem~\ref{thm:sets:meanfield}, Corollary~\ref{cor:sets:mfopt}); stochastic games and value
-factorization (Theorem~\ref{thm:sets:shapley}, Proposition~\ref{prop:sets:monotone}); and
+(Theorem~\ref{thm:sets:meanfield}, Corollary~\ref{cor:sets:mfopt}); a proof of Shapley's theorem,
+which \cite[Remark~11.44]{FF} cites, and the characterization of monotone value factorization
+(Theorem~\ref{thm:sets:shapley}, Proposition~\ref{prop:sets:monotone}); and
 federated and Byzantine-robust learning over data-nodes (Propositions~\ref{prop:sets:federated}
 and~\ref{prop:sets:median}).
 
@@ -100,11 +104,11 @@ $(\tau x)_v=x_{\tau^{-1}(v)}$. For $x=(x_1,\dots,x_n)\in\Xc^n$ we write
 $\mu_n=\mu_n(x)=\frac1n\sum_{v\le n}\delta_{x_v}$ for the empirical measure of the node data.
 
 \begin{definition}[Set networks]\label{def:sets:setnet}
-Let $\Xc$ be a measurable space, $D,k\in\N$, $\phi\colon\Xc\to\R^D$ measurable and
-$\rho\colon\R^D\to\R^k$ continuous. The \emph{sum-aggregation network} and the
+Let $\Xc$ be a measurable space, $D,D'\in\N$, $\phi\colon\Xc\to\R^D$ measurable and
+$\rho\colon\R^D\to\R^{D'}$ continuous. The \emph{sum-aggregation network} and the
 \emph{mean-aggregation network} with \emph{encoder} $\phi$, \emph{outer network} $\rho$ and
 \emph{latent dimension} $D$ are the families $(f^\Sigma_n)_{n\ge1}$ and $(f_n)_{n\ge1}$ of maps
-$\Xc^n\to\R^k$,
+$\Xc^n\to\R^{D'}$,
 \begin{equation}\label{eq:sets:setnet}
 \begin{gathered}
 f^\Sigma_n(x_1,\dots,x_n)=\rho\Big(\sum_{v\le n}\phi(x_v)\Big),\\
@@ -180,18 +184,18 @@ dense in $C(\Pc(K))$: there are $g_1,\dots,g_D\in C(K)$ and a polynomial $\psi$ 
 $|F(\mu)-\psi(\int g\,\dd\mu)|<\varepsilon/3$ for all $\mu\in\Pc(K)$, where $\int g\,\dd\mu$ denotes
 the vector $(\int g_i\,\dd\mu)_{i\le D}$.
 
-\emph{Step 2 (the encoder).} Let $B=1+\max_i\max_K|g_i|$. The polynomial $\psi$ is uniformly
-continuous on the cube $[-B,B]^D$, so there is $\delta_0\in(0,1]$ with $|\psi(y)-\psi(y')|<\varepsilon/3$
-whenever $y,y'\in[-B,B]^D$ and $\max_i|y_i-y'_i|<\delta_0$. By Theorem~\ref{thm:cross:universal}
+\emph{Step 2 (the encoder).} Let $c_g=1+\max_i\max_K|g_i|$. The polynomial $\psi$ is uniformly
+continuous on the cube $[-c_g,c_g]^D$, so there is $\delta_0\in(0,1]$ with $|\psi(y)-\psi(y')|<\varepsilon/3$
+whenever $y,y'\in[-c_g,c_g]^D$ and $\max_i|y_i-y'_i|<\delta_0$. By Theorem~\ref{thm:cross:universal}
 there are one-hidden-layer ReLU networks $\phi_i\colon\R^q\to\R$ with $\sup_K|g_i-\phi_i|<\delta_0$;
 their parallelization $\phi=(\phi_1,\dots,\phi_D)$ is a one-hidden-layer ReLU network
 (Lemma~\ref{lem:cross:calculus}). For $\mu\in\Pc(K)$ we have $|\int g_i\,\dd\mu-\int\phi_i\,\dd\mu|
-\le\sup_K|g_i-\phi_i|<\delta_0$ and $|\int\phi_i\,\dd\mu|\le\max_K|g_i|+\delta_0\le B$, hence
+\le\sup_K|g_i-\phi_i|<\delta_0$ and $|\int\phi_i\,\dd\mu|\le\max_K|g_i|+\delta_0\le c_g$, hence
 $|\psi(\int g\,\dd\mu)-\psi(\int\phi\,\dd\mu)|<\varepsilon/3$.
 
 \emph{Step 3 (the outer network).} By Theorem~\ref{thm:cross:universal} on the compact set
-$[-B,B]^D$ there is a one-hidden-layer ReLU network $\rho$ with $\sup_{[-B,B]^D}|\psi-\rho|<
-\varepsilon/3$. Since $\int\phi\,\dd\mu\in[-B,B]^D$, the three estimates add up to
+$[-c_g,c_g]^D$ there is a one-hidden-layer ReLU network $\rho$ with $\sup_{[-c_g,c_g]^D}|\psi-\rho|<
+\varepsilon/3$. Since $\int\phi\,\dd\mu\in[-c_g,c_g]^D$, the three estimates add up to
 \eqref{eq:sets:univ}. The last assertion is \eqref{eq:sets:univ} at $\mu=\mu_n(x)\in\Pc(K)$, for
 which $\int\phi\,\dd\mu_n=\frac1n\sum_v\phi(x_v)$.
 \end{proof}
@@ -202,8 +206,9 @@ depend on $n$, such as $n$ itself. If $G$ is continuous on $\Pc(K)\times[0,1]$ a
 count $1/n$ is supplied as an additional input, the proof above, with the further generator
 $(\mu,t)\mapsto t$ of the algebra, gives one-hidden-layer ReLU networks with
 $|G(\mu_n(x),1/n)-\rho(\int\phi\,\dd\mu_n(x),1/n)|<\varepsilon$ for all $n$ and $x\in K^n$.
-(b) For the sum-aggregation network, $\sum_v\phi(x_v)=n\int\phi\,\dd\mu_n$ leaves every compact
-set as $n$ grows, and Step~3 has no compact domain on which to approximate $\rho$; for counts
+(b) For the sum-aggregation network, the set $\{\sum_{v\le n}\phi(x_v):n\ge1,\ x\in K^n\}$
+contains $n\phi(x)$ for every $x\in K$ and $n\ge1$, so it is unbounded unless $\phi$ vanishes on
+$K$, and Step~3 has no compact domain on which to approximate $\rho$; for counts
 bounded by $n_{\max}$ the exact continuous decomposition of \cite[Theorem~7.6]{FF} applies, with
 a latent dimension that grows with $n_{\max}$, as it must by \cite[Proposition~7.7]{FF}.
 (c) Theorem~\ref{thm:sets:setsmeasure} gives no rate: $D$ and the widths depend on $F$, $K$ and
@@ -223,7 +228,7 @@ reading the nodes one at a time, as they arrive in a growing system.
 \Needspace{12\baselineskip}
 \begin{algorithm}[H]
 \caption{Mean-aggregation network for a variable count of data-nodes.}\label{alg:sets:setnet}
-\KwIn{ReLU networks $\phi\colon\R^q\to\R^D$ and $\rho\colon\R^D\to\R^k$; node data
+\KwIn{ReLU networks $\phi\colon\R^q\to\R^D$ and $\rho\colon\R^D\to\R^{D'}$; node data
 $x_1,x_2,\dots\in\R^q$, read one at a time, of any count $n\ge1$}
 $m\leftarrow0\in\R^D$\;
 \For{$v=1,\dots,n$}{
@@ -234,8 +239,8 @@ $m\leftarrow m+\big(\phi(x_v)-m\big)/v$\;
 
 \begin{corollary}[Guarantee of Algorithm~\ref{alg:sets:setnet}]\label{cor:sets:setnetalg}
 After node $v$ has been read, $m=\frac1v\sum_{u\le v}\phi(x_u)$; the algorithm returns
-$f_n(x_1,\dots,x_n)$ of \eqref{eq:sets:setnet} with $n$ evaluations of $\phi$, one of $\rho$ and
-$D$ stored numbers, whatever $n$. With the networks of Theorem~\ref{thm:sets:setsmeasure}, its
+$f_n(x_1,\dots,x_n)$ of \eqref{eq:sets:setnet} with $n$ evaluations of $\phi$, one of $\rho$ and,
+besides the counter $v$, $D$ stored numbers, whatever $n$. With the networks of Theorem~\ref{thm:sets:setsmeasure}, its
 output is within $\varepsilon$ of $F(\mu_n)$ for every $n$ and all node data in $K$.
 \end{corollary}
 
@@ -252,8 +257,8 @@ dimension of the encoder.
 
 \begin{theorem}[Transfer across counts]\label{thm:sets:transfer}
 Let $\Hc$ be a separable Hilbert space, of finite or infinite dimension, $\phi\colon\Xc\to\Hc$
-measurable with $\norm{\phi(x)}\le R$ for all $x\in\Xc$, and $\rho\colon\Hc\to\R^k$
-$L_\rho$-Lipschitz for the Euclidean norm of $\R^k$. Let $X_1,X_2,\dots$ be i.i.d.\ with law
+measurable with $\norm{\phi(x)}\le R$ for all $x\in\Xc$, and $\rho\colon\Hc\to\R^{D'}$
+$L_\rho$-Lipschitz for the Euclidean norm of $\R^{D'}$. Let $X_1,X_2,\dots$ be i.i.d.\ with law
 $\mu$, $m_n=\frac1n\sum_{v\le n}\phi(X_v)$ and $m=\int\phi\,\dd\mu$ (a Bochner integral). Then
 for all $n,n'\ge1$ and $\delta\in(0,1)$:
 \begin{enumerate}
@@ -261,17 +266,17 @@ for all $n,n'\ge1$ and $\delta\in(0,1)$:
 $\norm{\rho(m_n)-\rho(m)}\le L_\rho R\big(1+\sqrt{2\ln(1/\delta)}\big)/\sqrt n$;
 \item[(b)] $\E\norm{\rho(m_n)-\rho(m)}\le L_\rho R/\sqrt n$, and hence
 $\norm{\E\rho(m_n)-\E\rho(m_{n'})}\le L_\rho R\,(n^{-1/2}+n'^{-1/2})$;
-\item[(c)] if $\Ac$ is a measurable space and $h\colon\R^k\to\Pc(\Ac)$ is $L_h$-Lipschitz from
+\item[(c)] if $\Ac$ is a measurable space and $h\colon\R^{D'}\to\Pc(\Ac)$ is $L_h$-Lipschitz from
 the Euclidean norm to the total variation distance $\TV(P,Q)=\sup_B|P(B)-Q(B)|$, the policies
 $\pi_n(\cdot\mid x_1,\dots,x_n)=h(\rho(\frac1n\sum_v\phi(x_v)))$ satisfy
 $\E\,\TV(\pi_n(\cdot\mid X_{1:n}),\pi_\infty)\le L_hL_\rho R/\sqrt n$ with the count-free policy
 $\pi_\infty=h(\rho(m))$, and $\E\,\TV(\pi_n(\cdot\mid X_{1:n}),\pi_{n'}(\cdot\mid
 X'_{1:n'}))\le L_hL_\rho R(n^{-1/2}+n'^{-1/2})$ for every second i.i.d.\ sequence $(X'_v)$ with
 law $\mu$, whatever the joint law of the two sequences;
-\item[(d)] if $(X_v)_{v\in\N}$ is exchangeable instead of i.i.d., (a)--(c) hold conditionally on
-the directing random law $\Xi$ of \cite[Theorem~7.2]{FF}, with $\mu$ replaced by $\Xi$ and $m$ by
-$m_\Xi=\int\phi\,\dd\Xi$; if only $(X_1,\dots,X_{\bar n})$ is exchangeable and $n+n'\le\bar n$, then with
-probability at least $1-2\delta-(n+n')(n+n'-1)/(2\bar n)$,
+\item[(d)] if $\Xc$ is Polish and $(X_v)_{v\in\N}$ is exchangeable instead of i.i.d., (a)--(c) hold
+conditionally on the directing random law $\Xi$ of \cite[Theorem~7.2]{FF}, with $\mu$ replaced by
+$\Xi$ and $m$ by $m_\Xi=\int\phi\,\dd\Xi$; if $\Xc$ is Polish and only $(X_1,\dots,X_{\bar n})$ is
+exchangeable and $n+n'\le\bar n$, then with probability at least $1-2\delta-(n+n')(n+n'-1)/(2\bar n)$,
 \begin{equation}\label{eq:sets:finitetransfer}
 \norm{\rho(m_n)-\rho(m'_{n'})}\le L_\rho R\big(1+\sqrt{2\ln(1/\delta)}\big)\big(n^{-1/2}+n'^{-1/2}\big),
 \end{equation}
@@ -293,15 +298,20 @@ $\rho(m)$ gives the second assertion.
 and use (b). The second bound follows from the triangle inequality for $\TV$ through $\pi_\infty$,
 which involves the two sequences only through their marginal laws.
 (d) By \cite[Theorem~7.2]{FF}, conditionally on $\Xi$ the $X_v$ are i.i.d.\ with law $\Xi$, and
-(a)--(c) apply to the conditional law. In the finite case let $k=n+n'$ and let $Q=\int\nu^{\otimes
-k}M_{\bar n}(\dd\nu)$ be the mixture of \cite[Theorem~7.3]{FF}, $M_{\bar n}$ the law of the empirical measure
-of $(X_1,\dots,X_{\bar n})$. Under $Q$, conditionally on $\nu$, the $k$ nodes are i.i.d.\ with law $\nu$, so
+(a)--(c) apply to the conditional law. In the finite case let $n_2=n+n'$ and let $Q=\int\nu^{\otimes
+n_2}M_{\bar n}(\dd\nu)$ be the mixture of \cite[Theorem~7.3]{FF}, $M_{\bar n}$ the law of the empirical measure
+of $(X_1,\dots,X_{\bar n})$. Under $Q$, conditionally on $\nu$, the $n_2$ nodes are i.i.d.\ with law $\nu$, so
 (a), applied to both blocks with the common limit $m_\nu=\int\phi\,\dd\nu$, and the triangle
-inequality through $\rho(m_\nu)$ show that the event $E$ of \eqref{eq:sets:finitetransfer} has
-$Q(E)\ge1-2\delta$. The event $E$ depends on the first $k$ nodes only, and
+inequality through $\rho(m_\nu)$ show that the event $\mathcal E$ of \eqref{eq:sets:finitetransfer} has
+$Q(\mathcal E)\ge1-2\delta$. The event $\mathcal E$ depends on the first $n_2$ nodes only, and
 \cite[Theorem~7.3]{FF} bounds the total variation between their law and $Q$ by
-$1-(\bar n)_k/\bar n^k\le k(k-1)/(2\bar n)$.
+$1-(\bar n)_{n_2}/\bar n^{n_2}\le n_2(n_2-1)/(2\bar n)$.
 \end{proof}
+
+In (d), $\Xc$ is Polish because the theorems of de Finetti and of Diaconis and Freedman are used in
+the form of \cite[Theorems~7.2 and~7.3]{FF}, which are stated for Polish spaces; for infinite
+sequences the hypothesis cannot simply be dropped, since on general measurable spaces an
+exchangeable sequence need not be a mixture of i.i.d.\ laws \cite{Dubins1979exchangeable}.
 
 The constant involves the encoder only through $R=\sup\norm\phi$ and the outer network only
 through $L_\rho$; neither the dimension $q$ of the node data nor the dimension of $\Hc$, which may
@@ -348,10 +358,14 @@ simultaneously for all $n\ge1$,
 \begin{equation}\label{eq:sets:anytime}
 \norm{m_n-m}\le\frac R{\sqrt n}\Big(1+\sqrt{2\ln\big(n(n+1)/\delta\big)}\Big),
 \end{equation}
-and $\norm{\rho(m_n)-\rho(m)}\le L_\rho\norm{m_n-m}$ for all $n$ on the same event.
-\item[(c)] (R3, uniform deviations) Let $L$ be a loss with values in $[0,B]$, $\mathfrak F$ a
-class of functions on $\bigcup_{n\ge1}\Xc^n$, and, for every $n$ with $\pi_{\mathsf n}(n)>0$, let
-$Z_{n,1},\dots,Z_{n,N_n}$ ($N_n\ge1$) be i.i.d.\ examples $(X^{(n)}_{1:n},Y^{(n)})$ of count $n$,
+and $\norm{\rho(m_n)-\rho(m)}\le L_\rho\norm{m_n-m}$ for all $n$ on the same event. If $\Xc$ is
+Polish and $(X_v)_{v\in\N}$ is exchangeable instead of i.i.d., the same holds with $m$ replaced by
+$m_\Xi=\int\phi\,\dd\Xi$, where $\Xi$ is the directing random law of \cite[Theorem~7.2]{FF}; this
+applies to the node data of the growing DL-StarSystem \cite[Construction~7.23, Proposition~7.24]{FF}.
+\item[(c)] (R3, uniform deviations) Let $\Xc$ and $\Yc$ be Polish, $\mathfrak F$ a class of Borel
+maps from $\bigcup_{n\ge1}\Xc^n$ to $\Yc$, and $L\colon\Yc\times\Yc\to[0,B]$ a pointwise loss as in
+Definition~\ref{def:found:risk}(a), and, for every $n$ with $\pi_{\mathsf n}(n)>0$, let
+$Z_{n,1},\dots,Z_{n,N_n}$ ($N_n\ge1$) be i.i.d.\ examples $(X^{(n)}_{1:n},Y^{(n)})\in\Xc^n\times\Yc$ of count $n$,
 with risk $\Risk_n(f)=\E\,L(f(X^{(n)}_{1:n}),Y^{(n)})$, empirical risk $\ERisk_n(f)$ and loss
 class $\mathcal G_n=\{(x_{1:n},y)\mapsto L(f(x_{1:n}),y):f\in\mathfrak F\}$, assumed pointwise
 separable; no independence between different counts is required. Then with probability at least $1-\delta$, simultaneously for
@@ -370,9 +384,13 @@ L_\rho Rj^{-1/2}$ by Theorem~\ref{thm:sets:transfer}(b); average over $\pi_{\mat
 zeta law, $\E[n^{-1/2}]=\sum_jj^{-1/2}j^{-s}/\zeta(s)=\zeta(s+\frac12)/\zeta(s)$.
 (b) Apply \cite[Proposition~1.38]{FF} at each $n$ with confidence $\delta_n=\delta/(n(n+1))$; since
 $\sum_{n\ge1}1/(n(n+1))=1$, the union bound gives \eqref{eq:sets:anytime} for all $n$ with
+probability at least $1-\delta$. In the exchangeable case, conditionally on $\Xi$ the $X_v$ are
+i.i.d.\ with law $\Xi$ \cite[Theorem~7.2]{FF}, so the same union bound applies to the conditional
+law, with $m_\Xi$ in place of $m$; the event has conditional probability at least $1-\delta$, hence
 probability at least $1-\delta$.
 (c) This is Corollary~\ref{cor:found:nodes} for the data-node system whose nodes are the counts
-$n$ with $\pi_{\mathsf n}(n)>0$, node $n$ carrying the $N_n$ examples, with classes $\mathfrak F$
+$n$ with $\pi_{\mathsf n}(n)>0$, node $n$ carrying the $N_n$ examples in the Polish space
+$\Xc^n\times\Yc$, with classes $\mathfrak F$
 restricted to $\Xc^n$ and weights $c_n=\pi_{\mathsf n}(n)$, $\sum_nc_n=1$. For the zeta law,
 $\ln(1/\pi_{\mathsf n}(n))=s\ln n+\ln\zeta(s)$ \cite[Proposition~7.18]{FF}.
 \end{proof}
@@ -394,9 +412,9 @@ $\delta=0.05$.
 For a Poisson node process with finite intensity $\nu\ne0$ \cite[Definition~7.14]{FF}, the nodes
 are i.i.d.\ with law $\nu/\nu(\Xc)$ given their count, so Theorem~\ref{thm:sets:transfer} applies
 given the count and Proposition~\ref{prop:sets:randomcount}(a) with the law of the count given that
-it is positive; the formulas of Campbell and Mecke and the superposition, colouring, marking and
-mapping theorems \cite[Theorems~7.15 and~7.17]{FF} keep this class stable when systems are merged,
-thinned, marked or relabelled. The exhaustive inquiry of all simple paths through a Poisson number
+it is positive; the formulas of Campbell and Mecke \cite[Theorem~7.15]{FF} give its moments, and
+the superposition, coloring, marking and mapping theorems \cite[Theorem~7.17]{FF} keep this class
+stable when systems are merged, thinned, marked or mapped. The exhaustive inquiry of all simple paths through a Poisson number
 of nodes has finite mean cost only for mean count below $1$ \cite[Proposition~7.16]{FF}; the
 entropy of a prior on counts and gridded node parameters adds the logarithm of the number of grid
 points per axis, times the mean total dimension, to the entropy of the count
@@ -426,8 +444,8 @@ $g_k\leftarrow\frac1{N_{\mathrm b}}\sum_{b\le N_{\mathrm b}}\nabla_\theta\,
 L\big(f_\theta(x^{(n_k,i_b)}),y^{(n_k,i_b)}\big)\big|_{\theta=\theta_k}$\;
 $\theta_{k+1}\leftarrow\theta_k-\eta\,g_k$\;
 }
-draw $R'$ uniformly from $\{0,\dots,\mathsf J-1\}$\;
-\Return{$\theta_{R'}$} $\square$\;
+draw $\hat k$ uniformly from $\{0,\dots,\mathsf J-1\}$\;
+\Return{$\theta_{\hat k}$} $\square$\;
 \end{algorithm}
 
 \begin{corollary}[Guarantee of Algorithm~\ref{alg:sets:pool}]\label{cor:sets:pool}
@@ -439,7 +457,7 @@ $\xi=(n_k,i_1,\dots,i_{N_{\mathrm b}})$ drawn in that iteration, satisfies $\E\n
 F(\theta)}^2\le\varsigma^2$ for all $\theta$, and that $\eta\le1/L_F$.
 \begin{enumerate}
 \item[(a)] $\E g(\theta,\xi)=\nabla F(\theta)$ for all $\theta$, and
-$\E\norm{\nabla F(\theta_{R'})}^2\le2(F(\theta_0)-F_*)/(\eta\mathsf J)+L_F\eta\varsigma^2$.
+$\E\norm{\nabla F(\theta_{\hat k})}^2\le2(F(\theta_0)-F_*)/(\eta\mathsf J)+L_F\eta\varsigma^2$.
 \item[(b)] If, for each $n\in\mathcal N$, the examples of count $n$ are i.i.d.\ as in
 Proposition~\ref{prop:sets:randomcount}(c), the loss has values in $[0,B]$, and
 $\theta\mapsto L(f_\theta(x),y)$ is continuous for all $(x,y)$, then with probability at
@@ -481,9 +499,9 @@ $(X_v)_{v\in\N}$. By the theorems of de Finetti and Hewitt--Savage
 i.i.d.\ conditionally on a random law $\Xi$, and by the theorem of Diaconis and Freedman
 \cite{Diaconis1980finite}, in the form \cite[Theorem~7.3]{FF}, a finite exchangeable family is
 close to a mixture of i.i.d.\ laws. We use the randomization lemma \cite{Kallenberg2002}: for every
-probability kernel $(\nu_e)_{e\in E}$ from a measurable space $E$ to a Polish space $\Yc$ there is a
-measurable $g\colon E\times[0,1]\to\Yc$ such that $g(e,U)$ has law $\nu_e$ for every
-$e\in E$ when $U$ is uniform on $[0,1]$; for a one-point $E$ it represents every Borel law on
+probability kernel $(\nu_z)_{z\in\Zc}$ from a measurable space $\Zc$ to a Polish space $\Yc$ there is a
+measurable $g\colon\Zc\times[0,1]\to\Yc$ such that $g(z,U)$ has law $\nu_z$ for every
+$z\in\Zc$ when $U$ is uniform on $[0,1]$; for a one-point $\Zc$ it represents every Borel law on
 $\Yc$ as the image of the uniform law under a Borel map.
 
 \begin{proposition}[Generators of exchangeable node data]\label{prop:sets:exchangeable}
@@ -548,8 +566,8 @@ $[0,1]$ and, conditionally on them, let $A_{ij}=A_{ji}\sim\Bern(W(U_i,U_j))$, $i
 independent, with $A_{ii}=0$: the $W$-random graph of \cite[Definition~7.26]{FF}. A graph network
 with $\Depth$ layers, weight matrices $M^{(l)}_0,M^{(l)}_1\in\R^{\Width_{l+1}\times\Width_l}$ and a
 $1$-Lipschitz activation $\sigma$ with $\sigma(0)=0$, applied coordinatewise, maps node features
-$x^{(0)}_i=f^{(0)}(U_i)$, where $f^{(0)}\colon[0,1]\to\R^{\Width_0}$ is measurable with
-$\sup_u\norm{f^{(0)}(u)}_\infty\le B_0$, to
+$x^{(0)}_i=f^{(0)}(U_i)$, where $f^{(0)}\colon[0,1]\to\R^{\Width_0}$ is measurable and bounded,
+$B_0:=\sup_u\norm{f^{(0)}(u)}_\infty<\infty$, to
 \begin{equation}\label{eq:sets:gnn}
 \begin{gathered}
 x^{(l+1)}_i=\sigma\Big(M^{(l)}_0x^{(l)}_i+\frac1n\sum_{j\le n}A_{ij}M^{(l)}_1x^{(l)}_j\Big),\\
@@ -557,7 +575,7 @@ f^{(l+1)}(u)=\sigma\Big(M^{(l)}_0f^{(l)}(u)+\int_0^1W(u,y)M^{(l)}_1f^{(l)}(y)\,\
 \end{gathered}
 \end{equation}
 the second recursion is the \emph{graphon network} with the same weights. We write $\norm M$ for the
-operator norm of $M$ for $\norm\cdot_\infty$ (the largest absolute row sum), $\Psi_l=\norm{M^{(l)}_0}
+operator norm of $M$ for $\norm\cdot_\infty$ (the largest absolute row sum), $\Upsilon_l=\norm{M^{(l)}_0}
 +\norm{M^{(l)}_1}$, $\Width\ge\max_l\Width_l$, and
 $\varepsilon_n(\delta)=\sqrt{2\ln(2n/\delta)/(n-1)}+1/n$.
 
@@ -569,14 +587,14 @@ $\max_{i\le n}\big|\frac1n\sum_{j\ne i}A_{ij}h(U_j)-\int_0^1W(U_i,y)h(y)\,\dd y\
 \norm h_\infty\varepsilon_n(\delta)$.
 \item[(b)] With probability at least $1-\delta$,
 \begin{equation}\label{eq:sets:graphonrate}
-\max_{i\le n}\norm{x^{(\Depth)}_i-f^{(\Depth)}(U_i)}_\infty\le\Depth B_0\Big(\prod_{l<\Depth}\Psi_l\Big)
+\max_{i\le n}\norm{x^{(\Depth)}_i-f^{(\Depth)}(U_i)}_\infty\le\Depth B_0\Big(\prod_{l<\Depth}\Upsilon_l\Big)
 \varepsilon_n\big(\delta/(\Depth\Width)\big),
 \end{equation}
 which is $O(\sqrt{\ln(n\Depth\Width/\delta)/n})$ for fixed weights.
 \item[(c)] With probability at least $1-2\delta$, the mean readout satisfies
 \begin{equation}\label{eq:sets:readout}
 \Big\|\frac1n\sum_{i\le n}x^{(\Depth)}_i-\int_0^1f^{(\Depth)}(u)\,\dd u\Big\|_\infty\le
-B_0\Big(\prod_{l<\Depth}\Psi_l\Big)\Big(\Depth\varepsilon_n\big(\delta/(\Depth\Width)\big)
+B_0\Big(\prod_{l<\Depth}\Upsilon_l\Big)\Big(\Depth\varepsilon_n\big(\delta/(\Depth\Width)\big)
 +\sqrt{2\ln(2\Width/\delta)/n}\Big);
 \end{equation}
 for two graphs of orders $n$ and $n'$ sampled from $W$, the readouts of one network differ by at
@@ -594,15 +612,15 @@ Since $\frac1n\sum_{j\ne i}Z_j=\frac{n-1}n\cdot\frac1{n-1}\sum_{j\ne i}Z_j$ and
 $|T_Wh|\le\norm h_\infty$, the deviation of $\frac1n\sum_{j\ne i}Z_j$ from $T_Wh(U_i)$ is at most
 $t+\norm h_\infty/n$.
 (b) Let $e_l=\max_i\norm{x^{(l)}_i-f^{(l)}(U_i)}_\infty$ and $B_l=\sup_u\norm{f^{(l)}(u)}_\infty$.
-Since $\sigma$ is $1$-Lipschitz with $\sigma(0)=0$ and $0\le W\le1$, $B_{l+1}\le\Psi_lB_l$, so
-$B_l\le B_0\prod_{j<l}\Psi_j$. Apply (a), with $\delta/(\Depth\Width)$ in place of $\delta$, to
+Since $\sigma$ is $1$-Lipschitz with $\sigma(0)=0$ and $0\le W\le1$, $B_{l+1}\le\Upsilon_lB_l$, so
+$B_l\le B_0\prod_{j<l}\Upsilon_j$. Apply (a), with $\delta/(\Depth\Width)$ in place of $\delta$, to
 each coordinate $h=(M^{(l)}_1f^{(l)})_r$, $r\le\Width_{l+1}$, $l<\Depth$, for which $\norm
 h_\infty\le\norm{M^{(l)}_1}B_l$; with probability at least $1-\delta$ all these events hold. On them,
 as $A_{ii}=0$ and $\frac1n\sum_{j\ne i}A_{ij}\le1$,
 $e_{l+1}\le\norm{M^{(l)}_0}e_l+\norm{M^{(l)}_1}e_l+\norm{M^{(l)}_1}B_l\varepsilon$ with
 $\varepsilon=\varepsilon_n(\delta/(\Depth\Width))$. With $e_0=0$, induction gives
-$e_\Depth\le\sum_{l<\Depth}\big(\prod_{l<j<\Depth}\Psi_j\big)\norm{M^{(l)}_1}B_l\varepsilon$, and each term
-is at most $B_0(\prod_{j<\Depth}\Psi_j)\varepsilon$ because $\norm{M^{(l)}_1}\le\Psi_l$.
+$e_\Depth\le\sum_{l<\Depth}\big(\prod_{l<j<\Depth}\Upsilon_j\big)\norm{M^{(l)}_1}B_l\varepsilon$, and each term
+is at most $B_0(\prod_{j<\Depth}\Upsilon_j)\varepsilon$ because $\norm{M^{(l)}_1}\le\Upsilon_l$.
 (c) The vectors $f^{(\Depth)}(U_i)$ are i.i.d.\ with coordinates in $[-B_\Depth,B_\Depth]$;
 Hoeffding's inequality for each of the at most $\Width$ coordinates and the union bound give
 $\norm{\frac1n\sum_if^{(\Depth)}(U_i)-\int f^{(\Depth)}}_\infty\le B_\Depth\sqrt{2\ln(2\Width/\delta)/n}$
@@ -657,12 +675,12 @@ $P^t_\mu(s,s')=\sum_a\pi_t(a\mid s,\mu)P(s'\mid s,a,\mu)$, and $(\mu\mathcal K)(
 Markov kernel $\mathcal K$ on $\Sp$, the
 \emph{mean-field flow} is $\mu_{t+1}=\Phi_t(\mu_t)$, $\Phi_t(\mu)=\mu P^t_\mu$, and the \emph{mean-field value} is
 $V^{\setsMF}(\pi)=\sum_{t<\Hor}R_t(\mu_t)$ with $R_t(\mu)=\sum_s\mu(s)\sum_a\pi_t(a\mid s,\mu)
-r(s,a,\mu)$. Dobrushin's coefficient of $\mathcal K$ is
-$\delta(\mathcal K)=\frac12\max_{s,\tilde s}\norm{\mathcal K(s,\cdot)-\mathcal K(\tilde s,\cdot)}_1\le1$.
+r(s,a,\mu)$. Dobrushin's coefficient of $\mathcal K$ is, as in \cite[Definition~6.24]{FF},
+$\eta_{\TV}(\mathcal K)=\max_{s,\tilde s}\TV(\mathcal K(s,\cdot),\mathcal K(\tilde s,\cdot))=\frac12\max_{s,\tilde s}\norm{\mathcal K(s,\cdot)-\mathcal K(\tilde s,\cdot)}_1\le1$.
 \end{definition}
 
 \begin{theorem}[Finite-$n$ error of mean-field control]\label{thm:sets:meanfield}
-In Definition~\ref{def:sets:mfsystem}, let $\kappa\in[0,1]$ bound $\delta(P^t_\mu)$ for all $t$ and
+In Definition~\ref{def:sets:mfsystem}, let $\kappa\in[0,1]$ bound $\eta_{\TV}(P^t_\mu)$ for all $t$ and
 $\mu$ (for instance $\kappa=1$), $L_\Phi=\kappa+L_\pi+L_P$ and $L_R=R_{\max}(1+L_\pi)+L_r$. Then for
 every $n\ge1$ and $t<\Hor$,
 \begin{equation}\label{eq:sets:mf}
@@ -679,7 +697,8 @@ $|V^n_\gamma-V^{\setsMF}_\gamma|\le L_R\sqrt{|\Sp|/n}\,/\big((1-\gamma)(1-\gamma
 \emph{Lipschitz constants.} Let $\mu,\nu\in\Pc(\Sp)$. For a signed measure $\chi$ on $\Sp$ with
 $\sum_s\chi(s)=0$, write $\chi=c(\chi_+-\chi_-)$ with $c=\norm\chi_1/2$ and $\chi_\pm\in\Pc(\Sp)$ the normalized
 positive and negative parts of $\chi$ (arbitrary if $c=0$); then $\chi\mathcal K=c\sum_{s,\tilde s}\chi_+(s)\chi_-(\tilde s)(\mathcal K(s,\cdot)-\mathcal K(\tilde s,\cdot))$, so
-$\norm{\chi\mathcal K}_1\le\delta(\mathcal K)\norm\chi_1$ for every Markov kernel $\mathcal K$ on $\Sp$. Moreover
+$\norm{\chi\mathcal K}_1\le\eta_{\TV}(\mathcal K)\norm\chi_1$ for every Markov kernel $\mathcal K$ on $\Sp$, a form of
+Dobrushin's inequality \cite[Theorem~6.25(a)]{FF}. Moreover
 \begin{align*}
 \norm{P^t_\mu(s,\cdot)-P^t_\nu(s,\cdot)}_1&\le\norm{\pi_t(\cdot\mid s,\mu)-\pi_t(\cdot\mid s,\nu)}_1\\
 &\quad+\max_a\norm{P(\cdot\mid s,a,\mu)-P(\cdot\mid s,a,\nu)}_1\\
@@ -714,29 +733,32 @@ L_\Phi))$.
 \Para{Mean-field control and deployment to $n$ agents.} The algorithm optimizes the deterministic
 mean-field flow, at a cost independent of $n$, and deploys the policy to the $n$ agents, either in
 closed loop, with the empirical measure broadcast by a central coordinator, or in open loop, with the
-precomputed flow and no communication.
+precomputed flow and no communication. For the policy $\pi^\theta$, $P^{t,\theta}_\mu$ and $R^\theta_t$
+denote the kernels $P^t_\mu$ and the functions $R_t$ of Definition~\ref{def:sets:mfsystem}.
 
 \begin{algorithm}[htbp]
 \caption{Mean-field control and deployment to $n$ agents.}\label{alg:sets:mfc}
 \KwIn{finite $\Sp,\Ac$; $P$, $r$, $\mu_0$, $\Hor$; policies $\pi^\theta$, $\theta\in\Theta_0$, a
 finite set of candidates (or an optimizer over a parameter set); a count $n$}
 \For{$\theta\in\Theta_0$}{
-$\mu^\theta_0\leftarrow\mu_0$;\quad $V^{\setsMF}(\theta)\leftarrow0$\;
-\lFor{$t=0,\dots,\Hor-1$}{$V^{\setsMF}(\theta)\leftarrow V^{\setsMF}(\theta)+R^\theta_t(\mu^\theta_t)$;\quad
-$\mu^\theta_{t+1}\leftarrow\mu^\theta_tP^{t,\theta}_{\mu^\theta_t}$}
+$\mu^\theta_0\leftarrow\mu_0$\;
+\lFor{$t=0,\dots,\Hor-1$}{$\mu^\theta_{t+1}\leftarrow\mu^\theta_tP^{t,\theta}_{\mu^\theta_t}$}
+$V^{\setsMF}(\theta)\leftarrow\sum_{t<\Hor}R^\theta_t(\mu^\theta_t)$\;
 }
 $\hat\theta\leftarrow$ a maximizer of $V^{\setsMF}$ over $\Theta_0$ (or the output of the optimizer)\;
 \For{$t=0,\dots,\Hor-1$ and each agent $i\le n$}{
-closed loop: $a^i_t\sim\pi^{\hat\theta}_t(\cdot\mid s^i_t,\mu^n_t)$; open loop:
-$a^i_t\sim\pi^{\hat\theta}_t(\cdot\mid s^i_t,\mu^{\hat\theta}_t)$\;
+\eIf{the deployment is in closed loop}{
+$a^i_t\sim\pi^{\hat\theta}_t(\cdot\mid s^i_t,\mu^n_t)$, with $\mu^n_t$ broadcast by the coordinator\;
+}{
+$a^i_t\sim\pi^{\hat\theta}_t(\cdot\mid s^i_t,\mu^{\hat\theta}_t)$, without communication\;
+}
 }
 \Return{$\hat\theta$ and the flow $(\mu^{\hat\theta}_t)_{t\le\Hor}$} $\square$\;
 \end{algorithm}
 
 Each flow costs $O(\Hor|\Sp|^2|\Ac|)$ operations, whatever $n$. The guarantee is the following
-corollary; with gradient ascent in place of the candidate set, only stationarity of $V^{\setsMF}$ is
-guaranteed in general, and the corollary then applies with the optimization gap $\epsilon$ of the
-point found.
+corollary; with an optimizer in place of the candidate set, the point found need not maximize
+$V^{\setsMF}$, and the corollary then applies with its optimization gap $\epsilon$.
 
 \begin{corollary}[Mean-field optimal policies are near-optimal for $n$ agents]\label{cor:sets:mfopt}
 Let $\Pi$ be a class of policies satisfying \eqref{eq:sets:mflip} with common constants, let
@@ -806,8 +828,9 @@ product spaces $\Sp^n$ and $\Ac^n$ \cite[Definition~11.42, Proposition~11.43]{FF
 reinforcement learning with $|\Ac|^n$ joint actions. With exchangeable agents and symmetric policies
 it is the mean-field control problem of Definition~\ref{def:sets:mfsystem}, whose finite-$n$ error is
 Theorem~\ref{thm:sets:meanfield}. With individual rewards it is a stochastic game (see \thesection.8 below), and
-with decentralized execution under partial observation a decentralized control problem, whose finite
-horizon version is NEXP-complete \cite{Bernstein2002complexity}.
+with decentralized execution under partial observation a decentralized control problem; the decision
+problem for finite-horizon decentralized partially observable Markov decision processes with at least
+two agents is NEXP-complete \cite{Bernstein2002complexity}, see \cite[Remark~11.44]{FF}.
 \end{remark}
 
 \begin{remark}[Mean-field games and graphon games; cited]\label{rem:sets:mfg}
@@ -833,17 +856,16 @@ propagation of chaos holds at the rate $1/n$ in mean square \cite[Theorem~7.34]{
 
 \Para{\thesection.8. Stochastic games among data-nodes.} When the observers placed at the
 data-nodes have opposed interests, the many-agent problem is a game. We treat the finite discounted
-two-person zero-sum case, in which value iteration is exact. Let $\Sp$, $\Ac$, $\mathcal B$ be
-finite, $r\colon\Sp\times\Ac\times\mathcal B\to\R$, $P(\cdot\mid s,a,b)\in\Pc(\Sp)$ and
+two-person zero-sum case, in which value iteration is exact. Let $\Sp$, $\Ac_1$, $\Ac_2$ be
+finite, $r\colon\Sp\times\Ac_1\times\Ac_2\to\R$, $P(\cdot\mid s,a,b)\in\Pc(\Sp)$ and
 $\gamma\in(0,1)$. A behavior strategy $\alpha=(\alpha_t)_{t\ge0}$ of the maximizer maps histories
-$h_t=(s_0,a_0,b_0,\dots,s_t)$ to $\Pc(\Ac)$, and one of the minimizer, $\beta$, maps them to
-$\Pc(\mathcal B)$; given $h_t$, the actions $a_t\sim\alpha_t(\cdot\mid h_t)$ and
-$b_t\sim\beta_t(\cdot\mid h_t)$ are independent and $s_{t+1}\sim P(\cdot\mid s_t,a_t,b_t)$, which
+$\mathsf h_t=(s_0,a_0,b_0,\dots,s_t)$ to $\Pc(\Ac_1)$, and one of the minimizer, $\beta$, maps them to
+$\Pc(\Ac_2)$; given $\mathsf h_t$, the actions $a_t\sim\alpha_t(\cdot\mid\mathsf h_t)$ and
+$b_t\sim\beta_t(\cdot\mid\mathsf h_t)$ are independent and $s_{t+1}\sim P(\cdot\mid s_t,a_t,b_t)$, which
 defines the law of the play from $s_0=s$ by the theorem of Ionescu Tulcea \cite{Kallenberg2002}.
-Stationary strategies are maps $x\colon\Sp\to\Pc(\Ac)$ and $y\colon\Sp\to\Pc(\mathcal B)$. The
+Stationary strategies are maps $x\colon\Sp\to\Pc(\Ac_1)$ and $y\colon\Sp\to\Pc(\Ac_2)$. The
 payoff is $J_s(\alpha,\beta)=\E^{\alpha,\beta}_s\sum_{t\ge0}\gamma^tr(s_t,a_t,b_t)$. For a matrix
-$M\in\R^{\Ac\times\mathcal B}$, $\setsVal M=\max_{x\in\Pc(\Ac)}\min_{y\in\Pc(\mathcal
-B)}x^\top My=\min_y\max_xx^\top My$ by the minimax theorem \cite{vonNeumann1928}; a maximizing $x$
+$M\in\R^{\Ac_1\times\Ac_2}$, $\setsVal M=\max_{x\in\Pc(\Ac_1)}\min_{y\in\Pc(\Ac_2)}x^\top My=\min_y\max_xx^\top My$ by the minimax theorem \cite{vonNeumann1928}; a maximizing $x$
 is a maximin and a minimizing $y$ a minimax strategy. For $V\in\R^{\Sp}$ let
 $G_V(s)(a,b)=r(s,a,b)+\gamma\sum_{s'}P(s'\mid s,a,b)V(s')$ and $(\mathcal SV)(s)=\setsVal G_V(s)$,
 the \emph{Shapley operator}.
@@ -868,15 +890,15 @@ $\norm{V_{\mathsf J}-V^*}_\infty\le\gamma^{\mathsf J}\norm r_\infty/(1-\gamma)$.
 so $|\setsVal M-\setsVal M'|\le\max_{a,b}|M(a,b)-M'(a,b)|$; the entries of $G_V(s)-G_{V'}(s)$ are
 at most $\gamma\norm{V-V'}_\infty$ in absolute value. Banach's fixed point theorem gives $V^*$, and
 $|(\mathcal SV)(s)|\le\norm r_\infty+\gamma\norm V_\infty$ gives the bound.
-(b) Fix $\beta$. Given $h_t$, $a_t\sim x^*(s_t)$ and $b_t\sim\beta_t(\cdot\mid h_t)$, so
-$\E[r(s_t,a_t,b_t)+\gamma V^*(s_{t+1})\mid h_t]=x^*(s_t)^\top G_{V^*}(s_t)\beta_t(\cdot\mid
-h_t)\ge\setsVal G_{V^*}(s_t)=V^*(s_t)$. Multiplying by $\gamma^t$, taking expectations and summing
+(b) Fix $\beta$. Given $\mathsf h_t$, $a_t\sim x^*(s_t)$ and $b_t\sim\beta_t(\cdot\mid\mathsf h_t)$, so
+$\E[r(s_t,a_t,b_t)+\gamma V^*(s_{t+1})\mid\mathsf h_t]=x^*(s_t)^\top G_{V^*}(s_t)\beta_t(\cdot\mid
+\mathsf h_t)\ge\setsVal G_{V^*}(s_t)=V^*(s_t)$. Multiplying by $\gamma^t$, taking expectations and summing
 over $t<\Hor$, the terms $\gamma^{t+1}\E V^*(s_{t+1})$ telescope:
 $\E\sum_{t<\Hor}\gamma^tr(s_t,a_t,b_t)\ge V^*(s)-\gamma^{\Hor}\E V^*(s_{\Hor})$, and $\Hor\to\infty$ gives
 $J_s(x^*,\beta)\ge V^*(s)$. The other inequality is symmetric. Then
 $\sup_\alpha\inf_\beta J_s\ge\inf_\beta J_s(x^*,\beta)\ge V^*(s)\ge\sup_\alpha
 J_s(\alpha,y^*)\ge\inf_\beta\sup_\alpha J_s\ge\sup_\alpha\inf_\beta J_s$.
-(c) For $y\in\Pc(\mathcal B)$, by the proof of (a), $x_V(s)^\top G_{V^*}(s)y\ge x_V(s)^\top
+(c) For $y\in\Pc(\Ac_2)$, by the proof of (a), $x_V(s)^\top G_{V^*}(s)y\ge x_V(s)^\top
 G_V(s)y-\gamma\varepsilon\ge(\mathcal SV)(s)-\gamma\varepsilon\ge V^*(s)-2\gamma\varepsilon$; the
 argument of (b) with this slack gives $J_s(x_V,\beta)\ge V^*(s)-2\gamma\varepsilon\sum_t\gamma^t$.
 (d) $\norm{V_{\mathsf J}-V^*}_\infty\le\gamma^{\mathsf J}\norm{V_0-V^*}_\infty$ by (a).
@@ -892,12 +914,13 @@ per state by linear programming, and returns the maximin strategy of the last ma
 
 \begin{algorithm}[htbp]
 \caption{Shapley value iteration.}\label{alg:sets:shapleyvi}
-\KwIn{finite $\Sp,\Ac,\mathcal B$; $r$, $P$, $\gamma\in(0,1)$; a number $\mathsf J$ of iterations}
+\KwIn{finite $\Sp,\Ac_1,\Ac_2$; $r$, $P$, $\gamma\in(0,1)$; a number $\mathsf J$ of iterations}
 $V_0\leftarrow0$\;
 \For{$j=0,\dots,\mathsf J$}{
 \For{$s\in\Sp$}{
-solve $\max\{v:x\in\Pc(\Ac),\ \sum_ax(a)G_{V_j}(s)(a,b)\ge v\text{ for all }b\in\mathcal B\}$\;
-$V_{j+1}(s)\leftarrow$ its optimal value; \lIf{$j=\mathsf J$}{$\hat x(s)\leftarrow$ an optimal $x$}
+solve $\max\{v:x\in\Pc(\Ac_1),\ \sum_ax(a)G_{V_j}(s)(a,b)\ge v\text{ for all }b\in\Ac_2\}$\;
+$V_{j+1}(s)\leftarrow$ its optimal value\;
+\lIf{$j=\mathsf J$}{$\hat x(s)\leftarrow$ an optimal $x$}
 }
 }
 \Return{$V_{\mathsf J}$ and $\hat x$} $\square$\;
@@ -907,12 +930,12 @@ $V_{j+1}(s)\leftarrow$ its optimal value; \lIf{$j=\mathsf J$}{$\hat x(s)\leftarr
 $\norm{V_{\mathsf J}-V^*}_\infty\le\gamma^{\mathsf J}\norm r_\infty/(1-\gamma)$, and the stationary
 strategy $\hat x$ guarantees $J_s(\hat x,\beta)\ge V^*(s)-2\gamma^{\mathsf J+1}\norm
 r_\infty/(1-\gamma)^2$ for all $s$ and all behavior strategies $\beta$. Each iteration solves
-$|\Sp|$ linear programs in $|\Ac|+1$ variables with $|\mathcal B|$ constraints besides those of the
+$|\Sp|$ linear programs in $|\Ac_1|+1$ variables with $|\Ac_2|$ constraints besides those of the
 simplex.
 \end{corollary}
 
 \begin{proof}
-A linear function of $y$ on $\Pc(\mathcal B)$ attains its minimum at a vertex, so the optimal value
+A linear function of $y$ on $\Pc(\Ac_2)$ attains its minimum at a vertex, so the optimal value
 of the linear program is $\max_x\min_b(x^\top G_{V_j}(s))_b=\setsVal G_{V_j}(s)=(\mathcal
 SV_j)(s)$, and its optimal $x$ are the maximin strategies. Apply Theorem~\ref{thm:sets:shapley}(d),
 and (c) with $V=V_{\mathsf J}$ and $\varepsilon=\gamma^{\mathsf J}\norm r_\infty/(1-\gamma)$.
@@ -920,7 +943,7 @@ and (c) with $V=V_{\mathsf J}$ and $\varepsilon=\gamma^{\mathsf J}\norm r_\infty
 
 \begin{example}[An inspection game]\label{ex:sets:inspect}
 An evader, the minimizer, hides at one of two nodes and an observer, the maximizer, inspects one:
-$\Sp=\{0,1\}$ with $0$ absorbing and reward $0$ there, $\Ac=\mathcal B=\{1,2\}$, and in state $1$
+$\Sp=\{0,1\}$ with $0$ absorbing and reward $0$ there, $\Ac_1=\Ac_2=\{1,2\}$, and in state $1$
 the reward is $r(1,a,b)=\ind\{a=b\}$, the play staying in state $1$ if $a=b$ and moving to $0$
 otherwise. Every iterate and $V^*$ vanish at $0$, and $G_V(1)=(1+\gamma V(1))I_2$, whose value is
 $(1+\gamma V(1))/2$, with the uniform strategies optimal for both players. Hence $\mathcal S$ acts on
@@ -937,9 +960,9 @@ Finite discounted $n$-person stochastic games have stationary Nash equilibria
 game \cite{Littman1994}; its convergence, and that of other generalized Q-learning rules, under the
 usual conditions on step sizes and visits is proved in \cite{LittmanSzepesvari1996}. Nash-Q
 \cite{HuWellman2003} converges under hypotheses on the stage games met during learning (each has a
-global optimum, or each has a saddle point) that cannot in general be checked in advance. Computing a
-Nash equilibrium of a finite game is PPAD-complete \cite{Daskalakis2009}, and so is the problem for
-two players \cite{ChenDengTeng2009}. For large systems, \cite{Vinyals2019alphastar} reports
+global optimum, or each has a saddle point) that cannot in general be checked in advance. Computing
+an approximate Nash equilibrium of a three-player game is PPAD-complete \cite{Daskalakis2009}, and so
+is computing a Nash equilibrium of a two-player game \cite{ChenDengTeng2009}. For large systems, \cite{Vinyals2019alphastar} reports
 Grandmaster level in StarCraft~II with multi-agent reinforcement learning in a league of agents,
 \cite{Jaderberg2019ftw} reports human-level play in a three-dimensional multiplayer game with
 population-based training, and \cite{Perolat2022deepnash} reports model-free multi-agent learning in
@@ -949,11 +972,13 @@ of multi-agent reinforcement learning is \cite{Albrecht2024}.
 \end{remark}
 
 \Para{Value factorization.} In cooperative many-agent learning with decentralized execution, agent
-$i$ acts greedily on a utility $u_i\colon\Ac_i\to\R$, and the joint action-value is represented as
-a function of the utilities that is nondecreasing in each of them: the sum in
-\cite{Sunehag2018}, a mixing network with nonnegative weights in \cite{Rashid2018}, and a
-transformation with linear constraints in \cite{Son2019}. The following proposition determines the
-joint action-values that admit such a representation.
+$i$ acts greedily on a utility $u_i\colon\Ac_i\to\R$. The joint action-value is represented as a
+function of the utilities that is nondecreasing in each of them, the sum in \cite{Sunehag2018} and a
+mixing network with nonnegative weights in \cite{Rashid2018}, whereas \cite{Son2019} drops
+monotonicity: it learns the joint action-value with a separate network and imposes linear
+constraints under which the sum of the utilities has the same greedy joint action as the joint
+action-value. The following proposition determines the joint action-values that admit a
+monotone representation.
 
 \begin{proposition}[Monotone value factorization]\label{prop:sets:monotone}
 Let $\Ac_1,\dots,\Ac_n$ be finite and $M\colon\Ac_1\times\dots\times\Ac_n\to\R$.
@@ -988,20 +1013,26 @@ equals $f$ on $\mathcal G$.
 is the first action for both agents, at which $M=1=\max M$; but $f(u_1(1),u_2(2))=1\ne0=M(1,2)$.
 \end{proof}
 
-A monotone architecture is exact only on action-values whose slices are totally preordered at every
+A monotone architecture, the sum of \cite{Sunehag2018} or a mixing network with nonnegative weights
+as in \cite{Rashid2018}, is exact only on action-values whose slices are totally preordered at every
 state, and the coordination game, the simplest problem of coordinating two observers, is outside
-this class; part (c) shows that a monotone model can still select an optimal joint action while it
-misrepresents the values, which is why its greedy choices, not its fitted values, are what the
-property of part (b) controls.
+this class. Part (c) shows that a monotone model can still select an optimal joint action while it
+misrepresents the values; part (b) guarantees this only when the representation is exact, and
+outside this class the greedy joint action of a monotone model need not be optimal: for the
+coordination game, the utilities $u_1=(1,0)$, $u_2=(0,1)$ and $f(x,y)=x+y$ give the greedy joint
+action $(1,2)$, where $M=0$.
 
 \begin{remark}[Networked agents; cited]\label{rem:sets:networked}
 When agents communicate only with their neighbors in a graph, fully decentralized actor-critic
 algorithms with linear critics and consensus steps converge under hypotheses on connectivity, step
 sizes and the features \cite{Zhang2018networked}; consensus-and-innovations Q-learning converges in
 the tabular case \cite{Kar2013qd}; distributed temporal-difference learning with linear function
-approximation has finite-time bounds \cite{Doan2021}; and, under an exponential decay of the
-dependence of a node's dynamics on distant nodes, value functions truncated to neighborhoods of
-a fixed radius lose a term that decays exponentially in the radius \cite{Qu2020}. See \cite{Albrecht2024}.
+approximation has finite-time bounds \cite{Doan2021}; and, when the states and actions of the
+agents interact only locally in the graph, an actor-critic method whose critics are truncated to
+neighborhoods of a fixed radius finds a localized policy that is a stationary point of the
+discounted global reward up to an error decaying exponentially in the radius, with a complexity
+that scales with the size of the local state-action space of the largest such neighborhood
+\cite{Qu2020}. See \cite{Albrecht2024}.
 \end{remark}
 
 \Para{\thesection.9. Federated learning over data-nodes.} When the data stay at the nodes and only
@@ -1070,7 +1101,8 @@ data sets.
 $\sum_vq_v=1$; a step size $\eta$; local steps $E$; rounds $\mathsf J$; $\theta_0\in\R^{\Params}$}
 \For{$k=0,\dots,\mathsf J-1$}{
 \For{$v=1,\dots,n$ (at the nodes, in parallel)}{
-$\vartheta_v\leftarrow\theta_k$; \lFor{$e=1,\dots,E$}{$\vartheta_v\leftarrow\vartheta_v-\eta\,g_v(\vartheta_v)$}
+$\vartheta_v\leftarrow\theta_k$\;
+\lFor{$e=1,\dots,E$}{$\vartheta_v\leftarrow\vartheta_v-\eta\,g_v(\vartheta_v)$}
 send $\vartheta_v$ to the server\;
 }
 $\theta_{k+1}\leftarrow\sum_{v\le n}q_v\vartheta_v$\;
@@ -1078,14 +1110,36 @@ $\theta_{k+1}\leftarrow\sum_{v\le n}q_v\vartheta_v$\;
 \Return{$\theta_{\mathsf J}$} $\square$\;
 \end{algorithm}
 
-For quadratic risks and exact gradients, Proposition~\ref{prop:sets:federated}(b) is the guarantee:
-geometric convergence to $\theta_\infty$, which differs from the minimizer when $E\ge2$ and the nodes
-are heterogeneous. For stochastic gradients and general smooth risks, rates under bounded variance and
-bounded heterogeneity are in \cite{Li2020fedavg,Stich2019}, and the bias of local steps is removed by
-control variates in \cite{Karimireddy2020}; we do not reproduce these proofs.
+\begin{corollary}[Guarantee of Algorithm~\ref{alg:sets:fedavg}]\label{cor:sets:fedavg}
+Let $d=\Params$, let $F_v$, $q_v$, $\eta$ and $E$ be as in Proposition~\ref{prop:sets:federated}(b),
+and let $g_v=\nabla F_v$ for every $v$. Then the output of Algorithm~\ref{alg:sets:fedavg} satisfies
+$\norm{\theta_{\mathsf J}-\theta_\infty}_2\le c_E^{\mathsf J}\norm{\theta_0-\theta_\infty}_2$, with
+$\theta_\infty$ and $c_E<1$ as in Proposition~\ref{prop:sets:federated}(b).
+\end{corollary}
+
+\begin{proof}
+With $g_v=\nabla F_v$, node $v$ performs in round $k$ the $E$ exact gradient steps of
+Proposition~\ref{prop:sets:federated}(b) from $\theta_k$, and the server averages the results with the
+weights $q_v$; so $\theta_{k+1}=A\theta_k+b$ is the round map of
+Proposition~\ref{prop:sets:federated}(b), and its bound at $k=\mathsf J$ is the assertion.
+\end{proof}
+
+The limit $\theta_\infty$ differs from the minimizer $\bar\theta$ of $F$ in general when $E\ge2$
+(Example~\ref{ex:sets:fedavg}).
+
+\begin{remark}[Stochastic oracles; cited]\label{rem:sets:fedavgsgd}
+For stochastic oracles $g_v$ no guarantee of Algorithm~\ref{alg:sets:fedavg} is proved here. For
+stochastic gradients and strongly convex smooth risks, rates are in \cite{Stich2019}, where all nodes
+sample stochastic gradients of the same risk, and in \cite{Li2020fedavg}, for non-i.i.d.\ data and
+under bounds on the variances and second moments of the stochastic gradients; \cite{Li2020fedavg}
+also show that on non-i.i.d.\ data, with a constant step size and $E>1$, the limit can be at a
+distance at least of order $\eta$ from the minimizer, even with exact gradients, so that decaying step
+sizes are necessary, in accordance with Proposition~\ref{prop:sets:federated}(b). The drift of local steps on heterogeneous
+data is corrected by control variates in \cite{Karimireddy2020}. We do not reproduce these proofs.
+\end{remark}
 
 \Para{\thesection.10. Byzantine data-nodes.} A \emph{Byzantine} node sends arbitrary values, possibly
-chosen with knowledge of all other messages. Of $n$ nodes, a set $\mathrm B$ of $b$ nodes is
+chosen with knowledge of all other messages. Of $n$ nodes, $b$ are
 Byzantine and the set $\mathrm H$ of the $h=n-b$ others is honest; only a bound $f\ge b$ with
 $f<n/2$ is known. A \emph{median} of $y_1,\dots,y_n\in\R$ is a number $m$ with at least $n/2$ of the
 $y_i$ at most $m$ and at least $n/2$ at least $m$; the medians form the interval
@@ -1099,8 +1153,8 @@ y_{(k)}\le x_{(k)}$ for $f<k\le n-f$, and every median $m$ satisfies $x_{(\lceil
 n/2\rceil-b)}\le m\le x_{(\lfloor n/2\rfloor+1)}$, both indices lying in $\{1,\dots,h\}$; in
 particular every median lies in the range $[x_{(1)},x_{(h)}]$ of the honest values.
 \item[(b)] If the honest nodes send $g_i\in\R^d$, every coordinatewise median $m$ of the $n$ received
-vectors has $m_k\in[\min_{i\in\mathrm H}g_{i,k},\max_{i\in\mathrm H}g_{i,k}]$ for every $k$. Hence
-$\norm{m-\bar g_{\mathrm H}}_2\le\norm{(\max_{i\in\mathrm H}|g_{i,k}-\bar g_{\mathrm H,k}|)_{k\le d}}_2$
+vectors has $m_r\in[\min_{i\in\mathrm H}g_{i,r},\max_{i\in\mathrm H}g_{i,r}]$ for every $r\le d$. Hence
+$\norm{m-\bar g_{\mathrm H}}_2\le\norm{(\max_{i\in\mathrm H}|g_{i,r}-\bar g_{\mathrm H,r}|)_{r\le d}}_2$
 with $\bar g_{\mathrm H}=h^{-1}\sum_{i\in\mathrm H}g_i$, and $\norm{m-g}_\infty\le\Delta$ whenever
 $\max_{i\in\mathrm H}\norm{g_i-g}_\infty\le\Delta$.
 \item[(c)] For $c\in\R^n$ with $\sum_ic_i=1$ and $c_j\ne0$, if node $j$ is Byzantine, the rule
@@ -1132,8 +1186,8 @@ gradients.
 \KwIn{$n$ nodes, at most $f<n/2$ of them Byzantine; a step size $\eta$; iterations $\mathsf J$;
 $\theta_0\in\R^d$}
 \For{$k=0,\dots,\mathsf J-1$}{
-broadcast $\theta_k$; receive $y_1,\dots,y_n\in\R^d$, honest nodes sending gradient estimates at
-$\theta_k$\;
+broadcast $\theta_k$ to the nodes\;
+receive $y_1,\dots,y_n\in\R^d$, honest nodes sending gradient estimates at $\theta_k$\;
 \lFor{$r=1,\dots,d$}{$m_r\leftarrow$ a median of $y_{1,r},\dots,y_{n,r}$}
 $\theta_{k+1}\leftarrow\theta_k-\eta\,m$\;
 }
@@ -1141,21 +1195,21 @@ $\theta_{k+1}\leftarrow\theta_k-\eta\,m$\;
 \end{algorithm}
 
 \begin{corollary}[Guarantee of Algorithm~\ref{alg:sets:median}]\label{cor:sets:median}
-Let $F\colon\R^d\to\R$ be twice continuously differentiable with $cI\preceq\nabla^2F\preceq L_FI$,
-$0<c\le L_F$, minimizer $\theta^*$, and $0<\eta\le1/L_F$. If at every iteration the honest messages
+Let $F\colon\R^d\to\R$ be twice continuously differentiable with $c_FI\preceq\nabla^2F\preceq L_FI$,
+$0<c_F\le L_F$, minimizer $\theta^*$, and $0<\eta\le1/L_F$. If at every iteration the honest messages
 satisfy $\norm{y_i-\nabla F(\theta_k)}_\infty\le\Delta$, then, whatever the Byzantine nodes send,
-$\norm{\theta_{\mathsf J}-\theta^*}_2\le(1-\eta c)^{\mathsf J}\norm{\theta_0-\theta^*}_2+\sqrt
-d\,\Delta/c$.
+$\norm{\theta_{\mathsf J}-\theta^*}_2\le(1-\eta c_F)^{\mathsf J}\norm{\theta_0-\theta^*}_2+\sqrt
+d\,\Delta/c_F$.
 \end{corollary}
 
 \begin{proof}
 By Proposition~\ref{prop:sets:median}(b), $\norm{m-\nabla F(\theta_k)}_2\le\sqrt
 d\norm{m-\nabla F(\theta_k)}_\infty\le\sqrt d\Delta$. As $\nabla F(\theta^*)=0$,
 $\theta_k-\eta\nabla F(\theta_k)-\theta^*=(I-\eta\bar\Sigma_k)(\theta_k-\theta^*)$ with $\bar
-\Sigma_k=\int_0^1\nabla^2F(\theta^*+t(\theta_k-\theta^*))\,\dd t$, whose eigenvalues lie in $[c,L_F]$,
-so $\norm{I-\eta\bar\Sigma_k}_2\le1-\eta c$. Hence $\norm{\theta_{k+1}-\theta^*}_2\le(1-\eta
-c)\norm{\theta_k-\theta^*}_2+\eta\sqrt d\Delta$, and induction with $\eta\sum_{j\ge0}(1-\eta
-c)^j=1/c$ gives the bound.
+\Sigma_k=\int_0^1\nabla^2F(\theta^*+t(\theta_k-\theta^*))\,\dd t$, whose eigenvalues lie in $[c_F,L_F]$,
+so $\norm{I-\eta\bar\Sigma_k}_2\le1-\eta c_F$. Hence $\norm{\theta_{k+1}-\theta^*}_2\le(1-\eta
+c_F)\norm{\theta_k-\theta^*}_2+\eta\sqrt d\Delta$, and induction with $\eta\sum_{j\ge0}(1-\eta
+c_F)^j=1/c_F$ gives the bound.
 \end{proof}
 
 If honest node $i$ averages $N$ fresh i.i.d.\ gradients with coordinates in $[-G,G]$ and mean $\nabla
@@ -1185,45 +1239,56 @@ the plan in Section~\ref{sec:omni}. A centrally coordinated team is one observer
 policies is a mean-field population, whose finite-$n$ error is Theorem~\ref{thm:sets:meanfield} and whose
 mean-field optimal policies are near-optimal for $n$ observers within their class
 (Corollary~\ref{cor:sets:mfopt}); observers with opposed rewards play the games of
-\cite[Remark~11.44]{FF}, solved in the zero-sum case by Theorem~\ref{thm:sets:shapley}. We supply to
+\cite[Remark~11.44]{FF}, solved in the finite discounted two-person zero-sum case by
+Theorem~\ref{thm:sets:shapley}. We supply to
 Section~\ref{sec:omni} Theorem~\ref{thm:sets:meanfield} and Corollary~\ref{cor:sets:mfopt}, for route H
 together with Corollary~\ref{cor:omni:team} and Proposition~\ref{prop:polexp:semibandit};
 Theorem~\ref{thm:sets:transfer} and Proposition~\ref{prop:sets:randomcount}, for fixed, random and growing
 counts of nodes and of observers with explicit rates; and Proposition~\ref{prop:sets:median}, for observers
-some of which are faulty. Decentralized control is NEXP-complete in general \cite{Bernstein2002complexity}; decentralized
-teams under communication constraints, with rates, remain open, and nothing in this section solves the
-OAGSI problem.
+some of which are faulty. For decentralized control, the decision problem for finite-horizon
+decentralized partially observable Markov decision processes with at least two agents is
+NEXP-complete \cite{Bernstein2002complexity}, see \cite[Remark~11.44]{FF}; decentralized teams under
+communication constraints, with rates, remain open, and nothing in this section solves the OAGSI
+problem.
 
 \Para{Variation over the count of data-nodes and high dimensionality.} (i) (R1) For a fixed count $n$,
 Theorem~\ref{thm:sets:transfer} bounds the deviation of a mean-aggregation network from its count-free
 limit by $L_\rho R(1+\sqrt{2\ln(1/\delta)})n^{-1/2}$, Theorem~\ref{thm:sets:meanfield} the value gap of
 $n$ agents by $L_R\sqrt{|\Sp|/n}\sum_{t<\Hor}\sum_{j\le t}L_\Phi^j$, with exponent $\frac12$ sharp
 (Remark~\ref{rem:sets:mfsharp}), Proposition~\ref{prop:sets:graphon} the distance of a graph network on $n$
-nodes to its graphon network by $\Depth B_0(\prod_l\Psi_l)\varepsilon_n(\delta/(\Depth\Width))$, which is
+nodes to its graphon network by $\Depth B_0(\prod_l\Upsilon_l)\varepsilon_n(\delta/(\Depth\Width))$, which is
 $O(\sqrt{\ln(n\Depth\Width/\delta)/n})$, and Proposition~\ref{prop:sets:median} tolerates $b<n/2$ Byzantine
 nodes. (ii) (R2) Theorem~\ref{thm:sets:setsmeasure} gives one pair $(\phi,\rho)$ with accuracy
 $\varepsilon$ uniformly in $n$; (R3) Proposition~\ref{prop:sets:randomcount}(a) and (c) average over the
 count or pay $\ln(1/\pi_{\mathsf n}(n))$, that is $\zeta(s+\frac12)/\zeta(s)$ and $s\ln n+\ln\zeta(s)$ for
 the zeta law, and Corollary~\ref{cor:sets:pool} trains one network on all counts. (iii) (R4)
 Proposition~\ref{prop:sets:randomcount}(b) holds simultaneously for all $n$ at the price
-$\ln(n(n+1)/\delta)$, as for the growing DL-StarSystem \cite[Construction~7.23, Proposition~7.24]{FF};
-(R5)(a) an infinite exchangeable family is $(G(\vartheta,U_v))_{v\in\N}$
-(Proposition~\ref{prop:sets:exchangeable}); (R5)(b) the limits are the law of the node data
-(Theorem~\ref{thm:sets:transfer}), the graphon network (Proposition~\ref{prop:sets:graphon}) and the
+$\ln(n(n+1)/\delta)$, and, conditionally on the directing random law $\Xi$ of \cite[Theorem~7.2]{FF}
+and with $m_\Xi$ in place of $m$, for the exchangeable node data of the growing DL-StarSystem
+\cite[Construction~7.23, Proposition~7.24]{FF};
+(R5)(a) an infinite exchangeable family in a Polish space is equal in law to
+$(G(\vartheta,U_v))_{v\in\N}$ (Proposition~\ref{prop:sets:exchangeable}); (R5)(b) the limits are
+$\rho(m)$, a function of the law of the node data (Theorem~\ref{thm:sets:transfer}), the graphon network (Proposition~\ref{prop:sets:graphon}) and the
 mean-field flow (Theorem~\ref{thm:sets:meanfield}), each with a rate; (R5)(c) the graphon network
 \eqref{eq:sets:gnn} is the integral form over a continuum of nodes, and Monte Carlo sampling of a
 continuum is Proposition~\ref{prop:oper:montecarlo}. (iv) (D1) For node data in $\R^{d_v}$ the bounds of
-Theorem~\ref{thm:sets:transfer}, Proposition~\ref{prop:sets:randomcount} and Corollary~\ref{cor:sets:pool}
-depend on $d_v$ only through $R$ and $L_\rho$, and Proposition~\ref{prop:sets:graphon} through
-$\Width_0\le\Width$ under the logarithm and $B_0$; exact continuous sum decompositions of $n$ points need
+Theorem~\ref{thm:sets:transfer} and Proposition~\ref{prop:sets:randomcount}(a),(b) depend on $d_v$ only
+through $R$ and $L_\rho$; in Proposition~\ref{prop:sets:randomcount}(c) and
+Corollary~\ref{cor:sets:pool} the dimension enters through $\Rad_{N_n}(\mathcal G_n)$, the
+smoothness constant $L_F$ and the variance bound $\varsigma^2$, which are not bounded here;
+Proposition~\ref{prop:sets:graphon} depends on it through $\Width_0\le\Width$ under the logarithm
+and $B_0$; exact continuous sum decompositions of $n$ points need
 a latent dimension at least $nd_v$ \cite[Proposition~7.7]{FF}, while Theorem~\ref{thm:sets:setsmeasure}
 needs a latent dimension that depends on $F$, $K$ and $\varepsilon$ but not on $n$, with no rate. (v) (D2) The rate
 $n^{-1/2}$ of Theorem~\ref{thm:sets:transfer} is that of a class bounded in the norms $(R,L_\rho)$ (case
-(D2s)), whatever $d_v/N_v$; functionals of the law that are not of this form, such as the Wasserstein
+(D2s)), whatever the ratio of $d_v$ to the count $n$, $d_v\gg n$ included; functionals of the law that are not of this form, such as the Wasserstein
 distance $\Wass_1(\mu_n,\mu)$, suffer the curse $n^{-1/d_v}$ \cite[Proposition~7.11]{FF},
 \cite{FournierGuillin2015}; in Corollary~\ref{cor:sets:median} the dimension of the parameter enters as
-$\sqrt d$, the price of coordinatewise aggregation. (vi) (D3) Theorem~\ref{thm:sets:transfer} holds for
-node data in any measurable space, function spaces with $d_v=\infty$ included, and for encoders into
-any separable Hilbert space, infinite-dimensional ones included; kernel mean embeddings are the case
-$\phi=k(x,\cdot)$ with $R=\sup_x k(x,x)^{1/2}$ \cite[Theorem~7.12]{FF} \cite{Gretton2012,Muandet2017};
+$\sqrt d$, the price of coordinatewise aggregation. (vi) (D3) Parts (a)--(c) of Theorem~\ref{thm:sets:transfer}
+hold for node data in any measurable space and part (d) in any Polish space, separable Banach and
+Hilbert function spaces with $d_v=\infty$ included, and for encoders into any separable Hilbert
+space, infinite-dimensional ones included; kernel mean embeddings are the case $\phi=k(x,\cdot)$ with
+$R=\sup_xk(x,x)^{1/2}$, for a bounded measurable kernel $k$ with separable reproducing kernel Hilbert
+space (for instance a bounded continuous kernel on a separable metric space) \cite[Theorem~7.12]{FF}
+\cite{Gretton2012,Muandet2017};
 Theorem~\ref{thm:sets:meanfield} needs a finite state set, and its bound is void for infinite $\Sp$.

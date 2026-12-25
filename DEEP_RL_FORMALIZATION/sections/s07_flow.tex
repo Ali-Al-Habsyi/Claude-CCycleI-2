@@ -39,7 +39,7 @@ Recurrent Learning Using Columnar-Constructive Networks''}~\cite[p.~30]{FP} \cit
 Networks''}~\cite[p.~30]{FP} \cite{Li2022approximation} and \emph{``A Learning Algorithm for
 Continually Running Fully Recurrent Neural Networks.''}~\cite[p.~32]{FP} \cite{Williams1989learning};
 for flow control and for the path planning and guidance of underactuated vehicles, its references [30],
-[36] and [37] \cite{Novati2020thesis,SansMuntadas2016,SansMuntadas2019}.
+[36] and [37] \cite{Novati2020thesis,SansMuntadas2016,SansMuntadas2019}, quoted in Section~\ref{sec:walk}.
 
 \FF{} supplies the linear theory on which we build, cited and not repeated: linear evolutions
 \cite[Definition~5.1, Theorem~5.4]{FF}; the items One to Four of pp.~10--12
@@ -489,7 +489,7 @@ This is the argument of Proposition~\ref{prop:found:qgreedy} \cite{SinghYee1994}
 deterministic system with arbitrary $\Ac$. Finally $1-e^{-\rho\Delta t}\le\rho\Delta t$.
 \end{proof}
 
-\noindent As $\Delta t\to0$ the bound on $L_V$ stays bounded, so the action gaps vanish like $\Delta t$,
+\noindent As $\Delta t\to0$ the bound on $L_V$ stays bounded, so the action gaps are $O(\Delta t)$,
 whereas the values reach $R_{\max}\Delta t/(1-\gamma)\ge R_{\max}/\rho$ when $r\equiv R_{\max}$: an
 approximation error that does not shrink with $\Delta t$ eventually exceeds every action gap. Advantage
 updating \cite{Baird1994} was designed for this regime; \cite{Tallec2019} show that deep Q-learning is
@@ -624,7 +624,7 @@ t/(1-e^{-\rho\Delta t})\le(1+\rho\Delta t)/\rho$ conclude.
 \end{proof}
 
 \noindent The corollary concerns the target of the two networks, not the convergence of the fitted
-iteration of Algorithm~\ref{alg:flow:advantage}, for which, with neural networks, we state no guarantee.
+iteration, for which, with neural networks, we state no guarantee.
 
 \Para{\thesection.6. Irregular time steps and synchronized records.} The interval between movements
 may vary with the activity. For a linear system with inputs held between decisions, the exact
@@ -706,8 +706,8 @@ continuous viscosity solution \cite[Definition~5.41]{FF} of the Hamilton--Jacobi
 Bellman scheme \cite[Definition~5.43]{FF}, with actions held for a time $h$, converge to it locally
 uniformly as $h\to0$ \cite[Proposition~5.44, Theorem~5.45]{FF} \cite{BarlesSouganidis1991}. The values
 converge as the step vanishes, whereas by
-Proposition~\ref{prop:flow:collapse}, in the discounted setting, the action gaps of the Q-function are of
-the order of the step; in the limit equation the action is selected by the maximization in the
+Proposition~\ref{prop:flow:collapse}, in the discounted setting, the action gaps of the Q-function are at
+most of the order of the step; in the limit equation the action is selected by the maximization in the
 Hamiltonian, which involves $\nabla_xV$ and no Q-function. For the discrete-time linear quadratic
 regulator with positive definite cost matrices and the cost averaged over random initial states whose
 second-moment matrix is positive definite, \cite{Fazel2018lqr} prove that policy gradient methods on
@@ -721,12 +721,13 @@ tokamak plasmas \cite{Degrave2022tokamak}; \cite{SansMuntadas2016,SansMuntadas20
 path-planning approaches and guidance laws, not learned ones, that keep a landmark inside the limited
 field of view of an underactuated vehicle; physics-guided \cite{Robinson2022} and physics-informed
 \cite{Raissi2019} networks build the governing equations into the architecture or the loss. We report
-these works as described there, without their proofs; no result of this section depends on them.
+these works as described there; no result of this section depends on them.
 
 \Para{\thesection.8. The memory of linear recurrent networks.} \cite[Proposition~5.22]{FF} bounds the
 Jacobians $A^k$ of a linear recurrent network above and below by multiples of $k^{m-1}\mathrm{spr}(A)^k$,
 where $\mathrm{spr}(A)>0$ and $m$ is the largest size of a Jordan block for an eigenvalue of modulus
-$\mathrm{spr}(A)$. The input--output memory can decay faster than $\norm{A^k}$, but it cannot decay slowly.
+$\mathrm{spr}(A)$. The input--output memory can decay faster than $\norm{A^k}$, but if it tends to $0$,
+it does so geometrically.
 
 \begin{proposition}[Memory of a linear recurrent network]\label{prop:flow:memory}
 Let $A\in\C^{q\times q}$, $B\in\C^{q\times1}$, $C\in\C^{1\times q}$, and let $\mathcal K_k=CA^kB$
@@ -762,8 +763,8 @@ largest degree of $P_j$, $j\in\mathcal S$, let $c_j$ be the coefficient of $k^D$
 zero, and $\omega_j=\omega_*e^{\mathrm i\theta_j}$ with distinct $\theta_j\in[0,2\pi)$. By (a),
 $\mathcal K_k=k^D\omega_*^k(s_k+o(1))$ with $s_k=\sum_{j\in\mathcal S}c_je^{\mathrm ik\theta_j}$, since
 the other terms are $O(k^{D-1}\omega_*^k)$ or $O(k^q\abs{\omega_j}^k)$ with $\abs{\omega_j}<\omega_*$.
-For $j\ne l$ in $\mathcal S$, $\abs{\sum_{k<K}e^{\mathrm ik(\theta_j-\theta_l)}}\le
-2/\abs{1-e^{\mathrm i(\theta_j-\theta_l)}}$, so $K^{-1}\sum_{k<K}\abs{s_k}^2\to
+For $j\ne l$ in $\mathcal S$, $\abs{\sum_{k<T}e^{\mathrm ik(\theta_j-\theta_l)}}\le
+2/\abs{1-e^{\mathrm i(\theta_j-\theta_l)}}$, so $T^{-1}\sum_{k<T}\abs{s_k}^2\to
 \sum_{j\in\mathcal S}\abs{c_j}^2=:c_{\mathcal S}^2>0$. Hence $\abs{s_k}^2\ge
 c_{\mathcal S}^2/2$ for infinitely many $k$, and for the large ones among them
 $\abs{\mathcal K_k}\ge k^D\omega_*^k\,c_{\mathcal S}/2\ge c_{\mathcal S}/2$, contradicting
@@ -811,8 +812,8 @@ bi-infinite input sequences $u\in U^{\Z}$.
 \end{definition}
 
 \noindent The metric $d_w$ induces the product topology: $d_w(x^{(i)},x)\to0$ forces each coordinate
-to converge, as $w_k>0$; conversely, under coordinatewise convergence, for $\varepsilon>0$ choose $K$
-with $w_K\operatorname{diam}U<\varepsilon$, so that the coordinates $k\ge K$ contribute at most $\varepsilon$
+to converge, as $w_k>0$; conversely, under coordinatewise convergence, for $\varepsilon>0$ choose $k_0$
+with $w_{k_0}\operatorname{diam}U<\varepsilon$, so that the coordinates $k\ge k_0$ contribute at most $\varepsilon$
 and the finitely many others tend to $0$. By Tychonoff's theorem $(U^{\Z_{\le0}},d_w)$ is a compact
 metric space, and every fading-memory functional is uniformly continuous.
 
@@ -838,7 +839,8 @@ $d_w(x,T_h(x_0,\dots,x_{-h}))=\sup_{k>h}w_k\norm{x_{-k}-u_\star}\le w_{h+1}\oper
 Thus $\phi=\Phi\circ T_h$ is continuous on the compact set $U^{h+1}\subset\R^{d(h+1)}$, and
 Theorem~\ref{thm:cross:universal} gives a one-hidden-layer ReLU network $\mathcal N$ with
 $s:=\sup_{U^{h+1}}\abs{\phi-\mathcal N}<\varepsilon/2$. By the triangle inequality,
-$\abs{\Phi(x)-\mathcal N(x_0,\dots,x_{-h})}<\varepsilon/2+s$ for every $x$, and $\varepsilon/2+s<\varepsilon$. The
+$\abs{\Phi(x)-\mathcal N(x_0,\dots,x_{-h})}<\varepsilon/2+s$ for every $x$, so the supremum is at most
+$\varepsilon/2+s<\varepsilon$. The
 recursion gives $z_t=(u_t,\dots,u_{t-h})$ for bi-infinite inputs, and also for one-sided inputs from
 the padded initial state, and $(\mathcal F_\Phi u)_t=\Phi((u_{t-k})_{k\ge0})$.
 \end{proof}
@@ -920,7 +922,7 @@ storing $z_{0:T}$ and $\sigma'(a_{1:T})$, i.e.\ $(2T+1)q$ numbers; it is availab
 after $k$ steps, which truncated back-propagation through $k$ steps uses. If $\norm{D_t}\le\vartheta<1$
 and $\norm{\Pi_t}\le c_\theta$ for all $t$, then $\norm{S_t-S^{(k)}_t}\le c_\theta\vartheta^k/(1-\vartheta)$.
 For the dense network one may take $\vartheta=\sup\abs{\sigma'}\norm{W_1}$ and
-$c_\theta=\sup\abs{\sigma'}\sup_t(\norm{z_{t-1}}^2+\norm{x_t}^2+1)^{1/2}$ when these are finite.
+$c_\theta=\sup\abs{\sigma'}\sup_t(\norm{z_{t-1}}^2+\norm{x_t}^2+1)^{1/2}$ when $\vartheta<1$ and $c_\theta<\infty$.
 \item[(d)] If $W_1=\diag(w)$ and only $w\in\R^q$, $W_2$ and $b$ are trained, then row $i$ of $S_t$ vanishes
 outside the $d+2$ parameters of unit $i$, and the recursion costs $O(\Params)$ per step,
 $\Params=q(d+2)$.
@@ -982,21 +984,21 @@ and $V^\pi_\ell(\varrho)\ge\E\,V^*(b_0)-2R\varepsilon/(1-\gamma)^2$ if $\varepsi
 \begin{proof}
 Since $\sum_o\chi(o\mid b,a)=1$, the operator defined by the right-hand side is a $\gamma$-contraction
 of the bounded functions on $\Delta(\Sp)$ in the supremum norm, so $V^*$ exists, is unique,
-$\abs{V^*}\le R/(1-\gamma)$, and $V_n\to V^*$ uniformly for $V_0=0$, $V_{n+1}$ the operator applied to
-$V_n$. For a finite $\Gamma\subset\R^{\Sp}$ let $V_\Gamma(b)=\max_{\alpha\in\Gamma}\sum_sb(s)\alpha(s)$;
+$\abs{V^*}\le R/(1-\gamma)$, and $V_j\to V^*$ uniformly for $V_0=0$, $V_{j+1}$ the operator applied to
+$V_j$. For a finite $\Gamma\subset\R^{\Sp}$ let $V_\Gamma(b)=\max_{\alpha\in\Gamma}\sum_sb(s)\alpha(s)$;
 if $\norm\alpha_\infty\le K$ on $\Gamma$, then $V_\Gamma$ is convex and $K$-Lipschitz for $\norm\cdot_1$.
-We show $V_n=V_{\Gamma_n}$ with $\norm\alpha_\infty\le R(1-\gamma^n)/(1-\gamma)$ on $\Gamma_n$, starting
+We show $V_j=V_{\Gamma_j}$ with $\norm\alpha_\infty\le R(1-\gamma^j)/(1-\gamma)$ on $\Gamma_j$, starting
 from $\Gamma_0=\{0\}$. By the formula of the filter, $\chi(o\mid b,a)\Xi(b,a,o)(s')=
 \ell(o\mid s')\sum_sP(s'\mid s,a)b(s)$, both sides vanishing if $\chi(o\mid b,a)=0$; hence
 \begin{multline*}
-\bar r(b,a)+\gamma\sum_o\chi(o\mid b,a)V_n(\Xi(b,a,o))\\
-=\max_{(\alpha_o)\in\Gamma_n^{\Ob}}\sum_sb(s)\Big(r(s,a)+\gamma\sum_{o,s'}P(s'\mid
+\bar r(b,a)+\gamma\sum_o\chi(o\mid b,a)V_j(\Xi(b,a,o))\\
+=\max_{(\alpha_o)\in\Gamma_j^{\Ob}}\sum_sb(s)\Big(r(s,a)+\gamma\sum_{o,s'}P(s'\mid
 s,a)\ell(o\mid s')\alpha_o(s')\Big),
 \end{multline*}
-a maximum of linear functions whose coefficients are bounded by $R+\gamma R(1-\gamma^n)/(1-\gamma)=
-R(1-\gamma^{n+1})/(1-\gamma)$; the maximum over $a$ gives $\Gamma_{n+1}$. Uniform limits of convex
-$K$-Lipschitz functions are convex and $K$-Lipschitz, and the left-hand side, $Q_n(b,a)$, satisfies
-$\abs{Q_n-Q^*}\le\gamma\norm{V_n-V^*}_\infty$; this proves (a).
+a maximum of linear functions whose coefficients are bounded by $R+\gamma R(1-\gamma^j)/(1-\gamma)=
+R(1-\gamma^{j+1})/(1-\gamma)$; the maximum over $a$ gives $\Gamma_{j+1}$. Uniform limits of convex
+$K$-Lipschitz functions are convex and $K$-Lipschitz, and the left-hand side, $Q_j(b,a)$, satisfies
+$\abs{Q_j-Q^*}\le\gamma\norm{V_j-V^*}_\infty$; this proves (a).
 (b) Let $K=R/(1-\gamma)$. By (a) and the choice of $a_t$, for every $a$,
 $Q^*(b_t,a_t)\ge Q^*(\hat b_t,a_t)-K\varepsilon_t\ge Q^*(\hat b_t,a)-K\varepsilon_t\ge
 Q^*(b_t,a)-2K\varepsilon_t$, so $Q^*(b_t,a_t)\ge V^*(b_t)-2K\varepsilon_t$. By
@@ -1004,11 +1006,11 @@ Q^*(b_t,a)-2K\varepsilon_t$, so $Q^*(b_t,a_t)\ge V^*(b_t)-2K\varepsilon_t$. By
 probability $\chi(o\mid b_t,a_t)$ and $b_{t+1}=\Xi(b_t,a_t,o_{t+1})$, so
 $Q^*(b_t,a_t)=\bar r(b_t,a_t)+\gamma\,\E[V^*(b_{t+1})\mid y_t,a_t]$. Multiplying
 $\bar r(b_t,a_t)\ge V^*(b_t)-\gamma\E[V^*(b_{t+1})\mid y_t,a_t]-2K\varepsilon_t$ by $\gamma^t$, taking
-expectations and summing over $t<N$ gives
+expectations and summing over $t<T$ gives
 \[
-\E\sum_{t<N}\gamma^t\bar r(b_t,a_t)\ge\E\,V^*(b_0)-\gamma^N\E\,V^*(b_N)-2K\sum_{t<N}\gamma^t\varepsilon_t .
+\E\sum_{t<T}\gamma^t\bar r(b_t,a_t)\ge\E\,V^*(b_0)-\gamma^T\E\,V^*(b_T)-2K\sum_{t<T}\gamma^t\varepsilon_t .
 \]
-As $N\to\infty$, $\gamma^N\abs{\E V^*(b_N)}\le\gamma^NK\to0$, and the left-hand side tends to
+As $T\to\infty$, $\gamma^T\abs{\E V^*(b_T)}\le\gamma^TK\to0$, and the left-hand side tends to
 $V^\pi_\ell(\varrho)$ by \cite[Proposition~4.31]{FF}(ii) and dominated convergence.
 \end{proof}
 
@@ -1060,12 +1062,12 @@ not lower the bound on the identification time when the capacity per observation
 explicit hypotheses.
 
 \Para{Variation over the count of data-nodes and high dimensionality.}
-(i) (R1) For a fixed count $n$, independent linear node dynamics combine by Kronecker sums
+(i) (R1) For a fixed count $n$, independent node chains combine by Kronecker sums of their generators
 \cite[Proposition~5.30]{FF}, and $n$ independent walks on a complete symmetric digraph mix in total
 variation, with a cutoff, at a time logarithmic in $n$ \cite[Theorem~5.31]{FF}. In this section $n$ enters only through the joint state space
 $\Xc=\bigoplus_{v\le n}\Xc_v$, and the constants of Propositions~\ref{prop:flow:resnetode},
 \ref{prop:flow:collapse} and \ref{prop:flow:irregular} are those of the joint field.
-(ii) (R2), (R3) [R] With the maximum of the node norms on $\Xc$, a joint field whose node components are
+(ii) (R2), (R3) With the maximum of the node norms on $\Xc$, a joint field whose node components are
 bounded by $F_{\max}$ (by $M$) and $L_f$-Lipschitz ($L_x$-Lipschitz in $x$ and $L_t$-Lipschitz in $t$)
 for this norm is bounded and Lipschitz with the same constants. If moreover the joint reward is bounded
 by $R_{\max}$ and $L_r$-Lipschitz for this norm, and these constants do not depend on $n$, the bounds
@@ -1083,8 +1085,8 @@ depend on $d$, and the bound $\varepsilon_m$ of \eqref{eq:flow:euler} is $c/m$ i
 blocks, to which the depth $\Depth$ is proportional, with $c$ independent of $m$, $d$ and, under common
 constants, of $\theta$; the exact divergence of Proposition~\ref{prop:flow:cnf} costs $d$ Jacobian--vector
 products and the estimator of Lemma~\ref{lem:flow:hutchinson} one; the delay line of
-Theorem~\ref{thm:flow:fading} has dimension $d(h+1)$, and real-time recurrent learning costs $O(q^4)$
-per step in the state dimension (Proposition~\ref{prop:flow:rtrl}).
+Theorem~\ref{thm:flow:fading} has dimension $d(h+1)$, and real-time recurrent learning costs
+$O(q^3(q+d))$ multiplications per step (Proposition~\ref{prop:flow:rtrl}(b)).
 (v) (D2) The variance of the trace estimator is at most $2\norm{\partial_xf}_F^2$
 (Lemma~\ref{lem:flow:hutchinson}), that is, $2\operatorname{srank}(\partial_xf)\norm{\partial_xf}^2$ if
 $\partial_xf\ne0$, where the stable rank $\operatorname{srank}(A)=\norm A_F^2/\norm A^2\le\rank A\le d$
@@ -1093,9 +1095,10 @@ reported for semilinear parabolic equations in hundreds of dimensions, and, unde
 \cite{Grohs2023} prove that deep networks approximate the solutions of semilinear heat equations with
 gradient-independent nonlinearities and of Black--Scholes equations, respectively, with a number of
 parameters growing at most polynomially in the dimension and in the reciprocal accuracy, the first proof
-resting on full-history recursive multilevel Picard approximations; physics-informed networks
-\cite{Raissi2019} address the same regime. We report these results.
-(vi) (D3) [P] Propositions~\ref{prop:flow:resnetode}, \ref{prop:flow:collapse} and
+resting on full-history recursive multilevel Picard approximations. Physics-informed networks
+\cite{Raissi2019} put the residual of the equation into the loss; for them we state no bound in the
+dimension.
+(vi) (D3) Propositions~\ref{prop:flow:resnetode}, \ref{prop:flow:collapse} and
 \ref{prop:flow:irregular} and Corollary~\ref{cor:flow:advantage} are proved in Banach spaces, with
 dimension-free constants. Lemma~\ref{lem:flow:variational}, Propositions~\ref{prop:flow:homeo},
 \ref{prop:flow:adjoint}, \ref{prop:flow:discadjoint}, \ref{prop:flow:cnf}, \ref{prop:flow:memory},
