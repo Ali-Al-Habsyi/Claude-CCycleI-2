@@ -8,6 +8,10 @@ reinforcement-learning (RL) theory and their mixes (deep RL, Bayesian deep RL, m
 multi-agent deep RL). It is self-contained: section writers, referees and the assembler need only this file,
 the preamble, the bibliography and the source digests named below.
 
+Where this specification and the sections differ, the sections are authoritative: they record the
+corrections made in writing, in refereeing and in the final audits of coverage, of the OAGSI plan and of
+notation. The items corrected below were found false or stale in those audits.
+
 Sources used, and the only ones: [FP]; the first formal file [FF]
 (`FINAL_PROPOSAL__MATHEMATICAL_FORMALIZATION.pdf`, sources in `MATHEMATICAL_FORMALIZATION/`); the digests
 `source/FP_digest.md` (passages A1.01-A32.47, mathematics B-1 to B-31, OAGSI plan C.1-C.13, components D,
@@ -524,8 +528,8 @@ FF4 uses the notation of [FF] wherever [FF] has one, and cites the defining stat
   \cite[Definitions~3.20, 4.9]{FF}); $\ell$ stays reserved for lens kernels as in
   \cite[Definition~2.2]{FF}. Risk $\Risk(f)=\E L(f(X),Y)$, empirical risk $\ERisk_N(f)$, Rademacher
   complexity $\Rad_N(\mathcal G)$, VC and pseudo-dimension $\VCdim$, $\Pdim$, covering numbers
-  $\mathcal N(\varepsilon,\mathcal F,\norm{\cdot})$ (the calligraphic $\mathcal N(m,\Sigma)$ for a
-  Gaussian law is distinguished by its arguments).
+  $\mathcal N(\varepsilon,\mathcal F,\norm{\cdot})$; a Gaussian law is written $\mathrm N(m,\Sigma)$, as in [FF],
+  which leaves $\mathcal N$ free for covering numbers and networks.
 - **Attention.** $\Attn(Q,K,V)=\softmax(QK^\top/\sqrt{\Fdim})V$ appears only in Sections 3, 8, 13,
   with the matrices written $M_Q,M_K,M_V$ in Section 13.
 - **Kernels.** The neural tangent kernel is $\NTK$; reproducing kernels are written $k(x,x')$ (Sections
@@ -692,7 +696,7 @@ differ, the item of Part 5 is authoritative.
 | 2 arch | P (`prop:arch:shared`, $1/\sqrt{nN}$) | P (`prop:arch:shared` conditionally on a random $n$) | C (growing node sets \cite[Corollary~2.57]{FF}; random node sets \cite[Definition~2.58, Proposition~2.59]{FF}) | R (the first layer of an encoder of node $v$ has $d_v\Width$ weights) | R (InfoNCE saturation at $\ln K$, `prop:arch:infonce`) | C (Gaussian lenses, \cite[Theorem~2.23]{FF}; kernel features) |
 | 3 cross | T (`thm:cross:treeapprox`, polynomial in $n=k^m$); P (`prop:cross:sharedtree`) | P (conditionally on a random number of leaves) | R (a growing tree changes its depth; `thm:cross:depthsep`) | T (`thm:cross:treeapprox`: leaf term $\varepsilon_0^{-d_v/s}$, optimal up to logarithms in depth $O(\ln(1/\varepsilon_0))$); C (lower bound in any depth, [Yarotsky2017]) | C (intrinsic dimension) | R (dimension-free readouts, \cite[Theorem~3.29]{FF}) |
 | 4 learn | T (`thm:learn:multinode`), P (`prop:learn:pooling`, `cor:learn:parallel`) | P (uniform in $n$; conditional on $n$ and averaged over $\pi_{\mathsf n}$) | T (`thm:learn:mf`: mean-field limit in the number of learners and neurons, (R5)(b)) | T (`thm:learn:covering`, in $\Params$ and $\ln B$, not in $d_v$) | P (`prop:learn:lazy`, $\Params\gg N$); T (proportional case, `thm:dims:ols`) | T (`thm:learn:sgd` in a separable Hilbert space); C (\cite[Theorem~3.29]{FF}) |
-| 5 walk | P (`prop:walk:concnodes`); C (\cite[Proposition~4.49]{FF}) | R (classes shared over nodes; a random count changes $\Conc$) | R (node sets that grow change $\Conc$) | P (`cor:walk:fqinet`, through $\Params$ and $\ln\mathsf V$) | C (linear and low-rank MDPs) | T (`thm:walk:compact`, Polish state spaces); C (lower bounds without structure) |
+| 5 walk | P (`prop:walk:concnodes`); C (\cite[Proposition~4.49]{FF}) | R (classes shared over nodes; a random count changes $\Conc$) | P (`cor:walk:offlinenodes`(a),(b)) | P (`cor:walk:fqinet`, through $\Params$ and $\ln\kappa_L$, $X\le\sqrt d$) | C (linear and low-rank MDPs) | T (`thm:walk:compact`, Polish state spaces); C (lower bounds without structure) |
 | 6 polexp | P (`prop:polexp:product`, `prop:polexp:semibandit`) | T (`thm:polexp:npg`: $\ln\abs\Ac=\sum_v\ln\abs{\Ac_v}$); T (node arrivals as new arms, `thm:polexp:ucb`) | T (anytime bounds of `thm:polexp:ucb`, (R4)); T (countable lens sets through `thm:polexp:inforatio`, bounded by $H(w)$, (R5)) | T (`thm:polexp:generative`, $\abs\Sp\abs\Ac$) | P (`prop:polexp:gaussvar`, action dimension $d_a$); C (linear dimension $\Fdim$) | T (`thm:polexp:td`, features in any Hilbert space) |
 | 7 flow | C (Kronecker sums, \cite[Proposition~5.30]{FF}; cutoff, \cite[Theorem~5.31]{FF}) | R (`prop:flow:collapse` does not involve $n$) | C (mean field, \cite[Theorem~7.34]{FF}, (R5)(b); continuum of nodes, \cite[Proposition~5.28]{FF}, (R5)(c)) | P (`prop:flow:collapse`, `prop:flow:resnetode`, dimension-free) | P (the same); C (deep BSDE and full-history recursive schemes; physics-informed networks) | P (`prop:flow:collapse`, `prop:flow:resnetode` in Banach spaces) |
 | 8 graph | T (`thm:graph:hedge`, polynomial in $n$) | R (parameters shared over $n$ define uniform families) | R (a growing node set changes the path set: a sleeping-experts problem, cited) | P (`prop:graph:jl`) | C (\cite[Corollary~6.35]{FF}) | R (kernel messages) |
@@ -792,6 +796,8 @@ contract in Part 5; a meaning marked "see item" is stated there in full.
 | `prop:cross:attnequiv` | proposition | 9 | attention without positional encodings is permutation-equivariant |
 | `rem:cross:pooling` | remark | 10 | correction to [FP, p. 7] on (un)pooling: output size $\lfloor(N+2p-K)/s\rfloor+1$ |
 | `alg:cross:train` | algorithm | 10 | training the shared cross-observing encoder with a held-out stop |
+| `prop:cross:train` | proposition | 10 | guarantee of `alg:cross:train`: held-out selection of the depth |
+| `cor:cross:budget` | corollary | 10 | tree networks as environment models: information budget, supplied to route A of Section 13 |
 
 ### 4.4 Section 4 (`learn`, file `s04_learn.tex`)
 
@@ -866,7 +872,7 @@ contract in Part 5; a meaning marked "see item" is stated there in full.
 | `prop:polexp:product` | proposition | 5 | [P] product policies over $n$ nodes: decomposition, optimality of products, spurious local maxima |
 | `alg:polexp:ppo` | algorithm | 6 | see item |
 | `rem:polexp:ppo` | remark | 7 | precision of [FP, p. 13] on PPO, SARSA(0) and SARSA($\lambda$) |
-| `thm:polexp:td` | theorem | 8 | projected Bellman operator is a contraction in $L^2(\mu^\pi)$; TD fixed point within $1/\sqrt{1-\gamma^2}$ of the projection |
+| `thm:polexp:td` | theorem | 8 | projected Bellman operator is a contraction in $L^2(\varpi)$, $\varpi$ the invariant law of $P_\pi$; TD fixed point within $1/\sqrt{1-\gamma^2}$ of the projection |
 | `alg:polexp:td` | algorithm | 8 | see item |
 | `rem:polexp:mces` | remark | 9 | status of the convergence of Monte Carlo with exploring starts: settled variants with their hypotheses, a counterexample, no Problem stated |
 | `thm:polexp:ucb` | theorem | 12 | [P] UCB gap-dependent regret at horizon $T$ |
@@ -916,7 +922,7 @@ contract in Part 5; a meaning marked "see item" is stated there in full.
 | `lem:graph:consensus` | lemma | 6 | consensus rate $\lambda^k$ for symmetric doubly stochastic gossip matrices |
 | `alg:graph:gossip` | algorithm | 6 | the two algorithms of the section |
 | `ex:graph:ring` | example | 7 | see item |
-| `prop:graph:hodgereward` | proposition | 8 | arc rewards on $\vec K_n$ are potential-based iff all triangle circulations vanish |
+| `prop:graph:hodgereward` | proposition | 8 | an arc reward on $\vec K_n$ is potential-based iff it is antisymmetric and all triangle circulations vanish |
 | `prop:graph:jl` | proposition | 9 | random projection of node messages preserving all $n^2$ attention scores |
 
 ### 4.9 Section 9 (`sets`, file `s09_sets.tex`)
@@ -1319,7 +1325,8 @@ the registry labels supplied to Section~\ref{sec:omni}; (h) the page plan of the
      node for separate encoders. Remark: the price of sharing is the heterogeneity term
      $\inf_{\mathcal F}\bar\Risk-\frac1n\sum_v\inf_{\mathcal F}\Risk_v\ge0$; it vanishes, that is
      $\inf_{\mathcal F}\bar\Risk=\frac1n\sum_v\inf_{\mathcal F}\Risk_v$, iff some sequence in $\mathcal F$ is minimizing for every
-     node at once (a common minimizer when the infima are attained).
+     node at once (if the infimum of $\bar\Risk$ is attained, every minimizer of $\bar\Risk$ minimizes every
+     $\Risk_v$; attainment of the node infima alone does not suffice).
   7. Representation. [FF, Def. 2.18, Thm. 2.20, Props. 2.29, 2.30, Thm. 2.31] cited. [P]
      `prop:arch:infonce`: for $K\ge2$, $(X_i,Y_i)_{i\le K}$ i.i.d. $P_{XY}$ and any critic $g$,
      $I(X;Y)\ge I_{\mathrm{NCE}}(g):=\E\big[\frac1K\sum_i\ln\frac{e^{g(X_i,Y_i)}}{\frac1K\sum_je^{g(X_i,Y_j)}}\big]$
@@ -1885,8 +1892,8 @@ the registry labels supplied to Section~\ref{sec:omni}; (h) the page plan of the
   `rem:polexp:mces` (pointers; the remarks are written there); the corrections of [FF, Rem. 4.20] (circularity is not
   a certificate of completed exploration) and of [FF, Def. 4.1] ($P(s'\mid s,a)$) are cited, not repeated.
 - **Node count and dimension.** (R1) `prop:walk:concnodes` and [FF, Prop. 4.49]; (R2) classes shared over
-  nodes; (R3)/(R4) [R] node sets that grow change $\Conc$; (D1) `cor:walk:fqinet` (the dimension enters
-  through $\Params$ and logarithmically through $\mathsf V$); (D2) [C] linear MDPs [Jin2023linear] and
+  nodes; (R3) all statements conditionally on $n$; (R4)/(R5) [P] `cor:walk:offlinenodes`(a),(b); (D1)
+  `cor:walk:fqinet` (the dimension enters through $\Params$ and logarithmically through $\kappa_L$); (D2) [C] linear MDPs [Jin2023linear] and
   low-rank MDPs [Agarwal2020flambe]; (D3) `thm:walk:compact` (Polish state spaces, compact action sets) and [C]
   lower bounds without structure [Weisz2021; Du2020representation].
 - **Deep-RL mixes.** The section is the deep-RL core of FF4.
@@ -1971,7 +1978,7 @@ the registry labels supplied to Section~\ref{sec:omni}; (h) the page plan of the
       and for neural SARSA no convergence theorem is claimed (G.13); Monte Carlo with exploring starts: see
       `rem:polexp:mces`.
   8. *Actor–critic and temporal differences.* ‡
-     - `thm:polexp:td` [P, analytic part]. Finite ergodic chain under $\pi$, stationary $D=\mathrm{diag}(d)>0$, features $\Phi$ of
+     - `thm:polexp:td` [P, analytic part]. Finite ergodic chain under $\pi$, invariant law $\varpi$ of $P_\pi$, $D=\mathrm{diag}(\varpi)>0$, features $\Phi$ of
        full column rank, $\Pi$ the $D$-orthogonal projection. (a) $\norm{P_\pi V}_D\le\norm V_D$. (b) $\Bell^{(\lambda)}$ is a contraction
        in $\norm\cdot_D$ with modulus $\kappa=\gamma(1-\lambda)/(1-\gamma\lambda)$. (c) $\Pi\Bell^{(\lambda)}$ has a unique fixed point $\Phi\theta^*$ and
        $\norm{\Phi\theta^*-V^\pi}_D\le\norm{\Pi V^\pi-V^\pi}_D/\sqrt{1-\kappa^2}\le\frac{1-\gamma\lambda}{1-\gamma}\norm{\Pi V^\pi-V^\pi}_D$. (d) The mean update matrix $A$
@@ -2071,7 +2078,7 @@ the registry labels supplied to Section~\ref{sec:omni}; (h) the page plan of the
       generative model [Azar2013minimax; Li2024breaking]; R-max, E$^3$ [BrafmanTennenholtz2001;
       KearnsSingh2002]; asymptotic convergence of Q-learning [WatkinsDayan1992; JaakkolaJordanSingh1994;
       Tsitsiklis1994]; deep Q-networks [Mnih2015human; Fan2020] as reported.
-  19. *When is exploration complete?.* ‡
+  19. *Completion of exploration.* ‡
      - `prop:polexp:commit` [P, via FF Thm 11.35]. Static world, completion time $\tau$ with $\sup_\lambda\mathrm{IG}_\tau(\lambda)\le\eta$: the
        lens that is greedy for $\xi_\tau$ has per-step regret $\le\sqrt{2\eta/w_\tau(\mu)}$ thereafter. Since $1/w_t(\mu)$ is a nonnegative
        $\Prob_\mu$-supermartingale with mean $\le1/w(\mu)$, Ville's maximal inequality (proved by optional stopping) gives
@@ -2111,7 +2118,9 @@ the registry labels supplied to Section~\ref{sec:omni}; (h) the page plan of the
   exploitation part of a lens-selection agent with a known model. `thm:polexp:inforatio` and
   `prop:polexp:tsratio` are the engines of `thm:omni:ts`, `thm:omni:tsrate` and `cor:omni:ids` (Routes B and
   C); `prop:polexp:commit` turns the information-gain threshold of \cite[Proposition~11.50]{FF} into a regret
-  guarantee; `lem:polexp:changemeasure` gives the lower bounds that Route C matches.
+  guarantee; `lem:polexp:changemeasure` and `thm:polexp:minimax` give frequentist lower bounds of order
+  $\sqrt{(K-1)T}$ for Gaussian lenses; whether the Bayesian bounds of Routes B and C are of minimax order is
+  `prob:omni:minimax`.
 - **Page plan.** opening paragraphs 1.5; item 1: 0; item 2: 2.5; item 3: 1.5; item 4: 1.5; item 5: 1.5; item 6: 0.5; item 7: 0.5; item 8: 2.5; item 9: 0.5; item 10: 0; item 11: 0; item 12: 1.5; item 13: 1.5; item 14: 3; item 15: 1.5; item 16: 2; item 17: 1; item 18: 0.5; item 19: 1; closing paragraphs 1.5; total 26.
 - **Keys (core).** Williams1992 GreensmithBartlettBaxter2004 Grathwohl2018 Silver2014dpg Schulman2016gae Agarwal2021pg Cen2022npg Mei2020softmax Li2023softmax Fazel2018lqr Bernstein2002complexity Schulman2015trpo Schulman2017 Holzleitner2020 Gordon2000 Melo2008 Tsitsiklis2002 Wang2020mces Liu2021mces TsitsiklisVanRoy1997 BhandariRussoSingal2021 Sutton1988 SuttonMahmoodWhite2016 Borkar1997 Borkar2008 KondaTsitsiklis2003 Singh2000 RummeryNiranjan1994 SuttonBarto2018 Cai2024neural Zhang2021targetnetwork Auer2002finite LaiRobbins1985 Auer2002nonstochastic Bretagnolle1979 LattimoreSzepesvari2020 RussoVanRoy2016 Thompson1933 AgrawalGoyal2017 RussoVanRoy2014 RussoVanRoy2018 Azar2013minimax Li2024breaking Li2024qlearning EvenDarMansour2001 KearnsSingh2002 BrafmanTennenholtz2001 Jaksch2010 Azar2017regret Jin2018qlearning Domingues2021 Osband2013psrl Jin2023linear Zhou2021mixture RussoVanRoy2013 Jiang2017bellman Jin2021bellmaneluder Foster2021dec FosterGolowichHan2023 Weisz2021 Du2020representation Wang2021lowerbound KleinbergSlivkinsUpfal2019 Kaufmann2016 Gittins1979 WatkinsDayan1992 JaakkolaJordanSingh1994 Tsitsiklis1994 Mnih2015human Fan2020 Osband2016rlsvi Osband2019deep BertsekasTsitsiklis1996
 - **Keys (optional).** SinghSutton1996 Bhatnagar2009 AgrawalGoyal2012 Kaufmann2012ts AgarwalKakadeYang2020 LattimoreHutter2014 Dann2017 He2023linear Osband2018prior
@@ -3395,8 +3404,8 @@ the registry labels supplied to Section~\ref{sec:omni}; (h) the page plan of the
      component whose index cannot be read from [FF, Table 13.1]. Instances: `thm:found:uniform`
      ([FF, Lemma 1.36]: concentration inequalities, row $\mathsf S_{-2}$) and `lem:found:likelihood`
      (chronological environments and the chain rule of relative entropy, rows $\mathsf S_{-2}$ and $\mathsf S_0$) have
-     index $0$; `prop:flow:resnetode` ([FF, Thm. 5.33]) and the linear recurrences of Section 7 ([FF, Thm. 5.4,
-     Prop. 5.17]: linear evolution, Jordan blocks) depend on [FF] components that use the material of no row
+     index $0$; `prop:flow:resnetode` ([FF, Thm. 5.33]) and the linear recurrences of Section 7 ([FF, Thms. 5.4, 5.6,
+     Props. 5.14, 5.22]: linear evolution, Jordan blocks) depend on [FF] components that use the material of no row
      before $\mathsf S_1$-$\mathsf S_3$, so they have index $3$ and cannot be placed directly after $\mathsf S_0$. The
      extended chain therefore begins $\mathsf S_{-2},\mathsf S_{-1},\mathsf S_0,\mathsf B^{(0)},\mathsf S_1,\mathsf S_2,\mathsf S_3,\mathsf B^{(3)}$,
      and the further nonempty parts are those the computation produces (`alg:cover:order` computes the
@@ -3414,7 +3423,8 @@ the registry labels supplied to Section~\ref{sec:omni}; (h) the page plan of the
      - Table `tab:cover:scripts`: for every script of the chain (indices of [FF, Def. 13.3] and
        [FF, Rem. 13.5]), the FF4 components whose statements or proofs use its material, by label, and "none"
        where nothing applies: $\mathsf S_{-2}$ (probability and information) → `thm:found:uniform`,
-       `lem:found:likelihood`, `thm:learn:covering`, `thm:learn:infogen`, `thm:omni:budgetparam`,
+       `lem:found:likelihood`, `thm:learn:covering`, `thm:learn:infogen`, `thm:dims:barron` (by Maurey's lemma),
+       `thm:omni:budgetparam`,
        `thm:omni:entropy`; $\mathsf S_{-1}$ (computability) → `lem:omni:computable`, `cor:omni:nodeep`,
        `prop:cover:nobound`, `prop:cover:levin`; $\mathsf S_0$ (universal AI) → `lem:found:likelihood`,
        `prop:omni:exactrnn`, `thm:omni:budgetparam` and route A of Part 6; $\mathsf S_1$-$\mathsf S_3$ (ODE, PDE,
@@ -3425,14 +3435,14 @@ the registry labels supplied to Section~\ref{sec:omni}; (h) the page plan of the
        `prop:graph:hodgereward` (the clique complex of [FF, Def. 6.44, Thm. 6.45]); $\mathsf S_8$-$\mathsf S_{10}$
        (manifolds and differential forms) → the low-intrinsic-dimension results of Sections 3 and 10 (cited
        only); $\mathsf S_{11}$-$\mathsf S_{12}$ (Fourier analysis) → `prop:cross:cnnparams`, `rem:cross:pooling`
-       ([FF, Def. 3.3, Prop. 3.9]), `prop:oper:fourierexact`, `thm:dims:barron`; $\mathsf S_{13}$-$\mathsf S_{16}$
+       ([FF, Def. 3.3, Prop. 3.9]), `prop:oper:fourierexact`, `rem:dims:rfkernel`; $\mathsf S_{13}$-$\mathsf S_{16}$
        (algebra) → `prop:cross:attnequiv`, `def:sets:setnet`, `prop:conf:symm`, `prop:conf:weightsym`,
        `prop:conf:tensorgame`; $\mathsf S_{17}$ (quantum mechanics) → the quantum remark of Section 11 (route J;
        [FF, Rem. 11.41, Pb. 11.55]; no claim); $\mathsf S_{18}$-$\mathsf S_{21}$ (quantum fields, Yang-Mills and gauge
        theory, symmetry) → none; $\mathsf S_{22}$-$\mathsf S_{23}$ (algorithms, bounded arithmetic and complexity)
        → the complexity results cited in Section 5 (POMDP planning, decentralized POMDPs), the
        PPAD-completeness of Nash equilibria cited with `thm:sets:shapley`, `thm:conf:placement` and
-       `alg:conf:construct` (greedy selection, [FF, Thm. 10.32]) and the hardness results of item 11;
+       `alg:conf:construct` (chip placement; greedy selection is [FF, Thm. 10.32]) and the hardness results of item 11;
        $\mathsf S_{24}$-$\mathsf S_{25}$ (number theory) → `prop:sets:randomcount` and `cor:omni:nodes` (the zeta law
        of [FF, Prop. 7.18]); $\mathsf S_{26}$ (Millennium Prize Problems) → `tab:cover:problems` (recorded, no
        claim); $\mathsf S_{27}$ (OAGSI I) → Section 13 (through [FF, Defs. 11.10, 11.14]), `prop:polexp:commit`

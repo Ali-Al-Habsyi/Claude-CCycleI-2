@@ -329,8 +329,8 @@ evaluate mini-batch gradients at the broadcast parameter and a coordinator avera
 
 \begin{algorithm}[htbp]
 \caption{Synchronous mini-batch SGD over $n$ data-nodes.}\label{alg:learn:sgd}
-Input: $\theta_0\in\Hc$; step $\eta$; rounds $\mathsf J$; batch size $N_{\mathrm b}$; oracles
-$g_v$ with noise laws $P_v$, $v\le n$\;
+\KwIn{$\theta_0\in\Hc$; step $\eta$; rounds $\mathsf J$; batch size $N_{\mathrm b}$; oracles
+$g_v$ with noise laws $P_v$, $v\le n$}
 \For{$k=0,1,\dots,\mathsf J-1$}{
 \For{every node $v\le n$, in parallel}{
 $(\xi_{k,v,j})_{j\le N_{\mathrm b}}\leftarrow{}$Sampling: independent draws from $P_v$, independent of the past\;
@@ -804,14 +804,14 @@ for $m^{-1}\sum_j\learnb(\theta^k_i,\theta^k_j)$ by Lemma~\ref{lem:learn:mfdrift
 
 \begin{algorithm}[htbp]
 \caption{Noisy gradient descent for a mean-field network.}\label{alg:learn:noisygd}
-Input: unit $\tau$; number of units $m$; step $h>0$; steps $\mathsf J$; noise level $\varsigma$;
-initial law $\mu_0$; batch size $N_{\mathrm b}$\;
+\KwIn{unit $\tau$; number of units $m$; step $h>0$; steps $\mathsf J$; noise level $\varsigma$;
+initial law $\mu_0$; batch size $N_{\mathrm b}$}
 $\Theta^0\leftarrow{}$Initialization: $\theta^0_1,\dots,\theta^0_m\sim\mu_0$ independently\;
 \For{$k=0,1,\dots,\mathsf J-1$}{
 $(X_{k,l},Y_{k,l})_{l\le N_{\mathrm b}}\leftarrow{}$Sampling: fresh independent samples of the data law\;
 \For{$i=1,\dots,m$}{
 $\hat g_i\leftarrow{}$Drift Estimate: $N_{\mathrm b}^{-1}\sum_{l\le N_{\mathrm b}}(Y_{k,l}-f_m(X_{k,l};\Theta^k))\nabla_\vartheta\tau(X_{k,l};\theta^k_i)$\;
-$\zeta^k_i\leftarrow{}$Noise: a draw of $\mathcal N(0,I_D)$, independent of everything else\;
+$\zeta^k_i\leftarrow{}$Noise: a draw of $\mathrm N(0,I_D)$, independent of everything else\;
 $\theta^{k+1}_i\leftarrow{}$Unit Update: $\theta^k_i+h\,\hat g_i+\varsigma\sqrt h\,\zeta^k_i$\;
 }
 }
@@ -1149,16 +1149,16 @@ Carlo estimate of its empirical risk and a grid of $\lambda$.
 
 \begin{algorithm}[htbp]
 \caption{PAC-Bayes certificate of a trained network.}\label{alg:learn:certificate}
-Input: the pooled sample of the $n$ nodes; a trained $\hat\theta\in\R^{\Params}$; a prior mean
+\KwIn{the pooled sample of the $n$ nodes; a trained $\hat\theta\in\R^{\Params}$; a prior mean
 $\mu_0$ and scale $s_0>0$ and a grid $\lambda_1,\dots,\lambda_J>0$, all fixed before the sample; a
-posterior scale $s>0$; Monte Carlo size $N_{\mathrm{mc}}$; confidence $\delta$\;
+posterior scale $s>0$; Monte Carlo size $N_{\mathrm{mc}}$; confidence $\delta$}
 $\mathrm{kl}\leftarrow{}$Complexity: $\frac12\big(\Params s^2/s_0^2+\norm{\hat\theta-\mu_0}^2/s_0^2-\Params+\Params\ln(s_0^2/s^2)\big)$\;
-$(\theta^{(m)})_{m\le N_{\mathrm{mc}}}\leftarrow{}$Posterior Sampling: independent draws of $\mathcal N(\hat\theta,s^2I)$, given the sample\;
+$(\theta^{(m)})_{m\le N_{\mathrm{mc}}}\leftarrow{}$Posterior Sampling: independent draws of $\mathrm N(\hat\theta,s^2I)$, given the sample\;
 $\hat g\leftarrow{}$Monte Carlo Risk: $N_{\mathrm{mc}}^{-1}\sum_{m\le N_{\mathrm{mc}}}\ERisk_N(\theta^{(m)})$\;
 \For{$j=1,\dots,J$}{
 $B_j\leftarrow{}$Certificate: $\hat g+b(\ln(2/\delta)/(2N_{\mathrm{mc}}))^{1/2}+(\mathrm{kl}+\ln(2J/\delta))/\lambda_j+\lambda_jb^2/(8N)$\;
 }
-Output the posterior $\Pi=\mathcal N(\hat\theta,s^2I)$ and the certificate $B=\min_jB_j$ $\square$\;
+Output the posterior $\Pi=\mathrm N(\hat\theta,s^2I)$ and the certificate $B=\min_jB_j$ $\square$\;
 \end{algorithm}
 
 \begin{corollary}[Guarantee of Algorithm~\ref{alg:learn:certificate}]\label{cor:learn:certificate}
@@ -1169,8 +1169,8 @@ the Monte Carlo draws, the output of Algorithm~\ref{alg:learn:certificate} satis
 \end{corollary}
 
 \begin{proof}
-$\mathrm{kl}=\KL(\mathcal N(\hat\theta,s^2I)\Vert\mathcal N(\mu_0,s_0^2I))$ by the formula for Gaussian
-measures. Theorem~\ref{thm:learn:pacbayes} with $\Pi_0=\mathcal N(\mu_0,s_0^2I)$ and $\delta/(2J)$ for
+$\mathrm{kl}=\KL(\mathrm N(\hat\theta,s^2I)\Vert\mathrm N(\mu_0,s_0^2I))$ by the formula for Gaussian
+measures. Theorem~\ref{thm:learn:pacbayes} with $\Pi_0=\mathrm N(\mu_0,s_0^2I)$ and $\delta/(2J)$ for
 each $\lambda_j$, with the union bound, gives an event of probability at least $1-\delta/2$ on which
 $\E_\Pi\bar\Risk\le\E_\Pi\ERisk_N+(\mathrm{kl}+\ln(2J/\delta))/\lambda_j+\lambda_jb^2/(8N)$ for all $j$. Given the
 sample, the $\ERisk_N(\theta^{(m)})$ are i.i.d.\ in $[0,b]$ with mean $\E_\Pi\ERisk_N$, and by
