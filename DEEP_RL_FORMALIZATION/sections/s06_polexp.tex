@@ -21,15 +21,13 @@ space's breadth.''}~\cite[p.~4]{FP} The three Preliminary Algorithms consist of 
 environment learning, \emph{``$(s',a',r')\leftarrow{}$Environment Learning: Exploring Starts
 (e.g.)''}~\cite[p.~6]{FP}, \emph{``$(s^2,a^2,r^2)\leftarrow{}$Environment Learning: Exploring
 starts over$\{s^2,a^2\}$''}~\cite[p.~6]{FP}, \emph{``Environment learning: $\{s,a,r\}\leftarrow{}$
-Exploring starts over $\{s,a,\text{loss-configuration}(r,L)\}$.''}~\cite[p.~6]{FP} (the arrow
-carries the label output) and \emph{``$\{s,a,r\}\leftarrow{}$Environment Learning: ExploringStarts
+Exploring starts over $\{s,a,\text{loss-configuration}(r,L)\}$.''}~\cite[p.~6]{FP} and \emph{``$\{s,a,r\}\leftarrow{}$Environment Learning: ExploringStarts
 (e.g.)''}~\cite[p.~6]{FP}, alternating with lines of navigation learning,
 \emph{``$(\pi_A,\pi_C)\leftarrow{}$Navigation Learning: PPO (e.g.)''}~\cite[p.~6]{FP}, which occurs in
 the first and in the third algorithm, and \emph{``Navigation Learning: $\{\pi\}\leftarrow{}$PPO
-e.g.''}~\cite[p.~6]{FP}; the instruction to iterate the third algorithm until a threshold
-criterion or convergence is quoted in Section~\ref{sec:learn}. The policy of the walker is
-\emph{``Policy $\pi_\theta(a|s)$ to be learned by, e.g., DQN.''}~\cite[p.~7]{FP}, and the end of
-exploration is to be recognized by a cycle: \emph{``Indication for completion exploration phase may
+e.g.''}~\cite[p.~6]{FP}. The policy of the walker is to be
+learned by DQN (Remark~\ref{rem:polexp:dqn}), and the end of exploration is to be recognized by a cycle:
+\emph{``Indication for completion exploration phase may
 lie in a detected circularity in random traversal.''}~\cite[p.~7]{FP} On p.~13 the policy network
 and its learner return, \emph{``$\pi_\theta(a|s)$ optimizable network.''}~\cite[p.~13]{FP}
 \emph{``(Hyperparameters in Learning algorithm for optimization $\pi_\theta(a|s)$, immediate
@@ -45,56 +43,48 @@ by lowering movement capacity for higher observation capacity''}~\cite[p.~15]{FP
 contains \emph{``Foundations of Deep Reinforcement Learning: Theory and Practice in
 Python''}~\cite[p.~30]{FP}, the textbook \cite{GraesserKeng2019}, \emph{``Convergence Proof for
 Actor-Critic Methods Applied to PPO and RUDDER''}~\cite[p.~30]{FP}, the preprint
-\cite{Holzleitner2020}, and, as item [30], the thesis \cite{Novati2020thesis} on flow control by
-deep reinforcement learning, quoted in Section~\ref{sec:walk}. We refer to the following passages, quoted in other sections: the
-description of navigation through observables as knowing where to look and the abundance of
-observables (Section~\ref{sec:walk}), the exploration of an area by a random walk as an
-initialization stage (Section~\ref{sec:walk}), the loop of observing and learning until a terminal
-criterion (Section~\ref{sec:found}), the iteration until a threshold criterion
-(Section~\ref{sec:learn}), the reconsideration of all kernels at the settled state and the
-on-policy traversal route (Section~\ref{sec:walk}), and items [13] and [29] of the bibliography of
-\FP{} on control variates and on active inference (Sections~\ref{sec:learn} and~\ref{sec:walk}).
+\cite{Holzleitner2020}, and, as item [30], the thesis \cite{Novati2020thesis}, quoted in
+Section~\ref{sec:walk}. We refer to passages quoted in other sections: navigation through observables as
+knowing where to look and the abundance of observables, the exploration of an area by a random walk as an
+initialization stage, the reconsideration of all kernels at the settled state and the on-policy traversal
+route (Section~\ref{sec:walk}), the loop of observing and learning until a terminal criterion
+(Section~\ref{sec:found}), the iteration until a threshold criterion (Section~\ref{sec:learn}), and items
+[13] and [29] of the bibliography of \FP{} on control variates and on active inference
+(Sections~\ref{sec:learn} and~\ref{sec:walk}).
 
-\FF{} proved the performance-difference identity and the policy-gradient theorem
-\cite[Lemma~10.37, Theorems~10.38, 10.39]{FF}, the properties of the natural gradient and of
-compatible approximation \cite[Definition~10.40, Proposition~10.41]{FF}, what the clipped surrogate
-of PPO guarantees \cite[Definition~10.42, Proposition~10.43]{FF}, the convergence status of the
-learners named in \FP{} \cite[Remark~10.44]{FF}, the failure of offline learning without coverage
-\cite[Proposition~10.45]{FF}, the degeneracy of self-evaluated loss-configurations and the guarantees of
-its formal versions of the Preliminary Algorithms, the third of which runs its configuror
-\cite[Propositions~10.10, 10.46, Definition~10.12]{FF}; for exploration it proved that a first circularity of a
-random walk occurs long before completion, with a valid missing-mass certificate
-\cite[Propositions~4.17, 4.18, Corollary~4.19, Remark~4.20, Theorem~4.24]{FF}, the simulation lemma
-and the sample complexity of the tabular walker \cite[Lemma~4.28, Corollary~4.29]{FF}, the
-exchange of movement capacity for observation capacity \cite[Proposition~4.47]{FF}, and, for
-lenses, the information budget, omni-observance in static worlds and threshold exploration
-\cite[Definition~11.14, Theorems~11.19, 11.22, 11.35, Proposition~11.50]{FF}. New in this section relative to \FF{}, with the
-attributions given in the statements, are
-the score-function and Gaussian-variance identities with their dependence on the action dimension
-(Propositions~\ref{prop:polexp:reinforce}, \ref{prop:polexp:gaussvar}), the bias of generalized
-advantage estimation (Proposition~\ref{prop:polexp:gae}), the global rate of the natural policy
-gradient with a complete proof (Theorem~\ref{thm:polexp:npg}), product policies over $n$ nodes and
-their spurious maxima (Proposition~\ref{prop:polexp:product}), the analytic part of linear
-temporal-difference learning (Theorem~\ref{thm:polexp:td}), the bandit over lenses with optimism,
-change of measure, the information ratio and posterior sampling
-(Theorems~\ref{thm:polexp:ucb}, \ref{thm:polexp:inforatio}, Lemma~\ref{lem:polexp:changemeasure},
-Proposition~\ref{prop:polexp:tsratio}), its decomposition over nodes
-(Proposition~\ref{prop:polexp:semibandit}), plug-in planning from a generative model
-(Theorem~\ref{thm:polexp:generative}), approximate posterior sampling
-(Proposition~\ref{prop:polexp:approxts}) and a regret guarantee after the completion criterion of
-exploration (Proposition~\ref{prop:polexp:commit}).
+\FF{} proved the performance-difference identity, the policy-gradient theorem, the properties of the
+natural gradient and of compatible approximation and what the clipped surrogate of PPO guarantees
+\cite[Lemma~10.37, Theorems~10.38, 10.39, Definitions~10.40, 10.42, Propositions~10.41, 10.43]{FF},
+recorded the status of the learners named in \FP{} \cite[Remark~10.44]{FF}, and proved the failure of
+offline learning without coverage, the degeneracy of self-evaluated loss-configurations and the guarantees
+of its formal Preliminary Algorithms, the third with a configuror \cite[Propositions~10.45, 10.10, 10.46,
+Definition~10.12]{FF}; for exploration, the early first circularity of a random walk and a valid
+missing-mass certificate \cite[Propositions~4.17, 4.18, Corollary~4.19, Remark~4.20, Theorem~4.24]{FF}, the
+sample complexity of the tabular walker \cite[Lemma~4.28, Corollary~4.29]{FF}, the exchange of movement for
+observation capacity \cite[Proposition~4.47]{FF}, the information budget, omni-observance in static worlds
+and threshold exploration \cite[Definition~11.14, Theorems~11.19, 11.22, 11.35, Proposition~11.50]{FF}. New
+here, with the attributions given in the statements, are score functions, Gaussian variance and advantage
+estimation (Propositions~\ref{prop:polexp:reinforce}--\ref{prop:polexp:gae}), a complete proof of the rate of
+the natural policy gradient (Theorem~\ref{thm:polexp:npg}), product policies
+(Proposition~\ref{prop:polexp:product}), linear temporal differences on Polish spaces
+(Theorem~\ref{thm:polexp:td}), optimism, change of measure, the information ratio and posterior sampling over
+lenses and nodes (Theorems~\ref{thm:polexp:ucb}, \ref{thm:polexp:inforatio},
+Lemma~\ref{lem:polexp:changemeasure}, Propositions~\ref{prop:polexp:tsratio}, \ref{prop:polexp:semibandit},
+\ref{prop:polexp:approxts}), plug-in planning (Theorem~\ref{thm:polexp:generative}) and the regret after the
+completion criterion (Proposition~\ref{prop:polexp:commit}).
 
 \Para{\thesection.1. Setting and the Preliminary Algorithms.} Throughout the section a decision
 process is a Markov decision process $(\Sp,\Ac,P,r,\gamma)$ in the notation of
 Definition~\ref{def:found:mdp} \cite[Definitions~4.1, 4.2]{FF}, with expected rewards
 $r(s,a)\in[0,1]$ and $\gamma\in(0,1)$ unless stated otherwise, so that $0\le V^\pi\le(1-\gamma)^{-1}$
-for every policy $\pi$. For an initial law $\varrho$ on $\Sp$ we write $V^\pi(\varrho)=\int
-V^\pi\,\dd\varrho$, $\Occ^\pi_\varrho$ for the normalized discounted occupation measure and
-$d^\pi_\varrho:=\Occ^\pi_\varrho(\cdot\times\Ac)$ for its state marginal; for finite $\Sp$ this is the
-discounted occupancy of \cite[Lemma~10.37]{FF}, with $\varrho$ in place of the letter used there,
-and $d^\pi_\varrho\ge(1-\gamma)\varrho$. The advantage is $A^\pi=Q^\pi-V^\pi$. The protocols
-(generative model, online and offline learning, on-policy and off-policy learning) are those of
-Definition~\ref{def:found:protocols}.
+for every policy $\pi$. For an initial law $\varrho$ on $\Sp$ we use the values $V^\pi(\varrho)=\int
+V^\pi\,\dd\varrho$ and $V^*(\varrho)=\int V^*\dd\varrho$ of Definition~\ref{def:found:mdp}(a) and the occupation
+measure $\Occ^\pi_\varrho$ of Definition~\ref{def:found:mdp}(c); for finite $\Sp$ and $\Ac$ we put
+$\Occ^\pi_\varrho(s,a):=\Occ^\pi_\varrho(\{(s,a)\})$, and the state marginal
+$\Occ^\pi_\varrho(s):=\sum_a\Occ^\pi_\varrho(s,a)$ is the discounted occupancy of \cite[Lemma~10.37]{FF}, so that
+$\Occ^\pi_\varrho(s)\ge(1-\gamma)\varrho(s)$ and $\Occ^\pi_\varrho(s,a)=\Occ^\pi_\varrho(s)\pi(a\mid s)$ for stationary $\pi$.
+The advantage is $A^\pi=Q^\pi-V^\pi$; the protocols (generative model, online and offline, on-policy and
+off-policy learning) are those of Definition~\ref{def:found:protocols}.
 
 \begin{definition}[Policy classes]\label{def:polexp:classes}
 \textup{(a)} For finite $\Sp$ and $\Ac$, the \emph{tabular softmax} policy with parameter
@@ -109,24 +99,21 @@ $\theta$ when $f_\theta$ and $m_\theta$ are; the \emph{score} is $\nabla_\theta\
 \end{definition}
 
 \begin{notation}[Letters of this section]\label{rem:polexp:letters}
-The letter $\lambda$ denotes a lens. The trace-decay parameter of TD($\lambda$), SARSA($\lambda$) and
-of generalized advantage estimation, written $\lambda$ in the literature and in \FP, is written
-$\omega\in[0,1]$ in our formulas; the names TD($\lambda$) and SARSA($\lambda$) are kept. The letter
-$\eta$ is the step size of the natural policy gradient in~\thesection.4 and the threshold on
-information gains in~\thesection.16, as in \FF; the two uses do not meet. The letter $\kappa$ is the
-contraction modulus of~\thesection.7 and, in~\thesection.16, the fraction of the largest information gain
-that an exploration step attains, as in \FF; again the two uses do not meet. $K$ is the number of lenses from~\thesection.9 on, $\rho$ is the
-reward function of static worlds, $\zeta_\theta$ is the probability ratio of PPO, and $\Delta_i$ (with
-a lens index $i$) is a gap while $\Delta_t$ (with a time index $t$) is a conditional expected regret.
-The step sizes are $\alpha$, $\alpha_k$ and $\alpha_t(s,a)$ (Algorithms~\ref{alg:polexp:ppo}, \ref{alg:polexp:td},
-$Q$-learning in~\thesection.15), while $\alpha_t(i)$, for a lens $i$, is the posterior probability that $i$ is the
-optimal lens (\thesection.12).
+The letter $\lambda$ denotes a lens; the trace-decay parameter of TD($\lambda$), SARSA($\lambda$) and
+generalized advantage estimation, $\lambda$ in the literature and in \FP, is $\omega\in[0,1]$ in our
+formulas. As in \FF, $\eta$ is the step size of the natural policy gradient (\thesection.4) and the threshold
+on information gains (\thesection.16), and $\kappa$ the contraction modulus of \thesection.7 and the fraction
+of the largest information gain attained in \thesection.16; the two uses do not meet. $K$ is the number of
+lenses, $\rho$ the reward function of static worlds and $\zeta_\theta$ the probability ratio of PPO; $\Delta_i$
+(lens index) is a gap and $\Delta_t$ (time index) a conditional expected regret; $\alpha$ and $\alpha_k$ are
+step sizes, and $\alpha_t(i)$ is the posterior probability that lens $i$ is optimal
+(\thesection.12).
 \end{notation}
 
 The Preliminary Algorithms of \cite[p.~6]{FP} alternate between learning the environment and
 learning to navigate it. We read them as the following two-stage procedure; \FF{} gave formal
-versions with configurations \cite[Proposition~10.46]{FF}, and the version with deep networks is
-analyzed in Section~\ref{sec:conf} (Corollary~\ref{cor:conf:prelim}).
+versions with configurations \cite[Proposition~10.46]{FF}, and Corollary~\ref{cor:conf:prelim} bounds the
+suboptimality of the procedure with Algorithm~\ref{alg:polexp:npg} in its second stage.
 
 \begin{construction}[Two-stage reading of the Preliminary Algorithms]\label{con:polexp:twostage}
 Let $(\Sp,\Ac,P,r,\gamma)$ be finite with known $r$ and $N\in\N$. \textup{(E)} \emph{Environment
@@ -140,61 +127,43 @@ Algorithm~\ref{alg:polexp:npg} with the exact advantages of $\hat P$), or by an 
 optimizer such as Algorithm~\ref{alg:polexp:ppo} interacting with a simulator of $\hat P$.
 \end{construction}
 
-The guarantees of the construction are: for all stationary policies simultaneously,
-\cite[Corollary~4.29]{FF}, with $O(\abs\Sp^2\abs\Ac(1-\gamma)^{-4}\varepsilon^{-2})$ transitions up to
-logarithms for accuracy $\varepsilon$; for the plug-in policy of (N), Theorem~\ref{thm:polexp:generative}(c),
-with $O(\abs\Sp\abs\Ac(1-\gamma)^{-6}\varepsilon^{-2})$ transitions up to logarithms for $\varepsilon$-optimality, one factor
-$\abs\Sp$ fewer and $(1-\gamma)^{-2}$ more; for the planning step, Theorem~\ref{thm:polexp:npg}. When
-\emph{``Exploring Starts''} is read instead as Monte Carlo control with exploring starts, which
-estimates $Q$-values rather than $P$, the convergence question of Remark~\ref{rem:polexp:mces} arises.
-The outer level of the third algorithm, which varies the loss-configuration, is a configuror
-\cite[Definition~10.12]{FF}. Judging a loss-configuration by the optimal value that it induces itself is
-degenerate \cite[Proposition~10.10]{FF}: over a class closed under multiplication by positive constants that
-contains one of positive optimal value this value is unbounded above, and over a class closed under the
-addition of potential-based shaping terms it takes every real value while the optimal policies stay the
-same; a configuror must judge by a criterion fixed independently of the configured reward
-\cite[Remark~10.11]{FF}.
-
-\begin{remark}[Precision of {\cite[p.~4]{FP}}]\label{rem:polexp:online}
-The description of PPO and SARSA($\lambda$) as \emph{``both being online reinforcement learning
-algorithms''}~\cite[p.~4]{FP} is correct, and both are also on-policy. The two distinctions are
-independent, as Definition~\ref{def:found:protocols} makes explicit: a learner is online when its
-data are generated by its own interaction with the environment during learning, offline when it
-receives a fixed data set of a behaviour law $\beta$, and on-policy when the policy that it evaluates
-or improves is the one that generates its data. PPO (\cite[Definition~10.42]{FF} and
-Algorithm~\ref{alg:polexp:ppo}) and SARSA (\thesection.7) are online and on-policy; $Q$-learning and
-DQN are online and off-policy, since they evaluate the greedy policy from the data of an exploratory
-behaviour policy \cite[Remark~10.44]{FF}; offline methods are off-policy except in the degenerate
-case of evaluating $\beta$ itself.
-\end{remark}
+The guarantees of the construction are \cite[Corollary~4.29]{FF}, uniformly over stationary policies,
+with $O(\abs\Sp^2\abs\Ac(1-\gamma)^{-4}\varepsilon^{-2})$ transitions for accuracy $\varepsilon$, and
+Theorem~\ref{thm:polexp:generative}(c) for the plug-in policy, with $O(\abs\Sp\abs\Ac(1-\gamma)^{-6}\varepsilon^{-2})$
+transitions for $\varepsilon$-optimality, both up to logarithms; Theorem~\ref{thm:polexp:npg} covers planning.
+Read as Monte Carlo control, \emph{``Exploring Starts''} raises the question of Remark~\ref{rem:polexp:mces}.
+The outer level of the third algorithm is a configuror \cite[Definition~10.12]{FF}, which must judge by a
+criterion fixed independently of the configured reward, as self-evaluated loss-configurations degenerate
+\cite[Proposition~10.10, Remark~10.11]{FF}.
 
 \begin{remark}[Precision of {\cite[p.~4]{FP}}]\label{rem:polexp:offline}
-That offline training \emph{``will take much time before convergence due to space's
-breadth''}~\cite[p.~4]{FP} holds only when the data cover the relevant pairs; without coverage no
-amount of time helps. By \cite[Proposition~10.45]{FF}, for finite $\Sp$ and $\Ac$ with $\abs\Ac\ge2$, if the behaviour law gives probability $0$ to a
-pair $(\bar s,\bar a)$ whose largest discounted weight $w^*:=\max_\pi d^\pi_\varrho(\bar s)\pi(\bar a\mid\bar s)$
-over stationary policies is positive, then for every sample size and every offline learner there is a
-reward with values in $[0,1]$ for which the expected normalized suboptimality
-$\E[(1-\gamma)(V^*(\varrho)-V^{\hat\pi}(\varrho))]$ is at least $w^*/4$. With coverage, the breadth of the space enters through the number of pairs: if $P(\cdot\mid s,a)=\delta_s$ for
-all $(s,a)$, a learner whose expected normalized suboptimality is below $\frac18$ for all rewards with values
-in $[0,1]$ and all $\varrho=\delta_s$ needs more than $(\abs\Sp\abs\Ac-1)\ln2$ samples \cite[Proposition~10.45]{FF};
-with a generative model, the samples per pair of Theorem~\ref{thm:polexp:generative} suffice.
+The description of PPO and SARSA($\lambda$) as \emph{``both being online reinforcement learning
+algorithms''}~\cite[p.~4]{FP} is correct, and both are also on-policy; the two distinctions of
+Definition~\ref{def:found:protocols} are independent, $Q$-learning and DQN being online and off-policy
+\cite[Remark~10.44]{FF}. That offline training \emph{``will take much time before convergence due to space's
+breadth''}~\cite[p.~4]{FP} holds only when the data cover the relevant pairs. By
+\cite[Proposition~10.45]{FF}, for finite $\Sp$ and $\Ac$ with $\abs\Ac\ge2$, if the behaviour law gives
+probability $0$ to a pair $(\bar s,\bar a)$ with $w^*:=\max_\pi\Occ^\pi_\varrho(\bar s,\bar a)>0$, the maximum
+over stationary policies, then for every sample size and every offline learner some reward with values in
+$[0,1]$ gives the expected normalized suboptimality $\E[(1-\gamma)(V^*(\varrho)-V^{\hat\pi}(\varrho))]\ge w^*/4$;
+with coverage, breadth costs samples: if $P(\cdot\mid s,a)=\delta_s$ for all $(s,a)$, expected normalized
+suboptimality below $\frac18$ for all such rewards and all $\varrho=\delta_s$ needs more than
+$(\abs\Sp\abs\Ac-1)\ln2$ samples, and with a generative model the samples per pair of
+Theorem~\ref{thm:polexp:generative} suffice.
 \end{remark}
 
 \begin{remark}[Precision of {\cite[p.~7]{FP}}]\label{rem:polexp:dqn}
 In \emph{``Policy $\pi_\theta(a|s)$ to be learned by, e.g., DQN.''}~\cite[p.~7]{FP} the learner and
-the object learned do not match. DQN \cite{Mnih2015human} learns an action-value network $Q_\theta$,
-off-policy, from replayed transitions, and acts $\varepsilon$-greedily with respect to $Q_\theta$
-\cite[Remark~10.44]{FF}; no parametrized policy $\pi_\theta$ is learned. A parametrized policy is
-learned by the policy-gradient methods of \thesection.2--\thesection.6. The two approaches are related
-by Proposition~\ref{prop:found:qgreedy}: a policy that is greedy for a $Q$-function within
-$\varepsilon$ of $Q^*$ in the supremum norm loses at most $2\varepsilon/(1-\gamma)$; for analyses of
-DQN see~\thesection.15.
+the object learned do not match. DQN \cite{Mnih2015human} learns an action-value network $Q_\theta$
+off-policy from replayed transitions and acts $\varepsilon$-greedily with respect to it
+\cite[Remark~10.44]{FF}; no parametrized policy $\pi_\theta$ is learned, as it is by the policy-gradient
+methods of \thesection.2--\thesection.6. By Proposition~\ref{prop:found:qgreedy}, a policy greedy for a
+$Q$-function within $\varepsilon$ of $Q^*$ in the supremum norm loses at most $2\varepsilon/(1-\gamma)$; analyses
+of DQN are recorded in~\thesection.15.
 \end{remark}
 
-\Para{\thesection.2. Score-function gradients and their variance.} A policy that is learned from
-returns alone needs an unbiased estimate of the gradient of its value from sampled actions. The
-score function provides one; its variance decides whether it is useful.
+\Para{\thesection.2. Score-function gradients and their variance.} The score function gives unbiased
+estimates of the gradient of a value from sampled actions; their variance decides their use.
 
 \begin{proposition}[Score-function gradient and optimal baseline]\label{prop:polexp:reinforce}
 Let $\Theta\subseteq\R^{\Params}$ be open, $\nu$ a $\sigma$-finite measure on a measurable space $\Ac$, and
@@ -240,11 +209,10 @@ For $b$ independent of $a$, $\E[bg]=\E b\,\E g=0$.
 <\infty$, so $\E\norm{(R-b)g}^2=\E[R^2\norm g^2]-2b\,\E[R\norm g^2]+b^2\E\norm g^2$ is a quadratic in $b$
 with positive leading coefficient, minimized exactly at $b^*$. The trace of the covariance matrix is
 $\E\norm{(R-b)g}^2-\norm{\E[(R-b)g]}^2=\E\norm{(R-b)g}^2-\norm{\nabla J(\theta)}^2$ by (a).
-(c) Let $d^\theta:=d^{\pi_\theta}_\varrho$ and $Q^\theta:=Q^{\pi_\theta}$. By \cite[Theorem~10.39]{FF},
-$\nabla V^{\pi_\theta}(\varrho)=(1-\gamma)^{-1}\sum_sd^\theta(s)\sum_a\pi_\theta(a\mid s)Q^\theta(s,a)
-\nabla\ln\pi_\theta(a\mid s)$, and as $d^\theta(s)=(1-\gamma)\sum_t\gamma^t\Prob(s_t=s)$ and the
-conditional law of $a_t$ given $s_t$ is $\pi_\theta(\cdot\mid s_t)$, this is
-$\sum_t\gamma^t\E[Q^\theta(s_t,a_t)\nabla\ln\pi_\theta(a_t\mid s_t)]$. By the Markov property,
+(c) Let $Q^\theta:=Q^{\pi_\theta}$. By \cite[Theorem~10.39]{FF},
+$\nabla V^{\pi_\theta}(\varrho)=(1-\gamma)^{-1}\sum_{s,a}\Occ^{\pi_\theta}_\varrho(s,a)Q^\theta(s,a)
+\nabla\ln\pi_\theta(a\mid s)$, and as $\Occ^{\pi_\theta}_\varrho(s,a)=(1-\gamma)\sum_t\gamma^t\Prob(s_t=s,a_t=a)$, this
+is $\sum_t\gamma^t\E[Q^\theta(s_t,a_t)\nabla\ln\pi_\theta(a_t\mid s_t)]$. By the Markov property,
 $\E[G_t\mid s_0,a_0,\dots,s_t,a_t]=Q^\theta(s_t,a_t)$, and $\E[b(s_t)\nabla\ln\pi_\theta(a_t\mid s_t)\mid
 s_t]=b(s_t)\sum_a\nabla\pi_\theta(a\mid s_t)=0$, since $\sum_a\pi_\theta(a\mid s)=1$. With
 $C_\theta:=\max_{s,a}\norm{\nabla\ln\pi_\theta(a\mid s)}<\infty$ and $\abs{G_t}\le(1-\gamma)^{-1}$, the
@@ -257,7 +225,7 @@ Part (a) with $b=0$ is the estimator REINFORCE of \cite{Williams1992}; baselines
 the variance of policy-gradient estimates are analyzed in \cite{GreensmithBartlettBaxter2004}, and
 learned control variates for black-box objectives, item [13] of the bibliography of \FP, in
 \cite{Grathwohl2018}. The optimal constant $b^*$ is not the mean reward: it weights rewards by
-$\norm g^2$. The next proposition shows how the dimension of the action space enters.
+$\norm g^2$.
 
 \begin{proposition}[Variance of the Gaussian score]\label{prop:polexp:gaussvar}
 Let $d_a\ge1$, $\varsigma>0$, $m\in\R^{d_a}$, $a\sim\polexpN(m,\varsigma^2I_{d_a})$ with density $p_m$,
@@ -298,13 +266,10 @@ $\E[(u^\top Z)^2\norm Z^2]$ with $u=\nabla\bar R(m)$. Rotating $u$ to $\norm ue_
 $\norm u^2\sum_j\E[Z_1^2Z_j^2]=\norm u^2(3+d_a-1)=\norm u^2(d_a+2)$.
 \end{proof}
 
-The proposition quantifies the dependence on the action dimension, in the sense of the regimes
-(D1) and (D2) of Definition~\ref{def:found:regimes} applied to the action space of a node: without a baseline, the second
-moment of the score estimator grows linearly in $d_a$ and in $\varsigma^{-2}$ and, if $\bar R(m)\ne0$, diverges as the
-exploration noise vanishes, although the gradient converges to the deterministic gradient
-$\nabla\bar R(m)$; with the baseline $\bar R(m)$ it stays bounded by $L^2d_a(d_a+2)$, uniformly in
-$\varsigma$. The deterministic limit is the subject of the deterministic policy-gradient theorem of
-\cite{Silver2014dpg}, which differentiates through the action instead of through its law.
+Without a baseline the second moment grows linearly in $d_a$ and $\varsigma^{-2}$ and, if $\bar R(m)\ne0$,
+diverges as $\varsigma\to0$, although the gradient converges to the deterministic policy gradient
+$\nabla\bar R(m)$ of \cite{Silver2014dpg}; with the baseline $\bar R(m)$ it stays below $L^2d_a(d_a+2)$ (regimes
+(D1), (D2) of Definition~\ref{def:found:regimes} for the action space of a node).
 
 \Para{\thesection.3. Advantage estimation.} The episodic estimator \eqref{eq:polexp:reinforce} uses
 whole returns. Generalized advantage estimation \cite{Schulman2016gae} replaces them by discounted
@@ -365,10 +330,8 @@ sum to $\nabla V^{\pi_\theta}(\varrho)$ by \cite[Theorem~10.39]{FF}, and the ter
 bounded in norm by $\gamma^tC_\theta\gamma(1-\omega)\norm e_\infty/(1-\gamma\omega)$.
 \end{proof}
 
-For $\omega=0$ the estimate is the one-step temporal difference $\delta_t$, for $\omega=1$ the
-Monte Carlo return with the baseline $\hat V(s_t)$ of Proposition~\ref{prop:polexp:reinforce}. The
-parameter thus trades the bias bound of (b) and (c), which vanishes at $\omega=1$, against the
-number of rewards that enter the estimate.
+For $\omega=0$ the estimate is $\delta_t$, for $\omega=1$ the return with the baseline $\hat V(s_t)$; $\omega$
+trades the bias bound of (b) and (c), which vanishes at $\omega=1$, against the number of rewards used.
 
 \Para{\thesection.4. Global convergence of the natural policy gradient.} For the tabular softmax policy and exact advantages,
 the natural-gradient step $\theta\leftarrow\theta+\eta\tilde\nabla V(\theta)$ of
@@ -413,41 +376,38 @@ gives $\ln Z_t(s)\ge\frac\eta{1-\gamma}\sum_a\pi^{(t)}(a\mid s)A^{(t)}(s,a)=0$. 
 \eqref{eq:polexp:npgid}, $\sum_a\pi^{(t+1)}(a\mid s)A^{(t)}(s,a)=\frac{1-\gamma}\eta\bigl(\KL(\pi^{(t+1)}_s
 \Vert\pi^{(t)}_s)+\ln Z_t(s)\bigr)\ge\frac{1-\gamma}\eta\ln Z_t(s)$, with $\pi_s:=\pi(\cdot\mid s)$. The
 performance difference identity \cite[Theorem~10.38]{FF}, the inequality $\ln Z_t\ge0$ and
-$d^{\pi^{(t+1)}}_\varrho\ge(1-\gamma)\varrho$ \cite[Lemma~10.37]{FF} give
+$\Occ^{\pi^{(t+1)}}_\varrho(s)\ge(1-\gamma)\varrho(s)$ \cite[Lemma~10.37]{FF} give
 \begin{align*}
-V^{(t+1)}(\varrho)-V^{(t)}(\varrho)&=\frac1{1-\gamma}\sum_sd^{\pi^{(t+1)}}_\varrho(s)\sum_a\pi^{(t+1)}(a\mid s)
+V^{(t+1)}(\varrho)-V^{(t)}(\varrho)&=\frac1{1-\gamma}\sum_s\Occ^{\pi^{(t+1)}}_\varrho(s)\sum_a\pi^{(t+1)}(a\mid s)
 A^{(t)}(s,a)\\
-&\ge\frac1\eta\sum_sd^{\pi^{(t+1)}}_\varrho(s)\ln Z_t(s)\ge\frac{1-\gamma}\eta\sum_s\varrho(s)\ln Z_t(s).
+&\ge\frac1\eta\sum_s\Occ^{\pi^{(t+1)}}_\varrho(s)\ln Z_t(s)\ge\frac{1-\gamma}\eta\sum_s\varrho(s)\ln Z_t(s).
 \end{align*}
 (b) Let $\pi^*$ be a stationary deterministic optimal policy, which exists by
-\cite[Theorem~4.3]{FF}, and $d^*:=d^{\pi^*}_\varrho$. By \cite[Theorem~10.38]{FF} and
+\cite[Theorem~4.3]{FF}, and $\varrho^*(s):=\Occ^{\pi^*}_\varrho(s)$, a law on $\Sp$. By \cite[Theorem~10.38]{FF} and
 \eqref{eq:polexp:npgid},
 \begin{align*}
-V^*(\varrho)-V^{(t)}(\varrho)&=\frac1\eta\sum_sd^*(s)\sum_a\pi^*(a\mid s)\ln\frac{\pi^{(t+1)}(a\mid s)Z_t(s)}
+V^*(\varrho)-V^{(t)}(\varrho)&=\frac1\eta\sum_s\varrho^*(s)\sum_a\pi^*(a\mid s)\ln\frac{\pi^{(t+1)}(a\mid s)Z_t(s)}
 {\pi^{(t)}(a\mid s)}\\
-&=\frac1\eta\sum_sd^*(s)\Bigl(\KL(\pi^*_s\Vert\pi^{(t)}_s)-\KL(\pi^*_s\Vert\pi^{(t+1)}_s)+\ln Z_t(s)\Bigr).
+&=\frac1\eta\sum_s\varrho^*(s)\Bigl(\KL(\pi^*_s\Vert\pi^{(t)}_s)-\KL(\pi^*_s\Vert\pi^{(t+1)}_s)+\ln Z_t(s)\Bigr).
 \end{align*}
 Summing over $t<T$, the divergences telescope; as $\KL(\pi^*_s\Vert\pi^{(0)}_s)\le\ln\abs\Ac$ for the
 uniform $\pi^{(0)}_s$ and divergences are nonnegative,
-$\sum_{t<T}(V^*(\varrho)-V^{(t)}(\varrho))\le\frac{\ln\abs\Ac}\eta+\frac1\eta\sum_{t<T}\E_{s\sim d^*}\ln Z_t(s)$.
-By (a) with the initial law $d^*$, $\frac1\eta\E_{s\sim d^*}\ln Z_t(s)\le(V^{(t+1)}(d^*)-V^{(t)}(d^*))/(1-\gamma)$,
-and the sum over $t<T$ telescopes to at most $(V^{(T)}(d^*)-V^{(0)}(d^*))/(1-\gamma)\le(1-\gamma)^{-2}$,
+$\sum_{t<T}(V^*(\varrho)-V^{(t)}(\varrho))\le\frac{\ln\abs\Ac}\eta+\frac1\eta\sum_{t<T}\E_{s\sim\varrho^*}\ln Z_t(s)$.
+By (a) with the initial law $\varrho^*$, $\frac1\eta\E_{s\sim\varrho^*}\ln Z_t(s)\le(V^{(t+1)}(\varrho^*)-V^{(t)}(\varrho^*))/(1-\gamma)$,
+and the sum over $t<T$ telescopes to at most $(V^{(T)}(\varrho^*)-V^{(0)}(\varrho^*))/(1-\gamma)\le(1-\gamma)^{-2}$,
 since values lie in $[0,(1-\gamma)^{-1}]$. Finally (a) shows that $V^{(t)}(\varrho)$ is nondecreasing in
 $t$, so that $T(V^*(\varrho)-V^{(T)}(\varrho))\le\sum_{t<T}(V^*(\varrho)-V^{(t)}(\varrho))$; dividing by $T$
 gives (b).
 \end{proof}
 
-The bound holds for every step size and every initial law, contains no distribution-mismatch
-coefficient, and depends on the action set only through $\ln\abs\Ac$. For comparison
-\cite{Agarwal2021pg}: gradient domination for the direct parametrization with a mismatch coefficient,
-and approximate natural policy gradient with function approximation; \cite{Mei2020softmax}: rate
-$O(1/t)$ with problem-dependent constants for softmax policy gradient with exact gradients;
-\cite{Li2023softmax}: softmax policy gradient can need a number of iterations exponential in $\abs\Sp$
-for discounts close to $1$; \cite{Cen2022npg}: linear convergence of entropy-regularized natural policy
-gradient at a rate independent of $\abs\Sp,\abs\Ac$; \cite{Fazel2018lqr}: global linear convergence of
-policy gradient for linear-quadratic control from stabilizing policies, through gradient domination
-(Section~\ref{sec:flow}). What clipping adds to a natural-gradient step is
-\cite[Proposition~10.43]{FF}.
+The bound holds for every step size and initial law, contains no distribution-mismatch coefficient and
+depends on the action set only through $\ln\abs\Ac$. Softmax policy gradient with exact gradients
+converges at the rate $O(1/t)$ with problem-dependent constants \cite{Mei2020softmax} and can need a number
+of iterations exponential in $\abs\Sp$ for discounts close to $1$ \cite{Li2023softmax}; entropy-regularized
+natural policy gradient converges linearly at a rate independent of $\abs\Sp,\abs\Ac$ \cite{Cen2022npg}; and
+gradient domination gives rates with a mismatch coefficient for the direct parametrization
+\cite{Agarwal2021pg} and global linear convergence for linear-quadratic control from stabilizing policies
+\cite{Fazel2018lqr} (Section~\ref{sec:flow}).
 
 \begin{example}[Natural policy gradient on two states]\label{ex:polexp:npg}
 Let $\Sp=\{1,2\}$, $\Ac=\{\mathrm{stay},\mathrm{switch}\}$ with deterministic moves, $r(s,a)=\ind\{s=2\}$
@@ -479,8 +439,8 @@ Let $(\Sp,\Ac,P,r,\gamma)$ be finite with $\Ac=\prod_{v=1}^n\Ac_v$, bounded $r$ 
 $\theta=(\theta_1,\dots,\theta_n)$, $\theta_v$ in open sets $\Theta_v$, and positive factors that are
 continuously differentiable in $\theta_v$, the score decomposes,
 $\nabla_{\theta_v}\ln\pi_\theta(a\mid s)=\nabla_{\theta_v}\ln\pi_{\theta_v}(a_v\mid s)$, and
-$\nabla_{\theta_v}V^{\pi_\theta}(\varrho)=(1-\gamma)^{-1}\E_{s\sim d^{\pi_\theta}_\varrho,\,a\sim\pi_\theta(\cdot\mid
-s)}[A^{\pi_\theta}(s,a)\nabla_{\theta_v}\ln\pi_{\theta_v}(a_v\mid s)]$: each node needs its own score and the
+$\nabla_{\theta_v}V^{\pi_\theta}(\varrho)=(1-\gamma)^{-1}\E_{(s,a)\sim\Occ^{\pi_\theta}_\varrho}
+[A^{\pi_\theta}(s,a)\nabla_{\theta_v}\ln\pi_{\theta_v}(a_v\mid s)]$: each node needs its own score and the
 joint advantage, a decentralized actor with a centralized critic.
 \item[(b)] For the joint tabular softmax policy on $\Ac$, $\ln\abs\Ac=\sum_v\ln\abs{\Ac_v}$, so that for
 $r\in[0,1]$ the bound of Theorem~\ref{thm:polexp:npg}(b) reads $\sum_v\ln\abs{\Ac_v}/(\eta T)+1/((1-\gamma)^2T)$ and grows
@@ -516,22 +476,20 @@ $J(p,q)-1=-p(1-3q)-q<0$ for $(p,q)\in[0,\frac13)^2\setminus\{(0,0)\}$, $\max J=J
 for every finite parameter.
 \end{proof}
 
-Parts (c) and (d) together show that the restriction to products loses no optimality but can trap
-local search; with the joint softmax parametrization, Theorem~\ref{thm:polexp:npg}, applied to the
-rewards of (d) divided by $2$, with $\abs\Ac=4$, gives convergence to the value $2$. When each node observes only
-part of the state, optimal decentralized control of finite-horizon problems is NEXP-complete
-\cite{Bernstein2002complexity}, so that no analogue of (c) with efficient computation is to be
-expected.
+By (c) and (d), products lose no optimality but can trap local search; the joint softmax
+parametrization with Theorem~\ref{thm:polexp:npg}, for the rewards of (d) divided by $2$ and $\abs\Ac=4$,
+converges to the value $2$. When each node observes only part of the state, optimal decentralized control of
+finite-horizon problems is NEXP-complete \cite{Bernstein2002complexity}, and no efficient analogue of (c) is
+to be expected.
 
-\Para{\thesection.6. Trust regions and PPO.} The trust-region bound for a policy update is
-\cite[Proposition~10.43(b)]{FF}: if the new policy is within total variation distance $\epsilon_{\mathrm{tv}}$
-of the old one in every state, the change of value equals the conservative surrogate divided by $1-\gamma$
-up to $4\gamma\epsilon_{\mathrm{tv}}^2\max\abs{A^{\pi_{\polexpold}}}/(1-\gamma)^2$. Trust-region policy optimization
-\cite{Schulman2015trpo} maximizes the surrogate under a constraint on a Kullback--Leibler divergence
-between the policies; PPO \cite{Schulman2017} replaces the constraint by clipping the probability
-ratio $\zeta_\theta(s,a):=\pi_\theta(a\mid s)/\pi_{\theta_{\polexpold}}(a\mid s)$, with
-$\polexpclip(x):=\min\{\max\{x,1-\varepsilon\},1+\varepsilon\}$ for a clipping parameter
-$\varepsilon\in(0,1)$, as in the clipped surrogate $\polexpCLIP$ of \cite[Definition~10.42]{FF}.
+\Para{\thesection.6. Trust regions and PPO.} By \cite[Proposition~10.43(b)]{FF}, if the new policy is
+within total variation $\epsilon_{\mathrm{tv}}$ of the old one in every state, the change of value equals the
+conservative surrogate divided by $1-\gamma$ up to
+$4\gamma\epsilon_{\mathrm{tv}}^2\max\abs{A^{\pi_{\polexpold}}}/(1-\gamma)^2$. Trust-region policy optimization
+\cite{Schulman2015trpo} maximizes the surrogate under a Kullback--Leibler constraint; PPO \cite{Schulman2017}
+instead clips the probability ratio $\zeta_\theta(s,a):=\pi_\theta(a\mid s)/\pi_{\theta_{\polexpold}}(a\mid s)$
+by $\polexpclip(x):=\min\{\max\{x,1-\varepsilon\},1+\varepsilon\}$, $\varepsilon\in(0,1)$, as in the clipped
+surrogate $\polexpCLIP$ of \cite[Definition~10.42]{FF}.
 
 \Para{Clipped surrogate optimization.} The algorithm alternates between collecting trajectories of
 the current policy and a few epochs of stochastic gradient ascent on an empirical clipped surrogate,
@@ -554,43 +512,40 @@ $\hat V\leftarrow{}$Critic Learning: regression of the returns of $\mathcal D$ o
 \end{algorithm}
 
 \begin{remark}[Status of Algorithm~\ref{alg:polexp:ppo}]\label{rem:polexp:ppostatus}
-No guarantee is known for Algorithm~\ref{alg:polexp:ppo} in general. Clipping does not bound the
-distance between consecutive policies, so \cite[Proposition~10.43(b)]{FF} gives no monotone
-improvement, and what clipping guarantees is \cite[Proposition~10.43(a), (c), (d)]{FF}. Convergence
-is known in specific regimes only: for actor--critic methods covering PPO under two-time-scale
-stochastic-approximation assumptions \cite{Holzleitner2020}, and, for a variant with overparametrized
-neural actor and critic, global convergence at a sublinear rate in a regime in which the
-networks stay close to their linearizations at initialization \cite{Liu2019neuralppo}.
+No guarantee is known for Algorithm~\ref{alg:polexp:ppo} in general: clipping does not bound the
+distance between consecutive policies, so \cite[Proposition~10.43(b)]{FF} gives no monotone improvement, and
+what clipping guarantees is \cite[Proposition~10.43(a), (c), (d)]{FF}. Convergence is known for actor--critic
+methods covering PPO under two-time-scale stochastic-approximation assumptions \cite{Holzleitner2020} and,
+globally at a sublinear rate, for a variant with overparametrized neural actor and critic that stay close to
+their linearizations at initialization \cite{Liu2019neuralppo}.
 \end{remark}
 
 \begin{remark}[Correction to {\cite[p.~13]{FP}}]\label{rem:polexp:onpolicy}
 The statement that \emph{``immediate exploration dictates on-policy learning''}~\cite[p.~13]{FP} is not
-correct. Exploration during learning requires online interaction, not on-policy updates: off-policy
-methods explore online with a behaviour policy and learn about another policy. For instance,
-$Q$-learning converges almost surely to $Q^*$ in finite decision processes with bounded rewards for
-every behaviour policy under which every pair is updated infinitely often, with step sizes of
-Robbins--Monro type \cite{WatkinsDayan1992} \cite[Remark~10.44]{FF}. Whether to learn on-policy is a
-design choice; the protocols are distinguished in Definition~\ref{def:found:protocols}.
+correct: exploration during learning requires online interaction, not on-policy updates. Off-policy
+methods explore online with a behaviour policy and learn about another; $Q$-learning, for instance,
+converges almost surely to $Q^*$ in finite decision processes with bounded rewards under every behaviour
+policy that updates every pair infinitely often, with step sizes of Robbins--Monro type
+\cite{WatkinsDayan1992} \cite[Remark~10.44]{FF}. Learning on-policy is a design choice.
 \end{remark}
 
 \begin{remark}[Precision of {\cite[p.~13]{FP}}]\label{rem:polexp:ppo}
 The learners proposed by \FP{} for the policy network, \emph{``for example by Proximal Policy
-Optimization (PPO)''}~\cite[p.~13]{FP}, and SARSA($\lambda$) on p.~4, carry the following
-guarantees, each under the hypotheses stated. (i) PPO: Remark~\ref{rem:polexp:ppostatus}, whose
-convergence result \cite{Holzleitner2020} is item [17] of the bibliography of \FP. (ii) Tabular SARSA(0) converges almost surely to $Q^*$ under exploration
-that is greedy in the limit and infinitely exploring \cite{Singh2000}. (iii) With linear features,
-SARSA(0) and the algorithm V(0) of \cite{Gordon2000} converge to a bounded region, within which the
-weights may oscillate, and cannot diverge \cite{Gordon2000}; variants of $Q$-learning with linear function approximation converge with
-probability one under conditions on the behaviour policy \cite{Melo2008}. (iv) For SARSA($\lambda$)
-with $\omega>0$ and function approximation, and for SARSA with neural networks, we claim no
-convergence theorem. (v) For Monte Carlo control with exploring starts see
-Remark~\ref{rem:polexp:mces}.
+Optimization (PPO)''}~\cite[p.~13]{FP}, and SARSA($\lambda$) on p.~4 have the following guarantees,
+each under its hypotheses. (i) PPO: Remark~\ref{rem:polexp:ppostatus}; its convergence result
+\cite{Holzleitner2020} is item [17] of the bibliography of \FP. (ii) Tabular SARSA(0) converges almost
+surely to $Q^*$ under exploration that is greedy in the limit and infinitely exploring \cite{Singh2000}.
+(iii) With linear features, SARSA(0) and V(0) converge to a bounded region, within which the weights may
+oscillate, and cannot diverge \cite{Gordon2000}; variants of $Q$-learning with linear function approximation
+converge with probability one under conditions on the behaviour policy \cite{Melo2008}. (iv) For
+SARSA($\lambda$) with $\omega>0$ and function approximation, and for SARSA with neural networks, we claim no
+convergence theorem. (v) For Monte Carlo control with exploring starts see Remark~\ref{rem:polexp:mces}.
 \end{remark}
 
 \Para{\thesection.7. Actor--critic and temporal differences.} An actor--critic method updates a policy
-with advantages supplied by a learned value function, the critic. For linear critics the analytic core
-of temporal-difference learning is the following, stated for a Markov kernel on a Polish space so
-that features may take values in any Hilbert space. For a stationary policy $\pi$ write $P_\pi$ for the
+with advantages from a learned value function, the critic. For linear critics the analytic core of
+temporal-difference learning is the following, on a Polish space so that features may take values in any
+Hilbert space. For a stationary policy $\pi$ write $P_\pi$ for the
 state kernel and $r_\pi(s):=\int r(s,a)\pi(\dd a\mid s)$; for $\omega\in[0,1]$ let
 \begin{equation}\label{eq:polexp:tdop}
 \polexpPw:=(1-\omega)\sum_{m\ge0}\omega^m(\gamma P_\pi)^{m+1},\quad r^{(\omega)}:=\sum_{k\ge0}(\gamma\omega)^kP_\pi^kr_\pi,
@@ -599,49 +554,49 @@ state kernel and $r_\pi(s):=\int r(s,a)\pi(\dd a\mid s)$; for $\omega\in[0,1]$ l
 so that $\polexpBw=(1-\omega)\sum_m\omega^m(\Bell^\pi)^{m+1}$ for $\omega<1$ and $\Bell^{(1)}u=V^\pi$.
 
 \begin{theorem}[Linear temporal differences, analytic part]\label{thm:polexp:td}
-Let $P_\pi$ be a Markov kernel on a Polish space $\Sp$ with an invariant probability $d$, $r_\pi$
-bounded and measurable, $\gamma\in(0,1)$, $\omega\in[0,1]$, $\norm u_d:=(\int u^2\dd d)^{1/2}$ on
-$L^2(d)$, $\mathcal F\subseteq L^2(d)$ a closed subspace and $\Pi$ the orthogonal projection onto
+Let $P_\pi$ be a Markov kernel on a Polish space $\Sp$ with an invariant probability $\varpi$, $r_\pi$
+bounded and measurable, $\gamma\in(0,1)$, $\omega\in[0,1]$, $\norm u_\varpi:=(\int u^2\dd\varpi)^{1/2}$ on
+$L^2(\varpi)$, $\mathcal F\subseteq L^2(\varpi)$ a closed subspace and $\Pi$ the orthogonal projection onto
 $\mathcal F$.
 \begin{enumerate}
-\item[(a)] $\norm{P_\pi u}_d\le\norm u_d$ for every $u\in L^2(d)$.
-\item[(b)] $\polexpBw$ is a contraction of $L^2(d)$ with modulus $\kappa:=\gamma(1-\omega)/(1-\gamma\omega)<1$,
+\item[(a)] $\norm{P_\pi u}_\varpi\le\norm u_\varpi$ for every $u\in L^2(\varpi)$.
+\item[(b)] $\polexpBw$ is a contraction of $L^2(\varpi)$ with modulus $\kappa:=\gamma(1-\omega)/(1-\gamma\omega)<1$,
 and $V^\pi$ is its fixed point.
 \item[(c)] $\Pi\polexpBw$ has a unique fixed point $u^*$, which lies in $\mathcal F$, and
 \[
-\norm{u^*-V^\pi}_d\le\frac{\norm{\Pi V^\pi-V^\pi}_d}{\sqrt{1-\kappa^2}}\le\frac{1-\gamma\omega}{1-\gamma}\norm{\Pi V^\pi-V^\pi}_d.
+\norm{u^*-V^\pi}_\varpi\le\frac{\norm{\Pi V^\pi-V^\pi}_\varpi}{\sqrt{1-\kappa^2}}\le\frac{1-\gamma\omega}{1-\gamma}\norm{\Pi V^\pi-V^\pi}_\varpi.
 \]
 \item[(d)] Let $\mathcal F=\{\phi^\top\theta\colon\theta\in\R^{\Fdim}\}$ for a feature map
-$\phi\colon\Sp\to\R^{\Fdim}$ with components in $L^2(d)$ and invertible $\E_d[\phi\phi^\top]$, and let
-$\mathsf M_{ij}:=\langle\phi_i,(\polexpPw-I)\phi_j\rangle_d$ and $\mathsf b_i:=\langle\phi_i,r^{(\omega)}\rangle_d$.
-Then $x^\top\mathsf Mx\le(\kappa-1)\norm{\phi^\top x}_d^2<0$ for $x\ne0$, and $u^*=\phi^\top\theta^*$, where
+$\phi\colon\Sp\to\R^{\Fdim}$ with components in $L^2(\varpi)$ and invertible $\E_\varpi[\phi\phi^\top]$, and let
+$\mathsf M_{ij}:=\langle\phi_i,(\polexpPw-I)\phi_j\rangle_\varpi$ and $\mathsf b_i:=\langle\phi_i,r^{(\omega)}\rangle_\varpi$.
+Then $x^\top\mathsf Mx\le(\kappa-1)\norm{\phi^\top x}_\varpi^2<0$ for $x\ne0$, and $u^*=\phi^\top\theta^*$, where
 $\theta^*$ is the unique solution of $\mathsf M\theta+\mathsf b=0$.
-\item[(e)] If in (d) the chain $(s_k)$ with kernel $P_\pi$ starts from $s_0\sim d$, the rewards satisfy
+\item[(e)] If in (d) the chain $(s_k)$ with kernel $P_\pi$ starts from $s_0\sim\varpi$, the rewards satisfy
 $\E[r_k\mid s_0,\dots,s_k]=r_\pi(s_k)$, and $z_k:=\sum_{m=0}^k(\gamma\omega)^m\phi(s_{k-m})$, then
 $\E[z_k(\gamma\phi(s_{k+1})-\phi(s_k))^\top]\to\mathsf M$ and $\E[z_kr_k]\to\mathsf b$ as $k\to\infty$.
 \end{enumerate}
 \end{theorem}
 
 \begin{proof}
-(a) By Jensen's inequality $(P_\pi u)^2\le P_\pi(u^2)$, and $\int P_\pi(u^2)\dd d=\int u^2\dd d$ by
-invariance. (b) By (a), $\norm{\polexpPw u}_d\le(1-\omega)\sum_m\omega^m\gamma^{m+1}\norm u_d=\kappa\norm
-u_d$, the series converging in operator norm, and $\kappa<1$ is equivalent to $\gamma<1$. With
+(a) By Jensen's inequality $(P_\pi u)^2\le P_\pi(u^2)$, and $\int P_\pi(u^2)\dd\varpi=\int u^2\dd\varpi$ by
+invariance. (b) By (a), $\norm{\polexpPw u}_\varpi\le(1-\omega)\sum_m\omega^m\gamma^{m+1}\norm u_\varpi=\kappa\norm
+u_\varpi$, the series converging in operator norm, and $\kappa<1$ is equivalent to $\gamma<1$. With
 $V^\pi=\sum_j\gamma^jP_\pi^jr_\pi$, $\polexpPw V^\pi=\sum_{j\ge1}(1-\omega^j)\gamma^jP_\pi^jr_\pi$, since
 $(1-\omega)\sum_{m<j}\omega^m=1-\omega^j$; adding $r^{(\omega)}=\sum_j\omega^j\gamma^jP_\pi^jr_\pi$ gives $V^\pi$.
 (c) $\Pi$ is nonexpansive, so $\Pi\polexpBw$ is a $\kappa$-contraction of the complete space
-$L^2(d)$ with values in $\mathcal F$, and has a unique fixed point $u^*\in\mathcal F$. The vectors
+$L^2(\varpi)$ with values in $\mathcal F$, and has a unique fixed point $u^*\in\mathcal F$. The vectors
 $u^*-\Pi V^\pi\in\mathcal F$ and $\Pi V^\pi-V^\pi\perp\mathcal F$ are orthogonal, and
-$\norm{u^*-\Pi V^\pi}_d=\norm{\Pi\polexpBw u^*-\Pi\polexpBw V^\pi}_d\le\kappa\norm{u^*-V^\pi}_d$ by (b);
-hence $\norm{u^*-V^\pi}_d^2\le\kappa^2\norm{u^*-V^\pi}_d^2+\norm{\Pi V^\pi-V^\pi}_d^2$, which is the first
+$\norm{u^*-\Pi V^\pi}_\varpi=\norm{\Pi\polexpBw u^*-\Pi\polexpBw V^\pi}_\varpi\le\kappa\norm{u^*-V^\pi}_\varpi$ by (b);
+hence $\norm{u^*-V^\pi}_\varpi^2\le\kappa^2\norm{u^*-V^\pi}_\varpi^2+\norm{\Pi V^\pi-V^\pi}_\varpi^2$, which is the first
 bound. The second follows from $1-\kappa^2\ge(1-\kappa)^2$ and $1-\kappa=(1-\gamma)/(1-\gamma\omega)$.
 (d) By the Cauchy--Schwarz inequality and (b), $x^\top\mathsf Mx=\langle\phi^\top x,\polexpPw\phi^\top
-x\rangle_d-\norm{\phi^\top x}_d^2\le(\kappa-1)\norm{\phi^\top x}_d^2$, and $\norm{\phi^\top
-x}_d^2=x^\top\E_d[\phi\phi^\top]x>0$ for $x\ne0$; so $\mathsf M$ is invertible. For $y\in L^2(d)$,
-$\Pi y=\phi^\top\theta$ if and only if $\langle\phi_i,y-\phi^\top\theta\rangle_d=0$ for all $i$; with
+x\rangle_\varpi-\norm{\phi^\top x}_\varpi^2\le(\kappa-1)\norm{\phi^\top x}_\varpi^2$, and $\norm{\phi^\top
+x}_\varpi^2=x^\top\E_\varpi[\phi\phi^\top]x>0$ for $x\ne0$; so $\mathsf M$ is invertible. For $y\in L^2(\varpi)$,
+$\Pi y=\phi^\top\theta$ if and only if $\langle\phi_i,y-\phi^\top\theta\rangle_\varpi=0$ for all $i$; with
 $y=\polexpBw\phi^\top\theta$ this reads $\mathsf b+\mathsf M\theta=0$. (e) By invariance and the Markov
-property, $\E[\phi(s_{k-m})\phi(s_{k+l})^\top]=(\langle\phi_i,P_\pi^{m+l}\phi_j\rangle_d)_{ij}$ for $l\ge0$,
-with entries bounded by $\norm{\phi_i}_d\norm{\phi_j}_d$, and $\E[\phi(s_{k-m})r_k]=(\langle\phi_i,
-P_\pi^mr_\pi\rangle_d)_i$. Summing over $m\le k$ with the weights $(\gamma\omega)^m$, the limits are
+property, $\E[\phi(s_{k-m})\phi(s_{k+l})^\top]=(\langle\phi_i,P_\pi^{m+l}\phi_j\rangle_\varpi)_{ij}$ for $l\ge0$,
+with entries bounded by $\norm{\phi_i}_\varpi\norm{\phi_j}_\varpi$, and $\E[\phi(s_{k-m})r_k]=(\langle\phi_i,
+P_\pi^mr_\pi\rangle_\varpi)_i$. Summing over $m\le k$ with the weights $(\gamma\omega)^m$, the limits are
 $\sum_m(\gamma\omega)^m(\gamma P_\pi^{m+1}-P_\pi^m)$ and $r^{(\omega)}$ tested against the features, and
 $\sum_{m\ge0}(\gamma\omega)^m(\gamma P_\pi^{m+1}-P_\pi^m)=\sum_{m\ge0}(1-\omega)\omega^m\gamma^{m+1}P_\pi^{m+1}-I=\polexpPw-I$,
 as the terms $(\gamma\omega)^{m+1}P_\pi^{m+1}$ cancel between consecutive $m$; all series converge
@@ -651,7 +606,7 @@ geometrically because $\gamma\omega<1$.
 For $\omega=0$ the modulus is $\kappa=\gamma$ and the fixed point is within the factor
 $1/\sqrt{1-\gamma^2}$ of the best approximation. No constant of the theorem involves $\abs\Sp$ or the
 dimension of the features, which is the regime (D3); for finite $\Sp$ with an irreducible chain,
-$d>0$ and the condition of (d) means that the feature matrix has full column rank.
+$\varpi>0$ and the condition of (d) means that the feature matrix has full column rank.
 
 \Para{TD($\lambda$) with linear features.} The algorithm follows the trajectory of $\pi$ and moves the
 weights along the temporal difference, multiplied by an eligibility trace; part (e) of the theorem
@@ -669,58 +624,48 @@ $\theta_{k+1}\leftarrow\theta_k+\alpha_k\delta_kz_k$\;
 \Return $(\theta_k)_{k\ge0}$ $\square$\;
 \end{algorithm}
 
-For a finite irreducible aperiodic chain, features of full column rank and deterministic step sizes
-satisfying the conditions of \cite[Theorem~1]{TsitsiklisVanRoy1997}, which include
-$\sum_k\alpha_k=\infty$ and $\sum_k\alpha_k^2<\infty$, the iterates converge almost surely to $\theta^*$
-\cite[Theorem~1]{TsitsiklisVanRoy1997}, with the error bound $\frac{1-\gamma\omega}{1-\gamma}$ of (c);
-finite-time bounds for TD(0) are in \cite{BhandariRussoSingal2021}, the method itself in
-\cite{Sutton1988}, replacing traces in \cite{SinghSutton1996}, and emphatic TD($\lambda$), which varies the
-emphasis of the updates of linear TD($\lambda$), with an interest function on the states and state-dependent
-discounting and bootstrapping, so that its expected update becomes stable under off-policy training, in
-\cite{SuttonMahmoodWhite2016}. Off-policy sampling can destroy the negative definiteness of (d):
-Proposition~\ref{prop:walk:divergence} gives an example in which linear TD diverges; the combination of
-function approximation, bootstrapping and off-policy data known as the deadly triad
-\cite{SuttonBarto2018} is a diagnosis, not a theorem. For neural critics, neural TD with a two-layer
-ReLU network of width $\Width$, projected onto a ball around its initialization, converges at a
-sublinear rate to the global optimum of the mean-squared projected Bellman error up to terms that
-vanish as $\Width\to\infty$ \cite{Cai2024neural}, a regime in which the network stays close to its
-linearization; with a target network and ridge regularization, linear off-policy TD and $Q$-learning
-converge under the conditions of \cite{Zhang2021targetnetwork}. Actor--critic methods run the critic on
-a faster time scale than the actor; two-time-scale stochastic approximation is in
-\cite{Borkar1997,Borkar2008}; with a linear critic whose features span the compatible features of
-\cite[Proposition~10.41(a)]{FF}, \cite{KondaTsitsiklis2003} prove $\liminf_k\norm{\nabla
-J(\theta_k)}=0$ almost surely for $\omega=1$, $J$ being the performance criterion considered there, and \cite{Bhatnagar2009} prove convergence of natural
-actor--critic algorithms to neighbourhoods of local maxima of the average reward. SARSA originates in
-\cite{RummeryNiranjan1994}; its guarantees are those of Remark~\ref{rem:polexp:ppo}.
+For a finite irreducible aperiodic chain, features of full column rank and deterministic step sizes as
+in \cite[Theorem~1]{TsitsiklisVanRoy1997}, which include $\sum_k\alpha_k=\infty$ and $\sum_k\alpha_k^2<\infty$, the
+iterates converge almost surely to $\theta^*$ by that theorem. The method is due to
+\cite{Sutton1988}; finite-time bounds for TD(0) are in \cite{BhandariRussoSingal2021}, replacing traces in
+\cite{SinghSutton1996}, and emphatic TD($\lambda$), reweighted so that its expected update is stable under
+off-policy training, in \cite{SuttonMahmoodWhite2016}. Off-policy sampling can destroy the negative
+definiteness of (d), and linear TD can diverge (Proposition~\ref{prop:walk:divergence}); the deadly triad
+\cite{SuttonBarto2018} is a diagnosis, not a theorem. Neural TD with two-layer ReLU networks of width
+$\Width$ projected onto a ball around their initialization converges at a sublinear rate to the global
+optimum of the mean-squared projected Bellman error up to terms vanishing as $\Width\to\infty$
+\cite{Cai2024neural}; with a target network and ridge regularization, linear off-policy TD and $Q$-learning
+converge under the conditions of \cite{Zhang2021targetnetwork}. Actor--critic methods run the critic on a
+faster time scale, as in two-time-scale stochastic approximation \cite{Borkar1997,Borkar2008}; with a linear
+critic spanning the compatible features of \cite[Proposition~10.41(a)]{FF}, $\liminf_k\norm{\nabla
+J(\theta_k)}=0$ almost surely for $\omega=1$ and the criterion $J$ of \cite{KondaTsitsiklis2003}, and natural
+actor--critic algorithms converge to neighbourhoods of local maxima of the average reward
+\cite{Bhatnagar2009}. SARSA originates in \cite{RummeryNiranjan1994} (Remark~\ref{rem:polexp:ppo}).
 
 \Para{\thesection.8. Monte Carlo exploring starts.} The environment learning of \cite[p.~6]{FP}, when
 used for control, is Monte Carlo control with exploring starts.
 
 \begin{remark}[Monte Carlo control with exploring starts]\label{rem:polexp:mces}
 In a finite episodic decision process, MCES starts every episode at a pair $(s,a)$ drawn from a law with
-full support on $\Sp\times\Ac$ and then follows the current policy until termination; $\hat Q(s,a)$
-averages the returns that followed the first visits of $(s,a)$ in the episodes so far, and the policy is
-made greedy for $\hat Q$, with a fixed order for breaking ties \cite[Section~5.3]{SuttonBarto2018}. Its
-convergence to an optimal policy is described as open in \cite[Section~5.3]{SuttonBarto2018}. The
-following is known, each result under its own hypotheses. (i) By the account of \cite{Wang2020mces},
-\cite{BertsekasTsitsiklis1996} give a counterexample showing that a variant of MCES need not converge; we
-have not checked which variant the example concerns, and no statement of this remark depends on it. (ii) If the $Q$-estimates of all
-pairs are updated at the same rate and the discount factor is less than $1$, the method converges
-\cite{Tsitsiklis2002}. (iii) The original MCES of Sutton and Barto converges almost surely for
-optimal-policy-feed-forward processes, in which no state is revisited within an episode under an
-optimal policy, in the sense defined in \cite{Wang2020mces}; these include deterministic environments
-and episodic environments whose state contains the time step. (iv) For undiscounted costs, that is, for
-stochastic shortest-path problems, \cite{Liu2021mces} proves convergence results for MCES; we have not
-checked their hypotheses, and we state none. (v) A variant with TD($\lambda$) evaluation and lookahead in the improvement step converges when
-the lookahead exceeds a threshold depending on the trace parameter \cite{Winnicki2024convergence}.
-(vi) The preprint \cite{Oliviers2026exploring} reports examples in which initial-visit and first-visit
-MCES with sample-average updates converge to suboptimal policies, and a modification, with learning
-rates scaled inversely to the update frequencies state by state, under which initial-visit MCES
-converges to optimality. We state no open problem beyond the description of the general case as open in
-\cite[Section~5.3]{SuttonBarto2018}. The lines of environment learning by exploring starts in the
-Preliminary Algorithms, quoted at the beginning of this section, rest on this question when they are
-used for control, and on Construction~\ref{con:polexp:twostage}, \cite[Proposition~10.46(a)]{FF} and
-\cite[Corollary~4.29]{FF} when they are used to estimate the kernel.
+full support and then follows the current policy until termination; $\hat Q(s,a)$ averages the returns after
+the first visits of $(s,a)$, and the policy is made greedy for $\hat Q$, with ties broken in a fixed order. Its
+convergence to an optimal policy is described as open in \cite[Section~5.3]{SuttonBarto2018}. The following
+is known, each result under its own hypotheses. (i) According to \cite{Wang2020mces},
+\cite{BertsekasTsitsiklis1996} give a counterexample in which a variant of MCES does not converge; we have not
+checked which variant, and nothing here depends on it. (ii) If the $Q$-estimates of all pairs are updated at
+the same rate and the discount factor is less than $1$, the method converges \cite{Tsitsiklis2002}. (iii)
+The original MCES converges almost surely for optimal-policy-feed-forward processes, in which no state is
+revisited within an episode under an optimal policy \cite{Wang2020mces}, for instance deterministic ones and
+those whose state contains the time step. (iv) \cite{Liu2021mces} proves convergence results for stochastic
+shortest-path problems, whose hypotheses we have not checked and do not state. (v) A variant with
+TD($\lambda$) evaluation and lookahead converges when the lookahead exceeds a threshold depending on the trace
+parameter \cite{Winnicki2024convergence}. (vi) The preprint \cite{Oliviers2026exploring} reports examples in
+which initial-visit and first-visit MCES with sample-average updates converge to suboptimal policies, and a
+modification, with learning rates scaled inversely to the update frequencies state by state, under which
+initial-visit MCES converges to optimality. We state no open problem beyond the general case. The lines of
+environment learning by exploring starts rest on this question when used for control, and on
+Construction~\ref{con:polexp:twostage} and \cite[Proposition~10.46(a), Corollary~4.29]{FF} when used to
+estimate the kernel.
 \end{remark}
 
 \Para{\thesection.9. Lenses as arms.} In a static world the percept of a lens does not depend on
@@ -745,45 +690,33 @@ of $\nu$ with ties broken in a fixed order; the \emph{Bayesian regret} is
 $\BReg_T:=\E^\pi\sum_{t\le T}(R_{\tilde\nu}(\polexpls(\tilde\nu))-R_{\tilde\nu}(\lambda_t))=\sum_\nu w_\nu\E^\pi_\nu\Reg_T$.
 \end{definition}
 
-In this frame the passages of \FP{} on navigation through observables as knowing where to look and on
-the exploration of an area by a random walk as an initialization stage, both quoted in
-Section~\ref{sec:walk}, become the choice of an arm and a phase of uniform exploration before
-commitment, and the regret measures what the exploration costs. For the proofs we use the following
-realization of the interaction law. Let $(O_{i,s})_{i\le K,s\ge1}$ be independent with
-$O_{i,s}\sim\nu_i$, $X_{i,s}:=\rho(i,O_{i,s})$, and let the policy be realized as
-$\lambda_t=F_t(h_{<t},U_t)$ with independent uniform $U_t$, independent of the table; if $\lambda_t=i$, let
-$o_t:=O_{i,N_i(t)}$, the first unused entry of row $i$. The event $\{\lambda_t=i,N_i(t-1)=m\}$ and, on it, the
-history $h_{<t}$ are functions of $U_1,\dots,U_t$ and of the entries other than $O_{i,m+1},O_{i,m+2},\dots$,
-which are not used before time $t$ on this event; so $o_t=O_{i,m+1}$ has the conditional law $\nu_i$ given
-$(h_{<t},\lambda_t)$, and by the uniqueness in the Ionescu-Tulcea theorem the history has the law
-$\Prob^\pi_\nu$. The average reward of lens $i$ after $s$
-pulls is then $\bar X_{i,s}:=s^{-1}\sum_{u\le s}X_{i,u}$, an average of $s$ independent variables.
+In this frame, knowing where to look and the random walk as an initialization stage, quoted in
+Section~\ref{sec:walk}, become the choice of an arm and uniform exploration before commitment, whose cost the
+regret measures. For the proofs we realize the interaction law as follows. Let
+$(O_{i,s})_{i\le K,s\ge1}$ be independent with $O_{i,s}\sim\nu_i$, $X_{i,s}:=\rho(i,O_{i,s})$, let
+$\lambda_t=F_t(h_{<t},U_t)$ with independent uniform $U_t$, independent of the table, and if $\lambda_t=i$ let
+$o_t:=O_{i,N_i(t)}$, the first unused entry of row $i$. The event $\{\lambda_t=i,N_i(t-1)=m\}$ and, on it,
+$h_{<t}$ are functions of $U_1,\dots,U_t$ and of the entries other than $O_{i,m+1},O_{i,m+2},\dots$; so
+$o_t=O_{i,m+1}$ has the conditional law $\nu_i$ given $(h_{<t},\lambda_t)$, and by the uniqueness in the
+Ionescu-Tulcea theorem the history has the law $\Prob^\pi_\nu$. The average reward of lens $i$ after $s$
+pulls, $\bar X_{i,s}:=s^{-1}\sum_{u\le s}X_{i,u}$, is an average of $s$ independent variables.
 
 \begin{remark}[Correction to {\cite[p.~7]{FP}}]\label{rem:polexp:circularity}
 The criterion \emph{``Indication for completion exploration phase may lie in a detected circularity in
-random traversal.''}~\cite[p.~7]{FP} is not valid, as \cite[Remark~4.20]{FF} has shown: a first
-circularity of a random traversal occurs long before completion and almost never at completion
-\cite[Propositions~4.17, 4.18, Corollary~4.19]{FF}, and a valid criterion, which also counts
-repetitions, is the missing-mass certificate of \cite[Theorem~4.24]{FF}. In the frame of this section,
-completion of exploration is measured by the regret that remains (Theorem~\ref{thm:polexp:ucb},
-Proposition~\ref{prop:polexp:commit}) or by the information gain (\cite[Corollary~11.20]{FF},
-Proposition~\ref{prop:polexp:commit}); a circularity measures neither.
+random traversal.''}~\cite[p.~7]{FP} is not valid \cite[Remark~4.20]{FF}: a first circularity of a
+random traversal occurs long before, and almost never at, completion \cite[Propositions~4.17,
+4.18, Corollary~4.19]{FF}; a valid criterion, which also counts repetitions, is the missing-mass
+certificate of \cite[Theorem~4.24]{FF}. Here completion is measured by the remaining
+regret (Theorem~\ref{thm:polexp:ucb}) or by the information gain (\cite[Corollary~11.20]{FF},
+Proposition~\ref{prop:polexp:commit}); a circularity measures neither. For $100$ states and
+uniform exploring starts, the first circularity $R$ has $5\le\E R\le2+\sqrt{50\pi}=14.53$ and follows the
+discovery of all states with probability $100!/100^{100}=9.33\times10^{-43}$ \cite[Proposition~4.18(ii)]{FF},
+while the cover time has mean $100\sum_{k\le100}k^{-1}=518.74$; the certificate of
+\cite[Theorem~4.24(ii)]{FF} with $\varepsilon=0.1$, $\delta=0.05$, whose radius
+$(2+\sqrt2)(\ln(2j(j+1)/\delta)/2^j)^{1/2}$ is $0.1125$ at $j=13$ and $0.0802$ at $j=14$, stops exactly after
+$2^{14}=16384$ samples, about $32$ expected cover times, as the Good--Turing estimate is at most
+$100/16384<0.1-0.0802$.
 \end{remark}
-
-\begin{example}[Circularity against cover time and certificate]\label{ex:polexp:circularity}
-Let $M=100$ states be explored by uniform exploring starts. By \cite[Proposition~4.18(ii)]{FF} the
-first circularity $R$ has $5\le\E R\le2+\sqrt{50\pi}=14.53$, the cover time has $\E C=100\sum_{k\le100}k^{-1}=518.74$,
-and the probability that all states have been seen at the first circularity is
-$100!/100^{100}=9.33\times10^{-43}$; for the simple random walk on $\{0,\dots,100\}$, $\E_xR\le3$ \cite[Proposition~4.18(i)]{FF}, while the
-expected cover time from $x$ is $\E_xC=10^4+x(100-x)\ge10^4$ \cite[Proposition~4.17]{FF}. The sequential certificate of
-\cite[Theorem~4.24(ii)]{FF} with $\varepsilon=0.1$ and $\delta=0.05$ uses
-$\beta_{2^j}(\delta_j)=(2+\sqrt2)(\ln(2j(j+1)/\delta)/2^j)^{1/2}$, which decreases in $j$ and equals
-$0.1125$ for $j=13$ and $0.0802$ for $j=14$. Hence the rule cannot stop before $2^{14}=16384$ samples,
-whatever the law explored; for a law on $100$ states the Good--Turing estimate is at most
-$100/16384=0.0061<0.1-0.0802$, so the rule stops exactly at $j=14$, and then the missing mass is at most
-$0.1$ with probability at least $0.95$. The certificate, which does not use the number of states, costs
-about $32$ times the expected cover time.
-\end{example}
 
 \Para{\thesection.10. Optimism.} An index policy adds to the average reward of every lens a
 confidence radius that shrinks with the number of its pulls.
@@ -791,10 +724,13 @@ confidence radius that shrinks with the number of its pulls.
 \Para{Upper confidence bounds over lenses.} Every lens is used once; afterwards the lens with the
 largest upper confidence bound is used.
 
-\Needspace{10\baselineskip}
+\Needspace{11\baselineskip}
 \begin{algorithm}[H]
 \caption{Upper confidence bounds over lenses.}\label{alg:polexp:ucb}
-\For{$t=1,\dots,K$}{$\lambda_t\leftarrow t$; $(o_t,r_t)\leftarrow{}$Observation through the lens $\lambda_t$\;}
+\For{$t=1,\dots,K$}{
+$\lambda_t\leftarrow t$\;
+$(o_t,r_t)\leftarrow{}$Observation through the lens $\lambda_t$\;
+}
 \For{$t=K+1,K+2,\dots$}{
 $\lambda_t\leftarrow{}$the smallest maximizer of $i\mapsto\bar X_{i,N_i(t-1)}+\sqrt{2\ln t/N_i(t-1)}$\;
 $(o_t,r_t)\leftarrow{}$Observation through the lens $\lambda_t$\;
@@ -831,21 +767,14 @@ Hence $\E N_i(T)\le\ell+\sum_{t\ge1}\sum_{s,s'<t}2t^{-4}\le\ell+\sum_{t\ge1}2t^{
 $\ell\le8\ln T/\Delta_i^2+1$. The regret bound follows from $\E\Reg_T=\sum_{j\colon\Delta_j>0}\Delta_j\E N_j(T)$.
 \end{proof}
 
-For rewards chosen by an adversary, randomized algorithms such as Exp3 have expected regret of order
-$\sqrt{TK\ln K}$ against the best fixed lens \cite{Auer2002nonstochastic}. For Bernoulli rewards, every
-policy whose regret is $o(T^a)$ for every $a>0$ on every instance satisfies $\liminf_T\E
-N_i(T)/\ln T\ge1/\KL(\Bern(R_i)\Vert\Bern(R^*))$ for every lens with $\Delta_i>0$ \cite{LaiRobbins1985}; the
-constant $8/\Delta_i^2$ of Theorem~\ref{thm:polexp:ucb} is larger, since Hoeffding's inequality ignores the
-variance.
-
-\begin{example}[Two and three Bernoulli lenses]\label{ex:polexp:ucb}
-Let $K=2$ with means $0.5$ and $0.4$, so that $\Delta=0.1$, and $T=10^4$, so that $\ln T=9.21034$.
-Theorem~\ref{thm:polexp:ucb} gives $\E N_2(T)\le7368.27+4.29=7372.56$ and $\E\Reg_T\le737.26$, against the
-trivial bound $\Delta T=1000$; its constant $8/\Delta^2=800$ exceeds the constant
-$1/\KL(\Bern(0.4)\Vert\Bern(0.5))=49.66$ of the asymptotic lower bound of \cite{LaiRobbins1985} by a factor of
-about $16$. For three lenses with means $(0.6,0.4,0.4)$ and $T=10^4$ the
-theorem gives $\E N_i(T)\le1846.36$ for $i=2,3$ and $\E\Reg_T\le738.54$.
-\end{example}
+For rewards chosen by an adversary, Exp3 has expected regret of order $\sqrt{TK\ln K}$ against the best
+fixed lens \cite{Auer2002nonstochastic}. For Bernoulli rewards, every policy whose regret is $o(T^a)$ for
+every $a>0$ on every instance satisfies $\liminf_T\E N_i(T)/\ln T\ge1/\KL(\Bern(R_i)\Vert\Bern(R^*))$
+whenever $\Delta_i>0$ \cite{LaiRobbins1985}; the constant $8/\Delta_i^2$ of Theorem~\ref{thm:polexp:ucb} is
+larger, as Hoeffding's inequality ignores the variance. For two Bernoulli lenses with means $0.5$ and
+$0.4$ and $T=10^4$, the theorem gives $\E\Reg_T\le737.26$, against the trivial $\Delta T=1000$, and its
+constant $8/\Delta^2=800$ is about $16$ times the constant $1/\KL(\Bern(0.4)\Vert\Bern(0.5))=49.66$ of
+\cite{LaiRobbins1985}.
 
 \Para{\thesection.11. Lower bounds.} Lower bounds compare two worlds that a policy must tell apart.
 
@@ -862,7 +791,7 @@ $\Prob_\nu(E)+\Prob_{\nu'}(E^c)\ge\frac12\exp(-\KL(\Prob_\nu\Vert\Prob_{\nu'}))$
 
 \begin{proof}
 (a) The divergence is the sum over $t\le T$ of the expected divergences of the conditional laws of
-$(\lambda_t,o_t)$ given $h_{<t}$, by Lemma~\ref{lem:found:likelihood}, which is an instance of the
+$(\lambda_t,o_t)$ given $h_{<t}$, by Lemma~\ref{lem:found:likelihood}(c), an instance of the
 sequential chain rule \cite[Lemma~1.27(b)]{FF}; the policy kernels coincide and contribute $0$, and
 the percept kernels contribute $\E_\nu\KL(\nu_{\lambda_t}\Vert\nu'_{\lambda_t})$, which equals
 $\sum_i\Prob_\nu(\lambda_t=i)\KL(\nu_i\Vert\nu'_i)$; summing over $t$ gives (a). (b) Let $P=\Prob_\nu$, $Q=\Prob_{\nu'}$, with
@@ -892,14 +821,12 @@ $\KL(\Prob_\nu\Vert\Prob_{\nu'})\le2\Delta^2T/(K-1)=\frac12$. With $E=\{N_1(T)\l
 at least $\frac{T\Delta}8e^{-1/2}=\frac{e^{-1/2}}{16}\sqrt{(K-1)T}\ge\frac1{27}\sqrt{(K-1)T}$.
 \end{proof}
 
-For $K=3$ and $T=10^4$ the bound is $5.24$, for $K=2$ it is $3.70$; it concerns the worst instance for
-each horizon, whose gap shrinks like $T^{-1/2}$, and is not comparable with the bound of
-Example~\ref{ex:polexp:ucb} for a fixed gap. With a prior over worlds, the same comparison of two
-hypotheses is the engine of the lower bounds of Section~\ref{sec:omni}, which Route C matches.
+For $K=3$ and $T=10^4$ the bound is $5.24$; it concerns the worst world for each horizon, whose gap
+shrinks like $T^{-1/2}$, and is not comparable with the bounds above for a fixed gap.
 
 \Para{\thesection.12. Posterior sampling and the information ratio.} A Bayesian agent can choose its
-lens by its posterior law of the optimal lens. The analysis compares the regret of a step with the
-information that the step yields about the optimal lens.
+lens by its posterior law of the optimal lens; the analysis compares the regret of a step with the
+information it yields about that lens.
 
 \begin{definition}[Posterior quantities of the optimal lens]\label{def:polexp:inforatio}
 Let $\Mc$ be a countable class of static worlds on a finite or countable lens set $\Lambda=\{1,2,\dots\}$
@@ -922,10 +849,9 @@ I_t&:=\sum_{a\in\Lambda}\pi_t(a\mid h_{<t})\sum_{i\in\Lambda}\alpha_t(i)\KL\bigl
 with $0/0:=0$ and $x/0:=\infty$ for $x>0$.
 \end{definition}
 
-Thus $\alpha_t$ is the posterior law of the optimal lens, $\xi^i_{t,a}$ the predictive law of the percept of
-lens $a$ given that lens $i$ is optimal, and $\IR_t$ is the information ratio of Russo and Van Roy
-\cite{RussoVanRoy2016}, written $\Gamma_t$ there. By convexity of the divergence in its first argument,
-$I_t\le\sum_a\pi_t(a\mid h_{<t})\IG_t(a)$, with the information gain about the world of
+Thus $\alpha_t$ is the posterior law of the optimal lens, $\xi^i_{t,a}$ the predictive law of lens $a$ given
+that lens $i$ is optimal, and $\IR_t$ the information ratio $\Gamma_t$ of \cite{RussoVanRoy2016}. By convexity
+of the divergence, $I_t\le\sum_a\pi_t(a\mid h_{<t})\IG_t(a)$ with the information gain of
 \cite[Definition~11.14]{FF}; and $\BReg_T=\E^\pi\sum_{t\le T}\Delta_t$.
 
 \begin{theorem}[Information-ratio bound; Russo and Van Roy {\cite{RussoVanRoy2016}}]\label{thm:polexp:inforatio}
@@ -974,8 +900,7 @@ $\varepsilon_t=1$, together with (a).
 \end{proof}
 
 Part (b), which restricts the bound to predictable times, serves the exploration schedules of
-Section~\ref{sec:omni}. The bound depends on the lens set only through $\bar\IR$ and $H(\alpha_1)$; for a
-countable lens set with $H(w)<\infty$ and bounded $\bar\IR$ it is finite (regime (R5)).
+Section~\ref{sec:omni}.
 
 \begin{proposition}[Information ratio of posterior sampling; Russo and Van Roy {\cite{RussoVanRoy2016}}]\label{prop:polexp:tsratio}
 In the setting of Definition~\ref{def:polexp:inforatio} let $\Lambda$ have $K$ elements and let $\pi$ be
@@ -1003,12 +928,11 @@ The regret bound follows from Theorem~\ref{thm:polexp:inforatio}(a),(c) with $\b
 \end{proof}
 
 Posterior sampling was proposed by Thompson \cite{Thompson1933}. For Bernoulli rewards with Beta priors,
-frequentist regret bounds hold in every fixed world, of logarithmic order in $T$ with the constant of the
-lower bound of \cite{LaiRobbins1985} asymptotically \cite{AgrawalGoyal2012,AgrawalGoyal2017,Kaufmann2012ts};
-Bayesian regret bounds through the eluder dimension of a function class are due to Russo and Van Roy
-\cite{RussoVanRoy2014}, and information-directed sampling, which minimizes the information ratio at
-every step and therefore inherits every bound on the ratio of posterior sampling, is studied in
-\cite{RussoVanRoy2018}.
+frequentist regret bounds of logarithmic order in $T$ hold in every fixed world \cite{AgrawalGoyal2012},
+with the constant of the lower bound of \cite{LaiRobbins1985} asymptotically
+\cite{Kaufmann2012ts,AgrawalGoyal2017}; Bayesian regret bounds through the eluder dimension are due to
+\cite{RussoVanRoy2014}, and information-directed sampling, which minimizes the information ratio at every
+step and so inherits every bound on the ratio of posterior sampling, is studied in \cite{RussoVanRoy2018}.
 
 \Para{Posterior sampling over lenses.} A world is sampled from the posterior and its optimal lens is
 used. If the laws $\nu_a$ have densities $f_{\nu,a}$ with respect to a common $\sigma$-finite measure, the
@@ -1027,18 +951,11 @@ $w_{t+1}\leftarrow{}$Posterior: $w_{t+1}(\nu)\propto w_t(\nu)f_{\nu,\lambda_t}(o
 
 Since $\Prob^\pi(\lambda_t=a\mid\Fc_{t-1})=\sum_{\nu\in\Mc_a}w_t(\nu)=\alpha_t(a)$, the algorithm is posterior
 sampling, and Proposition~\ref{prop:polexp:tsratio} with Theorem~\ref{thm:polexp:inforatio} is its guarantee.
-
-\begin{example}[Three Bernoulli lenses]\label{ex:polexp:ts}
-Let $\Mc=\{\nu^1,\nu^2,\nu^3\}$ with uniform prior, where in $\nu^j$ lens $j$ reports a $\Bern(0.6)$ percept,
-the other two lenses $\Bern(0.4)$ percepts, and the reward is the percept. At $t=1$, $\alpha_1$ is uniform,
-$m_1(a)=0.46667$ for every lens, $\Delta_1=0.6-0.46667=0.13333$, and
-$I_1=\frac13\KL(\Bern(0.6)\Vert\Bern(0.46667))+\frac23\KL(\Bern(0.4)\Vert\Bern(0.46667))=0.0179116$, so that
-$\IR_1=0.017778/0.0179116=0.99253\le K/2=1.5$; here the Pinsker bound of
-Proposition~\ref{prop:polexp:tsratio} equals $\Delta_1^2=0.017778$. For $T=10^4$ the proposition gives
-$\BReg_T\le(\frac12\cdot3\cdot10^4\ln3)^{1/2}=128.37$. As the prior and the algorithm are invariant under
-permutations of the lenses, the expected regret is the same in the three worlds and equals $\BReg_T$; the
-bound of Theorem~\ref{thm:polexp:ucb} for each of these worlds, which uses no prior, is $738.54$.
-\end{example}
+For three worlds with uniform prior, in the $j$-th of which lens $j$ reports $\Bern(0.6)$ percepts and the
+others $\Bern(0.4)$ percepts, the reward being the percept, $\Delta_1=0.13333$, $I_1=0.0179116$ and
+$\IR_1=0.99253\le K/2$, and for $T=10^4$, $\BReg_T\le(\frac12\cdot3\cdot10^4\ln3)^{1/2}=128.37$; by the symmetry
+of prior and algorithm this bounds the expected regret in each world, for which Theorem~\ref{thm:polexp:ucb}
+gives $738.54$.
 
 \Para{\thesection.13. Many nodes: semi-bandit feedback.} When every node contributes its own reward and
 reports its own percept, the regret of a joint lens choice decomposes over the nodes.
@@ -1110,10 +1027,10 @@ and summation over $v$ concludes as there.
 \end{proof}
 
 For $n=10$ nodes with $K_v=4$ lenses, $c_v=1/10$ and $T=10^4$, the bound of (c) is
-$(\frac12\cdot4\cdot10^4\ln4)^{1/2}=166.51$, while the bound for the $4^{10}$ joint lenses treated as one bandit
-is $2.70\times10^5>T$ and therefore vacuous. The decomposition requires that the percepts of distinct nodes
-be independent given the world and that the prior be a product; correlated nodes, the case of
-Section~\ref{sec:omni}, require the joint posterior.
+$(\frac12\cdot4\cdot10^4\ln4)^{1/2}=166.51$, while the bound for the $4^{10}$ joint lenses as one bandit is
+$2.70\times10^5>T$, vacuous. The decomposition requires that the percepts of distinct nodes be independent
+given the world and that the prior be a product; correlated nodes, the case of Section~\ref{sec:omni},
+require the joint posterior.
 
 \Para{Per-node posterior sampling.} Every node samples a world of its own class from its posterior, uses
 the optimal lens of the sample and updates its posterior with its own percept.
@@ -1131,9 +1048,8 @@ $(o^1_t,\dots,o^n_t)\leftarrow{}$Observation through the joint lens $(\lambda^1_
 
 The guarantee of the algorithm is Proposition~\ref{prop:polexp:semibandit}.
 
-\Para{\thesection.14. Planning from a generative model.} If every state--action pair can be sampled at
-will, exploration reduces to a fixed number of samples per pair, and the error of the plug-in plan is
-controlled in the sup norm.
+\Para{\thesection.14. Planning from a generative model.} If every pair can be sampled at will,
+exploration reduces to a fixed number of samples per pair.
 
 \begin{theorem}[Plug-in planning]\label{thm:polexp:generative}
 Let $(\Sp,\Ac,P,r,\gamma)$ be a finite MDP (Definition~\ref{def:found:mdp}) with known expected reward
@@ -1174,16 +1090,14 @@ $1-\delta$. (c) is Proposition~\ref{prop:found:qgreedy}(a) with $\varepsilon=\va
 \end{proof}
 
 Unlike \cite[Corollary~4.29]{FF}, which controls $\norm{\hat P(\cdot\mid s,a)-P(\cdot\mid s,a)}_1$ through the
-simulation lemma \cite[Lemma~4.28]{FF}, the bound (b) carries no factor $\abs\Sp$ per pair, since only the
-fixed function $V^*$ is integrated. The total sample size $N\abs\Sp\abs\Ac$ for
-accuracy $\varepsilon$ in (b) is of order $\abs\Sp\abs\Ac(1-\gamma)^{-4}\varepsilon^{-2}$ up to the logarithm;
-variance-sensitive arguments give the minimax order $\abs\Sp\abs\Ac(1-\gamma)^{-3}\varepsilon^{-2}$, up to
-logarithmic factors, for the estimation of $Q^*$ \cite{Azar2013minimax}, for the plug-in policy
-\cite{AgarwalKakadeYang2020} and, over the whole range of accuracies, for a perturbed version of it
-\cite{Li2024breaking}. Synchronous
-$Q$-learning with the same samples needs and attains, up to logarithmic factors, the order
-$\abs\Sp\abs\Ac(1-\gamma)^{-4}\varepsilon^{-2}$ \cite{Li2024qlearning}; rates for polynomial step sizes are in
-\cite{EvenDarMansour2001}.
+simulation lemma \cite[Lemma~4.28]{FF}, (b) has no factor $\abs\Sp$ per pair, since only the fixed function
+$V^*$ is integrated; its total sample size for accuracy $\varepsilon$ is of order
+$\abs\Sp\abs\Ac(1-\gamma)^{-4}\varepsilon^{-2}$ up to the logarithm. Variance-sensitive arguments give the
+minimax order $\abs\Sp\abs\Ac(1-\gamma)^{-3}\varepsilon^{-2}$, up to logarithmic factors, for $Q^*$
+\cite{Azar2013minimax}, for the plug-in policy \cite{AgarwalKakadeYang2020} and, for all accuracies, for a
+perturbed version of it \cite{Li2024breaking}; synchronous $Q$-learning needs and attains the order
+$\abs\Sp\abs\Ac(1-\gamma)^{-4}\varepsilon^{-2}$ \cite{Li2024qlearning}, and rates for polynomial step sizes are
+in \cite{EvenDarMansour2001}.
 
 \Para{Plug-in planning.} The empirical model is estimated from $N$ samples per pair, solved exactly, and its
 greedy policy is returned.
@@ -1200,92 +1114,57 @@ $\hat\pi^*(s)\leftarrow{}$The first maximizer of $a\mapsto\hat Q^*(s,a)$, for ev
 \Return $\hat\pi^*$ $\square$\;
 \end{algorithm}
 
-Policy iteration ends after finitely many steps with the exact optimal values of the empirical MDP, and
-Theorem~\ref{thm:polexp:generative} is the guarantee of the algorithm.
+Policy iteration ends after finitely many steps with the exact optimal values of the empirical MDP;
+Theorem~\ref{thm:polexp:generative} is the guarantee.
 
 \Para{\thesection.15. Exploration in Markov decision processes.} When lenses move a state, as for the
-walker of Section~\ref{sec:walk}, the cost of exploration is the number of steps at which the policy is not
-$\varepsilon$-optimal (PAC bounds) or the regret. We record known results with their hypotheses, without proof and
-with the constants of the cited papers; $\tilde O$ hides logarithmic factors. In a finite MDP, E$^3$ \cite{KearnsSingh2002} and R-max
-\cite{BrafmanTennenholtz2001} attain near-optimal return with probability at least $1-\delta$ after a time
-polynomial in the size of the MDP, $1/\varepsilon$, $1/\delta$ and the horizon or the mixing time. In a communicating MDP of diameter $D$, the largest over ordered pairs of distinct states
-of the least expected time in which some policy travels from the first to the second, the regret of UCRL2
-against the optimal average reward is, with probability at least $1-\delta$, at most
-$34D\abs\Sp\sqrt{\abs\Ac T\log(T/\delta)}$ for all $T>1$; and for every algorithm, all $\abs\Sp,\abs\Ac\ge10$,
-$D\ge20\log_{\abs\Ac}\abs\Sp$ and $T\ge D\abs\Sp\abs\Ac$, some MDP with these parameters forces an expected regret of
-at least $0.015\sqrt{D\abs\Sp\abs\Ac T}$ \cite{Jaksch2010}. In episodic MDPs with horizon $\Hor$, $\Epi$
-episodes and $T=\Epi\Hor$ steps, optimistic value iteration with Bernstein-type bonuses has regret
-$\tilde O(\sqrt{\Hor\abs\Sp\abs\Ac T}+\Hor^2\abs\Sp^2\abs\Ac+\Hor\sqrt T)$, which is of the order $\sqrt{\Hor\abs\Sp\abs\Ac T}$ of the
-lower bound when $T\ge\Hor^3\abs\Sp^3\abs\Ac$ and $\abs\Sp\abs\Ac\ge\Hor$ \cite{Azar2017regret}; $Q$-learning with
-Hoeffding-type bonuses has regret $O(\sqrt{\Hor^4\abs\Sp\abs\Ac T\iota})$ with high probability, $\iota$ being a
-logarithmic factor \cite{Jin2018qlearning}; with stage-dependent transitions the regret over $\Epi$ episodes is
-$\Omega(\sqrt{\Hor^3\abs\Sp\abs\Ac\Epi})$, and the identification of an $\varepsilon$-optimal policy with confidence
-$1-\delta$ takes $\Omega(\Hor^3\abs\Sp\abs\Ac\varepsilon^{-2}\ln(1/\delta))$ episodes \cite{Domingues2021}. Posterior sampling
-for reinforcement learning, Algorithm~\ref{alg:polexp:ts} with MDPs as worlds and policies as lenses
-resampled at the start of each episode, has in finite episodic MDPs with episodes of length $\Hor$ the Bayesian
-regret $O(\Hor\abs\Sp\sqrt{\abs\Ac T\ln(\abs\Sp\abs\Ac T)})$ \cite{Osband2013psrl}.
-
-In an episodic linear MDP,
-$P_h(\cdot\mid s,a)=\ip{\phi(s,a)}{\mu_h(\cdot)}$ and $r_h(s,a)=\ip{\phi(s,a)}{\theta_h}$ at every step $h\le\Hor$, for a
-known feature map $\phi$ into $\R^{\Fdim}$, optimistic least-squares value iteration has regret
-$\tilde O(\sqrt{\Fdim^3\Hor^3T})$, free of $\abs\Sp$ and $\abs\Ac$ \cite{Jin2023linear}, and for these episodic
-time-inhomogeneous linear MDPs a refinement attains $\tilde O(\Fdim\sqrt{\Hor^3\Epi})=\tilde O(\Hor\Fdim\sqrt T)$, which
-matches the lower bound $\Omega(\Hor\Fdim\sqrt T)$ up to logarithmic factors \cite{He2023linear}; for linear mixture
-MDPs, $P=\sum_{i\le\Fdim}\theta_iP_i$ with known kernels $P_i$, the regret is $\tilde O(\Fdim\Hor\sqrt T)$, with a
-matching lower bound \cite{Zhou2021mixture}. For general classes the eluder dimension controls the regret of
-optimistic algorithms \cite{RussoVanRoy2013} and the Bayesian regret of posterior sampling
-\cite{RussoVanRoy2014}; a low Bellman rank gives a number of trajectories polynomial in the rank, $\abs\Ac$,
-$\Hor$, $1/\varepsilon$ and $\ln(\abs{\mathcal G}/\delta)$ for a finite realizable class $\mathcal G$
-\cite{Jiang2017bellman}; the Bellman--eluder dimension, which covers tabular and linear MDPs and the cases of
-low Bellman rank or low eluder dimension, gives sample complexities polynomial in it, in $\Hor$, in $1/\varepsilon$
-and in the logarithm of the size of the class, independent of $\abs\Sp$ and $\abs\Ac$
-\cite{Jin2021bellmaneluder}; and the decision--estimation coefficient bounds the minimax regret of interactive
-decision making from below and, through the estimation-to-decisions principle, from above up to an
-estimation term \cite{Foster2021dec,FosterGolowichHan2023}. Realizability alone does not suffice: if only
-$Q^*$ is linear in known $\Fdim$-dimensional features, then even with a generative model a near-optimal policy
-needs $e^{\Omega(\Fdim)}$ queries in the discounted case and $\min\{e^{\Omega(\Fdim)},\Omega(2^{\Hor})\}$ queries for horizon
-$\Hor$ \cite{Weisz2021}; an approximation of $Q^*$ by such linear functions with uniform error of order
-$\sqrt{\Hor/\Fdim}$ does not suffice for sample-efficient learning either \cite{Du2020representation}; and online
-learning remains exponentially hard when, in addition, the suboptimality gap is bounded below by a constant
-\cite{Wang2021lowerbound}.
-
-For a metric space of lenses with Lipschitz mean reward, covering and zooming dimensions govern the regret
-\cite{KleinbergSlivkinsUpfal2019}, and Proposition~\ref{prop:dims:lipbandit} proves a rate for lenses
-parametrized by $[0,1]^d$. Without noise, adaptivity gains little in the worst case: every deterministic
-search with $N$ evaluations has error at least $Lr_{N+1}$ on some $L$-Lipschitz objective, $r_k$ being the
-least covering radius of $k$ points, while a grid of $N$ points with covering radius $r_N$ has error at most
-$Lr_N$ \cite[Proposition~10.20]{FF}. For identifying the best lens with confidence $1-\delta$, a change of measure as in
-Lemma~\ref{lem:polexp:changemeasure} gives distribution-dependent lower bounds, and for two lenses with Gaussian or
-Bernoulli rewards refined bounds with matching algorithms hold in the fixed-confidence and fixed-budget
-settings \cite{Kaufmann2016}. For
-lenses independent under a product prior and geometrically discounted rewards, using at each time a lens of
-largest dynamic allocation index, computed from its own posterior, is Bayes-optimal \cite{Gittins1979}; a Bayes-optimal policy need not be omni-observant \cite[Remark~11.15(iii)]{FF}.
-
-Tabular $Q$-learning, $Q_{t+1}(s_t,a_t)=(1-\alpha_t)Q_t(s_t,a_t)+\alpha_t\bigl(r_t+\gamma\max_bQ_t(s_{t+1},b)\bigr)$ with
-step sizes $\alpha_t=\alpha_t(s_t,a_t)$, needs exploration only in
-the weakest sense: in a finite MDP with bounded rewards, $Q_t\to Q^*$ almost surely if
-$\sum_t\alpha_t(s,a)=\infty$ and $\sum_t\alpha_t(s,a)^2<\infty$ for every pair, which forces infinitely many updates of
-every pair \cite{WatkinsDayan1992,JaakkolaJordanSingh1994,Tsitsiklis1994}; the last two derive it from
-convergence theorems for stochastic iterations whose mean operator contracts a weighted maximum norm,
-which in \cite{JaakkolaJordanSingh1994} also cover TD($\lambda$). The performance of deep
-$Q$-networks \cite{Mnih2015human} is reported, not implied by a theorem (Remark~\ref{rem:polexp:dqn}); the
-analysis of \cite{Fan2020} concerns fitted $Q$-iteration over sparse ReLU networks with independent samples,
+walker of Section~\ref{sec:walk}, exploration costs the steps at which the policy is not
+$\varepsilon$-optimal or the regret. We record known results without proof, under the hypotheses of the
+cited papers; $\tilde O$ hides logarithmic factors. In a finite MDP, E$^3$ \cite{KearnsSingh2002} and R-max
+\cite{BrafmanTennenholtz2001} are near-optimal with probability at least $1-\delta$ after a time polynomial in
+the size of the MDP, $1/\varepsilon$, $1/\delta$ and the horizon or the mixing time. In a communicating MDP of
+diameter $D$, UCRL2 has regret $O(D\abs\Sp\sqrt{\abs\Ac T\log(T/\delta)})$ with probability $1-\delta$, and, for
+$T\ge D\abs\Sp\abs\Ac$ and under conditions on $\abs\Sp$, $\abs\Ac$ and $D$, every algorithm has regret
+$\Omega(\sqrt{D\abs\Sp\abs\Ac T})$ on some such MDP \cite{Jaksch2010}. In episodic MDPs with horizon $\Hor$ and
+$T$ steps, optimistic value iteration attains the order $\sqrt{\Hor\abs\Sp\abs\Ac T}$ of the lower bound, up to
+logarithms, when $T\ge\Hor^3\abs\Sp^3\abs\Ac$ and $\abs\Sp\abs\Ac\ge\Hor$ \cite{Azar2017regret}; optimistic
+$Q$-learning has regret $\tilde O(\sqrt{\Hor^4\abs\Sp\abs\Ac T})$ \cite{Jin2018qlearning}; lower bounds for
+stage-dependent transitions are in \cite{Domingues2021}; and posterior sampling, Algorithm~\ref{alg:polexp:ts}
+with MDPs as worlds and policies as lenses resampled at each episode, has Bayesian regret
+$\tilde O(\Hor\abs\Sp\sqrt{\abs\Ac T})$ \cite{Osband2013psrl}. With known features in $\R^{\Fdim}$ the regret is free
+of $\abs\Sp$ and $\abs\Ac$: $\tilde O(\sqrt{\Fdim^3\Hor^3T})$ for linear MDPs \cite{Jin2023linear}, refined to the
+order $\tilde O(\Hor\Fdim\sqrt T)$ of the lower bound \cite{He2023linear}, and $\tilde O(\Fdim\Hor\sqrt T)$ with a
+matching lower bound for linear mixture MDPs \cite{Zhou2021mixture}. For general classes, the eluder dimension
+\cite{RussoVanRoy2013,RussoVanRoy2014}, the Bellman rank \cite{Jiang2017bellman}, the Bellman--eluder
+dimension \cite{Jin2021bellmaneluder} and the decision--estimation coefficient
+\cite{Foster2021dec,FosterGolowichHan2023} control the regret or the sample complexity; but if only $Q^*$ is
+linear in known features, a near-optimal policy needs $e^{\Omega(\Fdim)}$ queries even of a generative model
+\cite{Weisz2021}, approximate linearity with error of order $\sqrt{\Hor/\Fdim}$ does not suffice either
+\cite{Du2020representation}, and a constant suboptimality gap does not remove the exponential hardness of
+online learning \cite{Wang2021lowerbound}. For Lipschitz lenses on a metric space, covering and zooming
+dimensions govern the regret \cite{KleinbergSlivkinsUpfal2019} (Proposition~\ref{prop:dims:lipbandit}), and
+without noise adaptivity gains at most one evaluation over a grid in the worst case
+\cite[Proposition~10.20]{FF}; identifying the best lens has change-of-measure lower bounds, with matching
+algorithms for two Gaussian or Bernoulli lenses \cite{Kaufmann2016}; for lenses independent under a product
+prior and geometric discounting, the index policy of \cite{Gittins1979} is Bayes-optimal, but a Bayes-optimal
+policy need not be omni-observant \cite[Remark~11.15(iii)]{FF}. Tabular $Q$-learning converges almost surely under the conditions of Remark~\ref{rem:polexp:onpolicy}
+\cite{WatkinsDayan1992,JaakkolaJordanSingh1994,Tsitsiklis1994}, which need exploration only in the weakest
+sense; the performance of deep $Q$-networks \cite{Mnih2015human} is reported, not implied by a
+theorem, and \cite{Fan2020} analyzes fitted $Q$-iteration over sparse ReLU networks with independent samples,
 under a closure hypothesis on the Bellman operator and a concentrability coefficient.
 
-\Para{Deep policy optimization and deep exploration.} Actor--critic methods and PPO \cite{Schulman2017}
-with deep actor and critic are reported to perform well on control benchmarks, which no theorem implies
-(Remark~\ref{rem:polexp:ppostatus}); the global convergence results for neural policy gradients
-\cite{Wang2020neuralpg}, neural PPO \cite{Liu2019neuralppo} and neural TD \cite{Cai2024neural} hold for
-overparametrized networks near their linearizations at initialization. Soft actor--critic \cite{Haarnoja2018sac}, an off-policy method for the entropy-regularized
-objective, rests on soft policy iteration, which for finitely many actions converges to a policy with the
-largest soft action values in the class considered; over all policies the soft optimum at
-temperature $\tau$ is the Gibbs policy of the soft Bellman operator, and its unregularized value is
-within $\tau\ln\abs\Ac/(1-\gamma)$ of the optimum (Theorem~\ref{thm:walk:soft}). Posterior sampling with deep networks needs an approximate posterior, for instance an
-ensemble of networks trained on resampled data, each with a fixed random prior network added
-\cite{Osband2018prior}, or randomized least-squares value iteration, which fits value functions to randomly
-perturbed data and explores in depth with linear and neural function classes
-\cite{Osband2016rlsvi,Osband2019deep}. The guarantee of posterior sampling persists up to the distance
-of an approximation from the posterior law of the optimal lens.
+\Para{Deep policy optimization and deep exploration.} PPO \cite{Schulman2017} and actor--critic methods
+with deep networks are reported to perform well on control benchmarks, which no theorem implies
+(Remark~\ref{rem:polexp:ppostatus}); global convergence for neural policy gradients \cite{Wang2020neuralpg},
+neural PPO \cite{Liu2019neuralppo} and neural TD \cite{Cai2024neural} holds for overparametrized networks near
+their linearizations. Soft actor--critic \cite{Haarnoja2018sac} rests on soft policy iteration, which
+converges for finitely many actions; the soft optimum at temperature $\tau$ is the Gibbs policy of the soft
+Bellman operator, whose unregularized value is within $\tau\ln\abs\Ac/(1-\gamma)$ of the optimum
+(Theorem~\ref{thm:walk:soft}). Posterior sampling
+with deep networks needs an approximate posterior, such as an ensemble trained on resampled data with fixed
+random prior networks \cite{Osband2018prior} or randomized least-squares value iteration
+\cite{Osband2016rlsvi,Osband2019deep}; the guarantee persists up to the distance of the approximation from the
+posterior law of the optimal lens.
 
 \begin{proposition}[Approximate posterior sampling]\label{prop:polexp:approxts}
 In the setting of Definition~\ref{def:polexp:inforatio} let $\Lambda$ have $K$ elements, let $e_t\in[0,1]$, and
@@ -1297,27 +1176,23 @@ $\BReg_T\le(\frac12KT(H(\alpha_1)+E_T\ln K))^{1/2}+E_T$ for every $T\in\N$.
 \begin{proof}
 Write $q_t:=\pi_t(\cdot\mid h_{<t})$ and $g_t(a):=\sum_i\alpha_t(i)\KL(\xi^i_{t,a}\Vert\xi_{t,a})$, so that
 $I_t=\sum_aq_t(a)g_t(a)$, and let $\Delta^\alpha_t:=\sum_a\alpha_t(a)(m^a_t(a)-m_t(a))$ and
-$I^\alpha_t:=\sum_a\alpha_t(a)g_t(a)$ be the quantities of posterior sampling. The first step of the proof of
-Proposition~\ref{prop:polexp:tsratio} holds for every policy and gives
-$\Delta_t=\sum_i\alpha_t(i)m^i_t(i)-\sum_aq_t(a)m_t(a)=\Delta^\alpha_t+\sum_a(\alpha_t(a)-q_t(a))m_t(a)\le\Delta^\alpha_t+e_t$,
-as $m_t(a)\in[0,1]$; its remaining steps use only the posterior and give $(\Delta^\alpha_t)^2\le\frac K2I^\alpha_t$.
-Since $\xi_{t,a}=\sum_i\alpha_t(i)\xi^i_{t,a}$, \cite[Corollary~1.30]{FF} gives
-$\KL(\xi^i_{t,a}\Vert\xi_{t,a})\le\ln(1/\alpha_t(i))$, so that $g_t(a)\le H(\alpha_t)\le\ln K$ and
-$I^\alpha_t\le I_t+e_t\ln K$. Hence $\BReg_T=\E^\pi\sum_{t\le T}\Delta_t\le\E^\pi\sum_{t\le T}(\frac K2(I_t+e_t\ln K))^{1/2}+E_T$,
-and the Cauchy--Schwarz inequality with Theorem~\ref{thm:polexp:inforatio}(a) bounds the sum by
-$(\frac K2T(H(\alpha_1)+E_T\ln K))^{1/2}$.
+$I^\alpha_t:=\sum_a\alpha_t(a)g_t(a)$. The first step of the proof of Proposition~\ref{prop:polexp:tsratio}
+holds for every policy and gives $\Delta_t=\Delta^\alpha_t+\sum_a(\alpha_t(a)-q_t(a))m_t(a)\le\Delta^\alpha_t+e_t$, as
+$m_t(a)\in[0,1]$; its remaining steps give $(\Delta^\alpha_t)^2\le\frac K2I^\alpha_t$. By \cite[Corollary~1.30]{FF}
+for $\xi_{t,a}=\sum_i\alpha_t(i)\xi^i_{t,a}$, $g_t(a)\le H(\alpha_t)\le\ln K$, so $I^\alpha_t\le I_t+e_t\ln K$. Hence
+$\BReg_T\le\E^\pi\sum_{t\le T}(\frac K2(I_t+e_t\ln K))^{1/2}+E_T$, and the Cauchy--Schwarz inequality with
+Theorem~\ref{thm:polexp:inforatio}(a) bounds the sum by $(\frac K2T(H(\alpha_1)+E_T\ln K))^{1/2}$.
 \end{proof}
 
 For $e_t=t^{-2}$, $E_T\le\pi^2/6$ and the bound keeps the order $\sqrt T$; for constant $e_t>0$ it grows
-linearly in $T$, and the proposition does not bound $e_t$ for the cited approximations. Exploration bonuses from pseudo-counts of a density model \cite{Bellemare2016unifying},
-or from the error of a network trained to predict the output of a fixed random network \cite{Burda2018rnd}, carry the
-bonuses of the tabular algorithms over to deep networks; their reported gains on hard-exploration Atari
-games are empirical findings.
+linearly, and the proposition does not bound $e_t$ for the cited approximations. Exploration bonuses from
+pseudo-counts \cite{Bellemare2016unifying} or from the error in predicting a fixed random network
+\cite{Burda2018rnd} carry tabular bonuses to deep networks, with empirical gains on hard-exploration Atari
+games.
 
-\Para{\thesection.16. When is exploration complete?} A detected circularity is no criterion of completion
-(Remark~\ref{rem:polexp:circularity}). The information gain provides one, the completion criterion of
-\cite[Corollary~11.20]{FF}, which bounds the expected number of informative steps of a policy that explores
-when informative; we bound the loss of stopping exploration once the criterion holds.
+\Para{\thesection.16. Completion of exploration.} A detected circularity is no criterion of completion
+(Remark~\ref{rem:polexp:circularity}); the information gain gives one, the completion criterion of
+\cite[Corollary~11.20]{FF}, and we bound the loss of stopping exploration once it holds.
 In~\thesection.16, $\Mc$ is a countable class of static worlds on a finite or countable lens set $\Lambda$, with
 reward function $\rho$ and prior $w$, $w_\nu>0$, as in Definition~\ref{def:polexp:inforatio} except that optimal
 lenses need not exist; $\pi$ is a policy, $w_t$, $\xi_{t,\lambda}$ and $m_t(\lambda)$ are as there,
@@ -1359,20 +1234,14 @@ $\rho(\lambda,\cdot)$ with values in $[0,1]$ gives $\abs{R_\mu(\lambda)-m_t(\lam
 $R_\mu(\lambda)\le m_t(\lambda)+\beta_t\le m_t(\hat\lambda)+\varepsilon+\beta_t\le R_\mu(\hat\lambda)+\varepsilon+2\beta_t$, and the supremum over
 $\lambda$ gives (a), since $2\beta_t=(2S_t/w_t(\mu))^{1/2}$.
 
-(b) By \cite[Lemma~11.12(ii)]{FF}, $Z_t:=w_t(\mu)/w(\mu)$ is a version of the density of $\Prob^\pi_\mu$ with
-respect to $\Prob^\pi_\xi$ on $\Fc_{t-1}$, so that $\E^\pi_\mu f=\E^\pi_\xi[Z_tf]$ for nonnegative
-$\Fc_{t-1}$-measurable $f$; with $f=\ind_G\ind\{Z_t>0\}/Z_t$ for $G\in\Fc_{t-1}$ this gives
-$\E^\pi_\mu[X_t\ind_G]=\Prob^\pi_\xi(G\cap\{Z_t>0\})\le1$. The event $\{Z_t=0\}$ lies in $\Fc_{t-1}\subseteq\Fc_t$, and its
-$\Prob^\pi_\mu$-probability is both $\E^\pi_\xi[Z_t\ind\{Z_t=0\}]=0$ and $\E^\pi_\xi[Z_{t+1}\ind\{Z_t=0\}]$; hence
-$\{Z_{t+1}>0\}\subseteq\{Z_t>0\}$ up to a $\Prob^\pi_\xi$-null set, and for $G\in\Fc_{t-1}$,
-$\E^\pi_\mu[X_{t+1}\ind_G]=\Prob^\pi_\xi(G\cap\{Z_{t+1}>0\})\le\Prob^\pi_\xi(G\cap\{Z_t>0\})=\E^\pi_\mu[X_t\ind_G]$, the
-supermartingale property; $X_1=1$ as $w_1=w$. For a stopping time $\sigma$ and $N\in\N$,
-$X_{\sigma\wedge N}=X_1+\sum_{s<N}\ind\{\sigma>s\}(X_{s+1}-X_s)$ with $\{\sigma>s\}\in\Fc_{s-1}$, so that
-$\E^\pi_\mu X_{\sigma\wedge N}\le1$ (optional stopping), and Fatou's lemma as $N\to\infty$ gives
-$\E^\pi_\mu[X_\sigma\ind\{\sigma<\infty\}]\le1$, the last claim. For $c>0$ and $\sigma_c:=\inf\{t\colon X_t\ge c\}$,
-$X_{\sigma_c\wedge N}\ge c\ind\{\sigma_c\le N\}$ gives $\Prob^\pi_\mu(\sigma_c<\infty)\le1/c$, which is Ville's maximal
-inequality. Up to a null set, $\{\inf_tw_t(\mu)\le\delta w(\mu)\}=\{\sup_tX_t\ge1/\delta\}$, which is contained in
-$\{\sigma_c<\infty\}$ for every $c<1/\delta$; its probability is therefore at most $\delta$.
+(b) The first step of the proof of Theorem~\ref{thm:omni:threshold} uses only \cite[Lemma~11.12(ii)]{FF},
+holds for every policy, and shows that $1/Y_t$, $Y_t:=w_t(\mu)/w(\mu)$, which equals $X_t$
+$\Prob^\pi_\mu$-almost surely, is a nonnegative supermartingale with respect to $(\Fc_{t-1})$ under
+$\Prob^\pi_\mu$, that it equals $1$ at $t=1$, and that $\Prob^\pi_\mu(w_t(\mu)\le c$ for some $t)\le c/w(\mu)$ for
+every $c>0$ (Ville's maximal inequality); letting $c\downarrow\delta w(\mu)$ gives $\Prob^\pi_\mu(\inf_tw_t(\mu)\le\delta w(\mu))\le\delta$. For a
+stopping time $\sigma$ and $N\in\N$, $X_{\sigma\wedge N}=X_1+\sum_{s<N}\ind\{\sigma>s\}(X_{s+1}-X_s)$ with
+$\{\sigma>s\}\in\Fc_{s-1}$, so that $\E^\pi_\mu X_{\sigma\wedge N}\le1$, and Fatou's lemma as $N\to\infty$ gives
+$\E^\pi_\mu[X_\sigma\ind\{\sigma<\infty\}]\le1$, the last claim.
 
 (c) Apply (a) on the event $\{\inf_tw_t(\mu)>\delta w(\mu)\}$, of probability $\ge1-\delta$ by (b).
 
@@ -1411,105 +1280,95 @@ $\hat\lambda\leftarrow{}$The first lens that is $\varepsilon$-greedy for $\xi_t$
 \Return $(\lambda_s)_{s\ge1}$ $\square$\;
 \end{algorithm}
 
-Proposition~\ref{prop:polexp:commit}(d) is the guarantee of the algorithm.
-
-\begin{example}[The weight of the true world cannot be dropped]\label{ex:polexp:needle}
-Let $\Mc=\{\nu^1,\dots,\nu^K\}$ with uniform prior, where in $\nu^\theta$ lens $\theta$ shows $1$ and every other lens
-shows $0$, and the reward is the observation. Then $\xi_{1,\lambda}=\Bern(1/K)$ and $\IG_1(\lambda)=H(\Bern(1/K))$
-for every lens, every lens is $0$-greedy for $\xi_1$, and the first one has regret $1$ with Bayesian probability
-$1-1/K$. As $H(\Bern(1/K))\to0$, no bound in terms of $\eta$ alone holds; the bound $(2KH(\Bern(1/K)))^{1/2}$ of
-Proposition~\ref{prop:polexp:commit}(a), $5.44$ for $K=10^6$, carries the factor $w_1(\mu)^{-1/2}=K^{1/2}$.
-\end{example}
+Proposition~\ref{prop:polexp:commit}(d) is the guarantee of the algorithm. The weight of the true world
+cannot be dropped: if in the world $\nu^\theta$, $\theta\le K$, lens $\theta$ shows $1$ and every other lens $0$,
+with uniform prior and the observation as reward, then $\IG_1(\lambda)=H(\Bern(1/K))\to0$ for every lens,
+every lens is $0$-greedy for $\xi_1$, and the first has regret $1$ with Bayesian probability $1-1/K$; the
+bound $(2KH(\Bern(1/K)))^{1/2}$ of Proposition~\ref{prop:polexp:commit}(a), $5.44$ for $K=10^6$, carries the
+factor $w_1(\mu)^{-1/2}=K^{1/2}$.
 
 \begin{remark}[Precision of {\cite[pp.~8, 9]{FP}}]\label{rem:polexp:completion}
-The reason given for deploying an agent, \emph{``the agent's necessity follows the unobservability of one dataspace in
-its completion''}~\cite[p.~8]{FP}, becomes measurable in the static lens model: no single lens determines
-the world, and for the purpose of reward the necessity ends when no lens is informative beyond $\eta$, the
-loss from then on being bounded by Proposition~\ref{prop:polexp:commit}(c).
-To the question \emph{``Would observation over a setting in
-its completion be necessary in some situations due to a traveler's restriction?''}~\cite[p.~9]{FP}
-Proposition~\ref{prop:polexp:commit}(a) answers, for reward, that complete observation is not necessary, as worlds that differ only on lenses of
-small information gain may remain unresolved; for learning a target through a restricted set of lenses,
-\cite[Proposition~11.24]{FF} answers that this is possible exactly when the target is identifiable through
-that set. The committed policy need not be omni-observant: if two worlds of prior weights $1-p$ and $p$,
-$p\in(0,1)$, agree on a lens $\lambda'$, first in the enumeration, that shows a fixed point with reward $1$, and
-differ only on a lens $\lambda''$ of reward $0$ that shows $0$ in the first world and $1$ in the second, then
-$S_1=\IG_1(\lambda'')=H(\Bern(p))$, and for $H(\Bern(p))\le\eta$ the algorithm commits to $\lambda'$ at time $1$, the posterior never
-changes, and the predictive law of $\lambda''$ stays at total variation $p$ or $1-p$ from the truth. Exploration at infinitely many times, as in \cite[Theorem~11.22, Proposition~11.50]{FF} and
-Theorem~\ref{thm:omni:threshold}, preserves omni-observance.
+The reason given for deploying an agent, \emph{``the agent's necessity follows the unobservability of one
+dataspace in its completion''}~\cite[p.~8]{FP}, becomes measurable in the static lens model: no single lens
+determines the world, and for reward the necessity ends when no lens is informative beyond $\eta$, the loss
+from then on being bounded by Proposition~\ref{prop:polexp:commit}(c). To the question \emph{``Would
+observation over a setting in its completion be necessary in some situations due to a traveler's
+restriction?''}~\cite[p.~9]{FP} Proposition~\ref{prop:polexp:commit}(a) answers, for reward, that it is not, as
+worlds that differ only on lenses of small information gain may remain unresolved; for learning a target
+through a restricted set of lenses, \cite[Proposition~11.24]{FF} answers that this is possible exactly when the
+target is identifiable through that set. The committed policy need not be omni-observant: if two worlds
+of prior weights $p$ and $1-p$, $H(\Bern(p))\le\eta$, differ only on a lens of reward $0$, and a lens first in
+the enumeration has reward $1$ and a fixed observation in both, the algorithm commits to the latter at
+time $1$ and never learns the law of the former; exploration at infinitely many times, as in
+\cite[Theorem~11.22, Proposition~11.50]{FF} and Theorem~\ref{thm:omni:threshold}, preserves
+omni-observance.
 \end{remark}
 
 \begin{remark}[Precision of {\cite[p.~15]{FP}}]\label{rem:polexp:tradeoff}
 The step \emph{``Gain in sum of existing trade-offs by lowering movement capacity for higher observation
-capacity''}~\cite[p.~15]{FP} describes a gain that holds under conditions, as \cite[Proposition~4.47]{FF}
-shows for the detection of a target on a cycle: movement capacity beyond the sweep width, twice the
-observation range plus one, is wasted, and exchanging it for observation capacity gains strictly, while in
-the balanced regime the exchange of one unit of movement for one unit of range gains, for many sites, if
-$\gamma<\frac23$ and loses if $\gamma>\frac23$. With known lens laws, actions whose movement and observation costs
-are bounded in discounted sum by $k$ feasible budgets form a constrained decision problem with one state,
-which has an optimal stationary policy randomizing over at most $k+1$ actions (Theorem~\ref{thm:walk:cmdp}):
-the budgets, not the capacities alone, decide the trade-off. The step
-\emph{``User-defined travel for observation beyond the plain''}~\cite[p.~15]{FP} is an exploration schedule
-fixed by the user; Algorithm~\ref{alg:polexp:commit} stops exploring once no information gain exceeds
-$\eta$.
+capacity''}~\cite[p.~15]{FP} describes a gain under conditions, as \cite[Proposition~4.47]{FF} shows for
+detecting a target on a cycle: movement capacity beyond the sweep width, twice the observation range plus
+one, is wasted, and exchanging it for observation capacity gains strictly, while in the balanced regime
+exchanging one unit of movement for one of range gains, for many sites, if $\gamma<\frac23$ and loses if
+$\gamma>\frac23$. With known lens laws and finitely many actions, $k$ feasible budgets on the discounted
+movement and observation costs give a constrained decision problem with one state, which has an optimal
+stationary policy randomizing over at most $k+1$ actions (Theorem~\ref{thm:walk:cmdp}): the budgets, not the
+capacities alone, decide. The step \emph{``User-defined travel for observation beyond the
+plain''}~\cite[p.~15]{FP} is an exploration schedule fixed by the user; Algorithm~\ref{alg:polexp:commit}
+stops exploring once no information gain exceeds $\eta$.
 \end{remark}
 
 \Para{Contribution to the OAGSI plan.} A lens-selection policy of \cite[Definition~11.10]{FF} with a fixed
-motor component is a policy over $\Lambda$. Theorem~\ref{thm:polexp:npg}, with $\ln\abs{\Lambda\times\mathcal U}$ in place of $\ln\abs\Ac$ for finite sets of
-lenses and motor actions, is the rate of the exploitation part of an agent with a known model whose actions
-move a state, as for the budgeted walker of \cite[Definition~4.45]{FF}. Theorem~\ref{thm:polexp:inforatio} and
-Proposition~\ref{prop:polexp:tsratio} are the engines of Route~B (posterior sampling) in
-Theorems~\ref{thm:omni:ts} and~\ref{thm:omni:tsrate} and of Route~C (information-directed exploration) in
-Corollary~\ref{cor:omni:ids}; interleaved schedules use part (b) of the theorem, and
-Proposition~\ref{prop:polexp:approxts} prices an approximate posterior. The decomposition of the regret in the proof of Proposition~\ref{prop:polexp:tsratio}, with the
-Hellinger distance in place of the divergence, underlies the Bayesian decision--estimation bound of Route~F
+motor component is a policy over $\Lambda$; Theorem~\ref{thm:polexp:npg}, with $\ln\abs{\Lambda\times\mathcal U}$ in
+place of $\ln\abs\Ac$ for finite sets of lenses and motor actions, is the rate of the exploitation part of an
+agent with a known model whose actions move a state, as for the budgeted walker of
+\cite[Definition~4.45]{FF}. Theorem~\ref{thm:polexp:inforatio} and Proposition~\ref{prop:polexp:tsratio} are the
+engines of Route~B (posterior sampling) in Theorems~\ref{thm:omni:ts} and~\ref{thm:omni:tsrate} and of Route~C
+(information-directed exploration) in Corollary~\ref{cor:omni:ids}, part (b) of the theorem serving
+interleaved schedules and Proposition~\ref{prop:polexp:approxts} pricing an approximate posterior; the
+decomposition in the proof of Proposition~\ref{prop:polexp:tsratio}, with the Hellinger distance in place of
+the divergence, underlies the Bayesian decision--estimation bound of Route~F
 (Proposition~\ref{prop:omni:dects}). Proposition~\ref{prop:polexp:commit} turns the information-gain threshold
 of \cite[Proposition~11.50]{FF} into a regret guarantee, the weight of the true world entering through
-Ville's inequality; Lemma~\ref{lem:polexp:changemeasure} and Theorem~\ref{thm:polexp:minimax} give the lower
-bounds that Route~C matches; and Proposition~\ref{prop:polexp:semibandit} is the decomposition that Route~H
-uses for observers with a product prior and percepts independent given the world. None of these results
-settles the existence of OAGSI policies \cite[Problem~11.48]{FF} or the minimax rates of
-\cite[Problem~11.53]{FF}.
+Ville's inequality. Lemma~\ref{lem:polexp:changemeasure} and Theorem~\ref{thm:polexp:minimax} give frequentist
+lower bounds for lens bandits, of order $\sqrt{(K-1)T}$ for Gaussian lenses; whether the Bayesian bounds of
+Routes~B and~C are of the minimax order is Problem~\ref{prob:omni:minimax}, where lower bounds in terms of
+$H(w)$ are not established. Proposition~\ref{prop:polexp:semibandit} is the decomposition of Route~H for
+observers with a product prior and percepts independent given the world. None of these results settles the
+existence of OAGSI policies \cite[Problem~11.48]{FF} or the minimax rates of \cite[Problem~11.53]{FF}.
 
 \Para{Variation over the count of data-nodes and high dimensionality.} (i) \emph{(R1).} For $n$ nodes with
-semi-bandit feedback and rewards $\rho_v\in[0,c_v]$, $\sum_vc_v\le1$, Proposition~\ref{prop:polexp:semibandit}(c) gives $\BReg_T\le\sum_vc_v\sqrt{\frac12K_vT\ln K_v}$,
-for $c_v=1/n$ and $K_v=K$ equal to $\sqrt{\frac12KT\ln K}$, against $\sqrt{\frac12K^nTn\ln K}$ for the joint lenses treated as one
-bandit; for joint actions $\Ac=\prod_v\Ac_v$ of a decision process, product policies have spurious local
-maxima already for $n=2$ (Proposition~\ref{prop:polexp:product}). (ii) \emph{(R2), (R3).} The bound
-$\sqrt{\frac12\bar KT\ln\bar K}$ of Proposition~\ref{prop:polexp:semibandit}(c) does not depend on $n$, and by part (d)
-it holds conditionally on a random count $n$ independent of the worlds, the percepts and the randomization. For the joint tabular softmax policy,
-Theorem~\ref{thm:polexp:npg} contains $\ln\abs\Ac=\sum_v\ln\abs{\Ac_v}$, which is linear in $n$ and divided by the
-step size, so that the rate is uniform in $n$ for step sizes proportional to $n$, while the number
-$\abs\Sp\prod_v\abs{\Ac_v}$ of parameters grows exponentially. (iii) \emph{(R4), (R5).} Nodes that arrive bring new
-arms. Let the lens set of a static world grow at times $1=\tau_0<\tau_1<\dots<\tau_m\le T$, deterministic or
-independent of the percepts and of the randomization of the policy, let Algorithm~\ref{alg:polexp:ucb} be restarted on the $K_e$ lenses available at
-each arrival, and measure the regret against the best lens available at each time. The algorithm does not
-use the horizon, and given the past the percepts of a static world are fresh draws, so
-Theorem~\ref{thm:polexp:ucb} applies on every epoch $[\tau_e,\tau_{e+1})$, $\tau_{m+1}:=T+1$, of length at least
-$K_e$, and $\E\Reg_T\le\sum_{e=0}^m(\sum_{i\colon\Delta^e_i>0}8\ln T/\Delta^e_i+(1+\pi^2/3)\sum_{j\le K_e}\Delta^e_j)$
-with the gaps $\Delta^e_i$ of the epoch, a shorter epoch contributing at most its length; and
-Proposition~\ref{prop:polexp:semibandit}(d) gives the term
-$c_v\sqrt{\frac12K_v(T-\tau_v)_+\ln K_v}$ for a node present after time $\tau_v$, the regret being measured
-against the nodes present. For countably many nodes ((R5)(a)) with $\sum_vc_v\le1$ and $\bar K:=\sup_vK_v<\infty$,
-Proposition~\ref{prop:polexp:semibandit}(e) gives $\BReg_T\le\sqrt{\frac12\bar KT\ln\bar K}$ again. For a countable set of lenses, for instance one lens of one of infinitely many nodes at a time,
-Theorem~\ref{thm:polexp:inforatio}(a),(c) gives $\BReg_T\le\sqrt{\bar\IR H(w)T}$, which involves $H(w)$ and $\bar\IR$
-but not the number of lenses, and Proposition~\ref{prop:polexp:commit}(d) needs no bound on the ratio. Without
-structure the number of lenses cannot be dispensed with: by Theorem~\ref{thm:polexp:minimax} with $K=T+1$
-Gaussian lenses some world forces regret at least $T/27$, and the bound $K/2$ of
-Proposition~\ref{prop:polexp:tsratio} is infinite for infinitely many lenses. (iv) \emph{(D1).} For node data
-with $d_v$ binary coordinates, $\Sp=\prod_v\{0,1\}^{d_v}$ has $2^{\sum_vd_v}$ elements, and
+semi-bandit feedback, Proposition~\ref{prop:polexp:semibandit}(c) gives $\BReg_T\le\sqrt{\frac12KT\ln K}$ for
+$c_v=1/n$ and $K_v=K$, against $\sqrt{\frac12K^nTn\ln K}$ for the joint lenses as one bandit; for joint actions of a decision process,
+product policies have spurious local maxima already for $n=2$ (Proposition~\ref{prop:polexp:product}).
+(ii) \emph{(R2), (R3).} The bound $\sqrt{\frac12\bar KT\ln\bar K}$ of Proposition~\ref{prop:polexp:semibandit}(c)
+does not depend on $n$ and, by part (d), holds conditionally on a random count $n$ independent of the worlds,
+the percepts and the randomization. By Proposition~\ref{prop:polexp:product}(b), for $\abs{\Ac_v}=k$ the rate of Theorem~\ref{thm:polexp:npg}
+for the joint tabular softmax policy is uniform in $n$ for step sizes proportional to $n$, while the number
+of parameters grows exponentially. (iii) \emph{(R4), (R5).} Nodes that arrive bring new arms: if the lens set of a static
+world grows at times that are deterministic or independent of the percepts and of the randomization,
+Algorithm~\ref{alg:polexp:ucb}, restarted at each arrival, has regret against the best available lens at
+most the sum of the bounds of Theorem~\ref{thm:polexp:ucb} over the epochs, since it does not use the horizon
+and the percepts of a static world are fresh draws given the past; an epoch shorter than its number of lenses
+contributes at most its length. Proposition~\ref{prop:polexp:semibandit}(d) covers nodes present after times
+$\tau_v$, the regret being measured against the nodes present, and part (e) countably many nodes
+((R5)(a)). For a countable
+set of lenses, for instance one lens of one of infinitely many nodes at a time,
+Theorem~\ref{thm:polexp:inforatio}(c) gives $\BReg_T\le\sqrt{\bar\IR H(w)T}$, free of the number of lenses, and
+Proposition~\ref{prop:polexp:commit}(d) needs no bound on the ratio. Without structure the number of lenses
+cannot be dispensed with: by Theorem~\ref{thm:polexp:minimax} with $K=T+1$ Gaussian lenses some world forces
+regret at least $T/27$, and the bound $K/2$ of Proposition~\ref{prop:polexp:tsratio} is infinite for infinitely
+many lenses. (iv) \emph{(D1).} For node data with $d_v$ binary coordinates, $\abs\Sp=2^{\sum_vd_v}$, and
 Theorem~\ref{thm:polexp:generative}(b) attains accuracy $\varepsilon$ with
-$N\ge\gamma^2\ln(2\abs\Sp\abs\Ac/\delta)/(2\varepsilon^2(1-\gamma)^4)$ samples per pair, in which the dimensions enter through
-$\ln\abs\Sp=(\sum_vd_v)\ln2$, while the number of pairs, and with it the total sample size, is exponential in
-$\sum_vd_v$; the cited bounds for linear MDPs replace $\abs\Sp$ by the feature dimension $\Fdim$. (v)
-\emph{(D2).} The score of the Gaussian policy has second moment $d_a/\varsigma^2$
-(Proposition~\ref{prop:polexp:gaussvar}), so that at fixed exploration noise the variance bound of the
-score-function estimator grows linearly in the action dimension $d_a$; for lenses whose mean rewards are
-linear in a $\Fdim$-dimensional parameter, the effective dimension $\Fdim$ takes the place of the number of
-lenses, in the ratio $\Fdim/2$ of posterior sampling \cite{RussoVanRoy2016} and in the bound of optimism of
-Theorem~\ref{thm:dims:oful}. (vi) \emph{(D3).} Theorem~\ref{thm:polexp:td}(a)--(c) holds for every closed subspace
-of $L^2(d)$ over a Polish state space, for instance the closure of $\{s\mapsto\ip{\phi(s)}\vartheta\colon\vartheta\in\Hc\}$
-for a measurable feature map $\phi$ into a separable Hilbert space $\Hc$ with $\int\norm\phi^2\dd d<\infty$, and its
-constants contain neither $\abs\Sp$ nor a dimension; Theorem~\ref{thm:polexp:inforatio} and
-Proposition~\ref{prop:polexp:commit} hold for arbitrary Polish observation spaces, of finite or infinite
-dimension, since their constants involve only $\bar\IR$, $H(w)$, $\eta$ and $w(\mu)$.
+$N\ge\gamma^2\ln(2\abs\Sp\abs\Ac/\delta)/(2\varepsilon^2(1-\gamma)^4)$ samples per pair, in which the dimensions enter
+through $\ln\abs\Sp=(\sum_vd_v)\ln2$, while the number of pairs, and with it the total sample size, is
+exponential in $\sum_vd_v$; the cited bounds for linear MDPs replace $\abs\Sp$ by $\Fdim$. (v) \emph{(D2).} The
+Gaussian score has second moment $d_a/\varsigma^2$ (Proposition~\ref{prop:polexp:gaussvar}), so that at fixed
+exploration noise the variance bound of the score-function estimator grows linearly in $d_a$; for lenses with
+mean rewards linear in a $\Fdim$-dimensional parameter, $\Fdim$ replaces the number of lenses, in the ratio
+$\Fdim/2$ of posterior sampling \cite{RussoVanRoy2016} and in Theorem~\ref{thm:dims:oful}. (vi) \emph{(D3).}
+Theorem~\ref{thm:polexp:td}(a)--(c) holds for every closed subspace of $L^2(\varpi)$ over a Polish state space,
+for instance the closure of $\{s\mapsto\ip{\phi(s)}\vartheta\colon\vartheta\in\Hc\}$ for a measurable $\phi$ into a
+separable Hilbert space $\Hc$ with $\int\norm\phi^2\dd\varpi<\infty$, with constants free of $\abs\Sp$ and of
+dimensions; the constants of Theorem~\ref{thm:polexp:inforatio} and Proposition~\ref{prop:polexp:commit}
+involve only $\bar\IR$, $H(w)$, $\eta$ and $w(\mu)$, for arbitrary Polish observation spaces.
