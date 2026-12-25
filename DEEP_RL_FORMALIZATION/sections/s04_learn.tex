@@ -1,0 +1,1610 @@
+\PartTitle{TRAINING AND GENERALIZATION}{GRADIENT METHODS, LAZY AND MEAN-FIELD REGIMES, CAPACITY, STABILITY AND INFORMATION}\label{sec:learn}
+
+\providecommand{\learnproj}{\operatorname{proj}}
+\providecommand{\learnPL}{c_{\mathrm{PL}}}
+\providecommand{\learnsc}{c_{\mathrm{sc}}}
+\providecommand{\learnb}{\mathfrak b}
+
+\Para{Correspondence with \FP.} Under the run-in heading \emph{``Pinpointing the problems in
+existing techniques in Machine Learning.''}~\cite[p.~4]{FP} \FP{} states the two hypotheses on
+which every guarantee of this section rests. The first concerns data:
+\emph{``Learning may occur online or offline, and the assumption of data availability is
+essential.''}~\cite[p.~4]{FP} The second concerns the class of predictors:
+\emph{``One has some preconception of the relation between target and relevant features, and
+these features have been selected beforehand therefore.''}~\cite[p.~4]{FP}, where
+\emph{``Any preconception may occur on the basis of premonition or established
+theory.''}~\cite[p.~4]{FP} On the side of the learner, \FP{} asks for an automation that
+\emph{``lays bears the possiblity of mathematical optimization over all of a neural-network's
+parameters, leaving no room for human intuition in tweaking hyperparameters''}~\cite[p.~2]{FP},
+and it lists the hyperparameters of training among those of its architecture:
+\emph{``CNNoptimization (hyperparameter in [\dots] for optimization, or training, optimal CNN
+for s.''}~\cite[p.~13]{FP}, \emph{``Examples Defintion Loss measure, hyperparameters in
+optimization algorithm (velocity, parameters).)''}~\cite[p.~13]{FP}, and, for the recurrent
+encoder, \emph{``RNNoptimization (hyperparameters in [\dots] for optimization optimal CNN-RNN for
+s.''}~\cite[p.~13]{FP}, where the omitted symbol is the cross-observing network $\CrossDL$ indexed
+by the state $s$ and the encounter $\Df$. The iterations stop by a rule: \emph{``iterate until threshold
+criterion or (near) guaranteed eventual convergence''}~\cite[p.~6]{FP}. The two-stage scheme of
+\cite[p.~4]{FP} passes from training to deployment through a test: \emph{``If the representation
+resulting from the initial Vision encounter succeeds in representing the property of interest, the
+encounter encoded by $\Df$ may be used for stage 2 deployment, in which case stage 1 would result in the
+representation $\Df$ for encounter $\Df$''}~\cite[p.~4]{FP}; since \FP{} writes $\Df$ both for the encounter
+and for its representation, we write $E(O)$ for the representation, as in
+\cite[Definition~2.18]{FF}. What can be learned depends on that representation: \emph{``Specification
+of $\Df$ is essential, and predictability, or computability, or learnability depends on this
+representation.''}~\cite[p.~5]{FP} A known constant of nature serves both as a check and as a saving:
+\emph{``Correctness check and efficiency consideration by fixing constant nature, such as constant
+Hubble's Law.''}~\cite[p.~2]{FP} The test of a trained component on data not used for its training is
+the held-out guarantee of Corollary~\ref{cor:learn:encoder}(b) and Remark~\ref{rem:learn:testing}; the
+dependence of learnability on the representation is Proposition~\ref{prop:learn:uninformative} together
+with the capacity bounds of \thesection.6, in which the representation fixes the class; and the saving
+by a known constant is the reduction of the parameter count $\Params$ in \thesection.6. The
+target of learning is named in \emph{``Representing any target, or feature, or environment (One).
+Many problems in conventional machine learning seek to learn for predictability, or
+explainability.''}~\cite[p.~4]{FP}, and the limits of a feature in \emph{``One may not observe
+much latency in a defined numeric feature that does not in the least represent $\Df$, the
+encounter of interest.''}~\cite[p.~4]{FP} Four works of the bibliography of \FP{} belong here:
+\emph{``On quantum backpropagation, information reuse, and cheating measurement
+collapse''}~\cite[p.~29]{FP}, that is \cite{Abbas2023}; \emph{``The Backpropagation algorithm for
+a math student''}~\cite[p.~29]{FP}, that is \cite{Damadi2023}; \emph{``Backpropagation through the
+Void: Optimizing control variates for black-box gradient estimation''}~\cite[p.~30]{FP}, that is
+\cite{Grathwohl2018}; and \emph{``Online Learning: A Comprehensive Survey''}~\cite[p.~30]{FP},
+that is \cite{Hoi2021}. The passages of \FP{} on the domain constants of an application (p.~1), on
+deployment in settings of sure expected functionality and on simple settings as foundations
+(p.~14), and on adding complexity to the learner (p.~15) are quoted in Section~\ref{sec:found},
+and the trade-off between many small networks and one big network (p.~12) in
+Section~\ref{sec:cross}.
+
+We build on the concentration inequalities \cite[Lemmas~1.35 and~1.36, Proposition~1.37]{FF},
+Doob's forward convergence theorem \cite[Theorem~1.21]{FF}, the divergences and the
+data-processing inequality \cite[Definition~1.24, Lemmas~1.25 and~1.28]{FF}, two-stage learning
+\cite[Theorem~2.31]{FF}, the capacity results \cite[Theorems~3.24, 3.29 and~3.31]{FF} with
+symmetrization and contraction \cite[Lemma~3.30]{FF}, the held-out guarantee
+\cite[Proposition~3.40]{FF}, the interacting learners of \cite[Assumption~7.32,
+Propositions~7.33 and~7.36, Theorem~7.34, Corollary~7.35]{FF}, Stone's lower bound
+\cite[Theorem~8.39]{FF}, the configuror \cite[Definition~10.12]{FF} with its precision
+\cite[Remark~10.21]{FF}, and the information budget \cite[Theorem~11.19]{FF}. New in this
+section are: the rates of deterministic and stochastic gradient methods with complete proofs, in
+a separable Hilbert space and with mini-batches distributed over $n$ data-nodes; the
+Robbins--Monro theorem for nonconvex objectives; the linearized (lazy) dynamics and the
+mean-field limit of two-layer networks, the latter as an instance of
+\cite[Theorem~7.34]{FF} in which the neurons are the interacting learners; a covering bound in the
+parameter count; the stability of stochastic gradient descent; the information-theoretic and
+PAC-Bayes bounds with a certificate for trained networks; the no-free-lunch theorem; and uniform
+deviations for independent, non-identically distributed data-nodes. Throughout, a loss takes
+values in $[0,b]$ unless stated otherwise, $\Hc$ is a separable real Hilbert space (for instance
+$\R^{\Params}$), and $\mathsf J$ is a number of iterations.
+
+\Para{\thesection.1. Smooth objectives and deterministic gradient descent.} A function
+$F\colon\Hc\to\R$ is \emph{$L$-smooth} if it is Fr\'echet differentiable and its gradient is
+$L$-Lipschitz, $\norm{\nabla F(\theta)-\nabla F(\theta')}\le L\norm{\theta-\theta'}$. We write
+$F_*=\inf_{\Hc}F$. The function $F$ satisfies the \emph{Polyak--\L{}ojasiewicz (PL) inequality}
+with constant $\learnPL>0$ if $F_*>-\infty$ and
+\begin{equation}\label{eq:learn:pl}
+\tfrac12\norm{\nabla F(\theta)}^2\ge\learnPL\big(F(\theta)-F_*\big)\qquad\text{for all }\theta\in\Hc .
+\end{equation}
+
+\begin{lemma}[Descent lemma]\label{lem:learn:descent}
+Let $F\colon\Hc\to\R$ be $L$-smooth. Then for all $\theta,\theta'\in\Hc$,
+\begin{equation}\label{eq:learn:descent}
+F(\theta')\le F(\theta)+\ip{\nabla F(\theta)}{\theta'-\theta}+\tfrac L2\norm{\theta'-\theta}^2 .
+\end{equation}
+If moreover $F_*>-\infty$, then $\norm{\nabla F(\theta)}^2\le2L\,(F(\theta)-F_*)$ for all $\theta$.
+\end{lemma}
+
+\begin{proof}
+Put $h=\theta'-\theta$ and $\varphi(s)=F(\theta+sh)$ for $s\in[0,1]$. By the chain rule
+$\varphi$ is continuously differentiable with $\varphi'(s)=\ip{\nabla F(\theta+sh)}{h}$, hence
+\begin{align*}
+F(\theta')-F(\theta)-\ip{\nabla F(\theta)}{h}&=\int_0^1\ip{\nabla F(\theta+sh)-\nabla F(\theta)}{h}\,\dd s\\
+&\le\int_0^1Ls\norm h^2\,\dd s=\tfrac L2\norm h^2 .
+\end{align*}
+For the second claim apply \eqref{eq:learn:descent} with $\theta'=\theta-L^{-1}\nabla F(\theta)$:
+$F_*\le F(\theta')\le F(\theta)-\norm{\nabla F(\theta)}^2/(2L)$.
+\end{proof}
+
+\begin{theorem}[Gradient descent]\label{thm:learn:gd}
+Let $F\colon\Hc\to\R$ be $L$-smooth with $F_*>-\infty$, let $\theta_0\in\Hc$ and
+$\theta_{k+1}=\theta_k-L^{-1}\nabla F(\theta_k)$ for $k\ge0$, and put $\Delta_0=F(\theta_0)-F_*$.
+\begin{enumerate}
+\item[(a)] $F(\theta_{k+1})\le F(\theta_k)-\norm{\nabla F(\theta_k)}^2/(2L)$ for all $k$, and for
+every $\mathsf J\ge1$,
+\begin{equation}\label{eq:learn:gd}
+\min_{k<\mathsf J}\norm{\nabla F(\theta_k)}^2\le\frac1{\mathsf J}\sum_{k=0}^{\mathsf J-1}\norm{\nabla F(\theta_k)}^2\le\frac{2L\Delta_0}{\mathsf J}.
+\end{equation}
+\item[(b)] If $F$ satisfies \eqref{eq:learn:pl} with $0<\learnPL\le L$, then
+$F(\theta_k)-F_*\le(1-\learnPL/L)^k\Delta_0$ for all $k\ge0$. The condition $\learnPL\le L$ holds
+automatically unless $F$ is constant.
+\item[(c)] Under the hypotheses of (b), $(\theta_k)$ converges to a point $\theta_\infty$ with
+$F(\theta_\infty)=F_*$, and with $q=1-\learnPL/L\in[0,1)$ and the convention $0^0=1$,
+$\norm{\theta_k-\theta_\infty}\le(2\Delta_0/L)^{1/2}q^{k/2}/(1-q^{1/2})$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(a) Apply \eqref{eq:learn:descent} with $\theta=\theta_k$ and $\theta'=\theta_{k+1}$. Summing the
+resulting inequality over $k<\mathsf J$ gives
+$\sum_{k<\mathsf J}\norm{\nabla F(\theta_k)}^2\le2L(F(\theta_0)-F(\theta_{\mathsf J}))\le2L\Delta_0$.
+(b) By (a) and \eqref{eq:learn:pl},
+$F(\theta_{k+1})-F_*\le F(\theta_k)-F_*-\learnPL(F(\theta_k)-F_*)/L$; iterate. If $F$ is not
+constant, some $\theta$ has $F(\theta)>F_*$ (a constant $F$ is the only case in which $F\equiv F_*$),
+and Lemma~\ref{lem:learn:descent} with \eqref{eq:learn:pl} gives
+$2\learnPL(F(\theta)-F_*)\le\norm{\nabla F(\theta)}^2\le2L(F(\theta)-F_*)$, so $\learnPL\le L$.
+(c) By Lemma~\ref{lem:learn:descent} and (b),
+$\norm{\theta_{k+1}-\theta_k}=\norm{\nabla F(\theta_k)}/L\le(2(F(\theta_k)-F_*)/L)^{1/2}\le(2\Delta_0/L)^{1/2}q^{k/2}$.
+The increments are summable, so $(\theta_k)$ is a Cauchy sequence, which converges in the complete
+space $\Hc$; the tail sum gives the bound, and $F(\theta_\infty)=\lim_kF(\theta_k)=F_*$ by continuity.
+\end{proof}
+
+The PL inequality and the linear rate (b) go back to \cite{Polyak1963}; PL functions need not be
+convex, and \cite{KarimiNutiniSchmidt2016} compare the PL inequality with other conditions under
+which gradient methods converge linearly. For a deep network the empirical risk is in general
+neither smooth on all of $\R^{\Params}$ (rectifiers are not differentiable) nor PL, so that
+Theorem~\ref{thm:learn:gd}(a) is the statement that survives: a rate to stationarity, not to a
+global minimum. The next proposition describes the over-parametrized linear case exactly.
+
+\begin{proposition}[Minimum-norm limit of gradient descent]\label{prop:learn:minnorm}
+Let $X\in\R^{N\times\Params}$ be nonzero with rank $r$ and singular value decomposition
+$X=\sum_{i=1}^rs_iu_iv_i^\top$ ($s_1\ge\dots\ge s_r>0$), let $y\in\R^N$,
+$F(\theta)=\frac12\norm{X\theta-y}^2$, $0<\eta<2/s_1^2=2/\lambda_{\max}(X^\top X)$ and
+$\theta_{k+1}=\theta_k-\eta X^\top(X\theta_k-y)$. Let $X^+=\sum_is_i^{-1}v_iu_i^\top$ be the
+pseudo-inverse and $q=\max_{i\le r}\abs{1-\eta s_i^2}<1$.
+\begin{enumerate}
+\item[(a)] If $\theta_0=0$, then $\norm{\theta_k-X^+y}\le q^k\norm{X^+y}$, and $X^+y$ is the
+minimizer of $F$ of least norm.
+\item[(b)] For every $\theta_0$, $\theta_k\to\theta_\infty=X^+y+(I-X^+X)\theta_0$, the minimizer of
+$F$ closest to $\theta_0$, and $\norm{\theta_k-\theta_\infty}\le q^k\norm{X^+X\theta_0-X^+y}$.
+\item[(c)] $F$ is $s_1^2$-smooth and satisfies \eqref{eq:learn:pl} with $\learnPL=s_r^2$. If $r=N$,
+which requires $\Params\ge N$, then $F_*=0$ and every limit in (b) interpolates: $X\theta_\infty=y$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Complete $(v_i)_{i\le r}$ to an orthonormal basis of $\R^{\Params}$; the added vectors span $\ker X$.
+Write $\theta_k=\sum_{i\le r}c_{k,i}v_i+\theta_k^\perp$ with $\theta_k^\perp\in\ker X$. Since
+$X^\top(X\theta-y)=\sum_{i\le r}s_i(s_ic_i-u_i^\top y)v_i$, the component in $\ker X$ never moves,
+$\theta_k^\perp=\theta_0^\perp=(I-X^+X)\theta_0$, and
+$c_{k+1,i}-s_i^{-1}u_i^\top y=(1-\eta s_i^2)(c_{k,i}-s_i^{-1}u_i^\top y)$, where
+$\abs{1-\eta s_i^2}\le q<1$ because $0<\eta s_i^2<2$. Hence
+$\norm{\theta_k-\theta_\infty}^2=\sum_{i\le r}(1-\eta s_i^2)^{2k}(c_{0,i}-s_i^{-1}u_i^\top y)^2\le q^{2k}\norm{X^+X\theta_0-X^+y}^2$,
+which is (b), and (a) is the case $\theta_0=0$. The minimizers of $F$ are the solutions of
+$X^\top X\theta=X^\top y$, that is the affine space $X^+y+\ker X$; as $X^+y$ is orthogonal to
+$\ker X$, it is the one of least norm, and the one closest to $\theta_0$ is $X^+y+\theta_0^\perp$.
+(c) The gradient $X^\top(X\theta-y)$ is Lipschitz with constant $\norm{X^\top X}=s_1^2$. Let
+$\learnproj_X$ be the orthogonal projection onto the range of $X$. Then
+$F_*=\frac12\norm{(I-\learnproj_X)y}^2$, $F(\theta)-F_*=\frac12\norm{X\theta-\learnproj_Xy}^2$ and
+$\nabla F(\theta)=X^\top(X\theta-\learnproj_Xy)$. For $z=\sum_{i\le r}a_iu_i$ in the range,
+$\norm{X^\top z}^2=\sum_is_i^2a_i^2\ge s_r^2\norm z^2$; with $z=X\theta-\learnproj_Xy$ this is
+\eqref{eq:learn:pl} with $\learnPL=s_r^2$. If $r=N$, then $\learnproj_X=I$ and $F_*=0$.
+\end{proof}
+
+\begin{example}[Two hidden neurons]\label{ex:learn:twoneurons}
+Consider the two-layer ReLU network $f(x;a)=a_1\ReLU(x)+a_2\ReLU(-x)$ with $m=2$ hidden neurons
+whose input weights $\pm1$ are frozen, trained in its output weights $a\in\R^2$ on the $N=3$
+samples $(x_i,y_i)=(-1,1),(1,1),(2,2)$ with $F(a)=\frac1{2N}\sum_i(f(x_i;a)-y_i)^2$. The feature
+matrix has rows $(0,1)$, $(1,0)$, $(2,0)$, so $F(a)=\frac12(a-a^*)^\top H(a-a^*)$ with
+$H=\diag(5/3,1/3)$ and $a^*=(1,1)$; the network $a^*$ computes $\abs x$ and $F_*=0$. By
+Proposition~\ref{prop:learn:minnorm}(c) (applied to the feature matrix divided by $\sqrt N$),
+$L=5/3$ and $\learnPL=1/3$. Gradient descent with step $1/L=3/5$ from $a_0=0$ gives
+$a_k-a^*=\diag(0,4/5)^k(a_0-a^*)$, that is $a_1=(1,1/5)$ and $a_k=(1,1-(4/5)^k)$, and
+$F(a_0)=1$, $F(a_k)=\frac16(16/25)^k$ for $k\ge1$; thus $F(a_1)=8/75\approx0.107$ and
+$F(a_{10})\approx1.92\cdot10^{-3}$, against the guarantee $(1-\learnPL/L)^k=(4/5)^k$ of
+Theorem~\ref{thm:learn:gd}(b), which equals $0.8$ and $0.107$ at $k=1$ and $k=10$. For a
+quadratic and the step $1/L$, every mode of the error contracts by a factor at most $1-\learnPL/L$,
+so $F-F_*$ contracts at least at the square of the PL rate. Also $\norm{\nabla F(a_0)}^2=26/9\le2L\Delta_0=10/3$,
+as \eqref{eq:learn:gd} requires for $\mathsf J=1$.
+\end{example}
+
+\begin{example}[An under-determined least-squares problem]\label{ex:learn:minnorm}
+Let $X$ have the rows $(1,1,0)$ and $(0,1,1)$ ($N=2$ equations, $\Params=3$ parameters) and
+$y=(1,2)$. Then $XX^\top$ has the eigenvalues $3$ and $1$, $X^+y=X^\top(XX^\top)^{-1}y=(0,1,1)$ with
+$\norm{X^+y}^2=2$, and the interpolants are $(0,1,1)+t(1,-1,1)$, $t\in\R$, of squared norm
+$2+3t^2$. With $\eta=1/2<2/3$ both factors $\abs{1-\eta s_i^2}$ equal $1/2$, so gradient descent
+from $0$ satisfies $\norm{\theta_k-X^+y}=2^{-k}\sqrt2$ exactly, with $\theta_1=(1/2,3/2,1)$; from
+$\theta_0=(1,0,0)$ it converges to the different interpolant $(1/3,2/3,4/3)$
+(Proposition~\ref{prop:learn:minnorm}(b)). For a problem with three equations and two unknowns the
+choice among minimizers, and with it the dependence on the initialization, appears only if the rank is
+deficient: for the transposed matrix $X^\top$, of full column rank, the least-squares solution is unique
+and gradient descent reaches it from every initialization, whereas for the matrix $X'$ of rank one with
+the rows $(1,1)$, $(1,1)$, $(2,2)$ and $y'=(1,1,2)$, $X'^\top X'$ has the eigenvalues $12$ and $0$, and the
+step $\eta=1/24<2/12$ gives $\theta_k=(1-2^{-k})(1/2,1/2)$ from $0$, which converges to the minimum-norm
+solution $X'^+y'=(1/2,1/2)$, and the limit $(-1/2,3/2)$, of larger norm, from $(0,2)$.
+\end{example}
+
+\begin{remark}[Implicit bias]\label{rem:learn:implicit}
+Proposition~\ref{prop:learn:minnorm} is the simplest instance of the \emph{implicit bias} of
+gradient methods: among the minimizers of an over-parametrized objective, the algorithm selects one
+determined by the initialization and by the geometry of the iteration. For linearly separable data
+and smooth decreasing losses with an exponential tail in the sense of \cite{Soudry2018} (the logistic
+loss is an example), gradient descent on a linear classifier with a sufficiently small constant step
+diverges in norm and converges in direction to the hard-margin support-vector solution, only at a
+logarithmic rate \cite{Soudry2018}. For homogeneous networks trained by gradient flow or small-step
+gradient descent with logistic-type losses, once the training loss is small enough a smoothed
+normalized margin increases and the limit directions are Karush--Kuhn--Tucker points of a
+margin-maximization problem \cite{LyuLi2020}, and the parameters converge in direction
+\cite{JiTelgarsky2020}. We do not reproduce these results; none of them gives a rate to a global
+minimum of a nonconvex risk.
+\end{remark}
+
+\Para{\thesection.2. Stochastic gradients.} Gradients of a risk are expectations, and a learner
+sees them only through samples. We formalize this by an oracle.
+
+\begin{definition}[Stochastic gradient oracle]\label{def:learn:oracle}
+Let $F\colon\Hc\to\R$ be differentiable and $\varsigma\ge0$. An \emph{unbiased stochastic gradient
+oracle for $F$ with variance $\varsigma^2$} is a probability space $(\Xi,\mathcal X,P_\xi)$ together
+with a measurable map $g\colon\Hc\times\Xi\to\Hc$ such that, for every $\theta\in\Hc$,
+$\int\norm{g(\theta,\xi)}^2P_\xi(\dd\xi)<\infty$, the Bochner integral $\int g(\theta,\xi)\,P_\xi(\dd\xi)$
+equals $\nabla F(\theta)$, and $\int\norm{g(\theta,\xi)-\nabla F(\theta)}^2P_\xi(\dd\xi)\le\varsigma^2$.
+\end{definition}
+
+The two instances of interest are the following. If $F$ is the risk
+$\Risk(\theta)=\E\,L(f_\theta(X),Y)$ and differentiation under the expectation is allowed, then
+$\xi=(X,Y)$ is a fresh sample and $g(\theta,\xi)=\nabla_\theta L(f_\theta(X),Y)$; this is the
+\emph{online} or one-pass use of data, in which every sample is used once. If $F$ is the empirical
+risk $\ERisk_N$ of a fixed sample, then $\xi$ is uniform on $\{1,\dots,N\}$ and $g(\theta,i)$ is the
+gradient of the $i$-th summand; this is the \emph{offline} use, in which the sample is revisited.
+
+\begin{lemma}[Averaging oracles]\label{lem:learn:average}
+For $v\le n$ let $g_v$ be an unbiased stochastic gradient oracle for $F_v$ with variance
+$\varsigma_v^2$ on $(\Xi_v,\mathcal X_v,P_v)$. On the product space
+$(\prod_v\Xi_v,\bigotimes_v\mathcal X_v,\bigotimes_vP_v)$ the map
+$\bar g(\theta,(\xi_v)_v)=n^{-1}\sum_vg_v(\theta,\xi_v)$ is an unbiased stochastic gradient oracle
+for $\bar F=n^{-1}\sum_vF_v$ with variance $n^{-2}\sum_v\varsigma_v^2$. In particular the average of
+$M$ independent calls of one oracle with variance $\varsigma^2$ has variance $\varsigma^2/M$.
+\end{lemma}
+
+\begin{proof}
+Fix $\theta$ and put $U_v=g_v(\theta,\xi_v)-\nabla F_v(\theta)$, which are independent,
+square-integrable and of mean zero. Unbiasedness follows from the linearity of the Bochner integral
+and Fubini's theorem. For $v\ne w$, Fubini's theorem (applicable since
+$\abs{\ip u{u'}}\le\norm u\norm{u'}$ and $\E\norm{U_v}\,\E\norm{U_w}<\infty$) and the fact that the
+Bochner integral commutes with continuous linear functionals give
+$\E\ip{U_v}{U_w}=\int\ip u{\E U_w}\,\Prob_{U_v}(\dd u)=\ip{\E U_v}{\E U_w}=0$. Hence
+$\E\norm{\sum_vU_v}^2=\sum_v\E\norm{U_v}^2\le\sum_v\varsigma_v^2$; divide by $n^2$.
+\end{proof}
+
+Let $g_k$ ($k\ge0$) be unbiased stochastic gradient oracles for one function $F$, with variances
+$\varsigma_k^2$ on $(\Xi_k,\mathcal X_k,P_k)$, let $\xi_0,\xi_1,\dots$ be independent with
+$\xi_k\sim P_k$, let $\theta_0\in\Hc$ be deterministic, and let $\eta_k>0$ be deterministic steps.
+\emph{Stochastic gradient descent} (SGD) is the recursion
+\begin{equation}\label{eq:learn:sgd}
+\theta_{k+1}=\theta_k-\eta_k\,g_k(\theta_k,\xi_k),\qquad k\ge0 .
+\end{equation}
+
+\begin{theorem}[Stationarity of SGD]\label{thm:learn:sgd}
+Let $F\colon\Hc\to\R$ be $L$-smooth with $F_*>-\infty$, $\Delta_0=F(\theta_0)-F_*$, and
+$0<\eta_k\le1/L$. Then $\E F(\theta_k)$ and $\E\norm{\nabla F(\theta_k)}^2$ are finite for all $k$,
+and for every $\mathsf J\ge1$ the following hold.
+\begin{enumerate}
+\item[(a)] $\sum_{k=0}^{\mathsf J-1}\eta_k\E\norm{\nabla F(\theta_k)}^2\le2\Delta_0+L\sum_{k=0}^{\mathsf J-1}\eta_k^2\varsigma_k^2$.
+\item[(b)] If $\eta_k=\eta$ and $\varsigma_k=\varsigma$ for all $k$, and $\hat k$ is uniform on
+$\{0,\dots,\mathsf J-1\}$ and independent of $(\xi_k)_k$, then
+\begin{equation}\label{eq:learn:sgdrate}
+\E\norm{\nabla F(\theta_{\hat k})}^2=\frac1{\mathsf J}\sum_{k=0}^{\mathsf J-1}\E\norm{\nabla F(\theta_k)}^2\le\frac{2\Delta_0}{\eta\mathsf J}+L\eta\varsigma^2 .
+\end{equation}
+\item[(c)] If in (b) $\Delta\ge\Delta_0$, $\Delta>0$, $\varsigma>0$ and
+$\eta=\min\{1/L,(2\Delta/(\mathsf JL\varsigma^2))^{1/2}\}$, then
+$\E\norm{\nabla F(\theta_{\hat k})}^2\le2(2L\Delta\varsigma^2/\mathsf J)^{1/2}+4L\Delta/\mathsf J$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Let $\Fc_k=\sigma(\xi_0,\dots,\xi_{k-1})$. Then $\theta_k$ is $\Fc_k$-measurable and $\xi_k$ is
+independent of $\Fc_k$, so the law of $(\theta_k,\xi_k)$ is $\Law(\theta_k)\otimes P_k$, and Fubini's
+theorem gives $\E\,\varphi(\theta_k,\xi_k)=\E\int\varphi(\theta_k,\xi)\,P_k(\dd\xi)$ for every
+measurable $\varphi$ that is nonnegative or integrable. For fixed $\theta$, since the Bochner integral
+commutes with $\ip{\nabla F(\theta)}{\cdot}$ and the cross term integrates to zero,
+\begin{equation}\label{eq:learn:oraclemoments}
+\int\ip{\nabla F(\theta)}{g_k(\theta,\xi)}P_k(\dd\xi)=\norm{\nabla F(\theta)}^2,\qquad
+\int\norm{g_k(\theta,\xi)}^2P_k(\dd\xi)\le\norm{\nabla F(\theta)}^2+\varsigma_k^2 .
+\end{equation}
+Lemma~\ref{lem:learn:descent} with $\theta=\theta_k$ and $\theta'=\theta_{k+1}$ gives, pointwise,
+\begin{equation}\label{eq:learn:sgdstep}
+F(\theta_{k+1})\le F(\theta_k)-\eta_k\ip{\nabla F(\theta_k)}{g_k(\theta_k,\xi_k)}+\tfrac{L\eta_k^2}2\norm{g_k(\theta_k,\xi_k)}^2 .
+\end{equation}
+Suppose that $\E F(\theta_k)<\infty$, which holds for $k=0$. By Lemma~\ref{lem:learn:descent},
+$\E\norm{\nabla F(\theta_k)}^2\le2L(\E F(\theta_k)-F_*)<\infty$; by \eqref{eq:learn:oraclemoments},
+$\E\norm{g_k(\theta_k,\xi_k)}^2<\infty$, so all terms of \eqref{eq:learn:sgdstep} are integrable and
+$F_*\le\E F(\theta_{k+1})<\infty$. Taking expectations in \eqref{eq:learn:sgdstep} and using
+\eqref{eq:learn:oraclemoments} and $\eta_k\le1/L$,
+\begin{align*}
+\E F(\theta_{k+1})&\le\E F(\theta_k)-\eta_k\big(1-\tfrac{L\eta_k}2\big)\E\norm{\nabla F(\theta_k)}^2+\tfrac12L\eta_k^2\varsigma_k^2\\
+&\le\E F(\theta_k)-\tfrac12\eta_k\E\norm{\nabla F(\theta_k)}^2+\tfrac12L\eta_k^2\varsigma_k^2 .
+\end{align*}
+By induction all moments are finite, and summing over $k<\mathsf J$ gives
+\[
+\tfrac12\sum_{k<\mathsf J}\eta_k\E\norm{\nabla F(\theta_k)}^2\le F(\theta_0)-\E F(\theta_{\mathsf J})+\tfrac L2\sum_{k<\mathsf J}\eta_k^2\varsigma_k^2,
+\]
+which is (a) because $\E F(\theta_{\mathsf J})\ge F_*$. (b) Divide (a) by $\eta\mathsf J$; the
+identity holds because $\hat k$ is independent of the iterates. (c) The bound of (b) increases with
+$\Delta_0$, so it holds with $\Delta$ in place of $\Delta_0$. If
+$\eta=(2\Delta/(\mathsf JL\varsigma^2))^{1/2}\le1/L$, both terms of the bound equal
+$(2L\Delta\varsigma^2/\mathsf J)^{1/2}$. Otherwise $\eta=1/L$ and $\varsigma^2<2L\Delta/\mathsf J$,
+and the bound is $2L\Delta/\mathsf J+\varsigma^2<4L\Delta/\mathsf J$.
+\end{proof}
+
+The output of a uniformly drawn iterate and the rate (c) are due to \cite{GhadimiLan2013}; the
+constants above follow from the proof given here. The method itself goes back to
+\cite{RobbinsMonro1951}; for the general theory of stochastic approximation see
+\cite{KushnerYin2003} and \cite{Borkar2008}, and for the role of these results in machine learning
+\cite{BottouCurtisNocedal2018}. Theorem~\ref{thm:learn:sgd} holds verbatim in every separable
+Hilbert space: neither $\dim\Hc$ nor $\Params$ enters, and the dimension acts only through $L$,
+$\varsigma^2$ and $\Delta_0$. An unbiased estimator of smaller variance improves the bound only
+through $\varsigma^2$; control variates for black-box gradient estimation \cite{Grathwohl2018} are
+such estimators. The adjoint recursion of Proposition~\ref{prop:found:autodiff} (presented for
+students of mathematics in \cite{Damadi2023}) evaluates the oracle of a network on one sample with
+at most $2\abs E+\Params$ arithmetic operations for an untied architecture, beyond the forward pass
+and the local partial derivatives, and \cite{Abbas2023} study the cost of gradient estimation for parametrized quantum
+models; no result below depends on these costs.
+
+\begin{remark}[Online and offline learning]\label{rem:learn:onoff}
+In the online use of data, each sample enters one step, the oracle is unbiased for the gradient of
+the risk $\Risk$, and Theorem~\ref{thm:learn:sgd} bounds $\E\norm{\nabla\Risk(\theta_{\hat k})}^2$
+directly, with $N=\mathsf J$ samples; no uniform deviation bound is needed (online learning in
+general is surveyed in \cite{Hoi2021}). In the offline use the theorem bounds the gradient of
+$\ERisk_N$, and the passage to $\Risk$ requires a capacity, stability or information bound
+(Theorems~\ref{thm:learn:covering}, \ref{thm:learn:stability}, \ref{thm:learn:infogen}
+and~\ref{thm:learn:pacbayes}). These are the two readings of \FP's \emph{``Learning may
+occur online or offline''}~\cite[p.~4]{FP}.
+\end{remark}
+
+\Para{Synchronous mini-batch SGD over $n$ data-nodes.} Let every node $v\le n$ hold an objective
+$F_v$, for instance the risk of a common network on the node law $P_v$ of
+\cite[Definition~1.16]{FF}, with an oracle $g_v$ of variance $\varsigma_v^2$. In each round the nodes
+evaluate mini-batch gradients at the broadcast parameter and a coordinator averages them.
+
+\begin{algorithm}[htbp]
+\caption{Synchronous mini-batch SGD over $n$ data-nodes.}\label{alg:learn:sgd}
+Input: $\theta_0\in\Hc$; step $\eta$; rounds $\mathsf J$; batch size $N_{\mathrm b}$; oracles
+$g_v$ with noise laws $P_v$, $v\le n$\;
+\For{$k=0,1,\dots,\mathsf J-1$}{
+\For{every node $v\le n$, in parallel}{
+$(\xi_{k,v,j})_{j\le N_{\mathrm b}}\leftarrow{}$Sampling: independent draws from $P_v$, independent of the past\;
+$g_{k,v}\leftarrow{}$Node Gradient: $N_{\mathrm b}^{-1}\sum_{j\le N_{\mathrm b}}g_v(\theta_k,\xi_{k,v,j})$, sent to the coordinator\;
+}
+$g_k\leftarrow{}$Gradient Averaging: $n^{-1}\sum_{v\le n}g_{k,v}$ at the coordinator\;
+$\theta_{k+1}\leftarrow{}$Parameter Update: $\theta_k-\eta\,g_k$, broadcast to all nodes\;
+}
+$\hat k\leftarrow{}$Output Index: uniform on $\{0,\dots,\mathsf J-1\}$, independent of all samples\;
+Output $\theta_{\hat k}$ $\square$\;
+\end{algorithm}
+
+\begin{corollary}[Parallel speed-up]\label{cor:learn:parallel}
+In Algorithm~\ref{alg:learn:sgd} let $F=n^{-1}\sum_{v\le n}F_v$ be $L$-smooth with $F_*>-\infty$, let
+$\bar\varsigma^2=n^{-1}\sum_v\varsigma_v^2$, $0<\eta\le1/L$ and $\Delta\ge F(\theta_0)-F_*$,
+$\Delta>0$. The individual $F_v$ need not be smooth.
+\begin{enumerate}
+\item[(a)] The algorithm is the recursion \eqref{eq:learn:sgd} with an unbiased oracle for $F$ of
+variance $\bar\varsigma^2/(nN_{\mathrm b})$, and
+$\E\norm{\nabla F(\theta_{\hat k})}^2\le2\Delta/(\eta\mathsf J)+L\eta\bar\varsigma^2/(nN_{\mathrm b})$.
+\item[(b)] If $\bar\varsigma>0$ and $\eta=\min\{1/L,(2\Delta nN_{\mathrm b}/(L\mathsf J\bar\varsigma^2))^{1/2}\}$,
+then
+\begin{equation}\label{eq:learn:parallel}
+\E\norm{\nabla F(\theta_{\hat k})}^2\le2\Big(\frac{2L\Delta\bar\varsigma^2}{nN_{\mathrm b}\mathsf J}\Big)^{1/2}+\frac{4L\Delta}{\mathsf J}.
+\end{equation}
+\item[(c)] For $\epsilon>0$ the right side of \eqref{eq:learn:parallel} is at most $\epsilon^2$ as soon
+as
+\[
+\mathsf J\ge\max\big\{32L\Delta\bar\varsigma^2/(nN_{\mathrm b}\epsilon^4),\,8L\Delta/\epsilon^2\big\}.
+\]
+In the noise-dominated regime the number of rounds decreases as $1/n$, while the total number
+$nN_{\mathrm b}\mathsf J$ of stochastic gradients does not depend on $n$ (linear speed-up).
+\item[(d)] (Random count.) Let $(F_v,g_v,\varsigma_v)_{v\in\N}$ be given, with the samples of all nodes
+$v\in\N$ defined on one probability space, let $n$ be random with law $\pi_{\mathsf n}$ on $\N$,
+independent of all samples and of $\hat k$, and suppose that for every $m$ with $\pi_{\mathsf n}(m)>0$ the
+function $F^{(m)}=m^{-1}\sum_{v\le m}F_v$ is $L$-smooth, $F^{(m)}(\theta_0)-\inf F^{(m)}\le\Delta$ and
+$m^{-1}\sum_{v\le m}\varsigma_v^2\le\bar\varsigma^2$, with $L$, $\Delta$ and $\bar\varsigma>0$ not depending on
+$m$. If the algorithm is run with the realized $n$ and the step of (b) computed from it, then
+\eqref{eq:learn:parallel} holds for $F=F^{(n)}$ conditionally on $n$, and
+$\E\norm{\nabla F^{(n)}(\theta_{\hat k})}^2\le2(2L\Delta\bar\varsigma^2/(N_{\mathrm b}\mathsf J))^{1/2}\sum_{m}\pi_{\mathsf n}(m)m^{-1/2}+4L\Delta/\mathsf J$.
+\item[(e)] (Growing count.) If $F_v=F$ and $\varsigma_v\le\varsigma$ for all $v$, and a deterministic number
+$n_k\ge1$ of nodes takes part in round $k$, with deterministic steps $\eta_k\le1/L$, then
+Theorem~\ref{thm:learn:sgd}(a) holds with $\varsigma_k^2=\varsigma^2/(n_kN_{\mathrm b})$.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+By Lemma~\ref{lem:learn:average}, applied first within the nodes and then across them, $g_k$ is a
+call of an unbiased oracle for $F$ with variance $n^{-2}\sum_v\varsigma_v^2/N_{\mathrm b}=\bar\varsigma^2/(nN_{\mathrm b})$,
+evaluated at $\theta_k$ with fresh independent noise. Theorem~\ref{thm:learn:sgd}(b), (c) with
+$\varsigma^2$ replaced by $\bar\varsigma^2/(nN_{\mathrm b})$ give (a) and (b). (c) Each term of
+\eqref{eq:learn:parallel} is at most $\epsilon^2/2$ under the stated condition on $\mathsf J$.
+(d) Conditionally on $n=m$ the samples of the nodes $v\le m$ and $\hat k$ keep their laws, by
+independence, and the oracle of (a) has variance at most $\bar\varsigma^2/(mN_{\mathrm b})$, so (b) applies
+with $F^{(m)}$; take the expectation over $n$. (e) Apply Lemma~\ref{lem:learn:average} in round $k$ with $n_k$ nodes, then
+Theorem~\ref{thm:learn:sgd}(a).
+\end{proof}
+
+Corollary~\ref{cor:learn:parallel} is thus Theorem~\ref{thm:learn:sgd} for the averaged oracle, and
+needs no separate argument. The corollary is the optimization side of
+the trade-off between many small networks and one big network of \cite[p.~12]{FP} (quoted in
+Section~\ref{sec:cross}): $n$ nodes that train one network together reduce the variance of its
+gradient by the factor $n$, whereas $n$ networks trained separately form an ensemble, which
+reduces only the variance of the predictor (Proposition~\ref{prop:cross:smallbig}(d)). Each round
+costs $n$ messages of one element of $\Hc$ in each direction; the speed-up concerns rounds, not
+computation.
+
+\Para{\thesection.3. Strong convexity, Robbins--Monro steps and the training of encoders.} Under
+strong convexity the iterates themselves converge, at the rate $1/k$ in mean square. For a closed
+convex set $\Theta\subseteq\Hc$ we write $\learnproj_\Theta$ for the metric projection onto
+$\Theta$; it exists, is unique and is $1$-Lipschitz.
+
+\begin{theorem}[Projected SGD under strong convexity]\label{thm:learn:sgdsc}
+Let $\Theta\subseteq\Hc$ be nonempty, closed and convex, and let $F\colon\Hc\to\R$ be Fr\'echet differentiable
+and $\learnsc$-strongly convex on $\Theta$ ($\learnsc>0$), that is
+$F(\theta')\ge F(\theta)+\ip{\nabla F(\theta)}{\theta'-\theta}+\frac{\learnsc}2\norm{\theta'-\theta}^2$
+for all $\theta,\theta'\in\Theta$. Let $\theta^*\in\Theta$ minimize $F$ over $\Theta$, and let $g$ be an
+unbiased stochastic gradient oracle for $F$ (Definition~\ref{def:learn:oracle}) with
+$\int\norm{g(\theta,\xi)}^2P_\xi(\dd\xi)\le G^2$ for all $\theta\in\Theta$. Let $\theta_1\in\Theta$,
+let $\xi_1,\xi_2,\dots$ be independent with law $P_\xi$, and let
+\[
+\theta_{k+1}=\learnproj_\Theta\big(\theta_k-\eta_k\,g(\theta_k,\xi_k)\big),\qquad\eta_k=\frac1{\learnsc k},\quad k\ge1 .
+\]
+Then $\theta^*$ is the unique minimizer, $\Theta$ is contained in the ball of radius $G/\learnsc$ about
+$\theta^*$, and
+\begin{equation}\label{eq:learn:sgdsc}
+\E\norm{\theta_k-\theta^*}^2\le\frac{4G^2}{\learnsc^2k}\qquad\text{for all }k\ge1 .
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Write $c=\learnsc$. Adding the strong-convexity inequalities for the pairs $(\theta,\theta^*)$ and
+$(\theta^*,\theta)$ gives $\ip{\nabla F(\theta)-\nabla F(\theta^*)}{\theta-\theta^*}\ge c\norm{\theta-\theta^*}^2$.
+For $\theta\in\Theta$ and $s\in(0,1]$ the point $\theta^*+s(\theta-\theta^*)$ lies in $\Theta$, so
+$F(\theta^*+s(\theta-\theta^*))\ge F(\theta^*)$; dividing by $s$ and letting $s\downarrow0$ gives
+$\ip{\nabla F(\theta^*)}{\theta-\theta^*}\ge0$. Hence
+\begin{equation}\label{eq:learn:scmono}
+\ip{\nabla F(\theta)}{\theta-\theta^*}\ge c\norm{\theta-\theta^*}^2\qquad(\theta\in\Theta),
+\end{equation}
+and the strong-convexity inequality at $\theta^*$ gives
+$F(\theta)\ge F(\theta^*)+\frac c2\norm{\theta-\theta^*}^2$, so $\theta^*$ is the unique minimizer.
+Since $\norm{\nabla F(\theta)}\le\int\norm{g(\theta,\xi)}P_\xi(\dd\xi)\le G$ on $\Theta$,
+\eqref{eq:learn:scmono} and the Cauchy--Schwarz inequality give $c\norm{\theta-\theta^*}^2\le G\norm{\theta-\theta^*}$,
+that is $\norm{\theta-\theta^*}\le G/c$. Put $a_k=\E\norm{\theta_k-\theta^*}^2\le G^2/c^2$. The
+projection is $1$-Lipschitz and fixes $\theta^*$, and, by the independence of $\xi_k$ and $\theta_k$
+and Fubini's theorem as in the proof of Theorem~\ref{thm:learn:sgd},
+\eqref{eq:learn:scmono} and the bound $G^2$ give
+\[
+a_{k+1}\le\E\norm{\theta_k-\eta_kg(\theta_k,\xi_k)-\theta^*}^2\le(1-2c\eta_k)a_k+\eta_k^2G^2=\Big(1-\frac2k\Big)a_k+\frac{G^2}{c^2k^2}.
+\]
+We prove $a_k\le4G^2/(c^2k)$ by induction. For $k=1$, $a_1\le G^2/c^2$. For $k=1$ the recursion gives
+$a_2\le-a_1+G^2/c^2\le G^2/c^2\le4G^2/(2c^2)$. For $k\ge2$, $1-2/k\ge0$ and the induction hypothesis give
+$a_{k+1}\le(G^2/c^2)(4(k-2)+1)/k^2=(G^2/c^2)(4k-7)/k^2$, and $(4k-7)(k+1)=4k^2-3k-7<4k^2$ gives
+$a_{k+1}\le4G^2/(c^2(k+1))$.
+\end{proof}
+
+The minimizer $\theta^*$ always exists: $F$ is continuous and convex on $\Theta$ and, by the
+strong-convexity inequality at a point of $\Theta$, tends to infinity with $\norm\theta$ on $\Theta$, so its
+sublevel sets in $\Theta$ are bounded, closed and convex, hence weakly compact, and $F$ is weakly lower
+semicontinuous on them. The bound \eqref{eq:learn:sgdsc} and the step $1/(\learnsc k)$ are those of
+\cite{RakhlinShamirSridharan2011}, who also show that suitable averages of the iterates attain the
+rate $1/k$ for the function values. The hypothesis $\int\norm g^2\le G^2$ on $\Theta$ forces $\Theta$ to
+be bounded, as the theorem shows; on an unbounded domain a strongly convex objective has unbounded
+gradients.
+
+The classical stochastic-approximation theorem asks for steps with $\sum_k\alpha_k=\infty$ and
+$\sum_k\alpha_k^2<\infty$ \cite{RobbinsMonro1951}. Its proof rests on the following special case of the
+almost-supermartingale theorem of \cite{RobbinsSiegmund1971}.
+
+\begin{lemma}[Almost supermartingales]\label{lem:learn:supermart}
+Let $(\Fc_k)_{k\ge0}$ be a filtration, $V_k\ge0$ integrable and $\chi_k\ge0$ random variables,
+both $\Fc_k$-measurable, and $\zeta_k\ge0$ deterministic numbers with $\sum_k\zeta_k<\infty$, such
+that $\E[V_{k+1}\mid\Fc_k]\le V_k-\chi_k+\zeta_k$ almost surely for every $k$. Then $(V_k)$ converges
+almost surely to a finite limit, and $\sum_k\chi_k<\infty$ almost surely.
+\end{lemma}
+
+\begin{proof}
+Taking expectations gives $\E\chi_k\le\E V_k+\zeta_k<\infty$. Put
+$U_k=V_k+\sum_{j<k}\chi_j+\sum_{j\ge k}\zeta_j$, which is nonnegative, integrable and adapted. Then
+$\E[U_{k+1}\mid\Fc_k]\le V_k-\chi_k+\zeta_k+\sum_{j\le k}\chi_j+\sum_{j\ge k+1}\zeta_j=U_k$, so $(U_k)$
+is a nonnegative supermartingale and converges almost surely to a finite limit
+\cite[Theorem~1.21]{FF}. Since $\sum_{j<k}\chi_j\le U_k$, the nondecreasing partial sums are bounded,
+hence $\sum_j\chi_j<\infty$ almost surely, and
+$V_k=U_k-\sum_{j<k}\chi_j-\sum_{j\ge k}\zeta_j$ converges almost surely.
+\end{proof}
+
+\begin{theorem}[Robbins--Monro steps]\label{thm:learn:robbins}
+Let $F\colon\Hc\to\R$ be $L$-smooth with $F_*>-\infty$, let $g$ be an unbiased stochastic gradient
+oracle for $F$ with variance $\varsigma^2$, let $\theta_0\in\Hc$, let $\xi_0,\xi_1,\dots$ be
+independent with law $P_\xi$, and let $\theta_{k+1}=\theta_k-\alpha_kg(\theta_k,\xi_k)$ with
+deterministic $\alpha_k>0$, $\sum_k\alpha_k=\infty$ and $\sum_k\alpha_k^2<\infty$. Then, almost surely,
+\begin{enumerate}
+\item[(a)] $F(\theta_k)$ converges to a finite limit;
+\item[(b)] $\sum_k\alpha_k\norm{\nabla F(\theta_k)}^2<\infty$, and moreover
+$\E\sum_k\alpha_k\norm{\nabla F(\theta_k)}^2<\infty$;
+\item[(c)] $\liminf_k\norm{\nabla F(\theta_k)}=0$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Let $\Fc_k=\sigma(\xi_0,\dots,\xi_{k-1})$. Since $\xi_k$ is independent of $\Fc_k$ and $\theta_k$ is
+$\Fc_k$-measurable, $\E[\varphi(\theta_k,\xi_k)\mid\Fc_k]=\int\varphi(\theta_k,\xi)\,P_\xi(\dd\xi)$
+almost surely for every measurable $\varphi$ with $\varphi(\theta_k,\xi_k)$ integrable: for
+$A\in\Fc_k$, Fubini's theorem gives $\E[\varphi(\theta_k,\xi_k)\ind_A]=\E[\ind_A\int\varphi(\theta_k,\xi)P_\xi(\dd\xi)]$.
+The integrability argument of the proof of Theorem~\ref{thm:learn:sgd} does not use the size of the
+steps and shows that $\E F(\theta_k)$, $\E\norm{\nabla F(\theta_k)}^2$ and
+$\E\norm{g(\theta_k,\xi_k)}^2$ are finite. As $\alpha_k\to0$, there is $k_0$ with $\alpha_k\le1/L$
+for $k\ge k_0$. For such $k$, the inequality \eqref{eq:learn:sgdstep}, the identity above and
+\eqref{eq:learn:oraclemoments} give, almost surely,
+\[
+\E\big[F(\theta_{k+1})-F_*\mid\Fc_k\big]\le F(\theta_k)-F_*-\tfrac{\alpha_k}2\norm{\nabla F(\theta_k)}^2+\tfrac12L\alpha_k^2\varsigma^2 .
+\]
+Lemma~\ref{lem:learn:supermart}, applied to $V_k=F(\theta_{k_0+k})-F_*$,
+$\chi_k=\frac12\alpha_{k_0+k}\norm{\nabla F(\theta_{k_0+k})}^2$ and $\zeta_k=\frac12L\alpha_{k_0+k}^2\varsigma^2$,
+gives (a) and the first part of (b); taking expectations and summing gives
+$\sum_{k\ge k_0}\alpha_k\E\norm{\nabla F(\theta_k)}^2\le2(\E F(\theta_{k_0})-F_*)+L\varsigma^2\sum_k\alpha_k^2<\infty$.
+(c) On the event $\{\liminf_k\norm{\nabla F(\theta_k)}>0\}$ there are $c>0$ and $K$ with
+$\norm{\nabla F(\theta_k)}\ge c$ for $k\ge K$, so that $\sum_k\alpha_k\norm{\nabla F(\theta_k)}^2\ge c^2\sum_{k\ge K}\alpha_k=\infty$;
+by (b) this event is null.
+\end{proof}
+
+The theorem asserts neither $\nabla F(\theta_k)\to0$ nor the convergence of $(\theta_k)$. The ordinary
+differential equation method of \cite{Borkar2008,BorkarMeyn2000,KushnerYin2003} identifies the limit
+points of stochastic-approximation iterates with invariant sets of the flow
+$\dot\theta=-\nabla F(\theta)$ under additional stability hypotheses (in particular boundedness of the
+iterates), which we do not verify for networks. \FP's instruction to iterate until a threshold or
+until \emph{``(near) guaranteed eventual convergence''}~\cite[p.~6]{FP} thus has two formal readings:
+the number of iterations of Theorem~\ref{thm:learn:sgd}(c) after which the expected squared gradient
+falls below a threshold, and the almost sure convergence of the objective values of
+Theorem~\ref{thm:learn:robbins}; neither is convergence to an optimal network. The momentum
+(\FP's \emph{``velocity''}~\cite[p.~13]{FP}) and the adaptive steps of Adam \cite{KingmaBa2015}
+are further hyperparameters of the optimization algorithm; we state no guarantee for them.
+
+\begin{corollary}[Training the cross-observing encoder]\label{cor:learn:encoder}
+Run Algorithm~\ref{alg:cross:train}, with $B=b$, with Algorithm~\ref{alg:learn:sgd} as its training
+method: for every candidate depth $j\in\{0,1,\dots,M\}$, SGD with mini-batches of size $N_{\mathrm b}$
+drawn uniformly with replacement from the first $N_1$ samples, constant step $\eta_j$, $\mathsf J$ rounds
+and random output $\hat\theta_j$, applied to the empirical risk $F_j(\theta)=N_1^{-1}\sum_{t\le N_1}L(f^{(j)}_\theta(X^{(t)}),Y^{(t)})$
+of the encoder $f^{(j)}_\theta$ of depth $j$, with a randomization independent of all samples; for a depth
+that the loop does not reach, $\hat\theta_j$ is the output that this training would produce. Assume:
+\begin{enumerate}
+\item[(i)] the loss takes values in $[0,b]$, $b>0$, so that $\Delta=b$ bounds $F_j(\theta_0)-\inf F_j$;
+\item[(ii)] for every realization of the first $N_1$ samples, $F_j$ is $L_j$-smooth and the per-sample
+gradients $\gamma_t(\theta)=\nabla_\theta L(f^{(j)}_\theta(X^{(t)}),Y^{(t)})$ satisfy
+$N_1^{-1}\sum_{t\le N_1}\norm{\gamma_t(\theta)-\nabla F_j(\theta)}^2\le\varsigma_j^2$ for all $\theta$, with
+$\varsigma_j>0$, and $\eta_j=\min\{1/L_j,(2bN_{\mathrm b}/(\mathsf JL_j\varsigma_j^2))^{1/2}\}$;
+\item[(iii)] the last $N_2$ samples are independent copies of the data, independent of the first
+$N_1$ samples.
+\end{enumerate}
+Let $\varepsilon=b(\ln(2(M+1)/\delta)/(2N_2))^{1/2}$ be the tolerance of Algorithm~\ref{alg:cross:train}
+and $\hat R_j=\ERisk_{N_2}(f^{(j)}_{\hat\theta_j})$ the held-out risks. Then the following hold.
+\begin{enumerate}
+\item[(a)] Conditionally on the first $N_1$ samples, for every $j\le M$,
+$\E\norm{\nabla F_j(\hat\theta_j)}^2\le2(2L_jb\varsigma_j^2/(N_{\mathrm b}\mathsf J))^{1/2}+4L_jb/\mathsf J$.
+\item[(b)] Conditionally on the first $N_1$ samples and on the randomization, with probability at
+least $1-\delta$ over the last $N_2$ samples,
+$\abs{\hat R_j-\Risk(f^{(j)}_{\hat\theta_j})}<\varepsilon$ for all $j\le M$. On this event the output of
+Algorithm~\ref{alg:cross:train} satisfies the guarantee of Proposition~\ref{prop:cross:train}
+(cf.\ \cite[Proposition~3.40]{FF}): a stop at a depth $\hat m$ with $\hat R_{\hat m}\le\tau-\varepsilon$
+implies $\Risk(f^{(\hat m)}_{\hat\theta_{\hat m}})<\tau$, and otherwise
+$\Risk(f^{(j)}_{\hat\theta_j})>\tau-2\varepsilon$ for all $j\le M$.
+\item[(c)] On the event of (b), the variant of Algorithm~\ref{alg:cross:train} that trains all $M+1$
+depths and returns the depth $\hat j$ of least held-out risk satisfies
+$\Risk(f^{(\hat j)}_{\hat\theta_{\hat j}})<\min_{j\le M}\Risk(f^{(j)}_{\hat\theta_j})+2\varepsilon$.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+(a) Conditionally on the first $N_1$ samples, the map $(\theta,t)\mapsto\gamma_t(\theta)$ with $t$
+uniform on $\{1,\dots,N_1\}$ is an unbiased oracle for $F_j$ with variance $\varsigma_j^2$ by (ii);
+apply Corollary~\ref{cor:learn:parallel}(b) with $n=1$, $\Delta=b$ and $L=L_j$, conditionally also on
+the initialization, and average over it, the bound not depending on it. (b) Conditionally on
+the first $N_1$ samples and on the randomization, the $M+1$ predictors $f^{(j)}_{\hat\theta_j}$ are
+fixed, and by (iii) the held-out losses of each are $N_2$ independent variables in $[0,b]$ with mean
+$\Risk(f^{(j)}_{\hat\theta_j})$. By \cite[Lemma~1.35(b)]{FF}, applied to both tails, the probability that
+$\abs{\hat R_j-\Risk(f^{(j)}_{\hat\theta_j})}\ge\varepsilon$ is at most $2e^{-2N_2\varepsilon^2/b^2}=\delta/(M+1)$,
+and the union bound over $j$ gives the first claim. On this event, a stop with
+$\hat R_{\hat m}\le\tau-\varepsilon$ gives $\Risk(f^{(\hat m)}_{\hat\theta_{\hat m}})<\hat R_{\hat m}+\varepsilon\le\tau$;
+if there is no such stop, the loop has evaluated every depth and $\hat R_j>\tau-\varepsilon$ for all $j\le M$, so
+$\Risk(f^{(j)}_{\hat\theta_j})>\hat R_j-\varepsilon>\tau-2\varepsilon$. This is the argument of
+Proposition~\ref{prop:cross:train} and of \cite[Proposition~3.40]{FF}, which use only that the predictors
+are fixed given the conditioning; here they are fixed given the first $N_1$ samples and the randomization,
+which is independent of the last $N_2$ samples. (c) For every $j$,
+$\Risk(f^{(\hat j)}_{\hat\theta_{\hat j}})<\hat R_{\hat j}+\varepsilon\le\hat R_j+\varepsilon<\Risk(f^{(j)}_{\hat\theta_j})+2\varepsilon$.
+\end{proof}
+
+\begin{remark}[What the optimization theorems guarantee]\label{rem:learn:encoderscope}
+Part (a) is stationarity of the empirical risk, not global optimality, and parts (b) and (c) compare
+the selected depth only with the threshold and with the other trained candidates. Hypothesis (ii) excludes rectifier networks,
+whose empirical risk is not differentiable everywhere; it holds, for example, for networks whose units
+are bounded with bounded first and second derivatives in the parameters, such as those of
+Definition~\ref{def:learn:mf} below, with the squared loss and bounded labels. For recurrent encoders
+the constant $L_j$ depends on the length $T$ of the sequences: the Jacobian of $z_s\mapsto z_t$ in the
+linear recurrent network of \cite[Proposition~3.39]{FF} is $A^{t-s}$, and already for the scalar network
+$z_t=az_{t-1}$, $z_0=1$, with loss $\frac12z_T^2=\frac12a^{2T}$, the second derivative
+$T(2T-1)a^{2T-2}$ shows that on a parameter set containing some $\abs a>1$ the constant grows
+exponentially in $T$. For nonlinear networks of the kind considered here, the global-convergence
+theorems cited in this section belong to two regimes, the kernel (lazy) regime
+\cite{Jacot2018,Du2019global,AllenZhu2019} and the mean-field regime \cite{Mei2018meanfield,ChizatBach2018},
+each under hypotheses on width, scaling and initialization that are stated with the results of the next
+two paragraphs. Decentralized
+versions of Algorithm~\ref{alg:learn:sgd}, in which nodes average with their neighbours instead of
+reporting to a coordinator, are treated in Section~\ref{sec:graph}, and training over a random number
+of nodes with local steps in Section~\ref{sec:sets}; the consequences of the lazy regime for value-based
+and policy-based deep reinforcement learning are taken up in Sections~\ref{sec:walk}
+and~\ref{sec:polexp}.
+\end{remark}
+
+\Para{\thesection.4. The lazy regime.} Let $f\colon\R^d\times\R^{\Params}\to\R$,
+$(x,\theta)\mapsto f(x;\theta)$, be continuously differentiable in $\theta$, and fix inputs
+$x_1,\dots,x_N$ and labels $y\in\R^N$.
+
+\begin{definition}[Neural tangent kernel]\label{def:learn:ntk}
+The \emph{neural tangent kernel} at $\theta$ is
+$\NTK(x,x';\theta)=\ip{\nabla_\theta f(x;\theta)}{\nabla_\theta f(x';\theta)}$. With
+$u(\theta)=(f(x_i;\theta))_{i\le N}$ and the Jacobian $J(\theta)\in\R^{N\times\Params}$ with rows
+$\nabla_\theta f(x_i;\theta)^\top$, the \emph{Gram matrix} is
+$K_\theta(X,X)=J(\theta)J(\theta)^\top=(\NTK(x_i,x_j;\theta))_{i,j\le N}$. Along a continuously
+differentiable solution of the gradient flow $\dot\theta=-J(\theta)^\top(u(\theta)-y)$ of
+$\frac12\norm{u(\theta)-y}^2$, the chain rule gives
+$\frac{\dd}{\dd t}u(\theta(t))=-K_{\theta(t)}(X,X)\,(u(\theta(t))-y)$.
+\end{definition}
+
+If the kernel did not move, the outputs would follow a linear differential equation. The
+\emph{linearized model} at $\theta_0$ is $u^{\mathrm{lin}}(\theta)=u_0+J_0(\theta-\theta_0)$ with
+$u_0=u(\theta_0)$, $J_0=J(\theta_0)$ and $K_0=J_0J_0^\top$.
+
+\begin{proposition}[Linearized dynamics]\label{prop:learn:lazy}
+Assume $K_0\succ0$ and put $\lambda_0=\lambda_{\min}(K_0)$. The gradient flow
+$\dot\theta=-J_0^\top(u^{\mathrm{lin}}(\theta)-y)$, $\theta(0)=\theta_0$, has a unique solution on
+$[0,\infty)$, and with $u(t)=u^{\mathrm{lin}}(\theta(t))$:
+\begin{enumerate}
+\item[(a)] $u(t)-y=e^{-tK_0}(u_0-y)$ and $\norm{u(t)-y}\le e^{-\lambda_0t}\norm{u_0-y}$;
+\item[(b)] $\theta(t)-\theta_0=-J_0^\top K_0^{-1}(I-e^{-tK_0})(u_0-y)$ and, for all $t\ge0$,
+$\norm{\theta(t)-\theta_0}\le((u_0-y)^\top K_0^{-1}(u_0-y))^{1/2}\le\norm{u_0-y}/\sqrt{\lambda_0}$;
+\item[(c)] $\theta(t)\to\theta_0+J_0^+(y-u_0)$, the interpolant of the linearized model closest to
+$\theta_0$;
+\item[(d)] $K_0\succ0$ requires $\Params\ge N$, since $\rank K_0=\rank J_0\le\min\{N,\Params\}$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+The flow is a linear equation with constant coefficients, so it has a unique global solution, and
+$\dot u=J_0\dot\theta=-K_0(u-y)$ gives (a); $\norm{e^{-tK_0}}=e^{-t\lambda_0}$ as $K_0$ is symmetric and
+positive definite. Integrating $\dot\theta=-J_0^\top e^{-sK_0}(u_0-y)$ gives the formula of (b). For
+$z\in\R^N$, $\norm{J_0^\top z}^2=z^\top K_0z$. In an orthonormal eigenbasis $(e_i)$ of $K_0$ with
+eigenvalues $\kappa_i\ge\lambda_0$ and with $z=K_0^{-1}(I-e^{-tK_0})(u_0-y)$,
+$z^\top K_0z=\sum_i\kappa_i^{-1}(1-e^{-t\kappa_i})^2\ip{e_i}{u_0-y}^2\le\sum_i\kappa_i^{-1}\ip{e_i}{u_0-y}^2$,
+which is the first bound of (b), and the second follows from $\kappa_i\ge\lambda_0$. As $t\to\infty$,
+$\theta(t)\to\theta_0+J_0^\top(J_0J_0^\top)^{-1}(y-u_0)=\theta_0+J_0^+(y-u_0)$, and
+$J_0^+(y-u_0)$ is the solution of least norm of $J_0h=y-u_0$ (Proposition~\ref{prop:learn:minnorm}).
+Part (d) is linear algebra.
+\end{proof}
+
+The displacement bound (b) does not depend on the width: if the Gram matrix stays near $K_0$ while
+the parameters travel the distance $\norm{u_0-y}/\sqrt{\lambda_0}$, the network is trained as its
+linearization. The theorems that make this precise carry hypotheses on width, scaling and
+initialization, which we state each time. For the two-layer rectifier network
+$u(x)=m^{-1/2}\sum_{r\le m}a_r\ReLU(w_r^\top x)$ with signs $a_r\in\{\pm1\}$ drawn uniformly and then
+fixed, and independent
+standard Gaussian $w_r(0)$, unit-norm inputs no two of which are parallel and bounded labels, the
+least eigenvalue $\lambda_0$ of the expected Gram matrix of the hidden layer at initialization is
+positive, and if the width $m$ is at least a polynomial in $N$, $1/\lambda_0$ and $1/\delta$, then
+with probability at least $1-\delta$ over the initialization, gradient descent with a sufficiently
+small step on the first layer converges linearly to zero training loss \cite{Du2019provably}. In the
+infinite-width limit of the neural-tangent parametrization, with widths tending to infinity one
+after another and twice differentiable Lipschitz activations with bounded second derivative, the
+kernel at initialization converges to a deterministic kernel and, under a boundedness condition on the
+training direction, stays constant during training on bounded time intervals \cite{Jacot2018}. In the
+same parametrization, with all hidden widths equal and tending to infinity, activations that are
+Lipschitz with a Lipschitz derivative, a positive definite limiting Gram matrix and a step below a
+critical value fixed by its extreme eigenvalues, wide networks of any depth evolve under gradient
+descent as their linearizations \cite{Lee2019wide}. For fully connected rectifier networks with equal
+hidden widths at least a polynomial in $N$, the depth, $1/\lambda_0$, $1/\epsilon$ and $\ln(1/\delta)$,
+where $\lambda_0>0$ is now the least eigenvalue of the limiting Gram matrix on the training inputs,
+initialized at a small scale and trained by gradient flow on the squared loss, the prediction of the
+fully trained network at a unit-norm test input is, with probability at least $1-\delta$, within
+$\epsilon$ of that of kernel regression with the limiting kernel; the limiting kernel of convolutional
+networks can be computed exactly \cite{Arora2019exact}. For unit-norm inputs at pairwise distance at
+least $\delta'>0$, gradient descent and SGD from random initialization reach global minima of the
+training loss of deep fully connected, convolutional and residual rectifier networks whose width is at
+least a polynomial in $N$, the depth, $1/\delta'$ and the input dimension \cite{AllenZhu2019}. For
+activations that are Lipschitz with a Lipschitz derivative, which excludes the rectifier, and under the
+hypothesis that the least eigenvalue of the limiting Gram matrix is positive, which holds for analytic
+activations that are not polynomials under a non-degeneracy condition on the inputs, gradient descent
+from random initialization converges linearly to zero training loss with probability at least
+$1-\delta$ once the width is at least a polynomial in $N$, the inverse of that eigenvalue and
+$1/\delta$, multiplied by a factor exponential in the depth for fully connected networks; for residual
+networks the width bound is polynomial in the depth \cite{Du2019global}. Laziness is an effect of scaling rather than of width: for a model
+$\alpha h(\theta)$ trained on a loss divided by $\alpha^2$, gradient flow stays close to the flow of
+the linearized model as $\alpha\to\infty$, under smoothness conditions stated there and whatever the
+width \cite{ChizatOyallonBach2019}. We do not
+reproduce these results.
+
+\begin{remark}[Hypotheses of the lazy regime]\label{rem:learn:lazyhyp}
+The lazy regime is a regime of over-parametrization, $\Params\ge N$ by
+Proposition~\ref{prop:learn:lazy}(d) and in the cited theorems $\Params$ polynomially larger than
+$N$; its conclusions concern the training loss, or the distance of the trained network from a kernel
+predictor, and do not transfer to networks of moderate width or to other scalings. In this regime the features $\nabla_\theta f(\cdot;\theta)$ hardly move, so the
+network learns as a kernel method with a kernel fixed at initialization: the representation of
+stage~1 of \cite[p.~4]{FP} is then chosen by the initialization, not learned. The mean-field regime
+below is the regime in which the parameters of every unit move by a nonvanishing amount.
+\end{remark}
+
+\begin{remark}[Neural reinforcement learning in the lazy regime]\label{rem:learn:neuralrl}
+The global-convergence theorems available for neural temporal-difference learning, $Q$-learning,
+policy gradient and proximal or trust-region policy optimization are proved in this regime: neural TD
+and $Q$-learning with two-layer rectifier networks projected onto a ball about the initialization
+converge to the global optimum of the projected Bellman error up to terms that vanish as the width
+grows \cite{Cai2024neural}; neural natural policy gradient converges to a globally optimal policy,
+and neural vanilla policy gradient to a stationary point that is globally optimal when actor and
+critic share architecture and initialization \cite{Wang2020neuralpg}; a variant of proximal or
+trust-region policy optimization with over-parametrized actor and critic converges to a globally
+optimal policy at a sublinear rate \cite{Liu2019neuralppo}. These statements require widths that grow
+with the desired accuracy and the projection or regularization of their sources, and they do not
+cover the clipped objective of proximal policy optimization as used in practice, for which no
+monotone-improvement theorem is known (Section~\ref{sec:polexp}).
+\end{remark}
+
+\Para{\thesection.5. The mean-field regime.} With the scaling $1/m$ instead of $1/\sqrt m$, the
+units of a two-layer network become exchangeable particles, and the noisy gradient flow of their
+parameters is an instance of the interacting learners of \cite[Section~7.7]{FF}.
+
+\begin{definition}[Mean-field network]\label{def:learn:mf}
+Let $B_x>0$, $Y_{\max}\ge0$, $D\in\N$, and let $\tau\colon\R^d\times\R^D\to\R$,
+$(x,\vartheta)\mapsto\tau(x;\vartheta)$, be measurable and twice continuously differentiable in
+$\vartheta$, with finite suprema over $\norm x\le B_x$ and $\vartheta\in\R^D$ of $\abs\tau$, of
+$\abs{\nabla_\vartheta\tau}$ and of the operator norm of $\nabla_\vartheta^2\tau$, written
+$\norm\tau_\infty$, $\norm{\nabla\tau}_\infty$, $\norm{\nabla^2\tau}_\infty$. The \emph{mean-field
+network} with $m$ units is $f_m(x;\Theta)=m^{-1}\sum_{i=1}^m\tau(x;\theta_i)$,
+$\Theta=(\theta_1,\dots,\theta_m)\in(\R^D)^m$, with $\Params=mD$ parameters. For data $(X,Y)$ with
+$\norm X\le B_x$ and $\abs Y\le Y_{\max}$ almost surely, the risk is
+$\Risk(\Theta)=\frac12\E(Y-f_m(X;\Theta))^2$. On a filtered probability space as in
+\cite[Assumption~7.32]{FF}, with independent standard $D$-dimensional Brownian motions $B^i$, i.i.d.\
+initial values $\theta^i_0\sim\mu_0$ and a noise level $\varsigma\ge0$, the \emph{noisy gradient flow}
+is
+\begin{equation}\label{eq:learn:mfflow}
+\dd\theta^{i,m}_t=-m\nabla_{\theta_i}\Risk(\Theta^m_t)\,\dd t+\varsigma\,\dd B^i_t,\qquad\theta^{i,m}_0=\theta^i_0,\quad i\le m .
+\end{equation}
+An example is $\tau(x;(a,w,c))=\varphi_1(a)\varphi_2(w\cdot x+c)$, $D=d+2$, with $\varphi_1,\varphi_2$
+bounded with bounded first and second derivatives (for instance $\varphi_1(a)=a_{\max}\tanh(a/a_{\max})$, a
+clipped output weight, and $\varphi_2=\tanh$); the rectifier is excluded, being neither bounded nor
+differentiable.
+\end{definition}
+
+\begin{lemma}[The drift of the units]\label{lem:learn:mfdrift}
+Under Definition~\ref{def:learn:mf}, $\Risk$ is differentiable and
+$-m\nabla_{\theta_i}\Risk(\Theta)=m^{-1}\sum_{j=1}^m\learnb(\theta_i,\theta_j)$, the sum including
+$j=i$, where
+\begin{equation}\label{eq:learn:mfdrift}
+\learnb(\vartheta,\vartheta')=\E\big[Y\nabla_\vartheta\tau(X;\vartheta)\big]-\E\big[\tau(X;\vartheta')\nabla_\vartheta\tau(X;\vartheta)\big]
+=-\nabla_\vartheta\big(V(\vartheta)+U(\vartheta,\vartheta')\big),
+\end{equation}
+with $V(\vartheta)=-\E[Y\tau(X;\vartheta)]$ and $U(\vartheta,\vartheta')=\E[\tau(X;\vartheta)\tau(X;\vartheta')]$.
+Moreover $\norm\learnb_\infty\le(Y_{\max}+\norm\tau_\infty)\norm{\nabla\tau}_\infty$ and
+$\abs{\learnb(\vartheta_1,\vartheta'_1)-\learnb(\vartheta_2,\vartheta'_2)}\le L_{\learnb}(\abs{\vartheta_1-\vartheta_2}+\abs{\vartheta'_1-\vartheta'_2})$
+with $L_{\learnb}=\max\{(Y_{\max}+\norm\tau_\infty)\norm{\nabla^2\tau}_\infty,\norm{\nabla\tau}_\infty^2\}$.
+Hence \eqref{eq:learn:mfflow} is the $n$-learner system \cite[equation~(7.10)]{FF} with $n=m$
+learners in dimension $D$, noise $\varsigma$ in place of FF's $\sigma$ and interaction $\learnb$ in
+place of FF's $b$, and \cite[Assumption~7.32]{FF} holds with $L=L_{\learnb}$.
+\end{lemma}
+
+\begin{proof}
+For fixed $(X,Y)$ the map $\theta_i\mapsto\frac12(Y-f_m(X;\Theta))^2$ is continuously differentiable
+with gradient $-(Y-f_m(X;\Theta))m^{-1}\nabla_\vartheta\tau(X;\theta_i)$, bounded by
+$(Y_{\max}+\norm\tau_\infty)\norm{\nabla\tau}_\infty/m$; by the mean value theorem and dominated
+convergence, $\Risk$ is differentiable and its gradient is the expectation of this one. Multiplying by
+$-m$ and inserting $f_m=m^{-1}\sum_j\tau(\cdot;\theta_j)$ gives the sum, and differentiation of $V$
+and $U$ under the expectation gives the second form of \eqref{eq:learn:mfdrift}. The sup bound is
+immediate. For the Lipschitz bound, the mean value inequality gives
+$\abs{\nabla_\vartheta\tau(x;\vartheta_1)-\nabla_\vartheta\tau(x;\vartheta_2)}\le\norm{\nabla^2\tau}_\infty\abs{\vartheta_1-\vartheta_2}$
+and $\abs{\tau(x;\vartheta'_1)-\tau(x;\vartheta'_2)}\le\norm{\nabla\tau}_\infty\abs{\vartheta'_1-\vartheta'_2}$,
+and
+$\tau(\vartheta'_1)\nabla\tau(\vartheta_1)-\tau(\vartheta'_2)\nabla\tau(\vartheta_2)=\tau(\vartheta'_1)(\nabla\tau(\vartheta_1)-\nabla\tau(\vartheta_2))+(\tau(\vartheta'_1)-\tau(\vartheta'_2))\nabla\tau(\vartheta_2)$
+(at a common $x$), so the difference of the drifts is at most
+$(Y_{\max}+\norm\tau_\infty)\norm{\nabla^2\tau}_\infty\abs{\vartheta_1-\vartheta_2}+\norm{\nabla\tau}_\infty^2\abs{\vartheta'_1-\vartheta'_2}$.
+\end{proof}
+
+\begin{theorem}[Mean-field limit of two-layer networks]\label{thm:learn:mf}
+Under Definition~\ref{def:learn:mf} let $\bar\theta^i$ be the solutions of the McKean--Vlasov equation
+\cite[equation~(7.11)]{FF} with interaction $\learnb$ and noise $\varsigma$, driven by the same initial
+values $\theta^i_0$ and Brownian motions $B^i$ as \eqref{eq:learn:mfflow}, and $\mu_t=\Law(\bar\theta^i_t)$.
+Then for all $T>0$, $m\ge1$ and $i\le m$,
+\begin{equation}\label{eq:learn:mfchaos}
+\sup_{t\le T}\E\abs{\theta^{i,m}_t-\bar\theta^i_t}^2\le\frac{C(T)}m,\qquad C(T)=4\norm\learnb_\infty^2\,T\,e^{(4L_{\learnb}+1)T},
+\end{equation}
+and $C(T)\le4(Y_{\max}+\norm\tau_\infty)^2\norm{\nabla\tau}_\infty^2\,T\,e^{(4L_{\learnb}+1)T}$.
+\end{theorem}
+
+\begin{proof}
+By Lemma~\ref{lem:learn:mfdrift}, \cite[Assumption~7.32]{FF} holds and \eqref{eq:learn:mfflow} is
+\cite[equation~(7.10)]{FF}, which is well posed by \cite[Proposition~7.33]{FF}; the processes
+$\bar\theta^i$ are the synchronously coupled limit learners of \cite{FF}. Apply
+\cite[Theorem~7.34]{FF} with $n=m$, and the bound on $\norm\learnb_\infty$ of
+Lemma~\ref{lem:learn:mfdrift}.
+\end{proof}
+
+\begin{corollary}[Outputs and risks in the mean-field limit]\label{cor:learn:mfoutput}
+In Theorem~\ref{thm:learn:mf} put $f_\mu(x)=\int\tau(x;\vartheta)\,\mu(\dd\vartheta)$ and
+$\Risk(\mu)=\frac12\E(Y-f_\mu(X))^2$ for $\mu\in\Pc(\R^D)$. For $t\le T$:
+\begin{enumerate}
+\item[(a)] $\sup_{\norm x\le B_x}\E\abs{f_m(x;\Theta^m_t)-f_{\mu_t}(x)}^2\le2(\norm{\nabla\tau}_\infty^2C(T)+\norm\tau_\infty^2)/m$;
+\item[(b)] $\E\abs{\Risk(\Theta^m_t)-\Risk(\mu_t)}\le(Y_{\max}+\norm\tau_\infty)\big(2(\norm{\nabla\tau}_\infty^2C(T)+\norm\tau_\infty^2)/m\big)^{1/2}$;
+\item[(c)] $(\mu_t)$ solves the nonlinear Fokker--Planck equation of \cite[Proposition~7.36]{FF} with
+drift $\int\learnb(\vartheta,\vartheta')\mu_t(\dd\vartheta')=-\nabla_\vartheta\Psi(\mu_t,\vartheta)$, where
+$\Psi(\mu,\vartheta)=-\E[(Y-f_\mu(X))\tau(X;\vartheta)]$ is the first variation of $\Risk$:
+$\frac{\dd}{\dd\epsilon}\Risk(\mu+\epsilon(\mu'-\mu))|_{\epsilon=0}=\int\Psi(\mu,\vartheta)(\mu'-\mu)(\dd\vartheta)$.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+(a) Write $f_m(x;\Theta^m_t)-f_{\mu_t}(x)=A+B$ with
+$A=m^{-1}\sum_i(\tau(x;\theta^{i,m}_t)-\tau(x;\bar\theta^i_t))$ and
+$B=m^{-1}\sum_i(\tau(x;\bar\theta^i_t)-f_{\mu_t}(x))$. By the Cauchy--Schwarz inequality and
+\eqref{eq:learn:mfchaos}, $\E A^2\le m^{-1}\sum_i\norm{\nabla\tau}_\infty^2\E\abs{\theta^{i,m}_t-\bar\theta^i_t}^2\le\norm{\nabla\tau}_\infty^2C(T)/m$.
+The $\bar\theta^i_t$ are i.i.d.\ with law $\mu_t$, so $\E B^2=m^{-1}\Var\tau(x;\bar\theta^1_t)\le\norm\tau_\infty^2/m$,
+and $(A+B)^2\le2A^2+2B^2$. (b) For $\abs a,\abs c\le\norm\tau_\infty$ and $\abs Y\le Y_{\max}$,
+$\abs{\frac12(Y-a)^2-\frac12(Y-c)^2}=\frac12\abs{a-c}\abs{2Y-a-c}\le(Y_{\max}+\norm\tau_\infty)\abs{a-c}$;
+apply this with $a=f_m(X;\Theta^m_t)$ and $c=f_{\mu_t}(X)$ for $X$ independent of $\Theta^m_t$, then
+Fubini's theorem, Jensen's inequality and (a). (c) \cite[Proposition~7.36]{FF} gives the equation with
+the drift $\int\learnb(\cdot,\vartheta')\mu_t(\dd\vartheta')$, which by \eqref{eq:learn:mfdrift} equals
+$\E[(Y-f_{\mu_t}(X))\nabla_\vartheta\tau(X;\cdot)]=-\nabla_\vartheta\Psi(\mu_t,\cdot)$. The first-variation
+identity follows from $f_{\mu+\epsilon(\mu'-\mu)}=f_\mu+\epsilon(f_{\mu'}-f_\mu)$ and Fubini's theorem.
+\end{proof}
+
+The risk $\mu\mapsto\Risk(\mu)$ is convex, since $\mu\mapsto f_\mu$ is affine; the nonconvexity of
+$\Theta\mapsto\Risk(\Theta)$ is an artefact of the parametrization by finitely many units. Formally,
+the equation of Corollary~\ref{cor:learn:mfoutput}(c) is the Wasserstein gradient flow of $\Risk$ for
+$\varsigma=0$, and of the entropy-regularized risk $\Risk(\mu)+\frac{\varsigma^2}2\int\mu\ln\mu$ for
+$\varsigma>0$ \cite{Mei2018meanfield,Mei2019meanfield,ChizatBach2018}. On this basis
+\cite{Mei2018meanfield} approximate one-pass SGD, also with injected Gaussian noise, by the distributional
+dynamics, with errors that vanish as the number of units grows and the step decreases, and prove a
+convergence result for noisy SGD; \cite{Mei2019meanfield} give dimension-free versions and extend them to
+the noisy dynamics; for units that are $2$-homogeneous or partially
+$1$-homogeneous in the parameters (which includes rectifier units, outside
+Definition~\ref{def:learn:mf}), \cite{ChizatBach2018} show that if the Wasserstein gradient flow obtained
+in the many-particle limit converges and the initial law satisfies a separation condition on its support,
+the limit minimizes the risk over measures. Laws of large numbers and central limit theorems for the empirical measure of the
+units are proved in \cite{RotskoffVandenEijnden2022} and \cite{SirignanoSpiliopoulos2020lln,SirignanoSpiliopoulos2020clt},
+and for several layers in \cite{SirignanoSpiliopoulos2022}. The coupling argument behind
+\cite[Theorem~7.34]{FF} is the classical one of \cite{McKean1966,Sznitman1991}; sharper rates in
+relative entropy \cite{JabinWang2018}, uniform-in-time versions \cite{LackerLeFlem2023} and a survey
+\cite{ChaintronDiez2022a,ChaintronDiez2022b} complete the picture. These results hold with the $1/m$
+scaling, as $m\to\infty$ or with explicit $m$-dependent errors; we do not reproduce them.
+
+\begin{remark}[Data-nodes as particles]\label{rem:learn:nodeparticles}
+Let each data-node $v\le n$ hold one unit $\theta_v$ of a common mean-field network and update it by
+\eqref{eq:learn:mfflow} with $m=n$, which requires, besides the law of the data, only $\theta_v$ and the
+output $f_n(\cdot;\Theta)$ broadcast by a coordinator, as in \cite[Corollary~7.35]{FF}. Then
+\eqref{eq:learn:mfflow} is the dynamics of the $n$ node-learners, and Theorem~\ref{thm:learn:mf} is a limit
+in the count of data-nodes, regime (R5)(b): each node-learner stays within mean-square distance $C(T)/n$ of
+a process whose law $\mu_t$ is deterministic. As in
+\cite[Remark~7.38]{FF}, the nodes here are parameters, not observers acting in a common environment.
+\end{remark}
+
+\Para{Noisy gradient descent for a mean-field network.} The flow \eqref{eq:learn:mfflow} is
+discretized by an Euler--Maruyama step in which the drift is estimated from a fresh mini-batch; by
+Lemma~\ref{lem:learn:mfdrift} the estimate is conditionally unbiased for
+$m^{-1}\sum_j\learnb(\theta^k_i,\theta^k_j)$.
+
+\begin{algorithm}[htbp]
+\caption{Noisy gradient descent for a mean-field network.}\label{alg:learn:noisygd}
+Input: unit $\tau$; number of units $m$; step $h>0$; steps $\mathsf J$; noise level $\varsigma$;
+initial law $\mu_0$; batch size $N_{\mathrm b}$\;
+$\Theta^0\leftarrow{}$Initialization: $\theta^0_1,\dots,\theta^0_m\sim\mu_0$ independently\;
+\For{$k=0,1,\dots,\mathsf J-1$}{
+$(X_{k,l},Y_{k,l})_{l\le N_{\mathrm b}}\leftarrow{}$Sampling: fresh independent samples of the data law\;
+\For{$i=1,\dots,m$}{
+$\hat g_i\leftarrow{}$Drift Estimate: $N_{\mathrm b}^{-1}\sum_{l\le N_{\mathrm b}}(Y_{k,l}-f_m(X_{k,l};\Theta^k))\nabla_\vartheta\tau(X_{k,l};\theta^k_i)$\;
+$\zeta^k_i\leftarrow{}$Noise: a draw of $\mathcal N(0,I_D)$, independent of everything else\;
+$\theta^{k+1}_i\leftarrow{}$Unit Update: $\theta^k_i+h\,\hat g_i+\varsigma\sqrt h\,\zeta^k_i$\;
+}
+}
+Output $\Theta^{\mathsf J}=(\theta^{\mathsf J}_1,\dots,\theta^{\mathsf J}_m)$ $\square$\;
+\end{algorithm}
+
+\begin{remark}[Guarantee of Algorithm~\ref{alg:learn:noisygd}]\label{rem:learn:noisygd}
+Theorem~\ref{thm:learn:mf} and Corollary~\ref{cor:learn:mfoutput} concern the flow
+\eqref{eq:learn:mfflow} with the exact drift, in the mean-field scaling and as $m\to\infty$. We do not
+bound the error of the time discretization and of the mini-batch estimate of the drift. For noisy
+one-pass SGD, the case of Algorithm~\ref{alg:learn:noisygd}, such bounds are given, in the mean-field
+scaling and under boundedness, Lipschitz and smoothness hypotheses stated there, by
+\cite{Mei2018meanfield} and, free of the dimension, by \cite{Mei2019meanfield}, who extend their
+dimension-free guarantees to noisy SGD; we do not reproduce them. For $\varsigma>0$ the limit dynamics is,
+formally, the gradient flow of the entropy-regularized risk of \thesection.5, not of $\Risk(\mu)$, and the
+convergence result for noisy SGD of \cite{Mei2018meanfield} concerns the minimizer of a free energy, an
+entropy-regularized functional, not a minimizer of $\Risk(\mu)$. No guarantee of convergence to a
+minimizer of $\Risk(\mu)$ is claimed for Algorithm~\ref{alg:learn:noisygd}.
+\end{remark}
+
+\Para{\thesection.6. Uniform deviations over parameter balls.} We now pass from the empirical risk,
+which the optimization theorems control, to the risk. We consider layered networks
+$f_\theta(x)=W_{\Depth}\sigma(W_{\Depth-1}\cdots\sigma(W_1x+b_1)\cdots)+b_{\Depth}$ with widths
+$\Width_0=d,\Width_1,\dots,\Width_{\Depth}$, a $1$-Lipschitz activation with $\sigma(0)=0$ applied
+coordinatewise, parameters $\theta=(W_j,b_j)_{j\le\Depth}$ with $W_j\in\R^{\Width_j\times\Width_{j-1}}$ and
+$b_j\in\R^{\Width_j}$, and $\Params=\sum_j\Width_j(\Width_{j-1}+1)$. With the operator norms $\norm{W_j}$ and
+\[
+\Theta_B=\{\theta:\norm{W_j}\le B,\ \norm{b_j}\le B\ (j\le\Depth)\},\qquad\NNc(\Depth,\Width,B)=\{f_\theta:\theta\in\Theta_B\},
+\]
+where $\Width=\max_j\Width_j$, the set $\Theta_B$ is the closed ball of radius $B$ of the norm
+$\abs{\theta}_\infty=\max_j\max\{\norm{W_j},\norm{b_j}\}$ on $\R^{\Params}$. Put $M=\max\{1,B\}$ and
+\begin{equation}\label{eq:learn:kappa}
+\kappa_{\Depth}=M^{\Depth-1}\big(\Depth B_x+\tfrac12\Depth(\Depth+1)\big),
+\end{equation}
+so that, by Proposition~\ref{prop:found:lipschitz} (with input bound $X=B_x$),
+$\norm{f_\theta(x)-f_{\theta'}(x)}\le\kappa_{\Depth}\abs{\theta-\theta'}_\infty$ for $\theta,\theta'\in\Theta_B$ and
+$\norm x\le B_x$.
+
+\begin{lemma}[Volumetric covering]\label{lem:learn:volume}
+Let $\abs\cdot$ be a norm on $\R^k$, $B\ge0$ and $\epsilon>0$. The ball $\{\abs\theta\le B\}$ contains a
+set $C$ with at most $(1+2B/\epsilon)^k$ points such that every point of the ball lies within
+distance $\epsilon$ of $C$.
+\end{lemma}
+
+\begin{proof}
+Let $C$ be a subset of the ball whose points are pairwise at distance greater than $\epsilon$. The balls
+of radius $\epsilon/2$ about the points of $C$ are disjoint and contained in the ball of radius
+$B+\epsilon/2$ about $0$. Lebesgue measure is translation invariant and multiplies by $r^k$ under
+the dilation by $r$, and the unit ball of a norm has positive finite measure; hence
+$\abs C(\epsilon/2)^k\le(B+\epsilon/2)^k$, that is $\abs C\le(1+2B/\epsilon)^k$. A set of maximal
+cardinality with this property exists, and by maximality every point of the ball lies within
+distance $\epsilon$ of it.
+\end{proof}
+
+\begin{theorem}[Covering bound in the parameter count]\label{thm:learn:covering}
+Let the pairs $(X,Y)$ and $(X_i,Y_i)$, $i\le N$, be i.i.d.\ with $\norm X\le B_x$ almost surely, and let
+$L\colon\R^{\Width_{\Depth}}\times\Yc\to[0,b]$ be measurable and $\Lambda$-Lipschitz in its first argument.
+Put $\Risk(\theta)=\E L(f_\theta(X),Y)$ and $\ERisk_N(\theta)=N^{-1}\sum_iL(f_\theta(X_i),Y_i)$. For
+every $\epsilon>0$ chosen before the sample and every $\delta\in(0,1)$, with probability at least
+$1-\delta$,
+\begin{equation}\label{eq:learn:covering}
+\sup_{\theta\in\Theta_B}\abs{\Risk(\theta)-\ERisk_N(\theta)}\le2\Lambda\kappa_{\Depth}\epsilon
++b\,\Big(\frac{\Params\ln(1+2B/\epsilon)+\ln(2/\delta)}{2N}\Big)^{1/2}.
+\end{equation}
+With $\epsilon=1/(\Lambda\kappa_{\Depth}\sqrt N)$ the right side is
+$2/\sqrt N+b\,((\Params\ln(1+2B\Lambda\kappa_{\Depth}\sqrt N)+\ln(2/\delta))/(2N))^{1/2}$.
+\end{theorem}
+
+\begin{proof}
+Let $C\subseteq\Theta_B$ be the set of Lemma~\ref{lem:learn:volume} for the norm $\abs\cdot_\infty$ on
+$\R^{\Params}$, so $\ln\abs C\le\Params\ln(1+2B/\epsilon)$. For each $\theta'\in C$ the variables
+$L(f_{\theta'}(X_i),Y_i)$ are i.i.d.\ in $[0,b]$ with mean $\Risk(\theta')$; by
+\cite[Lemma~1.35]{FF} and the union bound, with probability at least $1-\delta$,
+$\abs{\Risk(\theta')-\ERisk_N(\theta')}\le b(\ln(2\abs C/\delta)/(2N))^{1/2}$ for all $\theta'\in C$. For
+$\theta\in\Theta_B$ choose $\theta'\in C$ with $\abs{\theta-\theta'}_\infty\le\epsilon$; then
+$\abs{L(f_\theta(x),y)-L(f_{\theta'}(x),y)}\le\Lambda\kappa_{\Depth}\epsilon$ for $\norm x\le B_x$, so both
+$\abs{\Risk(\theta)-\Risk(\theta')}$ and $\abs{\ERisk_N(\theta)-\ERisk_N(\theta')}$ are at most
+$\Lambda\kappa_{\Depth}\epsilon$. The last claim is a substitution.
+\end{proof}
+
+The set $C$ of the proof is also a cover of $\NNc(\Depth,\Width,B)$ in the supremum norm over
+$\{\norm x\le B_x\}$ at scale $\kappa_{\Depth}\epsilon$, with at most $(1+2B/\epsilon)^{\Params}$ elements;
+in this form network classes enter the regression steps of fitted $Q$-iteration
+(Theorem~\ref{thm:walk:fqi} and Corollary~\ref{cor:walk:fqinet}). The proof uses only a norm on the
+free parameters in which the class is a ball and the Lipschitz bound in that norm. For a convolutional
+layer, $W_j=T_j(\vartheta_j)$ and $b_j=S_j(\beta_j)$ are linear images of a kernel $\vartheta_j$ and
+of one bias per output channel; if $T_j$ and $S_j$ are injective, then
+$\max_j\max\{\norm{T_j\vartheta_j},\norm{S_j\beta_j}\}$ is a norm on the free parameters, and
+Theorem~\ref{thm:learn:covering} holds verbatim with $\Params$ the number of free parameters, which does
+not depend on the input size (Proposition~\ref{prop:cross:cnnparams}). Fixing a parameter at a known
+constant $c$ lowers $\Params$ by one. Let it be the coordinate $\theta_\iota$ of the free parameters, with the
+norm $\abs\cdot$ in which the class is the ball of radius $B$; put $H_t=\{\theta:\theta_\iota=t\}$, let $K$ be
+the ball of radius $B+\epsilon/2$, and measure subsets of the hyperplanes $H_t$ by the volume
+$\operatorname{vol}$ (Lebesgue measure) of $H_0\cong\R^{\Params-1}$, transported by translation. For an $\epsilon$-separated set
+$C\subseteq\Theta_B\cap H_c$, the sets $\{\theta\in H_c:\abs{\theta-\theta'}\le\epsilon/2\}$, $\theta'\in C$,
+are disjoint translates of the ball of radius $\epsilon/2$ of the restriction of $\abs\cdot$ to $H_0$,
+contained in $K\cap H_c$. As $K=-K$ is convex, $\frac12((K\cap H_c)+(-(K\cap H_c)))\subseteq K\cap H_0$,
+and the Brunn--Minkowski inequality in $H_0$ \cite{Gardner2002brunn}, applied to $K\cap H_c$ and its
+reflection, both translated into $H_0$, gives $\operatorname{vol}(K\cap H_c)\le\operatorname{vol}(K\cap H_0)$ (Brunn's theorem
+on parallel sections). As $K\cap H_0$ is the ball of radius $B+\epsilon/2$ of the restricted norm, the
+counting of Lemma~\ref{lem:learn:volume} gives $\abs C\le(1+2B/\epsilon)^{\Params-1}$, and
+Theorem~\ref{thm:learn:covering} holds for $\{f_\theta:\theta\in\Theta_B,\ \theta_\iota=c\}$ with $\Params-1$ in
+place of $\Params$; fixing several parameters lowers $\Params$ by their number in the same way. This is one formal
+sense of the efficiency gain of the known constants of \cite[p.~2]{FP}, quoted in the first paragraph of
+this section, cf.\ \cite[Proposition~8.32]{FF}.
+
+\begin{example}[A convolutional network on images]\label{ex:learn:cnn}
+For $224\times224\times3$ images with pixel values in $[0,1]$, $d=150\,528$ and
+$\norm x\le\sqrt d\max_i\abs{x_i}\le387.98=B_x$. Take $\Depth=8$, $B=1$ (so $M=1$), $\Lambda=b=1$,
+$\Params=10^5$ free parameters, $N=10^7$ and $\delta=0.01$. Then
+$\kappa_{\Depth}=8B_x+36\approx3139.8$, the choice $\epsilon=1/(\kappa_{\Depth}\sqrt N)\approx1.007\cdot10^{-7}$
+gives $\ln(1+2B/\epsilon)\approx16.80$, and the bound \eqref{eq:learn:covering} is approximately
+$0.290$. With unit-norm inputs ($B_x=1$) the logarithm would be $12.54$ and the bound $0.251$: the
+input dimension enters only through $\ln\kappa_{\Depth}$. A dense first layer, in contrast, would have
+$150\,528$ weights per unit, so that $\Params$ would grow linearly in $d$ and the bound like $d^{1/2}$, up
+to the logarithmic factor. For
+$\Params\ge N$ the second term of \eqref{eq:learn:covering} is at least $b(\ln(1+2B/\epsilon)/2)^{1/2}$,
+which is at least $b$ as soon as $2B/\epsilon\ge e^2-1$; the bound is then vacuous.
+\end{example}
+
+The bound \eqref{eq:learn:covering} counts parameters and is informative only for $\Params\ll N$. The
+VC dimension and the pseudo-dimension of networks with piecewise-linear activations, $\Params$
+parameters and $\Depth$ layers are $O(\Params\Depth\log\Params)$, and there are such networks with VC
+dimension $\Omega(\Params\Depth\log(\Params/\Depth))$, so that the two orders agree for almost the entire
+range of the parameters \cite{Bartlett2019vc}. Bounds in norms rather than in counts, obtained
+through Rademacher complexities \cite{BartlettMendelson2002} or PAC-Bayes arguments, do not depend on
+$\Params$ directly, and their dependence on the width differs: the bounds in products of Frobenius norms
+\cite{NeyshaburTomiokaSrebro2015,GolowichRakhlinShamir2020} involve no width; the bound in the spectral
+complexity with margins \cite{BartlettFosterTelgarsky2017} depends on the width, besides the norms, only
+through factors logarithmic in the largest width $\Width$, and the PAC-Bayes margin bound of
+\cite{NeyshaburBhojanapalliSrebro2018} through the factor $\Width\ln(\Depth\Width)$ under its square root,
+so that at fixed norms these two bounds grow, slowly, when $\Params$ grows through the width. The bounds
+of \cite{GolowichRakhlinShamir2020} and \cite{BartlettFosterTelgarsky2017} are recorded in
+Proposition~\ref{prop:found:netrad}(a), (b), and for linear readouts of fixed features
+\cite[Theorem~3.29]{FF} is free of every dimension.
+
+\Para{\thesection.7. Algorithmic stability.} A second route to the risk avoids capacity altogether and
+asks how much the output of the learner changes when one sample is replaced.
+
+\begin{definition}[Uniform stability]\label{def:learn:stability}
+Let $L\colon\Hc\times\Zc\to\R$ be measurable and let $\mathsf A\colon\Zc^N\times\Omega_{\mathsf A}\to\Hc$
+be measurable, a learner as in Definition~\ref{def:found:learner} with a randomization $\omega$ of law
+$P_{\mathsf A}$ on a measurable space $\Omega_{\mathsf A}$, independent of the data. The learner is \emph{$\epsilon$-uniformly stable} if
+for all $S,S'\in\Zc^N$ that differ in at most one coordinate,
+$\sup_{z\in\Zc}\int\big(L(\mathsf A(S,\omega);z)-L(\mathsf A(S',\omega);z)\big)P_{\mathsf A}(\dd\omega)\le\epsilon$.
+\end{definition}
+
+\begin{lemma}[Non-expansive gradient steps]\label{lem:learn:nonexp}
+Let $f\colon\Hc\to\R$ be convex and $\beta$-smooth and $0<\alpha\le2/\beta$. Then
+$\ip{\nabla f(\theta)-\nabla f(\theta')}{\theta-\theta'}\ge\beta^{-1}\norm{\nabla f(\theta)-\nabla f(\theta')}^2$
+for all $\theta,\theta'$, and the map $\theta\mapsto\theta-\alpha\nabla f(\theta)$ is $1$-Lipschitz.
+\end{lemma}
+
+\begin{proof}
+Fix $\theta'$ and put $\phi(u)=f(u)-\ip{\nabla f(\theta')}u$, which is convex and $\beta$-smooth with
+$\nabla\phi(\theta')=0$, so $\theta'$ minimizes $\phi$. By Lemma~\ref{lem:learn:descent},
+$\phi(\theta')\le\phi(\theta-\beta^{-1}\nabla\phi(\theta))\le\phi(\theta)-(2\beta)^{-1}\norm{\nabla\phi(\theta)}^2$,
+that is
+$f(\theta)\ge f(\theta')+\ip{\nabla f(\theta')}{\theta-\theta'}+(2\beta)^{-1}\norm{\nabla f(\theta)-\nabla f(\theta')}^2$.
+Adding this inequality to the one with $\theta$ and $\theta'$ exchanged gives the first claim. Then
+$\norm{\theta-\alpha\nabla f(\theta)-\theta'+\alpha\nabla f(\theta')}^2\le\norm{\theta-\theta'}^2-(2\alpha/\beta-\alpha^2)\norm{\nabla f(\theta)-\nabla f(\theta')}^2\le\norm{\theta-\theta'}^2$.
+\end{proof}
+
+\begin{theorem}[Stability of SGD]\label{thm:learn:stability}
+Let $L(\cdot;z)\colon\Hc\to\R$ be convex, $\beta$-smooth and $G$-Lipschitz for every $z\in\Zc$, with
+$(\theta,z)\mapsto L(\theta;z)$ measurable. For $S=(z_1,\dots,z_N)$ let $\mathsf A(S,\omega)=\theta_{\mathsf J}$,
+where $\theta_0$ is fixed, $\omega=(I_0,I_1,\dots)$ are i.i.d.\ uniform on $\{1,\dots,N\}$, and
+$\theta_{k+1}=\theta_k-\alpha_k\nabla_\theta L(\theta_k;z_{I_k})$ with $0<\alpha_k\le2/\beta$. Then:
+\begin{enumerate}
+\item[(a)] $\mathsf A$ is $\epsilon_{\mathrm{stab}}$-uniformly stable with
+$\epsilon_{\mathrm{stab}}=\frac{2G^2}N\sum_{k=0}^{\mathsf J-1}\alpha_k$;
+\item[(b)] if $Z,Z_1,\dots,Z_N$ are i.i.d.\ with $\E\abs{L(\theta_0;Z)}<\infty$,
+$\Risk(\theta)=\E L(\theta;Z)$ and $S=(Z_1,\dots,Z_N)$, then
+$\abs{\E[\Risk(\mathsf A(S,\omega))-\ERisk_N(\mathsf A(S,\omega))]}\le\epsilon_{\mathrm{stab}}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(a) Let $S,S'$ differ only in the coordinate $i$, run both recursions with the same $\omega$, and put
+$\Delta_k=\norm{\theta_k-\theta'_k}$, $\Delta_0=0$. If $I_k\ne i$, both recursions apply the gradient step
+of the same function, and $\Delta_{k+1}\le\Delta_k$ by Lemma~\ref{lem:learn:nonexp}. If $I_k=i$, then
+$\Delta_{k+1}\le\Delta_k+\alpha_k(\norm{\nabla L(\theta_k;z_i)}+\norm{\nabla L(\theta'_k;z'_i)})\le\Delta_k+2\alpha_kG$,
+since a $G$-Lipschitz differentiable function has gradients of norm at most $G$. Hence
+$\Delta_{k+1}\le\Delta_k+2\alpha_kG\ind\{I_k=i\}$, and as $\Prob(I_k=i)=1/N$,
+$\E\Delta_{k+1}\le\E\Delta_k+2\alpha_kG/N$, so $\E\Delta_{\mathsf J}\le(2G/N)\sum_k\alpha_k$, and
+$\E[L(\theta_{\mathsf J};z)-L(\theta'_{\mathsf J};z)]\le G\,\E\Delta_{\mathsf J}\le\epsilon_{\mathrm{stab}}$ for every $z$.
+(b) Since $\norm{\theta_{\mathsf J}-\theta_0}\le G\sum_k\alpha_k$, all losses below are integrable. Let
+$Z'_1,\dots,Z'_N$ be an independent copy of $S$ and $S^{(i)}$ the sample $S$ with $Z_i$ replaced by
+$Z'_i$. As $(S,Z_i)$ and $(S^{(i)},Z'_i)$ have the same law and $\omega$ is independent of the data,
+$\E\ERisk_N(\mathsf A(S,\omega))=N^{-1}\sum_i\E L(\mathsf A(S^{(i)},\omega);Z'_i)$, while
+$\E\Risk(\mathsf A(S,\omega))=N^{-1}\sum_i\E L(\mathsf A(S,\omega);Z'_i)$ because $Z'_i$ is independent
+of $(S,\omega)$. The difference is an average of $N$ terms, each at most $\epsilon_{\mathrm{stab}}$ in
+absolute value by (a), applied conditionally on $(S,S')$ with $z=Z'_i$.
+\end{proof}
+
+The growth-recursion argument and part (a) are those of \cite{HardtRechtSinger2016}, and part (b) is
+\cite[Theorem~2.2]{HardtRechtSinger2016} for this learner; the same work treats strongly convex losses
+with a constant step, for which the bound does not grow with the number of steps, and nonconvex smooth losses with steps of
+order $1/k$, for which it grows sublinearly, see \cite[Section~3]{HardtRechtSinger2016}. High-probability
+bounds from uniform stability go back to \cite{BousquetElisseeff2002}. The bound grows with
+$\sum_k\alpha_k$: more passes over the sample make the output less stable, which is one formal content of
+early stopping. It holds in every separable Hilbert space and does not involve $\Params$, so it applies for
+$\Params\gg N$; but it requires convexity in the parameters, which holds for linear readouts on fixed
+features and fails for networks trained in all layers.
+
+\Para{\thesection.8. Information-theoretic and PAC-Bayes bounds.} The bounds of this paragraph measure
+the dependence of the output of a learner on its sample in nats, the unit of the information budget
+\cite[Theorem~11.19]{FF}. Both rest on the following variational inequality.
+
+\begin{lemma}[Donsker--Varadhan inequality]\label{lem:learn:dv}
+Let $Q,P$ be probability measures on a measurable space with $\KL(Q\Vert P)<\infty$, and let $h$ be
+measurable with $\int e^h\,\dd P<\infty$. Then $h^+$ is $Q$-integrable and
+$\int h\,\dd Q\le\KL(Q\Vert P)+\ln\int e^h\,\dd P$, where $\int h\,\dd Q\in[-\infty,\infty)$.
+\end{lemma}
+
+\begin{proof}
+As $\KL(Q\Vert P)<\infty$, $Q\ll P$; let $q=\dd Q/\dd P$ and $c=\ln\int e^h\,\dd P\in\R$. For $u\ge0$
+and $t\in\R$, $ut\le u\ln u-u+e^t$ (with $0\ln0=0$): for $u>0$ the concave function $t\mapsto ut-e^t$
+is maximal at $t=\ln u$, with value $u\ln u-u$. With $u=q$ and $t=h-c$, the right side
+$q\ln q-q+e^{h-c}$ is $P$-integrable, with integral $\KL(Q\Vert P)-1+1$; the negative part of $q\ln q$
+is at most $1/e$. Hence $(q(h-c))^+$ is $P$-integrable, that is $(h-c)^+$, and so $h^+$, is
+$Q$-integrable, and $\int(h-c)\,\dd Q\le\KL(Q\Vert P)$.
+\end{proof}
+
+\begin{theorem}[Information-theoretic generalization bound]\label{thm:learn:infogen}
+Let $\Zc,\Theta$ be standard Borel spaces, $S=(Z_1,\dots,Z_N)$ i.i.d.\ with law $P_Z$, and $\hat\theta$ a
+random element of $\Theta$ (the output of a learner, possibly randomized; the joint law of
+$(S,\hat\theta)$ is arbitrary). Let $L\colon\Theta\times\Zc\to\R$ be measurable and assume that for every
+$\theta$, $L(\theta;Z_1)$ is $\varsigma$-sub-Gaussian:
+$\E e^{s(L(\theta;Z_1)-\Risk(\theta))}\le e^{s^2\varsigma^2/2}$ for $s\in\R$, where
+$\Risk(\theta)=\E L(\theta;Z_1)$. If $I(S;\hat\theta)<\infty$, then
+$\Risk(\hat\theta)-\ERisk_N(\hat\theta;S)$ is integrable, with
+$\ERisk_N(\theta;S)=N^{-1}\sum_iL(\theta;Z_i)$, and
+\begin{equation}\label{eq:learn:infogen}
+\big|\E\big[\Risk(\hat\theta)-\ERisk_N(\hat\theta;S)\big]\big|\le\Big(\frac{2\varsigma^2I(S;\hat\theta)}N\Big)^{1/2}.
+\end{equation}
+For losses with values in $[0,b]$ the hypothesis holds with $\varsigma=b/2$ by \cite[Lemma~1.35(a)]{FF},
+and the bound is $b\,(I(S;\hat\theta)/(2N))^{1/2}$.
+\end{theorem}
+
+\begin{proof}
+Let $Q=\Law(S,\hat\theta)$ and $P=\Law(S)\otimes\Law(\hat\theta)$, so that $\KL(Q\Vert P)=I(S;\hat\theta)$
+\cite[Definition~1.24]{FF}. Sub-Gaussian variables are integrable, so $\Risk$ is finite and, by Fubini's
+theorem applied to $L^+$ and $L^-$, measurable; put
+$g(z_{1:N},\theta)=\Risk(\theta)-N^{-1}\sum_iL(\theta;z_i)$. For fixed $\theta$ and $s\in\R$, independence
+and the hypothesis (with $-s/N$ in place of $s$) give $\E e^{sg(S,\theta)}\le e^{s^2\varsigma^2/(2N)}$, and
+by Tonelli's theorem $\int e^{sg}\,\dd P\le e^{s^2\varsigma^2/(2N)}$. Lemma~\ref{lem:learn:dv} with $h=sg$
+shows, for $s=\pm1$, that $g$ is $Q$-integrable, and for all $s$ that
+$s\int g\,\dd Q\le I(S;\hat\theta)+s^2\varsigma^2/(2N)$. Dividing by $\abs s$ and minimizing over $s>0$ and
+over $s<0$ gives \eqref{eq:learn:infogen}, since $\int g\,\dd Q=\E[\Risk(\hat\theta)-\ERisk_N(\hat\theta;S)]$.
+For $\varsigma=b/2$ note that $\E e^{s(X-\E X)}\le e^{s^2b^2/8}$ for $X\in[0,b]$.
+\end{proof}
+
+The theorem is due to \cite{XuRaginsky2017}. A learner with at most $K$ possible outputs has
+$I(S;\hat\theta)\le H(\Law(\hat\theta))\le\ln K$ by \cite[Corollary~1.30]{FF} and Jensen's inequality, and \eqref{eq:learn:infogen} then recovers, in
+expectation, the rate $b(\ln K/(2N))^{1/2}$ of a finite class. At the other extreme, a deterministic
+learner whose output has a non-atomic law has $I(S;\hat\theta)=\infty$: the law of $(S,\hat\theta)$ is
+carried by the graph of the learner, which is a null set of the product of the marginals by Fubini's
+theorem, so the bound is void without randomization. Post-processing does not increase the information,
+$I(S;\phi(\hat\theta))\le I(S;\hat\theta)$ \cite[Lemma~1.28(c)]{FF}; many noisy channels, for instance finite
+channels whose transition probabilities are all positive, contract it by a factor less than one, which is the
+subject of strong data processing inequalities \cite{Raginsky2016}.
+
+The passage \emph{``One may not observe much latency in a defined numeric feature that does not in the
+least represent $\Df$, the encounter of interest.''}~\cite[p.~4]{FP} has the following formal content.
+
+\begin{proposition}[Features without information]\label{prop:learn:uninformative}
+Let $Y$ and $Z$ be random elements of standard Borel spaces $\Yc$ and $\Zc$, the target and a feature,
+let $\Ac$ be a measurable space of predictions and $L\colon\Ac\times\Yc\to[0,b]$ measurable. For every
+measurable $g\colon\Zc\to\Ac$:
+\begin{enumerate}
+\item[(a)] if $Z$ and $Y$ are independent, then $I(Y;Z)=0$ and $\E L(g(Z),Y)\ge\inf_{a\in\Ac}\E L(a,Y)$;
+\item[(b)] in general, $\E L(g(Z),Y)\ge\inf_{a\in\Ac}\E L(a,Y)-b\,(I(Y;Z)/2)^{1/2}$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Let $\phi(z,y)=L(g(z),y)$. Under the product of the marginals,
+$\int\phi\,\dd(P_Z\otimes P_Y)=\int\big(\int L(g(z),y)\,P_Y(\dd y)\big)P_Z(\dd z)\ge\inf_a\E L(a,Y)$ by
+Tonelli's theorem. Under independence the joint law is this product, and $I(Y;Z)=0$
+\cite[Lemma~1.25(b)]{FF}; this is (a). In general, $\abs{\E\phi(Z,Y)-\int\phi\,\dd(P_Z\otimes P_Y)}\le
+b\,(I(Y;Z)/2)^{1/2}$ by Pinsker's inequality \cite[Lemma~1.29]{FF}, which gives (b).
+\end{proof}
+
+\begin{theorem}[PAC-Bayes bound for independent data-nodes]\label{thm:learn:pacbayes}
+Let $\Theta$ be a standard Borel space and let $Z_{v,i}$, $v\le n$, $i\le N_v$, be independent random
+elements of a measurable space $\Zc$, $Z_{v,i}$ with law $P_v$, with $N_v\ge1$, $N=\sum_vN_v$ and
+$c_v=N_v/N$. Let $L\colon\Theta\times\Zc\to[0,b]$ be measurable, $\Risk_v(\theta)=\E L(\theta;Z_{v,1})$,
+$\bar\Risk=\sum_vc_v\Risk_v$ and $\ERisk_N(\theta)=N^{-1}\sum_{v,i}L(\theta;Z_{v,i})$. Let the prior
+$\Pi_0\in\Pc(\Theta)$ and $\lambda>0$ be fixed before the sample, and $\delta\in(0,1)$. With probability at
+least $1-\delta$, simultaneously for all $\Pi\in\Pc(\Theta)$, which may depend on the sample,
+\begin{equation}\label{eq:learn:pacbayes}
+\E_\Pi\bar\Risk\le\E_\Pi\ERisk_N+\frac{\KL(\Pi\Vert\Pi_0)+\ln(1/\delta)}\lambda+\frac{\lambda b^2}{8N},
+\end{equation}
+where $\E_\Pi f=\int f\,\dd\Pi$.
+\end{theorem}
+
+\begin{proof}
+For fixed $\theta$ the summands $N^{-1}L(\theta;Z_{v,i})$ are independent with values in $[0,b/N]$ and
+means $N^{-1}\Risk_v(\theta)$, and $\E\ERisk_N(\theta)=\bar\Risk(\theta)$; by \cite[Lemma~1.35(a)]{FF},
+$\E\exp(\lambda(\bar\Risk(\theta)-\ERisk_N(\theta)))\le\exp(N\lambda^2b^2/(8N^2))=\exp(\lambda^2b^2/(8N))$. Let
+$h(\theta)=\lambda(\bar\Risk(\theta)-\ERisk_N(\theta))-\lambda^2b^2/(8N)$, a bounded function, jointly
+measurable in $\theta$ and the sample, and $\Phi=\int e^h\,\dd\Pi_0$. By Tonelli's theorem $\E\Phi\le1$, so
+$\Prob(\Phi\ge1/\delta)\le\delta$ by Markov's inequality. On the event $\{\Phi<1/\delta\}$,
+Lemma~\ref{lem:learn:dv} gives $\int h\,\dd\Pi\le\KL(\Pi\Vert\Pi_0)+\ln(1/\delta)$ for every $\Pi$ with
+$\KL(\Pi\Vert\Pi_0)<\infty$, which is \eqref{eq:learn:pacbayes} after division by $\lambda$; for the other
+$\Pi$ the bound is trivial.
+\end{proof}
+
+\begin{corollary}[Gibbs posterior]\label{cor:learn:gibbs}
+For every sample and $\lambda>0$, the functional $\Pi\mapsto\E_\Pi\ERisk_N+\lambda^{-1}\KL(\Pi\Vert\Pi_0)$
+on $\Pc(\Theta)$ attains its minimum $-\lambda^{-1}\ln\int e^{-\lambda\ERisk_N}\,\dd\Pi_0$ exactly at the
+\emph{Gibbs posterior} $\Pi_\lambda(\dd\theta)=e^{-\lambda\ERisk_N(\theta)}\Pi_0(\dd\theta)/\int
+e^{-\lambda\ERisk_N}\,\dd\Pi_0$. Hence, in Theorem~\ref{thm:learn:pacbayes}, with probability at least
+$1-\delta$, $\E_{\Pi_\lambda}\bar\Risk\le-\lambda^{-1}\ln\int e^{-\lambda\ERisk_N}\,\dd\Pi_0+\lambda^{-1}\ln(1/\delta)
++\lambda b^2/(8N)$.
+\end{corollary}
+
+\begin{proof}
+Put $C_\lambda=\int e^{-\lambda\ERisk_N}\,\dd\Pi_0\in[e^{-\lambda b},1]$. If $\KL(\Pi\Vert\Pi_0)<\infty$,
+then $\Pi\ll\Pi_0$, hence $\Pi\ll\Pi_\lambda$, and
+$\ln(\dd\Pi/\dd\Pi_\lambda)=\ln(\dd\Pi/\dd\Pi_0)+\lambda\ERisk_N+\ln C_\lambda$; integrating with respect to
+$\Pi$ gives $\KL(\Pi\Vert\Pi_\lambda)=\KL(\Pi\Vert\Pi_0)+\lambda\E_\Pi\ERisk_N+\ln C_\lambda$. As
+$\KL(\Pi\Vert\Pi_\lambda)\ge0$, with equality if and only if $\Pi=\Pi_\lambda$ \cite[Lemma~1.25(b)]{FF}, the
+claim follows; if $\KL(\Pi\Vert\Pi_0)=\infty$ the functional is infinite.
+\end{proof}
+
+Bounds of the square-root form, uniform also in the trade-off between the two terms, are due to
+\cite{McAllester1999pacbayes,McAllester1999averaging} and are presented in
+\cite{ShalevShwartzBenDavid2014}; the linear form \eqref{eq:learn:pacbayes} gives such a form over a grid of
+values of $\lambda$, at the price of the logarithm of the grid size (Algorithm~\ref{alg:learn:certificate}).
+By optimizing the bound over Gaussian posteriors, \cite{DziugaiteRoy2017} report non-vacuous bounds for
+stochastic networks with many more parameters than training examples.
+
+\begin{remark}[Information in the parameters and in the representation]\label{rem:learn:infoib}
+Let $\hat\theta$ have conditional law $\Pi_S$ given the sample $S$ in Theorem~\ref{thm:learn:pacbayes}. The
+chain rule \cite[Lemma~1.27(a)]{FF}, applied to $\KL(\Law(S,\hat\theta)\Vert\Law(S)\otimes\Pi_0)$ in both
+orders of the variables and once more to identify $I(S;\hat\theta)$, gives $\E\,\KL(\Pi_S\Vert\Pi_0)=I(S;\hat\theta)+\KL(\Law(\hat\theta)\Vert\Pi_0)\ge I(S;\hat\theta)$: the
+complexity term of Theorem~\ref{thm:learn:pacbayes}, averaged over the sample, is at least the mutual
+information of Theorem~\ref{thm:learn:infogen}, with equality for the prior $\Law(\hat\theta)$, which is
+data-independent but unknown. Both theorems penalize the information that the parameters carry about the
+sample. The information bottleneck \cite[Proposition~2.29]{FF} concerns a different quantity, the
+information $I(O;Z)$ that a representation $Z$ retains about a fresh observation $O$, and no bound of this
+paragraph involves it; the thesis that deep networks generalize because training compresses $I(O;Z)$ is
+contested (Remark~\ref{rem:arch:ib}), and nothing here depends on it.
+\end{remark}
+
+\Para{PAC-Bayes certificate of a trained network.} A trained parameter $\hat\theta\in\R^{\Params}$ is
+turned into a stochastic predictor with a certified mixture risk by a Gaussian posterior around it, a Monte
+Carlo estimate of its empirical risk and a grid of values of $\lambda$.
+
+\begin{algorithm}[htbp]
+\caption{PAC-Bayes certificate of a trained network.}\label{alg:learn:certificate}
+Input: the pooled sample of the $n$ nodes; a trained $\hat\theta\in\R^{\Params}$; a prior mean
+$\mu_0$ and scale $s_0>0$ and a grid $\lambda_1,\dots,\lambda_J>0$, all fixed before the sample; a
+posterior scale $s>0$; Monte Carlo size $N_{\mathrm{mc}}$; confidence $\delta$\;
+$\mathrm{kl}\leftarrow{}$Complexity: $\frac12\big(\Params s^2/s_0^2+\norm{\hat\theta-\mu_0}^2/s_0^2-\Params+\Params\ln(s_0^2/s^2)\big)$\;
+$(\theta^{(m)})_{m\le N_{\mathrm{mc}}}\leftarrow{}$Posterior Sampling: independent draws of $\mathcal N(\hat\theta,s^2I)$, given the sample\;
+$\hat g\leftarrow{}$Monte Carlo Risk: $N_{\mathrm{mc}}^{-1}\sum_{m\le N_{\mathrm{mc}}}\ERisk_N(\theta^{(m)})$\;
+\For{$j=1,\dots,J$}{
+$B_j\leftarrow{}$Certificate: $\hat g+b(\ln(2/\delta)/(2N_{\mathrm{mc}}))^{1/2}+(\mathrm{kl}+\ln(2J/\delta))/\lambda_j+\lambda_jb^2/(8N)$\;
+}
+Output the posterior $\Pi=\mathcal N(\hat\theta,s^2I)$ and the certificate $B=\min_jB_j$ $\square$\;
+\end{algorithm}
+
+\begin{corollary}[Guarantee of Algorithm~\ref{alg:learn:certificate}]\label{cor:learn:certificate}
+Under the hypotheses of Theorem~\ref{thm:learn:pacbayes} with $\Theta=\R^{\Params}$, let $\mu_0$, $s_0$ and
+$\lambda_1,\dots,\lambda_J$ be fixed before the sample and $\hat\theta$ and $s$ arbitrary measurable functions of
+the sample. With probability at least $1-\delta$ over the sample and
+the Monte Carlo draws, the output of Algorithm~\ref{alg:learn:certificate} satisfies $\E_\Pi\bar\Risk\le B$.
+\end{corollary}
+
+\begin{proof}
+$\mathrm{kl}=\KL(\mathcal N(\hat\theta,s^2I)\Vert\mathcal N(\mu_0,s_0^2I))$ by the formula for Gaussian
+measures. Theorem~\ref{thm:learn:pacbayes} with $\Pi_0=\mathcal N(\mu_0,s_0^2I)$ and $\delta/(2J)$ for
+each $\lambda_j$, with the union bound, gives an event of probability at least $1-\delta/2$ on which
+$\E_\Pi\bar\Risk\le\E_\Pi\ERisk_N+(\mathrm{kl}+\ln(2J/\delta))/\lambda_j+\lambda_jb^2/(8N)$ for all $j$. Given the
+sample, the $\ERisk_N(\theta^{(m)})$ are i.i.d.\ in $[0,b]$ with mean $\E_\Pi\ERisk_N$, and by
+\cite[Lemma~1.35(b)]{FF} the conditional probability that $\E_\Pi\ERisk_N>\hat g+b(\ln(2/\delta)/(2N_{\mathrm{mc}}))^{1/2}$
+is at most $\delta/2$.
+\end{proof}
+
+\begin{example}[A certificate on three data-nodes]\label{ex:learn:certificate}
+Let $n=3$ nodes hold $N_v=3000,2000,1000$ samples ($N=6000$, $c_3=1/6$), let a linear readout with
+$\Params=10$ parameters on fixed features be trained with a loss in $[0,1]$ ($b=1$), for instance the
+$0$-$1$ loss of the sign of the readout, and take $\mu_0=0$,
+$s_0=1$, $s=0.5$, $\norm{\hat\theta}=2$, $\lambda_j=2^j$ for $j\le J=20$, $\delta=0.05$ and $N_{\mathrm{mc}}=10^4$. Then
+$\mathrm{kl}=\frac12(2.5+4-10+10\ln4)\approx5.181$, $\ln(2J/\delta)=\ln800\approx6.685$, the Monte Carlo
+term is $(\ln40/(2\cdot10^4))^{1/2}\approx0.0136$, and the grid minimum, at $\lambda=2^{10}$, is
+$11.866/1024+1024/48000\approx0.0329$ (the unconstrained minimum over $\lambda>0$ is $0.0314$). If the Monte
+Carlo average is $\hat g=0.100$, the certificate is $B\approx0.1465$: with probability at least $0.95$ the
+stochastic readout has mixture risk at most $0.147$. For node $3$, Proposition~\ref{prop:learn:pooling}
+below gives only $\E_\Pi\Risk_3\le B/c_3\approx0.879$, whereas the same algorithm run on the $1000$
+samples of node $3$ alone certifies $\hat g_3+0.0136+0.0784$ (grid minimum at $\lambda=2^8$), with $\hat g_3$
+the Monte Carlo average on node $3$, each certificate holding with probability at least $0.95$; the
+node-wise certificate is the better one unless $\hat g_3>0.787$.
+\end{example}
+
+\Para{\thesection.9. No free lunch.} Every guarantee above holds for a class, a prior or an
+algorithm fixed before the data. Without such a restriction nothing can be guaranteed.
+
+\begin{theorem}[No free lunch]\label{thm:learn:nfl}
+Let $\Xc$ be a set with a $\sigma$-algebra containing the finite sets, $N\in\N$ with $\abs\Xc\ge2N$
+($\Xc$ may be infinite), and let $\mathsf A$ be a learner for binary classification: for samples
+$s\in(\Xc\times\{0,1\})^N$ and a randomization $\omega$ with law $P_{\mathsf A}$, $\mathsf A(s,\omega)$
+is a map $\Xc\to\{0,1\}$ such that $(s,\omega)\mapsto\mathsf A(s,\omega)(x)$ is measurable for every $x$.
+For the $0$-$1$ loss there are a law $\mathcal D$ on $\Xc\times\{0,1\}$ and $f\colon\Xc\to\{0,1\}$ with
+$\Risk_{\mathcal D}(f)=0$ such that, for $S\sim\mathcal D^N$ independent of $\omega$,
+\begin{equation}\label{eq:learn:nfl}
+\Prob\big(\Risk_{\mathcal D}(\mathsf A(S,\omega))\ge\tfrac18\big)\ge\tfrac17,\qquad
+\Risk_{\mathcal D}(h)=\mathcal D\{(x,y):h(x)\ne y\}.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Let $C\subseteq\Xc$ with $\abs C=2N$, let $f_1,\dots,f_T$, $T=2^{2N}$, be the maps $C\to\{0,1\}$,
+extended by $0$ outside $C$, and let $\mathcal D_j$ be the law of $(X,f_j(X))$ with $X$ uniform on $C$, so
+$\Risk_{\mathcal D_j}(f_j)=0$. The $k=(2N)^N$ input sequences $x^{(i)}\in C^N$ are equally likely under every
+$\mathcal D_j$; write $S^j_i$ for $x^{(i)}$ labelled by $f_j$ and $r_j(i)=\int\Risk_{\mathcal D_j}(\mathsf A(S^j_i,\omega))\,P_{\mathsf A}(\dd\omega)$.
+Then
+\[
+\max_j\frac1k\sum_{i=1}^kr_j(i)\ge\frac1T\sum_{j=1}^T\frac1k\sum_{i=1}^kr_j(i)\ge\min_{i\le k}\frac1T\sum_{j=1}^Tr_j(i).
+\]
+Fix $i$, and let $u_1,\dots,u_p$ be the points of $C$ that do not occur in $x^{(i)}$; then $p\ge N$. For
+every $h$, $\Risk_{\mathcal D_j}(h)\ge\frac1{2N}\sum_{l\le p}\ind\{h(u_l)\ne f_j(u_l)\}\ge\frac1{2p}\sum_{l\le p}\ind\{h(u_l)\ne f_j(u_l)\}$,
+so $\frac1T\sum_jr_j(i)\ge\frac12\min_{l\le p}\frac1T\sum_j\int\ind\{\mathsf A(S^j_i,\omega)(u_l)\ne f_j(u_l)\}\,P_{\mathsf A}(\dd\omega)$.
+Fix $l$ and pair each $f_j$ with the map $f_{j'}$ that differs from it only at $u_l$. Then $S^j_i=S^{j'}_i$, as
+$u_l$ does not occur in $x^{(i)}$, so for every $\omega$ exactly one of $\mathsf A(S^j_i,\omega)(u_l)\ne f_j(u_l)$
+and $\mathsf A(S^{j'}_i,\omega)(u_l)\ne f_{j'}(u_l)$ holds. Hence the average over $j$ equals $\frac12$, and
+some $j$ has $\E\,\Risk_{\mathcal D_j}(\mathsf A(S,\omega))\ge\frac14$ for $S\sim\mathcal D_j^N$. For a variable
+$Z\in[0,1]$ with $\E Z\ge\frac14$, $\frac14\le\Prob(Z\ge\frac18)+\frac18(1-\Prob(Z\ge\frac18))$, that is
+$\Prob(Z\ge\frac18)\ge\frac17$; take $\mathcal D=\mathcal D_j$ and $f=f_j$.
+\end{proof}
+
+This is \cite[Theorem~5.1]{ShalevShwartzBenDavid2014}, there for deterministic learners and
+$N<\abs\Xc/2$; the proof needs only $2N$ points and covers randomized learners. Restricting the class is what
+makes learning possible: the class of all maps on an infinite domain is not PAC learnable, since the theorem
+applies for every $N$, whereas classes of finite VC dimension are \cite{ShalevShwartzBenDavid2014}.
+
+\begin{example}[The construction on four points]\label{ex:learn:nfl}
+Let $N=2$, $C=\{1,2,3,4\}$, and let $\mathsf A$ memorize: it predicts the observed label at points of the
+sample and $0$ elsewhere. Two independent uniform points cover one point of $C$ with probability $\frac14$
+and two with probability $\frac34$, so the expected number of unseen points is $\frac94$. Averaged over the
+$16$ labellings, the expected risk is $\frac12\cdot\frac94\cdot\frac14=\frac9{32}\ge\frac14$, as in the proof;
+for the labelling $f\equiv1$ it is $\frac9{16}$, and $\Risk_{\mathcal D}(\mathsf A(S))\ge\frac12$ for every
+sample.
+\end{example}
+
+\begin{remark}[Precision of {\cite[p.~2]{FP}}]\label{rem:learn:intuition}
+The \emph{``mathematical optimization over all of a neural-network's parameters, leaving no room for human
+intuition in tweaking hyperparameters''}~\cite[p.~2]{FP} is made precise as follows. An automatic tuner
+maps a sample to a configuration, from a configuration set or tower of configuration sets
+\cite[Definition~10.12]{FF}, and the training algorithm maps the sample and the configuration to a network;
+if both maps are Borel, the composition is a learner in the sense of Definition~\ref{def:found:learner}. By
+Theorem~\ref{thm:learn:nfl}, no such composition is good for all laws of the data: removing human
+intuition from the tuning does not remove the inductive bias, which now resides in the configuration
+sets, the candidate architectures and the priors fixed before the data. What an automatic tuner can
+guarantee is relative to these: the threshold rule of Algorithm~\ref{alg:cross:train} certifies a risk
+below the threshold when it stops below the threshold minus the tolerance (Corollary~\ref{cor:learn:encoder}(b)),
+the rule that trains every candidate depth and selects the least held-out risk is within twice the
+tolerance of the best trained candidate (Corollary~\ref{cor:learn:encoder}(c)), and \cite[Remark~10.21]{FF} records when an
+optimal configuration exists and what it costs to find one. An analogous averaging statement for
+black-box optimization over finite spaces, that all algorithms that do not revisit points have the same distribution of observed
+values when averaged over all objective functions, is the no-free-lunch theorem of
+\cite{WolpertMacready1997}.
+\end{remark}
+
+\Para{\thesection.10. Rates of deep estimators.} The following results are cited; the corrected form of the
+first is used throughout.
+
+\begin{theorem}[Deep ReLU regression {\cite{SchmidtHieber2020,SchmidtHieberVu2024}}]\label{thm:learn:deeprates}
+Let $Y_i=f_0(X_i)+\varepsilon_i$, $i\le N$, with $X_i$ i.i.d.\ in $[0,1]^d$ and independent standard
+Gaussian $\varepsilon_i$, and let $f_0=g_q\circ\cdots\circ g_0$, where each component of $g_i$ depends on
+at most $t_i$ of its arguments and is $\beta_i$-H\"older with H\"older norm at most $K$. Put
+$\beta_i^*=\beta_i\prod_{l=i+1}^q\min\{\beta_l,1\}$ and
+$\phi_N=\max_{0\le i\le q}N^{-2\beta_i^*/(2\beta_i^*+t_i)}$.
+\begin{enumerate}
+\item[(a)] \cite[Theorem~1]{SchmidtHieber2020}, as corrected in \cite{SchmidtHieberVu2024}: for the
+classes of sparse ReLU networks of depth $\Depth$, width vector $\mathbf w$, sparsity $s$ and output bound
+$F$ of \cite{SchmidtHieber2020}, under the conditions (i)--(iv) of that theorem relating $\Depth$, $\mathbf w$,
+$s$ and $F$ to $N\phi_N$, with condition~(ii) replaced by condition~(ii$'$) of \cite{SchmidtHieberVu2024}, there are constants $C,C'$, depending on $q$, $d$, the $t_i$, $\beta_i$, $F$ and
+on the implicit constants in the conditions, such that every estimator in the class whose expected
+optimization gap on the sample is at most $C\phi_N\Depth\ln^2N$ satisfies
+$\E(\hat f(X)-f_0(X))^2\le C'\phi_N\Depth\ln^2N$.
+\item[(b)] \cite[Theorem~3]{SchmidtHieber2020}: under the conditions of that theorem,
+$\inf_{\hat f}\sup_{f_0}\E(\hat f(X)-f_0(X))^2\ge c\,\phi_N$ for a constant $c>0$, the supremum over the
+compositional class and the infimum over all estimators.
+\end{enumerate}
+\end{theorem}
+
+We do not reproduce the proofs. The rate depends on the effective dimensions $t_i$, not on $d$: for $q=0$ and $t_0=d$ it is
+$N^{-2\beta_0/(2\beta_0+d)}$, the square of Stone's optimal rate \cite[Theorem~8.39]{FF}, while for
+compositions of functions of few variables the exponent is governed by the $t_i$. The upper bound exceeds
+the lower one by the factor $\Depth\ln^2N$, up to constants, and the optimization gap enters as a hypothesis:
+training to a small gap is assumed, not proved (\thesection.3). Rates $N^{-2p/(2p+d^*)}$ up to logarithms, with
+$d^*$ the order of interaction, hold for generalized hierarchical interaction models
+\cite{BauerKohler2019,KohlerLanger2021}, in the second work for fully connected networks; for inputs
+supported on a set of upper Minkowski dimension less than $d^*$ and $\beta$-H\"older $f_0$, the rate is
+$N^{-2\beta/(2\beta+d^*)}$ up to logarithms \cite{NakadaImaizumi2020}. Lower bounds of this kind are proved
+by Fano's method \cite{Tsybakov2009}.
+
+\begin{remark}[Interpolation and benign overfitting]\label{rem:learn:benign}
+Theorem~\ref{thm:learn:deeprates} concerns sparse networks of size below the sample size. For
+over-parametrized networks trained to zero training error the covering bound is vacuous
+(Example~\ref{ex:learn:cnn}), and the convergence results of the lazy regime concern the training error
+only. For linear regression the phenomenon is understood: the problems in which the minimum-norm
+interpolant (Proposition~\ref{prop:learn:minnorm}) predicts nearly optimally are characterized by two
+effective ranks of the covariance, and over-parametrization is essential, the number of directions
+unimportant for prediction having to exceed the sample size significantly \cite{Bartlett2020benign}. Below
+the interpolation threshold, for Gaussian designs with $N>d+1$, the expected excess risk of least squares is
+$\varsigma^2d/(N-d-1)$ (Theorem~\ref{thm:dims:ols}), which equals $\varsigma^2(N-2)$ at $d=N-2$. The double-descent curve of test error against model size is reported as an empirical
+phenomenon \cite{Belkin2019}.
+\end{remark}
+
+\Para{\thesection.11. Many data-nodes.} We return to $n$ data-nodes whose samples have different laws and
+are pooled, as in Algorithm~\ref{alg:learn:sgd} and Theorem~\ref{thm:learn:pacbayes}. The mixture risk
+$\bar\Risk$ below is the pooled risk of Definition~\ref{def:found:risk}(e) of one predictor used at all
+nodes, with the shares $c_v=N_v/N$ as weights.
+
+\begin{theorem}[Uniform deviations for independent data-nodes]\label{thm:learn:multinode}
+For $v\le n$ let $Z_{v,i}$, $i\le N_v$, be random elements of a measurable space $\Zc$, $Z_{v,i}$ with law
+$P_v$, all independent, with $N_v\ge1$, $N=\sum_vN_v$ and $c_v=N_v/N$. Let $\mathcal G$ be a pointwise
+separable class of measurable $g\colon\Zc\to[0,b]$, $\Risk_v(g)=\int g\,\dd P_v$,
+$\bar\Risk=\sum_vc_v\Risk_v$, $\ERisk_N(g)=N^{-1}\sum_{v,i}g(Z_{v,i})$, and let $\hat\Rad_N(\mathcal G;Z_{1:N})$
+be the empirical Rademacher complexity of the pooled sample, in any fixed order. Let $\delta\in(0,1)$.
+\begin{enumerate}
+\item[(a)] With probability at least $1-\delta$,
+$\sup_{g\in\mathcal G}(\bar\Risk(g)-\ERisk_N(g))\le2\E\hat\Rad_N(\mathcal G;Z_{1:N})+b(\ln(1/\delta)/(2N))^{1/2}$;
+the same holds for $\sup_g(\ERisk_N(g)-\bar\Risk(g))$, and with $\ln(2/\delta)$ in place of $\ln(1/\delta)$
+both hold at once.
+\item[(b)] With probability at least $1-\delta$,
+$\sup_g(\bar\Risk(g)-\ERisk_N(g))\le2\hat\Rad_N(\mathcal G;Z_{1:N})+3b(\ln(2/\delta)/(2N))^{1/2}$.
+\item[(c)] If $\Zc=\Xc\times\Yc$ and $\mathcal G=\{(x,y)\mapsto\ell(y,\ip w{\phi(x)}):\norm w\le B\}$ for a
+measurable feature map $\phi$ into a separable Hilbert space with $\norm{\phi(x)}\le R$ and a measurable
+$\ell\colon\Yc\times\R\to[0,b]$ with $\ell(y,\cdot)$ $\Lambda$-Lipschitz on $[-BR,BR]$, then
+$\hat\Rad_N(\mathcal G;Z_{1:N})\le\Lambda BR/\sqrt N$, and (a) holds with $2\Lambda BR/\sqrt N$ in place of
+$2\E\hat\Rad_N$, whatever $n$, the $N_v$ and the dimensions of $\Xc$ and of the feature space.
+\item[(d)] If $n$ and $N_1,\dots,N_n$ are random, and conditionally on them the samples are as above, then
+(a)--(c) hold conditionally on $(n,N_{1:n})$, with conditional expectations in place of $\E$, hence also with
+unconditional probability at least $1-\delta$; moreover
+$\E\sup_g(\bar\Risk(g)-\ERisk_N(g))\le2\E\hat\Rad_N(\mathcal G;Z_{1:N})$, the outer expectation averaging over
+the law of the count, which in case (c) is at most $2\Lambda BR\,\E N^{-1/2}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+If $g_k\to g$ pointwise with values in $[0,b]$, then $\bar\Risk(g_k)\to\bar\Risk(g)$ and
+$\ERisk_N(g_k)\to\ERisk_N(g)$, so all suprema over $\mathcal G$ are suprema over a countable subclass and are
+measurable. Let $Z'$ be an independent copy of the pooled sample. As $\bar\Risk(g)=\E\ERisk'_N(g)$, with
+$\ERisk'_N$ the empirical risk of $Z'$, Jensen's inequality gives
+$\E\sup_g(\bar\Risk-\ERisk_N)(g)\le N^{-1}\E\sup_g\sum_k(g(Z'_k)-g(Z_k))$. The pairs $(Z_k,Z'_k)$ are
+independent and each is exchangeable, since its two members have the same law $P_{v(k)}$; hence for fixed
+signs $\epsilon\in\{\pm1\}^N$ the process $(\epsilon_k(g(Z'_k)-g(Z_k)))_{k,g}$ has the law of
+$(g(Z'_k)-g(Z_k))_{k,g}$, and averaging over independent uniform signs,
+$\E\sup_g\sum_k(g(Z'_k)-g(Z_k))\le\E\sup_g\sum_k\epsilon_kg(Z'_k)+\E\sup_g\sum_k(-\epsilon_k)g(Z_k)
+=2N\E\hat\Rad_N(\mathcal G;Z_{1:N})$. This is the argument of \cite[Lemma~3.30(a)]{FF}, which uses identical laws
+only within each pair. The map $Z\mapsto\sup_g(\bar\Risk-\ERisk_N)(g)$ changes by at most $b/N$ when one of
+the $N$ independent coordinates changes, and \cite[Lemma~1.36]{FF} gives deviations above the mean of at most
+$b(\ln(1/\delta)/(2N))^{1/2}$ with probability at least $1-\delta$; this is (a) for the first supremum. For the
+second, apply the same argument to $-\mathcal G$, which has the same Rademacher complexity since $-\epsilon$ has
+the law of $\epsilon$, and take $\delta/2$ for each. (b) The map $z\mapsto\hat\Rad_N(\mathcal G;z)$ also has
+differences at most $b/N$, so with probability at least $1-\delta/2$,
+$\E\hat\Rad_N\le\hat\Rad_N+b(\ln(2/\delta)/(2N))^{1/2}$; combine with (a) at level $\delta/2$. (c) For fixed $z$
+the set $\{(\ip w{\phi(x_k)})_k:\norm w\le B\}$ lies in $[-BR,BR]^N$, so by \cite[Lemma~3.30(b)]{FF},
+Jensen's inequality and $\E\epsilon_k\epsilon_l=\ind\{k=l\}$,
+$N\hat\Rad_N(\mathcal G;z)\le\Lambda\,\E\sup_{\norm w\le B}\ip w{\textstyle\sum_k\epsilon_k\phi(x_k)}
+=\Lambda B\,\E\norm{\textstyle\sum_k\epsilon_k\phi(x_k)}\le\Lambda B(\textstyle\sum_k\norm{\phi(x_k)}^2)^{1/2}$,
+as in \cite[Theorem~3.29]{FF}; the class is pointwise separable by continuity in $w$. (d) Apply (a)--(c) to
+the regular conditional law given $(n,N_{1:n})$ and integrate; the expectation bound is the first step of the
+proof.
+\end{proof}
+
+For $n=1$ and the features of \cite{FF}, parts (a) and (c) give \cite[Theorem~3.31]{FF}; for $n\ge2$ the
+bound is the same, with the pooled size $N$, although the nodes have different laws, and it controls the
+mixture risk $\bar\Risk$, not the risk of an individual node. A learner that, instead of pooling, selects from
+the data the $m$ nodes whose features enter its predictor pays for the selection by a union bound that is
+logarithmic in $n$: for a CombPer-symmetric predictor family fixed before the data, a loss in $[0,b]$ and $N$
+independent copies of the node features and the target, the empirical loss tensor of order $m$
+\cite[Definition~3.20]{FF} is, with probability at least $1-\delta$, uniformly within
+$b((m\ln(e(n+m-1)/m)+\ln(2/\delta))/(2N))^{1/2}$ of the loss tensor \cite[Theorem~3.24]{FF}; the bound counts
+the $\binom{n+m-1}m$ multisets of $m$ nodes and is free of the dimensions of the node data.
+
+\begin{proposition}[What pooling controls at a node]\label{prop:learn:pooling}
+In Theorem~\ref{thm:learn:multinode}, put $\bar P=\sum_uc_uP_u$. For every $g\in\mathcal G$ and every $v\le n$:
+\begin{enumerate}
+\item[(a)] $\Risk_v(g)\le\bar\Risk(g)/c_v$, with equality if $g=0$ $P_u$-almost surely for every $u\ne v$;
+\item[(b)] $\Risk_v(g)\le\bar\Risk(g)+b\,\TV(P_v,\bar P)$;
+\item[(c)] with probability at least $1-\delta$, simultaneously for all $g$ and $v$,
+$\Risk_v(g)\le\min\{(\ERisk_N(g)+\varepsilon_N)/c_v,\ \ERisk_N(g)+\varepsilon_N+b\,\TV(P_v,\bar P)\}$, where
+$\varepsilon_N=2\E\hat\Rad_N(\mathcal G;Z_{1:N})+b(\ln(1/\delta)/(2N))^{1/2}$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) $\bar\Risk(g)=\sum_uc_u\Risk_u(g)\ge c_v\Risk_v(g)$, as $g\ge0$, with equality if $\Risk_u(g)=0$ for
+$u\ne v$. (b) $\bar\Risk(g)=\int g\,\dd\bar P$, and \cite[Lemma~1.25(a)]{FF} applies with $\Delta=b$. (c) The
+event of Theorem~\ref{thm:learn:multinode}(a) does not depend on $g$ or $v$; insert it in (a) and (b).
+\end{proof}
+
+Pooled training thus controls a node only through its share or through its distance from the mixture: a
+node with a small share and an atypical law is served by its own data, as in
+Example~\ref{ex:learn:certificate}, or by a representation shared by many tasks with task-specific readouts,
+for which the cost of learning the representation is divided among the tasks
+\cite{MaurerPontilRomeraParedes2016}; cf.\ Proposition~\ref{prop:arch:shared}. Part (b) is the transfer
+statement behind the deployment of a learner in settings of sure expected functionality, \cite[p.~14]{FP},
+quoted in Section~\ref{sec:found}: a guarantee for the training mixture transfers to the law $P_v$ at the
+cost $b\,\TV(P_v,\bar P)$. For a single function per node, \cite[Proposition~1.37]{FF} controls all nodes at
+once without independence across nodes, and Corollary~\ref{cor:found:nodes} extends it to classes.
+
+\begin{remark}[Precision of {\cite[p.~4]{FP}}]\label{rem:learn:testing}
+The training and testing of the components in the two-stage scheme of \cite[p.~4]{FP}, under the hypotheses
+of data availability, \emph{``the assumption of data availability is essential''}~\cite[p.~4]{FP}, and of
+features \emph{``selected beforehand''}~\cite[p.~4]{FP}, are made precise as follows. (i) Testing is the evaluation of a trained predictor on data independent of those
+used for training: the held-out guarantee of Corollary~\ref{cor:learn:encoder}(b), and
+\cite[Theorem~2.31]{FF} for the second stage. Theorems~\ref{thm:learn:covering}, \ref{thm:learn:stability},
+\ref{thm:learn:infogen}, \ref{thm:learn:pacbayes} and~\ref{thm:learn:multinode} replace testing by a bound
+when no data are held out. All of them hold under the sampling hypotheses stated, independence and, within
+each node, identical laws; data collected along the trajectory of an agent are dependent, and the theorems
+do not apply to them as stated. (ii) Data availability is the sample size $N$ in the offline use and the
+number of fresh samples in the online use (Remark~\ref{rem:learn:onoff}). In offline reinforcement learning
+it must include coverage: by \cite[Proposition~10.45]{FF}, in a finite Markov decision process with at least
+two actions, initial law $\varrho$ and discount $\gamma\in(0,1)$, let the behaviour law $\beta$ of the sampled
+state-action pairs (Definition~\ref{def:found:mdp}(d); in this remark $\beta$ is this law on $\Sp\times\Ac$,
+not the smoothness constant of \thesection.7) give no mass to a pair $(\bar s,\bar a)$ while
+$w^*=\max_\pi\Occ^\pi_\varrho(\{(\bar s,\bar a)\})>0$, the maximum over stationary policies of the occupation
+measure of Definition~\ref{def:found:mdp}(c), which equals $\pi(\bar a\mid\bar s)$ times its state marginal at
+$\bar s$, the discounted occupancy of \cite[Lemma~10.37]{FF}; then no offline learner has expected normalized suboptimality below
+$w^*/4$ for all rewards with values in $[0,1]$, however large $N$ is. (iii) A
+preconception is a choice fixed before the data: the parameter set $\Theta_B$ and the scale $\epsilon$ of
+Theorem~\ref{thm:learn:covering}, the prior and the grid of Algorithm~\ref{alg:learn:certificate}, the
+candidates of a tuner. A choice made after seeing the data must be paid for by a union bound over the
+alternatives, and a preconception from established theory, such as a known constant, lowers $\Params$
+(\thesection.6).
+\end{remark}
+
+\begin{remark}[Scaling laws]\label{rem:learn:scaling}
+For Transformer language models, \cite{Kaplan2020} report power laws of the test loss in the number of
+non-embedding parameters (with exponent about $0.076$), in the number of training tokens and in the compute; \cite{Hoffmann2022} report the fit $E+A\,\Params^{-\alpha}+B'N^{-\beta}$ in the number
+$\Params$ of parameters and $N$ of training tokens, with $E=1.69$, $A=406.4$, $B'=410.7$, $\alpha=0.34$,
+$\beta=0.28$, and conclude that for compute-optimal training model size and training tokens should be scaled
+in roughly equal proportion. These are empirical fits under the conditions of those works, not theorems, and
+nothing in this section is derived from them; the bounds above decay in $N$ at rates fixed by their
+hypotheses, and none of them predicts the fitted exponents.
+\end{remark}
+
+\begin{table}[!t]\small\setlength{\tabcolsep}{2.5pt}
+\caption{The main results of Section~\thesection{} on the parameter-count axis.}\label{tab:learn:regimes}
+\begin{center}
+\begin{tabular}{>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}p{3.5cm}>{\raggedright\arraybackslash}p{3.9cm}>{\raggedright\arraybackslash}p{3.1cm}}
+\hline
+\textbf{Result} & \textbf{Quantity bounded} & \textbf{Dependence on $\Params$} & \textbf{Informative for}\\
+\hline
+Thms~\ref{thm:learn:gd}, \ref{thm:learn:sgd}, \ref{thm:learn:sgdsc}, \ref{thm:learn:robbins}, Cor.~\ref{cor:learn:parallel} & optimization error (stationarity, or distance to the minimizer) & none explicit; through $L$, $\varsigma^2$, $G$ & $\Params\ll N$, $\asymp N$ and $\gg N$\\
+Prop.~\ref{prop:learn:lazy} & training error of the linearized model & needs $K_0\succ0$, hence $\Params\ge N$ & $\Params\gg N$\\
+Thm~\ref{thm:learn:mf}, Cor.~\ref{cor:learn:mfoutput} & distance to the mean-field flow & $C(T)/m$, with $\Params=mD$ & $m\to\infty$, any $N$\\
+Thm~\ref{thm:learn:covering} & uniform deviation & $b(\Params\ln(1+2B/\epsilon)/(2N))^{1/2}$ & $\Params\ll N$; vacuous for $\Params\ge N$ when $2B/\epsilon\ge e^2-1$\\
+Thm~\ref{thm:learn:stability} & expected generalization gap & none; $2G^2\sum_k\alpha_k/N$ & all $\Params$ (convex losses)\\
+Thms~\ref{thm:learn:infogen}, \ref{thm:learn:pacbayes} & expected or high-probability gap & through $I(S;\hat\theta)$ or $\KL(\Pi\Vert\Pi_0)$ & all $\Params$, when the information is small\\
+Thm~\ref{thm:learn:deeprates} & excess risk & through the conditions on depth, width and sparsity & the sparse classes of the cited theorem\\
+Thm~\ref{thm:learn:multinode} & mixture-risk deviation & through $\hat\Rad_N$; none for readouts & all $\Params$ for norm-bounded readouts\\
+Thm~\ref{thm:learn:nfl} & lower bound & none; unrestricted class & every $N\le\abs\Xc/2$\\
+\hline
+\end{tabular}
+\end{center}
+\end{table}
+
+\Para{Contribution to the OAGSI plan.} This section supplies to Section~\ref{sec:omni} the training and
+generalization guarantees of the learned components of routes A and D, and the information-theoretic bounds
+that connect them with routes B and C. (i) The environment models of route A are networks with $\Params$
+parameters, and the parametric information budget of Theorem~\ref{thm:omni:budgetparam} counts the same
+parameters. Their fitting is empirical risk minimization: Theorems~\ref{thm:learn:gd} and~\ref{thm:learn:sgd}
+and Corollary~\ref{cor:learn:parallel} bound the optimization error by stationarity, and
+Theorem~\ref{thm:learn:covering} bounds the estimation error in the same count $\Params$ and in $\ln B$, not in
+the dimension of the data. (ii) In route D a predictive head $q$ is trained by log-loss on $N$ independent
+episodes, each a world drawn from the prior and a history drawn under the training policy; its target is the
+Bayes mixture, the minimizer of the expected log-loss $\mathcal L(q)$ (Theorem~\ref{thm:omni:amortized}). If
+the conditional probabilities of every head $q_\theta$ of the class, $\theta\in\Theta$ (in particular on the
+supports of the prior and of the posterior), are bounded below by $p_{\min}>0$, the log-loss of an episode
+of length $T$ lies in $[0,T\ln(1/p_{\min})]$ for every $\theta$, and Theorems~\ref{thm:learn:infogen} and~\ref{thm:learn:pacbayes}, with
+$b=T\ln(1/p_{\min})$, bound $\mathcal L(q)$ by the training log-loss plus a term governed, in expectation, by
+the information that the trained head carries about the episodes and, with high probability, by
+$\KL(\Pi\Vert\Pi_0)$; the excess $\Delta(q)$ of Theorem~\ref{thm:omni:amortized} is
+the difference between $\mathcal L(q)$ and the log-loss of the mixture. (iii) If a model $\hat\theta$ is
+computed from a history $h_{1:T}$ with a randomization $U$ independent of the world $\tilde\nu$ and the history,
+then $I(\tilde\nu;\hat\theta)\le I(\tilde\nu;(h_{1:T},U))=I(\tilde\nu;h_{1:T})$ by \cite[Lemma~1.28(c)]{FF}, the
+equality because the law of $(\tilde\nu,h_{1:T},U)$ is the product of that of $(\tilde\nu,h_{1:T})$ and that of $U$;
+the right side is the
+information budget of \cite[Theorem~11.19]{FF}, at most $H(w)$: a trained model knows no more about the
+world than the history it was trained on, and Theorems~\ref{thm:learn:infogen} and~\ref{thm:learn:pacbayes}
+measure generalization in the same unit, which is the link with the posterior sampling of route B and the
+information-directed exploration of route C. (iv) Not supplied: no theorem of this section gives global
+optimality of training outside the lazy and mean-field regimes, and the scaling laws of
+Remark~\ref{rem:learn:scaling} are reported fits from which nothing is derived.
+
+\Para{Variation over the count of data-nodes and high dimensionality.} (i) Explicit count (R1):
+Theorem~\ref{thm:learn:multinode} and Proposition~\ref{prop:learn:pooling} hold for every finite $n$, and depend
+on $n$ only through the pooled size $N=\sum_vN_v$ and the shares $c_v$; Corollary~\ref{cor:learn:parallel}
+gives the variance $\bar\varsigma^2/(nN_{\mathrm b})$ of $n$ synchronous workers, a linear speed-up in $n$;
+the selection of $m$ of the $n$ nodes costs $\ln\binom{n+m-1}m\le m\ln(e(n+m-1)/m)$, logarithmic in $n$
+\cite[Theorem~3.24]{FF}.
+(ii) Uniformity and random count (R2, R3): these bounds involve no other dependence on $n$, and for a random
+count they hold conditionally on $n$ and the sizes and in expectation over the law $\pi_{\mathsf n}$ of the
+count (Theorem~\ref{thm:learn:multinode}(d), Corollary~\ref{cor:learn:parallel}(d)). (iii) Growing count (R4,
+R5): Theorem~\ref{thm:learn:mf} is a limit in the number of units and, by Remark~\ref{rem:learn:nodeparticles},
+in the number of node-learners, regime (R5)(b), with mean-square error $C(T)/m$; Corollary~\ref{cor:learn:parallel}(e)
+covers a count that grows with the iterations. (iv) High-dimensional node data (D1):
+Theorem~\ref{thm:learn:covering} depends on $\Params$ and $\ln B$, and on the dimension $d_v$ of the data only
+through $\ln\kappa_{\Depth}$ via $B_x\le\sqrt{d_v}\max_i\abs{x_i}$ (Example~\ref{ex:learn:cnn}); a dense first
+layer makes $\Params$ linear in $d_v$. (v) Large dimension (D2), through effective dimensions: the rates of
+Theorem~\ref{thm:learn:deeprates} depend on the effective dimensions $t_i$ of the compositional target and
+not on $d$, and those of \cite{NakadaImaizumi2020} on the dimension $d^*$ of the support of the inputs,
+both cases of (D2s); the prediction error of the minimum-norm interpolant is governed by the effective ranks
+of the covariance \cite{Bartlett2020benign} (Remark~\ref{rem:learn:benign}); and the proportional case (D2a)
+is Theorem~\ref{thm:dims:ols}. On the parameter-count axis of Definition~\ref{def:found:regimes}(c), the
+over-parametrized case is that of the lazy regime: Proposition~\ref{prop:learn:lazy} requires $\Params\ge N$,
+and the cited finite-width results of that regime require widths polynomial in $N$. (vi) Infinite dimension (D3):
+Theorems~\ref{thm:learn:gd}, \ref{thm:learn:sgd}, \ref{thm:learn:sgdsc}, \ref{thm:learn:robbins}
+and~\ref{thm:learn:stability} and Corollary~\ref{cor:learn:parallel} hold verbatim in a separable Hilbert
+space; Theorem~\ref{thm:learn:multinode}(c) and \cite[Theorem~3.29]{FF} are free of every dimension, and the
+information bounds contain no dimension. The parameter-count axis, $\Params\ll N$, $\Params\asymp N$ and
+$\Params\gg N$, is given for every main result in Table~\ref{tab:learn:regimes}. No claim of this paragraph
+goes beyond the results cited in it.

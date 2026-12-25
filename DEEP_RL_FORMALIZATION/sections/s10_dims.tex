@@ -1,0 +1,1188 @@
+\PartTitle{HIGH-DIMENSIONAL NODE DATA}{BARRON CLASSES, EFFECTIVE DIMENSION, RANDOM FEATURES AND LINEAR BANDITS}\label{sec:dims}
+\providecommand{\dimsdeff}{d_{\mathrm{eff}}}
+\providecommand{\dimsNet}{\mathcal N}
+
+\Para{Correspondence with \FP.} \FP{} asks for observation at the finest resolution and at
+the widest extent at once: \emph{``Pursue extension by generalization towards automation of
+conceptualization, inspiration at the largest scale, from observations at the sharpest level
+and of the largest scale''}~\cite[p.~1]{FP}, and \emph{``There, however, is no bound to the
+extent of data-collection, and so is the extent of scale boundless.''}~\cite[p.~20]{FP} In
+the absolute-minimum design, \emph{``$\CrossDL$ contains only DNN, $\WalkerDRL$ defined by S,
+pixel-value-set of vision-input of part of environment, A, device movement over S, R,
+Loss-configuration over losses''}~\cite[p.~8]{FP}, so that a state is a vector of pixel
+values of dimension $d=150\,528$ for $224\times224\times3$ images
+(Example~\ref{ex:found:pixels}); the oculary is required to be of very high definition
+\cite[p.~12]{FP} (quoted in Section~\ref{sec:found}). The First Algorithmic Set-up builds
+volumetric networks, \emph{``Conv3D network assembly in stages defined by distance between
+network specifications with assembly procedure by AlphaChip chip-placement DRL.''}~\cite[p.~3]{FP},
+and \emph{``Conv3D Network Chip placement assembly possible by calibrating on one time-varying
+variable, see (1).''}~\cite[p.~3]{FP} Architecture~1 lists among its hyperparameters
+\emph{``$n$ (Iteration count application convolutional layers)''}~\cite[p.~12]{FP}, a depth,
+written $\Depth$ here because $n$ counts data-nodes, and, for $r'$ and for $\lambda n$, the
+\emph{``(Consideration trade-off training multiple small networks versus training one big
+network)''}~\cite[p.~12]{FP}; the legend of Architecture~2 \cite[p.~13]{FP} is quoted in
+Section~\ref{sec:cross}. Finally, after the remark that $\Df$ has $\infty$-information density
+\cite[pp.~16--17]{FP}, \FP{} prescribes \emph{``Assume first observal with infinite capacity
+and deduce therefrom.''}~\cite[p.~17]{FP} The further passages on high-dimensional node data
+are quoted where they are first formalized: the state representations of \cite[pp.~1, 2, 3, 4,
+5, 6, 7, 8, 15]{FP} (the DSMV state vector, zooming and the orientation of telescopes, the
+abundance of observables, inputs that are no outputs of vision, oculary pictures as states,
+CombPer, the order of $\Dd$ that is exponential in the number of applications of obs-CNN,
+state-space mixtures, the evolution from two- to three-dimensional environments) in
+Section~\ref{sec:walk}; the datatypes and devices of \cite[pp.~4, 5, 16, 31]{FP} in
+Section~\ref{sec:arch}; the neuro-images in higher dimensions, the features entangled with
+$\Df$ and the convolutional layers of dimension $C_i\times C_o\times K\times K$ of
+\cite[pp.~1, 5, 7]{FP} in Section~\ref{sec:cross}; the movement of the evolution
+\cite[p.~8]{FP} in Section~\ref{sec:flow}; the setting-encoding network, the interpreters other
+than convolutional networks and smartphone microscopy \cite[pp.~9, 14, 32]{FP} in
+Section~\ref{sec:found}.
+
+This section builds on \cite[Section~8]{FF}: field nodes and resolution sequences
+\cite[Definition~8.1]{FF}, Gaussian measures \cite[Definition~8.10]{FF}, the thin shell and
+the nearly orthogonal directions \cite[Corollary~8.5 and Proposition~8.6]{FF}, the
+Johnson--Lindenstrauss theorem and the count of nodes against the dimension
+\cite[Theorem~8.8 and Corollary~8.9]{FF}, the Karhunen--Lo\`eve expansion
+\cite[Theorem~8.12]{FF}, dimension-free concentration, effective rank and covariance
+estimation \cite[Corollary~8.14, Lemma~8.15, Theorem~8.16 and Corollary~8.17]{FF}, the
+spectra of sample covariances and the spiked model \cite[Theorems~8.18 and~8.19, Lemma~8.20
+and Proposition~8.21]{FF}, sparse linear models and their hardness \cite[Assumption~8.22,
+Definition~8.23, Lemma~8.25, Corollary~8.26 and Theorem~8.27]{FF}, domain constants and
+least squares \cite[Definition~8.29, Proposition~8.32, Theorems~8.33 and~8.36 and
+Corollary~8.37]{FF}, the empty space, Stone's rates and the intrinsic dimension
+\cite[Lemma~8.38, Theorem~8.39 and Proposition~8.40]{FF}, the Gaussian dichotomies, the
+information density and the observer of infinite capacity \cite[Propositions~8.41, 8.44
+and~8.45, Theorem~8.42 and Definition~8.43]{FF}, reproducing kernels and dimension-free
+deviations \cite[Definition~8.47 and Proposition~8.50]{FF}, and the metric entropy of
+smoothness classes \cite[Theorem~9.7]{FF}. New in this section are: approximation and
+Rademacher bounds for the Barron space with complete proofs; random-feature regression with a
+guarantee for every parameter count; ridge regression in terms of the effective dimension, in
+any separable Hilbert space; the exact risk of least squares and of minimum-norm interpolation
+under Gaussian design on both sides of the interpolation threshold; linear autoencoders as
+principal components, with the threshold at which a learned representation finds a spike; a
+Johnson--Lindenstrauss statement for Lipschitz value functions; the confidence ellipsoid, the
+elliptical potential and the regret of optimism for linear lens bandits, which does not depend
+on the number of lenses, and its form over many nodes; grid optimism for continuous lens
+parameters, which carries the curse of dimensionality; and a precision of \cite[p.~17]{FP}.
+
+\Para{\thesection.1. Maurey's lemma and the Barron space.} Rates of approximation that do not
+depend on the dimension rest on a sampling argument in Hilbert space, which is attributed to
+Maurey and is the basis of \cite{Barron1993}.
+
+\begin{lemma}[Maurey's lemma]\label{lem:dims:maurey}
+Let $\Hc$ be a real Hilbert space, $\mathcal G\subseteq\Hc$, $b\ge0$ with $\norm g\le b$ for
+all $g\in\mathcal G$, and $k\in\N$.
+\begin{enumerate}
+\item[(a)] If $f$ is a convex combination of finitely many elements of $\mathcal G$, there are
+$g_1,\dots,g_k\in\mathcal G$ with $\norm{f-\frac1k\sum_{i\le k}g_i}^2\le(b^2-\norm f^2)/k$.
+\item[(b)] If $f$ lies in the closed convex hull of $\mathcal G$ and $\varepsilon>0$, there are
+$g_1,\dots,g_k\in\mathcal G$ with $\norm{f-\frac1k\sum_{i\le k}g_i}\le b/\sqrt k+\varepsilon$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) Let $f=\sum_{j\le J}p_ju_j$ with $u_j\in\mathcal G$, $p_j\ge0$ and $\sum_jp_j=1$;
+then $\norm f\le b$. Let $G_1,\dots,G_k$ be independent random elements with
+$\Prob(G_i=u_j)=p_j$. Then $\E G_i=f$, the cross terms $\E\ip{G_i-f}{G_l-f}$, $i\ne l$,
+vanish, and
+\[
+\E\Big\|f-\frac1k\sum_{i\le k}G_i\Big\|^2=\frac1k\E\norm{G_1-f}^2=\frac1k\big(\E\norm{G_1}^2-\norm f^2\big)\le\frac{b^2-\norm f^2}k .
+\]
+A random variable is at most its mean with positive probability, so some realization
+$(g_1,\dots,g_k)$ of $(G_1,\dots,G_k)$ satisfies the bound. (b) Choose a finite convex
+combination $h$ of elements of $\mathcal G$ with $\norm{f-h}\le\varepsilon$ and apply (a) to
+$h$; then $\norm{f-\frac1k\sum_ig_i}\le\varepsilon+((b^2-\norm h^2)/k)^{1/2}\le\varepsilon+b/\sqrt k$.
+\end{proof}
+
+\begin{definition}[Barron norm]\label{def:dims:barron}
+Let $d\in\N$ and let $\mu$ be a Borel probability measure on the cube $[-1,1]^d$. A
+\emph{representation} of a Borel function $f\colon[-1,1]^d\to\R$ is a Borel probability
+measure $\pi$ on $\R\times\R^d\times\R$ with
+$q(\pi):=\int\abs a(\norm w_1+\abs c)\,\pi(\dd a,\dd w,\dd c)<\infty$ and
+\[
+f(x)=\int a\ReLU(\ip wx+c)\,\pi(\dd a,\dd w,\dd c)\qquad\text{for $\mu$-almost every }x .
+\]
+The \emph{Barron norm} of $f$ is $\norm f_{\Bsp}=\inf_\pi q(\pi)$, the infimum over all
+representations ($\inf\emptyset=\infty$), and the \emph{Barron space} $\Bsp=\Bsp(\mu)$ consists
+of the $f$ with $\norm f_{\Bsp}<\infty$. For $b>0$, $\dimsNet_b$ denotes the set of networks
+$x\mapsto\sum_{j\le m}a_j\ReLU(\ip{w_j}x+c_j)$, $m\in\N$, with \emph{path norm}
+$\sum_j\abs{a_j}(\norm{w_j}_1+\abs{c_j})\le b$.
+\end{definition}
+
+The integral defining $f(x)$ converges absolutely for every $x\in[-1,1]^d$, since
+$\abs{a\ReLU(\ip wx+c)}\le\abs a(\norm w_1\norm x_\infty+\abs c)$. The class of $\mu$ is not
+restricted: $\mu$ may be the law of the pixel vector of a node in any dimension.
+
+\begin{theorem}[Approximation in the Barron space]\label{thm:dims:barron}
+Let $\mu$ be a Borel probability measure on $[-1,1]^d$ and $f$ a Borel function with
+$0<\norm f_{\Bsp}<\infty$. For every representation $\pi$ of $f$ and every $m\in\N$ there is a
+network $f_m\in\dimsNet_{q(\pi)}$ with $m$ ReLU units and
+\[
+\norm{f-f_m}^2_{L^2(\mu)}\le\frac{q(\pi)^2-\norm f^2_{L^2(\mu)}}m .
+\]
+In particular there is $f_m\in\dimsNet_{\sqrt2\norm f_{\Bsp}}$ with $m$ units and
+$\norm{f-f_m}^2_{L^2(\mu)}\le2\norm f^2_{\Bsp}/m$. The bound does not depend on $d$.
+\end{theorem}
+
+\begin{proof}
+Let $q=q(\pi)$. If $q=0$, then $f=0$ $\mu$-almost everywhere and $\norm f_{\Bsp}=0$; hence
+$q>0$. Let $\Theta=\{(a,w,c):a\ne0,\ (w,c)\ne0\}$, an open set off which the integrand
+vanishes, and for $\theta=(a,w,c)\in\Theta$ put $s(\theta)=\norm w_1+\abs c>0$ and
+\[
+g_\theta(x)=q\,\sgn(a)\ReLU\big(\ip{w/s(\theta)}x+c/s(\theta)\big),\qquad
+\tilde\pi(\dd\theta)=q^{-1}\abs a\,s(\theta)\,\pi(\dd\theta)\ \text{ on }\Theta .
+\]
+Then $\tilde\pi$ is a probability measure, $(\theta,x)\mapsto g_\theta(x)$ is continuous on
+$\Theta\times\R^d$, and positive homogeneity, $\ReLU(st)=s\ReLU(t)$ for $s>0$, gives
+$a\ReLU(\ip wx+c)=q^{-1}\abs a\,s(\theta)\,g_\theta(x)$, hence $f(x)=\int g_\theta(x)\,
+\tilde\pi(\dd\theta)$ for $\mu$-almost every $x$. For $x\in[-1,1]^d$,
+$\abs{g_\theta(x)}\le q(\norm w_1\norm x_\infty+\abs c)/s(\theta)\le q$. Let
+$\theta_1,\dots,\theta_m$ be independent with law $\tilde\pi$ and
+$F_m=\frac1m\sum_{j\le m}g_{\theta_j}$. For $\mu$-almost every $x$ the $g_{\theta_j}(x)$ are
+independent with mean $f(x)$, so
+$\E(F_m(x)-f(x))^2=\frac1m(\int g_\theta(x)^2\tilde\pi(\dd\theta)-f(x)^2)\le\frac1m(q^2-f(x)^2)$.
+Integrating against $\mu$ and exchanging the integrals by Tonelli's theorem,
+$\E\norm{F_m-f}^2_{L^2(\mu)}\le(q^2-\norm f^2_{L^2(\mu)})/m$, which is the argument of
+Lemma~\ref{lem:dims:maurey}(a) with $\tilde\pi$ in place of a finitely supported law. Some
+realization satisfies the bound; it is the network with units
+$(q\sgn(a_j)/m)\ReLU(\ip{w_j/s_j}x+c_j/s_j)$, whose path norm is $q$. Finally, since
+$\norm f_{\Bsp}>0$, there is a representation with $q(\pi)\le\sqrt2\norm f_{\Bsp}$.
+\end{proof}
+
+\begin{example}[A Gaussian ridge]\label{ex:dims:ridgefn}
+Let $w\in\R^d$ with $\norm w_1\le1$ and $f(x)=e^{-\ip wx^2/2}$ on $[-1,1]^d$. With
+$g(t)=e^{-t^2/2}$ and $t=\ip wx\in[-1,1]$, Taylor's formula with integral remainder gives
+$g(t)=g(-1)+g'(-1)(t+1)+\int_{-1}^1g''(c)\ReLU(t-c)\,\dd c$, where $g(-1)=g'(-1)=e^{-1/2}$ and
+$g''(c)=-(1-c^2)e^{-c^2/2}\le0$ on $[-1,1]$. On the cube, $\ReLU(\ip wx+1)=\ip wx+1$ and
+$1=\ReLU(\ip0x+1)$, so
+\begin{multline*}
+f(x)=e^{-1/2}\ReLU(\ip0x+1)+e^{-1/2}\ReLU(\ip wx+1)\\
+-\int_{-1}^1(1-c^2)e^{-c^2/2}\ReLU(\ip wx-c)\,\dd c,
+\end{multline*}
+a mixture of ReLU units with respect to a finite measure; normalizing that measure to a
+probability measure and multiplying the outer weights by its mass gives a representation
+$\pi$ with
+\begin{multline*}
+q(\pi)\le e^{-1/2}+2e^{-1/2}+\int_{-1}^1(1-c^2)(1+\abs c)e^{-c^2/2}\,\dd c\\
+=3e^{-1/2}+(6e^{-1/2}-2)=9e^{-1/2}-2<3.46 .
+\end{multline*}
+As $\abs f\le q(\pi')$ $\mu$-almost everywhere for every representation $\pi'$, $\norm
+f_{\Bsp}\ge e^{-1/2}>0$, and Theorem~\ref{thm:dims:barron} applied to $\pi$ gives
+$f_m\in\dimsNet_{3.46}$ with $m$ units and $\norm{f-f_m}^2_{L^2(\mu)}\le q(\pi)^2/m<12/m$, for
+every dimension $d$ and every $\mu$. By contrast, for the radial function $e^{-\norm x_2^2/2}$ the
+spectral constant $C_f=\int\norm\omega_2\abs{\tilde f(\omega)}\dd\omega$ of \cite{Barron1993}
+(with $f(x)=\int e^{i\ip\omega x}\tilde f(\omega)\dd\omega$) equals $\E\norm Z_2$ for
+$Z\sim\mathrm N(0,I_d)$, since $\tilde f$ is the standard Gaussian density; by Jensen's and
+H\"older's inequalities with $\E\norm Z_2^2=d$ and $\E\norm Z_2^4=d^2+2d$, it lies between
+$d/\sqrt{d+2}$ and $\sqrt d$. Norm constraints remove the dimension from the rate, not from the
+norm.
+\end{example}
+
+\begin{proposition}[Rademacher complexity of path-norm balls]\label{prop:dims:barronrad}
+Let $b>0$ and $x_1,\dots,x_N\in[-1,1]^d$. With independent uniform signs $\epsilon_i$,
+\[
+\hat\Rad_N(\dimsNet_b;x_{1:N}):=\E\sup_{f\in\dimsNet_b}\frac1N\sum_{i\le N}\epsilon_if(x_i)\le2b\sqrt{\frac{2\ln(2d+2)}N} .
+\]
+\end{proposition}
+
+\begin{proof}
+Write each unit with $s_j=\norm{w_j}_1+\abs{c_j}>0$ as $a_js_j\ReLU(\ip{u_j}x+e_j)$ with
+$\norm{u_j}_1+\abs{e_j}=1$; units with $s_j=0$ vanish. Hence, with
+$A(u,e)=\sum_i\epsilon_i\ReLU(\ip u{x_i}+e)$ and the supremum over the unit ball
+$\mathsf B$ of the norm $\norm u_1+\abs e$ on $\R^{d+1}$,
+$\sup_f\sum_i\epsilon_if(x_i)\le b\sup_{\mathsf B}\abs{A}$. As $A(0,0)=0$, $\sup\abs A\le
+\sup A+\sup(-A)$, and the two terms have the same law because $(\epsilon_i)$ and
+$(-\epsilon_i)$ do. The contraction principle \cite[Lemma~3.30(b)]{FF}, applied to the
+$1$-Lipschitz map $\ReLU$, gives $\E\sup_{\mathsf B}A\le\E\sup_{\mathsf B}\sum_i\epsilon_i
+(\ip u{x_i}+e)=\E\norm{\textstyle\sum_i\epsilon_iz_i}_\infty$ with $z_i=(x_i,1)\in
+[-1,1]^{d+1}$, by duality of the norms $\norm\cdot_1$ and $\norm\cdot_\infty$. The right side is the
+expected maximum of the $2d+2$ variables $Y_k=\pm\sum_i\epsilon_iz_{ik}$, and
+$\E e^{sY_k}\le e^{s^2N/2}$ by Hoeffding's lemma \cite[Lemma~1.35(a)]{FF}. By Jensen's
+inequality, $\E\max_kY_k\le s^{-1}\ln\sum_k\E e^{sY_k}\le s^{-1}\ln(2d+2)+sN/2$, and
+$s=\sqrt{2\ln(2d+2)/N}$ gives $\sqrt{2N\ln(2d+2)}$. Collecting the factors $b$ and $2$ and
+dividing by $N$ proves the claim.
+\end{proof}
+
+With Theorem~\ref{thm:found:uniform}, the decomposition of Theorem~\ref{thm:found:decomp}
+and the contraction principle, empirical risk minimization over $\dimsNet_b$ with a bounded
+loss that is Lipschitz in the prediction therefore has an estimation term of order
+$b\sqrt{\ln(2d+2)/N}$, while Theorem~\ref{thm:dims:barron} supplies, for
+$b\ge\sqrt2\norm f_{\Bsp}$, networks in $\dimsNet_b$ at squared distance $2\norm f^2_{\Bsp}/m$
+from $f$. The dimension enters only through $\sqrt{\ln(2d+2)}$, as in the Rademacher bound of
+E, Ma and Wu \cite{E2022barron} for the Barron space.
+
+\begin{remark}[Results on Barron classes in the literature]\label{rem:dims:barronlit}
+Barron \cite[Theorem~1]{Barron1993} proves, for $f$ on the Euclidean ball of radius $r$ with
+$C_f<\infty$ and every probability measure $\mu$ on the ball, that networks with $m$ sigmoidal
+units and a constant term achieve $\norm{f-f_m}^2_{L^2(\mu)}\le(2rC_f)^2/m$; Klusowski and Barron
+\cite{KlusowskiBarron2018} give rates for ReLU and squared ReLU ridge combinations with
+$\ell^1$ controls on the weights; E, Ma and Wu \cite{E2022barron} develop the Barron space of
+two-layer ReLU networks, with direct and inverse approximation theorems and Rademacher bounds;
+Bach \cite{Bach2017} shows that the variation-norm space of infinitely wide two-layer networks
+adapts to hidden linear structure, which the corresponding reproducing kernel Hilbert space
+does not; Siegel and Xu \cite{SiegelXu2024} obtain sharp approximation rates, metric entropy and
+widths for the variation spaces of $\ReLU^k$ dictionaries. Smoothness alone does not escape the
+dimension: for Lipschitz regression functions on a compact subset of $\R^d$ the optimal rate
+of convergence in $L^2$ norm is $N^{-1/(d+2)}$, the case of smoothness order $1$ of
+\cite[Theorem~8.39]{FF}, after Stone \cite{Stone1982}, and for every fixed order of smoothness
+the exponent of that theorem tends to $0$ as $d\to\infty$; the $L$-Lipschitz functions on
+$[0,1]^d$ bounded by $L$ have information exponent $d$ in $C([0,1]^d)$ in the sense of
+\cite[Theorem~9.7]{FF}.
+\end{remark}
+
+\Para{\thesection.2. Random features.} A network whose hidden layer is drawn at random and
+frozen is a linear model in random features, and its parameter count $\Params$ is the number
+$m$ of features. The approximation step does not depend on the dimension of the data.
+
+\begin{proposition}[Random features]\label{prop:dims:randomfeatures}
+Let $\Xc$ be a measurable space, $(\Omega,\mathcal A,\nu)$ a probability space,
+$\varphi\colon\Xc\times\Omega\to\R$ measurable with $\abs\varphi\le\kappa$, $\alpha\colon
+\Omega\to\R$ measurable with $\abs\alpha\le A$, and
+$f(x)=\int\alpha(\omega)\varphi(x;\omega)\,\nu(\dd\omega)$. Let
+$\omega_1,\dots,\omega_m$ be independent with law $\nu$ and
+$f_m=\frac1m\sum_{j\le m}\alpha(\omega_j)\varphi(\cdot;\omega_j)$. For every probability
+measure $P$ on $\Xc$,
+\[
+\E\norm{f_m-f}^2_{L^2(P)}=\frac{\norm{\alpha\varphi}^2_{L^2(\nu\otimes P)}-\norm f^2_{L^2(P)}}m\le\frac{\kappa^2A^2}m ,
+\]
+where $\alpha\varphi$ denotes $(\omega,x)\mapsto\alpha(\omega)\varphi(x;\omega)$, and $f_m$
+belongs to the class $\mathcal F_m$ of the functions $\sum_{j\le m}c_j\varphi(\cdot;\omega_j)$
+with $\norm c_2\le A/\sqrt m$, so that $\E\inf_{g\in\mathcal F_m}\norm{g-f}^2_{L^2(P)}\le\kappa^2A^2/m$. Neither
+bound depends on $\Xc$, on its dimension or on $P$.
+\end{proposition}
+
+\begin{proof}
+For fixed $x$, the $\alpha(\omega_j)\varphi(x;\omega_j)$ are independent with mean $f(x)$ and
+second moment $\int\alpha^2\varphi(x;\cdot)^2\dd\nu\le\kappa^2A^2$, so
+$\E(f_m(x)-f(x))^2$ is $1/m$ times their variance; Tonelli's theorem integrates this identity
+against $P$. The coefficients $c_j=\alpha(\omega_j)/m$ satisfy $\norm c_2\le A/\sqrt m$. The
+infimum over $\mathcal F_m$ is a random variable: by continuity in $c$, it equals the infimum
+over the countably many $c$ with rational coordinates in the ball, which are dense in it if
+$A>0$; and it is at most $\norm{f_m-f}^2_{L^2(P)}$.
+\end{proof}
+
+\begin{remark}[The kernel of the features]\label{rem:dims:rfkernel}
+Let $k(x,x')$ be the integral of $\varphi(x;\omega)\varphi(x';\omega)$ against
+$\nu(\dd\omega)$. It is a positive-definite kernel in the sense of \cite[Definition~8.47]{FF}, bounded by $\kappa^2$, and
+$\frac1m\sum_j\varphi(x;\omega_j)\varphi(x';\omega_j)\to k(x,x')$ almost surely by the strong
+law of large numbers. Let $Th=\int h(\omega)\varphi(\cdot;\omega)\,\nu(\dd\omega)$ for
+$h\in L^2(\nu)$. With the norm $\norm g=\inf\{\norm h_{L^2(\nu)}:Th=g\}$ the range
+of $T$ is isometric to the orthogonal complement of the closed subspace $\ker T$, it contains
+$k(x,\cdot)=T\varphi(x;\cdot)$, and $\ip g{k(x,\cdot)}=\ip h{\varphi(x;\cdot)}_{L^2(\nu)}=g(x)$
+for every $h$ with $Th=g$; by the uniqueness in \cite[Theorem~8.48]{FF} it is the
+reproducing kernel Hilbert space of $k$, and $\norm f_{\Hc_k}\le\norm\alpha_{L^2(\nu)}\le A$. For
+$\Xc=\R^d$, $\omega=(v,\beta)$ with $v\sim\mathrm N(0,s^{-2}I_d)$ independent of
+$\beta\sim\Unif[0,2\pi]$, and $\varphi(x;\omega)=\sqrt2\cos(\ip vx+\beta)$, so that
+$\kappa=\sqrt2$, the identity $2\cos a\cos b=\cos(a-b)+\cos(a+b)$ and the Gaussian
+characteristic function give $k(x,x')=e^{-\norm{x-x'}^2/(2s^2)}$: these are the random Fourier
+features of Rahimi and Recht \cite{RahimiRecht2007}. Approximation by random bases with high
+probability, in $L^2$ and in the uniform norm, is treated in \cite{RahimiRecht2008}, and with a
+number of features of smaller order than $N$, random-feature ridge regression attains the rate of
+exact kernel ridge regression under the assumptions of \cite{RudiRosasco2017}.
+\end{remark}
+
+\Para{Random-feature regression.} The learner draws the features once, independently of the
+data, and fits the outer weights by constrained least squares; the constraint ties the
+estimation error to $A$ rather than to $m$.
+
+\Needspace{12\baselineskip}
+\begin{algorithm}[H]
+\caption{Random-feature regression.}\label{alg:dims:rf}
+Input: data $(x_i,y_i)_{i\le N}$, feature law $\nu$, feature map $\varphi$, number
+$m$ of features, radius $A$\;
+$(\omega_1,\dots,\omega_m)\leftarrow{}$independent draws from $\nu$, independent of the data\;
+\For{$i=1,\dots,N$}{
+$z_i\leftarrow(\varphi(x_i;\omega_1),\dots,\varphi(x_i;\omega_m))$\;
+}
+$\hat c\leftarrow{}$a minimizer of $\sum_{i\le N}(\ip c{z_i}-y_i)^2$ over $\norm c_2\le A/\sqrt m$, selected measurably\;
+Output $\hat f(x)=\sum_{j\le m}\hat c_j\varphi(x;\omega_j)$ $\square$\;
+\end{algorithm}
+
+\begin{corollary}[Guarantee of Algorithm~\ref{alg:dims:rf}]\label{cor:dims:rf}
+In the setting of Proposition~\ref{prop:dims:randomfeatures}, let $\Xc$ be a Polish space with its
+Borel $\sigma$-algebra, as is every data space of \cite[Definition~1.16]{FF}, let
+$(X,Y),(X_1,Y_1),\dots,(X_N,Y_N)$ be independent and identically distributed, independent of
+$\omega_{1:m}$, with $\abs Y\le\kappa A$ almost surely and $\E[Y\mid X]=f(X)$, let $P_X$ be the law
+of $X$, and let $\hat f$ be the output of Algorithm~\ref{alg:dims:rf} on $(X_i,Y_i)_{i\le N}$. For
+every $\delta\in(0,1)$, conditionally on $\omega_{1:m}$, with probability at least $1-\delta$,
+\begin{gather*}
+\norm{\hat f-f}^2_{L^2(P_X)}\le\norm{f_m-f}^2_{L^2(P_X)}+\frac{\kappa^2A^2}{\sqrt N}\Big(16+4\sqrt{2\ln(2/\delta)}\Big),\\
+\E\norm{f_m-f}^2_{L^2(P_X)}\le\frac{\kappa^2A^2}m .
+\end{gather*}
+The bound holds for every number $m=\Params$ of parameters, $\Params\ll N$, $\Params\asymp N$
+and $\Params\gg N$, and does not depend on the dimension of $\Xc$.
+\end{corollary}
+
+\begin{proof}
+Condition on $\omega_{1:m}$. For $g=\ip c{z(\cdot)}\in\mathcal F_m$, with
+$z(x)=(\varphi(x;\omega_j))_{j\le m}$, $\abs{g(x)}\le\norm c_2\norm{z(x)}_2\le\kappa A$. The
+sections $\varphi(\cdot;\omega_j)$ of the jointly measurable $\varphi$ are Borel, and so are the
+elements of $\mathcal F_m$ and, by Fubini's theorem, $f$, which also satisfies $\abs f\le\kappa A$;
+hence Definition~\ref{def:found:risk} applies with $\Yc=[-\kappa A,\kappa A]$, which contains $Y$
+almost surely, and the squared loss on $\Yc\times\Yc$. This loss takes values in $[0,4\kappa^2A^2]$ and is
+$4\kappa A$-Lipschitz in the prediction, and $\Risk(g)-\Risk(f)=\norm{g-f}^2_{L^2(P_X)}$
+because $\E[Y\mid X]=f(X)$. The class of the losses $(x,y)\mapsto(\ip c{z(x)}-y)^2$ is
+pointwise separable, as these losses are continuous in $c$ and the $c$ with rational
+coordinates are dense in the ball. As
+$\sup_{\norm c_2\le A/\sqrt m}\sum_i\epsilon_i\ip c{z(x_i)}=(A/\sqrt m)\norm{\sum_i\epsilon_i
+z(x_i)}_2$ and $\E\norm{\sum_i\epsilon_iz(x_i)}_2\le(\sum_i\norm{z(x_i)}^2_2)^{1/2}\le
+\kappa\sqrt{mN}$, as in \cite[Theorem~3.29]{FF}, the empirical Rademacher complexity of
+$\mathcal F_m$ is at most $\kappa A/\sqrt N$, and by the contraction principle
+\cite[Lemma~3.30(b)]{FF} that of the loss class is at most $4\kappa^2A^2/\sqrt N$.
+Theorem~\ref{thm:found:uniform}, in its two-sided form, bounds
+$\sup_{g\in\mathcal F_m}\abs{\Risk(g)-\ERisk_N(g)}$ by $8\kappa^2A^2/\sqrt N+4\kappa^2A^2
+\sqrt{\ln(2/\delta)/(2N)}$ with probability at least $1-\delta$, and
+Theorem~\ref{thm:found:decomp}, with $\inf_{\mathcal F_m}\Risk-\Risk(f)\le
+\norm{f_m-f}^2_{L^2(P_X)}$ and no optimization error, gives the first claim. The second is
+Proposition~\ref{prop:dims:randomfeatures}.
+\end{proof}
+
+\begin{remark}[Limits of random features and of the lazy regime]\label{rem:dims:rflimits}
+The constant $A$ is where the dimension hides. Ghorbani, Mei, Misiakiewicz and Montanari
+\cite{Ghorbani2021} show, for data uniform on the sphere of $\R^d$ and as $d\to\infty$, that
+random-feature models with between $d^{j+c}$ and $d^{j+1-c}$ features, for fixed $j\in\N$ and
+$c>0$, fit only the best polynomial approximation of degree $j$ of the target, and kernel
+methods with that many samples likewise; Mei and Montanari \cite{MeiMontanari2022} compute the risk of random-feature ridge
+regression in the proportional regime, where it exhibits a double descent in the number of
+features; and the reproducing kernel Hilbert space of \cite{Bach2017} does not adapt to hidden
+linear structure. Networks trained in the lazy regime are random-feature models with the
+features $\nabla_\theta f_\theta(x)$ at initialization, with kernel $\NTK$
+(Definition~\ref{def:learn:ntk}); this description holds under the hypotheses of
+Proposition~\ref{prop:learn:lazy} and of the cited results \cite{Jacot2018,Lee2019wide} on
+width, scaling and initialization, and not for networks whose features move. In the mean-field scaling the
+features do move \cite{SirignanoSpiliopoulos2020lln,RotskoffVandenEijnden2022}, under the
+hypotheses of Theorem~\ref{thm:learn:mf}.
+\end{remark}
+
+\Para{\thesection.3. Ridge regression and the effective dimension.} Let $\Hc$ be a real
+separable Hilbert space, $\R^d$ with $d<\infty$ or of infinite dimension (regime (D3)), and let
+$x_1,\dots,x_N\in\Hc$ be a fixed design, $X\colon\Hc\to\R^N$, $X\theta=(\ip{x_i}\theta)_{i\le N}$,
+and $Y=X\theta^*+\xi$ with $\theta^*\in\Hc$, $\E\xi=0$ and $\Cov\xi=\varsigma^2I_N$. Put
+$\hat\Sigma=N^{-1}X^*X=N^{-1}\sum_ix_i\otimes x_i$, a positive operator of rank at most $N$,
+and, for a ridge parameter $c_0>0$, $\hat\theta=(\hat\Sigma+c_0I)^{-1}X^*Y/N$ and
+$\dimsdeff(c_0)=\tr(\hat\Sigma(\hat\Sigma+c_0I)^{-1})$, the \emph{effective dimension}.
+
+\begin{proposition}[Ridge regression in the effective dimension]\label{prop:dims:ridge}
+\begin{enumerate}
+\item[(a)] The in-sample prediction risk is
+\[
+\E\frac1N\norm{X(\hat\theta-\theta^*)}^2=c_0^2\ip{(\hat\Sigma+c_0I)^{-2}\hat\Sigma\theta^*}{\theta^*}
++\frac{\varsigma^2}N\tr\big(\hat\Sigma^2(\hat\Sigma+c_0I)^{-2}\big).
+\]
+\item[(b)] It is at most $\frac{c_0}4\norm{\theta^*}^2+\varsigma^2\dimsdeff(c_0)/N$, and
+$\dimsdeff(c_0)\le\min\{\rank\hat\Sigma,\tr\hat\Sigma/c_0\}$.
+\item[(c)] If $\varsigma>0$, $B>0$, $\norm{x_i}\le B$ for all $i$, $\theta^*\ne0$ and
+$c_0=2\varsigma B/(\norm{\theta^*}\sqrt N)$, it is at most $\varsigma B\norm{\theta^*}/\sqrt N$,
+whatever the dimension of $\Hc$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Let $R=(\hat\Sigma+c_0I)^{-1}$, which commutes with $\hat\Sigma$. From
+$X^*Y/N=\hat\Sigma\theta^*+X^*\xi/N$ we get $\hat\theta-\theta^*=-c_0R\theta^*+RX^*\xi/N$, and
+$N^{-1}\norm{Xh}^2=\ip{\hat\Sigma h}h$. The cross term has mean zero; the first term gives
+$c_0^2\ip{\hat\Sigma R\theta^*}{R\theta^*}=c_0^2\ip{R^2\hat\Sigma\theta^*}{\theta^*}$, and the
+second, by cyclicity of the trace of finite-rank operators,
+$N^{-2}\E\ip{\xi}{XR\hat\Sigma RX^*\xi}=N^{-2}\varsigma^2\tr(R\hat\Sigma RX^*X)=
+(\varsigma^2/N)\tr(\hat\Sigma^2R^2)$. (b) Write $\hat\Sigma=\sum_{j\le r}\lambda_ju_j\otimes
+u_j$ with $r=\rank\hat\Sigma$, $\lambda_j>0$ and orthonormal $u_j$. The first term is
+$\sum_jc_0^2\lambda_j(\lambda_j+c_0)^{-2}\ip{\theta^*}{u_j}^2\le\frac{c_0}4\norm{\theta^*}^2$,
+because $4c_0\lambda\le(\lambda+c_0)^2$; the second is $(\varsigma^2/N)\sum_j\lambda_j^2
+(\lambda_j+c_0)^{-2}\le(\varsigma^2/N)\sum_j\lambda_j/(\lambda_j+c_0)$, and
+$\sum_{j\le r}\lambda_j/(\lambda_j+c_0)$ is at most $r$ and at most $\sum_j\lambda_j/c_0$.
+(c) Here $\tr\hat\Sigma=N^{-1}\sum_i\norm{x_i}^2\le B^2$, so the risk is at most
+$\frac{c_0}4\norm{\theta^*}^2+\varsigma^2B^2/(c_0N)$, and both terms equal
+$\varsigma B\norm{\theta^*}/(2\sqrt N)$ at the given $c_0$.
+\end{proof}
+
+\begin{example}[Polynomially decaying spectrum]\label{ex:dims:ridgepoly}
+Let the eigenvalues of $\hat\Sigma$, in decreasing order, satisfy $\lambda_j\le j^{-\alpha}$
+with $\alpha>1$. As $\lambda\mapsto\lambda/(\lambda+c_0)$ increases and $t\mapsto
+(1+c_0t^\alpha)^{-1}$ decreases,
+\[
+\dimsdeff(c_0)\le\sum_{j\ge1}\frac1{1+c_0j^\alpha}\le\int_0^\infty\frac{\dd t}{1+c_0t^\alpha}
+=C_\alpha c_0^{-1/\alpha},\qquad C_\alpha=\frac{\pi/\alpha}{\sin(\pi/\alpha)},
+\]
+and if $\lambda_j=j^{-\alpha}$ for $j\le c_0^{-1/\alpha}$, then $\dimsdeff(c_0)\ge
+\frac12\lfloor c_0^{-1/\alpha}\rfloor$; thus $\dimsdeff(c_0)\asymp c_0^{-1/\alpha}$ for $c_0\le1$. Minimizing
+$\frac{c_0}4\norm{\theta^*}^2+\varsigma^2C_\alpha c_0^{-1/\alpha}/N$ over $c_0$ gives
+$c_0=(4\varsigma^2C_\alpha/(\alpha N\norm{\theta^*}^2))^{\alpha/(\alpha+1)}$ and the risk bound
+$\frac{1+\alpha}4\norm{\theta^*}^{2/(\alpha+1)}(4\varsigma^2C_\alpha/(\alpha N))^{\alpha/(\alpha+1)}$,
+of order $N^{-\alpha/(\alpha+1)}$ in every dimension, including $\Hc=\ell^2$. For $\alpha=2$,
+$C_2=\pi/2$ and the bound is $\frac34\norm{\theta^*}^{2/3}(\pi\varsigma^2/N)^{2/3}$, against
+$\varsigma B\norm{\theta^*}/\sqrt N$ from the trace alone.
+\end{example}
+
+\begin{remark}[Interpolation, implicit bias and benign overfitting]\label{rem:dims:benign}
+By the singular value decomposition of $X$, $\hat\theta=X^*(XX^*+Nc_0I_N)^{-1}Y\to X^+Y$ as
+$c_0\downarrow0$, the minimum-norm least-squares solution. For $\Hc=\R^d$ it is also the limit of
+gradient descent from $0$ on the squared loss with the step sizes of
+Proposition~\ref{prop:learn:minnorm} (with $\Params=d$); in infinite dimension the same proof
+applies, because the iterates started at $0$ stay in the range of $X^*$, which has dimension at
+most $N$. Under isotropic Gaussian design ($\Sigma=I_d$, $d\ge N+2$) its risk is computed exactly
+in Theorem~\ref{thm:dims:ols}(b). Bartlett, Long, Lugosi
+and Tsigler \cite{Bartlett2020benign} characterize when minimum-norm interpolation is
+consistent (benign overfitting) through two effective ranks of the tail of the covariance;
+Hastie, Montanari, Rosset and Tibshirani \cite{Hastie2022} compute its limiting risk in the
+proportional regime, and Belkin, Hsu, Ma and Mandal \cite{Belkin2019} describe the double
+descent of the risk in the number of parameters. For linear predictors and the logistic loss on
+linearly separable data, gradient descent with a sufficiently small constant step converges in
+direction to the maximum-margin solution, at a logarithmic rate \cite{Soudry2018}. For
+homogeneous networks trained on the logistic or the cross-entropy loss by gradient flow or by
+gradient descent with small steps, once the training loss is below a threshold, a smoothed
+normalized margin increases, and both it and the normalized margin converge to the value at a
+Karush--Kuhn--Tucker point of the problem of minimizing $\norm\theta^2$ subject to
+$y_if_\theta(x_i)\ge1$ for all $i$ \cite{LyuLi2020}.
+\end{remark}
+
+\Para{\thesection.4. Exact risk of least squares in the proportional regime.} In fixed design the
+in-sample risk of least squares with $d$ coefficients is $\varsigma^2d/N$
+\cite[Proposition~8.32(a)]{FF}. Under Gaussian random design the risk at a fresh input is
+explicit on both sides of the interpolation threshold $d=N$; this is the regime (D2a).
+
+\begin{lemma}[Mean of the inverse Wishart matrix]\label{lem:dims:invwishart}
+Let $m,k\in\N$ with $m\ge k+2$, and let $Z\in\R^{m\times k}$ have independent $\mathrm N(0,1)$
+entries. Then $Z^\top Z$ is invertible almost surely and $\E(Z^\top Z)^{-1}=I_k/(m-k-1)$.
+\end{lemma}
+
+\begin{proof}
+$\det(Z^\top Z)$ is a polynomial in the entries of $Z$ that does not vanish identically, so its
+zero set is Lebesgue-null, and $Z$ has a density. Write $Z=[z_1\ Z_2]$ with first column $z_1$.
+By the formula for the inverse of a block matrix,
+$((Z^\top Z)^{-1})_{11}=(\norm{z_1}^2-z_1^\top Z_2(Z_2^\top Z_2)^{-1}Z_2^\top z_1)^{-1}=
+\norm{(I-P_2)z_1}^{-2}$, where $P_2$ is the orthogonal projection onto the span of the columns
+of $Z_2$ ($P_2=0$ if $k=1$). Conditionally on $Z_2$, whose columns span a space of dimension
+$k-1$ almost surely, $z_1\sim\mathrm N(0,I_m)$, so $\norm{(I-P_2)z_1}^2$ has the law
+$\chi^2_{m-k+1}$ and, as $m-k+1\ge3$, $\E[\norm{(I-P_2)z_1}^{-2}\mid Z_2]=\Gamma(\frac{m-k-1}2)/
+(2\Gamma(\frac{m-k+1}2))=1/(m-k-1)$. Hence
+$\E((Z^\top Z)^{-1})_{11}=1/(m-k-1)$, and the same holds for every diagonal entry, the columns
+being exchangeable. Changing the sign of one column preserves the law of $Z$ and changes the
+sign of the off-diagonal entries of $(Z^\top Z)^{-1}$ in its row and column, which are
+integrable by the Cauchy--Schwarz inequality for positive matrices; so their means vanish.
+\end{proof}
+
+\begin{theorem}[Exact risk of least squares under Gaussian design]\label{thm:dims:ols}
+Let $\beta\in\R^d$, $\varsigma>0$, and let $(x,y),(x_1,y_1),\dots,(x_N,y_N)$ be independent
+and identically distributed with $x\sim\mathrm N(0,\Sigma)$ and $y=\ip x\beta+\varepsilon$,
+where $\varepsilon\sim\mathrm N(0,\varsigma^2)$ is independent of $x$. Let $\mathbf X\in
+\R^{N\times d}$ have rows $x_i^\top$ and $\mathbf y=(y_i)_{i\le N}$, and for an estimator
+$\hat\beta$ computed from the sample let $\mathcal E(\hat\beta)=\E(\ip x{\hat\beta}-y)^2-
+\varsigma^2=\E\ip x{\hat\beta-\beta}^2$ be its excess risk at the fresh input $x$.
+\begin{enumerate}
+\item[(a)] If $\Sigma$ is positive definite and $N\ge d+2$, then $\mathbf X$ has rank $d$
+almost surely, the least-squares estimator $\hat\beta=(\mathbf X^\top\mathbf X)^{-1}\mathbf
+X^\top\mathbf y$ is defined, and $\mathcal E(\hat\beta)=\varsigma^2d/(N-d-1)$.
+\item[(b)] If $\Sigma=I_d$ and $d\ge N+2$, then $\mathbf X$ has rank $N$ almost surely, the
+minimum-norm interpolant $\hat\beta=\mathbf X^\top(\mathbf X\mathbf X^\top)^{-1}\mathbf y$
+satisfies $\mathbf X\hat\beta=\mathbf y$, and
+$\mathcal E(\hat\beta)=\norm\beta^2(1-N/d)+\varsigma^2N/(d-N-1)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+The vector $\boldsymbol\varepsilon=\mathbf y-\mathbf X\beta$ is $\mathrm N(0,\varsigma^2I_N)$ and
+independent of $\mathbf X$, and $y-\ip x{\hat\beta}=\varepsilon-\ip x{\hat\beta-\beta}$ with
+$\varepsilon$ independent of $(x,\hat\beta)$, which gives the second expression of
+$\mathcal E$. (a) Let $Z=\mathbf X\Sigma^{-1/2}$, which has independent $\mathrm N(0,1)$
+entries. Then $\hat\beta-\beta=(\mathbf X^\top\mathbf X)^{-1}\mathbf X^\top\boldsymbol
+\varepsilon$, and since $x$ is independent of the sample,
+$\mathcal E(\hat\beta)=\E[(\hat\beta-\beta)^\top\Sigma(\hat\beta-\beta)]=\varsigma^2\E
+\tr(\Sigma(\mathbf X^\top\mathbf X)^{-1})=\varsigma^2\E\tr((Z^\top Z)^{-1})$, which equals
+$\varsigma^2d/(N-d-1)$ by Lemma~\ref{lem:dims:invwishart} with $(m,k)=(N,d)$. (b)
+Lemma~\ref{lem:dims:invwishart} with $(m,k)=(d,N)$, applied to $\mathbf X^\top$, gives the
+invertibility of $\mathbf X\mathbf X^\top$ and $\E(\mathbf X\mathbf X^\top)^{-1}=I_N/(d-N-1)$.
+Let $P=\mathbf X^\top(\mathbf X\mathbf X^\top)^{-1}\mathbf X$, the orthogonal projection onto
+the row space of $\mathbf X$. Then $\hat\beta-\beta=-(I-P)\beta+\mathbf X^\top(\mathbf
+X\mathbf X^\top)^{-1}\boldsymbol\varepsilon$, the cross term has mean zero, and
+$\mathcal E(\hat\beta)=\E\norm{\hat\beta-\beta}^2=\beta^\top(I-\E P)\beta+\varsigma^2\E\tr
+(\mathbf X\mathbf X^\top)^{-1}$. For every orthogonal $O$, $\mathbf XO$ has the law of
+$\mathbf X$ and its projection is $O^\top PO$, so $\E P$ commutes with every reflection
+$I-2ww^\top$; then every unit vector $w$ is an eigenvector of $\E P$, so $\E P=cI$, and
+$\tr\E P=N$ gives $c=N/d$.
+\end{proof}
+
+\begin{corollary}[Proportional limits]\label{cor:dims:olslimit}
+At a node $v$ with $d=d_v$ and $N=N_v$, let $N_v\to\infty$ and $d_v/N_v\to\gamma_v\in(0,\infty)$,
+regime (D2a) of Definition~\ref{def:found:regimes}. If $\gamma_v\in(0,1)$, the excess
+risk in Theorem~\ref{thm:dims:ols}(a) tends to $\varsigma^2\gamma_v/(1-\gamma_v)$; if
+$\gamma_v\in(1,\infty)$ and $\norm\beta^2\to r^2$, the excess risk in
+Theorem~\ref{thm:dims:ols}(b) tends to $r^2(1-1/\gamma_v)+\varsigma^2/(\gamma_v-1)$. Both
+limits diverge as $\gamma_v\to1$, and the second tends to $r^2$, the risk of the predictor
+$0$, as $\gamma_v\to\infty$.
+\end{corollary}
+
+\begin{proof}
+The hypotheses $N\ge d+2$, respectively $d\ge N+2$, hold for large $N$, and
+$\varsigma^2d/(N-d-1)=\varsigma^2(d/N)/(1-d/N-1/N)$, $\varsigma^2N/(d-N-1)=
+\varsigma^2(N/d)/(1-N/d-1/d)$.
+\end{proof}
+
+These limits agree with the isotropic case of \cite{Hastie2022}; the divergence at
+$\gamma_v=1$ is the interpolation peak of the double descent of \cite{Belkin2019}
+(Figure~\ref{fig:dims:proportional}). On the parameter-count axis of Definition~\ref{def:found:regimes},
+$\Params=d$: part (a) covers $\Params\le N-2$, in particular $\Params\asymp N$, and part (b)
+covers $\Params\ge N+2$, in particular $\Params\gg N$, where the noise term
+$\varsigma^2N/(d-N-1)$ vanishes and the bias $\norm\beta^2(1-N/d)$ remains. The out-of-sample
+factor $N/(N-d-1)$ over the in-sample risk of \cite[Proposition~8.32(a)]{FF} tends to
+$1/(1-\gamma_v)$. The spectrum behind these limits is the Marchenko--Pastur law
+\cite[Theorem~8.18]{FF}; the spiked model \cite[Theorem~8.19]{FF} enters in
+Corollary~\ref{cor:dims:bbp}.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[line width=0.4pt,x=1.05cm,y=1.4cm]
+\draw[->] (0,0) -- (5.4,0) node[right] {$\gamma_v$};
+\draw[->] (0,0) -- (0,2.75);
+\foreach \i in {1,2,3,4,5} \draw (\i,0) -- (\i,-0.06) node[below] {$\i$};
+\foreach \i in {1,2} \draw (0,\i) -- (-0.08,\i) node[left] {$\i$};
+\draw[dashed] (0,1) -- (5,1);
+\draw[dotted] (1,0) -- (1,2.6);
+\draw[domain=0:0.909,samples=80] plot (\x,{0.25*\x/(1-\x)});
+\draw[domain=1.105:5,samples=120] plot (\x,{1-1/\x+0.25/(\x-1)});
+\end{tikzpicture}
+\hspace{0.9cm}
+\begin{tikzpicture}[line width=0.4pt,x=1.3cm,y=3.6cm]
+\draw[->] (0,0) -- (4.35,0) node[right] {$\vartheta$};
+\draw[->] (0,0) -- (0,1.1);
+\foreach \i in {1,2,3,4} \draw (\i,0) -- (\i,-0.025) node[below] {$\i$};
+\draw (0,1) -- (-0.06,1) node[left] {$1$};
+\draw (0,0.5) -- (-0.06,0.5) node[left] {$\frac12$};
+\draw[domain=0.5:4,samples=150] plot (\x,{(1-0.25/(\x*\x))/(1+0.25/\x)});
+\draw[dashed,domain=0.7072:4,samples=150] plot (\x,{(1-0.5/(\x*\x))/(1+0.5/\x)});
+\end{tikzpicture}
+\caption{Left: the limiting excess risk of least squares ($\gamma_v<1$) and of minimum-norm
+interpolation ($\gamma_v>1$) under isotropic Gaussian design with $\varsigma^2=1/4$ and
+$r^2=1$ (Corollary~\ref{cor:dims:olslimit}); the dashed line is the risk of the predictor $0$.
+Right: the limit of the squared overlap $\ip{\hat u}u^2$ of the learned rank-one representation
+with the spike, as a function of the spike strength $\vartheta$, for $\gamma_v=1/4$ (solid,
+threshold $\vartheta=1/2$) and $\gamma_v=1/2$ (dashed, threshold $\vartheta=2^{-1/2}$)
+(Corollary~\ref{cor:dims:bbp}).}\label{fig:dims:proportional}
+\end{figure}
+
+\Para{\thesection.5. Linear autoencoders and principal components.} Let $\Hc$ be a real
+separable Hilbert space, $\R^d$ or of infinite dimension, as for a field node
+\cite[Definition~8.1]{FF}, and let $X$ be a random element of $\Hc$ with $\E\norm X^2<\infty$.
+Its second-moment operator $\Sigma$, defined by $\ip{\Sigma h}{h'}=\E\ip Xh\ip X{h'}$, is
+positive, self-adjoint and of trace class with $\tr\Sigma=\E\norm X^2$, and it is the
+covariance operator when $\E X=0$ (the argument of \cite[Theorem~8.12(a)]{FF} does not use the
+mean). Let $\lambda_1\ge\lambda_2\ge\dots>0$ be its positive eigenvalues, repeated according
+to multiplicity, with orthonormal eigenvectors $u_1,u_2,\dots$, and put $\lambda_j=0$ beyond
+their number. Fix $k\in\N$ with $k\le\dim\Hc$ (for larger $k$ the identity of $\Hc$ factors
+through $\R^k$ and the risk below is $0$ at a suitable autoencoder), complete $u_1,u_2,\dots$ by
+unit vectors of $\ker\Sigma$ to at least $k$ orthonormal vectors, and let $P_k$ be the orthogonal
+projection onto
+$\operatorname{span}\{u_1,\dots,u_k\}$. A \emph{linear autoencoder} of width $k$ is a pair
+$(A,B)$ of an encoder $A\colon\Hc\to\R^k$, bounded and linear, and a linear decoder
+$B\colon\R^k\to\Hc$; its \emph{reconstruction risk} is $\E\norm{X-BAX}^2$.
+
+\begin{proposition}[Linear autoencoders are principal components]\label{prop:dims:pca}
+\begin{enumerate}
+\item[(a)] For every bounded operator $M$ on $\Hc$, $\E\norm{X-MX}^2=\norm{(I-M)\Sigma^{1/2}}^2_{\mathrm{HS}}$.
+\item[(b)] Every linear autoencoder of width $k$ has $\E\norm{X-BAX}^2\ge\sum_{j>k}\lambda_j$,
+with equality for $A=(\ip{u_j}\cdot)_{j\le k}$ and $B(c)=\sum_{j\le k}c_ju_j$, for which
+$BA=P_k$.
+\item[(c)] If $\lambda_k>\lambda_{k+1}$, every autoencoder of minimal risk has
+$\E\norm{P_kX-BAX}^2=0$ and $\operatorname{ran}(BA)=\operatorname{ran}P_k$. If moreover
+$\Sigma$ is injective, then $BA=P_k$, and two minimizers $(A,B)$ and $(A',B')$ satisfy
+$A'=GA$ and $B'=BG^{-1}$ for a unique $G\in GL_k(\R)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) For an orthonormal basis $(e_l)$ of $\Hc$ and $T=I-M$, Tonelli's theorem gives
+$\E\norm{TX}^2=\sum_l\E\ip X{T^*e_l}^2=\sum_l\norm{\Sigma^{1/2}T^*e_l}^2=
+\norm{\Sigma^{1/2}T^*}^2_{\mathrm{HS}}=\norm{T\Sigma^{1/2}}^2_{\mathrm{HS}}$. (b) Let $P$ be the
+orthogonal projection onto $\operatorname{ran}(BA)$, of dimension $r\le k$. For every $x$,
+$x-BAx=(I-P)x+(Px-BAx)$ with $Px-BAx\in\operatorname{ran}P$, so $\norm{x-BAx}^2=
+\norm{(I-P)x}^2+\norm{Px-BAx}^2$. By (a), $\E\norm{PX}^2=\norm{P\Sigma^{1/2}}^2_{\mathrm{HS}}=
+\sum_j\lambda_jw_j$ with $w_j=\norm{Pu_j}^2\in[0,1]$, computed in an orthonormal basis of
+eigenvectors of $\Sigma$, and $\sum_jw_j\le\norm P^2_{\mathrm{HS}}=r\le k$. With
+$S=\sum_{j\le k}(1-w_j)\ge\sum_{j>k}w_j$,
+\[
+\sum_{j\le k}\lambda_j-\sum_j\lambda_jw_j\ge\lambda_kS-\lambda_{k+1}\sum_{j>k}w_j\ge(\lambda_k-\lambda_{k+1})S\ge0,
+\]
+so that
+\begin{equation}\label{eq:dims:pcachain}
+\E\norm{X-BAX}^2\ge\E\norm{(I-P)X}^2=\tr\Sigma-\sum_j\lambda_jw_j\ge\sum_{j>k}\lambda_j+(\lambda_k-\lambda_{k+1})S .
+\end{equation}
+For the given $(A,B)$, $BA=P_k$ and $\E\norm{X-P_kX}^2=\sum_{j>k}\lambda_j$. For orthogonal
+projections and centered $X$ the bound is \cite[Theorem~8.12(c)]{FF}. (c) At a minimizer every
+inequality in \eqref{eq:dims:pcachain} is an equality. Hence $\E\norm{PX-BAX}^2=0$ and $S=0$,
+that is $u_1,\dots,u_k\in\operatorname{ran}P$; as $r\le k$, $\operatorname{ran}P=
+\operatorname{ran}P_k$, $P=P_k$ and $\operatorname{ran}(BA)=\operatorname{ran}P_k$. If $\Sigma$
+is injective, $\norm{(P_k-BA)\Sigma^{1/2}}_{\mathrm{HS}}=0$ by (a), so the bounded operator
+$P_k-BA$ vanishes on the range of $\Sigma^{1/2}$, which is dense, and $BA=P_k$. As $BA=B'A'$
+has rank $k$, $A$ and $A'$ are onto and $B'$ is one-to-one; with a left inverse $B'^{+}$ of
+$B'$, $G=B'^{+}B$ satisfies $A'=B'^{+}B'A'=B'^{+}BA=GA$, then $B'GA=B'A'=BA$ gives $B'G=B$ because $A$
+is onto, and $G$ is onto because $A'$ is. Uniqueness of $G$ follows from $GA=G'A$.
+\end{proof}
+
+\begin{example}[Two dimensions]\label{ex:dims:pca}
+Let $\Hc=\R^2$, $X\sim\mathrm N(0,\diag(3,1))$ and $k=1$. The projection $e_1e_1^\top$ has
+risk $\lambda_2=1$, the projection $e_2e_2^\top$ has risk $3$, and for $v(t)=(\cos t,\sin t)$
+the projection $v(t)v(t)^\top$ has risk $\tr\Sigma-v(t)^\top\Sigma v(t)=1+2\sin^2t$. The risk
+of a rank-one map $ba^\top$ is $F(a,b)=\tr\Sigma-2a^\top\Sigma b+\norm b^2a^\top\Sigma a$, with
+partial gradients $2(\norm b^2\Sigma a-\Sigma b)$ in $a$ and $2((a^\top\Sigma a)b-\Sigma a)$ in
+$b$; both vanish at $(a,b)=(e_2,e_2)$, which is therefore a critical point of $F$, and it is not
+a local minimum, since $F(v(t),v(t))=1+2\sin^2t<3=F(e_2,e_2)$ for $t\ne\pi/2$ near $\pi/2$, in
+accordance with the landscape of Baldi and Hornik \cite{BaldiHornik1989}, in which every local minimum of the
+linear autoencoder is global under the hypotheses there. For the encoder $a=(1,s)$, $s\in\R$,
+which up to a nonzero factor is every encoder not proportional to $e_2$, the best decoder is
+$b=\Sigma a/(a^\top\Sigma a)$, with risk
+$\tr\Sigma-a^\top\Sigma^2a/(a^\top\Sigma a)=4-(9+s^2)/(3+s^2)=3(1+s^2)/(3+s^2)$, which
+exceeds $1$ unless $s=0$; for nonzero $a$ proportional to $e_2$ the least risk is $3$, and for $a=0$
+the risk is $\tr\Sigma=4$ whatever $b$. Only the nonzero encoders proportional to $e_1$ attain the
+minimal risk $1$.
+The optimality of truncated principal components in the Frobenius norm goes back to Eckart and
+Young \cite{EckartYoung1936}.
+\end{example}
+
+On a sample $X_1,\dots,X_N$, empirical risk minimization of the reconstruction error is
+Proposition~\ref{prop:dims:pca} for the empirical law, whose second-moment operator is
+$\hat\Sigma=N^{-1}\sum_iX_iX_i^\top$: the learned representation is spanned by the top
+eigenvectors of $\hat\Sigma$. In the spiked model of \cite[Theorem~8.19]{FF} this gives the
+threshold at which the learned representation finds the spike.
+
+\begin{corollary}[A learned rank-one representation and the spike]\label{cor:dims:bbp}
+Let $\gamma_v\in(0,1)$ and $\vartheta>0$ with $\vartheta\ne\sqrt{\gamma_v}$. For each $d$ let
+$u\in\R^d$ be a unit vector, let $X_1,\dots,X_N$ be independent $\mathrm N(0,I_d+\vartheta
+uu^\top)$ at the node $v$, with $N=N(d)$ and $d/N\to\gamma_v$, and let $\hat\Sigma=N^{-1}\sum_i
+X_iX_i^\top$.
+\begin{enumerate}
+\item[(a)] Almost surely, the largest eigenvalue $\hat\lambda_1$ of $\hat\Sigma$ is simple,
+with unit eigenvector $\hat u$ (unique up to sign); the empirical reconstruction risk
+$N^{-1}\sum_i\norm{X_i-BAX_i}^2$ of linear autoencoders of width $1$ attains its minimum
+$\tr\hat\Sigma-\hat\lambda_1$ exactly at the $(A,B)$ with $BAX_i=\hat u\hat u^\top X_i$ for all
+$i$, and every minimizer has $\operatorname{ran}(BA)=\operatorname{span}\{\hat u\}$.
+\item[(b)] In probability as $d\to\infty$, $\ip{\hat u}u^2\to c(\vartheta,\gamma_v)=(1-\gamma_v/
+\vartheta^2)/(1+\gamma_v/\vartheta)$ if $\vartheta>\sqrt{\gamma_v}$, and $\ip{\hat u}u^2\to0$
+if $\vartheta<\sqrt{\gamma_v}$.
+\item[(c)] For $X\sim\mathrm N(0,I_d+\vartheta uu^\top)$ independent of the sample, the excess
+reconstruction risk of the learned projector over the best one of rank one,
+$\E[\norm{X-\hat u\hat u^\top X}^2\mid X_{1:N}]-\min_{\rank M\le1}\E\norm{X-MX}^2=
+\vartheta(1-\ip{\hat u}u^2)$, tends in probability to $\gamma_v(1+\vartheta)/(\vartheta+
+\gamma_v)$ if $\vartheta>\sqrt{\gamma_v}$, and to $\vartheta$, the excess risk of the
+projection onto any direction orthogonal to $u$, if $\vartheta<\sqrt{\gamma_v}$.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+(a) Let $\mathbf X$ be the matrix with rows $X_i^\top$; it has a density. If $N\ge d$, the
+discriminant of the characteristic polynomial of $\mathbf X^\top\mathbf X$ is a polynomial in
+the entries of $\mathbf X$ that is nonzero at a matrix with $\mathbf X^\top\mathbf X$ diagonal
+with distinct entries, so the eigenvalues are distinct almost surely; if $N<d$, the same
+argument applies to $\mathbf X\mathbf X^\top$, whose eigenvalues are the nonzero eigenvalues of
+$\mathbf X^\top\mathbf X$ and are positive almost surely. Proposition~\ref{prop:dims:pca}(b)
+and the first part of (c), for the empirical law and $k=1$ (where $\hat\lambda_1>\hat\lambda_2$),
+give the minimum value and the description of the minimizers, and every $(A,B)$ with
+$BAX_i=\hat u\hat u^\top X_i$ attains it. (b) is \cite[Theorem~8.19(b)]{FF} with $r=1$, as in
+\cite[Proposition~8.21(a)]{FF}. (c) The risk of $\hat u\hat u^\top$ is
+$\tr\Sigma-\hat u^\top\Sigma\hat u=d+\vartheta-1-\vartheta\ip{\hat u}u^2$, and the minimum is
+$\tr\Sigma-\lambda_1(\Sigma)=d-1$ by Proposition~\ref{prop:dims:pca}(b). The limits follow from
+(b) and the identity $1-c(\vartheta,\gamma_v)=\gamma_v(1+\vartheta)/(\vartheta(\vartheta+
+\gamma_v))$ of \cite[Proposition~8.21(a)]{FF}.
+\end{proof}
+
+\begin{remark}[Scope of Corollary~\ref{cor:dims:bbp}]\label{rem:dims:bbpscope}
+The corollary inherits the hypotheses of \cite[Theorem~8.19]{FF}: real Gaussian data,
+$\gamma_v\in(0,1)$, convergence in probability, and the critical strength
+$\vartheta=\sqrt{\gamma_v}$ excluded for the eigenvector; the real Gaussian case is due to Paul
+\cite{Paul2007}, the transition of the top eigenvalue to Baik, Ben Arous and P\'ech\'e
+\cite{BBP2005} for complex Gaussian data, and limits for general finite-rank perturbations, expressed through integral
+transforms of the limiting spectral law, to Benaych-Georges and Nadakuditi
+\cite{BenaychGeorgesNadakuditi2011}. We state nothing for $\gamma_v\ge1$. Away from the
+proportional regime, \cite[Proposition~8.21(b)]{FF} gives the non-asymptotic bound
+$\E\sin\angle(\hat u,u)\le\frac{2C_1}\vartheta\big(\sqrt{(1+\vartheta)(d+\vartheta)/N}\vee
+(d+\vartheta)/N\big)$ for every $d\ge2$, with the absolute constant $C_1$ of
+\cite[Theorem~8.16]{FF}; thus for $d_v/N_v\to0$ the learned direction is consistent, and in
+(D3) the population statement is Proposition~\ref{prop:dims:pca} itself, that is, the
+Karhunen--Lo\`eve truncation \cite[Theorem~8.12]{FF}.
+\end{remark}
+
+\Para{\thesection.6. Random projections of states and value functions.} The representation
+dimension that preserves a Lipschitz value function on a finite set $\Sp$ of states, together
+with its greedy actions, is logarithmic in $\abs\Sp$, whatever the dimension of the space of
+states. The extension used is that of McShane \cite{McShane1934}.
+
+\begin{proposition}[Lipschitz value functions under random projections]\label{prop:dims:jlvalue}
+Let $\Hc$ be a real Hilbert space of any dimension $d\le\infty$, let $\Sp\subseteq\Hc$ be a
+finite set of states with $\abs\Sp\ge2$, let $\Ac$ be a set of actions, and let $Q(\cdot,a)$,
+$a\in\Ac$, be real functions on $\Sp$ with $\abs{Q(x,a)-Q(x',a)}\le L\norm{x-x'}$ for all
+$x,x'\in\Sp$ and $a\in\Ac$, where $L\ge0$. Let $\varepsilon\in(0,1)$ and let $F\colon\Hc\to\R^k$
+be linear with
+\begin{equation}\label{eq:dims:jl}
+(1-\varepsilon)\norm{x-x'}^2\le\norm{Fx-Fx'}^2\le(1+\varepsilon)\norm{x-x'}^2\qquad(x,x'\in\Sp).
+\end{equation}
+\begin{enumerate}
+\item[(a)] With $L_\varepsilon=L/\sqrt{1-\varepsilon}$, the functions $\tilde Q(y,a)=\min_{x\in
+\Sp}\big(Q(x,a)+L_\varepsilon\norm{y-Fx}\big)$, $y\in\R^k$, are $L_\varepsilon$-Lipschitz and
+satisfy $\tilde Q(Fx,a)=Q(x,a)$ for all $x\in\Sp$ and $a\in\Ac$. In particular
+$\argmax_a\tilde Q(Fx,a)=\argmax_aQ(x,a)$ for every $x\in\Sp$: greedy action choices on the
+states are preserved exactly.
+\item[(b)] Let $a\in\Ac$ and $L_0=\max_{x\ne x'}\abs{Q(x,a)-Q(x',a)}/\norm{x-x'}$. Every
+$g\colon\R^k\to\R$ with $g(Fx)=Q(x,a)$ for all $x\in\Sp$ has Lipschitz constant at least
+$L_0/\sqrt{1+\varepsilon}$; with $L=L_0$ in (a), the smallest Lipschitz constant of an exact
+representation on $\R^k$ lies in $[L_0/\sqrt{1+\varepsilon},L_0/\sqrt{1-\varepsilon}]$.
+\item[(c)] With $c_\varepsilon=\varepsilon^2/2-\varepsilon^3/3$, a map $F$ with \eqref{eq:dims:jl}
+exists for $k=\lceil4c_\varepsilon^{-1}\ln\abs\Sp\rceil$; for $\Hc=\R^d$ and every
+$\delta\in(0,1)$, the Gaussian map $F=k^{-1/2}G$, where $G\in\R^{k\times d}$ has independent
+$\mathrm N(0,1)$ entries and is drawn before the states are seen, satisfies \eqref{eq:dims:jl}
+with probability at least $1-\delta$ if $k\ge2c_\varepsilon^{-1}\ln(\abs\Sp^2/\delta)$; and if the states are
+orthonormal, every $F$ with \eqref{eq:dims:jl} has $k\ge\ln\abs\Sp/\ln\big(1+2\sqrt{(1+
+\varepsilon)/(1-\varepsilon)}\big)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) For $y,y'\in\R^k$ and each $x\in\Sp$, $Q(x,a)+L_\varepsilon\norm{y-Fx}\le Q(x,a)+
+L_\varepsilon\norm{y'-Fx}+L_\varepsilon\norm{y-y'}$; minimizing over $x$ and exchanging $y$ and
+$y'$ gives the Lipschitz property. At $y=Fx$ the term of $x$ itself gives $\tilde Q(Fx,a)\le
+Q(x,a)$, and for every $x'\in\Sp$, by the left inequality of \eqref{eq:dims:jl},
+$Q(x',a)+L_\varepsilon\norm{Fx-Fx'}\ge Q(x',a)+L\norm{x-x'}\ge Q(x,a)$. The functions
+$a\mapsto\tilde Q(Fx,a)$ and $a\mapsto Q(x,a)$ coincide, hence so do their sets of maximizers.
+(b) If $g$ is $L_g$-Lipschitz, the right inequality of \eqref{eq:dims:jl} gives
+$\abs{Q(x,a)-Q(x',a)}\le L_g\norm{Fx-Fx'}\le L_g\sqrt{1+\varepsilon}\norm{x-x'}$. (c) is
+\cite[Corollary~8.9(a), Theorem~8.8(c) and Corollary~8.9(b)]{FF}, applied to the points of
+$\Sp$.
+\end{proof}
+
+A state of the walker, a pixel vector with $d=150\,528$ or a field with $d=\infty$, can thus be
+compressed linearly to $k\asymp\varepsilon^{-2}\ln\abs\Sp$ coordinates without changing the
+optimal action at any state of $\Sp$, the Lipschitz constant of the value function growing at
+most by the factor $(1-\varepsilon)^{-1/2}$. The dimension $k$ depends on the number of states,
+not on $d$; for the representatives of $n$ data-nodes the same statement is the count of nodes
+against the dimension of \cite[Corollary~8.9(a)]{FF}. For a set of states that grows with time
+(R4) the random maps of \cite[Corollary~8.9(c)]{FF} serve, and for infinitely many orthonormal
+states (R5) no linear map into any $\R^k$ satisfies \eqref{eq:dims:jl}
+\cite[Corollary~8.9(b)]{FF}. The compression does not remove the curse of dimensionality for
+learning: under the conditions of \cite[Theorem~8.39]{FF}, Lipschitz regression in $\R^k$ has
+Stone's optimal rate $N^{-1/(2+k)}$, and for decisions the regret exponent of
+Proposition~\ref{prop:dims:lipbandit} below deteriorates with the dimension in the same way.
+
+\Para{\thesection.7. Sparsity, intrinsic dimension, spikes and the complexity of dynamic
+programming.} Four further structures are recorded with their sources; nothing in this
+paragraph is proved here. Under sparse linear entanglement \cite[Assumption~8.22]{FF} and the
+restricted eigenvalue condition \cite[Definition~8.23]{FF}, the Lasso \cite{Tibshirani1996}
+estimates an $s$-sparse coefficient vector in $\R^d$ with error of order $\sqrt{s\ln(d/\delta)
+/N}$ \cite[Corollary~8.26(a)]{FF}, \cite{BickelRitovTsybakov2009}, so that the dimension enters
+through $s\ln d$; the exact search for the sparsest solution is NP-hard
+\cite[Theorem~8.27]{FF}, and recovery from few linear measurements by $\ell^1$ minimization is
+the subject of compressed sensing \cite{CandesTao2005,Donoho2006}. If the law of the node data
+gives every closed ball of radius $h\le h_0$ centered on its support a mass at least
+$ch^{d^*}$, for an intrinsic dimension $d^*>0$, and if $N\ge3$, $\delta\in(0,1)$ and
+$h_N=(\ln(2^{d^*}N/\delta)/(cN))^{1/d^*}\le h_0$, then with probability at least $1-\delta$
+the nearest-neighbour interpolant of every $L$-Lipschitz function from $N$ exact samples is
+accurate to $2Lh_N$ uniformly on the support \cite[Proposition~8.40]{FF}, whatever $d$; $k$-nearest-neighbour regression adapts to the local
+intrinsic dimension \cite{Kpotufe2011}, deep ReLU networks attain rates governed by the
+Minkowski dimension of the support \cite{NakadaImaizumi2020} or by the dimension of a
+low-dimensional manifold \cite{Chen2022manifolds}, and the hypothesis that data lie near a
+manifold can be tested \cite{Fefferman2016}. In the proportional regime the spectrum of a
+sample covariance follows the Marchenko--Pastur law \cite[Theorem~8.18]{FF},
+\cite{MarchenkoPastur1967,BaiSilverstein2010}, and a spike is visible above the threshold of
+\cite[Theorem~8.19]{FF}, \cite{BBP2005}, as used in Corollary~\ref{cor:dims:bbp}. Finally, for
+discounted control problems with Lipschitz data on a state space $[0,1]^d$, the number of
+evaluations of the data that a deterministic algorithm needs to approximate the optimal value
+function grows exponentially in $d$ \cite{ChowTsitsiklis1989}; randomization removes this
+growth for a class of discrete decision processes \cite{Rust1997}, but that class requires all
+but a vanishingly small fraction of the state variables to behave like independent uniform
+variables \cite{Bray2022}, so that it is no general escape from the curse; the general theory
+of tractability of multivariate problems is \cite{NovakWozniakowski2008}.
+
+\Para{\thesection.8. The elliptical potential.} For vectors $\varphi_t$ of a real Hilbert space
+$\Hc$ and $c_0>0$ let $G_0=c_0I$, $G_t=c_0I+\sum_{s\le t}\varphi_s\otimes\varphi_s$, where
+$(\varphi\otimes\varphi)h=\ip h\varphi\varphi$, and $\norm h_{G^{-1}}=\ip{G^{-1}h}h^{1/2}$; for
+$\Hc=\R^{\Fdim}$, $G_t=c_0I_{\Fdim}+\sum_{s\le t}\varphi_s\varphi_s^\top$. The elliptical
+potential measures how much the observations up to time $T$ have explored.
+
+\begin{lemma}[Elliptical potential]\label{lem:dims:elliptic}
+Let $\varphi_1,\dots,\varphi_T\in\Hc$, $c_0>0$, and let $K_T=(\ip{\varphi_s}{\varphi_t})_{s,t\le
+T}$.
+\begin{enumerate}
+\item[(a)] $\sum_{t\le T}\min\{1,\norm{\varphi_t}^2_{G_{t-1}^{-1}}\}\le2\ln\det(I_T+c_0^{-1}K_T)$.
+\item[(b)] If $\norm{\varphi_t}\le B$ for all $t$ and $m=\dim\operatorname{span}\{\varphi_1,\dots,
+\varphi_T\}\ge1$, then $\ln\det(I_T+c_0^{-1}K_T)\le m\ln(1+TB^2/(mc_0))$. In particular, if
+$\Hc=\R^{\Fdim}$ and $\norm{\varphi_t}\le B$ for all $t$, then
+\begin{equation}\label{eq:dims:elliptic}
+\sum_{t\le T}\min\{1,\norm{\varphi_t}^2_{G_{t-1}^{-1}}\}\le2\Fdim\ln\Big(1+\frac{TB^2}{\Fdim c_0}\Big).
+\end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Let $E=\operatorname{span}\{\varphi_1,\dots,\varphi_T\}$; each $G_t$ maps $E$ into itself and
+equals $c_0I$ on $E^\perp$, so all determinants below are those of the restrictions to $E$ (if
+$E=\{0\}$, both sides of (a) vanish). (a) With $u_t=\norm{\varphi_t}^2_{G_{t-1}^{-1}}$ and
+$w=G_{t-1}^{-1/2}\varphi_t$, $G_t=G_{t-1}^{1/2}(I+w\otimes w)G_{t-1}^{1/2}$ and $\det(I+w\otimes
+w)=1+\norm w^2=1+u_t$, so that $\det G_T=c_0^m\prod_{t\le T}(1+u_t)$. Let $A\colon\R^T\to E$,
+$Ae_s=\varphi_s$; then $\sum_s\varphi_s\otimes\varphi_s=AA^*$ and $A^*A=K_T$, and Sylvester's
+identity $\det(I+c_0^{-1}AA^*)=\det(I+c_0^{-1}A^*A)$ gives $\prod_t(1+u_t)=\det(I_T+c_0^{-1}K_T)$.
+Since $\min\{1,u\}\le2\ln(1+u)$ for $u\ge0$ (for $u\le1$, $\ln(1+u)\ge u-u^2/2\ge u/2$; for
+$u>1$, $2\ln2>1$), (a) follows. (b) By the inequality of arithmetic and geometric means for the
+eigenvalues of $I+c_0^{-1}AA^*$ on $E$, $\det(I+c_0^{-1}AA^*)\le(1+c_0^{-1}\tr(AA^*)/m)^m$ and
+$\tr(AA^*)=\sum_t\norm{\varphi_t}^2\le TB^2$. As $r\mapsto r\ln(1+a/r)$ is nondecreasing on
+$(0,\infty)$ for $a>0$ (its derivative is $\ln(1+a/r)-\frac{a/r}{1+a/r}\ge0$) and $m\le\Fdim$,
+\eqref{eq:dims:elliptic} follows from (a) when $m\ge1$; when $m=0$ its left side vanishes.
+\end{proof}
+
+\Para{\thesection.9. Optimism for linear lens bandits.} A lens $\lambda$ is described by a known
+feature vector $x_\lambda\in\R^{\Fdim}$, and observing through it yields a reward whose mean is
+linear in the feature. The algorithm below is due to Abbasi-Yadkori, P\'al and Szepesv\'ari
+\cite{AbbasiYadkori2011}, whose confidence ellipsoid we prove by the method of mixtures; for
+linear bandits in general see \cite{LattimoreSzepesvari2020}. For a positive definite $G$ write
+$\norm v_G=(v^\top Gv)^{1/2}$.
+
+\Para{Optimism in the face of uncertainty for linear lens bandits.} The learner keeps the ridge
+estimate of the unknown parameter and its confidence ellipsoid, and plays the lens with the
+largest optimistic value.
+
+\begin{algorithm}[htbp]
+\caption{Optimism in the face of uncertainty for linear lens bandits.}\label{alg:dims:oful}
+Input: action sets $\mathcal X_1,\mathcal X_2,\dots\subseteq\{x\in\R^{\Fdim}:\norm x\le B\}$,
+regularization $c_0$, bounds $R$, $S$, $B$, confidence $\delta$\;
+$G_0\leftarrow c_0I_{\Fdim}$\;
+$b_0\leftarrow0$\;
+\For{$t=1,2,\dots$}{
+$\hat\theta_{t-1}\leftarrow G_{t-1}^{-1}b_{t-1}$\;
+$\beta_{t-1}\leftarrow R\sqrt{2\ln(1/\delta)+\Fdim\ln(1+(t-1)B^2/(\Fdim c_0))}+\sqrt{c_0}\,S$\;
+$x_t\leftarrow{}$a maximizer over $\mathcal X_t$ of $\ip{\hat\theta_{t-1}}x+\beta_{t-1}\norm x_{G_{t-1}^{-1}}$, selected measurably\;
+play $x_t$ and observe the reward $y_t$\;
+$G_t\leftarrow G_{t-1}+x_tx_t^\top$\;
+$b_t\leftarrow b_{t-1}+y_tx_t$\;
+}
+Output the played actions $x_1,x_2,\dots$ $\square$\;
+\end{algorithm}
+
+\begin{theorem}[Confidence ellipsoid and regret of optimism]\label{thm:dims:oful}
+Let $\Fdim\in\N$, $c_0,R,S,B>0$, $\theta^*\in\R^{\Fdim}$ with $\norm{\theta^*}\le S$, and let
+$(\mathcal F_t)_{t\ge0}$ be a filtration. For $t\ge1$ let $x_t$ be $\mathcal F_{t-1}$-measurable
+with $\norm{x_t}\le B$, and let $y_t=\ip{\theta^*}{x_t}+\xi_t$, where $\xi_t$ is $\mathcal
+F_t$-measurable and $\E[e^{s\xi_t}\mid\mathcal F_{t-1}]\le e^{s^2R^2/2}$ for all $s\in\R$. Let
+$G_t=c_0I_{\Fdim}+\sum_{s\le t}x_sx_s^\top$, $\hat\theta_t=G_t^{-1}\sum_{s\le t}y_sx_s$ and, for
+$\delta\in(0,1)$,
+\[
+\beta_t(\delta)=R\sqrt{2\ln(1/\delta)+\Fdim\ln\big(1+tB^2/(\Fdim c_0)\big)}+\sqrt{c_0}\,S .
+\]
+\begin{enumerate}
+\item[(a)] With probability at least $1-\delta$, $\norm{\hat\theta_t-\theta^*}_{G_t}\le
+\beta_t(\delta)$ for all $t\ge0$ simultaneously.
+\item[(b)] Let $\mathcal X_1,\mathcal X_2,\dots$ be nonempty compact subsets of $\{x:\norm x\le
+B\}$ with $\ip{\theta^*}x\in[-1,1]$ for $x\in\mathcal X_t$, let $x_t$ be chosen by
+Algorithm~\ref{alg:dims:oful} as a measurable function of $x_1,y_1,\dots,x_{t-1},y_{t-1}$, and let
+$\mathcal F_t=\sigma(x_1,y_1,\dots,x_t,y_t)$. With probability at least $1-\delta$, for all
+$T\ge1$ simultaneously,
+\begin{equation}\label{eq:dims:ofulregret}
+\Reg_T=\sum_{t\le T}\Big(\max_{x\in\mathcal X_t}\ip{\theta^*}x-\ip{\theta^*}{x_t}\Big)\le
+2\max\{1,\beta_T(\delta)\}\sqrt{2T\Fdim\ln\Big(1+\frac{TB^2}{\Fdim c_0}\Big)} .
+\end{equation}
+\end{enumerate}
+The bound does not depend on the cardinality of the action sets, which may be infinite.
+\end{theorem}
+
+\begin{proof}
+(a) Let $S_t=\sum_{s\le t}\xi_sx_s$ and $W_t=\sum_{s\le t}x_sx_s^\top$. For $u\in\R^{\Fdim}$,
+$M^u_t=\exp\big(\sum_{s\le t}(\ip u{x_s}\xi_s/R-\frac12\ip u{x_s}^2)\big)$ is
+$\mathcal F_t$-measurable and, by the hypothesis with $s=\ip u{x_t}/R$ (valid for $\mathcal
+F_{t-1}$-measurable $s$, first with countably many values and then by approximation and the
+conditional Fatou lemma), $\E[M^u_t\mid\mathcal F_{t-1}]\le M^u_{t-1}$, $M^u_0=1$. Let $\phi$ be the density of $\mathrm N(0,c_0^{-1}I_{\Fdim})$
+and $M_t=\int M^u_t\phi(u)\,\dd u$. Completing the square,
+\[
+M_t=\Big(\frac{c_0}{2\pi}\Big)^{\Fdim/2}\int e^{\ip u{S_t}/R-\frac12u^\top G_tu}\,\dd u
+=\Big(\frac{c_0^{\Fdim}}{\det G_t}\Big)^{1/2}\exp\Big(\frac{\norm{S_t}^2_{G_t^{-1}}}{2R^2}\Big).
+\]
+For $A\in\mathcal F_{t-1}$, Tonelli's theorem gives $\E[M_t\ind_A]=\int\E[M^u_t\ind_A]\phi(u)\,
+\dd u\le\E[M_{t-1}\ind_A]$, so $(M_t)$ is a nonnegative supermartingale with $M_0=1$. Let
+$\tau=\inf\{t:M_t\ge1/\delta\}$. For every $t_0$, the stopped supermartingale gives
+$1\ge\E M_{\tau\wedge t_0}\ge\delta^{-1}\Prob(\tau\le t_0)$, and letting $t_0\to\infty$,
+$\Prob(\exists t:M_t\ge1/\delta)\le\delta$. Outside this event, for all $t$,
+$\norm{S_t}^2_{G_t^{-1}}\le R^2\big(2\ln(1/\delta)+\ln(\det G_t/c_0^{\Fdim})\big)$, and
+$\det G_t\le(\tr G_t/\Fdim)^{\Fdim}\le(c_0+tB^2/\Fdim)^{\Fdim}$. Finally $\hat\theta_t-\theta^*=
+G_t^{-1}(W_t\theta^*+S_t)-\theta^*=G_t^{-1}(S_t-c_0\theta^*)$, so
+$\norm{\hat\theta_t-\theta^*}_{G_t}=\norm{S_t-c_0\theta^*}_{G_t^{-1}}\le\norm{S_t}_{G_t^{-1}}+
+\sqrt{c_0}\,S$, because $G_t\succeq c_0I$.
+
+(b) The hypotheses of (a) hold. On its event, let $x^*_t$ be a maximizer of $\ip{\theta^*}x$ over
+$\mathcal X_t$ and $U_t(x)=\ip{\hat\theta_{t-1}}x+\beta_{t-1}\norm x_{G_{t-1}^{-1}}$. By the
+Cauchy--Schwarz inequality, $\abs{\ip{\hat\theta_{t-1}-\theta^*}x}\le\beta_{t-1}\norm
+x_{G_{t-1}^{-1}}$, so
+$\ip{\theta^*}{x^*_t}\le U_t(x^*_t)\le U_t(x_t)\le\ip{\theta^*}{x_t}+2\beta_{t-1}\norm{x_t}_{G_{t-1}^{-1}}$.
+The instantaneous regret $r_t$ is also at most $2$, so, as $\beta_{t-1}\le\beta_T$ and
+$\min\{1,ab\}\le\max\{1,a\}\min\{1,b\}$ for $a,b\ge0$,
+$r_t\le2\max\{1,\beta_T\}\min\{1,\norm{x_t}_{G_{t-1}^{-1}}\}$ for $t\le T$. The Cauchy--Schwarz
+inequality and \eqref{eq:dims:elliptic} give $\sum_{t\le T}\min\{1,\norm{x_t}_{G_{t-1}^{-1}}\}\le
+\big(T\sum_{t\le T}\min\{1,\norm{x_t}^2_{G_{t-1}^{-1}}\}\big)^{1/2}\le\big(2T\Fdim\ln(1+TB^2/
+(\Fdim c_0))\big)^{1/2}$.
+\end{proof}
+
+\begin{example}[Lenses on the sphere]\label{ex:dims:sphere}
+Let $\Lambda\subseteq\{x\in\R^{\Fdim}:\norm x=1\}$ be a nonempty compact set of lens directions,
+for instance $10^6$ directions or the whole sphere, with $x_\lambda=\lambda$, $\norm{\theta^*}\le
+1$ and $R=1$, and take $B=S=c_0=1$, $\delta=0.05$ and $\Fdim=10$. At $T=10^6$,
+$\beta_T(\delta)\approx12.01$ and the right side of \eqref{eq:dims:ofulregret} is about
+$3.64\times10^5$, an average regret of about $0.36$ per round against the trivial bound $2$;
+at $T=10^7$ it is about $0.14$ per round. The bound is the same for $10^6$ lenses and for the whole
+sphere. Treating the $10^6$ lenses as unrelated arms with rewards in $[0,1]$, the setting of
+UCB1, the distribution-free bound \eqref{eq:dims:ucbfree} below is about $2.5\times10^7$ at
+$T=10^6$, more than the trivial bound $T$ of that setting.
+\end{example}
+
+\begin{remark}[Linear models of decision processes]\label{rem:dims:linearmdp}
+In linear Markov decision processes, whose transitions and rewards are linear in known
+$\Fdim$-dimensional features, optimistic least-squares value iteration has regret polynomial in
+$\Fdim$ and in the horizon and independent of the numbers of states and actions
+\cite{Jin2023linear}; for linear mixture models nearly minimax optimal regret is attained
+\cite{Zhou2021mixture}. Linear realizability of $Q^*$ alone does not suffice: even with a
+generative model, planning needs a number of queries exponential in the dimension or in the
+horizon \cite{Weisz2021}, a constant suboptimality gap does not remove the exponential lower
+bound in online reinforcement learning \cite{Wang2021lowerbound}, and approximate linear
+representations do not suffice for polynomial sample complexity \cite{Du2020representation}.
+For kernelized bandits, in which the mean reward lies in a reproducing kernel Hilbert space
+\cite[Definition~8.47]{FF}, the regret of the Gaussian-process upper confidence bound
+algorithm is bounded through the maximal information gain \cite{Srinivas2012}, the maximum over
+the chosen points of $\frac12\ln\det(I_T+\varsigma^{-2}K_T)$ with $K_T$ their kernel matrix,
+that is, one quarter of the right side of Lemma~\ref{lem:dims:elliptic}(a) for the feature
+vectors $k(x_t,\cdot)$ and $c_0=\varsigma^2$; for the squared-exponential kernel it
+grows polylogarithmically in $T$, with an exponent that increases with the input dimension.
+\end{remark}
+
+\Para{\thesection.10. Linear lens selection over many nodes.} A lens may observe several
+data-nodes at once, and its reward may be the sum of node-wise linear contributions. Stacking the
+node parameters gives a linear bandit whose dimension is the sum of the node dimensions; sharing
+one parameter across nodes keeps the dimension of a single node.
+
+\begin{corollary}[Linear lens selection over $n$ nodes]\label{cor:dims:nodes}
+Let $V$ be a countable set of data-nodes and $\Lambda_1,\Lambda_2,\dots$ sets of lenses. Observing
+through $\lambda\in\Lambda_t$ at round $t$ yields the reward $\sum_{v\in V}\ip{\theta_v^*}{\varphi_v
+(\lambda)}+\xi_t$, with known node features $\varphi_v(\lambda)\in\R^{d_v}$ ($\varphi_v(\lambda)=0$
+if $\lambda$ does not observe $v$), unknown node parameters $\theta^*_v$, means in $[-1,1]$, and
+noise $\xi_t$ as in Theorem~\ref{thm:dims:oful}. The sets of stacked features below are assumed
+compact, for instance because each $\Lambda_t$ is finite, of any cardinality.
+\begin{enumerate}
+\item[(a)] \emph{(Separate parameters.)} Let $V$ be finite with $n$ nodes, $\norm{\theta^*_v}\le
+S_v$ and $\norm{\varphi_v(\lambda)}\le B_v$ for constants $S_v,B_v\ge0$ such that
+$S=(\sum_vS_v^2)^{1/2}>0$ and $B=(\sum_vB_v^2)^{1/2}>0$; if $S=0$ or $B=0$, every mean reward
+vanishes and $\Reg_T=0$. Algorithm~\ref{alg:dims:oful} run with the features
+$x_\lambda=(\varphi_v(\lambda))_{v\in V}\in\R^{\Fdim}$, $\Fdim=\sum_vd_v$, and these $S$ and $B$
+satisfies \eqref{eq:dims:ofulregret}. For $d_v=d$, $S_v=S_0>0$ and $B_v=B_0>0$, with
+$\iota_T=\ln(1+TB_0^2/(dc_0))$, this reads
+\[
+\Reg_T\le2\max\big\{1,R\sqrt{2\ln(1/\delta)+nd\,\iota_T}+\sqrt{nc_0}\,S_0\big\}\sqrt{2Tnd\,\iota_T}.
+\]
+\item[(b)] \emph{(Shared parameter.)} Let $d_v=d$ and $\theta^*_v=\theta^*$ for all $v$, with
+$S,B>0$, $\norm{\theta^*}\le S$ and $\sum_v\norm{\varphi_v(\lambda)}\le B$ for every lens. The algorithm run
+with $x_\lambda=\sum_v\varphi_v(\lambda)\in\R^d$ satisfies \eqref{eq:dims:ofulregret} with
+$\Fdim=d$, whatever the number of nodes, finite or infinite. The same holds for node sets
+$V_1\subseteq V_2\subseteq\cdots$ that grow with $t$, the reward and the features of round $t$
+being summed over $V_t$.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+(a) In $\R^{\Fdim}=\bigoplus_v\R^{d_v}$ the stacked parameter $\theta^*=(\theta^*_v)_v$ satisfies
+$\ip{\theta^*}{x_\lambda}=\sum_v\ip{\theta^*_v}{\varphi_v(\lambda)}$, $\norm{\theta^*}\le S$ and
+$\norm{x_\lambda}\le B$, so Theorem~\ref{thm:dims:oful}(b) applies; in the special case
+$\Fdim=nd$, $B^2=nB_0^2$, $S=\sqrt nS_0$ and $TB^2/(\Fdim c_0)=TB_0^2/(dc_0)$. (b) The series
+$\sum_v\varphi_v(\lambda)$ converges absolutely, $\ip{\theta^*}{x_\lambda}$ is the mean reward,
+and $\norm{x_\lambda}\le B$; Theorem~\ref{thm:dims:oful}(b) applies with $\Fdim=d$ and, for
+growing node sets, with the action sets $\mathcal X_t=\{\sum_{v\in V_t}\varphi_v(\lambda):\lambda\in
+\Lambda_t\}$.
+\end{proof}
+
+\begin{remark}[Separate parameters at growing or infinite node sets]\label{rem:dims:nodesinf}
+For a horizon $T$ and node sets $V_1\subseteq\dots\subseteq V_T$ known in advance, part (a)
+applies to $V_T$, with the features of absent nodes set to zero and $\Fdim=\sum_{v\in V_T}d_v$.
+Without a horizon, or with infinitely many nodes, $\sum_vd_v$ is unbounded and the stacked
+parameter lies in the Hilbert space $\bigoplus_v\R^{d_v}$: a growing number of node parameters is
+the infinite-dimensional case, as for the reproducing kernel Hilbert spaces of
+Remark~\ref{rem:dims:rfkernel}. Lemma~\ref{lem:dims:elliptic}(a) holds there with $\ln\det(I_T+
+c_0^{-1}K_T)$ in place of $\Fdim\ln(1+TB^2/(\Fdim c_0))$, but the confidence ellipsoid of
+Theorem~\ref{thm:dims:oful}(a) is proved here only in finite dimension, and we state no regret
+bound for this case; bounds of this type for kernelized bandits are those of
+\cite{Srinivas2012}.
+\end{remark}
+
+\Para{\thesection.11. Continuous lens parameters: optimism on a grid.} When the lenses form a
+continuum, for instance a position, a zoom and an orientation in $[0,1]^d$, and the mean reward
+is only known to be Lipschitz, one may discretize and run UCB1 (Algorithm~\ref{alg:polexp:ucb})
+on a grid.
+
+\Para{Grid optimism for Lipschitz lens parameters.} The learner runs UCB1 on the centers of the
+$M^d$ cubes of side $1/M$ into which $[0,1]^d$ is divided. The grid is coarse enough for UCB1 to
+explore every cell and fine enough for the discretization error to be of the same order as the
+regret.
+
+\Needspace{9\baselineskip}
+\begin{algorithm}[H]
+\caption{Grid optimism for Lipschitz lens parameters.}\label{alg:dims:grid}
+Input: horizon $T\ge3$, dimension $d$ of the lens parameters\;
+$M\leftarrow\lfloor(T/\ln T)^{1/(d+2)}\rfloor$\;
+$\Lambda_M\leftarrow{}$the $M^d$ points $\big(\frac{2i_1-1}{2M},\dots,\frac{2i_d-1}{2M}\big)$, $i\in\{1,\dots,M\}^d$\;
+run Algorithm~\ref{alg:polexp:ucb} for $T$ rounds with the arms $\Lambda_M$\;
+Output the played lenses $\lambda_1,\dots,\lambda_T$ $\square$\;
+\end{algorithm}
+
+\begin{proposition}[Grid optimism for Lipschitz lens parameters]\label{prop:dims:lipbandit}
+Let $d\in\N$, $L\ge0$ and $T\ge3$. Let the lenses be parametrized by $\lambda\in[0,1]^d$, each
+with a law $\nu_\lambda$ of its reward on $[0,1]$ whose mean $\rho(\lambda)$ satisfies
+$\abs{\rho(\lambda)-\rho(\lambda')}\le L\norm{\lambda-\lambda'}_\infty$, and let the reward of the
+lens $\lambda_t$ chosen at round $t$ be drawn from $\nu_{\lambda_t}$, independently of the past
+given $\lambda_t$. Let $\Reg_T=T\max\rho-\E\sum_{t\le T}\rho(\lambda_t)$.
+\begin{enumerate}
+\item[(a)] For every $M\in\N$, UCB1 on the grid $\Lambda_M$ of Algorithm~\ref{alg:dims:grid}
+satisfies $\Reg_T\le LT/(2M)+4\sqrt{2M^dT\ln T}+(1+\pi^2/3)M^d$.
+\item[(b)] Algorithm~\ref{alg:dims:grid} satisfies
+\[
+\Reg_T\le\Big(L+4\sqrt2+1+\frac{\pi^2}3\Big)T^{\frac{d+1}{d+2}}(\ln T)^{\frac1{d+2}}\le(L+10)\,T^{\frac{d+1}{d+2}}(\ln T)^{\frac1{d+2}} .
+\]
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) If $T<M^d$, the right side is at least $(1+\pi^2/3)M^d>T\ge\Reg_T$, since $\rho$ takes values in
+$[0,1]$; let therefore $T\ge M^d$. The maximum of the continuous function $\rho$ on $[0,1]^d$ is
+attained at some $\lambda^*$,
+and the center of a cell of side $1/M$ containing $\lambda^*$ is within $\norm\cdot_\infty$-distance
+$1/(2M)$ of it, so $\max_{\Lambda_M}\rho\ge\max\rho-L/(2M)$ and $\Reg_T\le LT/(2M)+\Reg^{\Lambda_M}_T$,
+where $\Reg^{\Lambda_M}_T=T\max_{\Lambda_M}\rho-\E\sum_t\rho(\lambda_t)$ is the regret of UCB1 on
+the $\abs{\Lambda_M}=M^d$ arms. If $\abs{\Lambda_M}=1$, the only arm is played at every round and
+$\Reg^{\Lambda_M}_T=0$, which proves (a) and \eqref{eq:dims:ucbfree} below. Otherwise, with the gaps
+$\Delta_g=\max_{\Lambda_M}\rho-\rho(g)\in[0,1]$, the numbers of plays $N_g(T)$ and any
+$\Delta_0>0$, Theorem~\ref{thm:polexp:ucb}, which applies as $T\ge\abs{\Lambda_M}\ge2$, gives
+\begin{align*}
+\Reg^{\Lambda_M}_T=\sum_g\Delta_g\E N_g(T)&\le\Delta_0T+\sum_{g:\Delta_g>\Delta_0}\Big(\frac{8\ln T}{\Delta_g}+\Big(1+\frac{\pi^2}3\Big)\Delta_g\Big)\\
+&\le\Delta_0T+\frac{8\abs{\Lambda_M}\ln T}{\Delta_0}+\Big(1+\frac{\pi^2}3\Big)\abs{\Lambda_M},
+\end{align*}
+and $\Delta_0=(8\abs{\Lambda_M}\ln T/T)^{1/2}$ yields the distribution-free bound (for bounds of
+this kind and their refinements see \cite{LattimoreSzepesvari2020})
+\begin{equation}\label{eq:dims:ucbfree}
+\Reg^{\Lambda_M}_T\le4\sqrt{2\abs{\Lambda_M}T\ln T}+\Big(1+\frac{\pi^2}3\Big)\abs{\Lambda_M} .
+\end{equation}
+(b) Let $\alpha=(T/\ln T)^{1/(d+2)}$. As $x\mapsto x/\ln x$ increases on $[e,\infty)$ and
+$3/\ln3>e$, $\alpha>1$, so $M=\lfloor\alpha\rfloor$ satisfies $\alpha/2\le M\le\alpha$. Then
+$LT/(2M)\le LT/\alpha=LT^{\frac{d+1}{d+2}}(\ln T)^{\frac1{d+2}}$; $4\sqrt{2M^dT\ln T}\le4\sqrt2\,
+(\alpha^dT\ln T)^{1/2}=4\sqrt2\,T^{\frac{d+1}{d+2}}(\ln T)^{\frac1{d+2}}$; and $M^d\le\alpha^d=
+(T/\ln T)^{\frac d{d+2}}\le T^{\frac{d+1}{d+2}}(\ln T)^{\frac1{d+2}}$, the ratio of the two sides
+being $T^{-\frac1{d+2}}(\ln T)^{-\frac{d+1}{d+2}}\le1$. Finally $4\sqrt2+1+\pi^2/3<9.95$.
+\end{proof}
+
+The exponent $(d+1)/(d+2)$ cannot be improved in the worst case over $L$-Lipschitz mean rewards
+on $[0,1]^d$ with $L>0$, and adaptive methods, the zooming algorithm and hierarchical optimistic
+optimization, replace $d$ by a zooming or near-optimality dimension of the instance, which may be
+smaller \cite{KleinbergSlivkinsUpfal2019,Bubeck2011xarmed}. For $L=1$, the bound of (b) is below
+the trivial bound $T$ only from $T\approx1.2\times10^4$ for $d=1$, from $T\approx3.7\times10^8$
+for $d=5$, and from $T\approx9.5\times10^{13}$ for $d=10$: continuous lens parameters of high
+dimension carry the curse of dimensionality (D1). Calibration on one time-varying variable, as in
+the First Algorithmic Set-up \cite[p.~3]{FP}, is the case $d=1$, with regret of order
+$T^{2/3}(\ln T)^{1/3}$; every further continuous variable raises the exponent towards $1$.
+Section~\ref{sec:conf} uses Algorithm~\ref{alg:dims:grid} for continuous hyperparameters, where
+$d$ is their number.
+
+\Para{Deep reinforcement learning with high-dimensional node data.} Three combinations of the
+results above with deep reinforcement learning are recorded. First, in episodic low-rank Markov
+decision processes, whose transition kernel factors as $P(s'\mid s,a)=\ip{\phi^*(s,a)}{\mu^*(s')}$
+(a density in $s'$) with unknown maps $\phi^*\colon\Sp\times\Ac\to\R^{\Fdim}$ and
+$\mu^*\colon\Sp\to\R^{\Fdim}$ such that $\phi^*\in\Phi$ and $\mu^*\in\Upsilon$ for finite classes
+$\Phi$ and $\Upsilon$ known to the learner (realizability), the representation can be learned:
+FLAMBE has sample complexity polynomial in $\Fdim$, the horizon, the number of actions,
+$\ln(\abs\Phi\abs\Upsilon)$ and the inverse accuracy, with no dependence on the number of states
+\cite{Agarwal2020flambe}; with known features the
+linear-MDP results of Remark~\ref{rem:dims:linearmdp} apply. Second, in the lazy regime, that is,
+under the width, scaling and initialization hypotheses of \cite{Jacot2018,Lee2019wide}
+(Remark~\ref{rem:dims:rflimits}), a network trained by gradient flow on the squared loss stays close to its
+linearization at $\theta_0$, whose dynamics are those of Proposition~\ref{prop:learn:lazy}, and so
+acts through the gradient features $\nabla_\theta f_{\theta_0}$, which are random features in the
+sense of Remark~\ref{rem:dims:rflimits}; used as lens features in Algorithm~\ref{alg:dims:oful}, they have
+dimension $\Fdim=\Params$, and for $\Params\ge TB^2/c_0$ the right side of
+\eqref{eq:dims:ofulregret} is at least $\sqrt2RB^2T^{3/2}/c_0$ (as $\ln(1+x)\ge x/2$ for
+$x\in[0,1]$), more than the trivial bound $2T$ for large $T$; the over-parametrized case needs an
+analysis through the information gain of Lemma~\ref{lem:dims:elliptic}(a), as for kernelized
+bandits \cite{Srinivas2012}, which we do not state. Third, the walker's choice among the lenses
+of a node is a linear bandit when the reward of an observation is linear in a known description
+$x_\lambda$ of the lens: Theorem~\ref{thm:dims:oful} bounds its regret independently of the
+number of lenses, Corollary~\ref{cor:dims:nodes} over many nodes, and
+Proposition~\ref{prop:dims:lipbandit} covers lenses with continuous parameters.
+
+\begin{remark}[Precision of {\cite[p.~17]{FP}}]\label{rem:dims:precision}
+\FP{} prescribes \emph{``Assume first observal with infinite capacity and deduce
+therefrom.''}~\cite[p.~17]{FP} An observer of infinite capacity is formalized by
+\cite[Proposition~8.45]{FF}: from a continuously observed path of $\sigma B$ the quadratic
+variation recovers $\sigma$ almost surely, and the laws for $\sigma_1\ne\sigma_2$ are mutually
+singular. Infinite capacity of observation does not by itself give learning at rates free of the
+dimension. Under norm or entropy constraints it does: Theorem~\ref{thm:dims:barron} gives the
+approximation error $2\norm f^2_{\Bsp}/m$ whatever $d$, Proposition~\ref{prop:dims:barronrad} an
+estimation term of order $b\sqrt{\ln(2d+2)/N}$, logarithmic in $d$, and
+Proposition~\ref{prop:dims:ridge}(c) the rate $\varsigma B\norm{\theta^*}/\sqrt N$ in every
+separable Hilbert space. Under smoothness alone it does not: the optimal rate $N^{-1/(d+2)}$ for
+Lipschitz regression functions \cite[Theorem~8.39]{FF}, like the rate of every fixed order of
+smoothness there, has an exponent that tends to $0$ as $d\to\infty$, and for decisions the
+exponent $(d+1)/(d+2)$ of Proposition~\ref{prop:dims:lipbandit} cannot be improved in the worst
+case over $L$-Lipschitz mean rewards with $L>0$ \cite{KleinbergSlivkinsUpfal2019,Bubeck2011xarmed},
+so that the per-round regret cannot in general decay faster than $T^{-1/(d+2)}$, whose exponent
+also tends to $0$ as $d\to\infty$. The deduction from infinite capacity therefore requires a
+structural constraint on the node data, a norm, a sparsity, an effective or an intrinsic
+dimension, and the results of this section state which constraint yields which rate.
+\end{remark}
+
+\Para{Contribution to the OAGSI plan.} The section serves route F, decision--estimation and
+linear lenses in the frequentist sense. Theorem~\ref{thm:omni:linear} of Section~\ref{sec:omni}
+uses Lemma~\ref{lem:dims:elliptic} and the confidence ellipsoid of
+Theorem~\ref{thm:dims:oful}(a), valid for every predictable sequence of lens features with
+$\norm{x_\lambda}\le B$, Gaussian observation noise of level $\varsigma$ (so that $R=\varsigma$),
+the Gram operator $G_t$ and the ridge estimate $\hat\theta_t$; the dimension enters through
+$\Fdim$, not through the number of lenses (Theorem~\ref{thm:dims:oful}(b),
+Example~\ref{ex:dims:sphere}), and over many nodes through $\sum_vd_v$ or $d$
+(Corollary~\ref{cor:dims:nodes}). The results that this section supplies to
+Section~\ref{sec:omni} and to the other sections are
+Lemma~\ref{lem:dims:maurey}, Theorem~\ref{thm:dims:barron},
+Propositions~\ref{prop:dims:randomfeatures}, \ref{prop:dims:ridge}, \ref{prop:dims:pca},
+\ref{prop:dims:jlvalue} and~\ref{prop:dims:lipbandit}, Theorems~\ref{thm:dims:ols}
+and~\ref{thm:dims:oful}, Lemma~\ref{lem:dims:elliptic}, Corollaries~\ref{cor:dims:bbp}
+and~\ref{cor:dims:nodes}, Example~\ref{ex:dims:pca} and Algorithms~\ref{alg:dims:rf},
+\ref{alg:dims:oful} and~\ref{alg:dims:grid}. None of these results settles the general OAGSI
+problem, which remains open; they supply rates under the stated linear and structural hypotheses.
+
+\Para{Variation over the count of data-nodes and high dimensionality.}
+\begin{enumerate}
+\item[(i)] \emph{(R1).} Corollary~\ref{cor:dims:nodes}(a) for $n$ nodes with separate parameters
+of dimension $d$ has $\Fdim=nd$ and regret at most $2\max\{1,R\sqrt{2\ln(1/\delta)+nd\,\iota_T}+
+\sqrt{nc_0}\,S_0\}\sqrt{2Tnd\,\iota_T}$, linear in $n$ up to the logarithmic factor;
+applied to the representatives of $n$ data-nodes, Proposition~\ref{prop:dims:jlvalue} needs
+$k=\lceil4c_\varepsilon^{-1}\ln n\rceil$ coordinates.
+\item[(ii)] \emph{(R2), (R3).} With a shared parameter, Corollary~\ref{cor:dims:nodes}(b) has
+$\Fdim=d$ and constants independent of $n$; the bound therefore holds conditionally on a random
+count $n\sim\pi_{\mathsf n}$ and after averaging over it.
+\item[(iii)] \emph{(R4), (R5).} With a shared parameter, Corollary~\ref{cor:dims:nodes}(b) holds
+for growing node sets simultaneously for all horizons, and for countably many nodes; with separate
+parameters, a fixed horizon reduces to (R1) on $V_T$, and the anytime and infinite cases are the
+infinite-dimensional case of Remark~\ref{rem:dims:nodesinf}, for which no regret bound is stated
+here. For growing sets of states the random maps of \cite[Corollary~8.9(c)]{FF} replace $F$ in
+Proposition~\ref{prop:dims:jlvalue}, and for infinitely many orthonormal states no linear map into
+any $\R^k$ satisfies \eqref{eq:dims:jl} \cite[Corollary~8.9(b)]{FF}.
+\item[(iv)] \emph{(D1).} Proposition~\ref{prop:dims:lipbandit} has regret at most $(L+10)T^{(d+1)/(d+2)}
+(\ln T)^{1/(d+2)}$, the curse of dimensionality in the number $d$ of continuous lens parameters;
+Theorem~\ref{thm:dims:ols}(a) has the excess risk $\varsigma^2d/(N-d-1)$; the Rademacher bound of
+Proposition~\ref{prop:dims:barronrad} depends on $d$ only through $\ln(2d+2)$.
+\item[(v)] \emph{(D2).} Proposition~\ref{prop:dims:ridge} bounds the risk by $\frac{c_0}4
+\norm{\theta^*}^2+\varsigma^2\dimsdeff(c_0)/N$ in the effective dimension, with
+$\dimsdeff(c_0)\asymp c_0^{-1/\alpha}$ for spectra $j^{-\alpha}$ (Example~\ref{ex:dims:ridgepoly});
+sparsity enters as $s\ln d$ \cite[Corollary~8.26]{FF}; in (D2a), Corollary~\ref{cor:dims:olslimit}
+gives the limits $\varsigma^2\gamma_v/(1-\gamma_v)$ and $r^2(1-1/\gamma_v)+\varsigma^2/(\gamma_v-1)$,
+and Corollary~\ref{cor:dims:bbp} the threshold $\vartheta>\sqrt{\gamma_v}$ for $\gamma_v\in(0,1)$;
+the random-feature bound of Corollary~\ref{cor:dims:rf} does not involve the dimension.
+\item[(vi)] \emph{(D3).} Theorem~\ref{thm:dims:barron} holds with a constant free of $d$;
+Propositions~\ref{prop:dims:ridge} and~\ref{prop:dims:pca} and Lemma~\ref{lem:dims:elliptic}(a)
+hold in every separable Hilbert space, and Proposition~\ref{prop:dims:jlvalue} for states in any
+Hilbert space; regret bounds for kernelized bandits are cited \cite{Srinivas2012}.
+\end{enumerate}
+On the parameter-count axis: a network of $m$ ReLU units on $\R^d$ has $\Params=(d+2)m$
+parameters, and Theorem~\ref{thm:dims:barron} with Proposition~\ref{prop:dims:barronrad} holds for
+every $m$, hence for $\Params\ll N$, $\Params\asymp N$ and $\Params\gg N$, the estimation term
+depending on the path norm and not on $\Params$; Corollary~\ref{cor:dims:rf} holds for every
+$\Params=m$; Proposition~\ref{prop:dims:ridge} holds for $\Params=\dim\Hc\le\infty$ through
+$\dimsdeff(c_0)$; Theorem~\ref{thm:dims:ols} covers $\Params=d\le N-2$ in (a), with $\Params\ll N$
+and $\Params\asymp N$, and $\Params\ge N+2$ in (b), with $\Params\asymp N$ and $\Params\gg N$;
+Proposition~\ref{prop:dims:pca} is a population statement for the $\Params=2kd$ parameters of the
+autoencoder, and Corollary~\ref{cor:dims:bbp} has $\Params=2d\asymp N$; in
+Theorem~\ref{thm:dims:oful}, $\Params=\Fdim$, the bound is $O(\Fdim\sqrt T\ln T)$ for fixed $R$, $S$,
+$B$, $c_0$ and $\delta$, hence sublinear in $T$ when $\Fdim\ll\sqrt T/\ln T$, and it is void for
+$\Fdim\ge TB^2/c_0$ and large $T$, as noted above;
+Algorithm~\ref{alg:dims:grid} uses $\abs{\Lambda_M}=M^d\le(T/\ln T)^{d/(d+2)}$ arms, fewer than
+the number of rounds.

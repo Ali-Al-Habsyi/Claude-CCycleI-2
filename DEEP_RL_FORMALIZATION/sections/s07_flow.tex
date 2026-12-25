@@ -1,0 +1,1104 @@
+\PartTitle{DYNAMICS OF THE OBSERVER}{RESIDUAL NETWORKS, NEURAL DIFFERENTIAL EQUATIONS AND CONTINUOUS-TIME CONTROL}\label{sec:flow}
+
+\Para{Correspondence with \FP.} The observer of \FP{} moves, and what it observes moves with it.
+\FP{} states that \emph{``Navigation through observables is an observable learnable by, e.g., RNN
+constructed by Chip placement.''}~\cite[p.~2]{FP} It continues the vision network in time:
+\emph{``For (online) deployment and assembly of Conv3D Network, attach Conv3D Network to
+RNN-Network as, e.g., specified in [DLB], Figure 10.4.2.''}~\cite[p.~3]{FP} We adopt the reading of
+\FF{} given after \cite[Definition~3.35]{FF}: [DLB] is \cite{Goodfellow2016}, and the figure number
+refers to its Section~10.4 on encoder--decoder recurrent architectures. The features themselves are to
+be followed in time: \emph{``Feature-collection with considered history of feature observation for
+capture of feature-movement.''}~\cite[p.~7]{FP} The First Data-space Set-up rests on
+synchronization: \emph{``First Data-space Set-up. Deployment of algorithms are dependent on
+synchronization in index, by synchronization in time-indices and by synchronization in
+location-indices, a combination of indices of varying natures that have been synchronized, or new
+specification. Time-delay poses no obstacle to synchronization over indices that include a
+time-index. The synchronization exists between input and output realizations, and histories may be
+used since chronology bears more importance to functionality.''}~\cite[p.~8]{FP} The sources of
+change are named: \emph{``Movement of the evolution can occur by an oculary's movement, or
+landscape's movement, or the activity of an EEG.''}~\cite[p.~8]{FP} And the object to be described
+is the whole flow: \emph{``It is the evolution in its entirety that must be defined.''}~\cite[p.~8]{FP}
+The tweakable time-interval between movements of the same page, quoted in
+Section~\ref{sec:walk}, is the time step of this section. On pp.~10--12, \FP{} solves linear
+evolutions, first by diagonalization (\emph{``with $A$ diagonalizable, hence''}~\cite[p.~10]{FP}),
+then by Jordan blocks: after \emph{``Next define,''}~\cite[p.~11]{FP} it introduces the shift $N$,
+stipulates \emph{``Assume compatibility of matrix dimensions in all computation.''}~\cite[p.~11]{FP},
+forms \emph{``$\tilde A = \lambda I + N$''}~\cite[p.~11]{FP} with its displayed powers, and writes
+\emph{``Matrix exponential $e^{t\tilde A}$ is given by''}~\cite[p.~12]{FP}. The state history of the
+learner is \emph{``$h_s$ (definition state history, either static past observations over time
+intervals, or past sequences of static observation within one time-frame, corresponds to definition
+$s$)''}~\cite[p.~13]{FP}. The identification $\CrossDL=$ [CrossCNNRNN] of p.~12 and the physics-guided
+networks of the reference [35] of \FP{} \cite{Robinson2022} are quoted in Section~\ref{sec:found}, the
+optimization of the CNN-RNN of p.~13 in Section~\ref{sec:learn}, and the assemblies CNN-RNN-DRL of
+p.~15 and the state of the deep-sea mining vehicle of p.~1 in Section~\ref{sec:walk}. For recurrent
+learning \FP{} cites \emph{``Backpropagation Through Time For Networks With Long-Term
+Dependencies''}~\cite[p.~29]{FP} \cite{BirdPolivoda2021}, \emph{``Exploring the Promise and Limits of
+Real-Time Recurrent Learning''}~\cite[p.~30]{FP} \cite{Irie2024rtrl}, \emph{``Scalable Real-Time
+Recurrent Learning Using Columnar-Constructive Networks''}~\cite[p.~30]{FP} \cite{Javed2023},
+\emph{``Approximation and Optimization Theory for Linear Continuous-Time Recurrent Neural
+Networks''}~\cite[p.~30]{FP} \cite{Li2022approximation} and \emph{``A Learning Algorithm for
+Continually Running Fully Recurrent Neural Networks.''}~\cite[p.~32]{FP} \cite{Williams1989learning};
+for flow control and for the path planning and guidance of underactuated vehicles, its references [30],
+[36] and [37] \cite{Novati2020thesis,SansMuntadas2016,SansMuntadas2019}.
+
+\FF{} supplies the linear theory on which we build, cited and not repeated: linear evolutions
+\cite[Definition~5.1, Theorem~5.4]{FF}; the items One to Four of pp.~10--12
+\cite[Propositions~5.8, 5.10, 5.12, 5.14, 5.18]{FF}, their corrections
+\cite[Remarks~5.9, 5.11, 5.13, 5.15, 5.19]{FF} and transient growth \cite[Proposition~5.17]{FF}; linear
+recurrent networks \cite[Definition~5.20, Propositions~5.21, 5.22]{FF}; continuous-time chains on
+data-nodes \cite[Definition~5.24, Theorems~5.25, 5.31, Propositions~5.26, 5.28--5.30]{FF}; motion in
+deterministic and stochastic currents \cite[Definitions~5.32, 5.38, Theorems~5.33, 5.35,
+Proposition~5.34, Remark~5.37]{FF}; the Hamilton--Jacobi--Bellman portal and the learning of an unknown
+current \cite[Assumption~5.40,
+Definitions~5.41, 5.43, Theorems~5.42, 5.45--5.47, Proposition~5.44]{FF}; recurrent encoders, the
+Bayesian filter and back-propagation through time \cite[Definition~3.35, Propositions~3.37--3.39]{FF};
+the sampling interval \cite[Remark~4.8]{FF}; the belief MDP \cite[Proposition~4.31]{FF}; data-node
+systems \cite[Definition~1.16]{FF}; propagation of chaos \cite[Theorem~7.34]{FF}. New in FF4 are the statements proved in
+Paragraphs~\thesection.1--\thesection.6 and \thesection.8--\thesection.12 and
+Algorithms~\ref{alg:flow:adjoint}, \ref{alg:flow:advantage} and \ref{alg:flow:rtrl} with their
+guarantees: residual networks, flows, adjoints and transported densities; the collapse of the action gap
+and scaled advantages; irregular time steps and synchronized records; the memory, fading memory, finite
+precision and online learning of recurrent networks; acting on approximate beliefs; the identification
+time.
+
+\Para{Standing notation.} $E$ denotes a real Banach space with norm $\norm\cdot$; on $\R^d$ we use the
+Euclidean norm and the induced operator norms, and $\norm\cdot_F$ is the Frobenius norm. The
+\emph{spectral radius} of a square matrix $A$ is $\mathrm{spr}(A)$. Vectors are columns, $\top$
+denotes transposition and $\partial_x$ a partial derivative. The divergence of a field $f\colon\R^d\times[0,1]\to\R^d$ in $x$ is
+$\operatorname{div}f(x,t)=\tr\partial_xf(x,t)$. A time step is $\Delta t>0$, the continuous-time
+discount rate is $\rho>0$ and the corresponding discount factor per step is
+$\gamma_{\Delta t}=e^{-\rho\Delta t}$; Lipschitz constants carry subscripts ($L_x$, $L_t$, $L_f$, $L_r$,
+$L_V$). For a real $c$ we put $(e^{c}-1)/c:=1$ if $c=0$.
+
+\Para{\thesection.1. Residual networks as Euler schemes.} A residual network adds to its state a
+small correction in every block \cite{He2016resnet}; read as a time step, this is the explicit Euler
+scheme of a differential equation \cite{E2017}, whose solution map is used as a layer in
+\cite{Chen2018neuralode}.
+
+\begin{definition}[Neural differential equation; residual network]\label{def:flow:node}
+Let $E$ be a Banach space, $\Theta\subseteq\R^{\Params}$ a set of parameters and
+$f\colon E\times\Theta\times[0,1]\to E$, written $f_\theta(x,t)=f(x,\theta,t)$.
+\begin{enumerate}
+\item[(a)] The \emph{neural differential equation} with field $f_\theta$ and input $x_0\in E$ is
+$\dot x(t)=f_\theta(x(t),t)$ on $[0,1]$, $x(0)=x_0$; when it has exactly one solution for every
+$x_0$, its \emph{time-one map} is $\varphi^\theta_1(x_0)=x(1)$. A network with a neural differential
+equation layer is a composition $G\circ\varphi^\theta_1\circ\iota$ of an input map $\iota$, the
+time-one map and a readout $G$.
+\item[(b)] For $m\in\N$ and $h=1/m$, the \emph{residual network with $m$ blocks} maps $x_0$ to $x_m$,
+where $x_{k+1}=x_k+hf_\theta(x_k,kh)$ for $0\le k<m$. For
+$f_\theta(x,t)=W_2(t)\sigma(W_1(t)x+b_1(t))+b_2(t)$ on $E=\R^d$, block $k$ is a residual block of
+\cite{He2016resnet}, the factor $h$ being absorbed into $W_2$ and $b_2$; a field that does not depend
+on $t$ shares its weights across blocks.
+\end{enumerate}
+\end{definition}
+
+\begin{proposition}[Residual networks converge to neural differential equations]\label{prop:flow:resnetode}
+Let $E$ be a Banach space and let $f\colon E\times[0,1]\to E$ satisfy
+$\norm{f(x,t)-f(y,t)}\le L_x\norm{x-y}$ and $\norm{f(x,t)-f(x,s)}\le L_t\abs{t-s}$ for all
+$x,y\in E$ and $s,t\in[0,1]$. Then for every $x_0\in E$ the equation $\dot x=f(x,t)$, $x(0)=x_0$, has
+exactly one solution $x\in C^1([0,1];E)$. Let $M\ge\sup_{t\in[0,1]}\norm{f(x(t),t)}$ \textup{(}for
+instance $M=\sup\norm f$ if $f$ is bounded\textup{)}, let $m\in\N$, $h=1/m$, and let
+$x_{k+1}=x_k+hf(x_k,kh)$. Then for $0\le k\le m$,
+\begin{equation}\label{eq:flow:euler}
+\norm{x_k-x(kh)}\le\frac h2\,(L_t+L_xM)\,\frac{(1+hL_x)^k-1}{L_x}
+\le\varepsilon_m:=\frac{L_t+L_xM}{2m}\cdot\frac{e^{L_x}-1}{L_x},
+\end{equation}
+where the middle quotient is read as $kh$ if $L_x=0$. Consequently:
+\begin{enumerate}
+\item[(a)] for every map $G$ from $E$ to a normed space with Lipschitz constant $L_G$,
+$\norm{G(x_m)-G(x(1))}\le L_G\varepsilon_m$;
+\item[(b)] for data $(x_{0,i},y_i)_{i\le N}$ and a loss $L$ that is Lipschitz in its first argument
+with constant $c_L$, the empirical risks of the residual network and of the network with the neural
+differential equation layer differ by at most $c_LL_G\bar\varepsilon_m$, where $\bar\varepsilon_m$ is
+the bound \eqref{eq:flow:euler} with the largest $M$ of the $N$ trajectories; for a family of fields
+$f_\theta$, $\theta\in\Theta$, with common constants $L_x$, $L_t$ and $\sup\norm{f_\theta}\le M$, the
+same bound holds uniformly in $\theta$, and therefore also for the infima over $\Theta$ of the two
+empirical risks.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Existence and uniqueness. We norm $C([0,1];E)$ by $\abs{y}_\ast=\sup_te^{-2L_xt}\norm{y(t)}$,
+which is equivalent to the supremum norm, and define $\mathcal T$ on this space by
+$(\mathcal Ty)(t)=x_0+\int_0^tf(y(s),s)\,\dd s$. Then
+\[
+\norm{(\mathcal Ty)(t)-(\mathcal Ty')(t)}\le L_x\int_0^te^{2L_xs}\,\dd s\,\abs{y-y'}_\ast\le
+\tfrac12e^{2L_xt}\abs{y-y'}_\ast,
+\]
+so it is a contraction of modulus $\frac12$; its unique fixed point is the unique continuous solution
+of the integral equation, and it is $C^1$ by the fundamental theorem of calculus (for $E=\R^d$ this is
+\cite[Theorem~5.33]{FF} with $B=0$).
+Local error. For $t_k=kh$ and $s\in[t_k,t_{k+1}]$ we have $\norm{x(s)-x(t_k)}\le M(s-t_k)$, hence
+$\norm{f(x(s),s)-f(x(t_k),t_k)}\le(L_xM+L_t)(s-t_k)$ and
+\begin{align*}
+\tau_k:={}&\norm{x(t_{k+1})-x(t_k)-hf(x(t_k),t_k)}\\
+={}&\Big\|\int_{t_k}^{t_{k+1}}\big(f(x(s),s)-f(x(t_k),t_k)\big)\,\dd s\Big\|
+\le\frac{h^2}2(L_t+L_xM).
+\end{align*}
+Global error. Let $e_k=\norm{x_k-x(t_k)}$. Then $e_0=0$ and
+\[
+e_{k+1}\le\norm{x_k-x(t_k)+h\big(f(x_k,t_k)-f(x(t_k),t_k)\big)}+\tau_k\le(1+hL_x)e_k+\tau_k .
+\]
+By induction, $e_k\le\frac{h^2}2(L_t+L_xM)\sum_{j<k}(1+hL_x)^j$, which is the first bound; the
+second follows from $(1+hL_x)^m\le e^{mhL_x}=e^{L_x}$. Part (a) is immediate, and in (b) each of the
+$N$ loss terms changes by at most $c_L\norm{G(x_{m,i})-G(x_i(1))}\le c_LL_G\bar\varepsilon_m$; a
+uniform bound on the difference of two functions of $\theta$ bounds the difference of their infima.
+\end{proof}
+
+\begin{example}[The rate $1/m$ is attained]\label{ex:flow:euler}
+Let $E=\R$ and $f(x,t)=-x$, so that $L_x=1$, $L_t=0$, $x(t)=e^{-t}x_0$ and $M=\abs{x_0}$. The residual
+network gives $x_m=(1-\frac1m)^mx_0$, and \eqref{eq:flow:euler} gives
+$\abs{x_m-e^{-1}x_0}\le\frac{e-1}{2m}\abs{x_0}\approx0.859\abs{x_0}/m$. The exact error is
+$e^{-1}(1-e^{-\delta_m})\abs{x_0}$ with $\delta_m=-1-m\ln(1-\frac1m)=\sum_{j\ge2}\frac1{jm^{j-1}}=
+\frac1{2m}+O(m^{-2})$, so $m\abs{x_m-e^{-1}x_0}\to\frac{e^{-1}}2\abs{x_0}\approx0.184\abs{x_0}$. For $\abs{x_0}=1$ the errors are $0.01920$, $0.001847$ and
+$0.0001840$ for $m=10$, $100$, $1000$, against the bounds $0.0859$, $0.00859$ and $0.000859$: the order
+$1/m$ of \eqref{eq:flow:euler} cannot be improved, and its constant exceeds the asymptotic one by the
+factor $e(e-1)\approx4.67$.
+\end{example}
+
+\Para{\thesection.2. Time-one maps are homeomorphisms.} The flow of a Lipschitz field can be run
+backwards; hence a neural differential equation cannot fold or reverse its input space, whereas a
+residual block with a large step can.
+
+\begin{proposition}[Flows are homeomorphisms; reversal needs augmentation]\label{prop:flow:homeo}
+Let $f\colon\R^d\times[0,1]\to\R^d$ be continuous with $\norm{f(x,t)-f(y,t)}\le L_x\norm{x-y}$.
+\begin{enumerate}
+\item[(a)] For all $s\in[0,1]$ and $x\in\R^d$ there is exactly one solution $y\in C^1([0,1];\R^d)$ of
+$\dot y=f(y,t)$ with $y(s)=x$; put $\varphi_{s,t}(x)=y(t)$. Then $\varphi_{t,u}\circ\varphi_{s,t}=
+\varphi_{s,u}$, each $\varphi_{s,t}$ is a homeomorphism of $\R^d$ with inverse $\varphi_{t,s}$, and
+$\norm{\varphi_{s,t}(x)-\varphi_{s,t}(x')}\le e^{L_x\abs{t-s}}\norm{x-x'}$. In particular the
+time-one map $\varphi_1=\varphi_{0,1}$ is a homeomorphism.
+\item[(b)] If $d=1$, every $\varphi_{s,t}$ with $s\le t$ is strictly increasing. Hence no such field on
+$\R$ has a time-one map with $\varphi_1(-1)=1$ and $\varphi_1(1)=-1$.
+\item[(c)] The reflection $x\mapsto-x$ of $\R$ is the restriction to $\R\times\{0\}$ of the time-one map
+of the linear field $\dot z=\pi Jz$ on $\R^2$, $J=\begin{psmallmatrix}0&-1\\1&0\end{psmallmatrix}$:
+indeed $e^{\pi J}=-I$.
+\item[(d)] If $hL_x<1$, every residual block $x\mapsto x+hf(x,t)$ is a homeomorphism of $\R^d$ whose
+inverse is $(1-hL_x)^{-1}$-Lipschitz; for $d=1$ the residual network of
+Definition~\ref{def:flow:node} with $hL_x<1$ is strictly increasing. The block with $f(x,t)=-2x$ and
+$h=1$ is the reflection.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) The fields $(x,\tau)\mapsto f(x,s+\tau)$ on $[0,1-s]$ and $(x,\tau)\mapsto-f(x,s-\tau)$ on $[0,s]$
+are continuous and $L_x$-Lipschitz in $x$; by \cite[Theorem~5.33]{FF} (with $B=0$) each has exactly
+one solution from $x$, and its inequality gives the Lipschitz bound with constant $e^{L_x\tau}$. The
+first solution, and the second run backwards in time, join at $s$ to the unique solution $y$ on
+$[0,1]$, since both pieces satisfy $y(t)=x+\int_s^tf(y(r),r)\,\dd r$. The solution through
+$(t,\varphi_{s,t}(x))$ is $y$ itself, which gives the composition rule; with $u=s$ it shows that
+$\varphi_{t,s}$ is the inverse of $\varphi_{s,t}$, and both are continuous by the Lipschitz bound.
+(b) Let $x<x'$. By (a), $\varphi_{s,t}(x)\ne\varphi_{s,t}(x')$ for all $t$; the continuous function
+$t\mapsto\varphi_{s,t}(x')-\varphi_{s,t}(x)$ is positive at $t=s$ and never vanishes, hence it is
+positive on $[s,1]$. A map with $\varphi_1(-1)=1>-1=\varphi_1(1)$ is not increasing.
+(c) As $J^2=-I$, the series of the exponential splits into $e^{tJ}=(\cos t)I+(\sin t)J$; the solution of
+the linear equation is $z(t)=e^{t\pi J}z(0)$ \cite[Theorem~5.4]{FF}, and $e^{\pi J}(x,0)^\top=(-x,0)^\top$.
+(d) For the block $g(x)=x+hf(x,t)$, $\norm{g(x)-g(x')}\ge(1-hL_x)\norm{x-x'}$, so $g$ is injective
+with $(1-hL_x)^{-1}$-Lipschitz inverse on its image; for every $z$, the map $x\mapsto z-hf(x,t)$ is a
+contraction, so $g(x)=z$ has a solution and $g$ is onto. A continuous injective map of $\R$ is strictly
+monotone, and $g(x')-g(x)\ge(1-hL_x)(x'-x)>0$ for $x'>x$; compositions of increasing maps increase.
+Finally $x+1\cdot(-2x)=-x$.
+\end{proof}
+
+\noindent Part (c) is the augmentation of \cite{Dupont2019}: an extra coordinate, initialized at $0$ and
+discarded by the readout, lets a neural differential equation represent maps that no flow on the
+original space represents. By (d), the residual networks with $hL_x<1$ share the obstruction (b), which
+fails for larger steps.
+
+\Para{\thesection.3. The adjoint equation and the gradient of the discretized loss.} Training a
+network with a neural differential equation layer requires the derivative of the time-one map with
+respect to the parameters. We first prove that it exists.
+
+\begin{lemma}[Differentiable dependence on inputs and parameters]\label{lem:flow:variational}
+Let $\Theta\subseteq\R^{\Params}$ be open and let $f\colon\R^d\times\Theta\times[0,1]\to\R^d$ be
+continuous, with partial derivatives $\partial_xf$ and $\partial_\theta f$ that exist, are continuous on
+$\R^d\times\Theta\times[0,1]$ and satisfy $\norm{\partial_xf}\le L_x$ and $\norm{\partial_\theta f}\le
+L_\theta$. For $\xi=(x_0,\theta)\in\R^d\times\Theta$ let $x(\cdot;\xi)$ be the solution of
+$\dot x=f(x,\theta,t)$, $x(0)=x_0$. Then for every $t\in[0,1]$ the map $\xi\mapsto x(t;\xi)$ is
+differentiable, and its derivative $S(t)=(S_x(t),S_\theta(t))\in\R^{d\times d}\times
+\R^{d\times\Params}$ is the solution of the \emph{variational equations}
+\begin{equation}\label{eq:flow:variational}
+\dot S_x=\partial_xf\,S_x,\quad S_x(0)=I,\qquad \dot S_\theta=\partial_xf\,S_\theta+\partial_\theta f,
+\quad S_\theta(0)=0,
+\end{equation}
+the derivatives of $f$ being evaluated at $(x(t;\xi),\theta,t)$. Moreover $S_x(t)$ depends
+continuously on $x_0$.
+\end{lemma}
+
+\begin{proof}
+By the mean value inequality $f(\cdot,\theta,\cdot)$ is $L_x$-Lipschitz in $x$, so $x(\cdot;\xi)$
+exists and is unique by \cite[Theorem~5.33]{FF}; so is $S$, since \eqref{eq:flow:variational} is linear
+with continuous coefficients, and $\norm{S_x(t)}\le e^{L_x}$ by Gronwall's inequality ($u\le
+a+c\int_0^tu$ for a continuous $u\ge0$ implies $u(t)\le ae^{ct}$). Fix $\xi$, an $r>0$ with
+$\{\theta':\norm{\theta'-\theta}\le r\}\subseteq\Theta$, and $\delta=(\delta_0,\delta_\theta)$ with
+$\norm{\delta_\theta}\le r$; put $\abs\delta=\norm{\delta_0}+\norm{\delta_\theta}$, $x(t)=x(t;\xi)$ and
+$\tilde x(t)=x(t;\xi+\delta)$. As the segment from $\theta$ to $\theta+\delta_\theta$ lies in $\Theta$,
+$\norm{f(y,\theta+\delta_\theta,t)-f(y',\theta,t)}\le L_x\norm{y-y'}+L_\theta\norm{\delta_\theta}$, and
+Gronwall's inequality gives $\norm{\tilde x(t)-x(t)}\le C_1\abs\delta$ with
+$C_1=e^{L_x}\max\{1,L_\theta\}$. The set $K$ of points $(y,\theta',t)$ with $\norm{y-x(t)}\le1$ and
+$\norm{\theta'-\theta}\le r$ is compact; for $c>0$ let $\varpi(c)$ be the supremum of
+$\norm{\partial_xf(\mathsf k)-\partial_xf(\mathsf k')}+\norm{\partial_\theta f(\mathsf k)-\partial_\theta
+f(\mathsf k')}$ over pairs of points $\mathsf k=(y,\theta',t)$, $\mathsf k'=(y',\theta'',t)$ of $K$ with
+$\norm{y-y'}+\norm{\theta'-\theta''}\le c$, so that $\varpi(c)\to0$ as $c\to0$ by uniform continuity. The remainder
+\[
+\omega(t)=f(\tilde x,\theta+\delta_\theta,t)-f(x,\theta,t)-\partial_xf(x,\theta,t)(\tilde x-x)
+-\partial_\theta f(x,\theta,t)\delta_\theta
+\]
+is the integral over $u\in[0,1]$ of the differences of the derivatives at
+$(x+u(\tilde x-x),\theta+u\delta_\theta,t)$ and at $(x,\theta,t)$, applied to $(\tilde
+x-x,\delta_\theta)$; hence $\norm{\omega(t)}\le\varpi((C_1+1)\abs\delta)(C_1+1)\abs\delta$ whenever
+$C_1\abs\delta\le1$. The function $e(t)=\tilde x(t)-x(t)-S(t)\delta$ satisfies $e(0)=0$ and
+$\dot e=\partial_xf(x,\theta,t)e+\omega$, so $\norm{e(t)}\le\sup_s\norm{\omega(s)}+L_x\int_0^t\norm e$
+and $\norm{e(t)}\le e^{L_x}\sup_s\norm{\omega(s)}$, which is $o(\abs\delta)$: this is the asserted
+differentiability. Finally, for two initial values $x_0,x_0'$ (and the same $\theta$),
+\begin{multline*}
+\norm{S_x(t;x_0)-S_x(t;x_0')}\le\int_0^t\Big(L_x\norm{S_x(s;x_0)-S_x(s;x_0')}\\
++e^{L_x}\norm{\partial_xf(x(s;x_0),\theta,s)-\partial_xf(x(s;x_0'),\theta,s)}\Big)\,\dd s,
+\end{multline*}
+and the last norm tends to $0$ uniformly in $s$ as $x_0'\to x_0$, by the Lipschitz dependence just proved
+and the uniform continuity of $\partial_xf$ on compact sets; Gronwall's inequality concludes.
+\end{proof}
+
+\begin{proposition}[The adjoint equation]\label{prop:flow:adjoint}
+Under the hypotheses of Lemma~\ref{lem:flow:variational}, let $\Phi\colon\R^d\to\R$ be continuously
+differentiable and $\mathcal L(x_0,\theta)=\Phi(x(1;x_0,\theta))$. Let $a\colon[0,1]\to\R^d$ be the
+solution of the \emph{adjoint equation}
+\[
+\dot a(t)=-\partial_xf(x(t),\theta,t)^\top a(t),\qquad a(1)=\nabla\Phi(x(1)).
+\]
+Then $\mathcal L$ is differentiable, $\nabla_{x_0}\mathcal L=a(0)$ and
+\[
+\nabla_\theta\mathcal L=\int_0^1\partial_\theta f(x(t),\theta,t)^\top a(t)\,\dd t .
+\]
+\end{proposition}
+
+\begin{proof}
+The adjoint equation is linear with continuous coefficients, and it is solved backwards from $t=1$ as
+in Proposition~\ref{prop:flow:homeo}(a). By Lemma~\ref{lem:flow:variational} and the chain rule,
+$\mathcal L$ is differentiable with derivative $\nabla\Phi(x(1))^\top S(1)=a(1)^\top S(1)$. By
+\eqref{eq:flow:variational},
+\begin{align*}
+\tfrac{\dd}{\dd t}\big(a^\top S_x\big)&=-a^\top\partial_xf\,S_x+a^\top\partial_xf\,S_x=0,\\
+\tfrac{\dd}{\dd t}\big(a^\top S_\theta\big)&=-a^\top\partial_xf\,S_\theta
++a^\top\big(\partial_xf\,S_\theta+\partial_\theta f\big)=a^\top\partial_\theta f.
+\end{align*}
+Integrating over $[0,1]$ and using $S_x(0)=I$, $S_\theta(0)=0$ gives $a(1)^\top S_x(1)=a(0)^\top$ and
+$a(1)^\top S_\theta(1)=\int_0^1a^\top\partial_\theta f\,\dd t$; transposition gives the gradients.
+\end{proof}
+
+\noindent The method of \cite{Chen2018neuralode} solves the adjoint equation backwards together with
+$x(t)$, recovered from $x(1)$ by the backward flow (Proposition~\ref{prop:flow:homeo}), without storing
+the trajectory; the adjoint equation is that of the maximum principle \cite{Sontag1998control}. A
+numerical solution approximates the gradient of the continuous loss, in general not that of a
+discretized loss; we state no bound on its error. For black-box dynamics or rewards, score-function
+estimators with control variates \cite{Grathwohl2018}, the reference [13] of \FP, estimate gradients.
+
+\Para{Discretize, then differentiate.} The residual network of Definition~\ref{def:flow:node}(b) is an
+architecture in the sense of Definition~\ref{def:found:network}, and reverse accumulation through its
+blocks gives the exact gradient of the discretized loss.
+
+\begin{algorithm}[htbp]
+\caption{Discretize, then differentiate.}\label{alg:flow:adjoint}
+$h\leftarrow1/m$\;
+\For{$k=0,1,\dots,m-1$}{
+$x_{k+1}\leftarrow x_k+hf(x_k,\theta,kh)$, and store $x_k$\;
+}
+$\bar a\leftarrow\nabla\Phi(x_m)$\;
+$g\leftarrow0\in\R^{\Params}$\;
+\For{$k=m-1,m-2,\dots,0$}{
+$g\leftarrow g+h\,\partial_\theta f(x_k,\theta,kh)^\top\bar a$\;
+$\bar a\leftarrow\bar a+h\,\partial_xf(x_k,\theta,kh)^\top\bar a$\;
+}
+\KwRet{$(g,\bar a)$} $\square$
+\end{algorithm}
+
+\begin{proposition}[Guarantee of Algorithm~\ref{alg:flow:adjoint}]\label{prop:flow:discadjoint}
+Let $f$ be as in Lemma~\ref{lem:flow:variational}, $\Phi$ differentiable, and
+$\mathcal L_m(x_0,\theta)=\Phi(x_m)$ for the residual network with $m$ blocks. Then
+Algorithm~\ref{alg:flow:adjoint} returns $(\nabla_\theta\mathcal L_m,\nabla_{x_0}\mathcal L_m)$
+exactly; after the iteration with index $k$ of its second loop, $\bar a=\bar a_k:=\nabla_{x_k}\Phi(x_m)$,
+the gradient of $\Phi(x_m)$ as a function of the state $x_k$ through the remaining blocks. It evaluates $f$
+$m$ times, computes $m$ vector--Jacobian products with $\partial_xf$ and $m$ with $\partial_\theta f$,
+and stores the $m+1$ states, i.e.\ $(m+1)d$ numbers.
+\end{proposition}
+
+\begin{proof}
+Let $F_k(x)=x+hf(x,\theta,kh)$, so that $x_{k+1}=F_k(x_k)$. By the chain rule
+$D_{x_k}x_m=D_{x_{k+1}}x_m\,(I+h\,\partial_xf(x_k,\theta,kh))$, hence $\bar a_m=\nabla\Phi(x_m)$ and
+$\bar a_k=\bar a_{k+1}+h\,\partial_xf(x_k,\theta,kh)^\top\bar a_{k+1}$. Differentiating
+$x_{k+1}=F_k(x_k)$ in $\theta$ gives
+\[
+D_\theta x_{k+1}=\big(I+h\,\partial_xf(x_k,\theta,kh)\big)D_\theta x_k+h\,\partial_\theta
+f(x_k,\theta,kh),\qquad D_\theta x_0=0,
+\]
+and by induction $D_\theta x_m=\sum_{k=0}^{m-1}D_{x_{k+1}}x_m\,h\,\partial_\theta f(x_k,\theta,kh)$;
+therefore
+\[
+\nabla_\theta\mathcal L_m=\sum_{k=0}^{m-1}h\,\partial_\theta f(x_k,\theta,kh)^\top\bar a_{k+1}.
+\]
+In the iteration with index $k$, the variable $\bar a$ equals $\bar
+a_{k+1}$ when $g$ is updated and $\bar a_k$ afterwards; so $g$ and $\bar a$ end as
+$\nabla_\theta\mathcal L_m$ and $\bar a_0=\nabla_{x_0}\mathcal L_m$. The counts are read off. This is the
+reverse accumulation of Proposition~\ref{prop:found:autodiff} on the unrolled graph.
+\end{proof}
+
+\noindent The recursion for $\bar a_k$ is a backward step of size $h$ of a first-order scheme for the
+adjoint equation of Proposition~\ref{prop:flow:adjoint}, and the sum for $g$ a Riemann sum for its
+integral; discretizing first gives the exact gradient of the loss actually minimized, at the price of
+storing the trajectory.
+
+\Para{\thesection.4. Densities transported by the flow.} A neural differential equation transports a
+probability density; its logarithm changes at the rate given by the divergence of the field. This is
+the instantaneous change of variables of the continuous normalizing flows of
+\cite[Section~4]{Chen2018neuralode}.
+
+\begin{proposition}[Instantaneous change of variables]\label{prop:flow:cnf}
+Let $f\colon\R^d\times[0,1]\to\R^d$ be continuous, with $\partial_xf$ continuous on
+$\R^d\times[0,1]$ and $\norm{\partial_xf}\le L_x$, let $\varphi_{s,t}$ be its flow
+\textup{(}Proposition~\ref{prop:flow:homeo}\textup{)}, and let $X_0$ be a random vector with density
+$p_0$. Then for $t\in[0,1]$ the random vector $X_t=\varphi_{0,t}(X_0)$ has the density
+\[
+p_t(y)=p_0(\varphi_{t,0}(y))\exp\Big(-\int_0^t\operatorname{div}f\big(\varphi_{0,s}(\varphi_{t,0}(y)),s\big)\,\dd
+s\Big),
+\]
+which is continuous if $p_0$ is. Along every trajectory $x(t)=\varphi_{0,t}(x_0)$ with $p_0(x_0)>0$,
+\[
+\ln p_t(x(t))=\ln p_0(x_0)-\int_0^t\operatorname{div}f(x(s),s)\,\dd s,
+\]
+so that $\frac{\dd}{\dd t}\ln p_t(x(t))=-\operatorname{div}f(x(t),t)$.
+\end{proposition}
+
+\begin{proof}
+By Lemma~\ref{lem:flow:variational} without parameters, $\varphi_{0,t}$ is differentiable with
+derivative $S(t)=S_x(t;x_0)$, continuous in $x_0$, so $\varphi_{0,t}$ is of class $C^1$. Jacobi's
+formula $\frac{\dd}{\dd t}\det S=\tr(\operatorname{adj}(S)\dot S)$, which follows from the expansion of
+the determinant along its columns, and $S\operatorname{adj}(S)=\det(S)I$ give
+\[
+\frac{\dd}{\dd t}\det S(t)=\tr\big(\operatorname{adj}(S)\,\partial_xf\,S\big)=\tr\big(\partial_xf\,
+S\operatorname{adj}(S)\big)=\operatorname{div}f(x(t),t)\,\det S(t),
+\]
+so $\det S(t)=\exp\int_0^t\operatorname{div}f(x(s),s)\,\dd s>0$. Thus $\varphi_{0,t}$ is a $C^1$
+bijection with invertible derivative and continuous inverse $\varphi_{t,0}$
+\textup{(}Proposition~\ref{prop:flow:homeo}\textup{)}, hence a $C^1$ diffeomorphism by the inverse
+function theorem, with $\abs{\det D\varphi_{t,0}(y)}=1/\det S(t;\varphi_{t,0}(y))$. The change of
+variables $y=\varphi_{0,t}(x)$ in $\Prob(X_t\in B)=\int\ind_B(\varphi_{0,t}(x))p_0(x)\,\dd x$ gives
+the density $p_t$, and $\varphi_{t,0}(x(t))=x_0$ gives the identity along trajectories, whose integrand
+is continuous in $s$. If $p_0$ is continuous, $p_t$ is a composition of continuous maps, the integral
+being continuous in $y$ by the continuity of the flow and the uniform continuity of $\operatorname{div}f$
+on compact sets.
+\end{proof}
+
+\noindent The exact divergence costs $d$ Jacobian--vector products per evaluation; the estimator of
+\cite{Hutchinson1990}, used for continuous normalizing flows in \cite{Grathwohl2018ffjord}, costs one,
+with a variance controlled by a Frobenius norm instead of the dimension.
+
+\begin{lemma}[Trace estimators]\label{lem:flow:hutchinson}
+Let $A\in\R^{d\times d}$, $A_s=\frac12(A+A^\top)$, and let $\varepsilon$ be a random vector in $\R^d$.
+\begin{enumerate}
+\item[(a)] If $\E\,\varepsilon\varepsilon^\top=I$, then $\E\,\varepsilon^\top A\varepsilon=\tr A$.
+\item[(b)] If the coordinates of $\varepsilon$ are independent and uniform on $\{-1,1\}$, then
+$\Var(\varepsilon^\top A\varepsilon)=2\big(\norm{A_s}_F^2-\sum_iA_{ii}^2\big)$.
+\item[(c)] If $\varepsilon\sim\mathcal N(0,I_d)$, then $\Var(\varepsilon^\top A\varepsilon)=2\norm{A_s}_F^2$.
+\end{enumerate}
+In both cases (b) and (c) the variance is at most $2\norm{A}_F^2$.
+\end{lemma}
+
+\begin{proof}
+(a) $\E\,\varepsilon^\top A\varepsilon=\sum_{i,j}A_{ij}\E\,\varepsilon_i\varepsilon_j=\tr A$.
+(b) As $\varepsilon^\top A\varepsilon=\varepsilon^\top A_s\varepsilon$ and $\varepsilon_i^2=1$,
+$\varepsilon^\top A\varepsilon=\tr A+2\sum_{i<j}(A_s)_{ij}\varepsilon_i\varepsilon_j$; the products
+$\varepsilon_i\varepsilon_j$, $i<j$, are centered, of variance $1$ and pairwise uncorrelated, so the
+variance is $4\sum_{i<j}(A_s)_{ij}^2=2(\norm{A_s}_F^2-\sum_i(A_s)_{ii}^2)$, and $(A_s)_{ii}=A_{ii}$.
+(c) Write $A_s=U\diag(\omega_1,\dots,\omega_d)U^\top$ with $U$ orthogonal; then $g=U^\top\varepsilon\sim
+\mathcal N(0,I_d)$ and $\varepsilon^\top A_s\varepsilon=\sum_i\omega_ig_i^2$, whose variance is
+$\sum_i\omega_i^2\Var(g_i^2)=2\sum_i\omega_i^2=2\norm{A_s}_F^2$. Finally
+$\norm{A_s}_F\le\frac12(\norm A_F+\norm{A^\top}_F)=\norm A_F$.
+\end{proof}
+
+\noindent With $A=\partial_xf(x,t)$, the relative standard deviation of the estimator
+$\varepsilon^\top(\partial_xf\,\varepsilon)$ is at most $\sqrt2\norm{\partial_xf}_F/\abs{\operatorname{div}f}$.
+
+\Para{\thesection.5. The collapse of the action gap at small time steps.} A walker that moves every
+$\Delta t$ time units and is scored by a reward rate $r$ collects $r\Delta t$ per move and discounts by
+$\gamma_{\Delta t}=e^{-\rho\Delta t}$ per move. We prove that its Q-function separates the actions only
+at the order $\Delta t$, whereas the values themselves stay of the order $1/\rho$.
+
+\begin{proposition}[Collapse of the action gap]\label{prop:flow:collapse}
+Let $\Xc$ be a Banach space, $\Ac$ a nonempty set, and let $f\colon\Xc\times\Ac\to\Xc$ and
+$r\colon\Xc\times\Ac\to\R$ satisfy, for all $x,y\in\Xc$ and $a\in\Ac$,
+\begin{gather*}
+\norm{f(x,a)-f(y,a)}\le L_f\norm{x-y},\qquad\norm{f(x,a)}\le F_{\max},\\
+\abs{r(x,a)}\le R_{\max},\qquad\abs{r(x,a)-r(y,a)}\le L_r\norm{x-y}.
+\end{gather*}
+Let $\Delta t>0$, $\rho>L_f$ and $\gamma=\gamma_{\Delta t}$. For $x_0\in\Xc$ and
+$\mathbf a=(a_k)_{k\ge0}\in\Ac^{\N_0}$ let $x_{k+1}=x_k+\Delta t\,f(x_k,a_k)$ and
+$J_{\Delta t}(x_0,\mathbf a)=\sum_{k\ge0}\gamma^kr(x_k,a_k)\Delta t$; let
+$V^*_{\Delta t}(x)=\sup_{\mathbf a}J_{\Delta t}(x,\mathbf a)$,
+$Q^*_{\Delta t}(x,a)=r(x,a)\Delta t+\gamma V^*_{\Delta t}(x+\Delta t\,f(x,a))$, and, for a policy
+$\pi\colon\Xc\to\Ac$, let $V^\pi_{\Delta t}(x_0)=J_{\Delta t}(x_0,(\pi(x_k))_{k\ge0})$ along
+$x_{k+1}=x_k+\Delta t\,f(x_k,\pi(x_k))$.
+\begin{enumerate}
+\item[(a)] $V^*_{\Delta t}(x)=\sup_aQ^*_{\Delta t}(x,a)$, and $V^*_{\Delta t}$ is $L_V$-Lipschitz with
+\[
+L_V=\frac{L_r\Delta t}{1-\gamma(1+L_f\Delta t)}\le\frac{L_r\,(1+(\rho-L_f)\Delta t)}{\rho-L_f}.
+\]
+\item[(b)] $\sup\abs{Q^*_{\Delta t}}\le R_{\max}\Delta t/(1-\gamma)\le R_{\max}(1+\rho\Delta t)/\rho$, and
+for all $x\in\Xc$ and $a,a'\in\Ac$,
+\[
+\abs{Q^*_{\Delta t}(x,a)-Q^*_{\Delta t}(x,a')}\le\Delta t\,\big(2R_{\max}+2F_{\max}L_V\big).
+\]
+\item[(c)] If $\hat Q\colon\Xc\times\Ac\to\R$ satisfies $\sup\abs{\hat Q-Q^*_{\Delta t}}\le\varepsilon$
+and $\pi(x)\in\argmax_a\hat Q(x,a)$ for every $x$, then
+$\sup_x\big(V^*_{\Delta t}(x)-V^\pi_{\Delta t}(x)\big)\le2\varepsilon/(1-\gamma)$. A value loss at most
+$\varepsilon_0$ is therefore guaranteed by the accuracy $\varepsilon\le\varepsilon_0(1-e^{-\rho\Delta
+t})/2$, and this accuracy is at most $\varepsilon_0\rho\Delta t/2$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) For $\mathbf a=(a_0,\mathbf a')$ we have $J_{\Delta t}(x,\mathbf a)=r(x,a_0)\Delta t+\gamma
+J_{\Delta t}(x+\Delta t\,f(x,a_0),\mathbf a')$, and $\mathbf a'$ ranges over all sequences; taking the
+supremum over $\mathbf a'$ and then over $a_0$ gives the first claim (all quantities are bounded by
+$R_{\max}\Delta t/(1-\gamma)$). For a fixed $\mathbf a$, the trajectories from $x$ and $y$ satisfy
+$\norm{x_{k+1}-y_{k+1}}\le(1+L_f\Delta t)\norm{x_k-y_k}$, hence
+\[
+\abs{J_{\Delta t}(x,\mathbf a)-J_{\Delta t}(y,\mathbf a)}\le\sum_{k\ge0}\gamma^kL_r\Delta t\,(1+L_f\Delta
+t)^k\norm{x-y}=L_V\norm{x-y},
+\]
+the series converging because $\gamma(1+L_f\Delta t)\le e^{-(\rho-L_f)\Delta t}<1$; and the
+difference of the suprema over $\mathbf a$ of $J_{\Delta t}(x,\mathbf a)$ and of $J_{\Delta
+t}(y,\mathbf a)$ is at most the supremum of the differences. With $u=(\rho-L_f)\Delta t$, $1-\gamma(1+L_f\Delta t)\ge1-e^{-u}\ge u/(1+u)$ (from
+$e^u\ge1+u$), which gives the bound on $L_V$.
+(b) $\abs{Q^*_{\Delta t}}\le R_{\max}\Delta t+\gamma R_{\max}\Delta t/(1-\gamma)=R_{\max}\Delta
+t/(1-\gamma)$, and $\Delta t/(1-e^{-\rho\Delta t})\le(1+\rho\Delta t)/\rho$ as in (a). Further,
+$\abs{r(x,a)-r(x,a')}\Delta t\le2R_{\max}\Delta t$ and, by (a),
+\[
+\gamma\,\big|V^*_{\Delta t}(x+\Delta t\,f(x,a))-V^*_{\Delta t}(x+\Delta t\,f(x,a'))\big|\le
+L_V\cdot2F_{\max}\Delta t.
+\]
+(c) For every $x$ and $a$, $Q^*_{\Delta t}(x,\pi(x))\ge\hat Q(x,\pi(x))-\varepsilon\ge\hat
+Q(x,a)-\varepsilon\ge Q^*_{\Delta t}(x,a)-2\varepsilon$, so $Q^*_{\Delta t}(x,\pi(x))\ge
+V^*_{\Delta t}(x)-2\varepsilon$ by (a). With $x_1=x+\Delta t\,f(x,\pi(x))$ we have
+$V^\pi_{\Delta t}(x)=r(x,\pi(x))\Delta t+\gamma V^\pi_{\Delta t}(x_1)$, hence
+\[
+V^*_{\Delta t}(x)-V^\pi_{\Delta t}(x)=\big(V^*_{\Delta t}(x)-Q^*_{\Delta t}(x,\pi(x))\big)+\gamma
+\big(V^*_{\Delta t}(x_1)-V^\pi_{\Delta t}(x_1)\big),
+\]
+and the finite number $D=\sup_x(V^*_{\Delta t}-V^\pi_{\Delta t})(x)$ satisfies $D\le2\varepsilon+\gamma D$.
+This is the argument of Proposition~\ref{prop:found:qgreedy} \cite{SinghYee1994} for the present
+deterministic system with arbitrary $\Ac$. Finally $1-e^{-\rho\Delta t}\le\rho\Delta t$.
+\end{proof}
+
+\noindent As $\Delta t\to0$ the bound on $L_V$ stays bounded, so the action gaps vanish like $\Delta t$,
+whereas the values reach $R_{\max}\Delta t/(1-\gamma)\ge R_{\max}/\rho$ when $r\equiv R_{\max}$: an
+approximation error that does not shrink with $\Delta t$ eventually exceeds every action gap. Advantage
+updating \cite{Baird1994} was designed for this regime; \cite{Tallec2019} show that deep Q-learning is
+not robust to the refinement of the time discretization and learn advantages scaled by $1/\Delta t$.
+Proposition~\ref{prop:flow:collapse} is a non-asymptotic form of the collapse, in Banach state spaces
+and for arbitrary action sets. Reinforcement learning in continuous time is developed in
+\cite{Doya2000,Munos2006,Wang2020exploratory}.
+
+\begin{example}[A uniformly accurate Q-function with a poor greedy policy]\label{ex:flow:collapse}
+Let $\Xc=\R$, $\Ac=\{-1,1\}$, $f(x,a)=a$ and $r(x,a)=-\min\{\abs x,1\}$, so that $L_f=0$ and
+$F_{\max}=R_{\max}=L_r=1$; let $\rho>0$ and $\hat Q(x,a)=Q^*_{\Delta t}(x,-a)$.
+\begin{enumerate}
+\item[(i)] $\sup\abs{\hat Q-Q^*_{\Delta t}}\le2\Delta t(1+\rho\Delta t)/\rho$.
+\item[(ii)] The policy $\hat\pi$ with $\hat\pi(x)=1$ for $x\in\Delta t\,\N_0$, $\hat\pi(x)=-1$ for
+$x\in-\Delta t\,\N$, and $\hat\pi(x)\in\argmax_a\hat Q(x,a)$ for all other $x$, is greedy for $\hat Q$,
+and
+\[
+V^{\hat\pi}_{\Delta t}(0)=-\Delta t\sum_{k\ge0}e^{-\rho k\Delta t}\min\{k\Delta t,1\},\qquad
+\Big|V^{\hat\pi}_{\Delta t}(0)+\frac{1-e^{-\rho}}{\rho^2}\Big|\le2\Delta t .
+\]
+\item[(iii)] $-\Delta t(1+2\rho\Delta t)/(2\rho)\le V^*_{\Delta t}(0)\le0$.
+\end{enumerate}
+Hence $V^*_{\Delta t}(0)-V^{\hat\pi}_{\Delta t}(0)\to(1-e^{-\rho})/\rho^2>0$ as $\Delta t\to0$, while
+$\sup\abs{\hat Q-Q^*_{\Delta t}}\to0$. For $\rho=1$ and $\Delta t=0.01$: $V^{\hat\pi}_{\Delta
+t}(0)=-0.632115$, the limit is $-(1-e^{-1})=-0.632121$, $V^*_{\Delta t}(0)\ge-0.0051$ and
+$\sup\abs{\hat Q-Q^*_{\Delta t}}\le0.0202$.
+\end{example}
+
+\begin{proof}
+(i) As $r$ does not depend on $a$,
+\[
+\abs{\hat Q(x,a)-Q^*_{\Delta t}(x,a)}=\gamma\,\big|V^*_{\Delta t}(x-a\Delta t)-V^*_{\Delta
+t}(x+a\Delta t)\big|\le2\Delta t\,L_V,
+\]
+and here $L_V=\Delta
+t/(1-e^{-\rho\Delta t})\le(1+\rho\Delta t)/\rho$ by Proposition~\ref{prop:flow:collapse}(a).
+(ii) The map $(x,a)\mapsto(-x,-a)$ carries trajectories to trajectories with the same rewards, so
+$V^*_{\Delta t}$ is even and $Q^*_{\Delta t}(-x,-a)=Q^*_{\Delta t}(x,a)$. We claim that
+$V^*_{\Delta t}(i\Delta t)\ge V^*_{\Delta t}(j\Delta t)$ for integers with $\abs i\le\abs j$ and $i-j$
+even. Given actions $(a_k)$ from $y_0=j\Delta t$, put $u_k=\abs{y_k}/\Delta t\in\N_0$, which changes by
+$\pm1$ in every step; we choose actions $(b_k)$ from $x_0=i\Delta t$ such that $v_k=\abs{x_k}/\Delta t$
+satisfies $v_k\le u_k$ and $v_k\equiv u_k\pmod2$ for all $k$. If $u_{k+1}=u_k+1$, we move away from $0$
+(with $b_k=1$ at $x_k=0$), so $v_{k+1}=v_k+1$. If $u_{k+1}=u_k-1$ and $v_k\ge1$, we move towards $0$. If
+$u_{k+1}=u_k-1$ and $v_k=0$, then $u_k\ge1$ is even, so $u_k\ge2$, and either action gives
+$v_{k+1}=1\le u_{k+1}$. As $-\min\{v_k\Delta t,1\}\ge-\min\{u_k\Delta t,1\}$, the value of $(b_k)$ from
+$x_0$ is at least that of $(a_k)$ from $y_0$, and the claim follows. Now let $j\ge1$. Then $\hat\pi(j\Delta
+t)=1$ is greedy for $\hat Q$ if and only if $Q^*_{\Delta t}(j\Delta t,-1)\ge Q^*_{\Delta t}(j\Delta t,1)$,
+that is, $V^*_{\Delta t}((j-1)\Delta t)\ge V^*_{\Delta t}((j+1)\Delta t)$, which is the claim; at $x=0$,
+$\hat Q(0,1)=Q^*_{\Delta t}(0,-1)=Q^*_{\Delta t}(0,1)=\hat Q(0,-1)$ by symmetry, and negative grid
+points follow by symmetry. From $x_0=0$ the policy $\hat\pi$ produces $x_k=k\Delta t$, whence the formula
+for $V^{\hat\pi}_{\Delta t}(0)=-\Delta t\sum_kg(k\Delta t)$ with $g(t)=e^{-\rho t}\min\{t,1\}$. The
+function $g$ is continuous, increases on $[0,\min\{1,1/\rho\}]$ and decreases afterwards, so its total
+variation on $[0,\infty)$ is $2\max g\le2$, and
+\[
+\Big|\Delta t\sum_{k\ge0}g(k\Delta t)-\int_0^\infty g\Big|\le\sum_{k\ge0}\int_{k\Delta t}^{(k+1)\Delta
+t}\abs{g(k\Delta t)-g(t)}\,\dd t\le2\Delta t;
+\]
+finally $\int_0^1te^{-\rho t}\,\dd t+\int_1^\infty e^{-\rho t}\,\dd t=\frac{1-(1+\rho)e^{-\rho}}{\rho^2}+
+\frac{e^{-\rho}}\rho=\frac{1-e^{-\rho}}{\rho^2}$.
+(iii) $r\le0$ gives $V^*_{\Delta t}\le0$. The alternating actions $1,-1,1,\dots$ from $0$ visit $0$ at
+even and $\Delta t$ at odd times, so $V^*_{\Delta t}(0)\ge-\Delta t^2\sum_{k\text{ odd}}\gamma^k=
+-\Delta t^2\gamma/(1-\gamma^2)$, and $1-e^{-2\rho\Delta t}\ge2\rho\Delta t/(1+2\rho\Delta t)$. The
+numbers are evaluations of these formulas.
+\end{proof}
+
+\begin{remark}[Precision of {\cite[p.~8]{FP}}]\label{rem:flow:interval}
+\FP{} makes the time-interval between movements tweakable from \emph{``4 seconds to 4
+days''}~\cite[p.~8]{FP}; the passage is quoted in full in Section~\ref{sec:walk}. The interval is a
+modeling choice: \cite[Remark~4.8]{FF} relates it to the bandwidth of the observed activity, and
+Proposition~\ref{prop:flow:collapse} gives its effect on learning. Four days are $345\,600$ seconds, a
+ratio of $86\,400$; we measure $\rho$ per second. If $L_f=0$, then $L_V=L_r\Delta t/(1-e^{-\rho\Delta
+t})$ increases with $\Delta t$, as $(1-e^{-u})/u$ decreases, and lies between $L_r/\rho$ and
+$L_r(1+\rho\Delta t)/\rho$; so, for $R_{\max}>0$, the bound $\Delta t(2R_{\max}+2F_{\max}L_V)$ of (b) on
+the action gaps is between $86\,400$ and $86\,400(1+345600\rho)$ times smaller at four seconds than at
+four days, about $86\,400$ times if $345600\rho$ is small but about $345\cdot86\,400$ times if
+$\rho=10^{-3}$ and $R_{\max}$ is small compared with $F_{\max}L_r/\rho$, whereas the bound of (b) on
+$\abs{Q^*_{\Delta t}}$ stays between $R_{\max}/\rho$ and $R_{\max}(1+\rho\Delta t)/\rho$. The sufficient
+accuracy of (c) changes by the factor $(1-e^{-345600\rho})/(1-e^{-4\rho})$, at most $86\,400$ as
+$u\mapsto1-e^{-u}$ is concave and vanishes at $0$; it tends to $86\,400$ as $\rho\to0$ and to $1$ as
+$\rho\to\infty$. For a discount of $0.99$ over four days,
+$\rho=-\ln(0.99)/345600\approx2.908\cdot10^{-8}$ and the factor is $\approx85\,967$: for this discount,
+a Q-network used at the fine end of the range must be about $86\,000$ times more accurate than one used
+at the coarse end to carry the guarantee (c), unless the advantage is rescaled as in
+Algorithm~\ref{alg:flow:advantage}.
+\end{remark}
+
+\Para{Advantage learning at time step $\Delta t$.} The remedy is to learn the value and the advantage
+divided by $\Delta t$ with separate networks $v_\psi$ and $g_\phi$, and to act greedily with respect to
+the advantage alone \cite{Baird1994,Tallec2019}. We set it as a fitted iteration on transitions
+$(x_i,a_i,x_i')$ with $x_i'=x_i+\Delta t\,f(x_i,a_i)$, $i\le N$, for a finite $\Ac$.
+
+\begin{algorithm}[htbp]
+\caption{Advantage learning at time step $\Delta t$.}\label{alg:flow:advantage}
+$\gamma\leftarrow e^{-\rho\Delta t}$\;
+\For{$j=1,\dots,\mathsf J$}{
+\For{$i=1,\dots,N$}{
+$y_i\leftarrow r(x_i,a_i)\Delta t+\gamma\,v_\psi(x_i')$\;
+}
+$(\psi,\phi)\leftarrow$ an approximate minimizer of
+$\sum_{i\le N}\big(v_\psi(x_i)+\Delta t\,[g_\phi(x_i,a_i)-\max_ag_\phi(x_i,a)]-y_i\big)^2$\;
+}
+\KwRet{the policy $\hat\pi(x)\in\argmax_ag_\phi(x,a)$} $\square$
+\end{algorithm}
+
+\begin{corollary}[Guarantee of Algorithm~\ref{alg:flow:advantage}: scaled advantages do not collapse]\label{cor:flow:advantage}
+Under the hypotheses of Proposition~\ref{prop:flow:collapse} let $A^*_{\Delta t}(x,a)=(Q^*_{\Delta
+t}(x,a)-V^*_{\Delta t}(x))/\Delta t$.
+\begin{enumerate}
+\item[(a)] $-(2R_{\max}+2F_{\max}L_V)\le A^*_{\Delta t}\le0$ and $\sup_aA^*_{\Delta t}(x,a)=0$ for every
+$x$; as $L_V\le L_r(1+(\rho-L_f)\Delta t)/(\rho-L_f)$, the target of $g_\phi-\max_ag_\phi$ is bounded
+uniformly in $\Delta t\in(0,1]$.
+\item[(b)] $\argmax_aA^*_{\Delta t}(x,a)=\argmax_aQ^*_{\Delta t}(x,a)$ for every $x$.
+\item[(c)] If $\hat g$ satisfies $\sup\abs{\hat g-A^*_{\Delta t}}\le\varepsilon_A$ and
+$\pi(x)\in\argmax_a\hat g(x,a)$ for every $x$, then
+\[
+\sup_x\big(V^*_{\Delta t}(x)-V^\pi_{\Delta t}(x)\big)\le\frac{2\varepsilon_A\Delta t}{1-e^{-\rho\Delta
+t}}\le\frac{2\varepsilon_A(1+\rho\Delta t)}\rho,
+\]
+a bound that does not deteriorate as $\Delta t\to0$, whereas the same error $\varepsilon_A$ in $\hat Q$
+allows, by Proposition~\ref{prop:flow:collapse}(c), only the bound $2\varepsilon_A/(1-e^{-\rho\Delta t})$.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+(a) By Proposition~\ref{prop:flow:collapse}(a), $V^*_{\Delta t}(x)=\sup_aQ^*_{\Delta t}(x,a)$, so
+$A^*_{\Delta t}\le0$ with supremum $0$, and $V^*_{\Delta t}(x)-Q^*_{\Delta t}(x,a)\le\sup_{a'}\abs{Q^*_{\Delta
+t}(x,a')-Q^*_{\Delta t}(x,a)}\le\Delta t(2R_{\max}+2F_{\max}L_V)$ by part (b) there. (b) $V^*_{\Delta t}(x)$
+does not depend on $a$, and $\Delta t>0$. (c) $\tilde Q(x,a)=V^*_{\Delta t}(x)+\Delta t\,\hat g(x,a)$ has
+$\sup\abs{\tilde Q-Q^*_{\Delta t}}\le\Delta t\,\varepsilon_A$ and the same maximizers as $\hat g$;
+Proposition~\ref{prop:flow:collapse}(c) with $\varepsilon=\Delta t\,\varepsilon_A$ and $\Delta
+t/(1-e^{-\rho\Delta t})\le(1+\rho\Delta t)/\rho$ conclude.
+\end{proof}
+
+\noindent The corollary concerns the target of the two networks, not the convergence of the fitted
+iteration of Algorithm~\ref{alg:flow:advantage}, for which, with neural networks, we state no guarantee.
+
+\Para{\thesection.6. Irregular time steps and synchronized records.} The interval between movements
+may vary with the activity. For a linear system with inputs held between decisions, the exact
+discrete-time model at irregular times is explicit.
+
+\begin{proposition}[Exact discretization at irregular times]\label{prop:flow:irregular}
+Let $E$, $E'$ be Banach spaces, $A\in\mathcal L(E)$, $B\in\mathcal L(E',E)$, $0=t_0<t_1<\cdots$ with
+$t_k\to\infty$, $\Delta_k=t_{k+1}-t_k$, $u_k\in E'$, and let $z\colon[0,\infty)\to E$ be continuous with
+$\dot z=Az+Bu_k$ on each $[t_k,t_{k+1}]$ \textup{(}one-sided derivatives at the end points\textup{)}.
+Then
+\[
+z(t_{k+1})=e^{\Delta_kA}z(t_k)+\Psi(\Delta_k)Bu_k,\qquad\Psi(\Delta)=\int_0^\Delta e^{sA}\,\dd s=
+\sum_{j\ge0}\frac{\Delta^{j+1}A^j}{(j+1)!},
+\]
+and $\Psi(\Delta)=A^{-1}(e^{\Delta A}-I)$ if $A$ is invertible. If moreover $\rho>0$ and $c$ is a
+bounded function with $c(t)=c_k$ on $[t_k,t_{k+1})$ \textup{(}a reward rate held between
+decisions\textup{)}, then
+\[
+\int_0^\infty e^{-\rho t}c(t)\,\dd t=\sum_{k\ge0}\Big(\prod_{j<k}e^{-\rho\Delta_j}\Big)\,c_k\,
+\frac{1-e^{-\rho\Delta_k}}\rho ,
+\]
+so the discount from decision $k$ to decision $k+1$ is $\gamma_{\Delta_k}=e^{-\rho\Delta_k}$.
+\end{proposition}
+
+\begin{proof}
+On $[t_k,t_{k+1}]$, shifted to $[0,\Delta_k]$, the input $Bu_k$ is constant, and
+\cite[Theorem~5.4]{FF} gives $z(t_{k+1})=e^{\Delta_kA}z(t_k)+\int_0^{\Delta_k}e^{(\Delta_k-s)A}Bu_k\,\dd s$;
+substitute $s\mapsto\Delta_k-s$. The exponential series converges in norm uniformly on $[0,\Delta]$ and
+may be integrated termwise; if $A$ is invertible, $A\Psi(\Delta)=\sum_{j\ge0}\Delta^{j+1}A^{j+1}/(j+1)!=
+e^{\Delta A}-I$. Finally $\int_{t_k}^{t_{k+1}}e^{-\rho t}c_k\,\dd t=e^{-\rho t_k}c_k(1-e^{-\rho\Delta_k})/\rho$
+with $e^{-\rho t_k}=\prod_{j<k}e^{-\rho\Delta_j}$, and the intervals cover $[0,\infty)$; the series
+converges absolutely since $c$ is bounded.
+\end{proof}
+
+\noindent The exact model $z_{k+1}=e^{\Delta_kA}z_k+\Psi(\Delta_k)Bu_k$ is a linear recurrent network with
+interval-dependent matrices, for a constant interval that of \cite[Propositions~3.38(c), 5.21]{FF}. For
+$E=\R^q$ and $E'=\R^{d-1}$ it is a recurrent network in the sense of Definition~\ref{def:flow:rnn} with
+inputs $(u_k,\Delta_k)\in\R^d$ and transition $(z,(u,\Delta))\mapsto e^{\Delta A}z+\Psi(\Delta)Bu$; the
+Bellman equation with the discount $\gamma_{\Delta_k}$ is that of the semi-Markov decision processes of
+Theorem~\ref{thm:walk:smdp}. Records of several nodes, each at its own rate, are brought to one index
+as follows.
+
+\begin{definition}[Multi-rate and synchronized records]\label{def:flow:sync}
+Let $V$ be a countable set of data-nodes with Polish data spaces $\Xc_v$.
+\begin{enumerate}
+\item[(a)] A \emph{multi-rate record} is a set $\mathcal R$ of marks $(v,\tau,\xi)$ with $v\in V$,
+$\tau\in\R$ and $\xi\in\Xc_v$, such that for every $v$ no two marks of $v$ have the same time and every
+bounded interval contains the times of only finitely many marks of $v$; a random multi-rate record is a
+marked point process with these properties.
+\item[(b)] For a strictly increasing grid $(g_i)_{i\in\N}$ of times, the \emph{synchronized record}
+of $\mathcal R$ on the grid is $X_{v,i}=\xi$ for the mark $(v,\tau,\xi)\in\mathcal R$ with the largest
+$\tau\le g_i$ \textup{(}sample and hold\textup{)}, defined for $i$ in the index set $I_v=\{i:\text{some
+mark of }v\text{ has }\tau\le g_i\}$.
+\item[(c)] For delays $(\delta_v)_{v\in V}$, the \emph{delayed record} is
+$\{(v,\tau+\delta_v,\xi):(v,\tau,\xi)\in\mathcal R\}$.
+\end{enumerate}
+\end{definition}
+
+\begin{remark}[Delays and synchronization]\label{rem:flow:delay}
+The largest time in (b) exists as the marks of $v$ in a bounded interval are finitely many. The
+synchronized record has the format of \cite[Definition~1.16]{FF}(iv), coordinates $X_{v,i}$ with index
+sets $I_v$, but its rows, observations of one evolving system, are in general neither independent nor
+identically distributed. Known delays are removed by the inverse shift, a bijection of records, so
+nothing is lost: this is the formal content of the time-delay sentence of \FP{} quoted above. Since the
+order automorphisms of $(\Z,\le)$ are the translations
+\cite[Proposition~2.43]{FF}, a time index is synchronized up to one translation, which an unknown delay
+leaves free; we state no estimator for it. In the terms of \FP, the movements of the oculary, of the
+landscape and of the activity are the dependence of a field $f(x,a,t)$ on the action, on time and on
+the state alone, the evolution in its entirety is the flow $(\varphi_{s,t})$ of
+Proposition~\ref{prop:flow:homeo}, and the histories are the inputs of the recurrent networks of
+Paragraph~\thesection.9.
+\end{remark}
+
+\Para{\thesection.7. The continuous-time limit and reported applications.} Under
+\cite[Assumption~5.40]{FF} (motion in a bounded Lipschitz current, a compact action set, bounded
+Lipschitz costs), the value function of the finite-horizon problem is the unique bounded uniformly
+continuous viscosity solution \cite[Definition~5.41]{FF} of the Hamilton--Jacobi--Bellman equation
+\cite[Theorem~5.42]{FF} \cite{CrandallLions1983,FlemingSoner2006}, and the values of the discrete
+Bellman scheme \cite[Definition~5.43]{FF}, with actions held for a time $h$, converge to it locally
+uniformly as $h\to0$ \cite[Proposition~5.44, Theorem~5.45]{FF} \cite{BarlesSouganidis1991}. The values
+converge as the step vanishes, whereas by
+Proposition~\ref{prop:flow:collapse}, in the discounted setting, the action gaps of the Q-function are of
+the order of the step; in the limit equation the action is selected by the maximization in the
+Hamiltonian, which involves $\nabla_xV$ and no Q-function. For the discrete-time linear quadratic
+regulator with positive definite cost matrices and the cost averaged over random initial states whose
+second-moment matrix is positive definite, \cite{Fazel2018lqr} prove that policy gradient methods on
+the feedback gain, started from a stabilizing gain, converge globally to the optimal gain, at rates
+depending on the smallest eigenvalue of that matrix, although the cost is not convex in the gain, and,
+under further hypotheses stated there, so do model-free versions with polynomial sample complexity. The
+items One to Four of \FP{} are linear recurrent networks \cite[Definition~5.20, Propositions~5.21,
+5.22]{FF}; Paragraph~\thesection.8 determines their memory. Deep reinforcement learning is reported
+for flow control \cite{Novati2020thesis}, the deep-sea mining vehicle \cite{Chen2024deepsea} and
+tokamak plasmas \cite{Degrave2022tokamak}; \cite{SansMuntadas2016,SansMuntadas2019} design
+path-planning approaches and guidance laws, not learned ones, that keep a landmark inside the limited
+field of view of an underactuated vehicle; physics-guided \cite{Robinson2022} and physics-informed
+\cite{Raissi2019} networks build the governing equations into the architecture or the loss. We report
+these works as described there, without their proofs; no result of this section depends on them.
+
+\Para{\thesection.8. The memory of linear recurrent networks.} \cite[Proposition~5.22]{FF} bounds the
+Jacobians $A^k$ of a linear recurrent network above and below by multiples of $k^{m-1}\mathrm{spr}(A)^k$,
+where $\mathrm{spr}(A)>0$ and $m$ is the largest size of a Jordan block for an eigenvalue of modulus
+$\mathrm{spr}(A)$. The input--output memory can decay faster than $\norm{A^k}$, but it cannot decay slowly.
+
+\begin{proposition}[Memory of a linear recurrent network]\label{prop:flow:memory}
+Let $A\in\C^{q\times q}$, $B\in\C^{q\times1}$, $C\in\C^{1\times q}$, and let $\mathcal K_k=CA^kB$
+\textup{(}$k\in\N_0$\textup{)} be the \emph{memory kernel} of the network $z_t=Az_{t-1}+Bx_t$,
+$y_t=Cz_t$, so that $y_t=\sum_{k=0}^{t-1}\mathcal K_kx_{t-k}$ if $z_0=0$. Let
+$\omega_1,\dots,\omega_r$ be the distinct nonzero eigenvalues of $A$, and $m_j$ the largest size of a
+Jordan block for $\omega_j$.
+\begin{enumerate}
+\item[(a)] There are polynomials $P_j$ of degree less than $m_j$ with $\mathcal
+K_k=\sum_{j\le r}P_j(k)\,\omega_j^k$ for all $k\ge q$.
+\item[(b)] If $\mathcal K_k\to0$, then $\omega_*=\max\{\abs{\omega_j}:P_j\ne0\}<1$ \textup{(}with
+$\max\emptyset=0$\textup{)}, and there is $c_*$ with $\abs{\mathcal K_k}\le c_*(1+k)^{m_*-1}\omega_*^k$
+for all $k\ge q$, where $m_*$ is the largest $m_j$ with $P_j\ne0$ and $\abs{\omega_j}=\omega_*$
+\textup{(}$m_*=1$ if $\omega_*=0$\textup{)}; thus, if $\mathrm{spr}(A)>0$, $\abs{\mathcal K_k}\le
+c\,k^{m-1}\mathrm{spr}(A)^k$ for some $c$ and all $k\ge q$, with the exponent
+$m=\max\{m_j:\abs{\omega_j}=\mathrm{spr}(A)\}$ of \cite[Proposition~5.22]{FF}.
+\item[(c)] If $\mathcal K^\star_k>0$, $\mathcal K^\star_k\to0$ and $(\mathcal K^\star_k)^{1/k}\to1$,
+for instance $\mathcal K^\star_k=(1+k)^{-\alpha}$ with $\alpha>0$, then
+$\limsup_k\abs{\mathcal K_k-\mathcal K^\star_k}/\mathcal K^\star_k\ge1$, whatever $q$, $A$, $B$ and
+$C$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) By \cite[Theorem~5.6]{FF}, $A=PJP^{-1}$ with $J$ block diagonal with Jordan blocks
+$\omega I+N$, $N$ nilpotent of the size $s$ of the block, so $\mathcal K_k=CPJ^kP^{-1}B$ is a linear
+combination of entries of powers of the blocks. By \cite[Proposition~5.14]{FF},
+$(\omega I+N)^k=\sum_{i<s}\binom ki\omega^{k-i}N^i$, and $\binom ki$ is a polynomial in $k$ of degree
+$i$; for $\omega\ne0$ the entries are $\omega^k$ times polynomials of degree less than $s$, and for
+$\omega=0$ the power vanishes for $k\ge s$, hence for $k\ge q$. Collect the terms of each $\omega_j$.
+(b) Suppose $\omega_*\ge1$. Let $\mathcal S=\{j:P_j\ne0,\ \abs{\omega_j}=\omega_*\}$, let $D$ be the
+largest degree of $P_j$, $j\in\mathcal S$, let $c_j$ be the coefficient of $k^D$ in $P_j$, not all
+zero, and $\omega_j=\omega_*e^{\mathrm i\theta_j}$ with distinct $\theta_j\in[0,2\pi)$. By (a),
+$\mathcal K_k=k^D\omega_*^k(s_k+o(1))$ with $s_k=\sum_{j\in\mathcal S}c_je^{\mathrm ik\theta_j}$, since
+the other terms are $O(k^{D-1}\omega_*^k)$ or $O(k^q\abs{\omega_j}^k)$ with $\abs{\omega_j}<\omega_*$.
+For $j\ne l$ in $\mathcal S$, $\abs{\sum_{k<K}e^{\mathrm ik(\theta_j-\theta_l)}}\le
+2/\abs{1-e^{\mathrm i(\theta_j-\theta_l)}}$, so $K^{-1}\sum_{k<K}\abs{s_k}^2\to
+\sum_{j\in\mathcal S}\abs{c_j}^2=:c_{\mathcal S}^2>0$. Hence $\abs{s_k}^2\ge
+c_{\mathcal S}^2/2$ for infinitely many $k$, and for the large ones among them
+$\abs{\mathcal K_k}\ge k^D\omega_*^k\,c_{\mathcal S}/2\ge c_{\mathcal S}/2$, contradicting
+$\mathcal K_k\to0$. The bound follows from (a): the terms with $\abs{\omega_j}=\omega_*$ are at most a
+constant times $(1+k)^{m_*-1}\omega_*^k$, and the other terms with $P_j\ne0$, at most a constant times
+$(1+k)^q\abs{\omega_j}^k$ with $\abs{\omega_j}<\omega_*$, are smaller by factors tending to $0$. For the
+last claim, $\omega_*\le\mathrm{spr}(A)$; in case of equality $m_*\le m$ and
+$(1+k)^{m_*-1}\le2^{m-1}k^{m-1}$, and otherwise $(1+k)^{m_*-1}\omega_*^k/(k^{m-1}\mathrm{spr}(A)^k)\to0$.
+(c) If $\mathcal K_k\to0$, then by (b) the $k$-th root of $c_*(1+k)^{m_*-1}\omega_*^k/\mathcal K^\star_k$
+tends to $\omega_*<1$, so $\mathcal K_k/\mathcal K^\star_k\to0$ and the ratio in (c) tends to $1$. If not,
+$\abs{\mathcal K_k}\ge\varepsilon>0$ for infinitely many $k$, and for these the ratio is at least
+$(\varepsilon-\mathcal K^\star_k)/\mathcal K^\star_k\to\infty$.
+\end{proof}
+
+\noindent Hence a linear recurrent network of finite dimension cannot follow a polynomially decaying
+memory at long lags, even in relative terms. In continuous time the kernels are combinations of
+$\tau^je^{\omega\tau}$ \cite[Remark~5.23(b)]{FF}; in \cite{Li2022approximation} the decay of the memory
+of the target governs the rates of approximation and the speed of gradient training (the curse of
+memory), and part (c) is an elementary discrete-time instance of the approximation side. Gradients
+through long lags vanish for the same reason \cite[Proposition~5.22]{FF}: long-term dependencies are
+hard to learn by gradient descent \cite{BengioSimardFrasconi1994}, and the long short-term memory
+\cite{HochreiterSchmidhuber1997} was designed to keep the error flow through its cells constant.
+
+\Para{\thesection.9. Recurrent networks, fading memory and finite precision.} We fix the recurrent
+networks of the following paragraphs; they are the recurrent networks of \cite[Definition~3.35]{FF}
+with Euclidean states, a constant initial map and a readout.
+
+\begin{definition}[Recurrent network]\label{def:flow:rnn}
+Let $U\subseteq\R^d$ \textup{(}inputs\textup{)}, $q\in\N$ and $\Theta\subseteq\R^{\Params}$. A
+\emph{recurrent network} with state space $Z\subseteq\R^q$ consists of transition maps
+$F_\theta\colon Z\times U\to Z$, readouts $G_\theta\colon Z\to\R^{d'}$ and an initial state $z_0\in Z$,
+for $\theta\in\Theta$; on inputs $(x_t)_{t\ge1}$ it computes $z_t=F_\theta(z_{t-1},x_t)$ and
+$y_t=G_\theta(z_t)$. It is \emph{linear} if $F_\theta(z,x)=Az+Bx$, and \emph{dense}, with an
+activation $\sigma$ applied coordinatewise, if $F_\theta(z,x)=\sigma(W_1z+W_2x+b)$ with recurrent and
+input weights $\theta=(W_1,W_2,b)\in\R^{q\times q}\times\R^{q\times d}\times\R^q$, so that $\Params=q^2+qd+q$.
+\end{definition}
+
+\begin{definition}[Fading memory]\label{def:flow:fading}
+Let $U\subset\R^d$ be compact and nonempty, and let $(w_k)_{k\ge0}$ be a \emph{weight sequence}:
+$w_0=1$, $w_k>0$ nonincreasing, $w_k\to0$. A \emph{history} is $x=(x_0,x_{-1},x_{-2},\dots)\in
+U^{\Z_{\le0}}$, $x_{-k}$ being the input $k$ steps ago, and $d_w(x,x')=\sup_{k\ge0}w_k\norm{x_{-k}-
+x'_{-k}}$. A \emph{fading-memory functional} is a $d_w$-continuous map $\Phi\colon U^{\Z_{\le0}}\to\R$.
+It induces the causal time-invariant operator $(\mathcal F_\Phi u)_t=\Phi((u_{t-k})_{k\ge0})$ on
+bi-infinite input sequences $u\in U^{\Z}$.
+\end{definition}
+
+\noindent The metric $d_w$ induces the product topology: $d_w(x^{(i)},x)\to0$ forces each coordinate
+to converge, as $w_k>0$; conversely, under coordinatewise convergence, for $\varepsilon>0$ choose $K$
+with $w_K\operatorname{diam}U<\varepsilon$, so that the coordinates $k\ge K$ contribute at most $\varepsilon$
+and the finitely many others tend to $0$. By Tychonoff's theorem $(U^{\Z_{\le0}},d_w)$ is a compact
+metric space, and every fading-memory functional is uniformly continuous.
+
+\begin{theorem}[Delay lines are universal for fading memory]\label{thm:flow:fading}
+Let $\Phi$ be a fading-memory functional and $\varepsilon>0$. There are $h\in\N$ and a ReLU network
+$\mathcal N\colon\R^{d(h+1)}\to\R$ with one hidden layer such that
+\[
+\sup_{x\in U^{\Z_{\le0}}}\abs{\Phi(x)-\mathcal N(x_0,x_{-1},\dots,x_{-h})}<\varepsilon .
+\]
+Consequently, the linear recurrent network with state $z_t\in\R^{d(h+1)}$, $z_t=A_hz_{t-1}+B_hu_t$,
+where $A_h$ shifts the $h+1$ blocks of $d$ coordinates down by one block and deletes the last, and
+$B_hu=(u,0,\dots,0)$, satisfies $z_t=(u_t,\dots,u_{t-h})$ and $\abs{(\mathcal F_\Phi
+u)_t-\mathcal N(z_t)}<\varepsilon$ for every $u\in U^{\Z}$ and every $t$; for inputs $(u_t)_{t\ge1}$ the
+same holds from $z_0=(u_\star,\dots,u_\star)$, with $u_t=u_\star\in U$ for $t\le0$.
+\end{theorem}
+
+\begin{proof}
+By uniform continuity there is $\delta>0$ with $\abs{\Phi(x)-\Phi(x')}<\varepsilon/2$ whenever
+$d_w(x,x')<\delta$; choose $h$ with $w_{h+1}\operatorname{diam}U<\delta$, and fix $u_\star\in U$. The
+padding map $T_h(v_0,\dots,v_h)=(v_0,\dots,v_h,u_\star,u_\star,\dots)$ from $U^{h+1}$ to
+$U^{\Z_{\le0}}$ satisfies $d_w(T_hv,T_hv')\le\max_k\norm{v_k-v'_k}$, as $w_k\le1$, and
+$d_w(x,T_h(x_0,\dots,x_{-h}))=\sup_{k>h}w_k\norm{x_{-k}-u_\star}\le w_{h+1}\operatorname{diam}U<\delta$.
+Thus $\phi=\Phi\circ T_h$ is continuous on the compact set $U^{h+1}\subset\R^{d(h+1)}$, and
+Theorem~\ref{thm:cross:universal} gives a one-hidden-layer ReLU network $\mathcal N$ with
+$s:=\sup_{U^{h+1}}\abs{\phi-\mathcal N}<\varepsilon/2$. By the triangle inequality,
+$\abs{\Phi(x)-\mathcal N(x_0,\dots,x_{-h})}<\varepsilon/2+s$ for every $x$, and $\varepsilon/2+s<\varepsilon$. The
+recursion gives $z_t=(u_t,\dots,u_{t-h})$ for bi-infinite inputs, and also for one-sided inputs from
+the padded initial state, and $(\mathcal F_\Phi u)_t=\Phi((u_{t-k})_{k\ge0})$.
+\end{proof}
+
+\noindent The delay line is the state history of length $h+1$ of \cite[Definition~3.35]{FF} up to the
+order of the blocks, and $A_h$ is nilpotent like the shift $N$ of \FP; no rate is claimed, as $h$
+depends on the modulus of continuity of $\Phi$ and on $w$. Approximation of fading-memory operators by
+finite Volterra series in continuous time is due to \cite{BoydChua1985}; echo state networks are universal uniform approximants
+of discrete-time fading-memory filters with uniformly bounded inputs \cite{GrigoryevaOrtega2018}; linear
+recurrent encoders obey the fading-memory bound of \cite[Proposition~3.38]{FF}.
+
+\begin{proposition}[Finite precision gives finite automata]\label{prop:flow:finitestate}
+Let $\Sigma$ be a finite alphabet, $Z$ a finite set, $F\colon Z\times\Sigma\to Z$, $z_0\in Z$ and
+$Z_{\mathrm{acc}}\subseteq Z$, and let the network accept a word $x_1\cdots x_t$ if $z_t\in
+Z_{\mathrm{acc}}$. Then the accepted language is recognized by the deterministic finite automaton
+$(Z,\Sigma,F,z_0,Z_{\mathrm{acc}})$, and it is not $\{0^k1^k:k\ge1\}$. This applies to every dense
+network whose states are rounded after each step to a finite set, such as fixed-point numbers of
+finitely many bits with saturation, however large $q$ is.
+\end{proposition}
+
+\begin{proof}
+The first assertion is the definition of a deterministic finite automaton. Write $z(w)$ for the state
+after the word $w$. Among $z(0^1),\dots,z(0^{\abs Z+1})$ two coincide, $z(0^i)=z(0^j)$ with $i<j$, and
+then $z(0^i1^i)=z(0^j1^i)$: the network accepts both words or neither, while only $0^i1^i$ belongs to
+the language. A rounded network is of this form, with $Z$ the finite set of representable states.
+\end{proof}
+
+\begin{theorem}[Turing completeness of rational recurrent networks {\cite{SiegelmannSontag1995}}]\label{thm:flow:turing}
+For every Turing machine there is a recurrent network in the sense of Definition~\ref{def:flow:rnn}
+with finitely many units, rational weights, the saturated-linear activation
+$\sigma(u)=\min\{1,\max\{0,u\}\}$ and states in $\Q^q$ of unbounded precision that simulates it. We do
+not reproduce the proof.
+\end{theorem}
+
+\noindent With real weights, such networks decide in polynomial time exactly the languages of the
+class P/poly \cite{SiegelmannSontag1994}. Transformers with hard attention and arbitrary-precision
+rational arithmetic are Turing complete as well \cite{PerezMarinkovicBarcelo2019,PerezBarceloMarinkovic2021}.
+Proposition~\ref{prop:flow:finitestate} and Theorem~\ref{thm:flow:turing} locate the computational
+power in the precision of the state, not in the number of units.
+
+\Para{\thesection.10. Learning recurrent networks online.} Back-propagation through time
+\cite[Proposition~3.39]{FF} \cite{BirdPolivoda2021} stores the trajectory and runs backwards; an
+observer that learns while it moves needs the gradient at the current time, and real-time recurrent
+learning \cite{Williams1989learning} carries the sensitivity of the state to the parameters forward.
+
+\Para{Real-time recurrent learning.} For the dense network of Definition~\ref{def:flow:rnn} with a
+differentiable activation, the algorithm updates the sensitivity $S_t=\partial z_t/\partial\theta$ together
+with the state and returns, at every time, the gradient of the loss $e_t(z_t)$ of that time.
+
+\begin{algorithm}[htbp]
+\caption{Real-time recurrent learning.}\label{alg:flow:rtrl}
+$S\leftarrow0\in\R^{q\times\Params}$\;
+\For{$t=1,\dots,T$}{
+$a\leftarrow W_1z_{t-1}+W_2x_t+b$\;
+$\Pi\leftarrow\diag(\sigma'(a))\,\partial_\theta(W_1z+W_2x_t+b)$ at $z=z_{t-1}$, the nonzero entries of
+the second factor being coordinates of $z_{t-1}$ or of $x_t$, or ones\;
+$S\leftarrow\diag(\sigma'(a))\,W_1S+\Pi$\;
+$z_t\leftarrow\sigma(a)$\;
+$g_t\leftarrow S^\top\nabla e_t(z_t)$\;
+}
+\KwRet{$(g_t)_{t\le T}$} $\square$
+\end{algorithm}
+
+\begin{proposition}[Real-time recurrent learning; guarantee of Algorithm~\ref{alg:flow:rtrl}]\label{prop:flow:rtrl}
+Let $\Theta\subseteq\R^{\Params}$ be open, $F\colon\R^q\times\R^d\times\Theta\to\R^q$ continuously
+differentiable, $z_0$ independent of $\theta$, $z_t=F(z_{t-1},x_t,\theta)$, and $e_t\colon\R^q\to\R$
+differentiable. Let $D_t=\partial_zF(z_{t-1},x_t,\theta)$, $\Pi_t=\partial_\theta F(z_{t-1},x_t,\theta)$
+and $S_t=\partial z_t/\partial\theta\in\R^{q\times\Params}$.
+\begin{enumerate}
+\item[(a)] $S_0=0$, $S_t=D_tS_{t-1}+\Pi_t$ and $\nabla_\theta e_t(z_t)=S_t^\top\nabla e_t(z_t)$; for the
+dense network, Algorithm~\ref{alg:flow:rtrl} returns $g_t=\nabla_\theta e_t(z_t)$ for every $t$.
+\item[(b)] For the dense network, one step costs at most $q^2\Params+q\Params+\Params+2q^2+qd$
+multiplications, besides $q$ evaluations of $\sigma$ and of $\sigma'$ and one of $\nabla e_t$, and the
+algorithm keeps $q\Params+q$ numbers; for $d\le q$, $\Params\le3q^2$, so the cost is $O(q^4)$ per
+step and the memory $O(q^3)$. Back-propagation through time computes
+$\nabla_\theta\sum_{t\le T}e_t(z_t)$ with $T(3q^2+2qd+q)$ multiplications, besides the same evaluations,
+storing $z_{0:T}$ and $\sigma'(a_{1:T})$, i.e.\ $(2T+1)q$ numbers; it is available only at time $T$.
+\item[(c)] Let $S^{(k)}_t=\sum_{s=\max\{1,t-k+1\}}^tD_t\cdots D_{s+1}\Pi_s$, the sensitivity truncated
+after $k$ steps, which truncated back-propagation through $k$ steps uses. If $\norm{D_t}\le\vartheta<1$
+and $\norm{\Pi_t}\le c_\theta$ for all $t$, then $\norm{S_t-S^{(k)}_t}\le c_\theta\vartheta^k/(1-\vartheta)$.
+For the dense network one may take $\vartheta=\sup\abs{\sigma'}\norm{W_1}$ and
+$c_\theta=\sup\abs{\sigma'}\sup_t(\norm{z_{t-1}}^2+\norm{x_t}^2+1)^{1/2}$ when these are finite.
+\item[(d)] If $W_1=\diag(w)$ and only $w\in\R^q$, $W_2$ and $b$ are trained, then row $i$ of $S_t$ vanishes
+outside the $d+2$ parameters of unit $i$, and the recursion costs $O(\Params)$ per step,
+$\Params=q(d+2)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) The chain rule applied to $z_t=F(z_{t-1},x_t,\theta)$ gives the recursion, $S_0=0$ because $z_0$
+does not depend on $\theta$, and the gradient formula. For the dense network
+$D_t=\diag(\sigma'(a_t))W_1$ and $\Pi_t$ is the matrix $\Pi$ of the algorithm, which thus computes the
+recursion. (b) The matrix $\diag(\sigma'(a_t))W_1$ costs $q^2$ multiplications and its product with $S$
+costs $q^2\Params$, $\Pi_t$ at most $\Params$, $S^\top\nabla e_t$ another $q\Params$, and $a_t$ costs
+$q^2+qd$. With $d\le q$,
+$\Params=q^2+qd+q\le3q^2$. For back-propagation through time, the forward pass costs $q^2+qd$ per
+step; backwards, with the adjoint $\bar z_t$ of $z_t$ and $\delta_t=\sigma'(a_t)\odot\bar z_t$ ($q$
+multiplications), the gradients $\delta_tz_{t-1}^\top$, $\delta_tx_t^\top$, $\delta_t$ with respect to
+$W_1$, $W_2$, $b$ cost $q^2+qd$, and $\bar z_{t-1}=\nabla e_{t-1}(z_{t-1})+W_1^\top\delta_t$ costs $q^2$; its
+correctness is Proposition~\ref{prop:found:autodiff} and \cite[Proposition~3.39]{FF}.
+(c) Unrolling (a), $S_t=\sum_{s=1}^tD_t\cdots D_{s+1}\Pi_s$, so for $t>k$
+$\norm{S_t-S^{(k)}_t}\le\sum_{s\le t-k}\vartheta^{t-s}c_\theta\le c_\theta\vartheta^k/(1-\vartheta)$, and
+the difference vanishes for $t\le k$. For the dense network, $\norm{D_t}\le\sup\abs{\sigma'}\norm{W_1}$,
+and a parameter perturbation $(\Delta W_1,\Delta W_2,\Delta b)$ is mapped by $\Pi_t$ to
+$\diag(\sigma'(a_t))(\Delta W_1z_{t-1}+\Delta W_2x_t+\Delta b)$, whose norm is at most
+$\sup\abs{\sigma'}(\norm{z_{t-1}}^2+\norm{x_t}^2+1)^{1/2}$ times the Euclidean norm of the perturbation, by
+the Cauchy--Schwarz inequality and $\norm{\Delta W_1z}\le\norm{\Delta W_1}_F\norm z$.
+(d) By induction on $t$, $z_{t,i}$ depends only on $w_i$, the row $(W_2)_{i\cdot}$ of $W_2$ and $b_i$,
+and $\partial z_{t,i}/\partial(w_i,(W_2)_{i\cdot},b_i)=\sigma'(a_{t,i})\big(w_i\,\partial
+z_{t-1,i}/\partial(w_i,(W_2)_{i\cdot},b_i)+(z_{t-1,i},x_t^\top,1)\big)$ costs $O(d)$ per unit.
+\end{proof}
+
+\noindent If the parameters are updated at every step, as in \cite{Williams1989learning}, the carried
+sensitivity refers to a mixture of past parameters and $g_t$ only approximates the gradient; we state
+no convergence guarantee for this online procedure. Part (d) is the structure exploited in
+\cite{Irie2024rtrl} for networks with element-wise recurrence, and \cite{Javed2023} obtain a cost linear
+in the number of parameters with columns learned in stages; we report these works as described there.
+
+\Para{\thesection.11. Acting on approximate beliefs.} A recurrent network that summarizes the history
+of a partially observed walker replaces the belief by an approximation. We bound the loss.
+
+\begin{proposition}[Acting on approximate beliefs]\label{prop:flow:approxbelief}
+Let $(\Sp,\Ac,\Ob,P,\ell,r,\gamma,\varrho)$ be a POMDP \cite[Definition~4.30]{FF} with $\Sp$, $\Ac$,
+$\Ob$ finite and $\abs r\le R$, with beliefs $b_t$ and the filter $\Xi$ \textup{(}written $\Theta$
+there\textup{)} of \cite[Proposition~4.31]{FF}, $\chi(o\mid b,a)=\sum_{s,s'}b(s)P(s'\mid s,a)\ell(o\mid s')$ and $\bar
+r(b,a)=\sum_sb(s)r(s,a)$. Let $V^*$ be the unique bounded function on the simplex $\Delta(\Sp)$ with
+$V^*(b)=\max_aQ^*(b,a)$, where $Q^*(b,a)=\bar r(b,a)+\gamma\sum_o\chi(o\mid b,a)V^*(\Xi(b,a,o))$, the
+sum being over $o$ with $\chi(o\mid b,a)>0$.
+\begin{enumerate}
+\item[(a)] $V^*$ and each $Q^*(\cdot,a)$ are convex and $R/(1-\gamma)$-Lipschitz for $\norm\cdot_1$.
+\item[(b)] Let $\hat b_t$ be functions of the histories $y_t$ with values in $\Delta(\Sp)$, let the policy
+$\pi$ choose $a_t\in\argmax_aQ^*(\hat b_t,a)$ with a fixed tie-break, and suppose that, under $\pi$,
+$\norm{\hat b_t-b_t}_1\le\varepsilon_t$ almost surely for all $t$. Then
+\[
+V^\pi_\ell(\varrho)\ge\E\,V^*(b_0)-\frac{2R}{1-\gamma}\sum_{t\ge0}\gamma^t\varepsilon_t ,
+\]
+and $V^\pi_\ell(\varrho)\ge\E\,V^*(b_0)-2R\varepsilon/(1-\gamma)^2$ if $\varepsilon_t\le\varepsilon$ for all $t$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Since $\sum_o\chi(o\mid b,a)=1$, the operator defined by the right-hand side is a $\gamma$-contraction
+of the bounded functions on $\Delta(\Sp)$ in the supremum norm, so $V^*$ exists, is unique,
+$\abs{V^*}\le R/(1-\gamma)$, and $V_n\to V^*$ uniformly for $V_0=0$, $V_{n+1}$ the operator applied to
+$V_n$. For a finite $\Gamma\subset\R^{\Sp}$ let $V_\Gamma(b)=\max_{\alpha\in\Gamma}\sum_sb(s)\alpha(s)$;
+if $\norm\alpha_\infty\le K$ on $\Gamma$, then $V_\Gamma$ is convex and $K$-Lipschitz for $\norm\cdot_1$.
+We show $V_n=V_{\Gamma_n}$ with $\norm\alpha_\infty\le R(1-\gamma^n)/(1-\gamma)$ on $\Gamma_n$, starting
+from $\Gamma_0=\{0\}$. By the formula of the filter, $\chi(o\mid b,a)\Xi(b,a,o)(s')=
+\ell(o\mid s')\sum_sP(s'\mid s,a)b(s)$, both sides vanishing if $\chi(o\mid b,a)=0$; hence
+\begin{multline*}
+\bar r(b,a)+\gamma\sum_o\chi(o\mid b,a)V_n(\Xi(b,a,o))\\
+=\max_{(\alpha_o)\in\Gamma_n^{\Ob}}\sum_sb(s)\Big(r(s,a)+\gamma\sum_{o,s'}P(s'\mid
+s,a)\ell(o\mid s')\alpha_o(s')\Big),
+\end{multline*}
+a maximum of linear functions whose coefficients are bounded by $R+\gamma R(1-\gamma^n)/(1-\gamma)=
+R(1-\gamma^{n+1})/(1-\gamma)$; the maximum over $a$ gives $\Gamma_{n+1}$. Uniform limits of convex
+$K$-Lipschitz functions are convex and $K$-Lipschitz, and the left-hand side, $Q_n(b,a)$, satisfies
+$\abs{Q_n-Q^*}\le\gamma\norm{V_n-V^*}_\infty$; this proves (a).
+(b) Let $K=R/(1-\gamma)$. By (a) and the choice of $a_t$, for every $a$,
+$Q^*(b_t,a_t)\ge Q^*(\hat b_t,a_t)-K\varepsilon_t\ge Q^*(\hat b_t,a)-K\varepsilon_t\ge
+Q^*(b_t,a)-2K\varepsilon_t$, so $Q^*(b_t,a_t)\ge V^*(b_t)-2K\varepsilon_t$. By
+\cite[Proposition~4.31]{FF}(i),(iii), given $(y_t,a_t)$ the observation $o_{t+1}$ equals $o$ with
+probability $\chi(o\mid b_t,a_t)$ and $b_{t+1}=\Xi(b_t,a_t,o_{t+1})$, so
+$Q^*(b_t,a_t)=\bar r(b_t,a_t)+\gamma\,\E[V^*(b_{t+1})\mid y_t,a_t]$. Multiplying
+$\bar r(b_t,a_t)\ge V^*(b_t)-\gamma\E[V^*(b_{t+1})\mid y_t,a_t]-2K\varepsilon_t$ by $\gamma^t$, taking
+expectations and summing over $t<N$ gives
+\[
+\E\sum_{t<N}\gamma^t\bar r(b_t,a_t)\ge\E\,V^*(b_0)-\gamma^N\E\,V^*(b_N)-2K\sum_{t<N}\gamma^t\varepsilon_t .
+\]
+As $N\to\infty$, $\gamma^N\abs{\E V^*(b_N)}\le\gamma^NK\to0$, and the left-hand side tends to
+$V^\pi_\ell(\varrho)$ by \cite[Proposition~4.31]{FF}(ii) and dominated convergence.
+\end{proof}
+
+\noindent The hypothesis is required almost surely and for all $t$: the errors of an approximate filter,
+such as a recurrent network trained to output beliefs, can accumulate along the history, and we do
+not claim that they remain controlled. By the reduction to the belief MDP \cite{Kaelbling1998},
+recalled after \cite[Proposition~4.31]{FF} and not used in the proof, $\E V^*(b_0)$ is the optimal
+value of the POMDP; the exact filter is the optimal recurrent encoder of \cite[Proposition~3.37]{FF},
+and \cite{Krishnamurthy2016} develops filtering and controlled sensing for POMDPs.
+
+\Para{\thesection.12. Information per unit of time.} The time step of observation also limits what an
+observer can learn about its environment.
+
+\begin{corollary}[Identification time at time step $\Delta t$]\label{cor:flow:rate}
+Let the finite class $\mathcal M$ of environments, its uniform prior, its separation and the capacity
+$C_{\mathrm{cap}}>0$ of one observation be as in Proposition~\ref{prop:omni:fano}, and let the
+observations be made at the times $k\Delta t$, $k\in\N$. If the environment is identified in the sense of that
+proposition by the time $\mathfrak t$ with probability at least $1-\delta$, then
+$\mathfrak t\ge\Delta t\,((1-\delta)\ln\abs{\mathcal M}-\ln2)/C_{\mathrm{cap}}$. For Gaussian lenses with signal power at most $E_0$ and noise level $\varsigma/\sqrt{\Delta t}$, as for
+white noise averaged over the interval, this reads $\mathfrak t\ge2\varsigma^2((1-\delta)\ln\abs{\mathcal
+M}-\ln2)/E_0$, whatever $\Delta t$.
+\end{corollary}
+
+\begin{proof}
+By the time $\mathfrak t$, the $T=\lfloor\mathfrak t/\Delta t\rfloor\le\mathfrak t/\Delta t$
+observations at the times $k\Delta t\le\mathfrak t$ have been made, and
+Proposition~\ref{prop:omni:fano}(b) gives $T\ge((1-\delta)\ln\abs{\mathcal M}-\ln2)/C_{\mathrm{cap}}$. In
+the Gaussian case, part (c) gives $C_{\mathrm{cap}}\le E_0\Delta t/(2\varsigma^2)$, and the bound is
+trivial if $(1-\delta)\ln\abs{\mathcal M}\le\ln2$. With a further observation at time $0$, the same
+argument gives both bounds with $\mathfrak t+\Delta t$ in place of $\mathfrak t$.
+\end{proof}
+
+\Para{Contribution to the OAGSI plan.} For the world models of route E, residual networks converge to
+neural differential equations uniformly in the parameters (Proposition~\ref{prop:flow:resnetode}),
+Algorithm~\ref{alg:flow:adjoint} gives the exact gradient of the discretized model
+(Proposition~\ref{prop:flow:discadjoint}) and the adjoint equation that of the continuous one
+(Proposition~\ref{prop:flow:adjoint}), Proposition~\ref{prop:flow:cnf} transports densities, and Proposition~\ref{prop:flow:homeo} limits what a
+model without augmentation represents. For the sequence models of route D,
+Theorems~\ref{thm:flow:fading} and \ref{thm:flow:turing} and Proposition~\ref{prop:flow:finitestate}
+delimit what a recurrent policy computes, Propositions~\ref{prop:flow:memory} and \ref{prop:flow:rtrl}
+quantify its memory and its online gradients, and Proposition~\ref{prop:flow:approxbelief} bounds the loss
+of acting on its beliefs. For value-based deep reinforcement learning in every route, by
+Proposition~\ref{prop:flow:collapse} and Corollary~\ref{cor:flow:advantage} a refined time step requires
+scaled advantages (Algorithm~\ref{alg:flow:advantage}). For the Bayesian agents of route A and the
+information-directed exploration of route C, one observation carries at most $C_{\mathrm{cap}}$ nats
+(Proposition~\ref{prop:omni:fano}), so observing at step $\Delta t$ yields at most
+$C_{\mathrm{cap}}/\Delta t$ nats per unit of time, and by Corollary~\ref{cor:flow:rate} a finer step does
+not lower the bound on the identification time when the capacity per observation shrinks in proportion. None of these statements solves the general OAGSI problem; each is a component with
+explicit hypotheses.
+
+\Para{Variation over the count of data-nodes and high dimensionality.}
+(i) (R1) For a fixed count $n$, independent linear node dynamics combine by Kronecker sums
+\cite[Proposition~5.30]{FF}, and $n$ independent walks on a complete symmetric digraph mix in total
+variation, with a cutoff, at a time logarithmic in $n$ \cite[Theorem~5.31]{FF}. In this section $n$ enters only through the joint state space
+$\Xc=\bigoplus_{v\le n}\Xc_v$, and the constants of Propositions~\ref{prop:flow:resnetode},
+\ref{prop:flow:collapse} and \ref{prop:flow:irregular} are those of the joint field.
+(ii) (R2), (R3) [R] With the maximum of the node norms on $\Xc$, a joint field whose node components are
+bounded by $F_{\max}$ (by $M$) and $L_f$-Lipschitz ($L_x$-Lipschitz in $x$ and $L_t$-Lipschitz in $t$)
+for this norm is bounded and Lipschitz with the same constants. If moreover the joint reward is bounded
+by $R_{\max}$ and $L_r$-Lipschitz for this norm, and these constants do not depend on $n$, the bounds
+of Propositions~\ref{prop:flow:resnetode} and \ref{prop:flow:collapse} hold for every $n$ with the same
+constants, and for a random count conditionally on it.
+(iii) (R4), (R5) For $n$ coupled neural differential equations $\dot x_i=\frac1n\sum_jb(x_i,x_j)$
+with $b$ bounded and Lipschitz and independent identically distributed initial values, the mean-square
+distance to independent limit trajectories up to the time $T$ is at most $C(T)/n$
+\cite[Theorem~7.34]{FF}, in the noise-free case of its assumption (regime (R5)(b); Section~\ref{sec:sets} continues it); a continuum of nodes
+is \cite[Proposition~5.28]{FF} (R5)(c). For a growing count (R4), Definition~\ref{def:flow:sync} admits
+nodes whose first mark is late through the index sets $I_v$; we state no learning guarantee in this
+regime.
+(iv) (D1) The constants of Propositions~\ref{prop:flow:resnetode} and \ref{prop:flow:collapse} do not
+depend on $d$, and the bound $\varepsilon_m$ of \eqref{eq:flow:euler} is $c/m$ in the number $m$ of
+blocks, to which the depth $\Depth$ is proportional, with $c$ independent of $m$, $d$ and, under common
+constants, of $\theta$; the exact divergence of Proposition~\ref{prop:flow:cnf} costs $d$ Jacobian--vector
+products and the estimator of Lemma~\ref{lem:flow:hutchinson} one; the delay line of
+Theorem~\ref{thm:flow:fading} has dimension $d(h+1)$, and real-time recurrent learning costs $O(q^4)$
+per step in the state dimension (Proposition~\ref{prop:flow:rtrl}).
+(v) (D2) The variance of the trace estimator is at most $2\norm{\partial_xf}_F^2$
+(Lemma~\ref{lem:flow:hutchinson}), that is, $2\operatorname{srank}(\partial_xf)\norm{\partial_xf}^2$ if
+$\partial_xf\ne0$, where the stable rank $\operatorname{srank}(A)=\norm A_F^2/\norm A^2\le\rank A\le d$
+serves as the effective dimension. The deep backward stochastic differential equation method \cite{Han2018} is
+reported for semilinear parabolic equations in hundreds of dimensions, and, under their hypotheses on the initial data, \cite{Hutzenthaler2020} and
+\cite{Grohs2023} prove that deep networks approximate the solutions of semilinear heat equations with
+gradient-independent nonlinearities and of Black--Scholes equations, respectively, with a number of
+parameters growing at most polynomially in the dimension and in the reciprocal accuracy, the first proof
+resting on full-history recursive multilevel Picard approximations; physics-informed networks
+\cite{Raissi2019} address the same regime. We report these results.
+(vi) (D3) [P] Propositions~\ref{prop:flow:resnetode}, \ref{prop:flow:collapse} and
+\ref{prop:flow:irregular} and Corollary~\ref{cor:flow:advantage} are proved in Banach spaces, with
+dimension-free constants. Lemma~\ref{lem:flow:variational}, Propositions~\ref{prop:flow:homeo},
+\ref{prop:flow:adjoint}, \ref{prop:flow:discadjoint}, \ref{prop:flow:cnf}, \ref{prop:flow:memory},
+\ref{prop:flow:rtrl}, \ref{prop:flow:approxbelief} and Theorem~\ref{thm:flow:fading} are
+finite-dimensional and apply in regime (D3) after a reduction to finitely many coordinates, whose error
+we do not bound.

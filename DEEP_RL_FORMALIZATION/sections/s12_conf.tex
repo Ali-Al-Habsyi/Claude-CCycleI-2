@@ -1,0 +1,1119 @@
+% =====================================================================
+%  Section 12 (tag conf): calibration, construction and the configuror.
+% =====================================================================
+\providecommand{\confrad}{\operatorname{rad}}
+\providecommand{\confPart}{\operatorname{Part}}
+\providecommand{\confmpl}{\mathrm{mpl}}
+\providecommand{\confcon}{\mathrm{con}}
+\providecommand{\confin}{\mathrm{in}}
+
+\PartTitle{CALIBRATION, CONSTRUCTION AND THE CONFIGUROR}{BILEVEL LEARNING, ARCHITECTURE SEARCH AND THE PRELIMINARY ALGORITHMS IN DEEP FORM}\label{sec:conf}
+
+\Para{Correspondence with \FP.} \FP{} proposes that the networks of its architecture be built and tuned
+by deep reinforcement learning. Its central structural claim is that \emph{``Convolutional Neural Network
+construction by Deep Reinforcement Learning and Chip-placement by Deep Reinforcement Learning are
+one-to-one translatable''}~\cite[p.~1]{FP}, repeated for \emph{``two-dimensional convolutional
+neural-network construction and chip placement with Deep Reinforcement Learning''}~\cite[p.~1]{FP};
+it adds that \emph{``AlphaFold can be AlphaChip-assembled, given the present elements in
+AlphaFold''}~\cite[p.~1]{FP} and that \emph{``AlphaTensor and AlphaDev serve as constructors, and both
+have indeed been written in the framework of Deep Reinforcement Learning''}~\cite[p.~1]{FP}. The
+blueprint of \cite[p.~2]{FP} contains the calibrators \emph{``Learner-calibration DRL''}~\cite[p.~2]{FP}
+and \emph{``Walker-calibration DRL''}~\cite[p.~2]{FP} and the scoper of the parametrization, and its legend,
+quoted in Section~\ref{sec:found}, lets AlphaChip network-construction define the links between them.
+The \emph{``First Algorithmic Set-up; First expression in terms of popular notions''}~\cite[p.~3]{FP}
+demands that \emph{``Implementation follows from a specification of all the attributes adhering to a
+DRL-agent that performs network-construction. Demonstration follows from AlphaChip.''}~\cite[p.~3]{FP},
+holds the \emph{``Network assembly procedure possible by Chip-placement DRL if distances are defined via
+setting specificity''}~\cite[p.~3]{FP}, and names a \emph{``Difficult example is AlphaFold assembled by
+AlphaChip''}~\cite[p.~3]{FP}; the staged Conv3D assembly of the same set-up is quoted in
+Section~\ref{sec:dims}. The \emph{``First Preliminary Algorithm''}~\cite[p.~6]{FP} and the \emph{``Second Preliminary
+Algorithm''}~\cite[p.~6]{FP} learn an environment and a navigator and then \emph{``Re-define $\{s^2,a^2,r^2\}$
+and vary over loss-configuration''}~\cite[p.~6]{FP}; the third is a \emph{``Reinforcement Learning
+Configuror with state-space ($s^3$, $a^3$, loss-configuration($r$)), first lower-order reinforcement learner
+hyperparameters, first lower-order reinforcement learner action space)''}~\cite[p.~6]{FP}, and
+\emph{``One such a first lower-order learner by reinforcement is [NavigatorDRL]''}~\cite[p.~6]{FP}. On
+p.~7 \emph{``The architecture of the vision CNN-Encoder constructor is a derivative of AlphaChip Policy
+Network Architecture''}~\cite[p.~7]{FP}, and the text continues: \emph{``One might inquire into the nature
+of such a constructor, and one constructor of the greatest simplicity may be formulated as
+follows''}~\cite[p.~7]{FP}, namely \emph{``An alternative to AlphaChip, of the greatest simplicity:
+CNN-Encoder construction by greedy feature-identifier selection''}~\cite[p.~7]{FP}. Then \emph{``A
+brute-force approach such as taken in the above algorithm can however come with excessive computational
+cost''}~\cite[p.~8]{FP}, and \emph{``One other approach lies in a setting of constructing the Conv2D network
+by Chip Placement by Deep Reinforcement Learning, see AlphaChip''}~\cite[p.~8]{FP}, the method of
+\emph{``Chip Placement with Deep Reinforcement Learning''}~\cite[p.~31]{FP}. Pages 8--9 add that
+\emph{``The RL-lens-sharpener-route of conceptualization is one framework through which to implement
+conceptualization and tweaking its specificity may give improvement, or a translation of another
+implementation''}~\cite[pp.~8--9]{FP}, that \emph{``Lens construction occurs by layer-after-layer assembly of
+a convolutional neural network according to a trained reinforcement learning agent that steers the type and
+specification and depth of each layer in the network''}~\cite[p.~9]{FP}, that \emph{``Surely might every
+network be constructed according to a learner's dictation''}~\cite[p.~9]{FP}, and ask \emph{``How else might
+an optimal lens be chosen?''}~\cite[p.~9]{FP}. The legends of Architectures 1 and 2 (\emph{``First
+Architectural Design Detail: First Architecture 1: Legend over hyperparameters''}~\cite[p.~12]{FP}) prescribe
+to \emph{``Test architectures by deployment, i.e.\ grade constructions by simulation''}~\cite[p.~12]{FP},
+and p.~20 states the principle \emph{``Mathematics $\Longleftrightarrow$ Construction. The rest
+follows.''}~\cite[p.~20]{FP}.
+
+We build on Section~10 of \FF, whose results are cited where they are used: configured learning problems,
+groupings, existence, selection and scoping (\cite[Definition~10.1, Example~10.2, Lemma~10.3, Theorem~10.4,
+Proposition~10.6, Corollary~10.7]{FF}); configured navigators and the configuror (\cite[Definitions~10.9
+and~10.12]{FF}); specifications, the construction MDP and its Bellman recursion, brute force, adaptive search,
+distances and decision trees (\cite[Definitions~10.15, 10.17, 10.22 and~10.24, Propositions~10.18, 10.19, 10.20
+and~10.26]{FF}); greedy feature-identifier selection (\cite[Theorems~10.30 and~10.32]{FF}); and natural
+gradients, clipping, offline coverage and the formal Preliminary Algorithms (\cite[Definitions~10.40
+and~10.42, Propositions~10.43, 10.45 and~10.46]{FF}). New
+here are: the approximate translation of policies between decision problems
+(Proposition~\ref{prop:conf:transfer}); the symmetries of parametrizations and the size of the space of
+node assignments (Propositions~\ref{prop:conf:symm}, \ref{prop:conf:groupings} and~\ref{prop:conf:weightsym});
+the masked placement problem, in which construction and chip placement are exactly isomorphic
+(Theorem~\ref{thm:conf:placement}), with a construction algorithm and its guarantee; the tensor game
+of the constructors of \FP{} (Proposition~\ref{prop:conf:tensorgame}); hypergradients
+(Proposition~\ref{prop:conf:hypergrad}); successive elimination and random search over configurations
+(Theorem~\ref{thm:conf:se}, Proposition~\ref{prop:conf:random}); and the three Preliminary Algorithms in
+deep form, each step replaced by one with a guarantee (Corollary~\ref{cor:conf:prelim} and
+Algorithms~\ref{alg:conf:prelimI}--\ref{alg:conf:prelimIII}).
+
+\Para{\thesection.1. Configured deep-learning problems.} \FP{} speaks of configuration in general terms:
+\emph{``Machines can assume many forms, and the configuration of hardware owes its origin to a sound
+architectural blueprint''}~\cite[p.~20]{FP}, \emph{``The utility of physical substance is dictated by known
+interaction between components, and there are many configuration that an assembly of components can
+assume''}~\cite[p.~20]{FP}, \emph{``Easily seen, trivial, configuration are deducible from plain
+inspection''}~\cite[p.~20]{FP}, \emph{``one can distinguish over levels of `difficulty' through which a
+configuration is brought to rise''}~\cite[p.~20]{FP}, and \emph{``Mathematics lays bear the essence of
+configural architecture, the realization of which can be virtual of physical''}~\cite[p.~20]{FP}. The levels of difficulty are read as description lengths in
+\cite[Remark~10.8]{FF}. For networks, the configuration comprises the encoders, their assignment to the
+data-nodes and the hyperparameters; \FP's \emph{``First Speculative Avenues of Pursuit II, One: Network
+Design Initialization''}~\cite[p.~14]{FP} is the choice of an initial configuration.
+
+\begin{definition}[Configured deep-learning problem; sequential assignment; calibrator]\label{def:conf:assign}
+Let $V$ be a finite set of data-nodes, $n=\abs V$, let $\mathbb A\subseteq\mathbb A_m$ be a library of
+$K\in\N$ encoder specifications (\cite[Definition~10.15]{FF}), and let $\mathcal H$ be a separable
+metrizable space of hyperparameters: step sizes, widths, depths, discount factors and
+loss-configurations, as in \cite[Example~10.2]{FF}.
+\begin{enumerate}
+\item[(a)] A \emph{configured deep-learning problem} is a configured learning problem
+$(\mathcal C,\Theta,\Lambda,G)$ (\cite[Definition~10.1]{FF}) whose configurations are triples
+$c=(\mathfrak p,\alpha,h)$ of a \emph{grouping} $\mathfrak p\in\confPart(V)$ (the nodes of a block share one
+encoder), an \emph{assignment} $\alpha\colon\mathfrak p\to\mathbb A$ of an encoder specification to every
+block, and hyperparameters $h\in\mathcal H$. Here $\Lambda(c,\cdot)$ is the law of the trained parameters
+(weights of the encoders and heads, policies) under $c$, $G(c,\theta)$ is the outer criterion (for
+instance a normalized score of the trained networks on held-out data or in simulation), and
+$J(c)=\int_\Theta G(c,\theta)\,\Lambda(c,\dd\theta)$ is the outer objective.
+\item[(b)] Let $\mathsf X_1,\dots,\mathsf X_m$ be finite sets, let $\mathsf M$ assign to every
+$(x_1,\dots,x_j)\in\mathsf X_1\times\dots\times\mathsf X_j$, $0\le j\le m$, an \emph{admissible set}
+$\mathsf M(x_1,\dots,x_j)\subseteq\mathsf X_{j+1}$, with $\mathsf M(x_1,\dots,x_m):=\varnothing$ and
+$\mathsf M(\varnothing)\ne\varnothing$, and call $(x_1,\dots,x_j)$ \emph{admissible} if $x_i\in\mathsf
+M(x_1,\dots,x_{i-1})$ for $i\le j$. The \emph{sequential-assignment problem} with terminal evaluation $R$
+is the deterministic episodic problem with terminal reward of \cite[Definition~10.24]{FF} whose states are
+the admissible tuples, whose initial state is the empty tuple, whose actions at $x=(x_1,\dots,x_j)$ are the
+elements of $\mathsf M(x)$, whose motion appends the chosen element, and whose terminal states, those with
+$\mathsf M(x)=\varnothing$, carry the reward $R(x)$. Chip placement assigns cells to macros, encoder
+construction assigns letters of the specification alphabet, or $\mathsf{stop}$, to the depths, and
+configuration assigns encoders to the blocks of a grouping.
+\item[(c)] A \emph{calibrator} is a learner (Definition~\ref{def:found:learner}) whose data are
+evaluations $(c_i,G_i)$, where $G_i$ is distributed as $G(c_i,\theta)$ with $\theta\sim\Lambda(c_i,\cdot)$, and
+whose outputs are configurations. The configuror of \cite[Definition~10.12]{FF} is the calibrator that
+moves through a finite $\mathcal C$ by configuration moves and is rewarded by $J(c')-J(c)$; a tower stacks
+calibrators, the configurations of each level being the learners of the level below.
+\end{enumerate}
+\end{definition}
+
+The tuples of (b) are reached by exactly one history, the history being the tuple itself, so a
+sequential-assignment problem is tree-like in the sense of \cite[Definition~10.24]{FF}, and it reaches a
+terminal state within $m$ steps. The calibrators of the blueprint act on the calibration variable that
+\emph{``Under Algorithm 3, value for variable in calibration is set under oculary's initial position, e.g., or
+is searched by orientation, and choice of oculary influences output algorithm 1''}~\cite[p.~4]{FP}, on the
+lenses, since \emph{``In the current implement, the lens sharpness is adjusted by a learner that has learned or
+is learning the optimal adjustment of lenses''}~\cite[p.~9]{FP}, and online, as in the \emph{``Continuous
+lens-re-adjustment over visor movements''}~\cite[p.~15]{FP}. The outer criterion is computed by
+simulation when constructions are graded by deployment, as \FP{} prescribes above; its iteration,
+\emph{``New objectives and devices following from old construction of old devices''}~\cite[p.~13]{FP}
+and \emph{``Improve machines if improvement found by abnormality in Engine capacity or monitored results or
+new inspiration''}~\cite[p.~15]{FP}, is the configuror, whose return telescopes to $J(c_{\Hor})-J(c_0)$
+(\cite[Proposition~10.13]{FF}); configuration and navigation together form a single MDP on the product of
+the configuration set with the state space, in which adaptive configuration does at least as well as frozen
+configuration (\cite[Proposition~10.14]{FF}). The configuror component that \cite[p.~8]{FP} adds to
+$\CrossDL$ (quoted in Section~\ref{sec:found}) is a calibrator of level $1$ in this sense. The objectives
+themselves, such as \emph{``Directions Learner achieves performance objectives deducible from heuristic
+visual''}~\cite[p.~13]{FP}, enter through $G$, as does the configuration of a device by the specification of
+its objective (\cite[p.~5]{FP}, quoted in Section~\ref{sec:found}). Optimal configurations exist when $\mathcal C$ is compact, $\Lambda$ weakly continuous
+and $G$ upper semicontinuous (\cite[Theorem~10.4]{FF}; the hypotheses are discussed in
+\cite[Remark~10.5]{FF}); on finite sets they are selected by repeated evaluation
+(\cite[Proposition~10.6]{FF}), and nested scopes are compared by an oracle inequality
+(\cite[Corollary~10.7]{FF}). The outer criterion must be fixed independently of the training reward of the
+navigator: otherwise the search over loss-configurations is degenerate (\cite[Definition~10.9,
+Proposition~10.10, Remark~10.11]{FF}).
+
+\Para{\thesection.2. Approximate translation between decision problems.} Exact isomorphisms of
+deterministic episodic problems carry choice maps to choice maps with equal returns
+(\cite[Proposition~10.26]{FF}). We quantify how much of this survives when rewards and transitions agree only
+approximately. In the following, a finite MDP is a tuple $\mathfrak M=(\Sp,(\Ac(s))_{s\in\Sp},P,r,\gamma)$ of
+a finite state set, nonempty finite \emph{admissible action sets} $\Ac(s)$, transition laws
+$P(\cdot\mid s,a)$ on $\Sp$ for $a\in\Ac(s)$, expected rewards $r(s,a)\in[0,1]$ and a discount factor
+$\gamma\in(0,1)$; a stationary policy assigns to every $s$ a law $\pi(\cdot\mid s)$ on $\Ac(s)$, its value is
+$V^\pi(s)=\E^\pi_s\sum_{t\ge0}\gamma^tr(s_t,a_t)\in[0,(1-\gamma)^{-1}]$, and $V^*(s)$ is the supremum of the
+values of all, possibly history-dependent, policies. Letting every inadmissible action act as a fixed
+admissible one, as in \cite[Definition~10.24]{FF}, \cite[Theorem~4.3]{FF} shows that $V^*$ is attained by a
+stationary deterministic policy. For a bijection $\phi$, $\phi_\#\nu=\nu\circ\phi^{-1}$ is the image law.
+
+\begin{proposition}[Approximate translation of policies]\label{prop:conf:transfer}
+\textup{(a)} Let $\mathfrak M_1$ and $\mathfrak M_2$, where $\mathfrak M_i=(\Sp_i,(\Ac_i(s))_s,P_i,r_i,\gamma)$,
+be finite MDPs, let $\phi\colon\Sp_1\to\Sp_2$ be a bijection, and for every $s\in\Sp_1$ let
+$\psi_s\colon\Ac_1(s)\to\Ac_2(\phi(s))$ be a bijection, such that
+\begin{equation}\label{eq:conf:transferhyp}
+\abs{r_1(s,a)-r_2(\phi(s),\psi_s(a))}\le\varepsilon_r,\qquad
+\TV\big(\phi_\#P_1(\cdot\mid s,a),P_2(\cdot\mid\phi(s),\psi_s(a))\big)\le\varepsilon_P
+\end{equation}
+for all $s$ and $a\in\Ac_1(s)$. For a stationary policy $\pi_1$ of $\mathfrak M_1$ let its \emph{transport}
+be the stationary policy $\pi_2$ of $\mathfrak M_2$ with $\pi_2(\psi_s(a)\mid\phi(s))=\pi_1(a\mid s)$; every
+stationary policy of $\mathfrak M_2$ is the transport of exactly one stationary policy of $\mathfrak M_1$,
+its \emph{pull-back}. Put $\varepsilon_V:=\varepsilon_r/(1-\gamma)+\gamma\varepsilon_P/(1-\gamma)^2$. Then
+\begin{equation}\label{eq:conf:transfer}
+\sup_{s\in\Sp_1}\abs{V^{\pi_1}_1(s)-V^{\pi_2}_2(\phi(s))}\le\varepsilon_V,
+\end{equation}
+and the pull-back $\bar\pi_1$ of an optimal stationary policy of $\mathfrak M_2$ satisfies
+$V^*_1(s)-V^{\bar\pi_1}_1(s)\le2\varepsilon_V$ for every $s\in\Sp_1$. For $\varepsilon_r=\varepsilon_P=0$ transport
+preserves values and optimality.
+\textup{(b)} Let $\mathfrak D,\mathfrak D'$ be deterministic episodic problems with terminal reward and
+$\varphi\colon\mathcal T(\mathfrak D)\to\mathcal T(\mathfrak D')$ a bijection of their decision trees that
+preserves the root and the parent relation, with $\abs{R(s(h))-R'(s(\varphi(h)))}\le\varepsilon_R$ for every
+leaf $h$. Then the returns of every choice map $\chi$ of $\mathfrak D$ and of its image
+$\varphi\circ\chi\circ\varphi^{-1}$ differ by at most $\varepsilon_R$, and the image under $\varphi^{-1}$ of
+an optimal choice map of $\mathfrak D'$ is $2\varepsilon_R$-optimal in $\mathfrak D$.
+\end{proposition}
+
+\begin{proof}
+(a) Transport is a bijection between the stationary policies, since $\phi$ and every $\psi_s$ are
+bijections. Write $u(s):=V^{\pi_1}_1(s)-V^{\pi_2}_2(\phi(s))$ and $\bar u:=\max_s\abs{u(s)}$. By the Bellman
+equations of the two stationary policies (\cite[Theorem~4.3]{FF}) and the substitution $b=\psi_s(a)$ in the
+sum over $\Ac_2(\phi(s))$,
+\begin{multline*}
+u(s)=\sum_{a\in\Ac_1(s)}\pi_1(a\mid s)\Big[r_1(s,a)-r_2(\phi(s),\psi_s(a))\\
++\gamma\Big(\sum_{s'}P_1(s'\mid s,a)V^{\pi_1}_1(s')-\sum_{y}P_2(y\mid\phi(s),\psi_s(a))V^{\pi_2}_2(y)\Big)\Big].
+\end{multline*}
+The difference of the two sums in parentheses is
+$\sum_{s'}P_1(s'\mid s,a)u(s')+\big(\int V^{\pi_2}_2\,\dd\,\phi_\#P_1(\cdot\mid s,a)-\int
+V^{\pi_2}_2\,\dd P_2(\cdot\mid\phi(s),\psi_s(a))\big)$. For laws $\nu_1,\nu_2$ on a finite set and $f$ with values in
+$[0,M]$ we have $\int f\,\dd\nu_1-\int f\,\dd\nu_2\le\sum_{x:\nu_1(x)>\nu_2(x)}f(x)(\nu_1(x)-\nu_2(x))\le M\,\TV(\nu_1,\nu_2)$,
+and symmetrically; as $V^{\pi_2}_2$ takes values in $[0,(1-\gamma)^{-1}]$, the second term is at most
+$\varepsilon_P/(1-\gamma)$ in absolute value. Hence $\abs{u(s)}\le\varepsilon_r+\gamma\bar u+\gamma\varepsilon_P/(1-\gamma)$
+for every $s$, so $(1-\gamma)\bar u\le\varepsilon_r+\gamma\varepsilon_P/(1-\gamma)$, which is
+\eqref{eq:conf:transfer}. Let $\pi^*_1$ be an optimal stationary policy of $\mathfrak M_1$, $\tilde\pi_2$ its
+transport, $\pi^*_2$ an optimal stationary policy of $\mathfrak M_2$ and $\bar\pi_1$ its pull-back. By
+\eqref{eq:conf:transfer} applied twice and the optimality of $\pi^*_2$,
+$V^*_1(s)=V^{\pi^*_1}_1(s)\le V^{\tilde\pi_2}_2(\phi(s))+\varepsilon_V\le V^{\pi^*_2}_2(\phi(s))+\varepsilon_V\le
+V^{\bar\pi_1}_1(s)+2\varepsilon_V$.
+(b) By \cite[Proposition~10.26(a)]{FF}, the return of a choice map is the label of the leaf ending the path
+that it chooses from the root. The map $\varphi$ carries the children of $h$ onto those of $\varphi(h)$, so
+$\varphi\circ\chi\circ\varphi^{-1}$ is a choice map whose path is the image of the path of $\chi$, and the
+two leaf labels differ by at most $\varepsilon_R$. If $\chi'$ is optimal for $\mathfrak D'$ and $\chi^*$
+for $\mathfrak D$, the image $\chi$ of $\chi'$ under $\varphi^{-1}$ has return at least
+$\mathrm{ret}'(\chi')-\varepsilon_R\ge\mathrm{ret}'(\varphi\circ\chi^*\circ\varphi^{-1})-\varepsilon_R
+\ge\mathrm{ret}(\chi^*)-2\varepsilon_R$.
+\end{proof}
+
+With $\phi$ and the $\psi_s$ the identities and $\varepsilon_r=0$, \eqref{eq:conf:transfer} is the bound
+$\gamma\varepsilon_P/(1-\gamma)^2$ for a simulated mirage (Proposition~\ref{prop:arch:mirage}); in this form
+Proposition~\ref{prop:conf:transfer} is used in Corollary~\ref{cor:conf:prelim}. Both terms of $\varepsilon_V$ are of
+the right order. If each $\Sp_i$ is a single state with one action, $r_1\equiv\varepsilon_r$ and $r_2\equiv0$,
+then $V^{\pi_1}_1-V^{\pi_2}_2=\varepsilon_r/(1-\gamma)$. If $\Sp_1=\Sp_2=\{g,b\}$ with one action, reward $1$
+in $g$ and $0$ in $b$, $b$ absorbing, $P_1(g\mid g)=1$ and $P_2(b\mid g)=\varepsilon_P=1-P_2(g\mid g)$, then
+$V^{\pi_1}_1(g)-V^{\pi_2}_2(g)=\frac{\gamma\varepsilon_P}{(1-\gamma)(1-\gamma+\gamma\varepsilon_P)}$, which is
+$\gamma\varepsilon_P/(1-\gamma)^2$ up to a factor tending to $1$ as $\varepsilon_P\to0$.
+
+\Para{\thesection.3. Symmetries of parametrizations and the size of assignment spaces.} \FP{} holds that
+deep reinforcement learning \emph{``lays bears the possiblity of mathematical optimization over all of a
+neural-network's parameters, leaving no room for human intuition in tweaking
+hyperparameters''}~\cite[p.~2]{FP}. By \cite[Remark~10.21(i)]{FF} such an optimization removes the manual
+step but not prior knowledge, which reappears as the choice of the configuration set, of the criterion and of
+the structure that makes the search affordable; the hierarchy of tuners is the tower of
+\cite[Definition~10.12]{FF}, of finite height (with \cite[Corollary~10.7, Proposition~10.14]{FF}). We add what
+such an optimization can identify. Consider a layered network
+$f_\theta(x)=W_{\Depth}\,\sigma(W_{\Depth-1}\cdots\sigma(W_1x+b_1)\cdots)+b_{\Depth}$ (Definition~\ref{def:found:network})
+with hidden layers $l=1,\dots,\Depth-1$ of widths $\Width_l$ and $\theta=(W_l,b_l)_{l\le\Depth}$. The
+\emph{hidden unit} $(l,i)$ has the incoming parameters $w^{\confin}_{l,i}$, the $i$-th row of the matrix
+$[W_l\,|\,b_l]$, and the outgoing weights $w^{\mathrm{out}}_{l,i}$, the $i$-th column of $W_{l+1}$; it is
+\emph{nonzero} if $(w^{\confin}_{l,i},w^{\mathrm{out}}_{l,i})\ne0$. A \emph{permutation move} replaces
+$[W_l\,|\,b_l]$ by $\Pi[W_l\,|\,b_l]$ and $W_{l+1}$ by $W_{l+1}\Pi^\top$ for a permutation matrix $\Pi$ of size $\Width_l$; a
+\emph{rescaling move} with factor $c>0$ replaces $(w^{\confin}_{l,i},w^{\mathrm{out}}_{l,i})$ by
+$(cw^{\confin}_{l,i},w^{\mathrm{out}}_{l,i}/c)$.
+
+\begin{proposition}[Symmetries of the realization map]\label{prop:conf:symm}
+Let $\Phi$ assign to every function $\R^{\Width_0}\to\R^{\Width_{\Depth}}$ a value in $[-\infty,\infty]$, for
+instance an empirical risk, and let $L(\theta):=\Phi(f_\theta)$.
+\textup{(a)} Permutation moves leave $f_\theta$ unchanged for every activation $\sigma$, and rescaling moves
+leave it unchanged if $\sigma=\ReLU$; hence $L$ is constant on the orbits of the group generated by the
+permutation moves and, if $\sigma=\ReLU$, on those of the group generated by both kinds of moves.
+\textup{(b)} Let $\sigma=\ReLU$ and let $\theta^*$ be a local minimizer of $L$ at which the hidden unit $(l,i)$
+is nonzero, and let $\theta^{(c)}$ be the result of the rescaling move of $(l,i)$ with factor $c>0$ applied to
+$\theta^*$. Then $c\mapsto\theta^{(c)}$ is continuous and injective, $\theta^{(1)}=\theta^*$, and every
+$\theta^{(c)}$ with $c$ close to $1$ is a local minimizer with $L(\theta^{(c)})=L(\theta^*)$; in particular
+$\theta^*$ is not a strict local minimizer, and if it is a global minimizer, it is not the only one. If $L$ is
+twice continuously differentiable near $\theta^*$, then $\nabla^2L(\theta^*)v=0$ for the nonzero vector
+$v:=\frac{\dd}{\dd c}\theta^{(c)}\big|_{c=1}$, which agrees with $w^{\confin}_{l,i}$ and $-w^{\mathrm{out}}_{l,i}$ in
+the positions of the unit and vanishes elsewhere; so $\nabla^2L(\theta^*)$ is singular.
+\end{proposition}
+
+\begin{proof}
+(a) Let $h_0=x$ and $h_l=\sigma(W_lh_{l-1}+b_l)$ for $l<\Depth$. A permutation move in layer $l$ replaces
+$h_l$ by $\Pi h_l$, because $\sigma$ acts coordinatewise and
+$(\Pi W_l)h_{l-1}+\Pi b_l=\Pi(W_lh_{l-1}+b_l)$; the next layer receives $(W_{l+1}\Pi^\top)(\Pi h_l)=W_{l+1}h_l$,
+and the deeper layers are unchanged. A rescaling move multiplies the pre-activation of unit $(l,i)$ by $c$;
+since $\ReLU(ct)=c\ReLU(t)$ for $c>0$, it multiplies the $i$-th coordinate of $h_l$ by $c$, which the factor
+$1/c$ on the $i$-th column of $W_{l+1}$ cancels. (b) The map $c\mapsto\theta^{(c)}$ is continuous; it is
+injective because $c\mapsto cw^{\confin}_{l,i}$ is injective if $w^{\confin}_{l,i}\ne0$ and $c\mapsto
+w^{\mathrm{out}}_{l,i}/c$ is injective if $w^{\mathrm{out}}_{l,i}\ne0$. Let $U$ be an open neighbourhood of
+$\theta^*$ with $L\ge L(\theta^*)$ on $U$. For $c$ close to $1$, $\theta^{(c)}\in U$ and
+$L(\theta^{(c)})=L(\theta^*)$ by (a), so $\theta^{(c)}$ minimizes $L$ on the neighbourhood $U$ of itself. If $L$
+is $C^2$ near $\theta^*$, then $\nabla L(\theta^{(c)})=0$ for $c$ close to $1$, and differentiating at $c=1$ gives
+$\nabla^2L(\theta^*)v=0$, with $v$ as stated and nonzero because the unit is.
+\end{proof}
+
+Thus an optimization over \emph{``all of a neural-network's parameters''}~\cite[p.~2]{FP} identifies at
+most the realization $f_{\theta^*}$, or the orbit of $\theta^*$, never $\theta^*$ itself; existence of optimal
+configurations is a statement about the outer objective (\cite[Theorem~10.4]{FF}), and identifiability
+statements concern functions. A ReLU network is a polynomial in $\theta$ near every $\theta^*$ at which no
+pre-activation vanishes on the finitely many data points, so the $C^2$ hypothesis of (b) holds there for
+smooth losses; the singular Hessian is the obstruction to the implicit-function argument of
+Proposition~\ref{prop:conf:hypergrad} for unregularized training, and a weight decay
+$\tau\norm\theta^2$, $\tau>0$, removes the rescaling symmetry because
+$\norm{cw^{\confin}_{l,i}}^2+\norm{w^{\mathrm{out}}_{l,i}/c}^2$ is not constant in $c$ for a nonzero unit.
+
+The second source of size is the assignment of encoders to data-nodes. We write
+$S(n,r')$ for the number of groupings of an $n$-element set into exactly $r'$ blocks (the Stirling numbers of
+the second kind) and $B_n=\sum_{r'}S(n,r')$ for the Bell numbers, as in \cite[Lemma~10.3]{FF}.
+
+\begin{proposition}[Assignments of nodes to shared encoders]\label{prop:conf:groupings}
+Let $\abs V=n\ge1$ and let $\mathbb A$ have $K\ge1$ elements. The set of pairs $(\mathfrak p,\alpha)$ of a
+grouping $\mathfrak p\in\confPart(V)$ and an assignment $\alpha\colon\mathfrak p\to\mathbb A$ (the discrete part of
+the configurations of Definition~\ref{def:conf:assign}(a)) has
+\begin{equation}\label{eq:conf:touchard}
+T_n(K):=\sum_{r'=1}^nS(n,r')K^{r'}
+\end{equation}
+elements, and $KB_n\le T_n(K)\le K^nB_n$; for every $c>0$, $T_n(K)/c^n\to\infty$ as $n\to\infty$. For a fixed
+grouping with $r'$ blocks there are $K^{r'}$ assignments. If $(n,K)\ne(1,1)$, every deterministic algorithm that
+queries an evaluation $R$ of the pairs as a black box and returns a maximizer of $R$ for every $R$ queries all
+$T_n(K)$ pairs on the input $R\equiv0$, and a randomized algorithm that is almost surely correct for every $R$
+does so almost surely.
+\end{proposition}
+
+\begin{proof}
+The groupings with $r'$ blocks number $S(n,r')$, and each admits $K^{r'}$ maps from its $r'$ blocks to $\mathbb A$;
+summing over $r'$ gives \eqref{eq:conf:touchard}. Since $K\le K^{r'}\le K^n$ for $1\le r'\le n$, $KB_n\le T_n(K)\le
+K^nB_n$, and $T_n(K)/c^n\ge KB_n/c^n\to\infty$ by \cite[Lemma~10.3]{FF}. The last statement is
+\cite[Proposition~10.19]{FF} with $\mathbb X$ the set of pairs, which has $T_n(K)\ge2$ elements if
+$(n,K)\ne(1,1)$, since then $T_n(K)\ge KB_n\ge\max\{K,2^{n-1}\}\ge2$.
+\end{proof}
+
+For $K=3$ the counts are $T_5(3)=1866$, $T_{10}(3)=48\,718\,569$ and $T_{20}(3)\approx1.40\cdot10^{18}$, against
+$B_{20}\approx5.17\cdot10^{13}$ groupings alone; for $K=10$, $T_{10}(10)\approx2.16\cdot10^{11}$. Exact selection
+by black-box evaluation is therefore infeasible beyond small $n$, and savings must come from structure of
+$R$, such as additivity over blocks or the submodularity of \cite[Theorem~10.30]{FF}.
+
+\Para{\thesection.4. Network construction as masked placement.} We recall the objects of
+\cite[Section~10]{FF}. The specifications of depth at most $m$ over the alphabet $\Sigma$ of $q$ layer
+specifications form $\mathbb A_m=\bigcup_{j\le m}\Sigma^j$, with $\abs{\mathbb A_m}=\sum_{j=0}^mq^j$
+(\cite[Definition~10.15, Lemma~10.16]{FF}); we write its words $\omega$, since $\sigma$ is the activation here.
+The construction MDP appends a letter or stops and is rewarded by an evaluation $R(\omega)$ of the submitted
+encoder (\cite[Definition~10.17]{FF}), and with layer dimensions among the letters it is the overarching search
+for the number of layers and their dimensions proposed in \cite[p.~7]{FP} (quoted in
+Section~\ref{sec:cross}); an exact procedure for
+unstructured evaluations queries all of $\mathbb A_m$ (\cite[Proposition~10.19]{FF}); and construction and
+idealized chip placement are deterministic episodic problems with terminal reward whose decision trees are
+not isomorphic (\cite[Definition~10.24, Example~10.25, Proposition~10.26, Remark~10.27]{FF}). \FP{}
+describes the constructor in placement terms: \emph{``Written documentation for technical specification in
+lens construction by sequential placement of elements''}~\cite[p.~15]{FP}. Masks, the sets of admissible
+cells that a placement agent may choose, close the gap.
+
+\begin{definition}[Masked placement problem]\label{def:conf:masked}
+A \emph{masked placement problem} $\mathfrak D^{\confmpl}=(C,m,\mathsf M,R)$ consists of a finite
+\emph{canvas} $C$ of cells, a number $m\in\N$ of \emph{macros}, placed one per step in the order
+$1,\dots,m$, a \emph{mask} $\mathsf M$ that assigns to every sequence $x=(c_1,\dots,c_j)\in C^j$, $0\le j\le m$,
+a set $\mathsf M(x)\subseteq C\setminus\{c_1,\dots,c_j\}$, with $\mathsf M(x)=\varnothing$ if $j=m$ and
+$\mathsf M(\varnothing)\ne\varnothing$, and a \emph{terminal reward} $R$ on the admissible sequences with empty
+mask. It is the sequential-assignment problem of Definition~\ref{def:conf:assign}(b) with
+$\mathsf X_1=\dots=\mathsf X_m=C$, whose states, the admissible sequences, have pairwise distinct cells. For $q,m\in\N$ and an evaluation $R\colon\mathbb A_m\to\R$, with the alphabet
+$\Sigma$ identified with $[q]$, $\mathfrak D^{\confmpl}_{q,m}$ denotes the masked placement problem with canvas
+$C=[m+1]\times[q+1]$, $m+1$ macros, the mask
+\begin{equation*}
+\mathsf M\big((1,\omega_1),\dots,(j,\omega_j)\big)=\begin{cases}\{j+1\}\times[q+1],& j<m,\\ \{(m+1,q+1)\},&
+j=m,\end{cases}\qquad\omega_1,\dots,\omega_j\in[q],
+\end{equation*}
+and $\mathsf M(x)=\varnothing$ for every other $x$, and the terminal reward
+$R\big((1,\omega_1),\dots,(j,\omega_j),(j+1,q+1)\big):=R(\omega_1\cdots\omega_j)$.
+\end{definition}
+
+By the remark after Definition~\ref{def:conf:assign}, a masked placement problem is a tree-like
+deterministic episodic problem with terminal reward which ends within $m$ steps. In
+$\mathfrak D^{\confmpl}_{q,m}$, macro $j$ is placed in row $j$, the column of macro $j\le m$ is the $j$-th
+layer specification, and the cell $(j+1,q+1)$ submits the encoder of depth $j$ (Figure~\ref{fig:conf:canvas}).
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[line width=0.4pt,x=1.05cm,y=0.62cm]
+\foreach \c in {1,...,4}{\foreach \r in {1,...,4}{\draw (\c-0.5,-\r+0.5) rectangle (\c+0.5,-\r-0.5);}}
+\fill[black!15] (1.5,-0.5) rectangle (2.5,-1.5);
+\fill[black!15] (0.5,-1.5) rectangle (1.5,-2.5);
+\fill[black!15] (3.5,-2.5) rectangle (4.5,-3.5);
+\foreach \c in {1,...,4}{\foreach \r in {1,...,4}{\draw (\c-0.5,-\r+0.5) rectangle (\c+0.5,-\r-0.5);}}
+\node at (2,-1) {$1$}; \node at (1,-2) {$2$}; \node at (4,-3) {$3$};
+\draw[dashed,line width=0.8pt] (0.42,-2.42) rectangle (4.58,-3.58);
+\node at (1,0.15) {$\mathtt a$}; \node at (2,0.15) {$\mathtt b$}; \node at (3,0.15) {$\mathtt c$};
+\node at (4,0.15) {$\mathsf{stop}$};
+\foreach \r in {1,...,4}{\node[anchor=east] at (0.4,-\r) {row $\r$};}
+\end{tikzpicture}
+\caption{The canvas $[4]\times[4]$ of $\mathfrak D^{\confmpl}_{3,3}$ for $\Sigma=\{\mathtt a,\mathtt b,\mathtt
+c\}\cong[3]$. The shaded cells place macros $1,2,3$ and encode the encoder $\mathtt{ba}$ followed by
+$\mathsf{stop}$; the dashed row is the mask after the second placement. Row $4$ is reached only after three
+layers, and its mask is the cell under $\mathsf{stop}$.}\label{fig:conf:canvas}
+\end{figure}
+
+\begin{theorem}[Construction is masked placement]\label{thm:conf:placement}
+\textup{(a)} Let $\mathfrak D=(\mathsf S,s_\circ,\mathsf A,\mathsf f,R)$ be a deterministic episodic problem
+with terminal reward whose decision tree has depth at most $\Hor$, and let $b\in\N$ be such that
+$\abs{\mathsf A(s(h))}\le b$ for every inner vertex $h$ of $\mathcal T(\mathfrak D)$. Fix injections
+$\iota_s\colon\mathsf A(s)\to[b]$ for the non-terminal states $s$. Then there is a masked placement problem on
+the canvas $[\Hor]\times[b]$ with $\Hor$ macros, macro $j$ being placed in row $j$, whose decision tree is
+isomorphic to $\mathcal T(\mathfrak D)$ by an isomorphism that maps the child $(h,a)$ of a vertex $h$ of depth
+$j$ to the extension of the image of $h$ by the cell $(j+1,\iota_{s(h)}(a))$. Consequently the choice maps of
+the two problems correspond with equal returns (\cite[Proposition~10.26(a)]{FF}). If $\mathfrak D$ is tree-like, the two problems
+are isomorphic; if not, $\mathfrak D$ is isomorphic to no masked placement problem.
+\textup{(b)} For $q,m\in\N$ and every evaluation $R\colon\mathbb A_m\to\R$, the construction problem
+$\mathfrak D^{\confcon}_{q,m}$ of \cite[Example~10.25(i)]{FF} is isomorphic to $\mathfrak D^{\confmpl}_{q,m}$,
+the letters corresponding to the columns $1,\dots,q$ and $\mathsf{stop}$ to the column $q+1$; the forced moves
+at depth $m$, where $\mathsf{stop}$ is the only action, correspond to the forced placements in the cell
+$(m+1,q+1)$.
+\textup{(c)} If $\mathcal T(\mathfrak D)$ is isomorphic, as an unlabelled rooted tree, to the decision tree of an
+idealized placement problem $\mathfrak D^{\mathrm{pl}}_{g,m'}$ (\cite[Example~10.25(ii)]{FF}), then all leaves
+of $\mathcal T(\mathfrak D)$ have depth $m'$ and every vertex of depth $j<m'$ has exactly $g-j$ children. In
+particular, no $\mathfrak D^{\confcon}_{q,m}$ with $m\ge1$ is isomorphic to an idealized placement problem.
+\textup{(d)} \textup{(Garey, Johnson and Stockmeyer \cite{GareyJohnsonStockmeyer1976}.)} For a finite graph
+with vertex set $U$, $\abs U=m'$, and edge set $E$, let the macros be the vertices, the canvas the line $[m']$
+with every free cell admissible, and the terminal reward of a complete placement $\mathrm{pos}\colon U\to[m']$
+minus its wirelength $\sum_{\{u,u'\}\in E}\abs{\mathrm{pos}(u)-\mathrm{pos}(u')}$. Deciding, for given $(U,E)$ and
+$k\in\N$, whether the optimal value of this placement problem is at least $-k$ is NP-complete.
+\end{theorem}
+
+\begin{proof}
+(a) For a vertex $h=(a_1,\dots,a_j)$ of $\mathcal T(\mathfrak D)$ with states $s_0=s_\circ,s_1,\dots,s_j$ along
+it, put $\varphi(h):=\big((1,\iota_{s_0}(a_1)),\dots,(j,\iota_{s_{j-1}}(a_j))\big)$. The map $\varphi$ is
+injective: the cells of $\varphi(h)$ lie in distinct rows, and by induction on $i$ the state $s_{i-1}$ is determined by
+$a_1,\dots,a_{i-1}$ and $a_i$ by $\iota_{s_{i-1}}(a_i)$, as $\iota_{s_{i-1}}$ is injective. Define the mask by
+$\mathsf M(\varphi(h)):=\{(j+1,\iota_{s(h)}(a))\colon a\in\mathsf A(s(h))\}$ for every inner vertex $h$ of depth $j$, and
+$\mathsf M(x):=\varnothing$ for every other $x$; this is a subset of row $j+1$, so it avoids the cells of $\varphi(h)$.
+Inner vertices have depth less than $\Hor$, since their children have depth at most $\Hor$, so the mask is
+empty at length $\Hor$; and $\mathsf M(\varnothing)\ne\varnothing$, since $s_\circ$ is not terminal. Put
+$R^{\confmpl}(\varphi(h)):=R(s(h))$ for the leaves $h$. By induction on the length, the admissible sequences are
+exactly the $\varphi(h)$: the empty sequence is $\varphi(\varnothing)$, the admissible extensions of $\varphi(h)$ for an inner
+vertex $h$ are the $\varphi((h,a))$, $a\in\mathsf A(s(h))$, and $\varphi(h)$ has none if $h$ is a leaf. Hence $\varphi$ is a
+bijection from $\mathcal T(\mathfrak D)$ onto the decision tree of the masked problem, whose vertices are its
+states, which preserves the root, the parent relation and the leaf labels. By
+\cite[Proposition~10.26(a)]{FF}, choice maps correspond with equal returns. If $\mathfrak D$ is tree-like, the
+two problems are isomorphic by \cite[Proposition~10.26(b)]{FF}. An isomorphism $(\beta,(\alpha_s)_s)$ of problems
+maps the admissible histories that reach a state $s$ bijectively onto those that reach $\beta(s)$, by the map
+$(a_1,\dots,a_j)\mapsto(\alpha_{s_0}(a_1),\dots,\alpha_{s_{j-1}}(a_j))$ of the proof of
+\cite[Proposition~10.26(a)]{FF}; as every masked placement problem is tree-like, so is every problem isomorphic
+to one.
+
+(b) Identify $\Sigma$ with $[q]$, and put $\beta(\omega):=\big((1,\omega_1),\dots,(j,\omega_j)\big)$ and
+$\beta(\omega^\dagger):=\big(\beta(\omega),(j+1,q+1)\big)$ for $\omega=\omega_1\cdots\omega_j\in\mathbb A_m$,
+$\alpha_\omega(y):=(j+1,y)$ for $y\in\Sigma$, and $\alpha_\omega(\mathsf{stop}):=(j+1,q+1)$. By
+Definition~\ref{def:conf:masked}, $\beta$ maps the states of $\mathfrak D^{\confcon}_{q,m}$ bijectively onto the
+admissible sequences of $\mathfrak D^{\confmpl}_{q,m}$, the words onto the non-terminal ones and their
+submissions onto the terminal ones, and $\beta(\varnothing)=\varnothing$. For $j<m$, $\alpha_\omega$ maps
+$\Sigma\sqcup\{\mathsf{stop}\}$ onto $\{j+1\}\times[q+1]=\mathsf M(\beta(\omega))$, and for $j=m$ it maps
+$\{\mathsf{stop}\}$ onto $\{(m+1,q+1)\}=\mathsf M(\beta(\omega))$. Moreover
+$\beta(\omega y)=\big(\beta(\omega),\alpha_\omega(y)\big)$ for $y\in\Sigma$ and
+$\beta(\omega^\dagger)=\big(\beta(\omega),\alpha_\omega(\mathsf{stop})\big)$, which is the motion of the masked
+problem, and the terminal rewards agree by definition. These are the conditions of an isomorphism in
+\cite[Definition~10.24]{FF}.
+
+(c) An isomorphism of rooted trees preserves depths and numbers of children; by
+\cite[Proposition~10.26(c)]{FF} all leaves of $\mathcal T(\mathfrak D^{\mathrm{pl}}_{g,m'})$ have depth $m'$
+and its vertices of depth $j<m'$ have $g-j$ children. By the same proposition,
+$\mathcal T(\mathfrak D^{\confcon}_{q,m})$ has leaves of depths $1$ and $m+1\ge2$; isomorphic problems have
+isomorphic decision trees (\cite[Proposition~10.26(a)]{FF}). (d) By \cite[Proposition~10.26(a)]{FF} the
+optimal value is the largest reward of a complete placement, i.e.\ of a bijection $\mathrm{pos}\colon U\to[m']$, so
+it is at least $-k$ if and only if some bijection has wirelength at most $k$. This is the optimal linear
+arrangement problem, which \cite{GareyJohnsonStockmeyer1976} prove NP-complete.
+\end{proof}
+
+By (d), unless $\mathrm P=\mathrm{NP}$, no procedure whose running time is polynomial in the size of the
+netlist returns optimal placements for all netlists, already for wirelength on a line, while the decision
+tree of the problem has $m'!$ leaves. The learned placement policies of
+\cite{Mirhoseini2020,Mirhoseini2021}, with the later correction and addendum
+\cite{Mirhoseini2022correction,Goldie2024addendum}, are therefore heuristics without a guarantee of
+optimality. Their authors report placements that are superior or comparable to those of human experts; this
+evaluation has been disputed by \cite{Cheng2023macroplacement} and \cite{Markov2024}, and we take no position
+beyond recording both sides.
+
+\begin{remark}[Precision of {\cite[p.~1]{FP}}]\label{rem:conf:onetoone}
+The claim that \emph{``Convolutional Neural Network construction by Deep Reinforcement Learning and
+Chip-placement by Deep Reinforcement Learning are one-to-one translatable''}~\cite[p.~1]{FP} holds in the
+following precise sense, which sharpens the reading at the level of the model class in
+\cite[Remark~10.27]{FF}. (i) With masks, construction is a placement problem: $\mathfrak
+D^{\confcon}_{q,m}$ and $\mathfrak D^{\confmpl}_{q,m}$ are isomorphic (Theorem~\ref{thm:conf:placement}(b)),
+and so is every tree-like deterministic episodic problem with terminal reward after its decision tree is laid
+out row by row (Theorem~\ref{thm:conf:placement}(a)); a placement agent that restricts its choices to the
+admissible cells runs verbatim on construction. (ii) Without masks the translation fails
+(Theorem~\ref{thm:conf:placement}(c)). (iii) Rewards are not translated: the isomorphism carries the evaluation
+of encoders to the canvas by definition, and a policy that is good for a placement reward is good for
+construction only to the extent that the two rewards agree on corresponding leaves
+(Proposition~\ref{prop:conf:transfer}(b)); a demonstration on chips is not a demonstration on networks. (iv) The
+qualifier \emph{``two-dimensional''}~\cite[p.~1]{FP} plays no role: the canvas $[m+1]\times[q+1]$ is
+two-dimensional whatever the dimension of the convolutions, which enters only through the alphabet $\Sigma$.
+\end{remark}
+
+\begin{proposition}[Permutation symmetry of realizations]\label{prop:conf:weightsym}
+In the setting of Proposition~\ref{prop:conf:symm}, let $\Pi_l$ be permutation matrices and $D_l$ diagonal
+matrices with positive diagonal, $1\le l\le\Depth-1$, and $\Pi_0=D_0=\Pi_{\Depth}=D_{\Depth}=I$.
+\textup{(a)} The parameter $\theta'$ with $W_l'=D_l\Pi_lW_l\Pi_{l-1}^\top D_{l-1}^{-1}$ and $b'_l=D_l\Pi_lb_l$,
+$l\le\Depth$, satisfies $f_{\theta'}=f_\theta$ if $\sigma=\ReLU$, and if all $D_l=I$ for every activation; in
+particular $(W_l,b_l,W_{l+1})\mapsto(DW_l,Db_l,W_{l+1}D^{-1})$ leaves $f_\theta$ unchanged.
+\textup{(b)} If for every hidden layer $l$ the rows of $[W_l\,|\,b_l]$ are pairwise distinct, then the
+$\prod_{l=1}^{\Depth-1}\Width_l!$ choices of $(\Pi_1,\dots,\Pi_{\Depth-1})$, with all $D_l=I$, give pairwise
+distinct parameters with the realization $f_\theta$: the permutation orbit of $\theta$ has exactly
+$\prod_l\Width_l!$ elements.
+\end{proposition}
+
+\begin{proof}
+(a) With $h_l$ as in the proof of Proposition~\ref{prop:conf:symm} and $h'_l$ the hidden values under
+$\theta'$, we show $h'_l=D_l\Pi_lh_l$ by induction, $h'_0=h_0=x$. If it holds for $l-1$, then
+$W'_lh'_{l-1}+b'_l=D_l\Pi_lW_l\Pi_{l-1}^\top D_{l-1}^{-1}D_{l-1}\Pi_{l-1}h_{l-1}+D_l\Pi_lb_l
+=D_l\Pi_l(W_lh_{l-1}+b_l)$, since $\Pi_{l-1}^\top\Pi_{l-1}=I$, and $\sigma(D_l\Pi_lz)=D_l\Pi_l\sigma(z)$ because
+$\sigma$ acts coordinatewise and, for $\ReLU$, is positively homogeneous. At $l=\Depth$ the same computation
+gives $f_{\theta'}(x)=W_{\Depth}h_{\Depth-1}+b_{\Depth}$. (b) The realizations agree by (a), and the number of
+choices is $\prod_l\Width_l!$; it remains to show that $\theta'=\theta$ forces $\Pi_l=I$ for all $l$. If
+$\Pi_{l-1}=I$ (true for $l=1$), then $[W'_l\,|\,b'_l]=\Pi_l[W_l\,|\,b_l]$, and $\theta'=\theta$ means that $\Pi_l$
+fixes the matrix $[W_l\,|\,b_l]$, whose rows are pairwise distinct, so $\Pi_l=I$; induction on $l$ concludes.
+Distinct choices thus give distinct parameters, since the permutations form a group acting on the parameters.
+\end{proof}
+
+\begin{remark}[Reading of {\cite[p.~1]{FP}}]\label{rem:conf:secondary}
+\FP{} asks whether \emph{``for Navigation Control can we use a secondary, iteratively transformable,
+neural-network that takes inputs on iteratively transforming primary neural-networks''}~\cite[p.~1]{FP}. We read
+the secondary network as a map from the parameters $\theta$ of a primary network to an output, such as a
+predicted performance, a new parameter vector or an action of a configuror; as a learner of level $1$ in a
+tower it is read in \cite[Remark~10.27]{FF}. Proposition~\ref{prop:conf:weightsym} adds a constraint: if
+the output is to depend on the primary network only through $f_\theta$, then the map must be invariant under
+the group of (a), whose permutation part has order $\prod_l\Width_l!$ and acts freely on the parameters with
+distinct rows, and a constructor that outputs weights faces at least this redundancy. Networks on weight
+spaces that are equivariant under these permutations are constructed in \cite{Navon2023}. A secondary
+network that reads specifications $\omega\in\mathbb A_m$ faces no such redundancy, since specifications are
+words (\cite[Definition~10.15]{FF}).
+\end{remark}
+
+\Para{Construction by masked placement.} The following algorithm runs a placement policy on
+$\mathfrak D^{\confmpl}_{q,m}$, grades every submitted encoder by simulation, and keeps the best; the policy
+may be a network of the kind of \cite{Mirhoseini2021}, from which \FP{} derives its constructor
+(\cite[p.~7]{FP}, quoted above). With recurrent layers in $\Sigma$, it is also the construction by chip placement of the recurrent
+networks for navigation proposed in \cite[p.~2]{FP} (quoted in Section~\ref{sec:flow}).
+
+\begin{algorithm}[!htb]
+\caption{Construction by masked placement.}\label{alg:conf:construct}
+\KwIn{$q,m\in\N$; a grade $G(\omega)$ of encoders $\omega\in\mathbb A_m$ (training and simulation); a policy
+$\pi_\vartheta(\cdot\mid x)>0$ on the canvas $[m+1]\times[q+1]$; a number $\Epi$ of episodes.}
+$\mathsf{best}\leftarrow-\infty$\;
+\For{$e=1,\dots,\Epi$}{
+$x\leftarrow\varnothing$\;
+\While{$\mathsf M(x)\ne\varnothing$}{
+draw a cell $c$ from $\pi_\vartheta(\cdot\mid x)$ conditioned on the mask $\mathsf M(x)$ of
+$\mathfrak D^{\confmpl}_{q,m}$; $x\leftarrow(x,c)$\;
+}
+$\omega\leftarrow$ the word of the columns of the first $\abs x-1$ cells of $x$; $G_e\leftarrow G(\omega)$\;
+\lIf{$G_e>\mathsf{best}$}{$(\mathsf{best},\hat\omega)\leftarrow(G_e,\omega)$\;}
+$\vartheta\leftarrow$ policy-gradient step on $\vartheta$ with the terminal reward $G_e$\;
+}
+\Return $\hat\omega$ $\square$
+\end{algorithm}
+
+\begin{proposition}[Guarantee of Algorithm~\ref{alg:conf:construct}]\label{prop:conf:construct}
+\textup{(a)} Every episode ends after at most $m+1$ placements in a terminal state
+$\beta(\omega^\dagger)$ of Theorem~\ref{thm:conf:placement}(b), and the decoded $\omega$ is a valid encoder
+specification. \textup{(b)} Let the grades be exact, $G=R$, and suppose that in every episode and at every step
+the conditioned policy gives every cell of the current mask probability at least $p_0>0$. Then for every
+$\omega^*\in\argmax R$, with probability at least $1-(1-p_0^{\abs{\omega^*}+1})^{\Epi}$ the output satisfies
+$R(\hat\omega)=\max R$.
+\end{proposition}
+
+\begin{proof}
+(a) The masked problem ends within $m+1$ steps (Definition~\ref{def:conf:masked}), and by
+Theorem~\ref{thm:conf:placement}(b) its terminal states are the $\beta(\omega^\dagger)$, $\omega\in\mathbb A_m$;
+the decoding is $\beta^{-1}$, and words are valid specifications by the bijection of
+\cite[Definition~10.15]{FF}. (b) Let $\Fc_{e-1}$ be generated by the first $e-1$ episodes, the randomness of
+their updates included. Episode $e$ submits
+$\omega^*$ exactly if its $\abs{\omega^*}+1$ placements are the cells of $\beta(\omega^{*\dagger})$, each of
+which has conditional probability at least $p_0$ given $\Fc_{e-1}$ and the earlier placements of the episode;
+so episode $e$ misses $\omega^*$ with conditional probability at most $1-p_0^{\abs{\omega^*}+1}$, and, by
+conditioning successively on $\Fc_{\Epi-1},\dots,\Fc_0$, all $\Epi$ episodes miss it with probability at most
+$(1-p_0^{\abs{\omega^*}+1})^{\Epi}$. Since $G=R$, the output satisfies $R(\hat\omega)=\mathsf{best}\le\max R$, and
+if $\omega^*$ is submitted, then $\mathsf{best}\ge R(\omega^*)=\max R$.
+\end{proof}
+
+No optimality is guaranteed by the learning itself: by \cite[Proposition~10.19]{FF} every procedure that is
+exact for every $R$ evaluates all $\abs{\mathbb A_m}$ encoders on some input, and since a mask of $q+1$ cells
+forces $p_0\le(q+1)^{-1}$, the bound of (b) needs a number of episodes exponential in $\abs{\omega^*}$. The
+alternative \emph{``of the greatest simplicity''}~\cite[p.~7]{FP} quoted above, greedy feature-identifier
+selection, has a guarantee at the price of a hypothesis: under the conditional independence of
+\cite[Assumption~10.29]{FF} the information criterion of \cite[Definition~10.28]{FF} is monotone submodular
+(\cite[Theorem~10.30]{FF}, after \cite{KrauseGuestrin2005}), the greedy choice of $k$ identifiers attains the
+factor $1-1/e$ of the optimum with an a posteriori certificate (\cite[Theorem~10.32]{FF}, after
+\cite{Nemhauser1978}), it degrades additively with estimated gains (\cite[Proposition~10.33]{FF}), and the factor
+cannot be improved in polynomial time unless $\mathrm P=\mathrm{NP}$ (\cite[Theorem~10.34]{FF}, with
+\cite{Feige1998}; the Gaussian case is \cite[Proposition~10.35]{FF}, and \cite[Remark~10.36]{FF} relates it to
+the P versus NP problem, which remains open). Thus \emph{``A brute-force approach''}~\cite[p.~8]{FP} and the route of
+\emph{``constructing the Conv2D network by Chip Placement by Deep Reinforcement Learning''}~\cite[p.~8]{FP}
+share the worst case of \cite[Proposition~10.19]{FF}, and only the greedy route carries a certificate.
+
+\begin{example}[Three layers]\label{ex:conf:threelayer}
+Let $m=3$ and $q=192$, the alphabet of $C_{\max}=64$ output channels and the kernel sizes $\{1,3,5\}$ of the
+example after \cite[Lemma~10.16]{FF}. The construction tree has $\abs{\mathbb
+A_3}=1+192+192^2+192^3=7\,114\,945$ inner vertices and as many leaves, $192^j$ of them at depth $j+1$
+(\cite[Proposition~10.26(c)]{FF}); $\mathfrak D^{\confmpl}_{192,3}$ has the canvas $[4]\times[193]$ of $772$
+cells, masks of $193$ cells in rows $1$ to $3$ and of one cell in row $4$, and the same tree. Without masks, the
+idealized placement of $4$ macros into these $772$ cells has $(772)_4\approx3.52\cdot10^{11}$ complete
+placements, all at depth $4$, about $4.95\cdot10^4$ times as many, and its tree is not isomorphic to the
+construction tree (Theorem~\ref{thm:conf:placement}(c)). The uniform policy on the masks submits a fixed
+$\omega^*$ of depth $3$ with probability $193^{-3}$ per episode, the last placement being forced; a confidence
+of $0.95$ that $\omega^*$ is submitted requires $193^3\ln20\approx2.15\cdot10^7$ episodes, about three times
+the $7\,114\,945$ evaluations of exhaustive search.
+\end{example}
+
+\FP's \emph{``Difficult example is AlphaFold assembled by AlphaChip''}~\cite[p.~3]{FP} is, in these terms, the
+proposal of a masked placement problem whose macros are modules of a structure-prediction network chosen from
+a finite library, such as the attention blocks and the structure module of \cite{Jumper2021}, whose masks
+encode the compatibility of consecutive modules, and whose terminal reward is a structure-prediction score of
+the trained network on held-out proteins. Theorem~\ref{thm:conf:placement}(a) shows that this is a
+well-defined decision problem; nothing is claimed about the feasibility of learning a placement policy for it
+or about the score that such a policy would reach. In the same way, the setting-dependence of lens construction (quoted in Section~\ref{sec:sets}) concerns the distances between specifications of
+\cite[Definition~10.22, Proposition~10.23]{FF}, which define the stages of a staged assembly.
+
+\Para{\thesection.5. Discovery games.} The constructors named by \FP{} (quoted in the opening paragraph) are
+agents of deterministic episodic problems in which a move adds a component and the return grades the result.
+The simplest instance with a closed-form value is the tensor game. For a finite set $F\subseteq\Z$ and
+$T\in\Z^{m_1\times m_2\times m_3}$, let $\rank_F(T)$ be the least $j\in\N_0$ such that
+$T=\sum_{r=1}^{j}u_r\otimes v_r\otimes w_r$ with $u_r\in F^{m_1}$, $v_r\in F^{m_2}$, $w_r\in F^{m_3}$
+($\rank_F(0)=0$, and $\rank_F(T)=\infty$ if there is no such decomposition). The \emph{tensor game} with
+initial state $T_0$, move limit $R_{\max}\in\N$ and penalty $B\ge1$ has the states $T\in\Z^{m_1\times m_2\times
+m_3}$; a move chooses $(u,v,w)\in F^{m_1}\times F^{m_2}\times F^{m_3}$, replaces $T$ by $T-u\otimes v\otimes w$
+and earns the reward $-1$; the episode ends when the state is $0$, or after $R_{\max}$ moves, in which case
+the additional reward $-B$ is earned if the state is not $0$.
+
+\begin{proposition}[Value of the tensor game]\label{prop:conf:tensorgame}
+The optimal value of the tensor game is $-\rank_F(T_0)$ if $\rank_F(T_0)\le R_{\max}$, and $-R_{\max}-B$
+otherwise. In the first case a sequence of moves is optimal if and only if its rank-one terms form a
+decomposition of $T_0$ into $\rank_F(T_0)$ terms.
+\end{proposition}
+
+\begin{proof}
+The game is deterministic, so the return of every policy is a mixture of the returns of move sequences and the
+optimal value is the largest return of a move sequence. A sequence that reaches $0$ after $j\le R_{\max}$
+moves writes $T_0$ as a sum of its $j$ rank-one terms, so $j\ge\rank_F(T_0)$, and its return is $-j$. A
+sequence that does not reach $0$ within $R_{\max}$ moves has the return $-R_{\max}-B\le-R_{\max}-1$. If
+$\rank_F(T_0)\le R_{\max}$, the terms of a shortest decomposition reach $0$ with the return $-\rank_F(T_0)$, every
+other sequence that reaches $0$ has a return of at most $-\rank_F(T_0)$, with equality exactly for the
+decompositions into $\rank_F(T_0)$ terms, and every sequence that does not reach $0$ has a return below
+$-R_{\max}\le-\rank_F(T_0)$. Otherwise no sequence reaches $0$ within $R_{\max}$ moves, since that would give a
+decomposition with at most $R_{\max}$ terms.
+\end{proof}
+
+\begin{example}[Two by two matrices]\label{ex:conf:strassen}
+Let $T\in\Z^{4\times4\times4}$, with the axes indexed by $[2]^2$, be $T=\sum_{i,j,k\in[2]}e_{ik}\otimes
+e_{kj}\otimes e_{ij}$, so that a decomposition $T=\sum_ru_r\otimes v_r\otimes w_r$ is the bilinear algorithm
+$M_r=(\sum u_{r,ik}a_{ik})(\sum v_{r,kj}b_{kj})$, $c_{ij}=\sum_rw_{r,ij}M_r$ for the product $C=AB$ of
+$2\times2$ matrices, with one multiplication per term. Strassen's algorithm \cite{Strassen1969},
+\begin{gather*}
+M_1=(a_{11}+a_{22})(b_{11}+b_{22}),\quad M_2=(a_{21}+a_{22})b_{11},\quad M_3=a_{11}(b_{12}-b_{22}),\\
+M_4=a_{22}(b_{21}-b_{11}),\quad M_5=(a_{11}+a_{12})b_{22},\quad M_6=(a_{21}-a_{11})(b_{11}+b_{12}),\\
+M_7=(a_{12}-a_{22})(b_{21}+b_{22}),\quad c_{11}=M_1+M_4-M_5+M_7,\\
+c_{12}=M_3+M_5,\quad c_{21}=M_2+M_4,\quad c_{22}=M_1-M_2+M_3+M_6,
+\end{gather*}
+has all coefficients in $F=\{-1,0,1\}$, so $\rank_F(T)\le7$. Winograd \cite{Winograd1971} proved that seven
+multiplications are necessary for the product of two $2\times2$ matrices; a decomposition into $j$ terms with
+rational coefficients is an algorithm with $j$ multiplications, so no decomposition into six terms exists, and
+$\rank_F(T)=7$. By
+Proposition~\ref{prop:conf:tensorgame}, for $R_{\max}\ge7$ the value of the game is $-7$, while for $R_{\max}\ge8$
+the eight products of the definition return $-8$.
+\end{example}
+
+\cite{Fawzi2022alphatensor} cast the search for matrix-multiplication algorithms as a game of this form
+(TensorGame), with a move limit and a terminal penalty, and report
+decompositions found by an agent of the type of \cite{Silver2018alphazero} that improve on the best known ranks
+for several sizes, among them $4\times4$ matrices over a finite field; \cite{Mankowitz2023alphadev} cast the
+search for short sorting routines as a game of writing assembly instructions and report routines that were
+integrated into the LLVM standard C++ sort library; \cite{Li2022alphacode} report competition-level code
+generation by sampling and filtering programs; \cite{RomeraParedes2024funsearch} pair a pretrained language
+model with an evaluator in an evolutionary search over programs and report new large cap sets and bin-packing
+heuristics; \cite{Novikov2025alphaevolve} report, among other results, a procedure for $4\times4$ complex
+matrices with $48$ scalar multiplications. \cite{Trinh2024alphageometry} report $25$ of $30$ olympiad geometry
+problems solved, \cite{Chervonyi2025ag2} a solving rate of $84\%$ on the geometry problems of the International
+Mathematical Olympiads of 2000--2024, and \cite{Hubert2026alphaproof} formal proofs in Lean of three of the five
+non-geometry problems of the Olympiad of 2024. These are reports of what the systems did, not theorems; what
+is proved here is the structure of the decision problems (Theorem~\ref{thm:conf:placement},
+Proposition~\ref{prop:conf:tensorgame}) and the limits of exact search (\cite[Proposition~10.19]{FF},
+Theorem~\ref{thm:conf:placement}(d)).
+
+\Para{\thesection.6. Hypergradients.} When the inner problem is smooth, a calibrator can follow the gradient of
+the outer objective. Let the configurations range over an open set $U\subseteq\R^D$, let the inner learning
+map of \cite[Definition~10.1]{FF} be deterministic, $\Lambda(c,\cdot)=\delta_{\theta^*(c)}$ with $\theta^*(c)$ a
+critical point of an inner loss $L(\cdot,c)$, and let $J(c)=G(c,\theta^*(c))$. We write $\nabla^2_\theta L$ for
+the Hessian in $\theta$, $\partial^2_{\theta c}L$ for the $\Params\times D$ matrix of mixed second derivatives,
+$\partial_\theta G$, $\partial_cG$ for the partial gradients, and $\partial_c\theta^*$ for the $\Params\times D$
+Jacobian matrix of $c\mapsto\theta^*(c)$.
+
+\begin{proposition}[Hypergradient]\label{prop:conf:hypergrad}
+Let $\Theta_0\subseteq\R^{\Params}$ and $U\subseteq\R^D$ be open, $L\colon\Theta_0\times U\to\R$ of class
+$C^2$, $G\colon U\times\Theta_0\to\R$ of class $C^1$, and $(\bar\theta,\bar c)$ such that
+$\nabla_\theta L(\bar\theta,\bar c)=0$ and $\nabla^2_\theta L(\bar\theta,\bar c)$ is invertible.
+\textup{(a)} There are open neighbourhoods $U_0$ of $\bar c$ and $N_0$ of $\bar\theta$ and a unique map
+$\theta^*\colon U_0\to N_0$ with $\nabla_\theta L(\theta^*(c),c)=0$; it is $C^1$, and $J(c)=G(c,\theta^*(c))$,
+the outer objective when the inner learning returns this critical point, is $C^1$ on $U_0$ with
+\begin{equation}\label{eq:conf:hypergrad}
+\nabla J(c)=\partial_cG-\big(\partial^2_{\theta c}L\big)^\top\big(\nabla^2_\theta L\big)^{-1}\partial_\theta G,
+\end{equation}
+all derivatives taken at $(\theta^*(c),c)$. If $\nabla^2_\theta L(\bar\theta,\bar c)$ is positive definite,
+$\theta^*(c)$ is a strict local minimizer of $L(\cdot,c)$ for $c$ near $\bar c$.
+\textup{(b)} Fix $\theta_0\in\Theta_0$, $\eta>0$ and $\mathsf J\in\N$, let $\theta_0(c):=\theta_0$ and
+$\theta_{j+1}(c):=\theta_j(c)-\eta\nabla_\theta L(\theta_j(c),c)$ as long as $\theta_j(c)\in\Theta_0$, and let
+$O_{\mathsf J}$ be the set of $c\in U$ with $\theta_j(c)\in\Theta_0$ for all $j\le\mathsf J$. Then $O_{\mathsf J}$ is
+open, the maps $\theta_j$, $j\le\mathsf J$, are $C^1$ on $O_{\mathsf J}$, their Jacobian matrices
+$Z_j=\partial_c\theta_j$ satisfy $Z_0=0$ and
+$Z_{j+1}=(I-\eta\nabla^2_\theta L(\theta_j,c))Z_j-\eta\,\partial^2_{\theta c}L(\theta_j,c)$ for $j<\mathsf J$, and the
+gradient of $c\mapsto G(c,\theta_{\mathsf J}(c))$ on $O_{\mathsf J}$ is $\partial_cG+Z_{\mathsf J}^\top\partial_\theta G$ at
+$(c,\theta_{\mathsf J}(c))$.
+\end{proposition}
+
+\begin{proof}
+(a) The map $(\theta,c)\mapsto\nabla_\theta L(\theta,c)$ is $C^1$, vanishes at $(\bar\theta,\bar c)$, and its
+derivative in $\theta$ there, $\nabla^2_\theta L(\bar\theta,\bar c)$, is invertible. By the implicit function
+theorem there are $U_0$, $N_0$ and a unique $C^1$ map $\theta^*$ with $\nabla_\theta L(\theta^*(c),c)=0$;
+shrinking $U_0$, $\nabla^2_\theta L$ stays invertible along the graph of $\theta^*$. Differentiating
+$\nabla_\theta L(\theta^*(c),c)=0$ gives $\nabla^2_\theta L\,\partial_c\theta^*+\partial^2_{\theta c}L=0$, so
+$\partial_c\theta^*=-(\nabla^2_\theta L)^{-1}\partial^2_{\theta c}L$, and the chain rule gives
+$\nabla J=\partial_cG+(\partial_c\theta^*)^\top\partial_\theta G$, which is \eqref{eq:conf:hypergrad} because the
+Hessian is symmetric. If the Hessian is positive definite at $(\bar\theta,\bar c)$, it is so along the graph of
+$\theta^*$ near $\bar c$ by continuity, and a critical point with positive definite Hessian is a strict local
+minimizer. (b) Let $O_j$ be the set of $c\in U$ with $\theta_i(c)\in\Theta_0$ for $i\le j$, and
+$\mathrm{GD}_\eta(\theta,c):=\theta-\eta\nabla_\theta L(\theta,c)$, a $C^1$ map on $\Theta_0\times U$ with the
+derivatives $I-\eta\nabla^2_\theta L$ in $\theta$ and $-\eta\,\partial^2_{\theta c}L$ in $c$. By induction, $O_j$ is
+open and $\theta_j$ is $C^1$ on $O_j$: $O_0=U$ and $\theta_0$ is constant, and if this holds for $j$, then
+$\theta_{j+1}=\mathrm{GD}_\eta(\theta_j(\cdot),\cdot)$ is $C^1$ on $O_j$ and $O_{j+1}=\{c\in O_j\colon
+\theta_{j+1}(c)\in\Theta_0\}$ is open. The chain rule for $\theta_{j+1}(c)=\mathrm{GD}_\eta(\theta_j(c),c)$ gives the
+recursion, and for $G(c,\theta_{\mathsf J}(c))$ the last formula.
+\end{proof}
+
+The derivative of (b) is computed by reverse accumulation through the $\mathsf J$ steps of the training loop
+(Proposition~\ref{prop:found:autodiff}). The bilevel framework of \cite{Franceschi2018} for hyperparameter
+optimization and meta-learning uses this unrolled form, the inner problem being replaced by the iterates of its
+optimization dynamics, and gives sufficient conditions under which solutions of the approximate problem
+converge to those of the exact one; the implicit form (a) requires instead an inner critical point with an
+invertible Hessian. For the quadratic inner loss
+$L(\theta,c)=\frac12\theta^\top A\theta-\theta^\top Bc$ on $\R^{\Params}\times\R^D$ with $A$ symmetric positive
+definite, $\theta^*(c)=A^{-1}Bc$ and $\partial_c\theta^*=A^{-1}B$, while gradient descent from $\theta_0=0$ gives
+$Z_{\mathsf J}=\sum_{i<\mathsf J}(I-\eta A)^i\eta B=(I-(I-\eta A)^{\mathsf J})A^{-1}B$; for $0<\eta<2/\max_ia_i$,
+where the $a_i$ are the eigenvalues of $A$, the unrolled derivative converges to the implicit one with error at
+most $\zeta_A^{\mathsf J}\norm{A^{-1}B}$, where $\zeta_A=\max_i\abs{1-\eta a_i}<1$. Through reinforcement-learning
+loops, (a) applies to policy evaluation: $V_c=(I-\gamma P^\pi)^{-1}r_c$ is the unique minimizer of
+$\frac12\norm{(I-\gamma P^\pi)V-r_c}^2$, whose Hessian $(I-\gamma P^\pi)^\top(I-\gamma P^\pi)$ is invertible, and the
+Jacobian $\partial_c\theta^*$ of the proof of (a) gives for instance $\partial V_c/\partial\gamma=(I-\gamma
+P^\pi)^{-1}P^\pi V_c$ when $r_c$ does not depend on $\gamma$. For the policy-optimization step the invertibility must be checked for the parametrization
+at hand; for unregularized ReLU policy networks it fails at every local minimizer with a nonzero hidden unit
+near which the objective is twice continuously differentiable (Proposition~\ref{prop:conf:symm}(b)), while (b)
+applies to every differentiable training loop.
+
+\Para{\thesection.7. Successive elimination of configurations.} For a finite set of configurations with noisy
+evaluations, the selection rule of \cite[Proposition~10.6(a)]{FF} evaluates every configuration equally often. Successive
+elimination \cite{EvenDarMannorMansour2006} evaluates in rounds and discards a configuration as soon as it
+is confidently worse than another. Let $c_1,\dots,c_K$, $K\ge2$, be configurations, and for every $k\le K$
+let $(Y_{k,i})_{i\ge1}$ be independent and identically distributed with values in $[0,1]$ and mean $J_k$;
+the $i$-th evaluation of $c_k$ returns $Y_{k,i}$, for instance the normalized held-out score of the $i$-th
+network trained under $c_k$ with fresh randomness, and $J_k=J(c_k)$ when the scores are evaluations as in
+Definition~\ref{def:conf:assign}(c). We write $J^*:=\max_k J_k$, $\Delta_k:=J^*-J_k$,
+$\hat J_{k,t}:=t^{-1}\sum_{i\le t}Y_{k,i}$ and, for $\delta\in(0,1)$ and $t\ge1$,
+\begin{equation}\label{eq:conf:radius}
+\confrad_t:=\sqrt{\ln(4Kt^2/\delta)/(2t)}.
+\end{equation}
+In every round of Algorithm~\ref{alg:conf:se} each active configuration is evaluated once more, and a
+configuration is discarded when its upper confidence bound falls below the largest lower confidence bound.
+
+\begin{algorithm}[!htb]
+\caption{Successive elimination.}\label{alg:conf:se}
+\KwIn{configurations $c_1,\dots,c_K$ with an evaluation oracle as above; $\delta\in(0,1)$; a budget
+$t_{\max}\in\N\cup\{\infty\}$ of rounds.}
+$\mathcal A\leftarrow[K]$; $t\leftarrow0$\;
+\While{$\abs{\mathcal A}>1$ and $t<t_{\max}$}{
+$t\leftarrow t+1$\;
+\lFor{$k\in\mathcal A$}{evaluate $c_k$ once more; $\hat J_{k,t}\leftarrow$ the mean of its $t$ scores\;}
+$\mathcal A\leftarrow\{k\in\mathcal A\colon\hat J_{k,t}+\confrad_t\ge\max_{j\in\mathcal A}\hat J_{j,t}-\confrad_t\}$\;
+}
+\Return the $c_k$, $k\in\mathcal A$, with the largest $\hat J_{k,t}$ $\square$
+\end{algorithm}
+
+\begin{theorem}[Successive elimination of configurations]\label{thm:conf:se}
+Let $t_{\max}\ge1$, and let $\mathcal E$ be the event that $\abs{\hat J_{k,t}-J_k}\le\confrad_t$ for all $k\le K$
+and $t\ge1$. Then $\Prob(\mathcal E)\ge1-\delta\pi^2/12>1-\delta$, and on $\mathcal E$ the following hold for
+Algorithm~\ref{alg:conf:se}.
+\textup{(a)} No $k$ with $J_k=J^*$ is eliminated.
+\textup{(b)} If $\Delta_k>0$ and $k$ is active in an executed round $t$ with $t>8\ln(4Kt^2/\delta)/\Delta_k^2$,
+then $k$ is eliminated in round $t$. Hence $k$ is no longer active after round $t_k$, the least $t\ge1$ with
+this property, if that round is executed; and
+\begin{equation}\label{eq:conf:tk}
+t_k\le1+\frac{16}{\Delta_k^2}\Big(\ln\frac{4K}\delta+2\ln\frac{32}{\Delta_k^2}\Big),\quad\text{so that }
+t_k=O\big(\Delta_k^{-2}\ln(K/(\delta\Delta_k))\big).
+\end{equation}
+\textup{(c)} If the algorithm stops after round $t$, its output $c_{\hat k}$ satisfies
+$J_{\hat k}\ge J^*-2\confrad_t$.
+\textup{(d)} If $J^*$ is attained at a single $k^*$ and $t_{\max}\ge\bar t:=\max_{k\ne k^*}t_k$, the algorithm
+returns $c_{k^*}$ after at most $\bar t$ rounds and at most $\sum_{k\ne k^*}t_k+\bar t$ evaluations.
+\end{theorem}
+
+\begin{proof}
+For fixed $k$ and $t$, Hoeffding's inequality \cite[Lemma~1.35(b)]{FF} for the $t$ independent scores
+$Y_{k,1},\dots,Y_{k,t}\in[0,1]$ gives $\Prob(\abs{\hat J_{k,t}-J_k}>\confrad_t)\le2\exp(-2t\confrad_t^2)
+=\delta/(2Kt^2)$, and the union bound over $k\le K$ and $t\ge1$ gives
+$\Prob(\mathcal E^c)\le\sum_{t\ge1}\delta/(2t^2)=\delta\pi^2/12$. The scores $Y_{k,i}$ are defined for all $i$,
+whether the algorithm observes them or not, so the event $\mathcal E$ does not depend on the course of the
+algorithm. Assume $\mathcal E$. (a) If $J_{k^*}=J^*$ and $k^*$ is active in round $t$, then for every active $j$,
+$\hat J_{j,t}-\confrad_t\le J_j\le J_{k^*}\le\hat J_{k^*,t}+\confrad_t$, so $k^*$ is kept; by induction over the
+rounds it is never eliminated. (b) Let $k^*$ attain $J^*$; it is active by (a). If $t>8\ln(4Kt^2/\delta)/\Delta_k^2$,
+then $\Delta_k>4\confrad_t$ by \eqref{eq:conf:radius}, and
+$\max_j\hat J_{j,t}-\confrad_t\ge\hat J_{k^*,t}-\confrad_t\ge J^*-2\confrad_t>J_k+2\confrad_t\ge\hat J_{k,t}+\confrad_t$,
+so $k$ is eliminated. For the bound, put $\xi:=8\ln(4K/\delta)/\Delta_k^2>0$ and $\varkappa:=16/\Delta_k^2\ge16$; the property
+reads $t-\varkappa\ln t>\xi$. The map $t\mapsto t-\varkappa\ln t$ is increasing on $[\varkappa,\infty)$, and
+$t_0:=2\xi+2\varkappa\ln(2\varkappa)\ge\varkappa$. With $y:=\xi/\varkappa+\ln(2\varkappa)>0$ we have $t_0=2\varkappa y$
+and $t_0-\varkappa\ln t_0=2\varkappa y-\varkappa\ln(2\varkappa)-\varkappa\ln y=\xi+\varkappa(y-\ln y)>\xi$, since
+$y>\ln y$. Hence
+every integer $t\ge t_0$ has the property, and $t_k\le\lceil t_0\rceil<1+t_0$, which is \eqref{eq:conf:tk}.
+(c) If the algorithm stops after round $t$, every active configuration has been evaluated $t$ times, a
+maximizer $k^*$ is active by (a), and
+$J_{\hat k}\ge\hat J_{\hat k,t}-\confrad_t\ge\hat J_{k^*,t}-\confrad_t\ge J^*-2\confrad_t$. (d) By (a) and (b),
+after round $\bar t$ no $k\ne k^*$ is active, while $k^*$ is active; so the loop ends after at most $\bar t$ rounds
+with $\mathcal A=\{k^*\}$. Configuration $k\ne k^*$ is evaluated in at most $t_k$ rounds and $k^*$ in at most $\bar t$.
+\end{proof}
+
+\begin{example}[Four configurations]\label{ex:conf:se}
+Let $K=4$ and $\delta=0.05$, with gaps $\Delta=0.1$, $0.2$ and $0.4$ to the best configuration. The least rounds
+$t$ with $t>8\ln(4Kt^2/\delta)/\Delta^2$ are $t_k=20\,500$, $4521$ and $977$; the explicit bound \eqref{eq:conf:tk}
+gives $35\,057$, $7656$ and $1637$. On $\mathcal E$, of probability at least $1-0.05\,\pi^2/12>0.958$, the
+algorithm returns the best configuration after at most $20\,500$ rounds and
+$20\,500+4521+977+20\,500=46\,498$ evaluations, while evaluating all four configurations in all
+$20\,500$ rounds would cost $82\,000$.
+\end{example}
+
+Budgeted variants fix the total number of evaluations and halve the set of active configurations
+geometrically: successive halving \cite{JamiesonTalwalkar2016} and Hyperband \cite{Li2018hyperband}, which
+runs successive halving for several trade-offs between the number of configurations and the evaluations
+per configuration. Nested scopes are selected in \cite[Corollary~10.7]{FF}.
+
+\Para{\thesection.8. Random search and grid search.} \FP{} contrasts the reinforcement-learning route with grid
+search: \emph{``The RL-route gives leeway for continuous or discrete, (pre-learned) iterative sharpening, an
+attribute that is not shared with manual initialization or basic grid-search automated within
+time-intervals''}~\cite[p.~9]{FP}. Its precision is \cite[Remark~10.21(ii)]{FF}: in the worst case over
+$L$-Lipschitz criteria, no deterministic search with $N$ evaluations is better than grid search with $N+1$
+points (\cite[Proposition~10.20(a)]{FF}), so that the reinforcement-learning route can gain more than a
+constant factor only under structure. One such structure is a criterion that depends on few of the
+coordinates; grid search then wastes its evaluations, as observed in \cite{BergstraBengio2012}.
+
+\begin{proposition}[Random search against grid search]\label{prop:conf:random}
+Let $1\le k<D$ and $m\in\N$, let $N:=m^D$, and let $J\colon[0,1]^D\to\R$ satisfy $J(x)=\tilde J(x_1,\dots,x_k)$ for a
+function $\tilde J\colon[0,1]^k\to\R$. Let $\mathrm{pr}_k(x):=(x_1,\dots,x_k)$ and $\mathsf B_m:=(0,1/(2m))^k$, a box of volume
+$2^{-k}N^{-k/D}$.
+\textup{(a)} The grid $\mathsf G_m:=\{(2i-1)/(2m)\colon i\in[m]\}^D$ has $N$ points, but $\mathrm{pr}_k(\mathsf G_m)$ has only
+$m^k=N^{k/D}$ points, none of them in $\mathsf B_m$; so the values of $J$ on $\mathsf G_m$ are the same for all $\tilde J$ that
+agree outside $\mathsf B_m$.
+\textup{(b)} Let $N'\in\N$ and let $X_1,\dots,X_{N'}$ be independent and uniformly distributed on $[0,1]^D$. Then
+$\mathrm{pr}_k(X_1),\dots,\mathrm{pr}_k(X_{N'})$ are independent, uniformly distributed on $[0,1]^k$ and almost surely
+pairwise distinct, and for every Borel set $A\subseteq[0,1]^k$ of volume $v$,
+$\Prob\big(\mathrm{pr}_k(X_i)\notin A\text{ for all }i\le N'\big)=(1-v)^{N'}$, independently of $D$. For $A=\mathsf B_m$ and
+$N'=N$ this is at most $\exp(-2^{-k}N^{1-k/D})$.
+\end{proposition}
+
+\begin{proof}
+(a) The coordinates of the points of $\mathsf G_m$ lie in $\{(2i-1)/(2m)\colon i\in[m]\}\subseteq[1/(2m),1)$, so
+$\mathrm{pr}_k(\mathsf G_m)$ is the $m^k$-point set $\{(2i-1)/(2m)\}^k$, disjoint from $\mathsf B_m$; the value of $J$ at a grid
+point is the value of $\tilde J$ at its projection. The volume of $\mathsf B_m$ is $(2m)^{-k}=2^{-k}N^{-k/D}$. (b) The uniform
+law on $[0,1]^D$ is a product law, so its image under $\mathrm{pr}_k$ is the uniform law on $[0,1]^k$, and functions of
+independent variables are independent. For $i\ne j$, $\Prob(\mathrm{pr}_k(X_i)=\mathrm{pr}_k(X_j))=0$ by Fubini's theorem, the
+diagonal having measure zero. By independence the probability of missing $A$ is $\prod_i\Prob(\mathrm{pr}_k(X_i)\notin
+A)=(1-v)^{N'}$, and $(1-2^{-k}N^{-k/D})^N\le\exp(-2^{-k}N^{1-k/D})$ since $1-x\le e^{-x}$.
+\end{proof}
+
+Consequently, random search with $N'\ge(2m)^k\ln(1/\varepsilon)$ evaluations hits a fixed set of volume at least
+$(2m)^{-k}$ in the relevant coordinates with probability at least $1-\varepsilon$, whatever $D$, whereas the grid
+with the resolution $1/m$ of $\mathsf G_m$ needs $m^D$ evaluations and still misses the box $\mathsf B_m$. Only the $k$
+relevant coordinates enter the bound for random search; adaptive methods on the full cube are
+Proposition~\ref{prop:dims:lipbandit} and Bayesian optimization \cite{Snoek2012}.
+
+\begin{example}[Six hyperparameters, two of them relevant]\label{ex:conf:random}
+Let $D=6$, $k=2$ and $m=3$, so $N=729$. The grid evaluates $\tilde J$ at $9$ points and misses $\mathsf B_3=(0,1/6)^2$, of area
+$1/36$; random search with $729$ points evaluates $\tilde J$ at $729$ distinct points and misses $\mathsf B_3$ with probability
+$(35/36)^{729}\approx1.21\cdot10^{-9}$, below the bound $e^{-81/4}\approx1.61\cdot10^{-9}$. For $m=2$, $N=64$, the
+grid sees $4$ points, and random search misses $(0,1/4)^2$ with probability $(15/16)^{64}\approx0.0161\le
+e^{-4}\approx0.0183$.
+\end{example}
+
+\Para{\thesection.9. The Preliminary Algorithms in deep form.} The three algorithms of \cite[p.~6]{FP} are
+replaced by algorithms of which each step has a guarantee. The second searches over loss-configurations, as
+in the instruction to \emph{``seek optimal loss-configuration''}~\cite[p.~7]{FP}, and the third is the
+configuror.
+
+\begin{remark}[Precision of {\cite[p.~6]{FP}}]\label{rem:conf:prelim}
+(i) The three algorithms are schematic. They contain no loops and no termination rule, apart from the
+instruction \emph{``To learn the proper configuration of [NavigationDRL] deploy the following and iterate
+until threshold criterion or (near) guaranteed eventual convergence''}~\cite[p.~6]{FP} before the third;
+the operation in \emph{``Gen.~$\leftarrow$ Generation($\pi_A$, $\pi_C$, [CrossDL]Df).''}~\cite[p.~6]{FP} and the
+pair $(\pi_A,\pi_C)$ are not defined, and in \emph{``Gen.~$\leftarrow$ Generation($\pi$,
+[CrossDL]Df)''}~\cite[p.~6]{FP} the second algorithm uses a policy $\pi$, and then the pair $(\pi_A,\pi_C)$, without
+learning them. We read
+$(\pi_A,\pi_C)$ as actor and critic, the critic being a value function, as in the exact forms of the Preliminary
+Algorithms in \cite[Section~10]{FF}, and
+\emph{``Target Generation $\leftarrow$ Gen.''}~\cite[p.~6]{FP} as the output of the generation step. (ii) The
+environment is learned by \emph{``Environment Learning: Exploring Starts (e.g.)''}~\cite[p.~6]{FP}, by
+\emph{``Environment Learning: Exploring starts over$\{s^2,a^2\}$''}~\cite[p.~6]{FP}, and in the third algorithm by
+\emph{``Exploring starts over $\{s,a,\text{loss-configuration}(r,L)\}$''}~\cite[p.~6]{FP} and
+\emph{``$\{s,a,r\}\leftarrow{}$Environment Learning: ExploringStarts (e.g.)''}~\cite[p.~6]{FP}. The convergence
+of Monte Carlo control with exploring starts is recorded by variant in Remark~\ref{rem:polexp:mces}: it is
+described as open in \cite[Section~5.3]{SuttonBarto2018}, cases are settled under the hypotheses of
+\cite{Tsitsiklis2002,Wang2020mces,Liu2021mces}, and, according to \cite{Wang2020mces}, an example of
+\cite{BertsekasTsitsiklis1996} shows that the method does not necessarily converge. (iii) The navigator is learned by \emph{``Navigation Learning: PPO
+(e.g.)''}~\cite[p.~6]{FP} and \emph{``Navigation Learning: $\{\pi\}\leftarrow{}$PPO e.g.''}~\cite[p.~6]{FP};
+PPO \cite{Schulman2017} has no general monotone-improvement or convergence theorem: what clipping guarantees
+is \cite[Proposition~10.43]{FF}, convergence under two-timescale assumptions is shown in
+\cite{Holzleitner2020}, and the status of the learners named in \FP{} is \cite[Remark~10.44]{FF} and
+Remark~\ref{rem:polexp:ppo}. (iv) The formal versions of \cite[Section~10]{FF} make the loops explicit and
+have the guarantees of \cite[Proposition~10.46]{FF}. The deep forms below replace exploring starts by a
+generative model or by the offline step of Algorithm~\ref{alg:walk:lcb}, the latter for logged data, where
+\FP{} would otherwise have the area \emph{``downloaded by e.g.\ agent's random walk, as initialization stage,
+or a new reinforcement learning algorithm''}~\cite[p.~4]{FP}; PPO by the natural policy gradient (Algorithm~\ref{alg:polexp:npg}) or by
+fitted $Q$-iteration (Algorithm~\ref{alg:walk:fqi}); and the outer loops by successive elimination with a
+reference criterion (\cite[Definition~10.9, Proposition~10.10]{FF}).
+\end{remark}
+
+\begin{corollary}[Guarantee of the first Preliminary Algorithm in deep form]\label{cor:conf:prelim}
+Let $\mathfrak M=(\Sp,\Ac,P,r,\gamma)$ be a finite MDP with known reward $r\colon\Sp\times\Ac\to[0,1]$, let $N\ge1$,
+and let $\hat P(\cdot\mid s,a)$ be the empirical law of $N$ draws from $P(\cdot\mid s,a)$, all draws independent.
+Let $\delta\in(0,1)$ and
+$\varepsilon_N:=\frac12\big(\sqrt{\abs\Sp/N}+\sqrt{2\ln(\abs\Sp\abs\Ac/\delta)/N}\big)$.
+\textup{(a)} With probability at least $1-\delta$, $\max_{s,a}\TV\big(\hat P(\cdot\mid s,a),P(\cdot\mid
+s,a)\big)\le\varepsilon_N$.
+\textup{(b)} On this event, for every initial law $\varrho$, $\eta>0$ and $T\ge1$, the policy $\pi_T$ of $T$
+steps of Algorithm~\ref{alg:polexp:npg} in $\hat{\mathfrak M}=(\Sp,\Ac,\hat P,r,\gamma)$ from the uniform policy
+satisfies
+\begin{equation}\label{eq:conf:prelim}
+V^*(\varrho)-V^{\pi_T}(\varrho)\le\frac{2\gamma\varepsilon_N}{(1-\gamma)^2}+\frac{\ln\abs\Ac}{\eta T}+\frac1{(1-\gamma)^2T}.
+\end{equation}
+\textup{(c)} On this event, for every stationary policy $\pi$ and $\Hor\in\N$, the laws of
+$(s_0,a_0,\dots,s_{\Hor})$ under $\pi$ in $\hat{\mathfrak M}$ and in $\mathfrak M$, from the same initial law,
+differ by at most $\Hor\varepsilon_N$ in total variation.
+\end{corollary}
+
+\begin{proof}
+(a) Fix $(s,a)$ and let $f:=\norm{\hat P(\cdot\mid s,a)-P(\cdot\mid s,a)}_1$, a function of the $N$ draws. Since
+$N\hat P(y\mid s,a)$ is binomial with parameters $N$ and $p_y:=P(y\mid s,a)$, Jensen's inequality gives
+$\E\abs{\hat P(y\mid s,a)-p_y}\le\sqrt{p_y(1-p_y)/N}\le\sqrt{p_y/N}$, and the Cauchy--Schwarz inequality gives
+$\E f\le N^{-1/2}\sum_y\sqrt{p_y}\le\sqrt{\abs\Sp/N}$. Replacing one draw changes $\hat P(\cdot\mid s,a)$ at two
+points by $1/N$, hence $f$ by at most $2/N$, and McDiarmid's inequality \cite[Lemma~1.36]{FF} with
+$\sum_ic_i^2=4/N$ gives $\Prob(f\ge\E f+u)\le\exp(-Nu^2/2)=\delta/(\abs\Sp\abs\Ac)$ for
+$u=\sqrt{2\ln(\abs\Sp\abs\Ac/\delta)/N}$. As $\TV=\frac12\norm\cdot_1$ on a finite set, the union bound over the
+pairs gives (a). (b) Theorem~\ref{thm:polexp:npg} in $\hat{\mathfrak M}$ gives
+$\hat V^{\pi_T}(\varrho)\ge\hat V^*(\varrho)-\ln\abs\Ac/(\eta T)-1/((1-\gamma)^2T)$. Proposition~\ref{prop:conf:transfer}(a)
+with identical maps, $\varepsilon_r=0$ and $\varepsilon_P=\varepsilon_N$ gives $\abs{V^\pi-\hat V^\pi}\le\gamma\varepsilon_N/(1-\gamma)^2$
+for every stationary $\pi$. With a stationary deterministic optimal policy $\pi^*$ of $\mathfrak M$
+(\cite[Theorem~4.3]{FF}), $V^*(\varrho)=V^{\pi^*}(\varrho)\le\hat V^{\pi^*}(\varrho)+\gamma\varepsilon_N/(1-\gamma)^2\le
+\hat V^*(\varrho)+\gamma\varepsilon_N/(1-\gamma)^2$, and \eqref{eq:conf:prelim} follows. (c) Let $\nu_j$ and $\hat\nu_j$ be
+the laws of $(s_0,a_0,\dots,s_j)$ in $\mathfrak M$ and in $\hat{\mathfrak M}$, so that $\nu_0=\hat\nu_0$. The law
+$\nu_{j+1}$ arises from $\nu_j$ by drawing $a_j$ from $\pi(\cdot\mid s_j)$ and $s_{j+1}$ from $P(\cdot\mid s_j,a_j)$, and
+$\hat\nu_{j+1}$ likewise with $\hat P$. For a set $E$ of paths, conditioning on the first coordinates gives
+$\abs{\nu_{j+1}(E)-\hat\nu_{j+1}(E)}\le\TV(\nu_j,\hat\nu_j)+\varepsilon_N$, first replacing $\nu_j$ by $\hat\nu_j$ with the
+kernel $P$ and then $P$ by $\hat P$; induction gives $\TV(\nu_{\Hor},\hat\nu_{\Hor})\le\Hor\varepsilon_N$.
+\end{proof}
+
+The sample count is $N\abs\Sp\abs\Ac$ draws; plug-in estimation without the factor $\sqrt{\abs\Sp}$ in the
+accuracy per pair is Theorem~\ref{thm:polexp:generative}, and sharper sample complexities are proved in
+\cite{Azar2013minimax,Li2024breaking}.
+
+\Para{First Preliminary Algorithm in deep form.} Environment learning is estimation from a generative model
+(or, with logged data only, the offline step of Algorithm~\ref{alg:walk:lcb}), navigation learning is the
+natural policy gradient in the estimated model, and generation simulates the learned navigator in that
+model, the mirage of Algorithm~\ref{alg:arch:mirage} without the engineered simulator and with the empirical
+laws as the fitted conditional model; Corollary~\ref{cor:conf:prelim}(a), (b) and (c) are the guarantees of the
+three steps, and (c) holds verbatim for a conditional DGN fitted in place of $\hat P$ whenever it satisfies the
+bound of (a).
+
+\begin{algorithm}[!htb]
+\caption{First Preliminary Algorithm in deep form.}\label{alg:conf:prelimI}
+\KwIn{a generative model of $\mathfrak M$ with known reward $r$; $N,T,\Hor\in\N$; $\eta>0$; an initial law
+$\varrho$.}
+\For{$(s,a)\in\Sp\times\Ac$}{
+$(s'_1,\dots,s'_N)\leftarrow{}$Environment Learning: $N$ independent draws from $P(\cdot\mid s,a)$\;
+$\hat P(\cdot\mid s,a)\leftarrow N^{-1}\sum_{i\le N}\delta_{s'_i}$\;
+}
+$\pi^{(0)}(\cdot\mid s)\leftarrow{}$the uniform law on $\Ac$, for all $s$\;
+\For{$t=0,\dots,T-1$}{
+$A^{(t)}\leftarrow Q^{\pi^{(t)}}-V^{\pi^{(t)}}$, computed exactly in $\hat{\mathfrak M}$\;
+$\pi^{(t+1)}(a\mid s)\leftarrow{}$Navigation Learning:
+$\pi^{(t)}(a\mid s)\exp(\eta A^{(t)}(s,a)/(1-\gamma))$, normalized over $a$\;
+}
+$(\pi_A,\pi_C)\leftarrow(\pi^{(T)},\hat V^{\pi^{(T)}})$\;
+Gen.~$\leftarrow{}$Generation: trajectories $(s_0,a_0,\dots,s_{\Hor})$ of $\pi_A$ in $\hat{\mathfrak M}$ from
+$\varrho$, with the values $\pi_C(s_j)$\;
+\Return $(\pi_A,\pi_C,\text{Gen.})$ $\square$
+\end{algorithm}
+
+\Para{Second Preliminary Algorithm in deep form.} The loss-configurations are a finite set of training
+rewards $\bar r_1,\dots,\bar r_K\colon\Sp\times\Ac\to[0,1]$; the navigator trained with $\bar r_k$ is graded by a
+reference reward $r_{\mathrm{ref}}\colon\Sp\times\Ac\to[0,1]$ fixed in advance (\cite[Definition~10.9]{FF}), never by
+its own return, which would make the search degenerate (\cite[Proposition~10.10]{FF}). An \emph{evaluation
+episode} of a stationary policy $\pi$ runs $\pi$ in $\mathfrak M$ from $s_0\sim\varrho$ for $\Hor$ steps and has the
+score $(1-\gamma)\sum_{j<\Hor}\gamma^jr_{\mathrm{ref}}(s_j,a_j)\in[0,1]$, whose mean we denote by $J_{\Hor}(\pi)$.
+The guarantee of the algorithm is Proposition~\ref{prop:conf:prelimguar}(a) below, which combines
+Theorem~\ref{thm:conf:se} with Corollary~\ref{cor:conf:prelim}.
+
+\begin{algorithm}[!htb]
+\caption{Second Preliminary Algorithm in deep form.}\label{alg:conf:prelimII}
+\KwIn{as in Algorithm~\ref{alg:conf:prelimI}; training rewards $\bar r_1,\dots,\bar r_K$; a reference reward
+$r_{\mathrm{ref}}$; $\delta\in(0,1)$; a budget $t_{\max}$.}
+$\hat P\leftarrow{}$Environment Learning: the estimate of Algorithm~\ref{alg:conf:prelimI}\;
+\For{$k=1,\dots,K$}{
+$\pi_k\leftarrow{}$Navigation Learning: the natural-gradient loop of Algorithm~\ref{alg:conf:prelimI} in
+$(\Sp,\Ac,\hat P,\bar r_k,\gamma)$\;
+}
+$\hat k\leftarrow{}$Algorithm~\ref{alg:conf:se} on $\pi_1,\dots,\pi_K$, an evaluation being a new independent
+evaluation episode\;
+\Return $(\bar r_{\hat k},\pi_{\hat k})$ $\square$
+\end{algorithm}
+
+\Para{Third Preliminary Algorithm in deep form.} The configuror chooses, round by round, a configuration $c$
+of the navigator, comprising its hyperparameters, its training reward and its action space, so that $c$
+determines an MDP $\mathfrak M_c$ and a reference reward $r_c$ (\cite[Definition~10.9]{FF}); the outer method
+is successive elimination for a finite configuration set, a grid or random search for a box, or a
+hypergradient step.
+
+\begin{algorithm}[!htb]
+\caption{Third Preliminary Algorithm in deep form.}\label{alg:conf:prelimIII}
+\KwIn{a configuration set $\mathcal C$ with the MDPs $\mathfrak M_c$; an outer method; $c_0\in\mathcal C$; a threshold
+$J_{\mathrm{thr}}$; numbers $b_{\max},N_{\mathrm{ev}}\in\N$.}
+$b\leftarrow0$\;
+\Repeat{$\hat J_{b-1}\ge J_{\mathrm{thr}}$ or $b=b_{\max}$}{
+$\pi_b\leftarrow{}$Navigation Learning: Algorithm~\ref{alg:conf:prelimI} for $\mathfrak M_{c_b}$\;
+$\hat J_b\leftarrow{}$the mean score of $N_{\mathrm{ev}}$ new independent evaluation episodes of $\pi_b$ in
+$\mathfrak M_{c_b}$ with $r_{c_b}$\;
+$c_{b+1}\leftarrow{}$the next configuration of the outer method, from $(c_i,\hat J_i)_{i\le b}$\;
+$b\leftarrow b+1$\;
+}
+\Return $(c_{\hat b},\pi_{\hat b})$ with $\hat b\in\argmax_{i<b}\hat J_i$ $\square$
+\end{algorithm}
+
+\begin{proposition}[Guarantees of the second and third Preliminary Algorithms in deep form]\label{prop:conf:prelimguar}
+\textup{(a)} For every stationary $\pi$, $0\le(1-\gamma)V^\pi_{r_{\mathrm{ref}}}(\varrho)-J_{\Hor}(\pi)\le\gamma^{\Hor}$.
+In Algorithm~\ref{alg:conf:prelimII}, conditionally on $\hat P$ and the trained policies $\pi_1,\dots,\pi_K$, the
+scores of the evaluation episodes satisfy the hypotheses of Theorem~\ref{thm:conf:se} with
+$J_k=J_{\Hor}(\pi_k)$; hence, with conditional probability at least $1-\delta\pi^2/12$, if the elimination stops
+after round $t$, then
+$(1-\gamma)V^{\pi_{\hat k}}_{r_{\mathrm{ref}}}(\varrho)\ge\max_k(1-\gamma)V^{\pi_k}_{r_{\mathrm{ref}}}(\varrho)-2\confrad_t-\gamma^{\Hor}$,
+and on the event of Corollary~\ref{cor:conf:prelim}(a), which does not depend on $k$, each $\pi_k$ satisfies
+\eqref{eq:conf:prelim} for the reward $\bar r_k$.
+\textup{(b)} In Algorithm~\ref{alg:conf:prelimIII}, let the evaluation episodes of round $b$ be independent given
+the history up to and including the training of $\pi_b$, and let $J_{\Hor}(b)$ be the mean score of $\pi_b$ in
+$\mathfrak M_{c_b}$ with $r_{c_b}$. With probability at least $1-\delta$, every round $b$ that is executed has
+$\abs{\hat J_b-J_{\Hor}(b)}\le\varepsilon_{\mathrm{ev}}:=\sqrt{\ln(2b_{\max}/\delta)/(2N_{\mathrm{ev}})}$; on this event the output
+satisfies $J_{\Hor}(\hat b)\ge\max_{i<b}J_{\Hor}(i)-2\varepsilon_{\mathrm{ev}}$, and $J_{\Hor}(\hat b)\ge
+J_{\mathrm{thr}}-\varepsilon_{\mathrm{ev}}$ if the threshold stopped the loop.
+\end{proposition}
+
+\begin{proof}
+(a) The omitted tail $(1-\gamma)\sum_{j\ge\Hor}\gamma^j\E r_{\mathrm{ref}}(s_j,a_j)$ lies in $[0,\gamma^{\Hor}]$. Given $\hat P$
+and the policies, the episodes are independent and identically distributed for each $k$, with scores in
+$[0,1]$ and mean $J_{\Hor}(\pi_k)$; Theorem~\ref{thm:conf:se}(c) gives $J_{\Hor}(\pi_{\hat k})\ge\max_kJ_{\Hor}(\pi_k)-2\confrad_t$,
+and the tail bound on both sides gives the claim. The event of Corollary~\ref{cor:conf:prelim}(a) concerns
+$\hat P$ alone, and part (b) holds on it for every known reward with values in $[0,1]$. (b) Let $\Fc_b$ be
+generated by the history up to and including the training of $\pi_b$. Given $\Fc_b$, the $N_{\mathrm{ev}}$ scores are independent
+with values in $[0,1]$ and mean $J_{\Hor}(b)$, so by \cite[Lemma~1.35(b)]{FF}
+$\Prob(\abs{\hat J_b-J_{\Hor}(b)}>\varepsilon_{\mathrm{ev}}\mid\Fc_b)\le2\exp(-2N_{\mathrm{ev}}\varepsilon_{\mathrm{ev}}^2)=\delta/b_{\max}$ on
+the event that round $b$ is executed; taking expectations and summing over $b<b_{\max}$ gives the probability.
+On the event, $J_{\Hor}(\hat b)\ge\hat J_{\hat b}-\varepsilon_{\mathrm{ev}}\ge\hat J_i-\varepsilon_{\mathrm{ev}}\ge J_{\Hor}(i)-2\varepsilon_{\mathrm{ev}}$
+for every $i<b$, and if the loop stopped at the threshold, then $\hat J_{\hat b}\ge\hat J_{b-1}\ge J_{\mathrm{thr}}$.
+\end{proof}
+
+The outer method of Algorithm~\ref{alg:conf:prelimIII} adds its own guarantee: Theorem~\ref{thm:conf:se} on a
+finite set; on a box $[0,1]^D$ of continuous hyperparameters with a Lipschitz criterion, the regret of
+Proposition~\ref{prop:dims:lipbandit} for the grid method of Algorithm~\ref{alg:dims:grid}, whose exponent
+$(D+1)/(D+2)$ is the curse of the number of hyperparameters, and Proposition~\ref{prop:conf:random} when few
+coordinates matter; for a differentiable inner problem, the exact derivative of
+Proposition~\ref{prop:conf:hypergrad}(b), with no guarantee of global optimality for nonconvex criteria. By
+\cite[Propositions~10.13 and~10.14]{FF}, the configuror's return telescopes to $J(c_b)-J(c_0)$ after $b$ rounds,
+and adaptive configuration does at least as well as the best frozen configuration in the product MDP; the
+formal third algorithm of \cite[Section~10]{FF} has the guarantees of \cite[Proposition~10.46]{FF}.
+
+\Para{\thesection.10. Architecture search, meta-learning and grading in the literature.} The construction
+problem with a learned policy is the method of \cite{ZophLe2016nas}, a recurrent controller trained by
+REINFORCE that emits a network specification token by token and is rewarded by the validation accuracy of the
+trained network, and of \cite{Baker2016metaqnn}, which chooses the layers of a convolutional network one after
+another by $Q$-learning; by \cite[Proposition~10.19]{FF}, neither carries a guarantee of optimality.
+Population-based training \cite{Jaderberg2017pbt} is a configuror whose moves copy and perturb the
+hyperparameters of concurrently trained models, and Bayesian optimization with Gaussian-process priors
+\cite{Snoek2012} is an adaptive outer method for continuous hyperparameters. Learning to learn has the theory
+of inductive bias learning over a family of tasks \cite{Baxter2000} and bounds by algorithmic stability
+\cite{Maurer2005}; model-agnostic meta-learning \cite{Finn2017maml} learns an initialization by
+differentiating through gradient steps taken from it, which is Proposition~\ref{prop:conf:hypergrad}(b) with the
+initialization as configuration $c$, $\theta_0=0$ and the inner loss $L(\theta,c)$ equal to the task loss at
+$\theta+c$. The scaling laws of
+\cite{Kaplan2020,Hoffmann2022} are empirical fits of the loss against the numbers of parameters and data and
+the compute, not theorems; no proof of this section uses them. Grading by human preference replaces the grade
+by simulation of \cite[p.~12]{FP} by comparisons: in the model of \cite{BradleyTerry1952}, item $i$ is
+preferred to item $j$ with probability $\varpi_i/(\varpi_i+\varpi_j)$ for positive weights $\varpi_i$;
+\cite{Christiano2017} fit such a reward model to human comparisons of trajectory segments and optimize a
+policy against it, \cite{Ouyang2022} report that outputs of their $1.3$-billion-parameter model so trained
+were preferred by human evaluators to those of the $175$-billion-parameter GPT-3, and \cite{Zhu2023rlhf}
+analyze the estimation of the reward and a pessimistic choice of the policy under this model with linear
+rewards.
+
+The systems named by \FP{} as observers and controllers are reported as follows; none of the reports is a
+theorem. AlphaFold predicts protein structures from sequences and alignments and was reported competitive
+with experimental structures in a majority of the cases of the CASP14 assessment \cite{Jumper2021};
+AlphaMissense, an adaptation of AlphaFold, classifies $89\%$ of missense variants as likely benign or likely
+pathogenic \cite{Cheng2023alphamissense}; AlphaProteo reports $3$- to $300$-fold better binding affinities than
+the best existing methods on seven target proteins \cite{Zambaldi2024alphaproteo}; GraphCast forecasts the
+global weather for ten days and is reported to outperform the most accurate operational deterministic systems
+on $90\%$ of $1380$ verification targets \cite{Lam2023}; and deep reinforcement learning has been applied to the
+dynamic control of a deep-sea mining vehicle \cite{Chen2024deepsea} and to flow modelling and control
+\cite{Novati2020thesis}.
+
+\Para{Contribution to the OAGSI plan.} Section~\ref{sec:omni} uses this section in four places. (1) In route
+F, Theorem~\ref{thm:conf:se} with Algorithm~\ref{alg:conf:se} is the identification step for a finite class:
+it finds the best of $K$ candidates (lenses, configurations or environment hypotheses) whose evaluations are
+independent scores in $[0,1]$, eliminating candidate $k$ after $O(\Delta_k^{-2}\ln(K/(\delta\Delta_k)))$ rounds.
+(2) The choice of a lens is a choice of configuration with an information criterion: greedy
+feature-identifier selection has the a posteriori certificate $1-1/e$ of \cite[Theorem~10.32]{FF} under
+\cite[Assumption~10.29]{FF} and \cite[Theorem~10.30]{FF}, and Algorithm~\ref{alg:conf:construct} with
+Proposition~\ref{prop:conf:construct} is the constructive alternative on the masked placement problem of
+Theorem~\ref{thm:conf:placement}; both answer \emph{``How else might an optimal lens be
+chosen?''}~\cite[p.~9]{FP}. (3) In route E, Proposition~\ref{prop:conf:transfer} with identical maps bounds
+the loss of planning in a learned model by $2\varepsilon_V=2\varepsilon_r/(1-\gamma)+2\gamma\varepsilon_P/(1-\gamma)^2$, which
+Proposition~\ref{prop:omni:planner} uses; Corollary~\ref{cor:conf:prelim} is its sample-based form, and
+Algorithm~\ref{alg:conf:prelimI} the corresponding procedure. (4) The tower of \cite[Definition~10.12]{FF}, with
+the configuror of Algorithm~\ref{alg:conf:prelimIII} and Proposition~\ref{prop:conf:prelimguar}, is where the
+learner of Section~\ref{sec:omni} tunes itself, at a finite height fixed in advance. Section~\ref{sec:cover} uses
+Propositions~\ref{prop:conf:symm}, \ref{prop:conf:weightsym} and~\ref{prop:conf:tensorgame},
+Theorem~\ref{thm:conf:placement} and Algorithm~\ref{alg:conf:construct}. Nothing in this section bears on the
+solution of the general OAGSI problem, which remains open.
+
+\Para{Variation over the count of data-nodes and high dimensionality.} (i) In (R1),
+Proposition~\ref{prop:conf:groupings} counts the groupings of $n$ nodes with an assignment of $K$
+specifications to the blocks, $T_n(K)=\sum_{r'}S(n,r')K^{r'}$, with $KB_n\le T_n(K)\le K^nB_n$, so that exact
+black-box selection over groupings needs a number of evaluations growing faster than every exponential in
+$n$. (ii) In (R2) and (R3), configurations shared over the nodes of a block do not depend on $n$: for a fixed
+grouping into $r'$ blocks the assignments number $K^{r'}$, and Theorem~\ref{thm:conf:se} applies to them with
+constants that do not depend on $n$; a random number of nodes changes the search space only through $r'$. (iii)
+In (R4), nodes that join existing blocks leave the space $K^{r'}$ unchanged, and only new blocks enlarge it. In
+(R5)(a) the groupings of a countable $V$ are uncountably many, since the map that sends $V'\subseteq
+V\setminus\{v_0\}$ to the grouping with the block $\{v_0\}\cup V'$ and singletons elsewhere is injective; exhaustive
+selection is then impossible, and a selection must be restricted, for instance to finitely described groupings
+ordered by description length as in \cite[Remark~10.8]{FF}. (iv) In (D1), the construction tree has
+$\sum_{j\le m}q^j$ inner vertices whatever the dimensions $d_v$ of the data, which enter only through the
+evaluation; for $D$ continuous hyperparameters, the grid of Proposition~\ref{prop:conf:random} needs $m^D$
+evaluations, and the regret of Proposition~\ref{prop:dims:lipbandit} has the exponent $(D+1)/(D+2)$. (v) In (D2),
+only the number $k$ of relevant coordinates enters the bound $\exp(-2^{-k}N^{1-k/D})$ and the count
+$(2m)^k\ln(1/\varepsilon)$ of random search (Proposition~\ref{prop:conf:random}); $k$ is the effective dimension.
+(vi) In (D3), configuration spaces of functions, such as schedules of step sizes or shapes of rewards, are
+infinite-dimensional; this section reduces them to finitely many coordinates, which is (D2), and their search
+without such a reduction requires the structure of Sections~\ref{sec:dims} and~\ref{sec:oper}.
